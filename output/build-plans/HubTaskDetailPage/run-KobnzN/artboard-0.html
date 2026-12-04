@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="artboard-size" content="1440x960"><title>Tasks: desktop</title><style>
+:root{--bg:rgb(242,239,227);--side:rgb(242,240,231);--card:rgb(242,238,223);--drawer:rgb(242,245,250);--text:#1a2330;--muted:#6f7683;--border:#d9d5c4;--border2:#cfd6e0;--gold:#8a6a10;--ask:#f1e9cf;--askline:#d6c48a;--pink:#f6d9dc;--pinkt:#a3222e;--green:#cdeee0;--greent:#0c6645;--grey:#e3e6ea;--greyt:#444d58;--white:#fafcfe;--scrim:rgba(242,239,227,.0)}
+:root[data-theme="dark"]{--bg:#0d1a26;--side:#101f2d;--card:#14273a;--drawer:#101f2d;--text:#f2f5fa;--muted:#8fa1b8;--border:#1f3144;--border2:#2c4259;--gold:#f3c33b;--ask:#2a2a24;--askline:#6b5a22;--pink:#4a232a;--pinkt:#f2a0a5;--green:#12392f;--greent:#34d399;--grey:#1f3144;--greyt:#cbd5e1;--white:#14273a}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:960px;overflow:hidden;background:var(--bg);color:var(--text);font:13px/1.4 Inter,system-ui,sans-serif;display:flex;position:relative}
+svg{flex:none}
+.side{width:220px;background:var(--side);border-right:1px solid var(--border);padding:20px 12px;display:flex;flex-direction:column;gap:6px;color:var(--muted);opacity:.6}
+.brand{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--text);padding:0 8px 20px;font-size:15px}
+.nav{display:flex;align-items:center;gap:12px;padding:9px 10px;font-size:13px}
+.nav.on{background:var(--card);border-radius:8px;color:var(--text)}
+.nav b{margin-left:auto;background:#e8a0a6;color:#fff;border-radius:99px;padding:0 6px;font-size:10px}
+.main{flex:1;opacity:.5;min-width:0}
+.top{display:flex;align-items:center;gap:20px;padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600;font-size:16px}
+.seg{display:flex;gap:14px;border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:12px;font-weight:500}
+.cols{display:flex;gap:12px;padding:20px;align-items:flex-start}
+.col{width:140px;display:flex;flex-direction:column;gap:12px}
+.col h4{font-size:12px}
+.k{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:11px;display:flex;flex-direction:column;gap:6px}
+.scrim{position:absolute;inset:0 520px 0 0;background:var(--scrim)}
+.dr{position:absolute;top:0;right:0;width:519px;height:900px;background:var(--drawer);border-left:1px solid var(--border2);padding:0;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.12)}
+.dh{padding:16px 24px 14px;border-bottom:1px solid var(--border2);position:relative}
+.dh .r{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.dh h1{font-size:18px;margin-top:8px}
+.x{position:absolute;right:14px;top:18px}
+.chip{display:inline-flex;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:600;background:var(--pink);color:var(--pinkt)}
+.body{padding:20px 14px 0 17px;display:flex;flex-direction:column;gap:12px}
+.ask{background:var(--ask);border:1px solid var(--askline);border-radius:10px;padding:10px 8px 12px;display:flex;flex-direction:column;gap:8px}
+.ask .l{font-size:11px;font-weight:600;color:var(--gold)}
+.ask .q{font-size:14px;font-weight:600;line-height:1.35}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px 6px}
+.o{background:var(--white);border:1px solid var(--border2);border-radius:8px;padding:10px 8px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.o b{color:var(--text);font-size:13px}
+.rec{align-self:flex-start;background:#f0e2b4;color:#7a5a08;font-size:10px;font-weight:700;padding:1px 6px;border-radius:3px}
+.note{border-left:2px solid var(--border2);padding-left:8px;font-size:12px;color:var(--muted)}
+h3{font-size:12px;font-weight:600}
+.list{border:1px solid var(--border2);border-radius:8px;background:var(--white)}
+.it{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--border2)}
+.it:last-child{border:0}
+.it div{flex:1;font-size:13px;font-weight:500}.it small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:3px}
+.hist{display:grid;grid-template-columns:36px 1fr;gap:6px 0;font-size:11px}
+</style></head><body>
+<aside class="side"><div class="brand"><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="var(--gold)"/></svg>Harness Hub</div>
+<div class="nav"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8l6-5 6 5v6H2z"/></svg>Home</div>
+<div class="nav on"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2v12M3 3h9l-2 3 2 3H3"/></svg>Tasks<b>3</b></div>
+<div class="nav"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12V7a4 4 0 018 0v5l1 1H3z"/></svg>Reminders</div>
+<div class="nav"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg>Lists</div>
+<div class="nav"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/></svg>Agents</div>
+<div class="nav"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h5l1 2h6v7H2z"/></svg>Projects</div>
+<div class="nav"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M2 7h12"/></svg>Scheduled</div>
+<div class="nav"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/></svg>Plans</div>
+<div class="nav" style="margin-top:auto"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg>Settings</div></aside>
+<section class="main"><div class="top">Tasks<div class="seg"><span>Work</span><span>Personal</span><span>Both</span></div></div>
+<div style="padding:20px 20px 0;font-size:11px;color:var(--muted)">11 tasks open · 11 subtasks hidden</div>
+<div class="cols" style="padding-top:16px">
+<div class="col"><h4>Needs you 3</h4><div class="k"><b>Ship the Delta importer</b><span>A subsession asks: 14 rows on staging have no customer.</span><span>4 subsessions</span></div><div class="k"><b>Approve the Atlas release candidate</b><span>Needs you · Atlas</span></div><div class="k"><b>Pick a name for the Birch beta</b><span>Needs you · Birch</span></div></div>
+<div class="col"><h4>Blocked 2</h4><div class="k"><b>Renew the Cedar certificate</b><span>Waiting on login · Cedar</span></div><div class="k"><b>Move Atlas to the new server</b><span>Waiting on Delta · Atlas</span></div></div>
+<div class="col"><h4>In progress 3</h4><div class="k"><b>Rebuild the Atlas search page</b><span>Running · Atlas</span></div><div class="k"><b>Write the Birch onboarding</b><span>Running · Birch</span></div><div class="k"><b>Fix the Cedar sync error</b><span>Running · Cedar</span></div></div>
+</div></section>
+<div class="scrim"></div>
+<aside class="dr" role="dialog" aria-modal="true" aria-label="Ship the Delta importer"><div class="dh"><div class="r"><span class="chip">Needs you</span>Delta · started 14:05</div><h1>Ship the Delta importer</h1>
+<svg class="x" width="14" height="14" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 3l8 8M11 3l-8 8"/></svg></div>
+<div class="body"><div class="ask"><div class="l">Asked by a subsession · Check the importer on staging · waiting 12 min</div>
+<div class="q">14 rows on staging have no customer. Skip them or stop the import?</div>
+<div class="opts"><div class="o"><b>Skip the 14 rows</b><span class="rec">Recommended</span><span>Import the other 2,386 and list the skipped rows.</span></div><div class="o"><b>Stop the import</b><span>Nothing is imported until the rows are fixed.</span></div><div class="o"><b>Other...</b><span>Write your own answer.</span></div></div></div>
+<div class="note">Your answer goes to the subsession that asked. The task keeps its place in Needs you until every question is answered.</div>
+<h3>Subsessions · 4 · 1 needs you, 1 running, 1 queued, 1 done</h3>
+<div class="list"><div class="it"><div>Check the importer on staging<small>Asked 12 min ago · Studio Mac</small></div><span class="chip">Needs you</span></div>
+<div class="it"><div>Map the old customer fields<small>Started 14:31 · Studio Mac</small></div><span class="chip" style="background:var(--green);color:var(--greent)">Running</span></div>
+<div class="it"><div>Review the importer code<small>Starts after the mapping</small></div><span class="chip" style="background:var(--grey);color:var(--greyt)">Queued</span></div>
+<div class="it"><div>Write the importer tests<small>Finished 14:20 · Laptop</small></div><span class="chip" style="background:var(--grey);color:var(--greyt)">Done</span></div></div>
+<h3 style="margin-top:4px">History</h3>
+<div class="hist"><span>14:05</span><span>You asked for this task in chat</span><span>14:07</span><span>The session started 4 subsessions</span><span>14:39</span><span>Check the importer on staging asked a question</span></div>
+</div></aside>
+</body></html>

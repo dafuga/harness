@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubTaskDetailPage\",\"description\":\"The entire primary page\",\"contains\":[\"div: Delta · started 14:05\",\"span: Needs you\",\"h1: Ship the Delta importer\",\"svg\",\"div: Asked by a subsession · Check the importer on st\",\"div: 14 rows on staging have no customer. Skip them o\",\"b: Skip the 14 rows\",\"span: Recommended\",\"span: Import the other 2,386 and list the skipped rows\",\"b: Stop the import\",\"span: Nothing is imported until the rows are fixed.\",\"b: Other...\",\"span: Write your own answer.\",\"div: Your answer goes to the subsession that asked. T\"],\"holdsWhole\":[]},{\"name\":\"Task header\",\"description\":\"Top bar of the task: a status line reading \\\"Delta · started 14:05\\\" with a \\\"Needs you\\\" badge, the h1 title \\\"Ship the Delta importer\\\", and a 16x16 icon at the trailing edge.\",\"contains\":[\"div: Delta · started 14:05\",\"span: Needs you\",\"h1: Ship the Delta importer\",\"svg\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Open ask card\",\"description\":\"The highlighted question card at the top of the body. It shows the asked-by line \\\"Asked by a subsession · Check the importer on staging · waiting 12 min\\\", the question \\\"14 rows on staging have no customer. Skip them or stop the import?\\\", the group of answer options, and the note below the card: \\\"Your answer goes to the subsession that asked. The task keeps its place in Needs you until every question is answered.\\\"\",\"contains\":[\"div: Asked by a subsession · Check the importer on st\",\"div: 14 rows on staging have no customer. Skip them o\",\"b: Skip the 14 rows\",\"span: Recommended\",\"span: Import the other 2,386 and list the skipped rows\",\"b: Stop the import\",\"span: Nothing is imported until the rows are fixed.\",\"b: Other...\",\"span: Write your own answer.\",\"div: Your answer goes to the subsession that asked. T\"],\"holdsWhole\":[\"div\",\"div\"],\"section\":true},{\"name\":\"Ask option\",\"description\":\"Reusable answer-option control shown inside the open ask card, appearing three times. Each option has a bold label and a short description. The options are \\\"Skip the 14 rows\\\" (description: \\\"Import the other 2,386 and list the skipped rows.\\\", with a \\\"Recommended\\\" tag), \\\"Stop the import\\\" (description: \\\"Nothing is imported until the rows are fixed.\\\"), and \\\"Other...\\\" (description: \\\"Write your own answer.\\\").\",\"contains\":[\"b: Stop the import\",\"span: Nothing is imported until the rows are fixed.\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":2},{\"name\":\"Status badge\",\"description\":\"Reusable pill label showing a task or subsession status. It appears in five places with the values \\\"Needs you\\\" (task header), \\\"Needs you\\\", \\\"Running\\\", \\\"Queued\\\", and \\\"Done\\\" (subsession rows).\",\"contains\":[\"span: Needs you\"],\"holdsWhole\":[\"span\"],\"section\":true,\"enlarged\":5}]",
+    "images": [
+      "3e5fff3cb6ac2f098c0d77a9dfe97ef270b44d9896a9f150bfef5628a2768fbb",
+      "6357cd44b71ee69ff5276be9b1fb851fbf42f28c73d1bc965468de9d13d47542",
+      "c79c16be91410e8929132c1623affbf66d624aaf30642c0cc6e8690c5cdd4add",
+      "786d9b5bb7dbd6fc915dc3b7190ff796007d9b0d715c90825091dcebae57591d",
+      "252a7203029b964c7b0e13a212d5bad894e2f37bface3754e9df6a0037a8463a"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010138,
+    "minutes": 0.6130959611333334,
+    "usage": {
+      "input_tokens": 4548,
+      "output_tokens": 1118,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubTaskDetailPage",
+        "problem": "none",
+        "reason": "The crop is the full page screenshot, showing the sidebar, task list, and the open task panel with all listed text and controls."
+      },
+      {
+        "name": "Task header",
+        "problem": "none",
+        "reason": "The crop shows the status line with the Needs you badge, the h1 title, and the trailing close icon, all of which the description names; nothing extra appears."
+      },
+      {
+        "name": "Open ask card",
+        "problem": "none",
+        "reason": "The crop shows the highlighted card with the asked-by line, question, all three options, and the note below the card, which the description includes as part of the card."
+      },
+      {
+        "name": "Ask option",
+        "problem": "none",
+        "reason": "The crop shows one intact option card, \"Stop the import\", with its bold label and description and its full border; it is an intact representative instance."
+      },
+      {
+        "name": "Status badge",
+        "problem": "none",
+        "reason": "The crop shows the complete \"Needs you\" pill with both rounded ends visible and no neighbouring content."
+      }
+    ]
+  },
+  "validation": "passed"
+}

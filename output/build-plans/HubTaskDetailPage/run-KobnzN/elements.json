@@ -1,0 +1,903 @@
+[
+  {
+    "id": "e74",
+    "parent": "-",
+    "tag": "aside",
+    "role": "dialog",
+    "label": "Ship the Delta importer",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x904",
+    "rect": {
+      "x": 921,
+      "y": 0,
+      "width": 519,
+      "height": 900
+    }
+  },
+  {
+    "id": "e75",
+    "parent": "e74",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x88",
+    "rect": {
+      "x": 922,
+      "y": 0,
+      "width": 518,
+      "height": 84
+    }
+  },
+  {
+    "id": "e76",
+    "parent": "e75",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Delta · started 14:05",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x24",
+    "rect": {
+      "x": 946,
+      "y": 16,
+      "width": 470,
+      "height": 20
+    }
+  },
+  {
+    "parent": "e76",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Delta · started 14:05",
+    "trimmed": false,
+    "id": "t3",
+    "size": "128x16",
+    "rect": {
+      "x": 1036,
+      "y": 18,
+      "width": 126,
+      "height": 15
+    }
+  },
+  {
+    "id": "e77",
+    "parent": "e76",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Needs you",
+    "painted": true,
+    "trimmed": false,
+    "size": "80x24",
+    "rect": {
+      "x": 946,
+      "y": 16,
+      "width": 83,
+      "height": 20
+    }
+  },
+  {
+    "id": "e78",
+    "parent": "e75",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Ship the Delta importer",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x24",
+    "rect": {
+      "x": 946,
+      "y": 43,
+      "width": 470,
+      "height": 26
+    }
+  },
+  {
+    "id": "e79",
+    "parent": "e75",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1412,
+      "y": 18,
+      "width": 14,
+      "height": 14
+    }
+  },
+  {
+    "id": "e81",
+    "parent": "e74",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x704",
+    "rect": {
+      "x": 922,
+      "y": 83,
+      "width": 518,
+      "height": 703
+    }
+  },
+  {
+    "id": "e82",
+    "parent": "e81",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "488x264",
+    "rect": {
+      "x": 939,
+      "y": 103,
+      "width": 487,
+      "height": 262
+    }
+  },
+  {
+    "id": "e83",
+    "parent": "e82",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Asked by a subsession · Check the importer on staging · waiting 12 min",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x16",
+    "rect": {
+      "x": 948,
+      "y": 114,
+      "width": 469,
+      "height": 16
+    }
+  },
+  {
+    "id": "e84",
+    "parent": "e82",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "14 rows on staging have no customer. Skip them or stop the import?",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x40",
+    "rect": {
+      "x": 948,
+      "y": 137,
+      "width": 469,
+      "height": 39
+    }
+  },
+  {
+    "id": "e85",
+    "parent": "e82",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x168",
+    "rect": {
+      "x": 948,
+      "y": 183,
+      "width": 469,
+      "height": 169
+    }
+  },
+  {
+    "id": "e86",
+    "parent": "e85",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "232x104",
+    "rect": {
+      "x": 948,
+      "y": 183,
+      "width": 232,
+      "height": 101
+    }
+  },
+  {
+    "id": "e87",
+    "parent": "e86",
+    "tag": "b",
+    "role": "",
+    "label": "",
+    "text": "Skip the 14 rows",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x16",
+    "rect": {
+      "x": 957,
+      "y": 194,
+      "width": 214,
+      "height": 19
+    }
+  },
+  {
+    "id": "e88",
+    "parent": "e86",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Recommended",
+    "painted": true,
+    "trimmed": false,
+    "size": "96x16",
+    "rect": {
+      "x": 957,
+      "y": 217,
+      "width": 96,
+      "height": 17
+    }
+  },
+  {
+    "id": "e89",
+    "parent": "e86",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Import the other 2,386 and list the skipped rows.",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x32",
+    "rect": {
+      "x": 957,
+      "y": 238,
+      "width": 214,
+      "height": 35
+    }
+  },
+  {
+    "id": "e90",
+    "parent": "e85",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "232x104",
+    "rect": {
+      "x": 1185,
+      "y": 183,
+      "width": 232,
+      "height": 101
+    }
+  },
+  {
+    "id": "e91",
+    "parent": "e90",
+    "tag": "b",
+    "role": "",
+    "label": "",
+    "text": "Stop the import",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x16",
+    "rect": {
+      "x": 1194,
+      "y": 194,
+      "width": 214,
+      "height": 19
+    }
+  },
+  {
+    "id": "e92",
+    "parent": "e90",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Nothing is imported until the rows are fixed.",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x32",
+    "rect": {
+      "x": 1194,
+      "y": 217,
+      "width": 214,
+      "height": 35
+    }
+  },
+  {
+    "id": "e93",
+    "parent": "e85",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "232x64",
+    "rect": {
+      "x": 948,
+      "y": 289,
+      "width": 232,
+      "height": 63
+    }
+  },
+  {
+    "id": "e94",
+    "parent": "e93",
+    "tag": "b",
+    "role": "",
+    "label": "",
+    "text": "Other...",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x16",
+    "rect": {
+      "x": 957,
+      "y": 300,
+      "width": 214,
+      "height": 19
+    }
+  },
+  {
+    "id": "e95",
+    "parent": "e93",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Write your own answer.",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x16",
+    "rect": {
+      "x": 957,
+      "y": 323,
+      "width": 214,
+      "height": 18
+    }
+  },
+  {
+    "id": "e96",
+    "parent": "e81",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Your answer goes to the subsession that asked. The task keeps its place in Needs you until every question is answered.",
+    "painted": false,
+    "trimmed": false,
+    "size": "488x32",
+    "rect": {
+      "x": 939,
+      "y": 376,
+      "width": 487,
+      "height": 35
+    }
+  },
+  {
+    "id": "e97",
+    "parent": "e81",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "Subsessions · 4 · 1 needs you, 1 running, 1 queued, 1 done",
+    "painted": false,
+    "trimmed": false,
+    "size": "488x16",
+    "rect": {
+      "x": 939,
+      "y": 422,
+      "width": 487,
+      "height": 17
+    }
+  },
+  {
+    "id": "e98",
+    "parent": "e81",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "488x232",
+    "rect": {
+      "x": 939,
+      "y": 450,
+      "width": 487,
+      "height": 233
+    }
+  },
+  {
+    "id": "e99",
+    "parent": "e98",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "488x56",
+    "rect": {
+      "x": 940,
+      "y": 451,
+      "width": 485,
+      "height": 59
+    }
+  },
+  {
+    "id": "e100",
+    "parent": "e99",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Check the importer on staging",
+    "painted": false,
+    "trimmed": false,
+    "size": "368x40",
+    "rect": {
+      "x": 952,
+      "y": 461,
+      "width": 367,
+      "height": 38
+    }
+  },
+  {
+    "parent": "e100",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Check the importer on staging",
+    "trimmed": false,
+    "id": "t27",
+    "size": "200x16",
+    "rect": {
+      "x": 952,
+      "y": 462,
+      "width": 199,
+      "height": 16
+    }
+  },
+  {
+    "id": "e101",
+    "parent": "e100",
+    "tag": "small",
+    "role": "",
+    "label": "",
+    "text": "Asked 12 min ago · Studio Mac",
+    "painted": false,
+    "trimmed": false,
+    "size": "368x16",
+    "rect": {
+      "x": 952,
+      "y": 483,
+      "width": 367,
+      "height": 16
+    }
+  },
+  {
+    "id": "e102",
+    "parent": "e99",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Needs you",
+    "painted": true,
+    "trimmed": false,
+    "size": "80x24",
+    "rect": {
+      "x": 1330,
+      "y": 470,
+      "width": 83,
+      "height": 20
+    }
+  },
+  {
+    "id": "e103",
+    "parent": "e98",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "488x56",
+    "rect": {
+      "x": 940,
+      "y": 509,
+      "width": 485,
+      "height": 59
+    }
+  },
+  {
+    "id": "e104",
+    "parent": "e103",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Map the old customer fields",
+    "painted": false,
+    "trimmed": false,
+    "size": "384x40",
+    "rect": {
+      "x": 952,
+      "y": 519,
+      "width": 380,
+      "height": 38
+    }
+  },
+  {
+    "parent": "e104",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Map the old customer fields",
+    "trimmed": false,
+    "id": "t32",
+    "size": "184x16",
+    "rect": {
+      "x": 952,
+      "y": 520,
+      "width": 182,
+      "height": 16
+    }
+  },
+  {
+    "id": "e105",
+    "parent": "e104",
+    "tag": "small",
+    "role": "",
+    "label": "",
+    "text": "Started 14:31 · Studio Mac",
+    "painted": false,
+    "trimmed": false,
+    "size": "384x16",
+    "rect": {
+      "x": 952,
+      "y": 540,
+      "width": 380,
+      "height": 17
+    }
+  },
+  {
+    "id": "e106",
+    "parent": "e103",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Running",
+    "painted": true,
+    "trimmed": false,
+    "size": "72x24",
+    "rect": {
+      "x": 1343,
+      "y": 528,
+      "width": 70,
+      "height": 20
+    }
+  },
+  {
+    "id": "e107",
+    "parent": "e98",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "488x56",
+    "rect": {
+      "x": 940,
+      "y": 567,
+      "width": 485,
+      "height": 58
+    }
+  },
+  {
+    "id": "e108",
+    "parent": "e107",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Review the importer code",
+    "painted": false,
+    "trimmed": false,
+    "size": "384x40",
+    "rect": {
+      "x": 952,
+      "y": 577,
+      "width": 384,
+      "height": 37
+    }
+  },
+  {
+    "parent": "e108",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Review the importer code",
+    "trimmed": false,
+    "id": "t37",
+    "size": "168x16",
+    "rect": {
+      "x": 952,
+      "y": 578,
+      "width": 168,
+      "height": 16
+    }
+  },
+  {
+    "id": "e109",
+    "parent": "e108",
+    "tag": "small",
+    "role": "",
+    "label": "",
+    "text": "Starts after the mapping",
+    "painted": false,
+    "trimmed": false,
+    "size": "384x16",
+    "rect": {
+      "x": 952,
+      "y": 598,
+      "width": 384,
+      "height": 16
+    }
+  },
+  {
+    "id": "e110",
+    "parent": "e107",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Queued",
+    "painted": true,
+    "trimmed": false,
+    "size": "64x24",
+    "rect": {
+      "x": 1347,
+      "y": 585,
+      "width": 66,
+      "height": 21
+    }
+  },
+  {
+    "id": "e111",
+    "parent": "e98",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "488x56",
+    "rect": {
+      "x": 940,
+      "y": 624,
+      "width": 485,
+      "height": 58
+    }
+  },
+  {
+    "id": "e112",
+    "parent": "e111",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Write the importer tests",
+    "painted": false,
+    "trimmed": false,
+    "size": "400x40",
+    "rect": {
+      "x": 952,
+      "y": 634,
+      "width": 400,
+      "height": 38
+    }
+  },
+  {
+    "parent": "e112",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Write the importer tests",
+    "trimmed": false,
+    "id": "t42",
+    "size": "160x16",
+    "rect": {
+      "x": 952,
+      "y": 635,
+      "width": 157,
+      "height": 16
+    }
+  },
+  {
+    "id": "e113",
+    "parent": "e112",
+    "tag": "small",
+    "role": "",
+    "label": "",
+    "text": "Finished 14:20 · Laptop",
+    "painted": false,
+    "trimmed": false,
+    "size": "400x16",
+    "rect": {
+      "x": 952,
+      "y": 655,
+      "width": 400,
+      "height": 17
+    }
+  },
+  {
+    "id": "e114",
+    "parent": "e111",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Done",
+    "painted": true,
+    "trimmed": false,
+    "size": "48x24",
+    "rect": {
+      "x": 1363,
+      "y": 643,
+      "width": 50,
+      "height": 20
+    }
+  },
+  {
+    "id": "e115",
+    "parent": "e81",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "History",
+    "painted": false,
+    "trimmed": false,
+    "size": "488x16",
+    "rect": {
+      "x": 939,
+      "y": 698,
+      "width": 487,
+      "height": 18
+    }
+  },
+  {
+    "id": "e116",
+    "parent": "e81",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "488x56",
+    "rect": {
+      "x": 939,
+      "y": 727,
+      "width": 487,
+      "height": 59
+    }
+  },
+  {
+    "id": "e117",
+    "parent": "e116",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "14:05",
+    "painted": false,
+    "trimmed": false,
+    "size": "40x16",
+    "rect": {
+      "x": 939,
+      "y": 727,
+      "width": 36,
+      "height": 16
+    }
+  },
+  {
+    "id": "e118",
+    "parent": "e116",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "You asked for this task in chat",
+    "painted": false,
+    "trimmed": false,
+    "size": "448x16",
+    "rect": {
+      "x": 975,
+      "y": 727,
+      "width": 451,
+      "height": 16
+    }
+  },
+  {
+    "id": "e119",
+    "parent": "e116",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "14:07",
+    "painted": false,
+    "trimmed": false,
+    "size": "40x16",
+    "rect": {
+      "x": 939,
+      "y": 748,
+      "width": 36,
+      "height": 16
+    }
+  },
+  {
+    "id": "e120",
+    "parent": "e116",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "The session started 4 subsessions",
+    "painted": false,
+    "trimmed": false,
+    "size": "448x16",
+    "rect": {
+      "x": 975,
+      "y": 748,
+      "width": 451,
+      "height": 16
+    }
+  },
+  {
+    "id": "e121",
+    "parent": "e116",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "14:39",
+    "painted": false,
+    "trimmed": false,
+    "size": "40x16",
+    "rect": {
+      "x": 939,
+      "y": 769,
+      "width": 36,
+      "height": 17
+    }
+  },
+  {
+    "id": "e122",
+    "parent": "e116",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Check the importer on staging asked a question",
+    "painted": false,
+    "trimmed": false,
+    "size": "448x16",
+    "rect": {
+      "x": 975,
+      "y": 769,
+      "width": 451,
+      "height": 17
+    }
+  }
+]

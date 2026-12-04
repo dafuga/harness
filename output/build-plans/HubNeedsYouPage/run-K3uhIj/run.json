@@ -1,0 +1,1142 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubNeedsYouPage",
+    "designRevision": "3d71a605622755b385380191585e42c52c68ab42",
+    "approvalItem": "jdnj8fnas0",
+    "imageFolder": "output/build-plans/HubNeedsYouPage/run-K3uhIj",
+    "pictures": [
+      {
+        "name": "HubNeedsYouPage",
+        "file": "artboard-0.png",
+        "sha256": "c8db578d18b5e6e62352d750a3a315151c4cea4bed48411e0f4b57baf19f2807",
+        "width": 1440,
+        "height": 640,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "121f78d8a1ffc0aeeb7aa4b5b9ac307226cd34d77365674e15d676dce06b50eb",
+        "width": 1440,
+        "height": 640,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Open questions list",
+        "file": "main-0.png",
+        "sha256": "00cb0fcd72a45c23d7d10a9e20d7a7e7e4b884de213373c13ed426f91934f23d",
+        "width": 1220,
+        "height": 272,
+        "x": 220,
+        "y": 78
+      },
+      {
+        "name": "Question card",
+        "file": "main-1.png",
+        "sha256": "4e9bc6728c34c6c7743fe1a091a209c82cb90f19c7f06c2ae824148c6b199e3b",
+        "width": 383,
+        "height": 254,
+        "x": 248,
+        "y": 96
+      },
+      {
+        "name": "Question card choice buttons",
+        "file": "main-2.png",
+        "sha256": "27654c89566173a68f20b474f7dd2af7695193cec4858d8111d30d68493f6e50",
+        "width": 349,
+        "height": 87,
+        "x": 265,
+        "y": 204
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "cefbdb192accdf3239d217bd18e3335460dae5097b4c2860f1056513a24575a6",
+        "width": 136,
+        "height": 35,
+        "x": 248,
+        "y": 24
+      },
+      {
+        "name": "Status chip",
+        "file": "shared-1.png",
+        "sha256": "0ba62e58994196cac56825fe25321da93656857ee6972885d787ba6284712c0c",
+        "width": 34,
+        "height": 31,
+        "x": 385,
+        "y": 26
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-2.png",
+        "sha256": "4e9bc6728c34c6c7743fe1a091a209c82cb90f19c7f06c2ae824148c6b199e3b",
+        "width": 383,
+        "height": 254,
+        "x": 248,
+        "y": 96
+      },
+      {
+        "name": "Open question card",
+        "file": "shared-3.png",
+        "sha256": "4e9bc6728c34c6c7743fe1a091a209c82cb90f19c7f06c2ae824148c6b199e3b",
+        "width": 383,
+        "height": 254,
+        "x": 248,
+        "y": 96
+      },
+      {
+        "name": "Question list row",
+        "file": "shared-4.png",
+        "sha256": "9f9f996e726bc568bf4fd6e7b8cb9cc582f8cf7d630bba8d640893195eb7c0ed",
+        "width": 349,
+        "height": 178,
+        "x": 265,
+        "y": 113
+      },
+      {
+        "name": "Question list",
+        "file": "shared-5.png",
+        "sha256": "9f87b201e4f7a5b94745ba109449dc89d369f07b0f7138e77d8a748e8c71279d",
+        "width": 1164,
+        "height": 254,
+        "x": 248,
+        "y": 96
+      },
+      {
+        "name": "Topic and age pair",
+        "file": "shared-6.png",
+        "sha256": "f8adff8df5cb0cfd890ee99b68196f6b7dca659da0ec3fe07502d01f27c334ce",
+        "width": 349,
+        "height": 33,
+        "x": 265,
+        "y": 113
+      },
+      {
+        "name": "Choice option group",
+        "file": "shared-7.png",
+        "sha256": "e66fcc41a11dad4e197e30a7a8ef5d1cf889043d070d73c1356ea3d2f7015aeb",
+        "width": 350,
+        "height": 129,
+        "x": 655,
+        "y": 204
+      },
+      {
+        "name": "Choice button",
+        "file": "shared-8.png",
+        "sha256": "848a329cac7480db9f79e111870a6dbe54188871eb907492eedfde9953b32425",
+        "width": 349,
+        "height": 45,
+        "x": 265,
+        "y": 246
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0026295,
+          "minutes": 0.3194748745,
+          "usage": {
+            "input_tokens": 7110,
+            "output_tokens": 3837,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001392,
+          "minutes": 0.17205858185000003,
+          "usage": {
+            "input_tokens": 4060,
+            "output_tokens": 1972,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0065325,
+          "minutes": 1.10915696385,
+          "usage": {
+            "input_tokens": 4345,
+            "output_tokens": 12196,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0028702,
+          "minutes": 0.3895772370666666,
+          "usage": {
+            "input_tokens": 4142,
+            "output_tokens": 4912,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005742,
+          "minutes": 0.20638935900000022,
+          "usage": {
+            "input_tokens": 2787,
+            "output_tokens": 591,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010816,
+          "minutes": 0.5155965168166665,
+          "usage": {
+            "input_tokens": 3791,
+            "output_tokens": 1405,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011034,
+          "minutes": 0.5479813940833332,
+          "usage": {
+            "input_tokens": 4629,
+            "output_tokens": 1281,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007649,
+          "minutes": 0.13083335851666683,
+          "usage": {
+            "input_tokens": 3294,
+            "output_tokens": 871,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0004535,
+          "minutes": 0.11086657895000002,
+          "usage": {
+            "input_tokens": 2310,
+            "output_tokens": 445,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 3.5019348646333337,
+      "costUsd": 0.0174018,
+      "artboard": "designs/hub-needs-you-page/Desktop.html",
+      "artboardBlob": "455495ee6b048f3ca24826b5541e708fdf4090aa"
+    },
+    "main": [
+      {
+        "name": "HubNeedsYouPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Open questions list",
+        "description": "Page section under the header that lists the three open questions with choices, stacked vertically in a 1224x272 region. Contains the question cards and nothing else.",
+        "usedBy": [
+          "HubNeedsYouPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Question card",
+        "description": "Reusable article card (376x248) for one open question. Each card shows a metadata row with the source label (for example Atlas · release) and relative age with a clock icon, a question heading, and a stack of choice buttons. Repeated three times in the open questions list.",
+        "usedBy": [
+          "HubNeedsYouPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Question card choice buttons",
+        "description": "Reusable choice button group inside each question card, stacked full-width (344x40 each). Each button presents one option; a Recommended tag marks the suggested option. Used for two-option and three-option questions.",
+        "usedBy": [
+          "HubNeedsYouPage"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Text heading that names a block: the page title \"Needs you\" in the page header, and each open question's bold question text.",
+        "usedBy": [
+          "HubNeedsYouPage",
+          "Open question card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Status chip",
+        "description": "Small chip showing a count or label: the count \"3\" beside the page title and the \"Recommended\" label inside a choice button.",
+        "usedBy": [
+          "HubNeedsYouPage",
+          "Choice button"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Container box that wraps one open question's content, rough size 376x248, holding the topic line, question text, and choice buttons.",
+        "usedBy": [
+          "Open question card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Open question card",
+        "description": "Card built on the card frame for one open question: a topic and age line at the top, the question heading, and a group of choice buttons. Three appear in the open questions region.",
+        "usedBy": [
+          "Question list row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Question list row",
+        "description": "Repeated entry in the open questions list, one per open question; each entry is an open question card.",
+        "usedBy": [
+          "Question list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Question list",
+        "description": "Group of open questions shown in the main content area, rough size 1224x272, with no visible heading of its own.",
+        "usedBy": [
+          "Open questions list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Topic and age pair",
+        "description": "Label and value pair at the top of an open question card: the topic label (for example \"Atlas · release\") and the age value (for example \"12 min ago\") with a small clock icon.",
+        "usedBy": [
+          "Open question card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Choice option group",
+        "description": "Group of answer buttons for one question, holding two or three option buttons, rough size 344x120 for the three-option case.",
+        "usedBy": [
+          "Question card choice buttons"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Choice button",
+        "description": "Button sized about 344x40 offering one answer to a question, showing an option label such as \"Deploy now\", \"Wait until morning\", \"Three columns\", or \"Table\", and optionally a Recommended status chip.",
+        "usedBy": [
+          "Choice option group"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Hub Home reading store",
+        "description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot, which supplies the open questions shown on the page.",
+        "usedBy": [
+          "Open questions list",
+          "Needs you page header"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home projection client",
+        "description": "Reads the authenticated Hub Home projection and exposes its asks only when the account is granted access.",
+        "usedBy": [
+          "Hub Home reading store"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Shared Hub Home context",
+        "description": "Provides and retrieves the single Hub Home reading, snapshot cache and live ask updates to the Needs you page.",
+        "usedBy": [
+          "Needs you page"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Open question selection helper",
+        "description": "Filters asks down to open questions that have choices, leaves out blocked work, orders them, and derives the count shown in the page header.",
+        "usedBy": [
+          "Open questions list",
+          "Needs you page header"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Ask age and wording helper",
+        "description": "Formats each question's relative age label and the card wording that goes with it.",
+        "usedBy": [
+          "Question card"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Answer question action",
+        "description": "Sends the option chosen on a question card for that ask and refreshes the snapshot once the answer is recorded.",
+        "usedBy": [
+          "Question card choice buttons"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubNeedsYouPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 640
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 640
+        },
+        "artboard": "designs/hub-needs-you-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 640
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubNeedsYouPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full page is visible: sidebar nav, header, subtitle, and all three question cards with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c8db578d18b5e6e62352d750a3a315151c4cea4bed48411e0f4b57baf19f2807",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "121f78d8a1ffc0aeeb7aa4b5b9ac307226cd34d77365674e15d676dce06b50eb"
+      },
+      {
+        "name": "Open questions list",
+        "image": "main-0.png",
+        "elementIds": [
+          "e57"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all three question cards stacked in the section, with their borders and bottom edges visible, and no header or other content beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "00cb0fcd72a45c23d7d10a9e20d7a7e7e4b884de213373c13ed426f91934f23d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Question card",
+        "image": "main-1.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete Atlas card with metadata row, heading, both choice buttons, and the card's rounded border and bottom padding.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4e9bc6728c34c6c7743fe1a091a209c82cb90f19c7f06c2ae824148c6b199e3b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Question card choice buttons",
+        "image": "main-2.png",
+        "elementIds": [
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows both stacked choice buttons (Deploy now with Recommended tag, and Wait until morning) in full, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "27654c89566173a68f20b474f7dd2af7695193cec4858d8111d30d68493f6e50",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full text 'Needs you' with its edges intact, and the count badge beside it is correctly left out.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cefbdb192accdf3239d217bd18e3335460dae5097b4c2860f1056513a24575a6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status chip",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e55"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole round chip with the count \"3\" inside it, and nothing beside it. The chip is complete.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0ba62e58994196cac56825fe25321da93656857ee6972885d787ba6284712c0c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full card with its border on all sides, the topic line, the question heading, and both choice buttons. Nothing is cut off and no neighbouring content is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4e9bc6728c34c6c7743fe1a091a209c82cb90f19c7f06c2ae824148c6b199e3b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Open question card",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete open question card with its topic and age line, question heading, and the choice group. The card border is intact on every side.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4e9bc6728c34c6c7743fe1a091a209c82cb90f19c7f06c2ae824148c6b199e3b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Question list row",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e59",
+          "e65",
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows one complete open question card: the Atlas · release chip, the 12 min ago timestamp, the full two-line heading, and both answer options with their Recommended badge. The card's contents are all its own, and nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9f9f996e726bc568bf4fd6e7b8cb9cc582f8cf7d630bba8d640893195eb7c0ed",
+        "priorFailures": [
+          "unrelated: Question list row has the same picture as Card frame: each part must picture its own element."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Question list",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e58",
+          "e72",
+          "e88"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all three open question cards side by side, each with its topic line, question, and choice buttons. No heading or other neighbouring part is included, and no card is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9f87b201e4f7a5b94745ba109449dc89d369f07b0f7138e77d8a748e8c71279d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Topic and age pair",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e59"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the topic chip \"Atlas · release\" and the \"12 min ago\" value with its clock icon, all within the crop and nothing beyond the pair.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f8adff8df5cb0cfd890ee99b68196f6b7dca659da0ec3fe07502d01f27c334ce",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Choice option group",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e80"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full group of three option buttons (Three columns with Recommended chip, One list, Table) with no clipping of the group's edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e66fcc41a11dad4e197e30a7a8ef5d1cf889043d070d73c1356ea3d2f7015aeb",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Choice button",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one complete button with the \"Wait until morning\" label and its full rounded border, with no chip or neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "848a329cac7480db9f79e111870a6dbe54188871eb907492eedfde9953b32425",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 14,
+    "layout": 1,
+    "main": 4,
+    "shared": 9,
+    "behaviors": 6,
+    "chargedAttempts": 9
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubNeedsYouPage.json",
+    "artboards": [
+      {
+        "name": "Needs you: desktop",
+        "path": "designs/hub-needs-you-page/Desktop.html",
+        "blob": "455495ee6b048f3ca24826b5541e708fdf4090aa"
+      },
+      {
+        "name": "Needs you: phone",
+        "path": "designs/hub-needs-you-page/Phone.html",
+        "blob": "8336af77b9bd08f7fd90163a054e5dc6da1cd823"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Hub Home reading store",
+          "description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot, which supplies the open questions shown on the page.",
+          "usedBy": [
+            "Open questions list",
+            "Needs you page header"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Hub Home projection client",
+          "description": "Reads the authenticated Hub Home projection and exposes its asks only when the account is granted access.",
+          "usedBy": [
+            "Hub Home reading store"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Shared Hub Home context",
+          "description": "Provides and retrieves the single Hub Home reading, snapshot cache and live ask updates to the Needs you page.",
+          "usedBy": [
+            "Needs you page"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Open question selection helper",
+          "description": "Filters asks down to open questions that have choices, leaves out blocked work, orders them, and derives the count shown in the page header.",
+          "usedBy": [
+            "Open questions list",
+            "Needs you page header"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Ask age and wording helper",
+          "description": "Formats each question's relative age label and the card wording that goes with it.",
+          "usedBy": [
+            "Question card"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Answer question action",
+          "description": "Sends the option chosen on a question card for that ask and refreshes the snapshot once the answer is recorded.",
+          "usedBy": [
+            "Question card choice buttons"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Open questions list",
+          "description": "Page section under the header that lists the three open questions with choices, stacked vertically in a 1224x272 region. Contains the question cards and nothing else."
+        },
+        {
+          "name": "Question card",
+          "description": "Reusable article card (376x248) for one open question. Each card shows a metadata row with the source label (for example Atlas · release) and relative age with a clock icon, a question heading, and a stack of choice buttons. Repeated three times in the open questions list."
+        },
+        {
+          "name": "Question card choice buttons",
+          "description": "Reusable choice button group inside each question card, stacked full-width (344x40 each). Each button presents one option; a Recommended tag marks the suggested option. Used for two-option and three-option questions."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Text heading that names a block: the page title \"Needs you\" in the page header, and each open question's bold question text.",
+          "usedBy": [
+            "HubNeedsYouPage",
+            "Open question card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status chip",
+          "description": "Small chip showing a count or label: the count \"3\" beside the page title and the \"Recommended\" label inside a choice button.",
+          "usedBy": [
+            "HubNeedsYouPage",
+            "Choice button"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Container box that wraps one open question's content, rough size 376x248, holding the topic line, question text, and choice buttons.",
+          "usedBy": [
+            "Open question card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Open question card",
+          "description": "Card built on the card frame for one open question: a topic and age line at the top, the question heading, and a group of choice buttons. Three appear in the open questions region.",
+          "usedBy": [
+            "Question list row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Question list row",
+          "description": "Repeated entry in the open questions list, one per open question; each entry is an open question card.",
+          "usedBy": [
+            "Question list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Question list",
+          "description": "Group of open questions shown in the main content area, rough size 1224x272, with no visible heading of its own.",
+          "usedBy": [
+            "Open questions list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Topic and age pair",
+          "description": "Label and value pair at the top of an open question card: the topic label (for example \"Atlas · release\") and the age value (for example \"12 min ago\") with a small clock icon.",
+          "usedBy": [
+            "Open question card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Choice option group",
+          "description": "Group of answer buttons for one question, holding two or three option buttons, rough size 344x120 for the three-option case.",
+          "usedBy": [
+            "Question card choice buttons"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Choice button",
+          "description": "Button sized about 344x40 offering one answer to a question, showing an option label such as \"Deploy now\", \"Wait until morning\", \"Three columns\", or \"Table\", and optionally a Recommended status chip.",
+          "usedBy": [
+            "Choice option group"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubNeedsYouPage",
+      "file": "artboard-0.png",
+      "sha256": "c8db578d18b5e6e62352d750a3a315151c4cea4bed48411e0f4b57baf19f2807",
+      "width": 1440,
+      "height": 640,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "121f78d8a1ffc0aeeb7aa4b5b9ac307226cd34d77365674e15d676dce06b50eb",
+      "width": 1440,
+      "height": 640,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Open questions list",
+      "file": "main-0.png",
+      "sha256": "00cb0fcd72a45c23d7d10a9e20d7a7e7e4b884de213373c13ed426f91934f23d",
+      "width": 1220,
+      "height": 272,
+      "x": 220,
+      "y": 78
+    },
+    {
+      "name": "Question card",
+      "file": "main-1.png",
+      "sha256": "4e9bc6728c34c6c7743fe1a091a209c82cb90f19c7f06c2ae824148c6b199e3b",
+      "width": 383,
+      "height": 254,
+      "x": 248,
+      "y": 96
+    },
+    {
+      "name": "Question card choice buttons",
+      "file": "main-2.png",
+      "sha256": "27654c89566173a68f20b474f7dd2af7695193cec4858d8111d30d68493f6e50",
+      "width": 349,
+      "height": 87,
+      "x": 265,
+      "y": 204
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "cefbdb192accdf3239d217bd18e3335460dae5097b4c2860f1056513a24575a6",
+      "width": 136,
+      "height": 35,
+      "x": 248,
+      "y": 24
+    },
+    {
+      "name": "Status chip",
+      "file": "shared-1.png",
+      "sha256": "0ba62e58994196cac56825fe25321da93656857ee6972885d787ba6284712c0c",
+      "width": 34,
+      "height": 31,
+      "x": 385,
+      "y": 26
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-2.png",
+      "sha256": "4e9bc6728c34c6c7743fe1a091a209c82cb90f19c7f06c2ae824148c6b199e3b",
+      "width": 383,
+      "height": 254,
+      "x": 248,
+      "y": 96
+    },
+    {
+      "name": "Open question card",
+      "file": "shared-3.png",
+      "sha256": "4e9bc6728c34c6c7743fe1a091a209c82cb90f19c7f06c2ae824148c6b199e3b",
+      "width": 383,
+      "height": 254,
+      "x": 248,
+      "y": 96
+    },
+    {
+      "name": "Question list row",
+      "file": "shared-4.png",
+      "sha256": "9f9f996e726bc568bf4fd6e7b8cb9cc582f8cf7d630bba8d640893195eb7c0ed",
+      "width": 349,
+      "height": 178,
+      "x": 265,
+      "y": 113
+    },
+    {
+      "name": "Question list",
+      "file": "shared-5.png",
+      "sha256": "9f87b201e4f7a5b94745ba109449dc89d369f07b0f7138e77d8a748e8c71279d",
+      "width": 1164,
+      "height": 254,
+      "x": 248,
+      "y": 96
+    },
+    {
+      "name": "Topic and age pair",
+      "file": "shared-6.png",
+      "sha256": "f8adff8df5cb0cfd890ee99b68196f6b7dca659da0ec3fe07502d01f27c334ce",
+      "width": 349,
+      "height": 33,
+      "x": 265,
+      "y": 113
+    },
+    {
+      "name": "Choice option group",
+      "file": "shared-7.png",
+      "sha256": "e66fcc41a11dad4e197e30a7a8ef5d1cf889043d070d73c1356ea3d2f7015aeb",
+      "width": 350,
+      "height": 129,
+      "x": 655,
+      "y": 204
+    },
+    {
+      "name": "Choice button",
+      "file": "shared-8.png",
+      "sha256": "848a329cac7480db9f79e111870a6dbe54188871eb907492eedfde9953b32425",
+      "width": 349,
+      "height": 45,
+      "x": 265,
+      "y": 246
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, a\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/development-tooling/hub-metadata/hubMetadata.ts: Load or reuse one pinned metadata bundle into the authorized source context.\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconnects as the same devi\n- packages/hub/src/utils/networking-security/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/routes/api/hub-home/agents/+server.ts: Owns the /api/hub-home/agents HTTP endpoint.\n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/services/networking-security/linkedHomeChat.ts: Owns the linkedHomeChat service workflow.\n- packages/hub/src/utils/git-source-history/hubHistory.ts: Read one page of source history and expose commit events with completeness metadata.\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/downloads/[asset]/+server.ts: Stream the single vetted Mac archive at /downloads/Harness-mac-arm64.zip from a dedicated private R2 binding.\n- packages/hub/src/utils/accounts-access/authFail.ts: Create stable authentication error codes with their mapped HTTP status.\n- packages/hub/src/utils/accounts-access/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/utils/public-site/publishedDownload.ts: Check whether a same-origin public file is currently available with its expected media type.\n- packages/hub/src/utils/verification-evidence/authConfig.ts: Validate supplied authentication settings and disable unavailable integrations without fallback credentials.\n- packages/hub/src/adapters/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/lib/networking-security/hubLiveUpdates.ts: Owns the hubLiveUpdates library module.\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\n- packages/hub/src/repositories/projects-sessions/SessionRepository.ts: Owns the SessionRepository persistence boundary.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\nApproved primary design for HubNeedsYouPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||224x640\ne3|e2|div||||192x40\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|112x24\ne7|e2|nav||Main||192x248\ne8|e7|div||||192x32\ne9|e8|svg||||16x16\ne12|e8|span|||Home|192x32\ne13|e7|div||||192x32\ne14|e13|svg||||16x16\ne17|e13|span|||Tasks|120x24\ne18|e13|span|||3|24x24\ne19|e7|div||||192x32\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|120x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x32\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|152x24\ne30|e7|div||||192x32\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|152x24\ne34|e7|div||||192x32\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|152x24\ne39|e7|div||||192x32\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|152x24\ne44|e2|div||||192x48\ne45|e44|div||||192x32\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|152x24\ne51|e1|main||||1224x640\ne52|e51|header||||1224x80\ne53|e52|div||||1160x24\ne54|e53|h1|||Needs you|128x24\ne55|e53|span|||3|24x24\ne56|e52|p|||Only open questions with choices. Blocked work is listed under Blockers.|1160x16\ne57|e51|section||Open questions||1224x272\ne58|e57|article||||376x248\ne59|e58|div||||344x24\ne60|e59|span|||Atlas · release|112x24\ne61|e59|span|||12 min ago|88x16\nt44|e61|text|||12 min ago|72x16\ne62|e61|svg||||16x16\ne65|e58|h2|||Deploy the Atlas release candidate to production now?|344x48\ne66|e58|div||||344x80\ne67|e66|button||||344x40\ne68|e67|span|||Deploy now|80x16\ne69|e67|span|||Recommended|112x24\ne70|e66|button||||344x40\ne71|e70|span|||Wait until morning|344x40\ne72|e57|article||||376x248\ne73|e72|div||||344x24\ne74|e73|span|||Borealis · tasks page|160x24\ne75|e73|span|||1 h ago|64x16\nt57|e75|text|||1 h ago|48x16\ne76|e75|svg||||16x16\ne79|e72|h2|||Which layout should the Tasks page use on desktop?|344x48\ne80|e72|div||||344x120\ne81|e80|button||||344x40\ne82|e81|span|||Three columns|96x16\ne83|e81|span|||Recommended|112x24\ne84|e80|button||||344x40\ne85|e84|span|||One list|344x40\ne86|e80|button||||344x40\ne87|e86|span|||Table|344x40\ne88|e57|article||||376x248\ne89|e88|div||||344x24\ne90|e89|span|||Cinder · sign-up test|160x24\ne91|e89|span|||3 h ago|64x16\nt72|e91|text|||3 h ago|48x16\ne92|e91|svg||||16x16\ne95|e88|h2|||Spend up to $5 on load tests before launch?|344x48\ne96|e88|div||||344x80\ne97|e96|button||||344x40\ne98|e97|span|||Run the tests|88x16\ne99|e97|span|||Recommended|112x24\ne100|e96|button||||344x40\ne101|e100|span|||Skip them|344x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Needs you: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x56\\ne2|e1|svg||||24x24\\ne5|e1|b|||Harness Hub|128x24\\ne6|-|main||||392x1048\\ne7|e6|div||||360x32\\ne8|e7|h1|||Needs you|144x32\\ne9|e7|span|||3|24x24\\ne10|e6|p|||Only open questions with choices. Blocked work is listed under Blockers.|360x40\\ne11|e6|section||||360x208\\ne12|e11|div||||328x16\\ne13|e12|span|||Atlas · release|104x16\\ne14|e12|span|||12 min ago|72x16\\ne15|e11|h2|||Deploy the Atlas release candidate to production now?|328x48\\ne16|e11|div||||328x48\\ne17|e16|span|||Deploy now|88x16\\ne18|e16|span|||Recommended|112x16\\ne19|e11|div|||Wait until morning|328x48\\ne20|e6|section||||360x264\\ne21|e20|div||||328x16\\ne22|e21|span|||Borealis · tasks page|152x16\\ne23|e21|span|||1 h ago|48x16\\ne24|e20|h2|||Which layout should the Tasks page use on desktop?|328x48\\ne25|e20|div||||328x48\\ne26|e25|span|||Three columns|112x16\\ne27|e25|span|||Recommended|112x16\\ne28|e20|div|||One list|328x48\\ne29|e20|div|||Table|328x48\\ne30|e6|section||||360x208\\ne31|e30|div||||328x16\\ne32|e31|span|||Cinder · sign-up test|152x16\\ne33|e31|span|||3 h ago|48x16\\ne34|e30|h2|||Spend up to $5 on load tests before launch?|328x48\\ne35|e30|div||||328x48\\ne36|e35|span|||Run the tests|104x16\\ne37|e35|span|||Recommended|112x16\\ne38|e30|div|||Skip them|328x48\\ne39|e6|nav||Main||360x208\\ne40|e39|a|||Home|176x48\\ne41|e39|a|||Tasks|176x48\\nt39|e41|text|||Tasks|48x16\\ne42|e41|span|||3|24x24\\ne43|e39|a|||Reminders|176x48\\nt42|e43|text|||Reminders|88x16\\ne44|e43|span|||2|24x24\\ne45|e39|a|||Agents|176x48\\ne46|e39|a|||Projects|176x48\\ne47|e39|a|||Scheduled|176x48\\ne48|e39|a|||Plans|176x48\\ne49|e39|a|||Settings|176x48\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0026295,
+    "minutes": 0.3194748745,
+    "usage": {
+      "input_tokens": 7110,
+      "output_tokens": 3837,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Hub Home reading store",
+        "description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot, which supplies the open questions shown on the page.",
+        "usedBy": [
+          "Open questions list",
+          "Needs you page header"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home projection client",
+        "description": "Reads the authenticated Hub Home projection and exposes its asks only when the account is granted access.",
+        "usedBy": [
+          "Hub Home reading store"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Shared Hub Home context",
+        "description": "Provides and retrieves the single Hub Home reading, snapshot cache and live ask updates to the Needs you page.",
+        "usedBy": [
+          "Needs you page"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Open question selection helper",
+        "description": "Filters asks down to open questions that have choices, leaves out blocked work, orders them, and derives the count shown in the page header.",
+        "usedBy": [
+          "Open questions list",
+          "Needs you page header"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Ask age and wording helper",
+        "description": "Formats each question's relative age label and the card wording that goes with it.",
+        "usedBy": [
+          "Question card"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Answer question action",
+        "description": "Sends the option chosen on a question card for that ask and refreshes the snapshot once the answer is recorded.",
+        "usedBy": [
+          "Question card choice buttons"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

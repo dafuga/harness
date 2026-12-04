@@ -1,0 +1,98 @@
+{
+  "components": [
+    {
+      "name": "Status chip",
+      "description": "Small label box holding one status word: Needs you (80x24 in the header and 80x24 in the first subsession row), Running (72x24), Queued (64x24), or Done (48x24).",
+      "usedBy": [
+        "Task header",
+        "Subsession row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Recommended tag",
+      "description": "Small 96x16 label reading Recommended, shown on the first answer choice (Skip the 14 rows).",
+      "usedBy": [
+        "Answer choice button"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Heading text at 488x16 that names a content group: Subsessions · 4 · 1 needs you, 1 running, 1 queued, 1 done, and History.",
+      "usedBy": [
+        "Subsessions list",
+        "History list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Bordered or filled box at 488x264 that encloses the question's content area.",
+      "usedBy": [
+        "Question card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Question card",
+      "description": "Specific card at 488x264 framed around the asked-by caption (Asked by a subsession · Check the importer on staging · waiting 12 min), the question text (14 rows on staging have no customer...), and the answer choices.",
+      "usedBy": [
+        "Open ask card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Answer choice button",
+      "description": "Clickable option box showing a bold option title and a description line. Three instances: Skip the 14 rows (232x104, with Recommended tag), Stop the import (232x104), and Other... (232x64, Write your own answer.).",
+      "usedBy": [
+        "Ask option"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Row list",
+      "description": "Container of repeated rows, shown twice: the subsessions block (488x232) holding four subsession rows, and the history block (488x56) holding timestamped entries.",
+      "usedBy": [
+        "Subsessions list",
+        "History list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Subsession row",
+      "description": "One repeated subsession entry at 488x56 showing a title (for example Check the importer on staging), a small caption with time and machine (for example Asked 12 min ago · Studio Mac), and a status chip.",
+      "usedBy": [
+        "Subsessions list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "History entry row",
+      "description": "One repeated history entry showing a timestamp and an event sentence. Three instances: 14:05, 14:07, and 14:39.",
+      "usedBy": [
+        "History list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label value pair",
+      "description": "A timestamp label (40x16, for example 14:05) paired with the event text value (448x16, for example You asked for this task in chat).",
+      "usedBy": [
+        "History entry row"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
