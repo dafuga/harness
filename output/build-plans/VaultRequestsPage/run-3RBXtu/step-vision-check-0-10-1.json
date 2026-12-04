@@ -1,0 +1,50 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Pending request row\",\"description\":\"Full-width button row showing a request title ('Sign in to github.com', 'Open AWS console', 'Import 14 passwords from Chrome'), a detail line beneath it, and a countdown value ('42s', '180s', '95s').\",\"contains\":[\"span: Sign in to github.com\",\"span: Atlas-Mac, tracker item TRK-2041, needs a verifi\",\"span: 42s\"],\"holdsWhole\":[\"button\"]},{\"name\":\"Done button\",\"description\":\"Text button labeled 'Done' in the top bar.\",\"contains\":[\"button: Done\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Refresh icon button\",\"description\":\"Icon-only button with the accessible label 'Refresh requests' and a 16x16 refresh icon, in the top bar.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":4}]",
+    "images": [
+      "8ba3a18a56a6a9912baa7a07a384a7d7463cfe809a18bc5ce9b18875cbf81fae",
+      "bf822f351cbb6913c4b6011a7ff7d5a543777c93d1ea83076c4a1950a0adb867",
+      "799e8803cf584f8f5f43efbf9d73dc178485b36582161fcbd618c6f41890f015"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0004958,
+    "minutes": 1.8109830333333337,
+    "usage": {
+      "input_tokens": 2628,
+      "output_tokens": 466,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Pending request row",
+        "problem": "none",
+        "reason": "Crop shows the full row: title 'Sign in to github.com', detail line, and '42s' countdown, with the row background intact at both edges."
+      },
+      {
+        "name": "Done button",
+        "problem": "none",
+        "reason": "Crop shows the whole 'Done' text button with its rounded border on all sides; nothing is cut off."
+      },
+      {
+        "name": "Refresh icon button",
+        "problem": "none",
+        "reason": "Crop shows the whole icon-only button with its rounded border and the refresh icon centered inside; no part is cut off."
+      }
+    ]
+  },
+  "validation": "passed"
+}

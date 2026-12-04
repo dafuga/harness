@@ -1,0 +1,91 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/verification-evidence/composeHubAuth.ts: Wire configured session, sign-in, email proof, native handoff and optional GitHub services.\n- packages/hub/src/utils/networking-security/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cookie.\n- packages/hub/src/services/installation-token-service/githubAppJwt.ts: Import an RSA app key and sign a short-lived GitHub App JWT.\n- packages/hub/src/utils/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cookie.\n- packages/hub/src/utils/networking-security/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/verification-evidence/githubAppJwt.ts: Import an RSA app key and sign a short-lived GitHub App JWT.\n- packages/hub/src/services/GithubGrantService.ts: Owns the GithubGrantService service workflow.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubAttachedRecord.ts: Validate the original record and its manifest identity and file declarations before projecting it.\n- packages/hub/src/utils/browser-bridge/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconnects as the same devi\n- packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\n- packages/hub/src/services/networking-security/linkedHomeChat.ts: Owns the linkedHomeChat service workflow.\n- packages/hub/src/services/request-session-service/authHttp.ts: Build uncached auth responses and validate bounded JSON requests and authentication headers.\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.\n- packages/hub/src/utils/networking-security/hub-catalog/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/routes/downloads/[asset]/+server.ts: Stream the single vetted Mac archive at /downloads/Harness-mac-arm64.zip from a dedicated private R2 binding.\n- packages/hub/src/services/accounts-access/LoginChallengeService.ts: Owns the LoginChallengeService service workflow.\n- packages/hub/src/services/networking-security/BrowserComputerService.ts: Owns the BrowserComputerService service workflow.\n- packages/hub/src/services/verification-evidence/email-proof-service/authSecrets.ts: Derive separate lookup and encryption keys and generate opaque or human-entered codes.\n- packages/hub/src/services/verification-evidence/email-proof-service/EmailProofService.ts: Owns the EmailProofService service workflow.\nApproved primary design for VaultRequestReviewDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne34|-|div|dialog|Review request||680x936\ne35|e34|div||||680x72\ne36|e35|h1|||Review request|144x24\ne37|e35|button||Close||40x40\ne38|e37|svg||||16x16\ne40|e34|div||||680x344\ne41|e40|h2|||Request|632x16\ne42|e40|div||||632x144\ne43|e42|div||||304x32\ne44|e43|div|||Broker|304x16\ne45|e43|div|||Atlas-Mac|304x16\ne46|e42|div||||304x32\ne47|e46|div|||Service|304x16\ne48|e46|div|||github.com|304x16\ne49|e42|div||||304x48\ne50|e49|div|||Action|304x16\ne51|e49|div|||Sign in|304x16\ne52|e42|div||||304x48\ne53|e52|div|||Account|304x16\ne54|e52|div|||daniel@github|304x16\ne55|e52|div|||Comes from the vault item 'GitHub'.|304x16\ne56|e42|div||||304x32\ne57|e56|div|||Tracker item|304x16\ne58|e56|div|||TRK-2041|304x16\ne59|e42|div||||304x32\ne60|e59|div|||Session|304x16\ne61|e59|div|||s-7f3a|304x16\ne62|e40|div|||Push the design branch for Harness UI Work|632x40\ne63|e40|div|||Verification code only · No password is sent|632x16\ne64|e40|div||||632x32\ne65|e64|span|||Time left|48x16\ne66|e64|span|||42s|48x24\ne67|e34|div||||680x320\ne68|e67|h2|||Session key fingerprint|632x16\ne69|e67|span|||SHA256:4f:9a:1c:7e:22:b0|632x40\ne70|e67|button|||Command details|632x40\nt36|e70|text|||Command details|632x40\ne71|e70|svg||||16x16\ne73|e67|div||||632x160\ne74|e73|div|||git|608x16\ne75|e73|div|||push|608x16\ne76|e73|div|||origin|608x16\ne77|e73|div|||design/j8xn9q-missing-screens|608x16\ne78|e73|div||||608x48\ne79|e78|div||||232x32\ne80|e79|div|||Directory|232x16\ne81|e79|div|||/home/harness/projects/harness|232x16\ne82|e78|div||||56x32\ne83|e82|div|||Linux UID|56x16\ne84|e82|div|||1001|56x16\ne85|e34|div||||680x112\ne86|e85|h2|||Required verification code|632x16\ne87|e85|input||One-time code||632x48\ne88|e34|div||||680x88\ne89|e88|button|||Approve with Touch ID|544x48\nt55|e89|text|||Approve with Touch ID|544x48\ne90|e89|svg||||16x16\ne92|e88|button|||Deny|80x48\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Review request: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|main|dialog|||392x1136\\ne2|e1|div||||40x8\\ne3|e1|header||||360x48\\ne4|e3|h1|||Review request|144x24\\ne5|e3|button||Close||48x48\\ne6|e5|svg||||16x16\\ne8|e1|section||||360x416\\ne9|e8|h2|||Request|328x24\\ne10|e8|div||||328x40\\ne11|e10|span|||Broker|40x24\\ne12|e10|span|||Atlas-Mac|72x24\\ne13|e8|div||||328x40\\ne14|e13|span|||Service|48x24\\ne15|e13|span|||github.com|80x24\\ne16|e8|div||||328x40\\ne17|e16|span|||Action|40x24\\ne18|e16|span|||Sign in|48x24\\ne19|e8|div||||328x56\\ne20|e19|span|||Account|56x24\\ne21|e19|span|||daniel@github|200x40\\nt20|e21|text|||daniel@github|96x16\\ne22|e21|span|||Comes from the vault item 'GitHub'.|200x16\\ne23|e8|div||||328x40\\ne24|e23|span|||Tracker item|80x24\\ne25|e23|span|||TRK-2041|72x24\\ne26|e8|div||||328x40\\ne27|e26|span|||Session|48x24\\ne28|e26|span|||s-7f3a|48x24\\ne29|e8|p|||Push the design branch for Harness UI Work|328x40\\ne30|e8|p|||Verification code only · No password is sent|328x24\\ne31|e8|div||||328x40\\ne32|e31|span|||Time left|56x24\\ne33|e31|span|||42s|24x24\\ne34|e1|section||||360x336\\ne35|e34|h2|||Session key fingerprint|328x24\\ne36|e34|p|||SHA256:4f:9a:1c:7e:22:b0|328x32\\ne37|e34|button||||328x48\\ne38|e37|span|||Command details|328x48\\ne39|e37|svg||||16x16\\ne41|e34|div||||328x104\\ne42|e41|span|||git|296x24\\ne43|e41|span|||push|296x24\\ne44|e41|span|||origin|296x24\\ne45|e41|span|||design/j8xn9q-missing-screens|296x24\\ne46|e34|div||||328x64\\ne47|e46|span|||Directory|64x24\\ne48|e46|span|||/home/harness/projects/harness|232x24\\ne49|e34|div||||328x40\\ne50|e49|span|||Linux UID|64x24\\ne51|e49|span|||1001|32x24\\ne52|e1|section||||360x136\\ne53|e52|h2|||Required verification code|328x24\\ne54|e52|label|||One-time code|328x16\\ne55|e52|input||||328x48\\ne56|e1|div||||360x104\\ne57|e56|button||Approve with Face ID|Approve with Face ID|360x48\\ne58|e56|button|||Deny|360x48\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0022208,
+    "minutes": 1.7592135909666666,
+    "usage": {
+      "input_tokens": 6858,
+      "output_tokens": 3070,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Vault request API client",
+        "description": "Fetches the pending vault request for review and submits the approve or deny decision over the signed-in browser's same-origin session.",
+        "usedBy": [
+          "VaultRequestReviewDialog request details",
+          "Approve and deny actions"
+        ],
+        "repoPath": "packages/hub/src/utils/browserApi.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Pending vault request store",
+        "description": "Holds the vault request under review, its loading and error state, and the latest refreshed copy of its details.",
+        "usedBy": [
+          "VaultRequestReviewDialog request details",
+          "Approval form"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Request detail formatter",
+        "description": "Pure helper that groups request fields into broker, service, account, tracker, and session rows and formats the key fingerprint, directory, and Linux UID for display.",
+        "usedBy": [
+          "VaultRequestReviewDialog request details",
+          "Command details disclosure"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Request expiry countdown",
+        "description": "Controller that counts down the seconds left on the request and marks it expired, which disables approval when time runs out.",
+        "usedBy": [
+          "VaultRequestReviewDialog time left",
+          "Approval form"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Approval form state",
+        "description": "Controller for the one-time verification code: validates entry, tracks whether approval is allowed, and toggles the command details disclosure.",
+        "usedBy": [
+          "Required verification code section",
+          "Command details disclosure",
+          "Approve and deny actions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Approve and deny actions",
+        "description": "Mutation actions that approve the request with Touch ID or a verification code, or deny it, and report success, failure, or expiry back to the dialog.",
+        "usedBy": [
+          "VaultRequestReviewDialog approval buttons"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,1174 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "VaultRequestsPage",
+    "designRevision": "22d3280a664900ee78d936529cc3b0df091925bd",
+    "approvalItem": "sb51mrrwbw",
+    "imageFolder": "output/build-plans/VaultRequestsPage/run-3RBXtu",
+    "pictures": [
+      {
+        "name": "VaultRequestsPage",
+        "file": "artboard-0.png",
+        "sha256": "5fc6dca5f5a76bec1c3ad797d37bd336d36aa80e227fa5f26cc39cdeec8434f6",
+        "width": 1440,
+        "height": 640,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "c1b8f0c691d77a6feb08047e649c16c071bbca3a9979ee8b69f65d385a7e394a",
+        "width": 1440,
+        "height": 640,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "layout-1.png",
+        "sha256": "19cfe471f3c4be97c88bb59e925349f3957e7657e3fd9131311534ceecd0b39b",
+        "width": 1208,
+        "height": 60,
+        "x": 232,
+        "y": 0
+      },
+      {
+        "name": "Brokers",
+        "file": "main-0.png",
+        "sha256": "36e6434502231a017f243f885a1049cd3148c3e7ff0c258742a174fcdf371f34",
+        "width": 368,
+        "height": 145,
+        "x": 1052,
+        "y": 72
+      },
+      {
+        "name": "Pending requests",
+        "file": "main-1.png",
+        "sha256": "9968e6815ba8725431e6b937de1457a3c19a0a0c4ec49d2d87af1a38ed4e57db",
+        "width": 794,
+        "height": 245,
+        "x": 252,
+        "y": 72
+      },
+      {
+        "name": "Latest login",
+        "file": "main-2.png",
+        "sha256": "950490783abb7a5bd15cbeb06ed3698a64fac6a5437a346d90b333bc46b48e72",
+        "width": 368,
+        "height": 95,
+        "x": 1052,
+        "y": 222
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "3ec51272a19fd98d32757f65036b0f4af82b1f8ce26bc0043825667e53d70fd0",
+        "width": 59,
+        "height": 27,
+        "x": 1069,
+        "y": 85
+      },
+      {
+        "name": "Broker list",
+        "file": "shared-1.png",
+        "sha256": "275fd94d6467a593ff6d0779d2eb31abe1a52b380987696f31be2db269661d15",
+        "width": 358,
+        "height": 96,
+        "x": 1057,
+        "y": 116
+      },
+      {
+        "name": "Broker row",
+        "file": "shared-2.png",
+        "sha256": "4f9138711d415f2b3561d59e900ea211abec88b07c272fe4e8109c1a4fab8faf",
+        "width": 358,
+        "height": 55,
+        "x": 1057,
+        "y": 116
+      },
+      {
+        "name": "Label and value pair",
+        "file": "shared-3.png",
+        "sha256": "61610ada60cb0409a02537b2904c33b25f3bfba699f9a2b466ee7bca21832c39",
+        "width": 334,
+        "height": 30,
+        "x": 1069,
+        "y": 128
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-4.png",
+        "sha256": "7f5fe6c9ef0e764c0770a0ce1edcbf67c0da173cfd5b19271ea7ba79a13c9848",
+        "width": 171,
+        "height": 30,
+        "x": 1232,
+        "y": 128
+      },
+      {
+        "name": "Pending request list",
+        "file": "shared-5.png",
+        "sha256": "6f456e7986005431a9a617cc7a52097bb7bc8f7a1f1a342363174bdc3bb9dd6d",
+        "width": 784,
+        "height": 189,
+        "x": 257,
+        "y": 116
+      },
+      {
+        "name": "Pending request row",
+        "file": "shared-6.png",
+        "sha256": "e87b846764ecc9712b0bfb16d630722adb8082b0a4d91e0da7b522364b11370f",
+        "width": 784,
+        "height": 69,
+        "x": 257,
+        "y": 116
+      },
+      {
+        "name": "Done button",
+        "file": "shared-7.png",
+        "sha256": "855de5532066f9632838c3fbeff2e43c4fbe635292c598ee7684e971d7e25bb1",
+        "width": 67,
+        "height": 41,
+        "x": 252,
+        "y": 7
+      },
+      {
+        "name": "Refresh icon button",
+        "file": "shared-8.png",
+        "sha256": "48e1aa96a1e9c251884cc04704b9c55e04f4f5c5850c5bd66053340d02aa5412",
+        "width": 40,
+        "height": 41,
+        "x": 1380,
+        "y": 7
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0023971,
+          "minutes": 3.2587711409833338,
+          "usage": {
+            "input_tokens": 6976,
+            "output_tokens": 3399,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010414999999999999,
+          "minutes": 1.500435072216667,
+          "usage": {
+            "input_tokens": 3685,
+            "output_tokens": 1346,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0047244999999999995,
+          "minutes": 0.8201660069499999,
+          "usage": {
+            "input_tokens": 4150,
+            "output_tokens": 8619,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0018884000000000001,
+          "minutes": 0.6206280222333327,
+          "usage": {
+            "input_tokens": 3994,
+            "output_tokens": 2978,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0019167,
+          "minutes": 1.2975710958333326,
+          "usage": {
+            "input_tokens": 4077,
+            "output_tokens": 3018,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0004958,
+          "minutes": 1.8109830333333337,
+          "usage": {
+            "input_tokens": 2628,
+            "output_tokens": 466,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010454,
+          "minutes": 1.9303714437500001,
+          "usage": {
+            "input_tokens": 4364,
+            "output_tokens": 1218,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008918000000000001,
+          "minutes": 2.054866688199999,
+          "usage": {
+            "input_tokens": 3418,
+            "output_tokens": 1100,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 13.293792503499997,
+      "costUsd": 0.0144012,
+      "artboard": "designs/vault-requests-page/Desktop.html",
+      "artboardBlob": "f7151349716262a6e36b1b422a7620ef6b5f9791"
+    },
+    "main": [
+      {
+        "name": "VaultRequestsPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Brokers",
+        "description": "A heading with a list of linked broker computers (Atlas-Mac and dcnuc3). Each row shows the computer name and its online state with the time since its last check.",
+        "usedBy": [
+          "VaultRequestsPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Pending requests",
+        "description": "A heading with a stack of three tappable pending request items. Each item shows a request title, a detail line, and the seconds remaining: a github.com sign-in needing a verification code (42s), an AWS console approval for dcnuc3 (180s), and a Chrome password import waiting for confirmation (95s).",
+        "usedBy": [
+          "VaultRequestsPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Latest login",
+        "description": "A card with the heading 'Latest login · Atlas-Mac' and a summary line saying the latest github.com login came through Atlas-Mac 2 minutes ago.",
+        "usedBy": [
+          "VaultRequestsPage"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Heading text that titles a content block. Shows h2 labels 'Brokers', 'Pending requests', and 'Latest login · Atlas-Mac'. The top-bar h1 'Requests' is also a heading of this kind.",
+        "usedBy": [
+          "VaultRequestsPage",
+          "Brokers",
+          "Pending requests",
+          "Latest login"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Broker list",
+        "description": "Group of two broker status rows that sits beneath the 'Brokers' heading.",
+        "usedBy": [
+          "Brokers"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Broker row",
+        "description": "One broker entry showing a broker name ('Atlas-Mac' or 'dcnuc3') and that broker's online status with a checked-time.",
+        "usedBy": [
+          "Broker list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Label and value pair",
+        "description": "A broker name text paired with its status text inside a broker row.",
+        "usedBy": [
+          "Broker row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small status indicator with a dot and text, reading 'Online, checked 12s ago' or 'Online, checked 40s ago'.",
+        "usedBy": [
+          "Broker row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Pending request list",
+        "description": "Group of three pending request rows listed beneath the 'Pending requests' heading.",
+        "usedBy": [
+          "Pending requests"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Pending request row",
+        "description": "Full-width button row showing a request title ('Sign in to github.com', 'Open AWS console', 'Import 14 passwords from Chrome'), a detail line beneath it, and a countdown value ('42s', '180s', '95s').",
+        "usedBy": [
+          "Pending request list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Done button",
+        "description": "Text button labeled 'Done' in the top bar.",
+        "usedBy": [
+          "VaultRequestsPage"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Refresh icon button",
+        "description": "Icon-only button with the accessible label 'Refresh requests' and a 16x16 refresh icon, in the top bar.",
+        "usedBy": [
+          "VaultRequestsPage"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Vault requests store / API",
+        "description": "Holds the broker list, pending vault requests and latest login for the page, keeps the last complete snapshot, and fetches or submits them through the vault requests endpoint.",
+        "usedBy": [
+          "Brokers section",
+          "Pending requests section",
+          "Latest login section",
+          "Page content"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Linked broker status reader",
+        "description": "Reads the Home view of online computers linked to the signed-in account so each broker's online state and last check time can be shown.",
+        "usedBy": [
+          "Brokers section"
+        ],
+        "repoPath": "packages/hub/src/services/networking-security/LinkedHomeService.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Pending request actions",
+        "description": "Mutation actions for a pending request: approve, deny, and submit a verification code for a sign-in request, each refreshing the store on completion.",
+        "usedBy": [
+          "Pending requests section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Request timing helper",
+        "description": "Pure helpers that format relative check times and remaining request seconds, and order pending requests by how soon they expire.",
+        "usedBy": [
+          "Brokers section",
+          "Pending requests section",
+          "Latest login section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Refresh requests controller",
+        "description": "Controls the manual refresh action and periodic re-reads, tracking in-flight state so repeated refresh taps do not start overlapping reads.",
+        "usedBy": [
+          "Page header refresh button",
+          "Brokers section",
+          "Pending requests section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "VaultRequestsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 640
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 640
+        },
+        "artboard": "designs/vault-requests-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 640
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "VaultRequestsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e42",
+        "rect": {
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 56
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 640
+        },
+        "artboard": "designs/vault-requests-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "VaultRequestsPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full screenshot shows the sidebar, top bar with Done and Requests, the Pending requests card, the Brokers card, and the Latest login card. Nothing of the page is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5fc6dca5f5a76bec1c3ad797d37bd336d36aa80e227fa5f26cc39cdeec8434f6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "c1b8f0c691d77a6feb08047e649c16c071bbca3a9979ee8b69f65d385a7e394a"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e42"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e42.",
+        "sha256": "19cfe471f3c4be97c88bb59e925349f3957e7657e3fd9131311534ceecd0b39b"
+      },
+      {
+        "name": "Brokers",
+        "image": "main-0.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole Brokers card: the heading, Atlas-Mac and dcnuc3 rows with their online badges and check times, and the card's rounded border. Nothing extra is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "36e6434502231a017f243f885a1049cd3148c3e7ff0c258742a174fcdf371f34",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Pending requests",
+        "image": "main-1.png",
+        "elementIds": [
+          "e64"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full Pending requests card: the heading and all three request items with their titles, detail lines, and 42s, 180s, and 95s timers. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9968e6815ba8725431e6b937de1457a3c19a0a0c4ec49d2d87af1a38ed4e57db",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Latest login",
+        "image": "main-2.png",
+        "elementIds": [
+          "e82"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole Latest login card, including its heading 'Latest login · Atlas-Mac' and the summary line about github.com via Atlas-Mac 2 min ago, with the card border intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "950490783abb7a5bd15cbeb06ed3698a64fac6a5437a346d90b333bc46b48e72",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e53"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one intact h2 heading, 'Brokers', fully visible with margin. It is not marked as a section, so one representative heading is sufficient.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3ec51272a19fd98d32757f65036b0f4af82b1f8ce26bc0043825667e53d70fd0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Broker list",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e54",
+          "e59"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows both broker rows, Atlas-Mac and dcnuc3, each with its status badge. Both divs are whole and nothing else appears beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "275fd94d6467a593ff6d0779d2eb31abe1a52b380987696f31be2db269661d15",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Broker row",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one complete Atlas-Mac row with its name and Online, checked 12s ago badge. Nothing beyond the row is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4f9138711d415f2b3561d59e900ea211abec88b07c272fe4e8109c1a4fab8faf",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label and value pair",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e55",
+          "e56"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the Atlas-Mac name span and its Online, checked 12s ago status span, both whole. No other part of the row is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "61610ada60cb0409a02537b2904c33b25f3bfba699f9a2b466ee7bca21832c39",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e56"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete Online, checked 12s ago badge with its dot and text, with the pill edges intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7f5fe6c9ef0e764c0770a0ce1edcbf67c0da173cfd5b19271ea7ba79a13c9848",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Pending request list",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e67",
+          "e72",
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all three pending request rows (Sign in to github.com, Open AWS console, Import 14 passwords from Chrome) with their subtext and timers. All three buttons are whole.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6f456e7986005431a9a617cc7a52097bb7bc8f7a1f1a342363174bdc3bb9dd6d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Pending request row",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e67"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full row: title 'Sign in to github.com', detail line, and '42s' countdown, with the row background intact at both edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e87b846764ecc9712b0bfb16d630722adb8082b0a4d91e0da7b522364b11370f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Done button",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e43"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole 'Done' text button with its rounded border on all sides; nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "855de5532066f9632838c3fbeff2e43c4fbe635292c598ee7684e971d7e25bb1",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Refresh icon button",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e46"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole icon-only button with its rounded border and the refresh icon centered inside; no part is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "48e1aa96a1e9c251884cc04704b9c55e04f4f5c5850c5bd66053340d02aa5412",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 15,
+    "layout": 2,
+    "main": 4,
+    "shared": 9,
+    "behaviors": 5,
+    "chargedAttempts": 8
+  },
+  "inputs": {
+    "manifest": "designs/pages/VaultRequestsPage.json",
+    "artboards": [
+      {
+        "name": "Requests: desktop",
+        "path": "designs/vault-requests-page/Desktop.html",
+        "blob": "f7151349716262a6e36b1b422a7620ef6b5f9791"
+      },
+      {
+        "name": "Vault Requests: phone",
+        "path": "designs/vault-requests-page/Phone.html",
+        "blob": "bfb9c0493d3a083073d1aac46d5efef6116ba474"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Vault requests store / API",
+          "description": "Holds the broker list, pending vault requests and latest login for the page, keeps the last complete snapshot, and fetches or submits them through the vault requests endpoint.",
+          "usedBy": [
+            "Brokers section",
+            "Pending requests section",
+            "Latest login section",
+            "Page content"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Linked broker status reader",
+          "description": "Reads the Home view of online computers linked to the signed-in account so each broker's online state and last check time can be shown.",
+          "usedBy": [
+            "Brokers section"
+          ],
+          "repoPath": "packages/hub/src/services/networking-security/LinkedHomeService.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Pending request actions",
+          "description": "Mutation actions for a pending request: approve, deny, and submit a verification code for a sign-in request, each refreshing the store on completion.",
+          "usedBy": [
+            "Pending requests section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Request timing helper",
+          "description": "Pure helpers that format relative check times and remaining request seconds, and order pending requests by how soon they expire.",
+          "usedBy": [
+            "Brokers section",
+            "Pending requests section",
+            "Latest login section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Refresh requests controller",
+          "description": "Controls the manual refresh action and periodic re-reads, tracking in-flight state so repeated refresh taps do not start overlapping reads.",
+          "usedBy": [
+            "Page header refresh button",
+            "Brokers section",
+            "Pending requests section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Brokers",
+          "description": "A heading with a list of linked broker computers (Atlas-Mac and dcnuc3). Each row shows the computer name and its online state with the time since its last check."
+        },
+        {
+          "name": "Pending requests",
+          "description": "A heading with a stack of three tappable pending request items. Each item shows a request title, a detail line, and the seconds remaining: a github.com sign-in needing a verification code (42s), an AWS console approval for dcnuc3 (180s), and a Chrome password import waiting for confirmation (95s)."
+        },
+        {
+          "name": "Latest login",
+          "description": "A card with the heading 'Latest login · Atlas-Mac' and a summary line saying the latest github.com login came through Atlas-Mac 2 minutes ago."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Heading text that titles a content block. Shows h2 labels 'Brokers', 'Pending requests', and 'Latest login · Atlas-Mac'. The top-bar h1 'Requests' is also a heading of this kind.",
+          "usedBy": [
+            "VaultRequestsPage",
+            "Brokers",
+            "Pending requests",
+            "Latest login"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Broker list",
+          "description": "Group of two broker status rows that sits beneath the 'Brokers' heading.",
+          "usedBy": [
+            "Brokers"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Broker row",
+          "description": "One broker entry showing a broker name ('Atlas-Mac' or 'dcnuc3') and that broker's online status with a checked-time.",
+          "usedBy": [
+            "Broker list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label and value pair",
+          "description": "A broker name text paired with its status text inside a broker row.",
+          "usedBy": [
+            "Broker row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small status indicator with a dot and text, reading 'Online, checked 12s ago' or 'Online, checked 40s ago'.",
+          "usedBy": [
+            "Broker row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Pending request list",
+          "description": "Group of three pending request rows listed beneath the 'Pending requests' heading.",
+          "usedBy": [
+            "Pending requests"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Pending request row",
+          "description": "Full-width button row showing a request title ('Sign in to github.com', 'Open AWS console', 'Import 14 passwords from Chrome'), a detail line beneath it, and a countdown value ('42s', '180s', '95s').",
+          "usedBy": [
+            "Pending request list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Done button",
+          "description": "Text button labeled 'Done' in the top bar.",
+          "usedBy": [
+            "VaultRequestsPage"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Refresh icon button",
+          "description": "Icon-only button with the accessible label 'Refresh requests' and a 16x16 refresh icon, in the top bar.",
+          "usedBy": [
+            "VaultRequestsPage"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "VaultRequestsPage",
+      "file": "artboard-0.png",
+      "sha256": "5fc6dca5f5a76bec1c3ad797d37bd336d36aa80e227fa5f26cc39cdeec8434f6",
+      "width": 1440,
+      "height": 640,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "c1b8f0c691d77a6feb08047e649c16c071bbca3a9979ee8b69f65d385a7e394a",
+      "width": 1440,
+      "height": 640,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "layout-1.png",
+      "sha256": "19cfe471f3c4be97c88bb59e925349f3957e7657e3fd9131311534ceecd0b39b",
+      "width": 1208,
+      "height": 60,
+      "x": 232,
+      "y": 0
+    },
+    {
+      "name": "Brokers",
+      "file": "main-0.png",
+      "sha256": "36e6434502231a017f243f885a1049cd3148c3e7ff0c258742a174fcdf371f34",
+      "width": 368,
+      "height": 145,
+      "x": 1052,
+      "y": 72
+    },
+    {
+      "name": "Pending requests",
+      "file": "main-1.png",
+      "sha256": "9968e6815ba8725431e6b937de1457a3c19a0a0c4ec49d2d87af1a38ed4e57db",
+      "width": 794,
+      "height": 245,
+      "x": 252,
+      "y": 72
+    },
+    {
+      "name": "Latest login",
+      "file": "main-2.png",
+      "sha256": "950490783abb7a5bd15cbeb06ed3698a64fac6a5437a346d90b333bc46b48e72",
+      "width": 368,
+      "height": 95,
+      "x": 1052,
+      "y": 222
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "3ec51272a19fd98d32757f65036b0f4af82b1f8ce26bc0043825667e53d70fd0",
+      "width": 59,
+      "height": 27,
+      "x": 1069,
+      "y": 85
+    },
+    {
+      "name": "Broker list",
+      "file": "shared-1.png",
+      "sha256": "275fd94d6467a593ff6d0779d2eb31abe1a52b380987696f31be2db269661d15",
+      "width": 358,
+      "height": 96,
+      "x": 1057,
+      "y": 116
+    },
+    {
+      "name": "Broker row",
+      "file": "shared-2.png",
+      "sha256": "4f9138711d415f2b3561d59e900ea211abec88b07c272fe4e8109c1a4fab8faf",
+      "width": 358,
+      "height": 55,
+      "x": 1057,
+      "y": 116
+    },
+    {
+      "name": "Label and value pair",
+      "file": "shared-3.png",
+      "sha256": "61610ada60cb0409a02537b2904c33b25f3bfba699f9a2b466ee7bca21832c39",
+      "width": 334,
+      "height": 30,
+      "x": 1069,
+      "y": 128
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-4.png",
+      "sha256": "7f5fe6c9ef0e764c0770a0ce1edcbf67c0da173cfd5b19271ea7ba79a13c9848",
+      "width": 171,
+      "height": 30,
+      "x": 1232,
+      "y": 128
+    },
+    {
+      "name": "Pending request list",
+      "file": "shared-5.png",
+      "sha256": "6f456e7986005431a9a617cc7a52097bb7bc8f7a1f1a342363174bdc3bb9dd6d",
+      "width": 784,
+      "height": 189,
+      "x": 257,
+      "y": 116
+    },
+    {
+      "name": "Pending request row",
+      "file": "shared-6.png",
+      "sha256": "e87b846764ecc9712b0bfb16d630722adb8082b0a4d91e0da7b522364b11370f",
+      "width": 784,
+      "height": 69,
+      "x": 257,
+      "y": 116
+    },
+    {
+      "name": "Done button",
+      "file": "shared-7.png",
+      "sha256": "855de5532066f9632838c3fbeff2e43c4fbe635292c598ee7684e971d7e25bb1",
+      "width": 67,
+      "height": 41,
+      "x": 252,
+      "y": 7
+    },
+    {
+      "name": "Refresh icon button",
+      "file": "shared-8.png",
+      "sha256": "48e1aa96a1e9c251884cc04704b9c55e04f4f5c5850c5bd66053340d02aa5412",
+      "width": 40,
+      "height": 41,
+      "x": 1380,
+      "y": 7
+    }
+  ]
+}

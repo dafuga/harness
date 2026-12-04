@@ -1,0 +1,315 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "VaultRequestReviewDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full-page screenshot shows the sidebar, Vault header, the complete dialog with title, request block, sections, verification field, and both action buttons, with nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "229bd05216bc884da90f9a8d2c2be1df86f5b516f8236b2f0a38f2806dd86eb8",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e1"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e1.",
+      "sha256": "4e75e38fbd8e4e175954794ef72b93baeb7ba39751b5a2a4c35888584ae22315"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e34"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e34.",
+      "sha256": "b2737adffc0e44ba0be75cb1120872102c0867e562d752fbcb4e71e338fe3c02"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-2.png",
+      "elementIds": [
+        "e35"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e35.",
+      "sha256": "91349fad1fb6ff17900f5679db6c3d2fed88c0268a16f8cdd57f3fbf5998bd2d"
+    },
+    {
+      "name": "Request details",
+      "image": "main-0.png",
+      "elementIds": [
+        "e41",
+        "e42",
+        "e62",
+        "e63"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the Request heading, all six label-value rows including the Account note, the description, and the verification note, with no neighbouring sections included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "af2a6bdcb490f1ff17d7325e6e47cd69b9e5651587a57cbf93c35ba70e5e8af6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Time left",
+      "image": "main-1.png",
+      "elementIds": [
+        "e64"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the 'Time left' label and the '42s' countdown value together, with only a thin divider above as margin.",
+      "model": "claude-haiku-5-5",
+      "sha256": "afb8669ba8be2baf5391d5acc0c625f161d65d1d8b769304c3e2ebb1ad382cdb",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Session key fingerprint",
+      "image": "main-2.png",
+      "elementIds": [
+        "e68",
+        "e69"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the 'Session key fingerprint' heading and the full SHA256 fingerprint value in its field, with nothing beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "264c699b13491cf60262e85136da98ecf69b60248de65392bbf2a48811fb3b6e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Command details",
+      "image": "main-3.png",
+      "elementIds": [
+        "e70",
+        "e73"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the disclosure button with its chevron, the expanded command list (git, push, origin, branch name), and the Directory and Linux UID fields, all complete.",
+      "model": "claude-haiku-5-5",
+      "sha256": "59e6195671f2f708fff40ae01c66dd9e4b65bf2938c5c2e3605191811f9a7c56",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Required verification code",
+      "image": "main-4.png",
+      "elementIds": [
+        "e86",
+        "e87"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the h2 heading and the empty one-time code input box, with nothing else beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "dbc6cfabfd61d373a4b268784838c8422c13424932e52c42a99ae3343762e7bb",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Approval actions",
+      "image": "main-5.png",
+      "elementIds": [
+        "e88"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full-width Approve with Touch ID button with its check icon and the Deny button. The likeLeftOut elements are not named in the description, so they do not make this crop clipped.",
+      "model": "claude-haiku-5-5",
+      "sha256": "28786c8357c9fdf71e6f2e6869a42f1bc898426191b05f353b2f0972aaaec031",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Close icon button",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e37"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole icon-only square button with its border and the X glyph, with no visible text.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b5aab0c37858e02e9583451d7652d64ae13e27b86d02ceabeaf06d0fabb00102",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e41"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows only the single-line h2 heading 'Request' with nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "df8818178769956c26b89bd13ccaf92b53e2fa3eed6740fb54275d3b87e2bee7",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Detail list",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e42"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows all six label and value pairs, including the vault note under Account, with no content beyond the list.",
+      "model": "claude-haiku-5-5",
+      "sha256": "dc258d9b04a7eb1e990a262a4027b25a4b24419adcfe3ad59d8834fdaf80f420",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Detail list row",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e52"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The crop shows the full Account row: the label 'Account', the value 'daniel@github', and the helper caption 'Comes from the vault item GitHub'. The description says the Account row includes this caption, so it is part of the row, not extra. Nothing appears cut off, and the crop is shown at 2x as the row states.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0405a9c331a9ddd4517973cefd1ec75c7a5cc7f6813fb0016dcdacee78f73360",
+      "priorFailures": [
+        "unrelated: Detail list row has the same picture as Label-value pair: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Label-value pair",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e44",
+        "e45"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows both the Broker label and the Atlas-Mac value, which is the whole two-part unit.",
+      "model": "claude-haiku-5-5",
+      "sha256": "53780a7f982e8622ac6e9f35f32b267bc5776ed91fe1aaf62c7945314b45962e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Command panel button",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e70"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole button: the chevron icon, the Command details label and the rounded border on all sides.",
+      "model": "claude-haiku-5-5",
+      "sha256": "efd99815f7ddc6fd4a17f3adcc1bc62de9a563918cefffc03a2b432328fcd8cc",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Command line list",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e74",
+        "e75",
+        "e76",
+        "e77"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "All four lines (git, push, origin, design/j8xn9q-missing-screens) are shown in full with nothing extra beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2311a89c7082b73cde18e08c06ec6042c19fbad47ddf2501a2c70378ecef2f4d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Verification code input",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e87"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete input box with its rounded border on all four sides. No placeholder text is visible, but the box itself is whole.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1e9ac60b6fd41ea29e9b0ef8073f235ae0160adbcb59c846098b489f4f39cceb",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Approve button",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e89"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full yellow button with its check icon and the label 'Approve with Touch ID', with no other content beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a545d5510cca412c63be3f762d7ab136b31b6fc7adbd8dda7169a09f75eeeb57",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Deny button",
+      "image": "shared-9.png",
+      "elementIds": [
+        "e92"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole bordered button with the 'Deny' label, enlarged 3x as stated, and nothing beyond its edges.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9060c4ebc1c50812f38d3c368f0bce66bc23b2edb91fea2c43e23b6389f83f2e",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 20,
+  "layout": 3,
+  "main": 7,
+  "shared": 10,
+  "behaviors": 6,
+  "chargedAttempts": 10
+}
