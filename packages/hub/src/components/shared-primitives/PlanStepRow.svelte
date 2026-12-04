@@ -1,5 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_4kxsoi7ipw -->
 <script module lang="ts">
 	export const example = { text: 'Agree the five sections' };
 </script>
@@ -18,24 +19,25 @@
 	.plan-step-row {
 		display: flex;
 		align-items: center;
+		gap: var(--hx-space-8);
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		line-height: 19px;
+		line-height: var(--hx-space-18);
 		color: var(--hx-color-text-dialog);
-		font-size: 13px;
-		font-weight: 400;
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-regular);
 	}
 
 	.plan-step-row-icon {
 		display: block;
 		flex: none;
-		width: 8px;
-		height: 8px;
-		margin: 0 10px 0 0;
+		width: var(--hx-space-10);
+		height: var(--hx-space-10);
+		margin: 0;
 		padding: 0;
 		border: 0;
-		color: var(--hx-color-success);
+		color: var(--hx-color-success-ink);
 	}
 
 	.plan-step-row-text {
@@ -45,7 +47,7 @@
 		padding: 0;
 		white-space: nowrap;
 		color: var(--hx-color-text-dialog);
-		font-size: 13px;
-		font-weight: 400;
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-regular);
 	}
 </style>

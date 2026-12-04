@@ -2,7 +2,7 @@
 	"name": "hub-plan-step-row",
 	"goal": "Recover the original PlanStepRow submission, reproduce the approved crop failure, and prove the same tester passes after the visual repair.",
 	"createdAt": "2026-12-04T16:01:40.971Z",
-	"updatedAt": "2026-12-04T16:01:40.971Z",
+	"updatedAt": "2026-12-04T16:04:17.383Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,12 +13,16 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T16:04:15.953Z",
+			"evidence": "The approved 1440x960 crop shared-9 shows Agree the five sections with its filled green dot. Original retained verdict at Haiku checkpoint 432ce6565d reports 23% excess paint and 48% unmatched paint, against limits of 15% and 6%."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T16:04:17.383Z",
+			"evidence": "The existing standardized SSR test covers prop-driven text but cannot detect color, dot size, spacing or glyph paint. The frozen Harness part rows and tester cover those rendered properties without adding a test case."
 		},
 		{
 			"id": "red",
