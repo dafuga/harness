@@ -1,0 +1,4912 @@
+{
+	"parts": [
+		{
+			"part": "HubTaskDetailPage",
+			"rows": [
+				{
+					"id": "e76",
+					"box": {
+						"x": 946,
+						"y": 16,
+						"width": 470,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Delta · started 14:05",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 946,
+						"y": 16,
+						"width": 83,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						],
+						"style": {
+							"width": 83,
+							"height": 19,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 946,
+						"y": 43,
+						"width": 470,
+						"height": 26
+					},
+					"kind": "text",
+					"value": "Ship the Delta importer",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e83",
+					"box": {
+						"x": 948,
+						"y": 114,
+						"width": 469,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Asked by a subsession · Check the importer on staging · waiting 12 min",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(107,74,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 948,
+						"y": 137,
+						"width": 469,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "14 rows on staging have no customer. Skip them or stop the import?",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 957,
+						"y": 194,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Skip the 14 rows",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 957,
+						"y": 217,
+						"width": 96,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 10,
+						"lines": 1,
+						"style": {
+							"width": 95,
+							"height": 16,
+							"background": "rgb(236,223,180)",
+							"radius": 3,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 10,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 957,
+						"y": 238,
+						"width": 214,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Import the other 2,386 and list the skipped rows.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 1194,
+						"y": 194,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Stop the import",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e92",
+					"box": {
+						"x": 1194,
+						"y": 217,
+						"width": 214,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Nothing is imported until the rows are fixed.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 957,
+						"y": 300,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Other...",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e95",
+					"box": {
+						"x": 957,
+						"y": 323,
+						"width": 214,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Write your own answer.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e96",
+					"box": {
+						"x": 939,
+						"y": 376,
+						"width": 487,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Your answer goes to the subsession that asked. The task keeps its place in Needs you until every question is answered.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"width": 487,
+							"height": 34,
+							"border": {
+								"left": {
+									"width": 2,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								0,
+								0,
+								0,
+								8
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 939,
+						"y": 422,
+						"width": 487,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Subsessions · 4 · 1 needs you, 1 running, 1 queued, 1 done",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e100",
+					"box": {
+						"x": 952,
+						"y": 461,
+						"width": 367,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Check the importer on staging",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 952,
+						"y": 483,
+						"width": 367,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Asked 12 min ago · Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e102",
+					"box": {
+						"x": 1330,
+						"y": 470,
+						"width": 83,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						],
+						"style": {
+							"width": 83,
+							"height": 19,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e104",
+					"box": {
+						"x": 952,
+						"y": 519,
+						"width": 380,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Map the old customer fields",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e105",
+					"box": {
+						"x": 952,
+						"y": 540,
+						"width": 380,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Started 14:31 · Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e106",
+					"box": {
+						"x": 1343,
+						"y": 528,
+						"width": 70,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Running",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 69,
+							"height": 19,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 952,
+						"y": 577,
+						"width": 384,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Review the importer code",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e109",
+					"box": {
+						"x": 952,
+						"y": 598,
+						"width": 384,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Starts after the mapping",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e110",
+					"box": {
+						"x": 1347,
+						"y": 585,
+						"width": 66,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Queued",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 66,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e112",
+					"box": {
+						"x": 952,
+						"y": 634,
+						"width": 400,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Write the importer tests",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e113",
+					"box": {
+						"x": 952,
+						"y": 655,
+						"width": 400,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Finished 14:20 · Laptop",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e114",
+					"box": {
+						"x": 1363,
+						"y": 643,
+						"width": 50,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Done",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 50,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e115",
+					"box": {
+						"x": 939,
+						"y": 698,
+						"width": 487,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "History",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e117",
+					"box": {
+						"x": 939,
+						"y": 727,
+						"width": 36,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "14:05",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e118",
+					"box": {
+						"x": 975,
+						"y": 727,
+						"width": 451,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "You asked for this task in chat",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e119",
+					"box": {
+						"x": 939,
+						"y": 748,
+						"width": 36,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "14:07",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e120",
+					"box": {
+						"x": 975,
+						"y": 748,
+						"width": 451,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "The session started 4 subsessions",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e121",
+					"box": {
+						"x": 939,
+						"y": 769,
+						"width": 36,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "14:39",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e122",
+					"box": {
+						"x": 975,
+						"y": 769,
+						"width": 451,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Check the importer on staging asked a question",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e79",
+					"box": {
+						"x": 1412,
+						"y": 18,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						0,
+						0,
+						8,
+						8,
+						15,
+						15,
+						23,
+						23,
+						31,
+						31,
+						38,
+						38,
+						46,
+						46,
+						54,
+						54,
+						62,
+						62,
+						69,
+						69,
+						77,
+						77,
+						85,
+						85,
+						92,
+						92,
+						100,
+						100,
+						92,
+						8,
+						85,
+						15,
+						77,
+						23,
+						69,
+						31,
+						62,
+						38,
+						54,
+						46,
+						46,
+						54,
+						38,
+						62,
+						31,
+						69,
+						23,
+						77,
+						15,
+						85,
+						8,
+						92,
+						0,
+						100
+					],
+					"mark": "<svg width=\"14\" height=\"14\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"><path d=\"M3 3l8 8M11 3l-8 8\"/></svg>",
+					"by": "Delta · started 14:05 Delta · started 14:05 N..."
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e74",
+					"box": {
+						"x": 921,
+						"y": 0,
+						"width": 519,
+						"height": 900
+					},
+					"rows": [
+						"e76",
+						"e77",
+						"e78",
+						"e83",
+						"e84",
+						"e87",
+						"e88",
+						"e89",
+						"e91",
+						"e92",
+						"e94",
+						"e95",
+						"e96",
+						"e97",
+						"e100",
+						"e101",
+						"e102",
+						"e104",
+						"e105",
+						"e106",
+						"e108",
+						"e109",
+						"e110",
+						"e112",
+						"e113",
+						"e114",
+						"e115",
+						"e117",
+						"e118",
+						"e119",
+						"e120",
+						"e121",
+						"e122"
+					]
+				},
+				{
+					"id": "e82",
+					"box": {
+						"x": 939,
+						"y": 103,
+						"width": 487,
+						"height": 262
+					},
+					"rows": [
+						"e83",
+						"e84",
+						"e87",
+						"e88",
+						"e89",
+						"e91",
+						"e92",
+						"e94",
+						"e95"
+					]
+				},
+				{
+					"id": "e86",
+					"box": {
+						"x": 948,
+						"y": 183,
+						"width": 232,
+						"height": 101
+					},
+					"rows": [
+						"e87",
+						"e88",
+						"e89"
+					]
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 1185,
+						"y": 183,
+						"width": 232,
+						"height": 101
+					},
+					"rows": [
+						"e91",
+						"e92"
+					]
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 948,
+						"y": 289,
+						"width": 232,
+						"height": 63
+					},
+					"rows": [
+						"e94",
+						"e95"
+					]
+				},
+				{
+					"id": "e98",
+					"box": {
+						"x": 939,
+						"y": 450,
+						"width": 487,
+						"height": 233
+					},
+					"rows": [
+						"e100",
+						"e101",
+						"e102",
+						"e104",
+						"e105",
+						"e106",
+						"e108",
+						"e109",
+						"e110",
+						"e112",
+						"e113",
+						"e114"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(240,226,180)",
+					"token": "--hx-color-chip-rec",
+					"replacement": "rgb(236,223,180)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(122,90,8)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(205,238,224)",
+					"token": "--hx-color-chip-run",
+					"replacement": "rgb(212,238,226)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				}
+			],
+			"region": {
+				"x": 921,
+				"y": 0,
+				"width": 519,
+				"height": 900
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Needs you",
+						"box": {
+							"x": 60,
+							"y": 11,
+							"width": 65,
+							"height": 13
+						},
+						"times": 2
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Delta · started 14:05",
+						"box": {
+							"x": 141,
+							"y": 11,
+							"width": 125,
+							"height": 14
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Ship the Delta importer",
+						"box": {
+							"x": 52,
+							"y": 32,
+							"width": 213,
+							"height": 19
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Asked by a subsession · Check the importer on staging · waiting 12 min",
+						"box": {
+							"x": 29,
+							"y": 93,
+							"width": 317,
+							"height": 33
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "14 rows on staging have no customer. Skip them or stop the import?",
+						"box": {
+							"x": 29,
+							"y": 140,
+							"width": 311,
+							"height": 37
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Skip the 14 rows",
+						"box": {
+							"x": 42,
+							"y": 201,
+							"width": 132,
+							"height": 16
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Recommended",
+						"box": {
+							"x": 189,
+							"y": 202,
+							"width": 92,
+							"height": 13
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Import the other 2,386 and list the skipped rows.",
+						"box": {
+							"x": 42,
+							"y": 222,
+							"width": 294,
+							"height": 28
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Stop the import",
+						"box": {
+							"x": 42,
+							"y": 278,
+							"width": 125,
+							"height": 16
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Nothing is imported until the rows are fixed.",
+						"box": {
+							"x": 42,
+							"y": 298,
+							"width": 302,
+							"height": 14
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Other…",
+						"box": {
+							"x": 42,
+							"y": 340,
+							"width": 59,
+							"height": 16
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Write your own answer.",
+						"box": {
+							"x": 42,
+							"y": 360,
+							"width": 160,
+							"height": 14
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "Your answer goes to the subsession that asked. The task keeps its place in Needs you until every question is answered.",
+						"box": {
+							"x": 27,
+							"y": 419,
+							"width": 340,
+							"height": 50
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Subsessions · 4 · 1 needs you, 1 running, 1 queued, 1 done",
+						"box": {
+							"x": 16,
+							"y": 487,
+							"width": 303,
+							"height": 30
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Check the importer on staging",
+						"box": {
+							"x": 33,
+							"y": 536,
+							"width": 214,
+							"height": 16
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Asked 12 min ago · Studio Mac",
+						"box": {
+							"x": 33,
+							"y": 558,
+							"width": 185,
+							"height": 14
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "Map the old customer fields",
+						"box": {
+							"x": 33,
+							"y": 593,
+							"width": 195,
+							"height": 16
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "Started 14:31 · Studio Mac",
+						"box": {
+							"x": 33,
+							"y": 615,
+							"width": 161,
+							"height": 14
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Running",
+						"box": {
+							"x": 302,
+							"y": 604,
+							"width": 51,
+							"height": 13
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "Review the importer code",
+						"box": {
+							"x": 33,
+							"y": 650,
+							"width": 181,
+							"height": 16
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Starts after the mapping",
+						"box": {
+							"x": 33,
+							"y": 672,
+							"width": 148,
+							"height": 14
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "Queued",
+						"box": {
+							"x": 305,
+							"y": 661,
+							"width": 48,
+							"height": 13
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Write the importer tests",
+						"box": {
+							"x": 33,
+							"y": 707,
+							"width": 168,
+							"height": 16
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "Finished 14:20 · Laptop",
+						"box": {
+							"x": 33,
+							"y": 729,
+							"width": 140,
+							"height": 14
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "Done",
+						"box": {
+							"x": 321,
+							"y": 718,
+							"width": 32,
+							"height": 13
+						}
+					},
+					{
+						"id": "p27",
+						"kind": "text",
+						"value": "History",
+						"box": {
+							"x": 16,
+							"y": 770,
+							"width": 49,
+							"height": 14
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "14:05",
+						"box": {
+							"x": 16,
+							"y": 794,
+							"width": 35,
+							"height": 14
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "text",
+						"value": "You asked for this task in chat",
+						"box": {
+							"x": 68,
+							"y": 794,
+							"width": 180,
+							"height": 14
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "text",
+						"value": "14:07",
+						"box": {
+							"x": 16,
+							"y": 814,
+							"width": 35,
+							"height": 14
+						}
+					},
+					{
+						"id": "p31",
+						"kind": "text",
+						"value": "The session started 4 subsessions",
+						"box": {
+							"x": 68,
+							"y": 814,
+							"width": 205,
+							"height": 14
+						}
+					}
+				],
+				"absent": [
+					"e94",
+					"e121",
+					"e122"
+				],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 18,
+							"y": 20,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							73,
+							0,
+							64,
+							9,
+							55,
+							18,
+							45,
+							27,
+							36,
+							36,
+							27,
+							45,
+							27,
+							55,
+							36,
+							64,
+							45,
+							73,
+							55,
+							82,
+							64,
+							91,
+							73,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5l-5 5 5 5\"/></svg>",
+						"by": "Needs youDelta · started 14:05Ship the Delta ..."
+					}
+				],
+				"shares": [
+					{
+						"part": "Task header",
+						"rows": [
+							"p2",
+							"p3"
+						]
+					},
+					{
+						"part": "Open ask card",
+						"rows": [
+							"p4",
+							"p5",
+							"p6",
+							"p7",
+							"p8",
+							"p11",
+							"p12",
+							"p13"
+						]
+					},
+					{
+						"part": "Subsessions list",
+						"rows": [
+							"p14",
+							"p15",
+							"p16",
+							"p18",
+							"p19",
+							"p20",
+							"p21",
+							"p22",
+							"p23",
+							"p24",
+							"p25",
+							"p26"
+						]
+					},
+					{
+						"part": "History list",
+						"rows": [
+							"p27",
+							"p28",
+							"p29",
+							"p30",
+							"p31"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Task header",
+			"box": {
+				"x": 922,
+				"y": 0,
+				"width": 518,
+				"height": 84
+			},
+			"rows": [
+				{
+					"id": "e76",
+					"box": {
+						"x": 946,
+						"y": 16,
+						"width": 470,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Delta · started 14:05",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 946,
+						"y": 16,
+						"width": 83,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						],
+						"style": {
+							"width": 83,
+							"height": 19,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 946,
+						"y": 43,
+						"width": 470,
+						"height": 26
+					},
+					"kind": "text",
+					"value": "Ship the Delta importer",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e79",
+					"box": {
+						"x": 1412,
+						"y": 18,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						0,
+						0,
+						8,
+						8,
+						15,
+						15,
+						23,
+						23,
+						31,
+						31,
+						38,
+						38,
+						46,
+						46,
+						54,
+						54,
+						62,
+						62,
+						69,
+						69,
+						77,
+						77,
+						85,
+						85,
+						92,
+						92,
+						100,
+						100,
+						92,
+						8,
+						85,
+						15,
+						77,
+						23,
+						69,
+						31,
+						62,
+						38,
+						54,
+						46,
+						46,
+						54,
+						38,
+						62,
+						31,
+						69,
+						23,
+						77,
+						15,
+						85,
+						8,
+						92,
+						0,
+						100
+					],
+					"mark": "<svg width=\"14\" height=\"14\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\"><path d=\"M3 3l8 8M11 3l-8 8\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e75",
+				"width": 518,
+				"height": 84,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					16,
+					24,
+					14,
+					24
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Delta · started 14:05",
+						"box": {
+							"x": 141,
+							"y": 11,
+							"width": 125,
+							"height": 14
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Ship the Delta importer",
+						"box": {
+							"x": 52,
+							"y": 32,
+							"width": 213,
+							"height": 19
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Open ask card",
+			"box": {
+				"x": 939,
+				"y": 103,
+				"width": 487,
+				"height": 308
+			},
+			"rows": [
+				{
+					"id": "e83",
+					"box": {
+						"x": 948,
+						"y": 114,
+						"width": 469,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Asked by a subsession · Check the importer on staging · waiting 12 min",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(107,74,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 948,
+						"y": 137,
+						"width": 469,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "14 rows on staging have no customer. Skip them or stop the import?",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 957,
+						"y": 194,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Skip the 14 rows",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 957,
+						"y": 217,
+						"width": 96,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 10,
+						"lines": 1,
+						"style": {
+							"width": 95,
+							"height": 16,
+							"background": "rgb(236,223,180)",
+							"radius": 3,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 10,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 957,
+						"y": 238,
+						"width": 214,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Import the other 2,386 and list the skipped rows.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 1194,
+						"y": 194,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Stop the import",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e92",
+					"box": {
+						"x": 1194,
+						"y": 217,
+						"width": 214,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Nothing is imported until the rows are fixed.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 957,
+						"y": 300,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Other...",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e95",
+					"box": {
+						"x": 957,
+						"y": 323,
+						"width": 214,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Write your own answer.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e96",
+					"box": {
+						"x": 939,
+						"y": 376,
+						"width": 487,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Your answer goes to the subsession that asked. The task keeps its place in Needs you until every question is answered.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"width": 487,
+							"height": 34,
+							"border": {
+								"left": {
+									"width": 2,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								0,
+								0,
+								0,
+								8
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e82",
+					"box": {
+						"x": 939,
+						"y": 103,
+						"width": 487,
+						"height": 262
+					},
+					"rows": [
+						"e83",
+						"e84",
+						"e87",
+						"e88",
+						"e89",
+						"e91",
+						"e92",
+						"e94",
+						"e95"
+					]
+				},
+				{
+					"id": "e86",
+					"box": {
+						"x": 948,
+						"y": 183,
+						"width": 232,
+						"height": 101
+					},
+					"rows": [
+						"e87",
+						"e88",
+						"e89"
+					]
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 1185,
+						"y": 183,
+						"width": 232,
+						"height": 101
+					},
+					"rows": [
+						"e91",
+						"e92"
+					]
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 948,
+						"y": 289,
+						"width": 232,
+						"height": 63
+					},
+					"rows": [
+						"e94",
+						"e95"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(240,226,180)",
+					"token": "--hx-color-chip-rec",
+					"replacement": "rgb(236,223,180)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(122,90,8)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Asked by a subsession · Check the importer on staging · waiting 12 min",
+						"box": {
+							"x": 29,
+							"y": 93,
+							"width": 317,
+							"height": 33
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "14 rows on staging have no customer. Skip them or stop the import?",
+						"box": {
+							"x": 29,
+							"y": 140,
+							"width": 311,
+							"height": 37
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Skip the 14 rows",
+						"box": {
+							"x": 42,
+							"y": 201,
+							"width": 132,
+							"height": 16
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Recommended",
+						"box": {
+							"x": 189,
+							"y": 202,
+							"width": 92,
+							"height": 13
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Import the other 2,386 and list the skipped rows.",
+						"box": {
+							"x": 42,
+							"y": 222,
+							"width": 294,
+							"height": 28
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Other…",
+						"box": {
+							"x": 42,
+							"y": 340,
+							"width": 59,
+							"height": 16
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Write your own answer.",
+						"box": {
+							"x": 42,
+							"y": 360,
+							"width": 160,
+							"height": 14
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "Your answer goes to the subsession that asked. The task keeps its place in Needs you until every question is answered.",
+						"box": {
+							"x": 27,
+							"y": 419,
+							"width": 340,
+							"height": 50
+						}
+					}
+				],
+				"absent": [
+					"e94"
+				]
+			}
+		},
+		{
+			"part": "Ask option",
+			"box": {
+				"x": 1185,
+				"y": 183,
+				"width": 232,
+				"height": 101
+			},
+			"rows": [
+				{
+					"id": "e91",
+					"box": {
+						"x": 1194,
+						"y": 194,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Stop the import",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e92",
+					"box": {
+						"x": 1194,
+						"y": 217,
+						"width": 214,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Nothing is imported until the rows are fixed.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e90",
+					"box": {
+						"x": 1185,
+						"y": 183,
+						"width": 232,
+						"height": 101
+					},
+					"rows": [
+						"e91",
+						"e92"
+					]
+				}
+			],
+			"style": {
+				"id": "e90",
+				"width": 232,
+				"height": 100,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					10,
+					8,
+					10,
+					8
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [],
+				"absent": []
+			}
+		},
+		{
+			"part": "Status badge",
+			"box": {
+				"x": 946,
+				"y": 16,
+				"width": 83,
+				"height": 20
+			},
+			"rows": [
+				{
+					"id": "e77",
+					"box": {
+						"x": 946,
+						"y": 16,
+						"width": 83,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e77",
+				"width": 83,
+				"height": 19,
+				"background": "rgb(243,221,225)",
+				"radius": "pill",
+				"padding": [
+					2,
+					9,
+					2,
+					9
+				],
+				"colour": "rgb(161,24,31)",
+				"fontSize": 11,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				}
+			],
+			"picture": "main-3.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [],
+				"absent": []
+			}
+		},
+		{
+			"part": "Subsessions list",
+			"box": {
+				"x": 939,
+				"y": 422,
+				"width": 487,
+				"height": 261
+			},
+			"rows": [
+				{
+					"id": "e97",
+					"box": {
+						"x": 939,
+						"y": 422,
+						"width": 487,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Subsessions · 4 · 1 needs you, 1 running, 1 queued, 1 done",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e100",
+					"box": {
+						"x": 952,
+						"y": 461,
+						"width": 367,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Check the importer on staging",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 952,
+						"y": 483,
+						"width": 367,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Asked 12 min ago · Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e102",
+					"box": {
+						"x": 1330,
+						"y": 470,
+						"width": 83,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						],
+						"style": {
+							"width": 83,
+							"height": 19,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e104",
+					"box": {
+						"x": 952,
+						"y": 519,
+						"width": 380,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Map the old customer fields",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e105",
+					"box": {
+						"x": 952,
+						"y": 540,
+						"width": 380,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Started 14:31 · Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e106",
+					"box": {
+						"x": 1343,
+						"y": 528,
+						"width": 70,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Running",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 69,
+							"height": 19,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 952,
+						"y": 577,
+						"width": 384,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Review the importer code",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e109",
+					"box": {
+						"x": 952,
+						"y": 598,
+						"width": 384,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Starts after the mapping",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e110",
+					"box": {
+						"x": 1347,
+						"y": 585,
+						"width": 66,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Queued",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 66,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e112",
+					"box": {
+						"x": 952,
+						"y": 634,
+						"width": 400,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Write the importer tests",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e113",
+					"box": {
+						"x": 952,
+						"y": 655,
+						"width": 400,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Finished 14:20 · Laptop",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e114",
+					"box": {
+						"x": 1363,
+						"y": 643,
+						"width": 50,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Done",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 50,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e98",
+					"box": {
+						"x": 939,
+						"y": 450,
+						"width": 487,
+						"height": 233
+					},
+					"rows": [
+						"e100",
+						"e101",
+						"e102",
+						"e104",
+						"e105",
+						"e106",
+						"e108",
+						"e109",
+						"e110",
+						"e112",
+						"e113",
+						"e114"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(205,238,224)",
+					"token": "--hx-color-chip-run",
+					"replacement": "rgb(212,238,226)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				}
+			],
+			"picture": "main-4.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Subsessions · 4 · 1 needs you, 1 running, 1 queued, 1 done",
+						"box": {
+							"x": 16,
+							"y": 487,
+							"width": 303,
+							"height": 30
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Check the importer on staging",
+						"box": {
+							"x": 33,
+							"y": 536,
+							"width": 214,
+							"height": 16
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Asked 12 min ago · Studio Mac",
+						"box": {
+							"x": 33,
+							"y": 558,
+							"width": 185,
+							"height": 14
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "Map the old customer fields",
+						"box": {
+							"x": 33,
+							"y": 593,
+							"width": 195,
+							"height": 16
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "Started 14:31 · Studio Mac",
+						"box": {
+							"x": 33,
+							"y": 615,
+							"width": 161,
+							"height": 14
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Running",
+						"box": {
+							"x": 302,
+							"y": 604,
+							"width": 51,
+							"height": 13
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "Review the importer code",
+						"box": {
+							"x": 33,
+							"y": 650,
+							"width": 181,
+							"height": 16
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Starts after the mapping",
+						"box": {
+							"x": 33,
+							"y": 672,
+							"width": 148,
+							"height": 14
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "Queued",
+						"box": {
+							"x": 305,
+							"y": 661,
+							"width": 48,
+							"height": 13
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Write the importer tests",
+						"box": {
+							"x": 33,
+							"y": 707,
+							"width": 168,
+							"height": 16
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "Finished 14:20 · Laptop",
+						"box": {
+							"x": 33,
+							"y": 729,
+							"width": 140,
+							"height": 14
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "Done",
+						"box": {
+							"x": 321,
+							"y": 718,
+							"width": 32,
+							"height": 13
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "History list",
+			"box": {
+				"x": 939,
+				"y": 698,
+				"width": 487,
+				"height": 88
+			},
+			"rows": [
+				{
+					"id": "e115",
+					"box": {
+						"x": 939,
+						"y": 698,
+						"width": 487,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "History",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e117",
+					"box": {
+						"x": 939,
+						"y": 727,
+						"width": 36,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "14:05",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e118",
+					"box": {
+						"x": 975,
+						"y": 727,
+						"width": 451,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "You asked for this task in chat",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e119",
+					"box": {
+						"x": 939,
+						"y": 748,
+						"width": 36,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "14:07",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e120",
+					"box": {
+						"x": 975,
+						"y": 748,
+						"width": 451,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "The session started 4 subsessions",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e121",
+					"box": {
+						"x": 939,
+						"y": 769,
+						"width": 36,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "14:39",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e122",
+					"box": {
+						"x": 975,
+						"y": 769,
+						"width": 451,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Check the importer on staging asked a question",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "main-5.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [
+					{
+						"id": "p27",
+						"kind": "text",
+						"value": "History",
+						"box": {
+							"x": 16,
+							"y": 770,
+							"width": 49,
+							"height": 14
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "14:05",
+						"box": {
+							"x": 16,
+							"y": 794,
+							"width": 35,
+							"height": 14
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "text",
+						"value": "You asked for this task in chat",
+						"box": {
+							"x": 68,
+							"y": 794,
+							"width": 180,
+							"height": 14
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "text",
+						"value": "14:07",
+						"box": {
+							"x": 16,
+							"y": 814,
+							"width": 35,
+							"height": 14
+						}
+					},
+					{
+						"id": "p31",
+						"kind": "text",
+						"value": "The session started 4 subsessions",
+						"box": {
+							"x": 68,
+							"y": 814,
+							"width": 205,
+							"height": 14
+						}
+					}
+				],
+				"absent": [
+					"e121",
+					"e122"
+				]
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 921,
+				"y": 0,
+				"width": 519,
+				"height": 900
+			},
+			"rows": [],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 933,
+					"y": 12,
+					"width": 495,
+					"height": 876
+				},
+				"from": "plan"
+			},
+			"style": {
+				"id": "e74",
+				"width": 519,
+				"height": 900,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"left": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				}
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Status chip",
+			"box": {
+				"x": 946,
+				"y": 16,
+				"width": 83,
+				"height": 20
+			},
+			"rows": [
+				{
+					"id": "e77",
+					"box": {
+						"x": 946,
+						"y": 16,
+						"width": 83,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e77",
+				"width": 83,
+				"height": 19,
+				"background": "rgb(243,221,225)",
+				"radius": "pill",
+				"padding": [
+					2,
+					9,
+					2,
+					9
+				],
+				"colour": "rgb(161,24,31)",
+				"fontSize": 11,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Recommended tag",
+			"box": {
+				"x": 957,
+				"y": 217,
+				"width": 96,
+				"height": 17
+			},
+			"rows": [
+				{
+					"id": "e88",
+					"box": {
+						"x": 957,
+						"y": 217,
+						"width": 96,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 10,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e88",
+				"width": 95,
+				"height": 16,
+				"background": "rgb(236,223,180)",
+				"radius": 3,
+				"padding": [
+					1,
+					6,
+					1,
+					6
+				],
+				"colour": "rgb(107,74,0)",
+				"fontSize": 10,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(240,226,180)",
+					"token": "--hx-color-chip-rec",
+					"replacement": "rgb(236,223,180)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(122,90,8)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Section heading",
+			"box": {
+				"x": 939,
+				"y": 422,
+				"width": 487,
+				"height": 17
+			},
+			"rows": [
+				{
+					"id": "e97",
+					"box": {
+						"x": 939,
+						"y": 422,
+						"width": 487,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Subsessions · 4 · 1 needs you, 1 running, 1 queued, 1 done",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e97",
+				"colour": "rgb(26,35,48)",
+				"fontSize": 12,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 939,
+				"y": 103,
+				"width": 487,
+				"height": 262
+			},
+			"rows": [
+				{
+					"id": "e83",
+					"box": {
+						"x": 948,
+						"y": 114,
+						"width": 469,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Asked by a subsession · Check the importer on staging · waiting 12 min",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(107,74,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 948,
+						"y": 137,
+						"width": 469,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "14 rows on staging have no customer. Skip them or stop the import?",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 957,
+						"y": 194,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Skip the 14 rows",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 957,
+						"y": 217,
+						"width": 96,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 10,
+						"lines": 1,
+						"style": {
+							"width": 95,
+							"height": 16,
+							"background": "rgb(236,223,180)",
+							"radius": 3,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 10,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 957,
+						"y": 238,
+						"width": 214,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Import the other 2,386 and list the skipped rows.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 1194,
+						"y": 194,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Stop the import",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e92",
+					"box": {
+						"x": 1194,
+						"y": 217,
+						"width": 214,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Nothing is imported until the rows are fixed.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 957,
+						"y": 300,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Other...",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e95",
+					"box": {
+						"x": 957,
+						"y": 323,
+						"width": 214,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Write your own answer.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e82",
+					"box": {
+						"x": 939,
+						"y": 103,
+						"width": 487,
+						"height": 262
+					},
+					"rows": [
+						"e83",
+						"e84",
+						"e87",
+						"e88",
+						"e89",
+						"e91",
+						"e92",
+						"e94",
+						"e95"
+					]
+				},
+				{
+					"id": "e86",
+					"box": {
+						"x": 948,
+						"y": 183,
+						"width": 232,
+						"height": 101
+					},
+					"rows": [
+						"e87",
+						"e88",
+						"e89"
+					]
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 1185,
+						"y": 183,
+						"width": 232,
+						"height": 101
+					},
+					"rows": [
+						"e91",
+						"e92"
+					]
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 948,
+						"y": 289,
+						"width": 232,
+						"height": 63
+					},
+					"rows": [
+						"e94",
+						"e95"
+					]
+				}
+			],
+			"style": {
+				"id": "e82",
+				"width": 487,
+				"height": 261,
+				"background": "rgb(252,242,212)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(205,198,162)"
+				},
+				"radius": 10,
+				"padding": [
+					10,
+					8,
+					12,
+					8
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(240,226,180)",
+					"token": "--hx-color-chip-rec",
+					"replacement": "rgb(236,223,180)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(122,90,8)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Question card",
+			"box": {
+				"x": 939,
+				"y": 103,
+				"width": 487,
+				"height": 262
+			},
+			"rows": [
+				{
+					"id": "e83",
+					"box": {
+						"x": 948,
+						"y": 114,
+						"width": 469,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Asked by a subsession · Check the importer on staging · waiting 12 min",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(107,74,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 948,
+						"y": 137,
+						"width": 469,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "14 rows on staging have no customer. Skip them or stop the import?",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 957,
+						"y": 194,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Skip the 14 rows",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 957,
+						"y": 217,
+						"width": 96,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 10,
+						"lines": 1,
+						"style": {
+							"width": 95,
+							"height": 16,
+							"background": "rgb(236,223,180)",
+							"radius": 3,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 10,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 957,
+						"y": 238,
+						"width": 214,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Import the other 2,386 and list the skipped rows.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 1194,
+						"y": 194,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Stop the import",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e92",
+					"box": {
+						"x": 1194,
+						"y": 217,
+						"width": 214,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Nothing is imported until the rows are fixed.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 957,
+						"y": 300,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Other...",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e95",
+					"box": {
+						"x": 957,
+						"y": 323,
+						"width": 214,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Write your own answer.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e82",
+					"box": {
+						"x": 939,
+						"y": 103,
+						"width": 487,
+						"height": 262
+					},
+					"rows": [
+						"e83",
+						"e84",
+						"e87",
+						"e88",
+						"e89",
+						"e91",
+						"e92",
+						"e94",
+						"e95"
+					]
+				},
+				{
+					"id": "e86",
+					"box": {
+						"x": 948,
+						"y": 183,
+						"width": 232,
+						"height": 101
+					},
+					"rows": [
+						"e87",
+						"e88",
+						"e89"
+					]
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 1185,
+						"y": 183,
+						"width": 232,
+						"height": 101
+					},
+					"rows": [
+						"e91",
+						"e92"
+					]
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 948,
+						"y": 289,
+						"width": 232,
+						"height": 63
+					},
+					"rows": [
+						"e94",
+						"e95"
+					]
+				}
+			],
+			"style": {
+				"id": "e82",
+				"width": 487,
+				"height": 261,
+				"background": "rgb(252,242,212)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(205,198,162)"
+				},
+				"radius": 10,
+				"padding": [
+					10,
+					8,
+					12,
+					8
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(240,226,180)",
+					"token": "--hx-color-chip-rec",
+					"replacement": "rgb(236,223,180)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(122,90,8)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Answer choice button",
+			"box": {
+				"x": 1185,
+				"y": 183,
+				"width": 232,
+				"height": 101
+			},
+			"rows": [
+				{
+					"id": "e91",
+					"box": {
+						"x": 1194,
+						"y": 194,
+						"width": 214,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Stop the import",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e92",
+					"box": {
+						"x": 1194,
+						"y": 217,
+						"width": 214,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "Nothing is imported until the rows are fixed.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e90",
+					"box": {
+						"x": 1185,
+						"y": 183,
+						"width": 232,
+						"height": 101
+					},
+					"rows": [
+						"e91",
+						"e92"
+					]
+				}
+			],
+			"style": {
+				"id": "e90",
+				"width": 232,
+				"height": 100,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					10,
+					8,
+					10,
+					8
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Row list",
+			"box": {
+				"x": 939,
+				"y": 450,
+				"width": 487,
+				"height": 233
+			},
+			"rows": [
+				{
+					"id": "e100",
+					"box": {
+						"x": 952,
+						"y": 461,
+						"width": 367,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Check the importer on staging",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 952,
+						"y": 483,
+						"width": 367,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Asked 12 min ago · Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e102",
+					"box": {
+						"x": 1330,
+						"y": 470,
+						"width": 83,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						],
+						"style": {
+							"width": 83,
+							"height": 19,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e104",
+					"box": {
+						"x": 952,
+						"y": 519,
+						"width": 380,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Map the old customer fields",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e105",
+					"box": {
+						"x": 952,
+						"y": 540,
+						"width": 380,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Started 14:31 · Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e106",
+					"box": {
+						"x": 1343,
+						"y": 528,
+						"width": 70,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Running",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 69,
+							"height": 19,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 952,
+						"y": 577,
+						"width": 384,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Review the importer code",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e109",
+					"box": {
+						"x": 952,
+						"y": 598,
+						"width": 384,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Starts after the mapping",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e110",
+					"box": {
+						"x": 1347,
+						"y": 585,
+						"width": 66,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Queued",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 66,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e112",
+					"box": {
+						"x": 952,
+						"y": 634,
+						"width": 400,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Write the importer tests",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e113",
+					"box": {
+						"x": 952,
+						"y": 655,
+						"width": 400,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Finished 14:20 · Laptop",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e114",
+					"box": {
+						"x": 1363,
+						"y": 643,
+						"width": 50,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Done",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 50,
+							"height": 19,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(68,77,88)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e98",
+					"box": {
+						"x": 939,
+						"y": 450,
+						"width": 487,
+						"height": 233
+					},
+					"rows": [
+						"e100",
+						"e101",
+						"e102",
+						"e104",
+						"e105",
+						"e106",
+						"e108",
+						"e109",
+						"e110",
+						"e112",
+						"e113",
+						"e114"
+					]
+				}
+			],
+			"style": {
+				"id": "e98",
+				"width": 487,
+				"height": 231,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(205,238,224)",
+					"token": "--hx-color-chip-run",
+					"replacement": "rgb(212,238,226)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,234)",
+					"token": "--hx-color-chip-grey",
+					"replacement": "rgb(227,230,235)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(68,77,88)",
+					"token": "--hx-color-text-paused"
+				}
+			],
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Subsession row",
+			"box": {
+				"x": 940,
+				"y": 451,
+				"width": 485,
+				"height": 59
+			},
+			"rows": [
+				{
+					"id": "e100",
+					"box": {
+						"x": 952,
+						"y": 461,
+						"width": 367,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Check the importer on staging",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 952,
+						"y": 483,
+						"width": 367,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Asked 12 min ago · Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e102",
+					"box": {
+						"x": 1330,
+						"y": 470,
+						"width": 83,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						],
+						"style": {
+							"width": 83,
+							"height": 19,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								2,
+								9,
+								2,
+								9
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e99",
+				"width": 485,
+				"height": 58,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					10,
+					12,
+					10,
+					12
+				],
+				"background": "rgb(250,252,254)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				}
+			],
+			"picture": "shared-7.png"
+		},
+		{
+			"part": "History entry row",
+			"box": {
+				"x": 939,
+				"y": 727,
+				"width": 487,
+				"height": 59
+			},
+			"rows": [
+				{
+					"id": "e117",
+					"box": {
+						"x": 939,
+						"y": 727,
+						"width": 36,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "14:05",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e118",
+					"box": {
+						"x": 975,
+						"y": 727,
+						"width": 451,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "You asked for this task in chat",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e119",
+					"box": {
+						"x": 939,
+						"y": 748,
+						"width": 36,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "14:07",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e120",
+					"box": {
+						"x": 975,
+						"y": 748,
+						"width": 451,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "The session started 4 subsessions",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e121",
+					"box": {
+						"x": 939,
+						"y": 769,
+						"width": 36,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "14:39",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e122",
+					"box": {
+						"x": 975,
+						"y": 769,
+						"width": 451,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Check the importer on staging asked a question",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-8.png"
+		},
+		{
+			"part": "Label value pair",
+			"box": {
+				"x": 939,
+				"y": 727,
+				"width": 487,
+				"height": 16
+			},
+			"rows": [
+				{
+					"id": "e117",
+					"box": {
+						"x": 939,
+						"y": 727,
+						"width": 36,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "14:05",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e118",
+					"box": {
+						"x": 975,
+						"y": 727,
+						"width": 451,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "You asked for this task in chat",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-9.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Task detail data source",
+			"description": "Provides the reactive task snapshot (task, subsessions, open asks, history) and its live updates to the page, sharing one reading and snapshot cache.",
+			"usedBy": [
+				"HubTaskDetailPage"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Task detail API client",
+			"description": "Calls the signed-in task detail read and the endpoint that submits an answer to an open ask.",
+			"usedBy": [
+				"Task detail data source",
+				"Ask answer controller"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Ask answer controller",
+			"description": "Holds the selected option, custom answer text, pending and error state for each open ask, and submits the chosen answer.",
+			"usedBy": [
+				"HubTaskDetailPage ask card"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Ask navigation",
+			"description": "Takes a clicked ask to its subsession chat, or to the needs-you list when the ask is no longer open.",
+			"usedBy": [
+				"HubTaskDetailPage ask card",
+				"HubTaskDetailPage subsession rows"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Subsession status grouping helper",
+			"description": "Groups subsessions by status, produces the per-status counts for the summary, and derives whether the task still needs the user.",
+			"usedBy": [
+				"HubTaskDetailPage subsession list"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Task time and history formatter",
+			"description": "Orders history entries and formats start times, relative ages, waiting durations, and device labels for display.",
+			"usedBy": [
+				"HubTaskDetailPage header",
+				"HubTaskDetailPage ask card",
+				"HubTaskDetailPage subsession rows",
+				"HubTaskDetailPage history"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "5f1057a81f3279674327e11ddad3c3c9adb5a012",
+		"viewport": {
+			"width": 1440,
+			"height": 960
+		},
+		"elements": 122,
+		"scheme": "body-document-order"
+	},
+	"pageName": "HubTaskDetailPage",
+	"viewport": {
+		"width": 1440,
+		"height": 960
+	}
+}
