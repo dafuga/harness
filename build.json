@@ -3330,7 +3330,17 @@
         "task": "build-ecavynw183-section-heading",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "The design of HubConfirmAnswerDialog draws 1 colour no token of the app's light theme has: border #e2c262 (the design draws it with --hx-color-primary-line; the nearest theme token is --hx-color-primary-light = #ba9936). A worker may not write a literal colour, so no part can match them and no part work was started. Give theme tokens these values, or draw the design in theme values, then build again.",
+            "cause": "contract",
+            "minutes": 0.29628081458333333
+          }
+        ],
         "module": "hub.component.shared-primitives-section-heading",
         "registered": "236f5fc5adb7360093d2876a1230ab8b8e21f2f7",
         "scaffold": "atomic"
