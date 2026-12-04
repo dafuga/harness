@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-04T13:41:47.126Z","name":"gxt1fh-batch-11","goal":"Prove the five approved Batch 11 pages are planned, built with Haiku and visually verified at their desktop and phone artboard sizes.","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-04T13:42:41.540Z","loop":"gxt1fh-batch-11","step":"spec","evidence":"Five canvas pins, two viewports each, required shared shell reuse, one Haiku retry, and affected shared-check/landing defined in tracker gxt1fh."}
