@@ -31,6 +31,7 @@
 			"PageHeader.reviewActions",
 			"PageHeader.planDetailActions",
 			"PageHeader.computerDetailActions",
+			"PageHeader.newProjectActions",
 			"PageHeader.viewerActions"
 		]
 	},
@@ -166,6 +167,18 @@
 				"outputs": [
 					{
 						"name": "PageHeader.computerDetailActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.newProjectActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.newProjectActions",
 						"type": "markup"
 					}
 				],
