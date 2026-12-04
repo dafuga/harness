@@ -3263,7 +3263,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "parts-built",
   "costUsd": 0.02563701,
   "inventoryMinutes": 0.027194825,
   "taskBuild": {
@@ -3845,6 +3845,9 @@
           "props": "{ brand, items, settings, children }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/private/tmp/wdzv2g-header-resume/.cache/harness/part-tester/VaultAddLoginDialog/run-FOYVcN/sheet.png"
     }
   }
 }
