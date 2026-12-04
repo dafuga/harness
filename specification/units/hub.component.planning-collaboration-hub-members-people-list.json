@@ -1,0 +1,111 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-members-people-list",
+	"kind": "component",
+	"title": "HubMembersPeopleList",
+	"responsibility": "Owns the HubMembersPeopleList Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.planning-collaboration-hub-members-member-row",
+			"hub.component.shared-primitives-project-filter",
+			"hub.component.shared-primitives-section-heading",
+			"reports.component.shared-primitives-atoms-html-a",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/planning-collaboration/HubMembersPeopleList.svelte"],
+		"symbols": ["HubMembersPeopleList", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubMembersPeopleList.heading",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubMembersPeopleList.scopeHref",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubMembersPeopleList.scopeLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubMembersPeopleList.members",
+				"type": "{ name: string; detail: string; role: string; status?: string }[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubMembersPeopleList",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.planning-collaboration-hub-members-member-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-project-filter",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-section-heading",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubMembersPeopleList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubMembersPeopleList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
