@@ -204,12 +204,42 @@
       "sha256": "e32cf572e2e528131fc4a62e5936d0116847c79a6a45959b8820714972cfac4b",
       "priorFailures": [],
       "retries": []
+    },
+    {
+      "name": "Attention status chips",
+      "image": "main-status-chips.png",
+      "elementIds": [
+        "e50"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The approved desktop artboard's measured e50 crop contains all four status chips.",
+      "model": "manual",
+      "sha256": "6e04595af3f00691dd35e3d4d19562928833b3b8e329f62e0f8729c946753e5d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status chip",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e51"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete \"Laptop overloaded\" pill with its leading monitor icon and no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b5cf3b1413bbd2840f7125e7cee83b65ab894435b029b707827eeabd3f8f2532",
+      "priorFailures": [],
+      "retries": []
     }
   ],
-  "pictures": 15,
+  "pictures": 17,
   "layout": 4,
-  "main": 4,
-  "shared": 7,
+  "main": 5,
+  "shared": 8,
   "behaviors": 8,
   "chargedAttempts": 7
 }
