@@ -103,6 +103,15 @@ export function rootStyle(part: Element): StyleFacts | null {
 	return root ? { ...boxFacts(root), ...(ownText(root) ? textFacts(root) : {}) } : null;
 }
 
+const isCountChip = (el: Element | null, root: Element, words: string) => {
+	if (!el || el === root || !root.contains(el)) return false;
+	if (!el.matches('button, [role="button"], [role="tab"]')) return false;
+	const full = tidy(el.textContent);
+	return (
+		full.toLowerCase().startsWith(words.toLowerCase()) && /^\s*\d+$/.test(full.slice(words.length))
+	);
+};
+
 /**
  * The style of a built text row: its text as the deepest element holding it draws it, and the
  * box of that element or of a chip around the same words.
@@ -120,9 +129,8 @@ export function textStyle(root: Element, value: string): StyleFacts | undefined 
 		if (tidy(el.textContent) !== words) break;
 		around.push(el);
 	}
-	const button = holder.closest('button, [role="button"], [role="tab"]');
-	if (button && button !== root && root.contains(button) && !around.includes(button))
-		around.push(button);
+	if (holder.parentElement && isCountChip(holder.parentElement, root, words))
+		around.push(holder.parentElement);
 	return { ...firstBox([holder, ...around]), ...textFacts(holder) };
 }
 
