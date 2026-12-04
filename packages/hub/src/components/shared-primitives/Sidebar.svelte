@@ -262,10 +262,12 @@
 		.foot {
 			margin-top: 0;
 		}
+		/* Stacked inside the shell, the content is the page again, not the sidebar's surface. */
 		.page-content {
 			position: static;
 			width: 100%;
 			height: auto;
+			background: var(--hx-color-background);
 		}
 	}
 </style>
