@@ -14,19 +14,7 @@ export function overdueAbandonedRuns(
 	runs: TrackerRunReadRepository,
 	now: number
 ) {
-	const items = store.database
-		.prepare(
-			`SELECT item.id FROM items item
-		WHERE item.deleted = 0 AND item.title IS NOT NULL
-		AND item.status IN ('open','in_progress') AND coalesce(item.kind,'task') = 'task'
-		AND (item.needs_daniel = 0 OR item.resolved = 1) AND item.chief_review IS NULL
-		AND (
-			EXISTS (SELECT 1 FROM runs WHERE item_id = item.id AND outcome = 'abandoned')
-			OR EXISTS (SELECT 1 FROM remote_runs WHERE item_id = item.id AND outcome = 'abandoned')
-		)`
-		)
-		.all() as { id: string }[];
-	return items.flatMap(({ id }) => {
+	return abandonedItems(store).flatMap(({ id }) => {
 		const history = runs.list({ itemId: id });
 		if (history.some((run) => run.started_at != null && liveLaunchRun(run, store.node, now)))
 			return [];
@@ -52,4 +40,22 @@ export function overdueAbandonedRuns(
 			}
 		];
 	});
+}
+
+function abandonedItems({ database }: TrackerPersistenceService) {
+	const present = database.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = ?");
+	const tables = ['runs', 'remote_runs'].filter((table) => present.get(table));
+	if (!tables.length) return [];
+	const receipts = tables.map(
+		(table) => `EXISTS (SELECT 1 FROM ${table} WHERE item_id = item.id AND outcome = 'abandoned')`
+	);
+	return database
+		.prepare(
+			`SELECT item.id FROM items item
+		WHERE item.deleted = 0 AND item.title IS NOT NULL
+		AND item.status IN ('open','in_progress') AND coalesce(item.kind,'task') = 'task'
+		AND (item.needs_daniel = 0 OR item.resolved = 1) AND item.chief_review IS NULL
+		AND (${receipts.join(' OR ')})`
+		)
+		.all() as { id: string }[];
 }
