@@ -4,11 +4,11 @@
 	"artboards": [
 		{
 			"file": "Desktop.html",
-			"title": "Projects overview: desktop"
+			"title": "Hub Tracker overview: desktop"
 		},
 		{
 			"file": "Phone.html",
-			"title": "Projects overview: phone"
+			"title": "Hub Tracker overview: phone"
 		}
 	]
 }
