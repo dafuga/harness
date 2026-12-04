@@ -1,6 +1,10 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-uid u_hfjbd7lkr5 -->
 <!-- Global so the rules reach the icon components; every rule is qualified by the sidebar root attribute. -->
+<script lang="ts">
+	// Style-only component: this empty TS script gives the file a typed module so Hub (allowJs: false) can import it.
+</script>
+
 <style>
 	:global {
 		[data-harness-component='sidebar'].sidebar {

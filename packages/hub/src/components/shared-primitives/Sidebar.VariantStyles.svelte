@@ -1,6 +1,10 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-uid u_hfjbd7lkr5 -->
 <!-- Loaded after Sidebar.BaseStyles.svelte so the variant rules keep their original order. -->
+<script lang="ts">
+	// Style-only component: this empty TS script gives the file a typed module so Hub (allowJs: false) can import it.
+</script>
+
 <style>
 	:global {
 		/* The VaultRequestsPage variant: 232x640 with the design's spacing, colours and 13px labels. */
@@ -184,8 +188,6 @@
 				height: auto;
 			}
 		}
-
-		/* Phones use their own layout and the tab bar instead of this sidebar: the page takes the full width. */
 		@media (max-width: 600px) {
 			[data-harness-component='sidebar'].sidebar,
 			[data-harness-component='sidebar'].sidebar-vault,
