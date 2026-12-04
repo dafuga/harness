@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Loop step list\",\"description\":\"Group of four repeated step rows inside the loop trace card: spec, failing test, repair and audit.\",\"contains\":[\"span: Spec: customers can check out\",\"span: spec\",\"span: Failing test recorded first\",\"span: red\",\"span: Repair passes the same test\",\"span: green\",\"span: Audit, tests and screenshots\",\"span: proof\"],\"holdsWhole\":[\"div\",\"div\",\"div\",\"div\"]},{\"name\":\"Loop step row\",\"description\":\"Repeated row that pairs a step label, such as 'Failing test recorded first', with a status chip value, such as 'red'. It is a label and value pair.\",\"contains\":[\"span: Spec: customers can check out\",\"span: spec\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Status chip\",\"description\":\"Small tag, 24 px tall, showing one short word: spec, red, green or proof.\",\"contains\":[\"span: spec\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Section heading\",\"description\":\"Second-level heading (h2) that opens a page section's content, such as 'From an idea to a proven change in three steps', 'Built for people and agents working together' or 'Get Harness on your Mac'.\",\"contains\":[\"h2: From an idea to a proven change in three steps\"],\"holdsWhole\":[\"h2\"]},{\"name\":\"Step card\",\"description\":\"Card built from Card frame, sized 368x184. It shows a 32x32 numbered marker (1, 2 or 3), a heading and a paragraph.\",\"contains\":[\"span: 1\",\"h3: Describe the change\",\"p: Write the goal as a short spec. Harness generato\"],\"holdsWhole\":[\"article\"]}]",
+    "images": [
+      "b9cd2d6fba07d26800d7ab064f7b9bb613bf6ce3df0c1fa76dba9e277344543a",
+      "7d86930847d6aabf27f3c21352033e99c716771e7267b19325ddf554aa5048aa",
+      "3e29de44d5293f763badeca21825da4c1d38fe7d950d99db55551fc13aaa9f4d",
+      "a90f7f4c6aba79e127ec2eae96b324b6cae69cb254f9a09ef8ea8ba897d19b16",
+      "ace48e7bed078b8284df470e02fac47779692adf0e9f657892b2ea7d62676bef"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-15",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008554,
+    "minutes": 0.20887201249999973,
+    "usage": {
+      "input_tokens": 3149,
+      "output_tokens": 1081,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Loop step list",
+        "problem": "none",
+        "reason": "Shows all four step rows (spec, red, green, proof) with their labels and chips, and nothing beside the list."
+      },
+      {
+        "name": "Loop step row",
+        "problem": "none",
+        "reason": "Shows one complete label and value pair, 'Spec: customers can check out' with the 'spec' chip, with no other content."
+      },
+      {
+        "name": "Status chip",
+        "problem": "none",
+        "reason": "Shows the whole 'spec' pill at 5x enlargement, with its rounded edges and text intact and no neighbouring content."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Shows the complete h2 'From an idea to a proven change in three steps' with no clipping and no other text."
+      },
+      {
+        "name": "Step card",
+        "problem": "none",
+        "reason": "Shows the whole card with its border on all sides, the yellow '1' marker, the heading 'Describe the change' and the full paragraph."
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,76 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for NewDeviceCodePage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne2|e1|main||||1440x904\ne3|e2|section||||720x504\ne4|e3|h1|||Enter this code on your iPhone or Mac|448x32\ne5|e3|p|||Personal account|112x24\ne6|e3|div||||640x120\ne7|e6|data|||482 913|608x80\ne8|e3|div|status|||464x24\ne9|e8|span||||312x24\ne10|e9|span||||16x16\ne11|e10|svg||||16x16\ne13|e9|span|||Waiting for approval from a trusted device…|280x24\ne14|e8|span|||Code expires in 4:32|144x24\ne15|e3|button|||Get a new code|144x40\ne16|e3|p|||Open Harness on a device you already use; it will ask you to type this code.|488x24\ne17|e3|div||||640x40\ne18|e17|span|||This device|72x16\ne19|e17|span|||harbor-mbp-2 (MacBook Pro, macOS)|240x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"NewDeviceCodePage: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x760\\ne2|e1|header||||352x96\\ne3|e2|h1|||Enter this code on your iPhone or Mac|352x72\\ne4|e2|p|||Personal account|352x24\\ne5|e1|section||||352x120\\ne6|e5|data|||482 913|320x64\\ne7|e1|div|status|||352x48\\ne8|e7|div||||352x24\\ne9|e8|svg||||16x16\\ne12|e8|span|||Waiting for approval from a trusted device…|296x24\\ne13|e7|p|||Code expires in 4:32|352x24\\ne14|e1|button|||Get a new code|352x48\\ne15|e1|p|||Open Harness on a device you already use; it will ask you to type this code.|352x40\\ne16|e1|section||||352x72\\ne17|e16|p|||This device|320x16\\ne18|e16|p|||harbor-mbp-2 (MacBook Pro, macOS)|320x24\"}]\nPage sections [\"NewDeviceCodePage\",\"Page heading and account\",\"Pairing code\",\"Approval status and expiry\",\"Get new code action\",\"Pairing instructions\",\"Requesting device\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0027613,
+    "minutes": 0.4063856701500001,
+    "usage": {
+      "input_tokens": 2628,
+      "output_tokens": 4997,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Main heading",
+        "description": "The h1 reading \"Enter this code on your iPhone or Mac\", sized 448x32. It is the top heading of the page.",
+        "usedBy": [
+          "Page heading and account"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Card frame",
+        "description": "A box that wraps content, sized 640x120 in the approved primary design. It holds only the pairing code data element (482 913, 608x80) and has no text of its own.",
+        "usedBy": [
+          "Pairing code card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Pairing code card",
+        "description": "A specific card made from the card frame. It shows the pairing code 482 913 inside a 640x120 box.",
+        "usedBy": [
+          "Pairing code"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Device label and value pair",
+        "description": "A single row, 640x40, with a label span \"This device\" (72x16) followed by a value span \"harbor-mbp-2 (MacBook Pro, macOS)\" (240x16).",
+        "usedBy": [
+          "Requesting device"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Text button",
+        "description": "A button labeled \"Get a new code\", sized 144x40. It is the only button on the page.",
+        "usedBy": [
+          "Get new code action"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

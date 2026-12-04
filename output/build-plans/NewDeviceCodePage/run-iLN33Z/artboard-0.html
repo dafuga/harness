@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x900">
+<title>NewDeviceCodePage: desktop</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:1440px;height:900px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);font-size:14px;line-height:1.4}
+.app{display:flex;width:1440px;height:900px}
+.side{width:240px;flex:0 0 240px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);padding:24px 16px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;padding:0 8px 24px}
+.mark{width:10px;height:10px;border-radius:3px;background:var(--hx-color-primary);flex:0 0 10px}
+.nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.nav li{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;color:var(--hx-color-text-muted);font-size:13px}
+.nav svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav.foot{margin-top:auto}
+.main{flex:1;display:flex;align-items:center;justify-content:center;padding:48px}
+.gate{width:720px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px;padding:40px;display:flex;flex-direction:column;align-items:center;text-align:center}
+h1{margin:0;font-size:26px;font-weight:700;line-height:1.25;letter-spacing:-0.01em;color:var(--hx-color-text)}
+.acct{margin:6px 0 0;color:var(--hx-color-text-muted);font-size:14px}
+.code-wrap{margin-top:28px;width:100%;background:var(--hx-color-selected);border-radius:12px;padding:24px 16px}
+.code{display:block;font-size:64px;font-weight:700;line-height:1.1;letter-spacing:0.08em;text-indent:0.08em;font-variant-numeric:tabular-nums;color:var(--hx-color-text)}
+.wait{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px;color:var(--hx-color-text-supporting);font-size:14px}
+.wait-main{display:flex;align-items:center;gap:10px}
+.spin{display:inline-flex;width:18px;height:18px;color:var(--hx-color-primary-ink)}
+.spin svg{width:18px;height:18px;transform-origin:center;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.exp{font-weight:600;font-variant-numeric:tabular-nums;color:var(--hx-color-text)}
+.btn{margin-top:24px;appearance:none;font-family:inherit;font-size:14px;font-weight:600;line-height:1;color:var(--hx-color-text);background:var(--hx-color-surface);border:1px solid var(--hx-color-border-strong);border-radius:8px;padding:12px 20px;cursor:pointer}
+.help{margin:24px 0 0;color:var(--hx-color-text-muted);font-size:14px;white-space:nowrap}
+.device{margin-top:28px;width:100%;border-top:1px solid var(--hx-color-border);padding-top:16px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;font-size:13px}
+.lbl{color:var(--hx-color-text-muted)}
+.dev{color:var(--hx-color-text-supporting);font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="main">
+    <section class="gate" aria-labelledby="gate-title">
+      <h1 id="gate-title">Enter this code on your iPhone or Mac</h1>
+      <p class="acct">Personal account</p>
+
+      <div class="code-wrap">
+        <data class="code" value="482913">482 913</data>
+      </div>
+
+      <div class="wait" role="status">
+        <span class="wait-main">
+          <span class="spin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="40 20"/></svg></span>
+          <span>Waiting for approval from a trusted device…</span>
+        </span>
+        <span class="exp">Code expires in 4:32</span>
+      </div>
+
+      <button class="btn" type="button">Get a new code</button>
+
+      <p class="help">Open Harness on a device you already use; it will ask you to type this code.</p>
+
+      <div class="device">
+        <span class="lbl">This device</span>
+        <span class="dev">harbor-mbp-2 (MacBook Pro, macOS)</span>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
