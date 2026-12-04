@@ -9,28 +9,60 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-icon-action-button",
+			"reports.component.shared-primitives-atoms-html-a",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/ReminderItem.svelte"],
-		"symbols": ["ReminderItem"]
+		"symbols": ["ReminderItem", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "ReminderItem.label",
+				"name": "ReminderItem.title",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "ReminderItem.href",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "ReminderItem.timing",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "ReminderItem.source",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "ReminderItem.onsnooze",
+				"type": "(event: MouseEvent) => void",
 				"required": false,
-				"default": "ReminderItem"
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "ReminderItem.ondone",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
 			{
 				"name": "ReminderItem",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +72,22 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-icon-action-button",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}
