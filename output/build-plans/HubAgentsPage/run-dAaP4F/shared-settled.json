@@ -1,0 +1,69 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Large page heading (h1) with the text 'Agents' at the start of the main content header. Shows heading text only.",
+      "usedBy": [
+        "Header title and attention pills"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small label with short text that shows a status or attention count, such as 'Laptop overloaded', '3 need you', '2 reminders due', '1 login needed', 'Working', 'Needs you', 'Idle', or 'Offline'. Some variants show a leading icon or a small dot before the text.",
+      "usedBy": [
+        "Header title and attention pills",
+        "Agent status card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Add agent button",
+      "description": "Button labeled 'Add agent' in the roster toolbar, shown beside the roster count caption.",
+      "usedBy": [
+        "Roster toolbar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Box that wraps the content of a single agent entry, holding its avatar, name, status, caption, and action button.",
+      "usedBy": [
+        "Agent status card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Agent status card",
+      "description": "Single agent entry built on the card frame. Shows a two-letter monogram avatar, the agent name, a status badge, a caption line (such as 'Watching 9 sessions · Studio Mac' or 'Asked: approve the release candidate?'), and an Open chat button.",
+      "usedBy": [
+        "Agent roster list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Agent roster list",
+      "description": "List container that holds the repeated agent status cards in the roster section, ordered with Chief of Staff first.",
+      "usedBy": [
+        "Agent cards"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Open chat button",
+      "description": "Button labeled 'Open chat' inside each agent status card.",
+      "usedBy": [
+        "Agent status card"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

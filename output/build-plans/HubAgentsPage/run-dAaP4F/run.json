@@ -1,0 +1,1125 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubAgentsPage",
+    "designRevision": "7abde94840e7eb307345afe991c36e5ac836727d",
+    "approvalItem": "ex5yh1g1nn",
+    "imageFolder": "output/build-plans/HubAgentsPage/run-dAaP4F",
+    "pictures": [
+      {
+        "name": "HubAgentsPage",
+        "file": "artboard-0.png",
+        "sha256": "e6cb91278850a33e42c2ed00184c2f45bbc48960e39b5639d2673167b9ccfef5",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "a3dd83c7804580335af3934eab70e88699b5fb8391030c5546210e8916e69df2",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-1.png",
+        "sha256": "9cd6a97532a2dc295ebed952a01592b81f47d302dc3b835002a1ea235848fc01",
+        "width": 390,
+        "height": 81,
+        "x": 0,
+        "y": 763
+      },
+      {
+        "name": "Header title and attention pills",
+        "file": "main-0.png",
+        "sha256": "80fb09040bfe519678e7b627456a733099e93d846d693b975f9c8fe79edd8333",
+        "width": 1220,
+        "height": 67,
+        "x": 220,
+        "y": 0
+      },
+      {
+        "name": "Roster toolbar",
+        "file": "main-1.png",
+        "sha256": "2870e39b4ee39c516c1435b78673c945769c52fe95ca6d280eae94ed28a7a2bc",
+        "width": 1164,
+        "height": 50,
+        "x": 248,
+        "y": 85
+      },
+      {
+        "name": "Agent cards",
+        "file": "main-2.png",
+        "sha256": "4526d5ac0de30d610be0a18d93529c2159f0797cf9a6dcf5dd3d20547acba581",
+        "width": 1164,
+        "height": 280,
+        "x": 248,
+        "y": 152
+      },
+      {
+        "name": "Roster ordering note",
+        "file": "main-3.png",
+        "sha256": "dadd84134acdbb7076aeb1dd2703a14fca290c3ba848a6ff06bf94fbafd5a744",
+        "width": 1164,
+        "height": 24,
+        "x": 248,
+        "y": 448
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "8e0d895b88c256e11b8e609ea558f94dfe3c47aed973ab84427476047a4b4ba3",
+        "width": 66,
+        "height": 29,
+        "x": 248,
+        "y": 16
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-1.png",
+        "sha256": "dde14bdb72fb25cd0753802a9c66a50d850f06935fafbfa7b516e69b090e0e9d",
+        "width": 77,
+        "height": 25,
+        "x": 405,
+        "y": 169
+      },
+      {
+        "name": "Add agent button",
+        "file": "shared-2.png",
+        "sha256": "8b637dc4f64e8717f32ec218dc2dd7277980bb9d5912269f759e61caad32781d",
+        "width": 107,
+        "height": 50,
+        "x": 1305,
+        "y": 85
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-3.png",
+        "sha256": "5f33caa6b4d4f1debda823a87b3ad9d3732611022037d50921b87b901f880e52",
+        "width": 384,
+        "height": 138,
+        "x": 248,
+        "y": 152
+      },
+      {
+        "name": "Agent status card",
+        "file": "shared-4.png",
+        "sha256": "5f33caa6b4d4f1debda823a87b3ad9d3732611022037d50921b87b901f880e52",
+        "width": 384,
+        "height": 138,
+        "x": 248,
+        "y": 152
+      },
+      {
+        "name": "Agent roster list",
+        "file": "shared-5.png",
+        "sha256": "4526d5ac0de30d610be0a18d93529c2159f0797cf9a6dcf5dd3d20547acba581",
+        "width": 1164,
+        "height": 280,
+        "x": 248,
+        "y": 152
+      },
+      {
+        "name": "Open chat button",
+        "file": "shared-6.png",
+        "sha256": "cc0b6215145c2454fa1d5127b1eda4ef5b99bd984dbb51852414187ba5178109",
+        "width": 350,
+        "height": 50,
+        "x": 265,
+        "y": 223
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0029222000000000002,
+          "minutes": 0.38520405,
+          "usage": {
+            "input_tokens": 7752,
+            "output_tokens": 4294,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0021573,
+          "minutes": 0.2823207034833333,
+          "usage": {
+            "input_tokens": 4998,
+            "output_tokens": 3315,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0039751,
+          "minutes": 0.51613274445,
+          "usage": {
+            "input_tokens": 5091,
+            "output_tokens": 6932,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0017332,
+          "minutes": 0.20984106318333337,
+          "usage": {
+            "input_tokens": 4622,
+            "output_tokens": 2542,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0004978,
+          "minutes": 0.06129027638333331,
+          "usage": {
+            "input_tokens": 2918,
+            "output_tokens": 412,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.000729,
+          "minutes": 0.16650340069999997,
+          "usage": {
+            "input_tokens": 3120,
+            "output_tokens": 834,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009889,
+          "minutes": 0.1746415201333332,
+          "usage": {
+            "input_tokens": 4359,
+            "output_tokens": 1106,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 1.7959337583333332,
+      "costUsd": 0.013003500000000001,
+      "artboard": "designs/xy6k6y-agents-proof/AgentsDesktop.html",
+      "artboardBlob": "0da9fd08cac50cce0d83f7521bfd24e7d9b8723f"
+    },
+    "main": [
+      {
+        "name": "HubAgentsPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Header title and attention pills",
+        "description": "Top bar of the page showing the Agents title (h1) and three attention pills: Laptop overloaded, 3 need you, 2 reminders due, and 1 login needed. Each pill has a small icon or status dot. Source data comes from the shared Hub Home reading and the attention summary helper.",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Roster toolbar",
+        "description": "Row above the agent cards with the summary line (6 · 1 needs you · 3 working) on the left and the Add agent button on the right. The Add agent button starts the add-agent flow and refreshes the roster when it completes.",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Agent cards",
+        "description": "Vertical list of six repeated agent cards, ordered Chief of Staff first, then agents that need you, working, idle, and offline. Each card shows an avatar with initials, the agent name, a status label (Chief of Staff, Needs you, Working, Idle, Offline, or Research), a one-line detail (such as the watched session count, the asked question, the current task, last active time, or laptop state), and a full-width Open chat button. Open chat opens the chat dock in the bottom-right corner for that agent.",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Roster ordering note",
+        "description": "Single line of helper text under the agent cards explaining the card order and what the Open chat and Add agent actions do.",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "image": "main-3.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Large page heading (h1) with the text 'Agents' at the start of the main content header. Shows heading text only.",
+        "usedBy": [
+          "Header title and attention pills"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small label with short text that shows a status or attention count, such as 'Laptop overloaded', '3 need you', '2 reminders due', '1 login needed', 'Working', 'Needs you', 'Idle', or 'Offline'. Some variants show a leading icon or a small dot before the text.",
+        "usedBy": [
+          "Header title and attention pills",
+          "Agent status card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Add agent button",
+        "description": "Button labeled 'Add agent' in the roster toolbar, shown beside the roster count caption.",
+        "usedBy": [
+          "Roster toolbar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Box that wraps the content of a single agent entry, holding its avatar, name, status, caption, and action button.",
+        "usedBy": [
+          "Agent status card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Agent status card",
+        "description": "Single agent entry built on the card frame. Shows a two-letter monogram avatar, the agent name, a status badge, a caption line (such as 'Watching 9 sessions · Studio Mac' or 'Asked: approve the release candidate?'), and an Open chat button.",
+        "usedBy": [
+          "Agent roster list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Agent roster list",
+        "description": "List container that holds the repeated agent status cards in the roster section, ordered with Chief of Staff first.",
+        "usedBy": [
+          "Agent cards"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Open chat button",
+        "description": "Button labeled 'Open chat' inside each agent status card.",
+        "usedBy": [
+          "Agent status card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Agents roster API endpoint",
+        "description": "Serves the signed-in account's agent list for the Agents page, including each agent's status and session summary.",
+        "usedBy": [
+          "HubAgentsPage data load",
+          "Agents roster section"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-home/agents/+server.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home projection client",
+        "description": "Reads the authenticated Hub Home projection and exposes the agent data only when the account is granted access.",
+        "usedBy": [
+          "Hub Home reading",
+          "HubAgentsPage data load"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home reading",
+        "description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot so the page stays populated while updates arrive.",
+        "usedBy": [
+          "Shared Hub Home source",
+          "HubAgentsPage"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Shared Hub Home source",
+        "description": "Provides and retrieves the reactive Svelte context that shares one Hub Home reading, snapshot cache, and live updates across the page sections.",
+        "usedBy": [
+          "HubAgentsPage",
+          "Agents roster section",
+          "Header attention pills"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Agent grouping and attention summary helper",
+        "description": "Orders agents as Chief of Staff first, then agents that need you, working, idle, and offline, and derives the header attention counts and the summary line from the agent list.",
+        "usedBy": [
+          "Agents roster section",
+          "Header attention pills",
+          "Summary line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Add agent action",
+        "description": "Starts the flow to create a new agent from the page header and refreshes the roster when it completes.",
+        "usedBy": [
+          "Add agent button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Open agent chat action and chat store",
+        "description": "Opens the chat dock in the bottom-right corner for the chosen agent and keeps the open chat target in the home chat store.",
+        "usedBy": [
+          "Open chat button",
+          "Agent card"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-home/homeChatStore.ts",
+        "status": "changes"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e1",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/xy6k6y-agents-proof/AgentsDesktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 900
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e60",
+        "rect": {
+          "x": 0,
+          "y": 763,
+          "width": 390,
+          "height": 81
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "artboard": "designs/xy6k6y-agents-proof/AgentsPhone.html",
+        "artboardIndex": 1,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubAgentsPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop is the full page and shows the sidebar, header, toolbar, all six agent cards, and the ordering note with nothing missing.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e6cb91278850a33e42c2ed00184c2f45bbc48960e39b5639d2673167b9ccfef5",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e1"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e1.",
+        "sha256": "a3dd83c7804580335af3934eab70e88699b5fb8391030c5546210e8916e69df2"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e60"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e60.",
+        "sha256": "9cd6a97532a2dc295ebed952a01592b81f47d302dc3b835002a1ea235848fc01"
+      },
+      {
+        "name": "Header title and attention pills",
+        "image": "main-0.png",
+        "elementIds": [
+          "e48"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the Agents heading and all four attention pills (Laptop overloaded, 3 need you, 2 reminders due, 1 login needed) with no neighbouring content. The description says three pills, but the design draws four.",
+        "model": "claude-haiku-5-5",
+        "sha256": "80fb09040bfe519678e7b627456a733099e93d846d693b975f9c8fe79edd8333",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Roster toolbar",
+        "image": "main-1.png",
+        "elementIds": [
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the summary line '6 · 1 needs you · 3 working' on the left and the full Add agent button on the right, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2870e39b4ee39c516c1435b78673c945769c52fe95ca6d280eae94ed28a7a2bc",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Agent cards",
+        "image": "main-2.png",
+        "elementIds": [
+          "e69"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all six cards (Chief of Staff, Atlas, Birch, Cedar, Delta, Research) with avatars, names, status labels, detail lines and full-width Open chat buttons, with no ordering note included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4526d5ac0de30d610be0a18d93529c2159f0797cf9a6dcf5dd3d20547acba581",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Roster ordering note",
+        "image": "main-3.png",
+        "elementIds": [
+          "e124"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the single helper-text line in full, from 'Chief of Staff first' through 'for adding or removing a session.', with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dadd84134acdbb7076aeb1dd2703a14fca290c3ba848a6ff06bf94fbafd5a744",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e49"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full 'Agents' h1 heading text with only a small margin around it, and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8e0d895b88c256e11b8e609ea558f94dfe3c47aed973ab84427476047a4b4ba3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e76"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete 'Working' pill with its leading dot, fully inside the badge edges, and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dde14bdb72fb25cd0753802a9c66a50d850f06935fafbfa7b516e69b090e0e9d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Add agent button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e68"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole 'Add agent' button with its border and label, and no roster count caption beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8b637dc4f64e8717f32ec218dc2dd7277980bb9d5912269f759e61caad32781d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole agent card: monogram avatar, name, Working badge, caption line and Open chat button, within the card's border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5f33caa6b4d4f1debda823a87b3ad9d3732611022037d50921b87b901f880e52",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Agent status card",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete agent entry with avatar, name, status badge, caption and Open chat button, within the card's border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5f33caa6b4d4f1debda823a87b3ad9d3732611022037d50921b87b901f880e52",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Agent roster list",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e69"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all six agent status cards in their 3-by-2 grid, with Chief of Staff first, and nothing beyond the roster.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4526d5ac0de30d610be0a18d93529c2159f0797cf9a6dcf5dd3d20547acba581",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Open chat button",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e78"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete 'Open chat' button with its full rounded border on all sides, and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cc0b6215145c2454fa1d5127b1eda4ef5b99bd984dbb51852414187ba5178109",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 14,
+    "layout": 2,
+    "main": 5,
+    "shared": 7,
+    "behaviors": 7,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubAgentsPage.json",
+    "artboards": [
+      {
+        "name": "Agents: desktop",
+        "path": "designs/xy6k6y-agents-proof/AgentsDesktop.html",
+        "blob": "0da9fd08cac50cce0d83f7521bfd24e7d9b8723f"
+      },
+      {
+        "name": "Agents: phone",
+        "path": "designs/xy6k6y-agents-proof/AgentsPhone.html",
+        "blob": "42d4e791fca90434588d48046dc7ea2dc653cd7e"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Agents roster API endpoint",
+          "description": "Serves the signed-in account's agent list for the Agents page, including each agent's status and session summary.",
+          "usedBy": [
+            "HubAgentsPage data load",
+            "Agents roster section"
+          ],
+          "repoPath": "packages/hub/src/routes/api/hub-home/agents/+server.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Hub Home projection client",
+          "description": "Reads the authenticated Hub Home projection and exposes the agent data only when the account is granted access.",
+          "usedBy": [
+            "Hub Home reading",
+            "HubAgentsPage data load"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Hub Home reading",
+          "description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot so the page stays populated while updates arrive.",
+          "usedBy": [
+            "Shared Hub Home source",
+            "HubAgentsPage"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Shared Hub Home source",
+          "description": "Provides and retrieves the reactive Svelte context that shares one Hub Home reading, snapshot cache, and live updates across the page sections.",
+          "usedBy": [
+            "HubAgentsPage",
+            "Agents roster section",
+            "Header attention pills"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Agent grouping and attention summary helper",
+          "description": "Orders agents as Chief of Staff first, then agents that need you, working, idle, and offline, and derives the header attention counts and the summary line from the agent list.",
+          "usedBy": [
+            "Agents roster section",
+            "Header attention pills",
+            "Summary line"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Add agent action",
+          "description": "Starts the flow to create a new agent from the page header and refreshes the roster when it completes.",
+          "usedBy": [
+            "Add agent button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Open agent chat action and chat store",
+          "description": "Opens the chat dock in the bottom-right corner for the chosen agent and keeps the open chat target in the home chat store.",
+          "usedBy": [
+            "Open chat button",
+            "Agent card"
+          ],
+          "repoPath": "packages/hub/src/routes/api/hub-home/homeChatStore.ts",
+          "status": "changes"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Header title and attention pills",
+          "description": "Top bar of the page showing the Agents title (h1) and three attention pills: Laptop overloaded, 3 need you, 2 reminders due, and 1 login needed. Each pill has a small icon or status dot. Source data comes from the shared Hub Home reading and the attention summary helper."
+        },
+        {
+          "name": "Roster toolbar",
+          "description": "Row above the agent cards with the summary line (6 · 1 needs you · 3 working) on the left and the Add agent button on the right. The Add agent button starts the add-agent flow and refreshes the roster when it completes."
+        },
+        {
+          "name": "Agent cards",
+          "description": "Vertical list of six repeated agent cards, ordered Chief of Staff first, then agents that need you, working, idle, and offline. Each card shows an avatar with initials, the agent name, a status label (Chief of Staff, Needs you, Working, Idle, Offline, or Research), a one-line detail (such as the watched session count, the asked question, the current task, last active time, or laptop state), and a full-width Open chat button. Open chat opens the chat dock in the bottom-right corner for that agent."
+        },
+        {
+          "name": "Roster ordering note",
+          "description": "Single line of helper text under the agent cards explaining the card order and what the Open chat and Add agent actions do."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Large page heading (h1) with the text 'Agents' at the start of the main content header. Shows heading text only.",
+          "usedBy": [
+            "Header title and attention pills"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small label with short text that shows a status or attention count, such as 'Laptop overloaded', '3 need you', '2 reminders due', '1 login needed', 'Working', 'Needs you', 'Idle', or 'Offline'. Some variants show a leading icon or a small dot before the text.",
+          "usedBy": [
+            "Header title and attention pills",
+            "Agent status card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Add agent button",
+          "description": "Button labeled 'Add agent' in the roster toolbar, shown beside the roster count caption.",
+          "usedBy": [
+            "Roster toolbar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Box that wraps the content of a single agent entry, holding its avatar, name, status, caption, and action button.",
+          "usedBy": [
+            "Agent status card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Agent status card",
+          "description": "Single agent entry built on the card frame. Shows a two-letter monogram avatar, the agent name, a status badge, a caption line (such as 'Watching 9 sessions · Studio Mac' or 'Asked: approve the release candidate?'), and an Open chat button.",
+          "usedBy": [
+            "Agent roster list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Agent roster list",
+          "description": "List container that holds the repeated agent status cards in the roster section, ordered with Chief of Staff first.",
+          "usedBy": [
+            "Agent cards"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Open chat button",
+          "description": "Button labeled 'Open chat' inside each agent status card.",
+          "usedBy": [
+            "Agent status card"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubAgentsPage",
+      "file": "artboard-0.png",
+      "sha256": "e6cb91278850a33e42c2ed00184c2f45bbc48960e39b5639d2673167b9ccfef5",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "a3dd83c7804580335af3934eab70e88699b5fb8391030c5546210e8916e69df2",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-1.png",
+      "sha256": "9cd6a97532a2dc295ebed952a01592b81f47d302dc3b835002a1ea235848fc01",
+      "width": 390,
+      "height": 81,
+      "x": 0,
+      "y": 763
+    },
+    {
+      "name": "Header title and attention pills",
+      "file": "main-0.png",
+      "sha256": "80fb09040bfe519678e7b627456a733099e93d846d693b975f9c8fe79edd8333",
+      "width": 1220,
+      "height": 67,
+      "x": 220,
+      "y": 0
+    },
+    {
+      "name": "Roster toolbar",
+      "file": "main-1.png",
+      "sha256": "2870e39b4ee39c516c1435b78673c945769c52fe95ca6d280eae94ed28a7a2bc",
+      "width": 1164,
+      "height": 50,
+      "x": 248,
+      "y": 85
+    },
+    {
+      "name": "Agent cards",
+      "file": "main-2.png",
+      "sha256": "4526d5ac0de30d610be0a18d93529c2159f0797cf9a6dcf5dd3d20547acba581",
+      "width": 1164,
+      "height": 280,
+      "x": 248,
+      "y": 152
+    },
+    {
+      "name": "Roster ordering note",
+      "file": "main-3.png",
+      "sha256": "dadd84134acdbb7076aeb1dd2703a14fca290c3ba848a6ff06bf94fbafd5a744",
+      "width": 1164,
+      "height": 24,
+      "x": 248,
+      "y": 448
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "8e0d895b88c256e11b8e609ea558f94dfe3c47aed973ab84427476047a4b4ba3",
+      "width": 66,
+      "height": 29,
+      "x": 248,
+      "y": 16
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-1.png",
+      "sha256": "dde14bdb72fb25cd0753802a9c66a50d850f06935fafbfa7b516e69b090e0e9d",
+      "width": 77,
+      "height": 25,
+      "x": 405,
+      "y": 169
+    },
+    {
+      "name": "Add agent button",
+      "file": "shared-2.png",
+      "sha256": "8b637dc4f64e8717f32ec218dc2dd7277980bb9d5912269f759e61caad32781d",
+      "width": 107,
+      "height": 50,
+      "x": 1305,
+      "y": 85
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-3.png",
+      "sha256": "5f33caa6b4d4f1debda823a87b3ad9d3732611022037d50921b87b901f880e52",
+      "width": 384,
+      "height": 138,
+      "x": 248,
+      "y": 152
+    },
+    {
+      "name": "Agent status card",
+      "file": "shared-4.png",
+      "sha256": "5f33caa6b4d4f1debda823a87b3ad9d3732611022037d50921b87b901f880e52",
+      "width": 384,
+      "height": 138,
+      "x": 248,
+      "y": 152
+    },
+    {
+      "name": "Agent roster list",
+      "file": "shared-5.png",
+      "sha256": "4526d5ac0de30d610be0a18d93529c2159f0797cf9a6dcf5dd3d20547acba581",
+      "width": 1164,
+      "height": 280,
+      "x": 248,
+      "y": 152
+    },
+    {
+      "name": "Open chat button",
+      "file": "shared-6.png",
+      "sha256": "cc0b6215145c2454fa1d5127b1eda4ef5b99bd984dbb51852414187ba5178109",
+      "width": 350,
+      "height": 50,
+      "x": 265,
+      "y": 223
+    }
+  ]
+}

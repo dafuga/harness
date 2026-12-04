@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x960">
+<title>Hub Agents: desktop</title>
+<style>
+:root {
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-color-primary: #f3c33b;
+  --hx-color-primary-contrast: #0d1a26;
+  --hx-color-secondary: #a9b1bb;
+  --hx-color-tertiary: #1b5a99;
+  --hx-color-success: #0c6645;
+  --hx-color-warning: #8f4300;
+  --hx-color-error: #ad1f28;
+  --hx-color-info: #1b5a99;
+  --hx-color-on-error: #ffffff;
+  --hx-color-background: #f2efe3;
+  --hx-color-surface: #f2f5fa;
+  --hx-color-surface-raised: #e4e9f0;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-supporting: #33414f;
+  --hx-color-text-muted: #505c69;
+  --hx-color-border: #d5dbe3;
+  --hx-color-border-strong: #b2b8bf;
+  --hx-color-shadow: color-mix(in srgb, #0d1a26 18%, transparent);
+  --hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+  --hx-color-primary-tint: color-mix(in srgb, var(--hx-color-primary) 22%, transparent);
+  --hx-color-primary-line: color-mix(in srgb, var(--hx-color-primary) 45%, transparent);
+  --hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
+  --hx-color-success-line: #22806566;
+  --hx-color-warning-soft: color-mix(in srgb, var(--hx-color-warning) 14%, transparent);
+  --hx-color-warning-line: color-mix(in srgb, var(--hx-color-warning) 40%, transparent);
+  --hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 14%, transparent);
+  --hx-color-error-line: color-mix(in srgb, var(--hx-color-error) 40%, transparent);
+  --hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 14%, transparent);
+  --hx-color-info-line: color-mix(in srgb, var(--hx-color-info) 40%, transparent);
+}
+
+:root[data-theme="dark"] {
+  --hx-color-primary: #f3c33b;
+  --hx-color-primary-contrast: #0d1a26;
+  --hx-color-success: #34d399;
+  --hx-color-warning: #f3ad41;
+  --hx-color-error: #f2545b;
+  --hx-color-info: #73b7ff;
+  --hx-color-on-error: #0d1a26;
+  --hx-color-background: #0d1a26;
+  --hx-color-surface: #101f2d;
+  --hx-color-surface-raised: #14273a;
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-supporting: #cbd5e1;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-border: #1f3144;
+  --hx-color-border-strong: #2c4259;
+  --hx-color-shadow: color-mix(in srgb, #0d1a26 90%, transparent);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  width: 1440px;
+  height: 960px;
+  overflow: hidden;
+  position: relative;
+  background: var(--hx-color-background);
+  color: var(--hx-color-text);
+  font-family: var(--hx-font-family-body);
+  font-size: 14px;
+  line-height: 1.3;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sidebar */
+.sidebar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 220px;
+  height: 900px;
+  background: var(--hx-color-surface);
+  border-right: 1px solid var(--hx-color-border);
+}
+
+.brand {
+  position: absolute;
+  left: 25px;
+  top: 21px;
+  height: 19px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.logo {
+  width: 19px;
+  height: 19px;
+  border-radius: 4px;
+  background: var(--hx-color-primary);
+  flex: none;
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 19px;
+  letter-spacing: -0.01em;
+}
+
+.nav {
+  position: absolute;
+  left: 12px;
+  top: 61px;
+  width: 194px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  margin-bottom: 6px;
+  padding: 0 12px 0 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--hx-color-text);
+  white-space: nowrap;
+}
+
+.item.active {
+  background: var(--hx-color-selected);
+}
+
+.item svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-right: 14px;
+  fill: none;
+  stroke: var(--hx-color-text);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.item .label {
+  flex: 1;
+}
+
+.count {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  flex: none;
+}
+
+.count.red {
+  background: var(--hx-color-error);
+  color: var(--hx-color-on-error);
+}
+
+.count.yellow {
+  background: var(--hx-color-primary);
+  color: var(--hx-color-primary-contrast);
+}
+
+.settings {
+  position: absolute;
+  left: 12px;
+  top: 840px;
+  width: 194px;
+  margin: 0;
+}
+
+/* Main column */
+.main {
+  position: absolute;
+  left: 220px;
+  top: 0;
+  width: 1220px;
+  height: 960px;
+}
+
+.header {
+  height: 63px;
+  border-bottom: 1px solid var(--hx-color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--hx-color-text);
+}
+
+.chip svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  fill: none;
+  stroke: var(--hx-color-text);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chip .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--hx-color-error);
+}
+
+.c-gold {
+  background: var(--hx-color-primary-tint);
+  border-color: var(--hx-color-primary-line);
+}
+
+.c-red {
+  background: var(--hx-color-error-soft);
+  border-color: var(--hx-color-error-line);
+}
+
+.c-blue {
+  background: var(--hx-color-info-soft);
+  border-color: var(--hx-color-info-line);
+}
+
+.content {
+  padding: 26px 32px 0;
+}
+
+.toolbar {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.summary {
+  font-size: 13px;
+  color: var(--hx-color-text-muted);
+  white-space: nowrap;
+}
+
+.btn {
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--hx-color-border-strong);
+  border-radius: 8px;
+  background: var(--hx-color-surface);
+  color: var(--hx-color-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.btn-add {
+  width: 99px;
+}
+
+.grid {
+  margin-top: 25px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 14px;
+}
+
+.card {
+  height: 130px;
+  background: var(--hx-color-surface);
+  border: 1px solid var(--hx-color-border);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  flex: none;
+  color: var(--hx-color-text);
+}
+
+.av-ok {
+  background: var(--hx-color-success-soft);
+  border-color: var(--hx-color-success-line);
+  color: var(--hx-color-success);
+}
+
+.av-warn {
+  background: var(--hx-color-warning-soft);
+  border-color: var(--hx-color-warning-line);
+  color: var(--hx-color-warning);
+}
+
+.av-idle {
+  background: var(--hx-color-surface-raised);
+  border-color: var(--hx-color-border);
+  color: var(--hx-color-text-supporting);
+}
+
+.meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 18px;
+  white-space: nowrap;
+}
+
+.name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.st-ok {
+  background: var(--hx-color-success-soft);
+  color: var(--hx-color-success);
+}
+
+.st-ok::before {
+  background: var(--hx-color-success);
+}
+
+.st-warn {
+  background: var(--hx-color-warning-soft);
+  color: var(--hx-color-warning);
+}
+
+.st-warn::before {
+  background: var(--hx-color-warning);
+}
+
+.st-idle {
+  background: var(--hx-color-surface-raised);
+  color: var(--hx-color-text-muted);
+}
+
+.st-idle::before {
+  background: var(--hx-color-text-muted);
+}
+
+.sub {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--hx-color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card .btn {
+  width: 100%;
+}
+
+.note {
+  margin-top: 24px;
+  border-left: 1px solid var(--hx-color-border-strong);
+  padding-left: 9px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--hx-color-text-muted);
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar" aria-label="Primary">
+  <div class="brand">
+    <span class="logo"></span>
+    <span class="brand-name">Harness Hub</span>
+  </div>
+
+  <nav class="nav">
+    <div class="item">
+      <svg viewBox="0 0 16 16"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5h-3.5V9.5h-3v4h-3.5a.5.5 0 0 1-.5-.5z"/></svg>
+      <span class="label">Home</span>
+    </div>
+    <div class="item">
+      <svg viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M5.5 5v6M8 5v6M10.5 5v4"/></svg>
+      <span class="label">Tasks</span>
+      <span class="count red">3</span>
+    </div>
+    <div class="item">
+      <svg viewBox="0 0 16 16"><path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z"/><path d="M6.5 14.2a1.6 1.6 0 0 0 3 0"/></svg>
+      <span class="label">Reminders</span>
+      <span class="count yellow">2</span>
+    </div>
+    <div class="item active">
+      <svg viewBox="0 0 16 16"><rect x="3" y="5.5" width="10" height="7.5" rx="2"/><path d="M8 3v2.5M6 9h.01M10 9h.01"/></svg>
+      <span class="label">Agents</span>
+    </div>
+    <div class="item">
+      <svg viewBox="0 0 16 16"><path d="M2 4.5a1 1 0 0 1 1-1h3l1.5 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg>
+      <span class="label">Projects</span>
+    </div>
+    <div class="item">
+      <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5"/></svg>
+      <span class="label">Scheduled</span>
+    </div>
+    <div class="item">
+      <svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3V13a.5.5 0 0 1-.5.5h-7A.5.5 0 0 1 4 13z"/><path d="M6 8.5h4M6 11h4"/></svg>
+      <span class="label">Plans</span>
+    </div>
+  </nav>
+
+  <div class="item settings">
+    <svg viewBox="0 0 16 16"><path d="M2.5 5h6M11.5 5h2M2.5 11h2M7.5 11h6"/><circle cx="10" cy="5" r="1.5"/><circle cx="6" cy="11" r="1.5"/></svg>
+    <span class="label">Settings</span>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="header">
+    <h1 class="title">Agents</h1>
+    <div class="chips">
+      <span class="chip c-gold">
+        <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></svg>
+        Laptop overloaded
+      </span>
+      <span class="chip c-red">
+        <span class="dot"></span>
+        3 need you
+      </span>
+      <span class="chip c-gold">
+        <svg viewBox="0 0 16 16"><path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z"/><path d="M6.5 14.2a1.6 1.6 0 0 0 3 0"/></svg>
+        2 reminders due
+      </span>
+      <span class="chip c-blue">
+        <svg viewBox="0 0 16 16"><path d="M9 3h3.5a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5H9"/><path d="M2.5 8h7M7 5.5 9.5 8 7 10.5"/></svg>
+        1 login needed
+      </span>
+    </div>
+  </header>
+
+  <section class="content">
+    <div class="toolbar">
+      <div class="summary">6 · 1 needs you · 3 working</div>
+      <button class="btn btn-add" type="button">Add agent</button>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <div class="who">
+          <span class="avatar av-ok">CS</span>
+          <div class="meta">
+            <div class="name-row"><span class="name">Chief of Staff</span><span class="status st-ok">Working</span></div>
+            <div class="sub">Watching 9 sessions · Studio Mac</div>
+          </div>
+        </div>
+        <button class="btn" type="button">Open chat</button>
+      </article>
+
+      <article class="card">
+        <div class="who">
+          <span class="avatar av-warn">AT</span>
+          <div class="meta">
+            <div class="name-row"><span class="name">Atlas</span><span class="status st-warn">Needs you</span></div>
+            <div class="sub">Asked: approve the release candidate?</div>
+          </div>
+        </div>
+        <button class="btn" type="button">Open chat</button>
+      </article>
+
+      <article class="card">
+        <div class="who">
+          <span class="avatar av-ok">BI</span>
+          <div class="meta">
+            <div class="name-row"><span class="name">Birch</span><span class="status st-ok">Working</span></div>
+            <div class="sub">Writing the onboarding · Laptop</div>
+          </div>
+        </div>
+        <button class="btn" type="button">Open chat</button>
+      </article>
+
+      <article class="card">
+        <div class="who">
+          <span class="avatar av-ok">CE</span>
+          <div class="meta">
+            <div class="name-row"><span class="name">Cedar</span><span class="status st-ok">Working</span></div>
+            <div class="sub">Fixing the sync error · Server</div>
+          </div>
+        </div>
+        <button class="btn" type="button">Open chat</button>
+      </article>
+
+      <article class="card">
+        <div class="who">
+          <span class="avatar av-idle">DE</span>
+          <div class="meta">
+            <div class="name-row"><span class="name">Delta</span><span class="status st-idle">Idle</span></div>
+            <div class="sub">Last active 2 h ago</div>
+          </div>
+        </div>
+        <button class="btn" type="button">Open chat</button>
+      </article>
+
+      <article class="card">
+        <div class="who">
+          <span class="avatar av-idle">RE</span>
+          <div class="meta">
+            <div class="name-row"><span class="name">Research</span><span class="status st-idle">Offline</span></div>
+            <div class="sub">Laptop is asleep</div>
+          </div>
+        </div>
+        <button class="btn" type="button">Open chat</button>
+      </article>
+    </div>
+
+    <p class="note">Chief of Staff first, then agents that need you, working, idle, offline. Open chat opens the chat dock in the bottom-right corner; Add agent opens the existing dialog for adding or removing a session.</p>
+  </section>
+</main>
+
+</body>
+</html>

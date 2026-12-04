@@ -1,0 +1,206 @@
+[
+  {
+    "name": "HubAgentsPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop is the full page and shows the sidebar, header, toolbar, all six agent cards, and the ordering note with nothing missing.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e6cb91278850a33e42c2ed00184c2f45bbc48960e39b5639d2673167b9ccfef5",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e1"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e1.",
+    "sha256": "a3dd83c7804580335af3934eab70e88699b5fb8391030c5546210e8916e69df2"
+  },
+  {
+    "name": "Phone tab bar",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e60"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e60.",
+    "sha256": "9cd6a97532a2dc295ebed952a01592b81f47d302dc3b835002a1ea235848fc01"
+  },
+  {
+    "name": "Header title and attention pills",
+    "image": "main-0.png",
+    "elementIds": [
+      "e48"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the Agents heading and all four attention pills (Laptop overloaded, 3 need you, 2 reminders due, 1 login needed) with no neighbouring content. The description says three pills, but the design draws four.",
+    "model": "claude-haiku-5-5",
+    "sha256": "80fb09040bfe519678e7b627456a733099e93d846d693b975f9c8fe79edd8333",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Roster toolbar",
+    "image": "main-1.png",
+    "elementIds": [
+      "e66"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the summary line '6 · 1 needs you · 3 working' on the left and the full Add agent button on the right, with no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2870e39b4ee39c516c1435b78673c945769c52fe95ca6d280eae94ed28a7a2bc",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Agent cards",
+    "image": "main-2.png",
+    "elementIds": [
+      "e69"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows all six cards (Chief of Staff, Atlas, Birch, Cedar, Delta, Research) with avatars, names, status labels, detail lines and full-width Open chat buttons, with no ordering note included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4526d5ac0de30d610be0a18d93529c2159f0797cf9a6dcf5dd3d20547acba581",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Roster ordering note",
+    "image": "main-3.png",
+    "elementIds": [
+      "e124"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the single helper-text line in full, from 'Chief of Staff first' through 'for adding or removing a session.', with no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "dadd84134acdbb7076aeb1dd2703a14fca290c3ba848a6ff06bf94fbafd5a744",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e49"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the full 'Agents' h1 heading text with only a small margin around it, and no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "8e0d895b88c256e11b8e609ea558f94dfe3c47aed973ab84427476047a4b4ba3",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e76"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the complete 'Working' pill with its leading dot, fully inside the badge edges, and no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "dde14bdb72fb25cd0753802a9c66a50d850f06935fafbfa7b516e69b090e0e9d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Add agent button",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e68"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the whole 'Add agent' button with its border and label, and no roster count caption beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "8b637dc4f64e8717f32ec218dc2dd7277980bb9d5912269f759e61caad32781d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e70"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the whole agent card: monogram avatar, name, Working badge, caption line and Open chat button, within the card's border.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5f33caa6b4d4f1debda823a87b3ad9d3732611022037d50921b87b901f880e52",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Agent status card",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e70"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the complete agent entry with avatar, name, status badge, caption and Open chat button, within the card's border.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5f33caa6b4d4f1debda823a87b3ad9d3732611022037d50921b87b901f880e52",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Agent roster list",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e69"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows all six agent status cards in their 3-by-2 grid, with Chief of Staff first, and nothing beyond the roster.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4526d5ac0de30d610be0a18d93529c2159f0797cf9a6dcf5dd3d20547acba581",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Open chat button",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e78"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the complete 'Open chat' button with its full rounded border on all sides, and no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "cc0b6215145c2454fa1d5127b1eda4ef5b99bd984dbb51852414187ba5178109",
+    "priorFailures": [],
+    "retries": []
+  }
+]
