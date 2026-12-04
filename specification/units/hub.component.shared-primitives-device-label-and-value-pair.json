@@ -9,13 +9,13 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/DeviceLabelAndValuePair.svelte"],
-		"symbols": ["DeviceLabelAndValuePair"]
+		"symbols": ["DeviceLabelAndValuePair", "example"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -23,14 +23,22 @@
 			{
 				"name": "DeviceLabelAndValuePair.label",
 				"type": "string",
-				"required": false,
-				"default": "DeviceLabelAndValuePair"
+				"required": true
+			},
+			{
+				"name": "DeviceLabelAndValuePair.value",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "DeviceLabelAndValuePair",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +48,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}
