@@ -5,6 +5,8 @@ import {
 } from '../../../../utils/agents-providers/parseTrackerModelSpec';
 import { eyeAnswerSchema, eyePairPrompt } from './partEyePrompt';
 import type { EyeAsk, EyeLimits, EyeModel, EyeReviewer } from './partEyeReview.types';
+import { signInProcess } from './partEyeSignIn';
+import { reviewFailure } from './partEyeWhy';
 
 /** Who reviews a tier-1 fail unless another model is asked. */
 export const defaultEyeModel = 'claude-sonnet-5-5:high';
@@ -51,7 +53,8 @@ const usual = { budgetUsd: () => 0.5, timeoutMs: 150_000 };
  * The reviewer that asks a model: the structured, picture-carrying Claude call the build's plan
  * stage already makes, with the design crop first and the built picture second, and the
  * failed rows only when the choice says so. It is loaded
- * only when a review is run, so a verdict that needs none starts no model runner.
+ * only when a review is run, so a verdict that needs none starts no model runner. The reviewer's
+ * Claude CLI is started as the user of this process, and a call that gives no answer says why.
  */
 export function modelEyeReviewer(
 	cwd: string,
@@ -63,6 +66,9 @@ export function modelEyeReviewer(
 	return {
 		...choice,
 		review: async (pair) => {
+			const signal = AbortSignal.timeout(timeoutMs);
+			// The runner starts the reviewer's Claude CLI from this process: name its user first.
+			signInProcess();
 			const { structuredDesignCall } =
 				await import('../../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall');
 			const result = await structuredDesignCall(cwd, {
@@ -70,7 +76,10 @@ export function modelEyeReviewer(
 				// Blind unless asked: the two pictures and the definitions, no tier-1 row.
 				prompt: eyePairPrompt(pair, rows),
 				images: [pair.design, pair.built],
-				signal: AbortSignal.timeout(timeoutMs)
+				signal
+			}).catch(async (error: unknown) => {
+				// The note of a review that did not run says why, in words a batch can act on.
+				throw new Error(await reviewFailure(error, { signal, timeoutMs }), { cause: error });
 			});
 			return { data: result.data, costUsd: result.costUsd };
 		}
