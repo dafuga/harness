@@ -8,7 +8,6 @@ import {
 import { pageLooks } from '../../../src/commands/development-tooling/build-command/designLook';
 import { partColours } from '../../../src/commands/development-tooling/build-command/buildColourTokens';
 import { readThemeTokens } from '../../../src/commands/development-tooling/build-command/buildThemeTokens';
-import type { RootStyle } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import type { ContractRow } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
@@ -44,7 +43,8 @@ async function approvedCrop(pageName: string, selector: string, phone: boolean, 
 		};
 		await page.screenshot({ path: crop, clip: box });
 		const id = await header.evaluate(
-			(element) => 'e' + (Array.from(document.body.querySelectorAll('*')).indexOf(element) + 1)
+			(element) =>
+				'e' + (Array.from(element.ownerDocument.body.querySelectorAll('*')).indexOf(element) + 1)
 		);
 		const { looks, tokens } = await pageLooks(page);
 		const rows = (await header.locator('h1,h2,p,button').evaluateAll((elements) =>
@@ -53,7 +53,9 @@ async function approvedCrop(pageName: string, selector: string, phone: boolean, 
 				const button = element.tagName === 'BUTTON';
 				const value = element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '';
 				return {
-					id: 'e' + (Array.from(document.body.querySelectorAll('*')).indexOf(element) + 1),
+					id:
+						'e' +
+						(Array.from(element.ownerDocument.body.querySelectorAll('*')).indexOf(element) + 1),
 					kind: button ? 'control' : 'text',
 					...(button ? { role: 'button' } : {}),
 					value,
@@ -62,7 +64,7 @@ async function approvedCrop(pageName: string, selector: string, phone: boolean, 
 			})
 		)) as ContractRow[];
 		expect(failures).toEqual([]);
-		const style = { id, ...(looks.get(id)?.style ?? {}) } as RootStyle;
+		const style = { id, ...(looks.get(id)?.style ?? {}) };
 		const styled = rows.map((row) => ({ ...row, look: looks.get(row.id) }));
 		return { viewport, box, rows, style, styled, tokens };
 	});
