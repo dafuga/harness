@@ -1310,12 +1310,12 @@
 						"size": 11,
 						"lines": 1,
 						"paint": [
-							"--hx-color-error"
+							"--hx-color-error-fill"
 						],
 						"style": {
 							"width": 18,
 							"height": 18,
-							"background": "rgb(242,84,91)",
+							"background": "rgb(217,55,63)",
 							"radius": "pill",
 							"padding": [
 								0,
@@ -4458,11 +4458,8 @@
 				{
 					"use": "background",
 					"colour": "rgb(242,84,91)",
-					"design": "--hx-color-error",
-					"nearest": {
-						"token": "--hx-color-error-ink",
-						"colour": "rgb(161,24,31)"
-					}
+					"token": "--hx-color-error-fill",
+					"replacement": "rgb(217,55,63)"
 				},
 				{
 					"use": "text",
@@ -10803,12 +10800,12 @@
 						"size": 11,
 						"lines": 1,
 						"paint": [
-							"--hx-color-error"
+							"--hx-color-error-fill"
 						],
 						"style": {
 							"width": 18,
 							"height": 18,
-							"background": "rgb(242,84,91)",
+							"background": "rgb(217,55,63)",
 							"radius": "pill",
 							"padding": [
 								0,
@@ -11970,7 +11967,7 @@
 				{
 					"id": "e16",
 					"hue": 357,
-					"colour": "rgb(242,84,91)",
+					"colour": "rgb(217,55,63)",
 					"box": {
 						"x": 175,
 						"y": 122,
@@ -12023,11 +12020,8 @@
 				{
 					"use": "background",
 					"colour": "rgb(242,84,91)",
-					"design": "--hx-color-error",
-					"nearest": {
-						"token": "--hx-color-error-ink",
-						"colour": "rgb(161,24,31)"
-					}
+					"token": "--hx-color-error-fill",
+					"replacement": "rgb(217,55,63)"
 				},
 				{
 					"use": "text",
@@ -15141,6 +15135,7 @@
 		"elements": 236,
 		"scheme": "body-document-order"
 	},
+	"pageName": "HubRemindersPage",
 	"viewport": {
 		"width": 1440,
 		"height": 960

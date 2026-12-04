@@ -67,7 +67,7 @@ Look, read from the approved design by script and judged by the shared tester:
 - text "Tomorrow 09:00" (e124): background var(--hx-color-info-soft)
 - text "Today 17:30" (e184): background var(--hx-color-info-soft)
 - text "Tomorrow" (e198): background var(--hx-color-info-soft)
-- text "3" (e16): background var(--hx-color-error)
+- text "3" (e16): background var(--hx-color-error-fill)
 - text "2" (e22): background var(--hx-color-primary-fill)
 - one box (e74) around the 23 rows from text "Work" (e76) to text "Cedar" (e167)
 - one box (e176) around the 14 rows from text "Personal" (e178) to text "Family" (e227)
@@ -94,7 +94,7 @@ Look, read from the approved design by script and judged by the shared tester:
 The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- text "3" (e16): 18x18px, background rgb(242,84,91), radius pill, padding 0px 5px 0px 5px, text rgb(242,245,250) 11px bold
+- text "3" (e16): 18x18px, background rgb(217,55,63), radius pill, padding 0px 5px 0px 5px, text rgb(242,245,250) 11px bold
 - text "2" (e22): 18x18px, background rgb(243,195,59), radius pill, padding 0px 5px 0px 5px, text rgb(13,26,38) 11px bold
 - text "Due now" (e82): 62x18px, background rgb(252,242,212), border 1px solid rgb(250,222,179), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
 - text "Due now" (e96): 62x18px, background rgb(252,242,212), border 1px solid rgb(250,222,179), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
@@ -120,7 +120,7 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - border: var(--hx-color-border-strong) = #b2b8bf (board #b4bfcc)
 - background: var(--hx-color-surface-raised) = #e4e8ed (board #e4e9f0)
 - border: var(--hx-color-primary-fill) = #f3c33b
-- background #f2545b: no theme token has this value
+- background: var(--hx-color-error-fill) = #d9373f (board #f2545b)
 - text: var(--panel) = #f2f5fa
 - background: var(--hx-color-primary-fill) = #f3c33b
 
