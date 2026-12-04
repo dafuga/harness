@@ -1,0 +1,2532 @@
+{
+	"parts": [
+		{
+			"part": "HubBrowserViewerDialog",
+			"rows": [
+				{
+					"id": "e215",
+					"box": {
+						"x": 962,
+						"y": 556,
+						"width": 437,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "The agent's question for the person",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 471,
+							"height": 165,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 10,
+							"padding": [
+								16,
+								16,
+								16,
+								16
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e216",
+					"box": {
+						"x": 962,
+						"y": 591,
+						"width": 437,
+						"height": 96
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Reply to the Chief of Staff",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 437,
+							"height": 96
+						},
+						"style": {
+							"width": 437,
+							"height": 96,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							]
+						}
+					}
+				},
+				{
+					"id": "e192",
+					"box": {
+						"x": 945,
+						"y": 25,
+						"width": 133,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Browser viewer",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e199",
+					"box": {
+						"x": 958,
+						"y": 111,
+						"width": 52,
+						"height": 12
+					},
+					"points": [
+						20,
+						50,
+						17,
+						56,
+						11,
+						60,
+						5,
+						59,
+						0,
+						53,
+						0,
+						47,
+						5,
+						41,
+						11,
+						40,
+						17,
+						44,
+						20,
+						50,
+						60,
+						50,
+						57,
+						56,
+						51,
+						60,
+						45,
+						59,
+						40,
+						53,
+						40,
+						47,
+						45,
+						41,
+						51,
+						40,
+						57,
+						44,
+						60,
+						50,
+						100,
+						50,
+						98,
+						56,
+						92,
+						60,
+						85,
+						59,
+						80,
+						53,
+						80,
+						47,
+						85,
+						41,
+						92,
+						40,
+						98,
+						44,
+						100,
+						50
+					],
+					"mark": "<svg width=\"52\" height=\"12\" viewBox=\"0 0 52 12\"><circle cx=\"6\" cy=\"6\" r=\"5\" fill=\"var(--border2)\"/><circle cx=\"26\" cy=\"6\" r=\"5\" fill=\"var(--border2)\"/><circle cx=\"46\" cy=\"6\" r=\"5\" fill=\"var(--border2)\"/></svg>",
+					"by": "The agent's question for the person"
+				},
+				{
+					"id": "e204",
+					"box": {
+						"x": 1029,
+						"y": 111,
+						"width": 12,
+						"height": 12
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						97,
+						66,
+						94,
+						74,
+						89,
+						81,
+						83,
+						88,
+						76,
+						93,
+						68,
+						97,
+						60,
+						99,
+						52,
+						100,
+						44,
+						100,
+						36,
+						98,
+						28,
+						95,
+						21,
+						90,
+						14,
+						85,
+						8,
+						78,
+						4,
+						70,
+						1,
+						62,
+						0,
+						54,
+						0,
+						46,
+						1,
+						38,
+						4,
+						30,
+						8,
+						22,
+						14,
+						15,
+						21,
+						10,
+						28,
+						5,
+						36,
+						2,
+						44,
+						0,
+						52,
+						0,
+						60,
+						1,
+						68,
+						3,
+						76,
+						7,
+						83,
+						12,
+						89,
+						19,
+						94,
+						26,
+						97,
+						34,
+						99,
+						42,
+						100,
+						50,
+						0,
+						50,
+						8,
+						50,
+						17,
+						50,
+						25,
+						50,
+						33,
+						50,
+						41,
+						50,
+						50,
+						50,
+						58,
+						50,
+						66,
+						50,
+						75,
+						50,
+						83,
+						50,
+						91,
+						50,
+						99,
+						50,
+						54,
+						6,
+						58,
+						13,
+						62,
+						21,
+						64,
+						29,
+						66,
+						37,
+						67,
+						45,
+						67,
+						54,
+						66,
+						62,
+						64,
+						70,
+						62,
+						78,
+						59,
+						86,
+						55,
+						93,
+						50,
+						100,
+						45,
+						6,
+						41,
+						14,
+						38,
+						21,
+						36,
+						29,
+						34,
+						37,
+						33,
+						46,
+						33,
+						54,
+						34,
+						62,
+						36,
+						70,
+						38,
+						78,
+						41,
+						86,
+						45,
+						93,
+						50,
+						100
+					],
+					"mark": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"6\" cy=\"6\" r=\"4.5\"/><path d=\"M1.5 6h9M6 1.5c2 2.5 2 6.500 0 9M6 1.500c-2 2.500-2 6.500 0 9\"/></svg>",
+					"by": "The agent's question for the person"
+				},
+				{
+					"id": "e194",
+					"box": {
+						"x": 1393,
+						"y": 29,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						0,
+						0,
+						6,
+						6,
+						13,
+						13,
+						19,
+						19,
+						25,
+						25,
+						31,
+						31,
+						38,
+						38,
+						44,
+						44,
+						50,
+						50,
+						56,
+						56,
+						63,
+						63,
+						69,
+						69,
+						75,
+						75,
+						81,
+						81,
+						88,
+						88,
+						94,
+						94,
+						100,
+						100,
+						94,
+						6,
+						88,
+						13,
+						81,
+						19,
+						75,
+						25,
+						69,
+						31,
+						63,
+						38,
+						56,
+						44,
+						50,
+						50,
+						44,
+						56,
+						38,
+						63,
+						31,
+						69,
+						25,
+						75,
+						19,
+						81,
+						13,
+						88,
+						6,
+						94,
+						0,
+						100
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M2 2l10 10M12 2L2 12\"/></svg>",
+					"by": "Browser viewer"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e214",
+					"box": {
+						"x": 945,
+						"y": 539,
+						"width": 471,
+						"height": 165
+					},
+					"rows": [
+						"e215",
+						"e216"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"region": {
+				"x": 920,
+				"y": 0,
+				"width": 520,
+				"height": 960
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Browser viewer",
+						"box": {
+							"x": 16,
+							"y": 42,
+							"width": 145,
+							"height": 23
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Embedded browser view of the ask's web address",
+						"box": {
+							"x": 53,
+							"y": 102,
+							"width": 303,
+							"height": 16
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "The agent's question for the person",
+						"box": {
+							"x": 31,
+							"y": 361,
+							"width": 226,
+							"height": 16
+						},
+						"times": 2
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Reply to the Chief of Staff",
+						"box": {
+							"x": 29,
+							"y": 475,
+							"width": 177,
+							"height": 18
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "control",
+						"role": "button",
+						"value": "Close",
+						"box": {
+							"x": 330,
+							"y": 32,
+							"width": 44,
+							"height": 44
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "control",
+						"role": "button",
+						"value": "Send",
+						"box": {
+							"x": 324,
+							"y": 540,
+							"width": 50,
+							"height": 44
+						}
+					}
+				],
+				"absent": [],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 342,
+							"y": 44,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							2,
+							0,
+							11,
+							9,
+							20,
+							17,
+							28,
+							26,
+							37,
+							35,
+							46,
+							43,
+							54,
+							52,
+							63,
+							61,
+							72,
+							70,
+							80,
+							78,
+							89,
+							87,
+							98,
+							96,
+							98,
+							4,
+							89,
+							13,
+							80,
+							22,
+							72,
+							30,
+							63,
+							39,
+							54,
+							48,
+							46,
+							57,
+							37,
+							65,
+							28,
+							74,
+							20,
+							83,
+							11,
+							91,
+							2,
+							100
+						],
+						"mark": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
+						"by": "Browser viewer"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 29,
+							"y": 102,
+							"width": 16,
+							"height": 16
+						},
+						"points": [
+							100,
+							50,
+							99,
+							58,
+							97,
+							67,
+							94,
+							74,
+							89,
+							81,
+							83,
+							88,
+							76,
+							93,
+							69,
+							96,
+							60,
+							99,
+							52,
+							100,
+							44,
+							100,
+							36,
+							98,
+							28,
+							95,
+							20,
+							90,
+							14,
+							85,
+							9,
+							78,
+							4,
+							71,
+							2,
+							62,
+							0,
+							54,
+							0,
+							46,
+							2,
+							38,
+							4,
+							29,
+							9,
+							22,
+							14,
+							15,
+							20,
+							10,
+							28,
+							5,
+							36,
+							2,
+							44,
+							0,
+							52,
+							0,
+							60,
+							1,
+							69,
+							4,
+							76,
+							7,
+							83,
+							12,
+							89,
+							19,
+							94,
+							26,
+							97,
+							33,
+							99,
+							42,
+							100,
+							50,
+							0,
+							50,
+							8,
+							50,
+							17,
+							50,
+							25,
+							50,
+							34,
+							50,
+							42,
+							50,
+							50,
+							50,
+							59,
+							50,
+							67,
+							50,
+							75,
+							50,
+							84,
+							50,
+							92,
+							50,
+							50,
+							0,
+							55,
+							7,
+							58,
+							15,
+							60,
+							23,
+							61,
+							32,
+							62,
+							40,
+							62,
+							48,
+							62,
+							57,
+							62,
+							65,
+							61,
+							73,
+							59,
+							82,
+							56,
+							90,
+							52,
+							97,
+							47,
+							3,
+							43,
+							11,
+							41,
+							19,
+							39,
+							27,
+							38,
+							35,
+							38,
+							44,
+							38,
+							52,
+							38,
+							61,
+							39,
+							69,
+							40,
+							77,
+							42,
+							85,
+							45,
+							93,
+							50,
+							100
+						],
+						"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/></svg>",
+						"by": "Embedded browser view of the ask's web address"
+					},
+					{
+						"id": "pi3",
+						"box": {
+							"x": 171,
+							"y": 204,
+							"width": 48,
+							"height": 48
+						},
+						"points": [
+							11,
+							6,
+							19,
+							6,
+							28,
+							6,
+							36,
+							6,
+							45,
+							6,
+							53,
+							6,
+							61,
+							6,
+							70,
+							6,
+							78,
+							6,
+							86,
+							6,
+							95,
+							7,
+							100,
+							15,
+							100,
+							24,
+							100,
+							32,
+							100,
+							40,
+							100,
+							49,
+							100,
+							57,
+							100,
+							66,
+							100,
+							74,
+							100,
+							82,
+							97,
+							91,
+							89,
+							94,
+							81,
+							94,
+							72,
+							94,
+							64,
+							94,
+							55,
+							94,
+							47,
+							94,
+							39,
+							94,
+							30,
+							94,
+							22,
+							94,
+							14,
+							94,
+							5,
+							93,
+							0,
+							85,
+							0,
+							76,
+							0,
+							68,
+							0,
+							60,
+							0,
+							51,
+							0,
+							43,
+							0,
+							34,
+							0,
+							26,
+							0,
+							18,
+							3,
+							9,
+							11,
+							6,
+							0,
+							33,
+							8,
+							33,
+							17,
+							33,
+							25,
+							33,
+							33,
+							33,
+							42,
+							33,
+							50,
+							33,
+							58,
+							33,
+							67,
+							33,
+							75,
+							33,
+							83,
+							33,
+							92,
+							33,
+							100,
+							33
+						],
+						"mark": "<svg width=\"48\" height=\"48\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9h18\"/></svg>",
+						"by": "Embedded browser view of the ask's web address"
+					},
+					{
+						"id": "pi4",
+						"box": {
+							"x": 340,
+							"y": 553,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							0,
+							51,
+							8,
+							46,
+							17,
+							42,
+							25,
+							38,
+							34,
+							34,
+							42,
+							29,
+							51,
+							25,
+							59,
+							21,
+							68,
+							17,
+							76,
+							13,
+							84,
+							8,
+							93,
+							4,
+							100,
+							1,
+							97,
+							10,
+							93,
+							19,
+							90,
+							28,
+							87,
+							37,
+							83,
+							46,
+							80,
+							54,
+							77,
+							63,
+							73,
+							72,
+							70,
+							81,
+							67,
+							90,
+							64,
+							99,
+							60,
+							94,
+							56,
+							85,
+							52,
+							77,
+							49,
+							68,
+							45,
+							59,
+							37,
+							56,
+							28,
+							55,
+							19,
+							53,
+							9,
+							52,
+							0,
+							51
+						],
+						"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12l16-8-6 16-3-7z\"/></svg>",
+						"by": "Reply to the Chief of Staff"
+					}
+				],
+				"ground": {
+					"width": 390,
+					"height": 720,
+					"background": [
+						242,
+						245,
+						250
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								242,
+								245,
+								250
+							],
+							"share": 0.835
+						},
+						{
+							"rgb": [
+								242,
+								238,
+								223
+							],
+							"share": 0.12
+						}
+					],
+					"frame": {
+						"sides": []
+					},
+					"content": {
+						"x": 16,
+						"y": 12,
+						"width": 358,
+						"height": 572
+					},
+					"ink": 15212.1
+				},
+				"shares": [
+					{
+						"part": "Agent question",
+						"rows": [
+							"p3"
+						]
+					},
+					{
+						"part": "Reply composer",
+						"rows": [
+							"p5"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Embedded browser view",
+			"box": {
+				"x": 946,
+				"y": 94,
+				"width": 469,
+				"height": 428
+			},
+			"rows": [],
+			"icons": [
+				{
+					"id": "e199",
+					"box": {
+						"x": 958,
+						"y": 111,
+						"width": 52,
+						"height": 12
+					},
+					"points": [
+						20,
+						50,
+						17,
+						56,
+						11,
+						60,
+						5,
+						59,
+						0,
+						53,
+						0,
+						47,
+						5,
+						41,
+						11,
+						40,
+						17,
+						44,
+						20,
+						50,
+						60,
+						50,
+						57,
+						56,
+						51,
+						60,
+						45,
+						59,
+						40,
+						53,
+						40,
+						47,
+						45,
+						41,
+						51,
+						40,
+						57,
+						44,
+						60,
+						50,
+						100,
+						50,
+						98,
+						56,
+						92,
+						60,
+						85,
+						59,
+						80,
+						53,
+						80,
+						47,
+						85,
+						41,
+						92,
+						40,
+						98,
+						44,
+						100,
+						50
+					],
+					"mark": "<svg width=\"52\" height=\"12\" viewBox=\"0 0 52 12\"><circle cx=\"6\" cy=\"6\" r=\"5\" fill=\"var(--border2)\"/><circle cx=\"26\" cy=\"6\" r=\"5\" fill=\"var(--border2)\"/><circle cx=\"46\" cy=\"6\" r=\"5\" fill=\"var(--border2)\"/></svg>"
+				},
+				{
+					"id": "e204",
+					"box": {
+						"x": 1029,
+						"y": 111,
+						"width": 12,
+						"height": 12
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						97,
+						66,
+						94,
+						74,
+						89,
+						81,
+						83,
+						88,
+						76,
+						93,
+						68,
+						97,
+						60,
+						99,
+						52,
+						100,
+						44,
+						100,
+						36,
+						98,
+						28,
+						95,
+						21,
+						90,
+						14,
+						85,
+						8,
+						78,
+						4,
+						70,
+						1,
+						62,
+						0,
+						54,
+						0,
+						46,
+						1,
+						38,
+						4,
+						30,
+						8,
+						22,
+						14,
+						15,
+						21,
+						10,
+						28,
+						5,
+						36,
+						2,
+						44,
+						0,
+						52,
+						0,
+						60,
+						1,
+						68,
+						3,
+						76,
+						7,
+						83,
+						12,
+						89,
+						19,
+						94,
+						26,
+						97,
+						34,
+						99,
+						42,
+						100,
+						50,
+						0,
+						50,
+						8,
+						50,
+						17,
+						50,
+						25,
+						50,
+						33,
+						50,
+						41,
+						50,
+						50,
+						50,
+						58,
+						50,
+						66,
+						50,
+						75,
+						50,
+						83,
+						50,
+						91,
+						50,
+						99,
+						50,
+						54,
+						6,
+						58,
+						13,
+						62,
+						21,
+						64,
+						29,
+						66,
+						37,
+						67,
+						45,
+						67,
+						54,
+						66,
+						62,
+						64,
+						70,
+						62,
+						78,
+						59,
+						86,
+						55,
+						93,
+						50,
+						100,
+						45,
+						6,
+						41,
+						14,
+						38,
+						21,
+						36,
+						29,
+						34,
+						37,
+						33,
+						46,
+						33,
+						54,
+						34,
+						62,
+						36,
+						70,
+						38,
+						78,
+						41,
+						86,
+						45,
+						93,
+						50,
+						100
+					],
+					"mark": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"6\" cy=\"6\" r=\"4.5\"/><path d=\"M1.5 6h9M6 1.5c2 2.5 2 6.500 0 9M6 1.500c-2 2.500-2 6.500 0 9\"/></svg>"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [],
+				"absent": []
+			}
+		},
+		{
+			"part": "Agent question",
+			"box": {
+				"x": 962,
+				"y": 556,
+				"width": 437,
+				"height": 21
+			},
+			"rows": [
+				{
+					"id": "e215",
+					"box": {
+						"x": 962,
+						"y": 556,
+						"width": 437,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "The agent's question for the person",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e215",
+				"colour": "rgb(26,35,48)",
+				"fontSize": 15,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "The agent's question for the person",
+						"box": {
+							"x": 31,
+							"y": 361,
+							"width": 226,
+							"height": 16
+						},
+						"times": 2
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Reply composer",
+			"box": {
+				"x": 962,
+				"y": 591,
+				"width": 437,
+				"height": 96
+			},
+			"rows": [
+				{
+					"id": "e216",
+					"box": {
+						"x": 962,
+						"y": 591,
+						"width": 437,
+						"height": 96
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Reply to the Chief of Staff",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 437,
+							"height": 96
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e216",
+				"width": 437,
+				"height": 96,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					10,
+					12,
+					10,
+					12
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Reply to the Chief of Staff",
+						"box": {
+							"x": 29,
+							"y": 475,
+							"width": 177,
+							"height": 18
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 920,
+				"y": 0,
+				"width": 520,
+				"height": 960
+			},
+			"rows": [
+				{
+					"id": "e192",
+					"box": {
+						"x": 945,
+						"y": 25,
+						"width": 133,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Browser viewer",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 920,
+					"y": 73,
+					"width": 520,
+					"height": 887
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e194",
+					"box": {
+						"x": 1393,
+						"y": 29,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						0,
+						0,
+						6,
+						6,
+						13,
+						13,
+						19,
+						19,
+						25,
+						25,
+						31,
+						31,
+						38,
+						38,
+						44,
+						44,
+						50,
+						50,
+						56,
+						56,
+						63,
+						63,
+						69,
+						69,
+						75,
+						75,
+						81,
+						81,
+						88,
+						88,
+						94,
+						94,
+						100,
+						100,
+						94,
+						6,
+						88,
+						13,
+						81,
+						19,
+						75,
+						25,
+						69,
+						31,
+						63,
+						38,
+						56,
+						44,
+						50,
+						50,
+						44,
+						56,
+						38,
+						63,
+						31,
+						69,
+						25,
+						75,
+						19,
+						81,
+						13,
+						88,
+						6,
+						94,
+						0,
+						100
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M2 2l10 10M12 2L2 12\"/></svg>",
+					"by": "Browser viewer"
+				}
+			],
+			"style": {
+				"id": "e190",
+				"width": 520,
+				"height": 960,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"left": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				}
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 921,
+				"y": 0,
+				"width": 519,
+				"height": 73
+			},
+			"rows": [
+				{
+					"id": "e192",
+					"box": {
+						"x": 945,
+						"y": 25,
+						"width": 133,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Browser viewer",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"icons": [
+				{
+					"id": "e194",
+					"box": {
+						"x": 1393,
+						"y": 29,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						0,
+						0,
+						6,
+						6,
+						13,
+						13,
+						19,
+						19,
+						25,
+						25,
+						31,
+						31,
+						38,
+						38,
+						44,
+						44,
+						50,
+						50,
+						56,
+						56,
+						63,
+						63,
+						69,
+						69,
+						75,
+						75,
+						81,
+						81,
+						88,
+						88,
+						94,
+						94,
+						100,
+						100,
+						94,
+						6,
+						88,
+						13,
+						81,
+						19,
+						75,
+						25,
+						69,
+						31,
+						63,
+						38,
+						56,
+						44,
+						50,
+						50,
+						44,
+						56,
+						38,
+						63,
+						31,
+						69,
+						25,
+						75,
+						19,
+						81,
+						13,
+						88,
+						6,
+						94,
+						0,
+						100
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M2 2l10 10M12 2L2 12\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e191",
+				"width": 519,
+				"height": 73,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					20,
+					24,
+					20,
+					24
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "layout-2.png"
+		},
+		{
+			"part": "Viewer title heading",
+			"box": {
+				"x": 945,
+				"y": 25,
+				"width": 133,
+				"height": 22
+			},
+			"rows": [
+				{
+					"id": "e192",
+					"box": {
+						"x": 945,
+						"y": 25,
+						"width": 133,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Browser viewer",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e192",
+				"colour": "rgb(26,35,48)",
+				"fontSize": 18,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Close icon button",
+			"box": {
+				"x": 1384,
+				"y": 20,
+				"width": 32,
+				"height": 32
+			},
+			"rows": [],
+			"icons": [
+				{
+					"id": "e194",
+					"box": {
+						"x": 1393,
+						"y": 29,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						0,
+						0,
+						6,
+						6,
+						13,
+						13,
+						19,
+						19,
+						25,
+						25,
+						31,
+						31,
+						38,
+						38,
+						44,
+						44,
+						50,
+						50,
+						56,
+						56,
+						63,
+						63,
+						69,
+						69,
+						75,
+						75,
+						81,
+						81,
+						88,
+						88,
+						94,
+						94,
+						100,
+						100,
+						94,
+						6,
+						88,
+						13,
+						81,
+						19,
+						75,
+						25,
+						69,
+						31,
+						63,
+						38,
+						56,
+						44,
+						50,
+						50,
+						44,
+						56,
+						38,
+						63,
+						31,
+						69,
+						25,
+						75,
+						19,
+						81,
+						13,
+						88,
+						6,
+						94,
+						0,
+						100
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M2 2l10 10M12 2L2 12\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e193",
+				"width": 32,
+				"height": 32,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 945,
+				"y": 93,
+				"width": 471,
+				"height": 430
+			},
+			"rows": [],
+			"slots": [
+				{
+					"part": "Browser content frame, Question card",
+					"prop": "children",
+					"frame": true,
+					"box": {
+						"x": 945,
+						"y": 93,
+						"width": 471,
+						"height": 430
+					}
+				}
+			],
+			"style": {
+				"id": "e197",
+				"width": 471,
+				"height": 430,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Browser content frame",
+			"box": {
+				"x": 945,
+				"y": 93,
+				"width": 471,
+				"height": 430
+			},
+			"rows": [],
+			"passes": [
+				{
+					"into": "Card frame",
+					"part": "Browser content frame",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"icons": [
+				{
+					"id": "e199",
+					"box": {
+						"x": 958,
+						"y": 111,
+						"width": 52,
+						"height": 12
+					},
+					"points": [
+						20,
+						50,
+						17,
+						56,
+						11,
+						60,
+						5,
+						59,
+						0,
+						53,
+						0,
+						47,
+						5,
+						41,
+						11,
+						40,
+						17,
+						44,
+						20,
+						50,
+						60,
+						50,
+						57,
+						56,
+						51,
+						60,
+						45,
+						59,
+						40,
+						53,
+						40,
+						47,
+						45,
+						41,
+						51,
+						40,
+						57,
+						44,
+						60,
+						50,
+						100,
+						50,
+						98,
+						56,
+						92,
+						60,
+						85,
+						59,
+						80,
+						53,
+						80,
+						47,
+						85,
+						41,
+						92,
+						40,
+						98,
+						44,
+						100,
+						50
+					],
+					"mark": "<svg width=\"52\" height=\"12\" viewBox=\"0 0 52 12\"><circle cx=\"6\" cy=\"6\" r=\"5\" fill=\"var(--border2)\"/><circle cx=\"26\" cy=\"6\" r=\"5\" fill=\"var(--border2)\"/><circle cx=\"46\" cy=\"6\" r=\"5\" fill=\"var(--border2)\"/></svg>"
+				},
+				{
+					"id": "e204",
+					"box": {
+						"x": 1029,
+						"y": 111,
+						"width": 12,
+						"height": 12
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						97,
+						66,
+						94,
+						74,
+						89,
+						81,
+						83,
+						88,
+						76,
+						93,
+						68,
+						97,
+						60,
+						99,
+						52,
+						100,
+						44,
+						100,
+						36,
+						98,
+						28,
+						95,
+						21,
+						90,
+						14,
+						85,
+						8,
+						78,
+						4,
+						70,
+						1,
+						62,
+						0,
+						54,
+						0,
+						46,
+						1,
+						38,
+						4,
+						30,
+						8,
+						22,
+						14,
+						15,
+						21,
+						10,
+						28,
+						5,
+						36,
+						2,
+						44,
+						0,
+						52,
+						0,
+						60,
+						1,
+						68,
+						3,
+						76,
+						7,
+						83,
+						12,
+						89,
+						19,
+						94,
+						26,
+						97,
+						34,
+						99,
+						42,
+						100,
+						50,
+						0,
+						50,
+						8,
+						50,
+						17,
+						50,
+						25,
+						50,
+						33,
+						50,
+						41,
+						50,
+						50,
+						50,
+						58,
+						50,
+						66,
+						50,
+						75,
+						50,
+						83,
+						50,
+						91,
+						50,
+						99,
+						50,
+						54,
+						6,
+						58,
+						13,
+						62,
+						21,
+						64,
+						29,
+						66,
+						37,
+						67,
+						45,
+						67,
+						54,
+						66,
+						62,
+						64,
+						70,
+						62,
+						78,
+						59,
+						86,
+						55,
+						93,
+						50,
+						100,
+						45,
+						6,
+						41,
+						14,
+						38,
+						21,
+						36,
+						29,
+						34,
+						37,
+						33,
+						46,
+						33,
+						54,
+						34,
+						62,
+						36,
+						70,
+						38,
+						78,
+						41,
+						86,
+						45,
+						93,
+						50,
+						100
+					],
+					"mark": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"6\" cy=\"6\" r=\"4.5\"/><path d=\"M1.5 6h9M6 1.5c2 2.5 2 6.500 0 9M6 1.500c-2 2.500-2 6.500 0 9\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e197",
+				"width": 471,
+				"height": 430,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Question card",
+			"box": {
+				"x": 945,
+				"y": 539,
+				"width": 471,
+				"height": 165
+			},
+			"rows": [
+				{
+					"id": "e215",
+					"box": {
+						"x": 962,
+						"y": 556,
+						"width": 437,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "The agent's question for the person",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 471,
+							"height": 165,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 10,
+							"padding": [
+								16,
+								16,
+								16,
+								16
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e216",
+					"box": {
+						"x": 962,
+						"y": 591,
+						"width": 437,
+						"height": 96
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Reply to the Chief of Staff",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 437,
+							"height": 96
+						},
+						"style": {
+							"width": 437,
+							"height": 96,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							]
+						}
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Card frame",
+					"part": "Question card",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e214",
+					"box": {
+						"x": 945,
+						"y": 539,
+						"width": 471,
+						"height": 165
+					},
+					"rows": [
+						"e215",
+						"e216"
+					]
+				}
+			],
+			"style": {
+				"id": "e214",
+				"width": 471,
+				"height": 165,
+				"background": "rgb(252,242,212)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(205,198,162)"
+				},
+				"radius": 10,
+				"padding": [
+					16,
+					16,
+					16,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Reply text input",
+			"box": {
+				"x": 962,
+				"y": 591,
+				"width": 437,
+				"height": 96
+			},
+			"rows": [
+				{
+					"id": "e216",
+					"box": {
+						"x": 962,
+						"y": 591,
+						"width": 437,
+						"height": 96
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Reply to the Chief of Staff",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 437,
+							"height": 96
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e216",
+				"width": 437,
+				"height": 96,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					10,
+					12,
+					10,
+					12
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "shared-5.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Browser viewer ask source",
+			"description": "Supplies the agent's question and the ask's web address for the open viewer, reading them through the signed-in account's bridge.",
+			"usedBy": [
+				"Agent question section",
+				"Embedded browser view"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Embedded browser session",
+			"description": "Opens and maintains the embedded browser showing the ask's web address.",
+			"usedBy": [
+				"Embedded browser view"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Ask address helper",
+			"description": "Pure helper that checks the ask's web address is a valid link and formats it for display above the embedded view.",
+			"usedBy": [
+				"Embedded browser view"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Browser viewer dialog controller",
+			"description": "Owns open and close state, the selected ask, the reply draft text and the send status for the viewer dialog.",
+			"usedBy": [
+				"Browser viewer dialog",
+				"Reply composer",
+				"Close control"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Reply draft send action",
+			"description": "Sends the reply typed for the Chief of Staff as an outgoing draft through the projects-sessions endpoint.",
+			"usedBy": [
+				"Reply composer"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Browser request helper",
+			"description": "Makes same-origin hub API requests with the existing session cookie for the viewer's reads and reply sends.",
+			"usedBy": [
+				"Browser viewer ask source",
+				"Reply draft send action"
+			],
+			"status": "exists"
+		}
+	],
+	"read": {
+		"blob": "093d1e325ecc0fbb0125af680773c71d518dc36f",
+		"viewport": {
+			"width": 1440,
+			"height": 960
+		},
+		"elements": 216,
+		"scheme": "body-document-order"
+	},
+	"pageName": "HubBrowserViewerDialog",
+	"viewport": {
+		"width": 1440,
+		"height": 960
+	}
+}
