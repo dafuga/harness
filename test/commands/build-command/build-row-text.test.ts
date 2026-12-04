@@ -88,7 +88,6 @@ describe('what a person reads at an element with elements drawn in its lines', (
 		expect(reads.get('e1')?.value).toBe('Hello big bad world');
 		expect(reads.get('e2')?.value).toBe('big bad');
 	});
-
 });
 
 describe('what is not put into the line of an element', () => {
