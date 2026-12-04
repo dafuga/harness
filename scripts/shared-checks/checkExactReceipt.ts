@@ -33,12 +33,10 @@ export function exactPlanId(plan: CheckPlan): string | undefined {
 		plan.mode !== 'focused' ||
 		plan.importsChecked !== true ||
 		!plan.checks.length ||
-		[...(plan.setup ?? []), ...plan.checks].some(
-			(check) =>
-				check.browser ||
-				/(?:native|xcode|check:ios|check:desktop)/i.test(
-					[check.id, check.cwd, ...check.command].join(' ')
-				)
+		[...(plan.setup ?? []), ...plan.checks].some((check) =>
+			/(?:native|xcode|check:ios|check:desktop)/i.test(
+				[check.id, check.cwd, ...check.command].join(' ')
+			)
 		)
 	)
 		return;

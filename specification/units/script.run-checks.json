@@ -142,10 +142,7 @@
 				"required": true,
 				"description": "The step names to process in the supplied order; each is run sequentially and processing stops at the first nonzero result. An empty list returns 0 without invoking run.",
 				"examples": [
-					[
-						"typecheck",
-						"lint"
-					]
+					["typecheck", "lint"]
 				]
 			},
 			{
@@ -166,10 +163,7 @@
 				"required": true,
 				"description": "The command-line arguments. A leading --part and a name in checkParts selects that part; otherwise every step in checkSteps is planned. The remaining arguments are appended to check:game only.",
 				"examples": [
-					[
-						"--part",
-						"e2e-1"
-					]
+					["--part", "e2e-1"]
 				]
 			},
 			{
@@ -225,7 +219,7 @@
 			},
 			{
 				"name": "verifiedEndedCheckRun.output",
-				"type": "unknown",
+				"type": "readonly object[]",
 				"required": true,
 				"description": "Decoded Tracker run rows. Malformed rows fail verification."
 			},
@@ -836,11 +830,7 @@
 				"name": "runSteps",
 				"type": "Promise<number>",
 				"description": "Resolves to 0 when every supplied step succeeds, or to the first nonzero status and stops there. A thrown report callback rejects the promise.",
-				"examples": [
-					0,
-					1,
-					2
-				]
+				"examples": [0, 1, 2]
 			},
 			{
 				"name": "checkParts",
@@ -849,10 +839,7 @@
 				"examples": [
 					{
 						"e2e-1": {
-							"steps": [
-								"build:kernel",
-								"test:e2e"
-							],
+							"steps": ["build:kernel", "test:e2e"],
 							"vitestShard": "1/2"
 						}
 					}
@@ -864,10 +851,7 @@
 				"description": "The steps to run in order, and a function giving the bun arguments for a step, including the test:e2e shard of a sharded part.",
 				"examples": [
 					{
-						"steps": [
-							"build:kernel",
-							"test:e2e"
-						]
+						"steps": ["build:kernel", "test:e2e"]
 					}
 				]
 			}
@@ -895,10 +879,7 @@
 						"required": true,
 						"description": "The step names to process in the supplied order; each is run sequentially and processing stops at the first nonzero result. An empty list returns 0 without invoking run.",
 						"examples": [
-							[
-								"typecheck",
-								"lint"
-							]
+							["typecheck", "lint"]
 						]
 					},
 					{
@@ -919,11 +900,7 @@
 						"name": "runSteps",
 						"type": "Promise<number>",
 						"description": "Resolves to 0 when every supplied step succeeds, or to the first nonzero status and stops there. A thrown report callback rejects the promise.",
-						"examples": [
-							0,
-							1,
-							2
-						]
+						"examples": [0, 1, 2]
 					}
 				],
 				"errors": [
@@ -944,10 +921,7 @@
 						"required": true,
 						"description": "The command-line arguments. A leading --part and a name in checkParts selects that part; otherwise every step in checkSteps is planned. The remaining arguments are appended to check:game only.",
 						"examples": [
-							[
-								"--part",
-								"e2e-1"
-							]
+							["--part", "e2e-1"]
 						]
 					}
 				],
@@ -958,10 +932,7 @@
 						"description": "The steps to run in order, and a function giving the bun arguments for a step, including the test:e2e shard of a sharded part.",
 						"examples": [
 							{
-								"steps": [
-									"build:kernel",
-									"test:e2e"
-								]
+								"steps": ["build:kernel", "test:e2e"]
 							}
 						]
 					}
@@ -1111,7 +1082,7 @@
 				"inputs": [
 					{
 						"name": "verifiedEndedCheckRun.output",
-						"type": "unknown",
+						"type": "readonly object[]",
 						"required": true,
 						"description": "Decoded Tracker run rows. Malformed rows fail verification."
 					},
@@ -1222,7 +1193,7 @@
 					{
 						"name": "exactPlanId",
 						"type": "string | undefined",
-						"description": "The SHA-256 of an eligible complete focused plan. Returns undefined for browser, native or unresolved work."
+						"description": "The SHA-256 of an eligible complete focused plan. Returns undefined for native, release or unresolved work."
 					}
 				],
 				"errors": [],

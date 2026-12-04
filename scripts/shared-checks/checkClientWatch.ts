@@ -15,7 +15,7 @@ const runRow = z.object({
 });
 
 export function verifiedEndedCheckRun(
-	output: unknown,
+	output: readonly object[],
 	item: string,
 	run: number,
 	node: string
@@ -93,7 +93,8 @@ function trackerRunEnded(item: string, run: number, node: string): boolean {
 	);
 	if (result.status !== 0) return false;
 	try {
-		return verifiedEndedCheckRun(JSON.parse(result.stdout), item, run, node);
+		const rows: unknown = JSON.parse(result.stdout);
+		return Array.isArray(rows) && verifiedEndedCheckRun(rows, item, run, node);
 	} catch {
 		return false;
 	}

@@ -10,7 +10,8 @@ test('orphan cleanup requires a finished run on the local machine and no live ow
 	const item = 'first1';
 	const node = 'fixture-node';
 	const finished = { id: 123, item_id: item, node, state: 'finished', ended_at: 1 };
-	const verified = (rows: unknown) => verifiedEndedCheckRun(rows, item, finished.id, node);
+	const verified = (rows: readonly object[]) =>
+		verifiedEndedCheckRun(rows, item, finished.id, node);
 	expect(verified([finished])).toBe(true);
 	expect(verified([finished, { ...finished, id: 124, state: 'running', ended_at: null }])).toBe(
 		false

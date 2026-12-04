@@ -9,8 +9,8 @@ const scripts = new URL('../scripts/shared-checks/', import.meta.url);
 test.each(['matching', 'wrong tree'] as const)(
 	'independent exact candidates use the second worker only for a %s receipt',
 	async (receipt) => {
-		const inputs = fixture();
 		const interlock = receipt === 'matching';
+		const inputs = fixture({ browser: interlock });
 		const { repo, folder, home } = inputs;
 		try {
 			const { base, first, second } = exactCandidates(repo, folder, interlock);
