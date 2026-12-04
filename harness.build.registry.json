@@ -33,6 +33,20 @@
 			"note": "REGISTRY v1"
 		},
 		{
+			"component": "DenyButton",
+			"target": "packages/hub/src/components/shared-primitives/DenyButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/DenyButton.svelte",
+				"packages/hub/test/components/shared-primitives/deny-button.test.ts"
+			],
+			"owner": "NewDeviceAccessDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "b405e5a982d7d5008ac1877c1a3400206601f2ac",
+			"receipt": "93b31d269ce02047f36b3f91609c5739618d260096299a458c305eddbef7fa66",
+			"at": "2026-12-04T19:09:06.648Z"
+		},
+		{
 			"component": "DestinationRow",
 			"target": "packages/hub/src/components/shared-primitives/DestinationRow.svelte",
 			"files": [
