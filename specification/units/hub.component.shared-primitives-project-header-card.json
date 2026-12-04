@@ -3,11 +3,11 @@
 	"id": "hub.component.shared-primitives-project-header-card",
 	"kind": "component",
 	"title": "ProjectHeaderCard",
-	"responsibility": "Owns the ProjectHeaderCard Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Summarizes a project’s open tasks and attention count in the Needs You view.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-attention-badge",
 			"hub.component.shared-primitives-card-frame",
@@ -20,32 +20,37 @@
 		"symbols": ["ProjectHeaderCard", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "ProjectHeaderCard.name",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Name of the project shown at the top of the card."
 			},
 			{
 				"name": "ProjectHeaderCard.openText",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Caller-formatted summary of the project's open tasks."
 			},
 			{
 				"name": "ProjectHeaderCard.attentionText",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Caller-formatted attention summary displayed in the badge."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ProjectHeaderCard",
-				"type": "markup"
+				"type": "markup",
+				"description": "A project name and open-task count followed by the shared attention badge."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The Harness project summary from the approved Needs You design."
 			}
 		],
 		"errors": [],
