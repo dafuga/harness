@@ -10,7 +10,9 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('TagChip shows its design', () => {
-	const { body } = render(TagChip, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('TagChip shows its label with two different props', () => {
+	const first = render(TagChip, { props: { label: 'movement' } });
+	const second = render(TagChip, { props: { label: 'combat' } });
+	expect(visibleText(first.body)).toBe('movement');
+	expect(visibleText(second.body)).toBe('combat');
 });

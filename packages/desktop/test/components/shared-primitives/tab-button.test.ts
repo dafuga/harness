@@ -11,6 +11,8 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('TabButton shows its design', () => {
-	const { body } = render(TabButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const first = render(TabButton, { props: { label: 'Preview' } });
+	const second = render(TabButton, { props: { label: 'Checkpoints' } });
+	expect(visibleText(first.body)).toBe('Preview');
+	expect(visibleText(second.body)).toBe('Checkpoints');
 });

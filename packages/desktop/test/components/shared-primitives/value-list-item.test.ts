@@ -10,7 +10,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('ValueListItem shows its design', () => {
-	const { body } = render(ValueListItem, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('ValueListItem shows its value text', () => {
+	const { body } = render(ValueListItem, { props: { value: 'x, y, choice' } });
+	expect(visibleText(body)).toBe('x, y, choice');
+});
+
+test('ValueListItem shows a different value text from other props', () => {
+	const { body } = render(ValueListItem, { props: { value: 'key-collected, door-opened' } });
+	expect(visibleText(body)).toBe('key-collected, door-opened');
 });
