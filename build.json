@@ -3270,7 +3270,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "parts-built",
   "costUsd": 0.016067389999999997,
   "inventoryMinutes": 0.15518082361666666,
   "taskBuild": {
@@ -3712,6 +3712,9 @@
           "props": "{ text }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/c2644fc5fc1f64a24e0b0bf00da010fbef646698170f16ef0e55d6c52c0c69f8/batch5-contract-lab/.cache/harness/part-tester/HubNewProjectDialog/run-b3zjIg/sheet.png"
     }
   }
 }
