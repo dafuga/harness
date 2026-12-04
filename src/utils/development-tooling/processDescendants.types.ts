@@ -8,6 +8,7 @@ export interface TrackedProcess {
 export interface ProcessRow extends TrackedProcess {
 	parent: number;
 	group: number;
+	state?: string;
 }
 
 /** A process of the command that still exists. */
