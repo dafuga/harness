@@ -52,13 +52,12 @@ function collectLayoutCandidates() {
 	const layoutCls =
 		/\b(?:page-?head(?:er)?|tab-?bar|tabs|bottom-?nav|nav|app-?shell|hub-?frame)\b/i;
 	const isInteresting = (el: Element, tag: string, cls: string) => {
-		const role = el.getAttribute('role') ?? '';
 		const named = Boolean(el.getAttribute('data-layout')) || layoutCls.test(cls);
 		return (
 			el === openDialog ||
 			dlgKids.has(el) ||
 			['aside', 'nav', 'header'].includes(tag) ||
-			['tablist'].includes(role) ||
+			el.getAttribute('role') === 'tablist' ||
 			named
 		);
 	};
@@ -69,14 +68,16 @@ function collectLayoutCandidates() {
 		const height = Math.min(vh, Math.ceil(b.bottom)) - y;
 		return width > 0 && height > 0 ? { x, y, width, height } : null;
 	};
+	const landmarkTag = (el: Element) =>
+		el.matches('[data-harness-landmark="dialog-header"]') ? 'header' : el.tagName.toLowerCase();
 	const items: RawLandmark[] = [];
 	all.forEach((el, i) => {
 		if (!el.checkVisibility({ checkOpacity: true })) return;
-		const [tag, cls] = [el.tagName.toLowerCase(), el.getAttribute('class') ?? ''];
+		const [tag, cls] = [landmarkTag(el), el.getAttribute('class') ?? ''];
 		const rect = isInteresting(el, tag, cls) ? toRect(el) : null;
 		if (!rect) return;
 		items.push({
-			tag: el.matches('[data-harness-landmark="dialog-header"]') ? 'header' : tag,
+			tag,
 			cls,
 			role: el.getAttribute('role') ?? '',
 			dataLayout: el.getAttribute('data-layout') ?? '',
