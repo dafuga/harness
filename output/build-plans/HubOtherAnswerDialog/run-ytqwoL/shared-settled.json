@@ -1,0 +1,32 @@
+{
+  "components": [
+    {
+      "name": "Answer textarea",
+      "description": "Multi-line text input for writing the answer. Shows the placeholder \"Write your answer…\" and is labeled \"Your answer\". Rough size 472x280.",
+      "usedBy": [
+        "Answer input"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Cancel button",
+      "description": "Button with the visible text \"Cancel\". Rough size 88x40.",
+      "usedBy": [
+        "Dialog actions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Send answer button",
+      "description": "Button with the visible text \"Send answer\". Rough size 128x40.",
+      "usedBy": [
+        "Dialog actions"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

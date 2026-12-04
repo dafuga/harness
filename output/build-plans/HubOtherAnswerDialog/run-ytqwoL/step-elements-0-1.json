@@ -1,0 +1,67 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Agent question\",\"description\":\"Question block at the top of the dialog body (e194 and its paragraph e195, 472x56) showing the agent's pending question text, \\\"The agent's question\\\".\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Answer input\",\"description\":\"Answer field group (e196, 472x304) containing the \\\"Your answer\\\" label (e197) and a multi-line textarea (e198, placeholder \\\"Write your answer…\\\", 472x280) where the user types the reply.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Dialog actions\",\"description\":\"Footer (e199, 520x72) with two buttons: a \\\"Cancel\\\" button (e200, 88x40) and a \\\"Send answer\\\" button (e201, 128x40).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Answer textarea\",\"description\":\"Multi-line text input for writing the answer. Shows the placeholder \\\"Write your answer…\\\" and is labeled \\\"Your answer\\\". Rough size 472x280.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Cancel button\",\"description\":\"Button with the visible text \\\"Cancel\\\". Rough size 88x40.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Send answer button\",\"description\":\"Button with the visible text \\\"Send answer\\\". Rough size 128x40.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|section|dialog|||520x960\ne191|e190|header||||520x64\ne192|e191|h1|||Other answer|472x24\ne193|e190|div||||520x824\ne194|e193|div||||472x56\ne195|e194|p|||The agent's question|472x56\ne196|e193|div||||472x304\ne197|e196|label|||Your answer|472x16\ne198|e196|textarea||Write your answer…||472x280\ne199|e190|footer||||520x72\ne200|e199|button|||Cancel|88x40\ne201|e199|button|||Send answer|128x40",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0005394,
+    "minutes": 1.1181322819500001,
+    "usage": {
+      "input_tokens": 2479,
+      "output_tokens": 583,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Agent question",
+        "ids": [
+          "e194"
+        ]
+      },
+      {
+        "name": "Answer input",
+        "ids": [
+          "e196"
+        ]
+      },
+      {
+        "name": "Dialog actions",
+        "ids": [
+          "e199"
+        ]
+      },
+      {
+        "name": "Answer textarea",
+        "ids": [
+          "e198"
+        ]
+      },
+      {
+        "name": "Cancel button",
+        "ids": [
+          "e200"
+        ]
+      },
+      {
+        "name": "Send answer button",
+        "ids": [
+          "e201"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
