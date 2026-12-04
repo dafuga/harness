@@ -67,7 +67,6 @@
 	aria-label={label}
 	data-harness-component="hub-invite-dialog-role-selector"
 	bind:this={rootEl}
-	onkeydown={closeOnEscape}
 >
 	<hx-span class="hub-invite-role-selector-label" id={labelId}>{label}</hx-span>
 	<hx-div
@@ -78,7 +77,7 @@
 		aria-expanded={expanded}
 		aria-controls={listboxId}
 	>
-		<RoleDropdownTrigger {roleText} {expanded} {listboxId} {ontoggle} />
+		<RoleDropdownTrigger {roleText} {expanded} {listboxId} {ontoggle} onkeydown={closeOnEscape} />
 	</hx-div>
 	<RoleOptionList
 		{rows}
@@ -86,6 +85,7 @@
 		{listboxId}
 		labelledBy={labelId}
 		hidden={listboxHidden}
+		onkeydown={closeOnEscape}
 	/>
 </hx-div>
 

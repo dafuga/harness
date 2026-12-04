@@ -13,12 +13,14 @@
 		roleText,
 		expanded,
 		listboxId,
-		ontoggle
+		ontoggle,
+		onkeydown
 	}: {
 		roleText: string;
 		expanded: boolean;
 		listboxId: string;
 		ontoggle?: () => void;
+		onkeydown?: (event: KeyboardEvent) => void;
 	} = $props();
 </script>
 
@@ -29,6 +31,7 @@
 	aria-expanded={expanded}
 	aria-controls={listboxId}
 	onclick={ontoggle}
+	{onkeydown}
 	data-harness-component="role-dropdown-trigger"
 >
 	{roleText}

@@ -18,13 +18,15 @@
 		onselect,
 		listboxId,
 		labelledBy,
-		hidden = false
+		hidden = false,
+		onkeydown
 	}: {
 		rows: { value?: string; text: string; selected: boolean }[];
 		onselect?: (value: string) => void;
 		listboxId?: string;
 		labelledBy?: string;
 		hidden?: boolean;
+		onkeydown?: (event: KeyboardEvent) => void;
 	} = $props();
 
 	/** The stable role ID when given, otherwise the display text. Display copy is never the persisted value. */
@@ -58,6 +60,7 @@
 					aria-selected={row.selected}
 					class="role-option-list-action"
 					onclick={() => onselect?.(optionValue(row))}
+					{onkeydown}
 				>
 					{@render optionContent(row)}
 				</hx-button>
