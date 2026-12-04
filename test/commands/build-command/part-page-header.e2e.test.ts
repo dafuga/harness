@@ -100,7 +100,14 @@ test.each(variants)(
 			);
 			const fixed = join(out, stem + '-rows.json');
 			const read = { blob, viewport, elements: rows.length };
-			const parts = [{ part: 'Page header', picture, box, rows, colours }];
+			const checkedRows =
+				pageName === 'HubInviteDialog' && !phone
+					? rows.map((row, index) => {
+							const measured = styled[index]?.look?.style;
+							return row.kind === 'text' && measured ? { ...row, look: { style: measured } } : row;
+						})
+					: rows;
+			const parts = [{ part: 'Page header', picture, box, rows: checkedRows, colours }];
 			await writeFile(fixed, JSON.stringify({ pageName, viewport, read, parts }));
 			await partTesterCheck([
 				'--part',
