@@ -93,6 +93,20 @@
 			"note": "REGISTRY v1"
 		},
 		{
+			"component": "MenuLinkRow",
+			"target": "packages/hub/src/components/shared-primitives/MenuLinkRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/MenuLinkRow.svelte",
+				"packages/hub/test/components/shared-primitives/menu-link-row.test.ts"
+			],
+			"owner": "HubAccountMenuDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "81613960ea5cd887bf4086335a4e587c07d6ef4a",
+			"receipt": "a64a4877556f0288a4ccecc6c3835cd518656bbdc186e5a9ee033a159564ad96",
+			"at": "2026-12-04T18:57:38.497Z"
+		},
+		{
 			"component": "PageHeader",
 			"target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
 			"files": [
@@ -133,6 +147,20 @@
 			"commit": "f0fb795e07a603c6af8fdaee259b001be856d98e",
 			"at": "2026-12-04T16:15:00.000Z",
 			"note": "REGISTRY v1; 17px; on the integration branch since PR #859"
+		},
+		{
+			"component": "SelectFieldButton",
+			"target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
+				"packages/hub/test/components/shared-primitives/select-field-button.test.ts"
+			],
+			"owner": "HubNewProjectDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c",
+			"receipt": "a9aa61fb9dab324dd59f8da4b165a954ad447280b5e8a889c2cdc199adf4532f",
+			"at": "2026-12-04T18:54:13.615Z"
 		},
 		{
 			"component": "SessionCard",

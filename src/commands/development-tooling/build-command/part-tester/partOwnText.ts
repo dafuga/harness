@@ -11,9 +11,13 @@ export const ownTexts = (sight: PageSight, passed: Set<string> = new Set()) =>
 export const ownTextSeen = (texts: string[]) =>
 	`its own text ${texts.map((text) => `"${text}"`).join(', ')}`;
 
-/** A part cropped at an element whose crop shows no text; a frame is judged on its slot render. */
+/**
+ * A part cropped at an element whose crop shows no text; a frame is judged on its slot render,
+ * and a reused component judged on its own rows shows its own example's text.
+ */
 export const showsNoText = (wanted: PartRows) =>
 	Boolean(wanted.box) &&
+	!wanted.own &&
 	!wanted.rows.some((row) => row.kind === 'text') &&
 	!wanted.slots?.some((slot) => slot.frame);
 

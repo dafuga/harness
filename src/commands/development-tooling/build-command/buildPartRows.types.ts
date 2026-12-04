@@ -177,6 +177,12 @@ export interface PartRows extends PartFields, PartLookFacts, ShellFields {
 	unpictured?: string;
 	/** A part without a box, the page: the box of the design element that holds all its rows. */
 	region?: DesignBox;
+	/**
+	 * Set by the tester alone, never written by a build: a reused component judged on its own
+	 * rows. Its content rows were left to the part that composes it, so neither the text of its
+	 * own example nor the size that follows from it is held against it.
+	 */
+	own?: true;
 	rows: ContractRow[];
 }
 

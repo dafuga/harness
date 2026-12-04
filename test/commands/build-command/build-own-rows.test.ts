@@ -1,0 +1,68 @@
+import { describe, expect, test } from 'vitest';
+import { partJudgeArgv } from '../../../src/commands/development-tooling/build-command/buildTaskInput';
+import type {
+	BuildPart,
+	TaskBuild
+} from '../../../src/commands/development-tooling/build-command/buildTask.types';
+
+const judge = { rows: 'plan/part-rows.json', hash: 'ab12'.repeat(16), out: '/builds/out' };
+const files = 'packages/hub/src/components/shared-primitives';
+
+/** One part of the HubHomePage build: the parts it composes, and what the build does with it. */
+const part = (name: string, uses: string[], more: Partial<BuildPart> = {}) =>
+	({
+		...{
+			name,
+			kind: 'component',
+			component: name.replace(/ (.)/g, (_, next) => next.toUpperCase())
+		},
+		...{ target: `${files}/${name}.svelte`, test: `${files}/${name}.test.ts`, image: null },
+		...{ uses, reused: false, stages: [] },
+		...more
+	}) as BuildPart;
+
+/** Taken from the shared component list as it is: judged before any task, never written here. */
+const listed = { existing: {}, registry: { mark: 'reuse-existing', state: 'reuse' } } as const;
+
+const build = (statCard: Partial<BuildPart> = {}) =>
+	({
+		judge,
+		parts: [
+			part('Card frame', [], listed),
+			part('Label value pair', [], listed),
+			part('Stat card', ['Card frame', 'Label value pair'], statCard),
+			part('Summary tiles', ['Stat card'], { kind: 'section' }),
+			part('Sidebar', [], { kind: 'layout', existing: { match: 'HubListsPage/Sidebar' } }),
+			part('HubHomePage', ['Summary tiles', 'Sidebar'], { kind: 'page' })
+		]
+	}) as unknown as TaskBuild;
+
+/** The parts the tester is told compose a reused component and are judged in full. */
+function reusedBy(given: TaskBuild, name: string) {
+	const argv = partJudgeArgv(given, given.parts.find((row) => row.name === name)!, judge);
+	const at = argv.indexOf('--reused');
+	return at < 0 ? undefined : (JSON.parse(argv[at + 1]) as string[]);
+}
+
+describe('the check of a component a build reuses as it is', () => {
+	test('names every part above it that this build judges in full, nearest first', () => {
+		const above = ['Stat card', 'Summary tiles', 'HubHomePage'];
+		expect(reusedBy(build(), 'Card frame')).toEqual(above);
+		expect(reusedBy(build(), 'Label value pair')).toEqual(above);
+	});
+
+	test('a part above that is itself reused or existing is not one that holds its rows', () => {
+		const tiles = ['Summary tiles', 'HubHomePage'];
+		expect(reusedBy(build(listed), 'Card frame')).toEqual(tiles);
+		expect(reusedBy(build({ reused: true }), 'Card frame')).toEqual(tiles);
+	});
+
+	test('a part built here, and a layout the plan matched itself, are checked as before', () => {
+		expect(reusedBy(build(), 'Stat card')).toBeUndefined();
+		expect(reusedBy(build(), 'Summary tiles')).toBeUndefined();
+		expect(reusedBy(build(), 'Sidebar')).toBeUndefined();
+		// A listed component this build makes itself, or waits for, is not one reused as it is.
+		const made = build({ registry: { mark: 'new-shared', state: 'build' } });
+		expect(reusedBy(made, 'Stat card')).toBeUndefined();
+	});
+});

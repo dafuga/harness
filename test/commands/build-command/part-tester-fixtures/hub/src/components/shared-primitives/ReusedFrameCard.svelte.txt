@@ -1,0 +1,24 @@
+<script lang="ts">
+	import ReusedFrame from './ReusedFrame.svelte';
+
+	let {
+		title,
+		figure,
+		unit,
+		status
+	}: { title: string; figure: string; unit: string; status: string } = $props();
+</script>
+
+<!-- The part a later page builds new on the reused frame: what the frame shows is passed here. -->
+<ReusedFrame>
+	<h3>{title}</h3>
+	<p><b>{figure}</b> <small>{unit}</small></p>
+	<p>{status}</p>
+</ReusedFrame>
+
+<style>
+	h3,
+	p {
+		margin: 0;
+	}
+</style>
