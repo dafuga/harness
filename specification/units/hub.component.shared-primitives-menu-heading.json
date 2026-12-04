@@ -15,22 +15,25 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/MenuHeading.svelte"],
-		"symbols": ["MenuHeading"]
+		"symbols": ["MenuHeading", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "MenuHeading.label",
+				"name": "MenuHeading.title",
 				"type": "string",
-				"required": false,
-				"default": "MenuHeading"
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "MenuHeading",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
