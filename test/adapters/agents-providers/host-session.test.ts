@@ -1,9 +1,10 @@
 import { mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { HostSessionAdapter } from '../../../src/adapters/agents-providers/HostSessionAdapter';
+import { structuredDesignCall } from '../../../src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
 
 const sample = {
 	cwd: '/fixture',
@@ -32,14 +33,16 @@ async function answer(queue: string, value: unknown) {
 
 test('exchanges a structured model request with images and removes private message files', async () => {
 	const queue = await mkdtemp(join(tmpdir(), 'harness-host-session-'));
+	vi.stubEnv('HARNESS_HOST_SESSION_QUEUE', queue);
 	try {
 		const bytes = Buffer.from([0xff, 0xd8]);
-		const result = new HostSessionAdapter(queue).structured(sample.cwd, {
+		const result = structuredDesignCall(sample.cwd, {
 			model: sample.model,
 			effort: sample.intelligence,
 			prompt: sample.prompt,
 			schema: z.string(),
-			limitMs: 2000,
+			budget: 1,
+			signal: AbortSignal.timeout(2000),
 			images: [bytes]
 		});
 		await requestIn(queue);
@@ -58,6 +61,7 @@ test('exchanges a structured model request with images and removes private messa
 		await expect(result).resolves.toMatchObject({ model: 'host-codex', data: 'Synthetic reply' });
 		expect(await readdir(queue)).toEqual([]);
 	} finally {
+		vi.unstubAllEnvs();
 		await rm(queue, { recursive: true, force: true });
 	}
 });
