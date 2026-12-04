@@ -5,6 +5,7 @@
 	import CloseIconButton from './CloseIconButton.svelte';
 	import ScheduleButton from './ScheduleButton.svelte';
 	import PageHeaderToolbar, { example as toolbarExample } from './PageHeaderToolbar.svelte';
+	import type { PageHeaderProps } from './PageHeader.types';
 
 	export const example = {
 		title: 'Scheduled tasks',
@@ -16,7 +17,7 @@
 	export const examples = {
 		HubAgentsPage: { title: 'Agents', variant: 'title' },
 		get VaultRequestsPage() {
-			return { ...toolbarExample, variant: 'toolbar' };
+			return { ...toolbarExample, variant: 'toolbar' as const };
 		},
 		HubInviteDialog: {
 			title: 'Invite someone',
@@ -25,26 +26,66 @@
 				return inviteActions;
 			}
 		},
-		HubSettingsHomePage: { title: 'Settings', variant: 'page' }
-	};
+		HubSettingsHomePage: { title: 'Settings', variant: 'page' },
+		PrivateTakeoverDialog: {
+			title: 'The agent needs you to enter a password',
+			variant: 'takeover'
+		},
+		HubBrowserViewerDialog: {
+			title: 'Browser viewer',
+			variant: 'docked',
+			get actions() {
+				return viewerActions;
+			}
+		},
+		HubNotificationSettingsDialog: { title: 'Notifications', variant: 'notification-settings' },
+		VaultRequestReviewDialog: {
+			title: 'Review request',
+			variant: 'vault-approval',
+			get actions() {
+				return reviewActions;
+			}
+		},
+		HubMembersPage: { title: 'Members of Harness', variant: 'heading' },
+		HubAgentsDialog: {
+			title: 'Agents',
+			subtitle: '3 working · 6 agents on 3 computers',
+			variant: 'agents-dialog',
+			closeLabel: 'Close'
+		},
+		HubPlansPage: {
+			title: 'Plans',
+			subtitle: '4 open · 1 done',
+			variant: 'plans-page',
+			primaryLabel: 'New plan',
+			closeLabel: 'Close'
+		},
+		HubPlanDetailDialog: {
+			title: '[plan title]',
+			subtitle: '[project name] · [state label]',
+			variant: 'plan-detail',
+			get actions() {
+				return planDetailActions;
+			}
+		}
+	} satisfies Record<string, PageHeaderProps>;
 </script>
 
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import PageHeaderActions from './PageHeaderActions.svelte';
+	import PageHeaderBaseStyles from './PageHeaderBaseStyles.svelte';
+	import PageHeaderDialogStyles from './PageHeaderDialogStyles.svelte';
+	import PageHeaderPageStyles from './PageHeaderPageStyles.svelte';
 
 	let {
 		title,
 		subtitle,
 		actions,
 		leading,
-		variant = 'panel'
-	}: {
-		title: string;
-		subtitle?: string;
-		actions?: Snippet;
-		leading?: Snippet;
-		variant?: 'panel' | 'dialog' | 'page' | 'title' | 'toolbar';
-	} = $props();
+		variant = 'panel',
+		closeLabel,
+		primaryLabel
+	}: PageHeaderProps = $props();
 </script>
 
 {#snippet exampleActions()}
@@ -56,12 +97,83 @@
 	<CloseIconButton label="Close" variant="plain" />
 {/snippet}
 
+{#snippet reviewActions()}
+	<hx-button type="button" class="review-close" aria-label="Close">
+		<hx-svg
+			width="16"
+			height="16"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			aria-hidden="true"
+		>
+			<hx-svg-path d="M6 6l12 12M18 6L6 18"></hx-svg-path>
+		</hx-svg>
+	</hx-button>
+{/snippet}
+
+{#snippet planDetailActions()}
+	<hx-button type="button" class="plan-detail-close" aria-label="Close">
+		<hx-svg
+			width="14"
+			height="14"
+			viewBox="0 0 14 14"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.8"
+			stroke-linecap="round"
+			aria-hidden="true"
+		>
+			<hx-svg-path d="M2 2l10 10M12 2L2 12"></hx-svg-path>
+		</hx-svg>
+	</hx-button>
+{/snippet}
+
+{#snippet viewerActions()}
+	<hx-button type="button" class="docked-close" aria-label="Close">
+		<hx-svg
+			width="14"
+			height="14"
+			viewBox="0 0 14 14"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			aria-hidden="true"
+		>
+			<hx-svg-path d="M2 2l10 10M12 2L2 12"></hx-svg-path>
+		</hx-svg>
+	</hx-button>
+{/snippet}
+
 {#if variant === 'toolbar'}
 	<PageHeaderToolbar {title} {leading} {actions} />
 {:else}
+	<PageHeaderBaseStyles />
+	<PageHeaderDialogStyles />
+	<PageHeaderPageStyles />
 	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
+		{#if variant === 'notification-settings'}
+			<hx-div class="page-header-mark" aria-hidden="true">
+				<hx-svg
+					width="16"
+					height="16"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<hx-svg-path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></hx-svg-path>
+					<hx-svg-path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></hx-svg-path>
+				</hx-svg>
+			</hx-div>
+		{/if}
 		<hx-div class="page-header-copy">
-			{#if variant === 'page' || variant === 'title'}
+			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading' || variant === 'plan-detail'}
 				<hx-h1 class="page-header-title">{title}</hx-h1>
 			{:else}
 				<hx-h2 class="page-header-title">{title}</hx-h2>
@@ -74,132 +186,10 @@
 			<hx-div class="page-header-actions">
 				{@render actions()}
 			</hx-div>
+		{:else if variant === 'plans-page' || variant === 'agents-dialog'}
+			<hx-div class="page-header-actions">
+				<PageHeaderActions {variant} {primaryLabel} {closeLabel} />
+			</hx-div>
 		{/if}
 	</hx-section>
 {/if}
-
-<style>
-	.page-header {
-		position: relative;
-		box-sizing: border-box;
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: var(--hx-space-16);
-		width: 100%;
-		padding: var(--hx-space-22) var(--hx-space-24) var(--hx-space-18);
-		background: var(--hx-color-surface);
-		border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
-		color: var(--hx-color-text);
-	}
-	.page-header-copy {
-		flex: 1 1 auto;
-		min-width: 0;
-	}
-	.page-header-title {
-		margin: 0;
-		font-size: var(--hx-type-size-lg);
-		font-weight: var(--hx-style-weight-bold);
-		line-height: var(--hx-style-leading-snug);
-		overflow-wrap: anywhere;
-	}
-	.page-header-subtitle {
-		margin: var(--hx-space-4) 0 0;
-		font-size: var(--hx-type-size-compact);
-		line-height: var(--hx-space-18);
-		color: var(--hx-color-text-muted);
-	}
-	.page-header-actions {
-		display: flex;
-		flex: 0 0 auto;
-		align-items: center;
-		gap: var(--hx-space-8);
-	}
-	.page-header[data-variant='panel'] .page-header-title {
-		line-height: calc(var(--hx-space-24) + var(--hx-border-thin));
-	}
-	.page-header[data-variant='title'] {
-		padding: 0;
-		border: 0;
-		background: var(--hx-color-background);
-	}
-	.page-header[data-variant='title'] .page-header-title {
-		white-space: nowrap;
-		font-weight: var(--hx-style-weight-semibold);
-		line-height: var(--hx-style-leading-none);
-		letter-spacing: var(--hx-style-tracking-tight);
-	}
-	.page-header[data-variant='page'] {
-		min-height: var(--hx-space-64);
-		align-items: center;
-		padding: 0 var(--hx-space-32);
-		background: var(--hx-color-background);
-	}
-	.page-header[data-variant='dialog'] {
-		align-items: center;
-		padding: var(--hx-space-18) var(--hx-space-18) var(--hx-space-16) var(--hx-space-24);
-		border-color: var(--hx-color-option-line);
-		color: var(--hx-color-text-dialog);
-	}
-	.page-header[data-variant='dialog'] .page-header-title {
-		font-size: calc((var(--hx-type-size-lg) + var(--hx-type-size-xl)) / 2);
-		font-weight: calc((var(--hx-style-weight-semibold) + var(--hx-style-weight-bold)) / 2);
-		line-height: normal;
-	}
-	@media (max-width: 600px) {
-		.page-header[data-variant='title'] .page-header-title {
-			font-size: var(--hx-type-size-xl);
-			font-weight: var(--hx-style-weight-bold);
-			line-height: var(--hx-space-22);
-			letter-spacing: normal;
-		}
-
-		.page-header {
-			border-bottom: 0;
-		}
-		.page-header[data-variant='page'] {
-			min-height: 0;
-			padding: var(--hx-space-20) var(--hx-space-16) var(--hx-space-14);
-			border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
-		}
-		.page-header[data-variant='page'] .page-header-title,
-		.page-header[data-variant='dialog'] .page-header-title {
-			font-size: var(--hx-space-26);
-			line-height: var(--hx-space-32);
-			letter-spacing: -0.01em;
-		}
-		.page-header[data-variant='dialog'] {
-			gap: var(--hx-space-12);
-			padding: var(--hx-space-8) var(--hx-space-8) 0 var(--hx-space-20);
-			color: var(--hx-color-text);
-		}
-		.page-header[data-variant='dialog'] .page-header-title {
-			font-size: var(--hx-space-22);
-			line-height: var(--hx-space-28);
-			font-weight: var(--hx-style-weight-bold);
-			letter-spacing: normal;
-		}
-		.page-header[data-variant='panel'] {
-			align-items: center;
-			gap: var(--hx-space-8);
-			padding: var(--hx-space-22) var(--hx-space-16) var(--hx-space-12);
-		}
-		.page-header[data-variant='panel']::before {
-			content: '';
-			position: absolute;
-			inset: var(--hx-space-8) 0 auto;
-			width: var(--hx-space-36);
-			height: var(--hx-space-4);
-			margin-inline: auto;
-			border-radius: var(--hx-radius-pill);
-			background: var(--hx-color-border-strong);
-		}
-		.page-header[data-variant='panel'] .page-header-title {
-			font-size: var(--hx-type-size-xl);
-			line-height: var(--hx-space-26);
-		}
-		.page-header-subtitle {
-			margin-top: var(--hx-space-2);
-		}
-	}
-</style>
