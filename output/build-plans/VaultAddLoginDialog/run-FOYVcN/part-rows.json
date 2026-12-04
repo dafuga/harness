@@ -1,0 +1,3916 @@
+{
+	"parts": [
+		{
+			"part": "VaultAddLoginDialog",
+			"rows": [
+				{
+					"id": "e11",
+					"box": {
+						"x": 850,
+						"y": 151,
+						"width": 541,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Add a login for npm",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"width": 541,
+							"height": 38,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								0,
+								0,
+								16,
+								0
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e13",
+					"box": {
+						"x": 850,
+						"y": 203,
+						"width": 25,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Site",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 1315,
+						"y": 203,
+						"width": 76,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "npmjs.com",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e16",
+					"box": {
+						"x": 850,
+						"y": 249,
+						"width": 66,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Computer",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 1314,
+						"y": 249,
+						"width": 77,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e19",
+					"box": {
+						"x": 850,
+						"y": 299,
+						"width": 58,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Time left",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 1339,
+						"y": 295,
+						"width": 52,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "45s",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 52,
+							"height": 25,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": "pill",
+							"padding": [
+								3,
+								12,
+								3,
+								12
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e22",
+					"box": {
+						"x": 829,
+						"y": 365,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Review with Face ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 583,
+							"height": 46,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 10,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e22",
+					"box": {
+						"x": 829,
+						"y": 365,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Review with Face ID",
+					"look": {
+						"border": "solid",
+						"shape": {
+							"width": 583,
+							"height": 46
+						},
+						"paint": [
+							"--hx-color-primary-soft"
+						]
+					}
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 829,
+						"y": 423,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Add with Face ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 583,
+							"height": 46,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 10,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 829,
+						"y": 423,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Add with Face ID",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 583,
+							"height": 46
+						}
+					}
+				},
+				{
+					"id": "e28",
+					"box": {
+						"x": 829,
+						"y": 481,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Deny",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						],
+						"style": {
+							"width": 583,
+							"height": 46,
+							"background": "rgb(243,221,225)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(210,214,220)"
+							},
+							"radius": 10,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e28",
+					"box": {
+						"x": 829,
+						"y": 481,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Deny",
+					"look": {
+						"border": "solid",
+						"shape": {
+							"width": 583,
+							"height": 46
+						},
+						"paint": [
+							"--hx-color-chip-need"
+						]
+					}
+				},
+				{
+					"id": "e3",
+					"box": {
+						"x": 829,
+						"y": 26,
+						"width": 93,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Add login",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"width": 639,
+							"height": 77,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								20,
+								28,
+								20,
+								28
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e4",
+					"box": {
+						"x": 1376,
+						"y": 20,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 36,
+							"height": 36
+						},
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 10,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							]
+						}
+					}
+				},
+				{
+					"id": "e9",
+					"box": {
+						"x": 829,
+						"y": 105,
+						"width": 583,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Login",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e23",
+					"box": {
+						"x": 1040,
+						"y": 379,
+						"width": 19,
+						"height": 18
+					},
+					"points": [
+						0,
+						25,
+						0,
+						16,
+						0,
+						6,
+						7,
+						0,
+						16,
+						0,
+						76,
+						0,
+						85,
+						0,
+						95,
+						1,
+						100,
+						8,
+						100,
+						17,
+						100,
+						77,
+						100,
+						86,
+						99,
+						95,
+						91,
+						100,
+						82,
+						100,
+						23,
+						100,
+						13,
+						100,
+						4,
+						99,
+						0,
+						91,
+						0,
+						81,
+						29,
+						37,
+						71,
+						34,
+						71,
+						43,
+						50,
+						40,
+						50,
+						49,
+						49,
+						58,
+						33,
+						76,
+						41,
+						80,
+						51,
+						81,
+						60,
+						80,
+						68,
+						75
+					],
+					"by": "Review with Face ID Review with Face ID"
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 1050,
+						"y": 437,
+						"width": 19,
+						"height": 18
+					},
+					"points": [
+						0,
+						54,
+						8,
+						62,
+						16,
+						70,
+						24,
+						78,
+						32,
+						86,
+						40,
+						83,
+						48,
+						74,
+						55,
+						66,
+						63,
+						57,
+						70,
+						48,
+						78,
+						40,
+						85,
+						31,
+						93,
+						22,
+						100,
+						14
+					],
+					"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9.5l3.5 3.5L14 5.5\"/></svg>",
+					"by": "Add with Face ID Add with Face ID"
+				},
+				{
+					"id": "e29",
+					"box": {
+						"x": 1090,
+						"y": 495,
+						"width": 19,
+						"height": 18
+					},
+					"points": [
+						100,
+						50,
+						99,
+						59,
+						97,
+						68,
+						92,
+						77,
+						86,
+						84,
+						79,
+						91,
+						70,
+						96,
+						61,
+						99,
+						52,
+						100,
+						43,
+						100,
+						34,
+						98,
+						25,
+						94,
+						17,
+						88,
+						10,
+						81,
+						5,
+						72,
+						2,
+						63,
+						0,
+						54,
+						0,
+						46,
+						2,
+						37,
+						5,
+						28,
+						10,
+						19,
+						17,
+						12,
+						25,
+						6,
+						34,
+						2,
+						43,
+						0,
+						52,
+						0,
+						61,
+						1,
+						70,
+						4,
+						79,
+						9,
+						86,
+						16,
+						92,
+						23,
+						97,
+						32,
+						99,
+						41,
+						100,
+						50,
+						15,
+						85,
+						21,
+						79,
+						28,
+						72,
+						34,
+						66,
+						40,
+						60,
+						47,
+						53,
+						53,
+						47,
+						59,
+						40,
+						66,
+						34,
+						72,
+						28,
+						79,
+						21,
+						85,
+						15
+					],
+					"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"9\" cy=\"9\" r=\"6\"/><path d=\"M4.8 13.2l8.4-8.4\"/></svg>",
+					"by": "Deny Deny"
+				},
+				{
+					"id": "e5",
+					"box": {
+						"x": 1386,
+						"y": 30,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						0,
+						7,
+						7,
+						14,
+						14,
+						21,
+						21,
+						29,
+						29,
+						36,
+						36,
+						43,
+						43,
+						50,
+						50,
+						57,
+						57,
+						64,
+						64,
+						71,
+						71,
+						79,
+						79,
+						86,
+						86,
+						93,
+						93,
+						100,
+						100,
+						93,
+						7,
+						86,
+						14,
+						79,
+						21,
+						71,
+						29,
+						64,
+						36,
+						57,
+						43,
+						50,
+						50,
+						43,
+						57,
+						36,
+						64,
+						29,
+						71,
+						21,
+						79,
+						14,
+						86,
+						7,
+						93,
+						0,
+						100
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M3 3l10 10M13 3L3 13\"/></svg>",
+					"by": "Add login"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e10",
+					"box": {
+						"x": 829,
+						"y": 130,
+						"width": 583,
+						"height": 211
+					},
+					"rows": [
+						"e11",
+						"e13",
+						"e14",
+						"e16",
+						"e17",
+						"e19",
+						"e20"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-border",
+					"replacement": "rgb(210,214,220)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				}
+			],
+			"region": {
+				"x": 800,
+				"y": 0,
+				"width": 640,
+				"height": 800
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 760,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Add login",
+						"box": {
+							"x": 16,
+							"y": 24,
+							"width": 83,
+							"height": 21
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Login",
+						"box": {
+							"x": 33,
+							"y": 102,
+							"width": 41,
+							"height": 15
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Add a login for npm",
+						"box": {
+							"x": 33,
+							"y": 128,
+							"width": 160,
+							"height": 20
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Site",
+						"box": {
+							"x": 33,
+							"y": 175,
+							"width": 27,
+							"height": 19
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "npmjs.com",
+						"box": {
+							"x": 277,
+							"y": 175,
+							"width": 80,
+							"height": 19
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Computer",
+						"box": {
+							"x": 33,
+							"y": 219,
+							"width": 70,
+							"height": 19
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Studio Mac",
+						"box": {
+							"x": 275,
+							"y": 219,
+							"width": 82,
+							"height": 19
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Time left",
+						"box": {
+							"x": 33,
+							"y": 263,
+							"width": 62,
+							"height": 19
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "45s",
+						"box": {
+							"x": 318,
+							"y": 263,
+							"width": 28,
+							"height": 19
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Review with Face ID",
+						"box": {
+							"x": 137,
+							"y": 595,
+							"width": 144,
+							"height": 19
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Add with Face ID",
+						"box": {
+							"x": 148,
+							"y": 653,
+							"width": 122,
+							"height": 19
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Deny",
+						"box": {
+							"x": 176,
+							"y": 711,
+							"width": 38,
+							"height": 19
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "control",
+						"role": "button",
+						"value": "Close",
+						"box": {
+							"x": 330,
+							"y": 12,
+							"width": 44,
+							"height": 44
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "control",
+						"role": "button",
+						"value": "Review with Face ID",
+						"box": {
+							"x": 16,
+							"y": 580,
+							"width": 358,
+							"height": 48
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "control",
+						"role": "button",
+						"value": "Add with Face ID",
+						"box": {
+							"x": 16,
+							"y": 638,
+							"width": 358,
+							"height": 48
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "control",
+						"role": "button",
+						"value": "Deny",
+						"box": {
+							"x": 16,
+							"y": 696,
+							"width": 358,
+							"height": 48
+						}
+					}
+				],
+				"absent": [],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 341,
+							"y": 23,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							2,
+							0,
+							11,
+							9,
+							20,
+							17,
+							28,
+							26,
+							37,
+							35,
+							46,
+							43,
+							54,
+							52,
+							63,
+							61,
+							72,
+							70,
+							80,
+							78,
+							89,
+							87,
+							98,
+							96,
+							98,
+							4,
+							89,
+							13,
+							80,
+							22,
+							72,
+							30,
+							63,
+							39,
+							54,
+							48,
+							46,
+							57,
+							37,
+							65,
+							28,
+							74,
+							20,
+							83,
+							11,
+							91,
+							2,
+							100
+						],
+						"mark": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
+						"by": "Add login"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 109,
+							"y": 594,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							0,
+							25,
+							0,
+							16,
+							2,
+							6,
+							9,
+							1,
+							18,
+							0,
+							78,
+							0,
+							87,
+							0,
+							96,
+							3,
+							100,
+							12,
+							100,
+							21,
+							100,
+							81,
+							100,
+							90,
+							95,
+							98,
+							86,
+							100,
+							76,
+							100,
+							17,
+							100,
+							7,
+							99,
+							1,
+							92,
+							0,
+							83,
+							31,
+							39,
+							69,
+							43,
+							50,
+							46,
+							50,
+							55,
+							33,
+							76,
+							42,
+							80,
+							51,
+							81,
+							60,
+							80,
+							69,
+							75
+						],
+						"mark": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M9 10v1M15 10v1M12 10v4M9 16c1.5 1.3 4.500 1.300 6 0\"/></svg>",
+						"by": "Review with Face ID"
+					},
+					{
+						"id": "pi3",
+						"box": {
+							"x": 120,
+							"y": 652,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							0,
+							25,
+							0,
+							16,
+							2,
+							6,
+							9,
+							1,
+							18,
+							0,
+							78,
+							0,
+							87,
+							0,
+							96,
+							3,
+							100,
+							12,
+							100,
+							21,
+							100,
+							81,
+							100,
+							90,
+							95,
+							98,
+							86,
+							100,
+							76,
+							100,
+							17,
+							100,
+							7,
+							99,
+							1,
+							92,
+							0,
+							83,
+							31,
+							39,
+							69,
+							43,
+							50,
+							46,
+							50,
+							55,
+							33,
+							76,
+							42,
+							80,
+							51,
+							81,
+							60,
+							80,
+							69,
+							75
+						],
+						"mark": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M9 10v1M15 10v1M12 10v4M9 16c1.5 1.3 4.500 1.300 6 0\"/></svg>",
+						"by": "Add with Face ID"
+					}
+				],
+				"shares": [
+					{
+						"part": "Login details",
+						"rows": [
+							"p3",
+							"p4",
+							"p5",
+							"p6",
+							"p7"
+						]
+					},
+					{
+						"part": "Time left",
+						"rows": [
+							"p8",
+							"p9"
+						]
+					},
+					{
+						"part": "Face ID action buttons",
+						"rows": [
+							"p10",
+							"p11",
+							"p12"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Login details",
+			"box": {
+				"x": 850,
+				"y": 151,
+				"width": 541,
+				"height": 130
+			},
+			"rows": [
+				{
+					"id": "e11",
+					"box": {
+						"x": 850,
+						"y": 151,
+						"width": 541,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Add a login for npm",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"width": 541,
+							"height": 38,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								0,
+								0,
+								16,
+								0
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e13",
+					"box": {
+						"x": 850,
+						"y": 203,
+						"width": 25,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Site",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 1315,
+						"y": 203,
+						"width": 76,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "npmjs.com",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e16",
+					"box": {
+						"x": 850,
+						"y": 249,
+						"width": 66,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Computer",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 1314,
+						"y": 249,
+						"width": 77,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 760,
+				"rows": [
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Add a login for npm",
+						"box": {
+							"x": 33,
+							"y": 128,
+							"width": 160,
+							"height": 20
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Site",
+						"box": {
+							"x": 33,
+							"y": 175,
+							"width": 27,
+							"height": 19
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "npmjs.com",
+						"box": {
+							"x": 277,
+							"y": 175,
+							"width": 80,
+							"height": 19
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Computer",
+						"box": {
+							"x": 33,
+							"y": 219,
+							"width": 70,
+							"height": 19
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Studio Mac",
+						"box": {
+							"x": 275,
+							"y": 219,
+							"width": 82,
+							"height": 19
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Time left",
+			"box": {
+				"x": 850,
+				"y": 281,
+				"width": 541,
+				"height": 39
+			},
+			"rows": [
+				{
+					"id": "e19",
+					"box": {
+						"x": 850,
+						"y": 299,
+						"width": 58,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Time left",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 1339,
+						"y": 295,
+						"width": 52,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "45s",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 52,
+							"height": 25,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": "pill",
+							"padding": [
+								3,
+								12,
+								3,
+								12
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 760,
+				"rows": [
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Time left",
+						"box": {
+							"x": 33,
+							"y": 263,
+							"width": 62,
+							"height": 19
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "45s",
+						"box": {
+							"x": 318,
+							"y": 263,
+							"width": 28,
+							"height": 19
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Face ID action buttons",
+			"box": {
+				"x": 829,
+				"y": 365,
+				"width": 583,
+				"height": 162
+			},
+			"rows": [
+				{
+					"id": "e22",
+					"box": {
+						"x": 829,
+						"y": 365,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Review with Face ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 583,
+							"height": 46,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 10,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e22",
+					"box": {
+						"x": 829,
+						"y": 365,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Review with Face ID",
+					"look": {
+						"border": "solid",
+						"shape": {
+							"width": 583,
+							"height": 46
+						},
+						"paint": [
+							"--hx-color-primary-soft"
+						]
+					}
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 829,
+						"y": 423,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Add with Face ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 583,
+							"height": 46,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 10,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 829,
+						"y": 423,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Add with Face ID",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 583,
+							"height": 46
+						}
+					}
+				},
+				{
+					"id": "e28",
+					"box": {
+						"x": 829,
+						"y": 481,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Deny",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						],
+						"style": {
+							"width": 583,
+							"height": 46,
+							"background": "rgb(243,221,225)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(210,214,220)"
+							},
+							"radius": 10,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e28",
+					"box": {
+						"x": 829,
+						"y": 481,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Deny",
+					"look": {
+						"border": "solid",
+						"shape": {
+							"width": 583,
+							"height": 46
+						},
+						"paint": [
+							"--hx-color-chip-need"
+						]
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e23",
+					"box": {
+						"x": 1040,
+						"y": 379,
+						"width": 19,
+						"height": 18
+					},
+					"points": [
+						0,
+						25,
+						0,
+						16,
+						0,
+						6,
+						7,
+						0,
+						16,
+						0,
+						76,
+						0,
+						85,
+						0,
+						95,
+						1,
+						100,
+						8,
+						100,
+						17,
+						100,
+						77,
+						100,
+						86,
+						99,
+						95,
+						91,
+						100,
+						82,
+						100,
+						23,
+						100,
+						13,
+						100,
+						4,
+						99,
+						0,
+						91,
+						0,
+						81,
+						29,
+						37,
+						71,
+						34,
+						71,
+						43,
+						50,
+						40,
+						50,
+						49,
+						49,
+						58,
+						33,
+						76,
+						41,
+						80,
+						51,
+						81,
+						60,
+						80,
+						68,
+						75
+					]
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 1050,
+						"y": 437,
+						"width": 19,
+						"height": 18
+					},
+					"points": [
+						0,
+						54,
+						8,
+						62,
+						16,
+						70,
+						24,
+						78,
+						32,
+						86,
+						40,
+						83,
+						48,
+						74,
+						55,
+						66,
+						63,
+						57,
+						70,
+						48,
+						78,
+						40,
+						85,
+						31,
+						93,
+						22,
+						100,
+						14
+					],
+					"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9.5l3.5 3.5L14 5.5\"/></svg>"
+				},
+				{
+					"id": "e29",
+					"box": {
+						"x": 1090,
+						"y": 495,
+						"width": 19,
+						"height": 18
+					},
+					"points": [
+						100,
+						50,
+						99,
+						59,
+						97,
+						68,
+						92,
+						77,
+						86,
+						84,
+						79,
+						91,
+						70,
+						96,
+						61,
+						99,
+						52,
+						100,
+						43,
+						100,
+						34,
+						98,
+						25,
+						94,
+						17,
+						88,
+						10,
+						81,
+						5,
+						72,
+						2,
+						63,
+						0,
+						54,
+						0,
+						46,
+						2,
+						37,
+						5,
+						28,
+						10,
+						19,
+						17,
+						12,
+						25,
+						6,
+						34,
+						2,
+						43,
+						0,
+						52,
+						0,
+						61,
+						1,
+						70,
+						4,
+						79,
+						9,
+						86,
+						16,
+						92,
+						23,
+						97,
+						32,
+						99,
+						41,
+						100,
+						50,
+						15,
+						85,
+						21,
+						79,
+						28,
+						72,
+						34,
+						66,
+						40,
+						60,
+						47,
+						53,
+						53,
+						47,
+						59,
+						40,
+						66,
+						34,
+						72,
+						28,
+						79,
+						21,
+						85,
+						15
+					],
+					"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"9\" cy=\"9\" r=\"6\"/><path d=\"M4.8 13.2l8.4-8.4\"/></svg>"
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-border",
+					"replacement": "rgb(210,214,220)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 760,
+				"rows": [
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Review with Face ID",
+						"box": {
+							"x": 137,
+							"y": 595,
+							"width": 144,
+							"height": 19
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Add with Face ID",
+						"box": {
+							"x": 148,
+							"y": 653,
+							"width": 122,
+							"height": 19
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Deny",
+						"box": {
+							"x": 176,
+							"y": 711,
+							"width": 38,
+							"height": 19
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "control",
+						"role": "button",
+						"value": "Review with Face ID",
+						"box": {
+							"x": 16,
+							"y": 580,
+							"width": 358,
+							"height": 48
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "control",
+						"role": "button",
+						"value": "Add with Face ID",
+						"box": {
+							"x": 16,
+							"y": 638,
+							"width": 358,
+							"height": 48
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "control",
+						"role": "button",
+						"value": "Deny",
+						"box": {
+							"x": 16,
+							"y": 696,
+							"width": 358,
+							"height": 48
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 800,
+				"y": 0,
+				"width": 640,
+				"height": 800
+			},
+			"rows": [
+				{
+					"id": "e3",
+					"box": {
+						"x": 829,
+						"y": 26,
+						"width": 93,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Add login",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"width": 639,
+							"height": 77,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								20,
+								28,
+								20,
+								28
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e4",
+					"box": {
+						"x": 1376,
+						"y": 20,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 36,
+							"height": 36
+						},
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 10,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							]
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 800
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 800,
+					"y": 77,
+					"width": 640,
+					"height": 723
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e5",
+					"box": {
+						"x": 1386,
+						"y": 30,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						0,
+						7,
+						7,
+						14,
+						14,
+						21,
+						21,
+						29,
+						29,
+						36,
+						36,
+						43,
+						43,
+						50,
+						50,
+						57,
+						57,
+						64,
+						64,
+						71,
+						71,
+						79,
+						79,
+						86,
+						86,
+						93,
+						93,
+						100,
+						100,
+						93,
+						7,
+						86,
+						14,
+						79,
+						21,
+						71,
+						29,
+						64,
+						36,
+						57,
+						43,
+						50,
+						50,
+						43,
+						57,
+						36,
+						64,
+						29,
+						71,
+						21,
+						79,
+						14,
+						86,
+						7,
+						93,
+						0,
+						100
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M3 3l10 10M13 3L3 13\"/></svg>",
+					"by": "Add login"
+				}
+			],
+			"style": {
+				"id": "e1",
+				"width": 640,
+				"height": 800,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"left": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				}
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				}
+			],
+			"picture": "layout-0.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 801,
+				"y": 0,
+				"width": 639,
+				"height": 77
+			},
+			"rows": [
+				{
+					"id": "e3",
+					"box": {
+						"x": 829,
+						"y": 26,
+						"width": 93,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Add login",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"width": 639,
+							"height": 77,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								20,
+								28,
+								20,
+								28
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e4",
+					"box": {
+						"x": 1376,
+						"y": 20,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 36,
+							"height": 36
+						},
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 10,
+							"padding": [
+								1,
+								6,
+								1,
+								6
+							]
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 800
+			},
+			"icons": [
+				{
+					"id": "e5",
+					"box": {
+						"x": 1386,
+						"y": 30,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						0,
+						7,
+						7,
+						14,
+						14,
+						21,
+						21,
+						29,
+						29,
+						36,
+						36,
+						43,
+						43,
+						50,
+						50,
+						57,
+						57,
+						64,
+						64,
+						71,
+						71,
+						79,
+						79,
+						86,
+						86,
+						93,
+						93,
+						100,
+						100,
+						93,
+						7,
+						86,
+						14,
+						79,
+						21,
+						71,
+						29,
+						64,
+						36,
+						57,
+						43,
+						50,
+						50,
+						43,
+						57,
+						36,
+						64,
+						29,
+						71,
+						21,
+						79,
+						14,
+						86,
+						7,
+						93,
+						0,
+						100
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M3 3l10 10M13 3L3 13\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e2",
+				"width": 639,
+				"height": 77,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					20,
+					28,
+					20,
+					28
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 829,
+				"y": 130,
+				"width": 583,
+				"height": 211
+			},
+			"rows": [
+				{
+					"id": "e11",
+					"box": {
+						"x": 850,
+						"y": 151,
+						"width": 541,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Add a login for npm",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"width": 541,
+							"height": 38,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								0,
+								0,
+								16,
+								0
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e13",
+					"box": {
+						"x": 850,
+						"y": 203,
+						"width": 25,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Site",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 1315,
+						"y": 203,
+						"width": 76,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "npmjs.com",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e16",
+					"box": {
+						"x": 850,
+						"y": 249,
+						"width": 66,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Computer",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 1314,
+						"y": 249,
+						"width": 77,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e19",
+					"box": {
+						"x": 850,
+						"y": 299,
+						"width": 58,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Time left",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 1339,
+						"y": 295,
+						"width": 52,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "45s",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 52,
+							"height": 25,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": "pill",
+							"padding": [
+								3,
+								12,
+								3,
+								12
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e10",
+					"box": {
+						"x": 829,
+						"y": 130,
+						"width": 583,
+						"height": 211
+					},
+					"rows": [
+						"e11",
+						"e13",
+						"e14",
+						"e16",
+						"e17",
+						"e19",
+						"e20"
+					]
+				}
+			],
+			"style": {
+				"id": "e10",
+				"width": 583,
+				"height": 211,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 12,
+				"padding": [
+					20,
+					20,
+					20,
+					20
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Section heading",
+			"box": {
+				"x": 829,
+				"y": 105,
+				"width": 583,
+				"height": 15
+			},
+			"rows": [
+				{
+					"id": "e9",
+					"box": {
+						"x": 829,
+						"y": 105,
+						"width": 583,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Login",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e9",
+				"colour": "rgb(86,96,106)",
+				"fontSize": 12,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Detail list",
+			"box": {
+				"x": 850,
+				"y": 189,
+				"width": 541,
+				"height": 131
+			},
+			"rows": [
+				{
+					"id": "e13",
+					"box": {
+						"x": 850,
+						"y": 203,
+						"width": 25,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Site",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 1315,
+						"y": 203,
+						"width": 76,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "npmjs.com",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e16",
+					"box": {
+						"x": 850,
+						"y": 249,
+						"width": 66,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Computer",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 1314,
+						"y": 249,
+						"width": 77,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e19",
+					"box": {
+						"x": 850,
+						"y": 299,
+						"width": 58,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Time left",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 1339,
+						"y": 295,
+						"width": 52,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "45s",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 52,
+							"height": 25,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": "pill",
+							"padding": [
+								3,
+								12,
+								3,
+								12
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Label value pair",
+			"box": {
+				"x": 850,
+				"y": 189,
+				"width": 541,
+				"height": 46
+			},
+			"rows": [
+				{
+					"id": "e13",
+					"box": {
+						"x": 850,
+						"y": 203,
+						"width": 25,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Site",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 1315,
+						"y": 203,
+						"width": 76,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "npmjs.com",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e12",
+				"width": 541,
+				"height": 46,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					14,
+					0,
+					14,
+					0
+				],
+				"background": "rgb(250,252,254)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Countdown badge",
+			"box": {
+				"x": 1339,
+				"y": 295,
+				"width": 52,
+				"height": 25
+			},
+			"rows": [
+				{
+					"id": "e20",
+					"box": {
+						"x": 1339,
+						"y": 295,
+						"width": 52,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "45s",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e20",
+				"width": 52,
+				"height": 25,
+				"background": "rgb(252,242,212)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(205,198,162)"
+				},
+				"radius": "pill",
+				"padding": [
+					3,
+					12,
+					3,
+					12
+				],
+				"colour": "rgb(107,74,0)",
+				"fontSize": 14,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Close icon button",
+			"box": {
+				"x": 1376,
+				"y": 20,
+				"width": 36,
+				"height": 36
+			},
+			"rows": [
+				{
+					"id": "e4",
+					"box": {
+						"x": 1376,
+						"y": 20,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 36,
+							"height": 36
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e5",
+					"box": {
+						"x": 1386,
+						"y": 30,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						0,
+						7,
+						7,
+						14,
+						14,
+						21,
+						21,
+						29,
+						29,
+						36,
+						36,
+						43,
+						43,
+						50,
+						50,
+						57,
+						57,
+						64,
+						64,
+						71,
+						71,
+						79,
+						79,
+						86,
+						86,
+						93,
+						93,
+						100,
+						100,
+						93,
+						7,
+						86,
+						14,
+						79,
+						21,
+						71,
+						29,
+						64,
+						36,
+						57,
+						43,
+						50,
+						50,
+						43,
+						57,
+						36,
+						64,
+						29,
+						71,
+						21,
+						79,
+						14,
+						86,
+						7,
+						93,
+						0,
+						100
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M3 3l10 10M13 3L3 13\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e4",
+				"width": 36,
+				"height": 36,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10,
+				"padding": [
+					1,
+					6,
+					1,
+					6
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Face ID review button",
+			"box": {
+				"x": 829,
+				"y": 365,
+				"width": 583,
+				"height": 46
+			},
+			"rows": [
+				{
+					"id": "e22",
+					"box": {
+						"x": 829,
+						"y": 365,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Review with Face ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						]
+					}
+				},
+				{
+					"id": "e22",
+					"box": {
+						"x": 829,
+						"y": 365,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Review with Face ID",
+					"look": {
+						"border": "solid",
+						"shape": {
+							"width": 583,
+							"height": 46
+						},
+						"paint": [
+							"--hx-color-primary-soft"
+						]
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e23",
+					"box": {
+						"x": 1040,
+						"y": 379,
+						"width": 19,
+						"height": 18
+					},
+					"points": [
+						0,
+						25,
+						0,
+						16,
+						0,
+						6,
+						7,
+						0,
+						16,
+						0,
+						76,
+						0,
+						85,
+						0,
+						95,
+						1,
+						100,
+						8,
+						100,
+						17,
+						100,
+						77,
+						100,
+						86,
+						99,
+						95,
+						91,
+						100,
+						82,
+						100,
+						23,
+						100,
+						13,
+						100,
+						4,
+						99,
+						0,
+						91,
+						0,
+						81,
+						29,
+						37,
+						71,
+						34,
+						71,
+						43,
+						50,
+						40,
+						50,
+						49,
+						49,
+						58,
+						33,
+						76,
+						41,
+						80,
+						51,
+						81,
+						60,
+						80,
+						68,
+						75
+					]
+				}
+			],
+			"style": {
+				"id": "e22",
+				"width": 583,
+				"height": 46,
+				"background": "rgb(252,242,212)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(205,198,162)"
+				},
+				"radius": 10,
+				"padding": [
+					1,
+					6,
+					1,
+					6
+				],
+				"colour": "rgb(107,74,0)",
+				"fontSize": 14,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				}
+			],
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Face ID add button",
+			"box": {
+				"x": 829,
+				"y": 423,
+				"width": 583,
+				"height": 46
+			},
+			"rows": [
+				{
+					"id": "e25",
+					"box": {
+						"x": 829,
+						"y": 423,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Add with Face ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 829,
+						"y": 423,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Add with Face ID",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 583,
+							"height": 46
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e26",
+					"box": {
+						"x": 1050,
+						"y": 437,
+						"width": 19,
+						"height": 18
+					},
+					"points": [
+						0,
+						54,
+						8,
+						62,
+						16,
+						70,
+						24,
+						78,
+						32,
+						86,
+						40,
+						83,
+						48,
+						74,
+						55,
+						66,
+						63,
+						57,
+						70,
+						48,
+						78,
+						40,
+						85,
+						31,
+						93,
+						22,
+						100,
+						14
+					],
+					"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9.5l3.5 3.5L14 5.5\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e25",
+				"width": 583,
+				"height": 46,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10,
+				"padding": [
+					1,
+					6,
+					1,
+					6
+				],
+				"colour": "rgb(26,35,48)",
+				"fontSize": 14,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-7.png"
+		},
+		{
+			"part": "Deny button",
+			"box": {
+				"x": 829,
+				"y": 481,
+				"width": 583,
+				"height": 46
+			},
+			"rows": [
+				{
+					"id": "e28",
+					"box": {
+						"x": 829,
+						"y": 481,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Deny",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						]
+					}
+				},
+				{
+					"id": "e28",
+					"box": {
+						"x": 829,
+						"y": 481,
+						"width": 583,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Deny",
+					"look": {
+						"border": "solid",
+						"shape": {
+							"width": 583,
+							"height": 46
+						},
+						"paint": [
+							"--hx-color-chip-need"
+						]
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e29",
+					"box": {
+						"x": 1090,
+						"y": 495,
+						"width": 19,
+						"height": 18
+					},
+					"points": [
+						100,
+						50,
+						99,
+						59,
+						97,
+						68,
+						92,
+						77,
+						86,
+						84,
+						79,
+						91,
+						70,
+						96,
+						61,
+						99,
+						52,
+						100,
+						43,
+						100,
+						34,
+						98,
+						25,
+						94,
+						17,
+						88,
+						10,
+						81,
+						5,
+						72,
+						2,
+						63,
+						0,
+						54,
+						0,
+						46,
+						2,
+						37,
+						5,
+						28,
+						10,
+						19,
+						17,
+						12,
+						25,
+						6,
+						34,
+						2,
+						43,
+						0,
+						52,
+						0,
+						61,
+						1,
+						70,
+						4,
+						79,
+						9,
+						86,
+						16,
+						92,
+						23,
+						97,
+						32,
+						99,
+						41,
+						100,
+						50,
+						15,
+						85,
+						21,
+						79,
+						28,
+						72,
+						34,
+						66,
+						40,
+						60,
+						47,
+						53,
+						53,
+						47,
+						59,
+						40,
+						66,
+						34,
+						72,
+						28,
+						79,
+						21,
+						85,
+						15
+					],
+					"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"9\" cy=\"9\" r=\"6\"/><path d=\"M4.8 13.2l8.4-8.4\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e28",
+				"width": 583,
+				"height": 46,
+				"background": "rgb(243,221,225)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(210,214,220)"
+				},
+				"radius": 10,
+				"padding": [
+					1,
+					6,
+					1,
+					6
+				],
+				"colour": "rgb(161,24,31)",
+				"fontSize": 14,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(246,217,220)",
+					"token": "--hx-color-border",
+					"replacement": "rgb(210,214,220)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(163,34,46)",
+					"token": "--hx-color-error-ink",
+					"replacement": "rgb(161,24,31)"
+				}
+			],
+			"picture": "shared-8.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Vault login request API",
+			"description": "Calls the hub endpoint that reads the pending login request for the signed-in account and sends the Face ID review, approve and deny results back.",
+			"usedBy": [
+				"Login details section",
+				"Review with Face ID button",
+				"Add with Face ID button",
+				"Deny button"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Login request store",
+			"description": "Reactive store holding the pending login request snapshot (site, computer, expiry) and refreshing it while the dialog is open.",
+			"usedBy": [
+				"Login details section",
+				"Time left display"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Approval countdown controller",
+			"description": "Derives remaining seconds from the request expiry and disables approval actions when time runs out.",
+			"usedBy": [
+				"Time left display",
+				"Face ID action buttons"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Face ID approval actions",
+			"description": "Runs the review, add-with-Face-ID and deny mutations with pending and error states through the API client.",
+			"usedBy": [
+				"Review with Face ID button",
+				"Add with Face ID button",
+				"Deny button"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Native login request explainer",
+			"description": "Explains the login a native device is requesting before approval, including the site and computer named in the request.",
+			"usedBy": [
+				"Login details section"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Add-login dialog open/close controller",
+			"description": "Tracks dialog open state and closes it from the Close button, after an approval, or after a denial.",
+			"usedBy": [
+				"Close button"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "54e1987b8aaf73b036d2ff00385b4c14f615864c",
+		"viewport": {
+			"width": 1440,
+			"height": 800
+		},
+		"elements": 31,
+		"scheme": "body-document-order"
+	},
+	"viewport": {
+		"width": 1440,
+		"height": 800
+	}
+}
