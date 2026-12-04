@@ -9,28 +9,69 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-card-frame",
+			"hub.component.shared-primitives-frequency-tag",
+			"hub.component.shared-primitives-paused-status-badge",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/ScheduledTaskCard.svelte"],
-		"symbols": ["ScheduledTaskCard"]
+		"symbols": ["ScheduledTaskCard", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "ScheduledTaskCard.label",
+				"name": "ScheduledTaskCard.time",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "ScheduledTaskCard.title",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "ScheduledTaskCard.subtitle",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "ScheduledTaskCard.paused",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "ScheduledTaskCard.frequency",
 				"type": "string",
 				"required": false,
-				"default": "ScheduledTaskCard"
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "ScheduledTaskCard.pausedText",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "ScheduledTaskCard.onselect",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
 			{
 				"name": "ScheduledTaskCard",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +81,32 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-card-frame",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "hub.component.shared-primitives-frequency-tag",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-paused-status-badge",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}
