@@ -3338,7 +3338,8 @@
           "mark": "new-shared",
           "component": "PageTitleHeading",
           "target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
-          "owner": "HubDesignsPage"
+          "owner": "HubDesignsPage",
+          "state": "build"
         },
         "stages": []
       },
@@ -3358,7 +3359,8 @@
           "mark": "new-shared",
           "component": "AddDesignButton",
           "target": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
-          "owner": "HubDesignsPage"
+          "owner": "HubDesignsPage",
+          "state": "build"
         },
         "stages": []
       },
@@ -3400,7 +3402,8 @@
           "mark": "new-shared",
           "component": "IconTile",
           "target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
-          "owner": "HubDesignsPage"
+          "owner": "HubDesignsPage",
+          "state": "build"
         },
         "stages": []
       },
