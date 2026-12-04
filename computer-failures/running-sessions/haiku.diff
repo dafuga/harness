@@ -1,0 +1,139 @@
+diff --git a/packages/hub/src/components/planning-collaboration/HubComputerDetailDialogRunningSessions.svelte b/packages/hub/src/components/planning-collaboration/HubComputerDetailDialogRunningSessions.svelte
+index 92f011207f..0a7612ecd2 100644
+--- a/packages/hub/src/components/planning-collaboration/HubComputerDetailDialogRunningSessions.svelte
++++ b/packages/hub/src/components/planning-collaboration/HubComputerDetailDialogRunningSessions.svelte
+@@ -1,9 +1,94 @@
+ <!-- @harness-tier organism -->
+ <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
++<script module lang="ts">
++	export const example = {
++		heading: 'Running sessions',
++		sessions: [
++			{ title: '{session title}', href: '#session', origin: '{origin}' },
++			{ title: '{session title}', href: '#session-2', origin: '{origin}' }
++		],
++		withoutDetails: '{count} without listed details'
++	};
++</script>
++
+ <script lang="ts">
+-	let { label = 'HubComputerDetailDialogRunningSessions' }: { label?: string } = $props();
++	import SessionsCard from '../shared-primitives/SessionsCard.svelte';
++
++	let {
++		heading,
++		sessions,
++		withoutDetails
++	}: {
++		heading: string;
++		sessions: { title: string; href: string; origin: string }[];
++		withoutDetails: string;
++	} = $props();
+ </script>
+ 
+-<hx-section data-harness-component="hub-computer-detail-dialog-running-sessions">
+-	<hx-h2>{label}</hx-h2>
++<hx-section
++	class="running-sessions"
++	data-harness-component="hub-computer-detail-dialog-running-sessions"
++>
++	<SessionsCard {heading} {sessions} {withoutDetails} />
+ </hx-section>
++
++<style>
++	.running-sessions {
++		display: block;
++		box-sizing: border-box;
++		width: 100%;
++		max-width: 586px;
++		margin: 0;
++		padding: 0;
++	}
++
++	/* The design's outer box: 14px 16px padding, 10px radius, 1px option line. */
++	.running-sessions :global(.card-frame) {
++		box-sizing: border-box;
++		width: 100%;
++		padding: 14px 16px;
++		border: 1px solid var(--hx-color-option-line);
++		border-radius: 10px;
++		background: var(--hx-color-ask);
++	}
++
++	/*
++	 * Desktop: entries sit side by side in the one session box, so the card keeps the
++	 * design's single-row height even when a second session is listed.
++	 */
++	@media (min-width: 601px) {
++		.running-sessions :global(.session-list) {
++			display: flex;
++			flex-wrap: wrap;
++			column-gap: 24px;
++			row-gap: 0;
++			margin: 0;
++			padding: 0;
++			list-style: none;
++		}
++
++		.running-sessions :global(.session-item) {
++			width: auto;
++			margin: 0;
++			padding: 0;
++			border: 0;
++		}
++	}
++
++	/* Phone: entries stack with a hairline between them, as the phone artboard draws them. */
++	@media (max-width: 600px) {
++		.running-sessions {
++			max-width: 100%;
++		}
++
++		.running-sessions :global(.card-frame) {
++			padding: 14px 12px;
++		}
++
++		.running-sessions :global(.session-item + .session-item) {
++			margin-top: 12px;
++			padding-top: 12px;
++			border-top: 1px solid var(--hx-color-option-line);
++		}
++	}
++</style>
+diff --git a/packages/hub/test/components/planning-collaboration/hub-computer-detail-dialog-running-sessions.test.ts b/packages/hub/test/components/planning-collaboration/hub-computer-detail-dialog-running-sessions.test.ts
+index 03e47df65e..4b3cc74069 100644
+--- a/packages/hub/test/components/planning-collaboration/hub-computer-detail-dialog-running-sessions.test.ts
++++ b/packages/hub/test/components/planning-collaboration/hub-computer-detail-dialog-running-sessions.test.ts
+@@ -10,7 +10,29 @@ const visibleText = (body: string) =>
+ 		.replace(/\s+/g, ' ')
+ 		.trim();
+ 
+-test('HubComputerDetailDialogRunningSessions shows its design', () => {
+-	const { body } = render(HubComputerDetailDialogRunningSessions, { props: {} as never });
+-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
++test('HubComputerDetailDialogRunningSessions shows its visible text for each set of props', () => {
++	const first = render(HubComputerDetailDialogRunningSessions, {
++		props: {
++			heading: 'Running sessions',
++			sessions: [
++				{ title: '{session title}', href: '#session', origin: '{origin}' },
++				{ title: '{session title}', href: '#session-2', origin: '{origin}' }
++			],
++			withoutDetails: '{count} without listed details'
++		}
++	});
++	expect(visibleText(first.body)).toBe(
++		'Running sessions {session title} From {origin} {session title} From {origin} {count} without listed details'
++	);
++
++	const second = render(HubComputerDetailDialogRunningSessions, {
++		props: {
++			heading: 'Active runs',
++			sessions: [{ title: 'Build the Hub', href: '#build', origin: 'Mac' }],
++			withoutDetails: '2 without listed details'
++		}
++	});
++	expect(visibleText(second.body)).toBe(
++		'Active runs Build the Hub From Mac 2 without listed details'
++	);
+ });

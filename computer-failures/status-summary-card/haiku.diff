@@ -1,0 +1,192 @@
+diff --git a/packages/hub/src/components/shared-primitives/StatusSummaryCard.svelte b/packages/hub/src/components/shared-primitives/StatusSummaryCard.svelte
+index 225fb0d0bc..c62e3352f3 100644
+--- a/packages/hub/src/components/shared-primitives/StatusSummaryCard.svelte
++++ b/packages/hub/src/components/shared-primitives/StatusSummaryCard.svelte
+@@ -1,9 +1,128 @@
+ <!-- @harness-tier molecule -->
+ <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
++<script module lang="ts">
++	export const example = {
++		primaryReason: '{reason}',
++		secondaryReason: '{reason}',
++		cpuLabel: 'CPU',
++		cpu: '{cpu}',
++		cpuTarget: '{cpu target}',
++		ramLabel: 'RAM',
++		ram: '{ram}',
++		ramTarget: '{ram target}',
++		targetLabel: 'target',
++		pressureMessage: '{pressure message}'
++	};
++</script>
++
+ <script lang="ts">
+-	let { label = 'StatusSummaryCard' }: { label?: string } = $props();
++	import CardFrame from './CardFrame.svelte';
++
++	let {
++		primaryReason,
++		secondaryReason,
++		cpuLabel,
++		cpu,
++		cpuTarget,
++		ramLabel,
++		ram,
++		ramTarget,
++		targetLabel,
++		pressureMessage
++	}: {
++		primaryReason: string;
++		secondaryReason: string;
++		cpuLabel: string;
++		cpu: string | number;
++		cpuTarget: string | number;
++		ramLabel: string;
++		ram: string | number;
++		ramTarget: string | number;
++		targetLabel: string;
++		pressureMessage: string;
++	} = $props();
+ </script>
+ 
+-<hx-section data-harness-component="status-summary-card">
+-	<hx-h2>{label}</hx-h2>
+-</hx-section>
++<CardFrame>
++	<hx-div class="status-reason">{primaryReason} · {secondaryReason}</hx-div>
++	<hx-div class="status-metrics"
++		>{cpuLabel} {cpu}% / {cpuTarget}% · {ramLabel} {ram}% / {ramTarget}% {targetLabel}</hx-div
++	>
++	<hx-div class="status-pressure">
++		<hx-svg class="status-pressure-icon" viewBox="0 0 16 16" aria-hidden="true">
++			<hx-svg-path
++				d="M8 1.5 15 14H1z"
++				fill="none"
++				stroke="currentColor"
++				stroke-width="1.6"
++				stroke-linejoin="round"
++			></hx-svg-path>
++			<hx-svg-path
++				d="M8 6v4M8 11.5v1"
++				stroke="currentColor"
++				stroke-width="1.6"
++				stroke-linecap="round"
++			></hx-svg-path>
++		</hx-svg>
++		<hx-span class="status-pressure-text">{pressureMessage}</hx-span>
++	</hx-div>
++</CardFrame>
++
++<style>
++	/* CardFrame is the root, so the frame is styled from its child rows (no wrapper box). */
++	:global(.card-frame):has(> .status-reason) {
++		background: var(--hx-color-ask);
++		border: 1px solid var(--hx-color-option-line);
++		border-radius: 10px;
++		padding: 14px 16px;
++		gap: 10px;
++	}
++
++	.status-reason,
++	.status-metrics {
++		margin: 0;
++		font-size: 14px;
++		line-height: 20px;
++		white-space: nowrap;
++	}
++
++	.status-reason {
++		color: var(--hx-color-error-ink);
++		font-weight: 600;
++	}
++
++	.status-metrics {
++		color: var(--hx-color-text-dialog);
++		font-weight: 400;
++	}
++
++	.status-pressure {
++		box-sizing: border-box;
++		display: flex;
++		align-items: center;
++		gap: 8px;
++		width: 100%;
++		margin: 0;
++		padding: 10px 12px;
++		background: var(--hx-color-primary-soft);
++		border: 1px solid var(--hx-color-ask-line);
++		border-radius: 8px;
++		color: var(--hx-color-primary-ink);
++		font-size: 14px;
++		font-weight: 400;
++		line-height: 20px;
++	}
++
++	.status-pressure-icon {
++		display: block;
++		flex: 0 0 16px;
++		width: 16px;
++		height: 16px;
++	}
++
++	.status-pressure-text {
++		display: block;
++		min-width: 0;
++		white-space: nowrap;
++	}
++</style>
+diff --git a/packages/hub/test/components/shared-primitives/status-summary-card.test.ts b/packages/hub/test/components/shared-primitives/status-summary-card.test.ts
+index 437dfd5534..9428523eea 100644
+--- a/packages/hub/test/components/shared-primitives/status-summary-card.test.ts
++++ b/packages/hub/test/components/shared-primitives/status-summary-card.test.ts
+@@ -5,12 +5,48 @@ import StatusSummaryCard from '../../../src/components/shared-primitives/StatusS
+ /** The text a person reads in the rendered markup. */
+ const visibleText = (body: string) =>
+ 	body
++		.replace(/<!--[\s\S]*?-->/g, '')
+ 		.replace(/<style[\s\S]*?<\/style>/g, '')
+ 		.replace(/<[^>]+>/g, ' ')
+ 		.replace(/\s+/g, ' ')
+ 		.trim();
+ 
+ test('StatusSummaryCard shows its design', () => {
+-	const { body } = render(StatusSummaryCard, { props: {} as never });
+-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
++	const { body } = render(StatusSummaryCard, {
++		props: {
++			primaryReason: '{reason}',
++			secondaryReason: '{reason}',
++			cpuLabel: 'CPU',
++			cpu: '{cpu}',
++			cpuTarget: '{cpu target}',
++			ramLabel: 'RAM',
++			ram: '{ram}',
++			ramTarget: '{ram target}',
++			targetLabel: 'target',
++			pressureMessage: '{pressure message}'
++		}
++	});
++	expect(visibleText(body)).toBe(
++		'{reason} · {reason} CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target {pressure message}'
++	);
++});
++
++test('StatusSummaryCard shows other props', () => {
++	const { body } = render(StatusSummaryCard, {
++		props: {
++			primaryReason: 'Memory',
++			secondaryReason: 'Queue',
++			cpuLabel: 'CPU',
++			cpu: 42,
++			cpuTarget: 80,
++			ramLabel: 'RAM',
++			ram: 67,
++			ramTarget: 75,
++			targetLabel: 'target',
++			pressureMessage: 'Queue is backing up'
++		}
++	});
++	expect(visibleText(body)).toBe(
++		'Memory · Queue CPU 42% / 80% · RAM 67% / 75% target Queue is backing up'
++	);
+ });

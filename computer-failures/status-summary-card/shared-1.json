@@ -1,0 +1,167 @@
+{
+	"part": "Status summary card",
+	"kind": "component",
+	"target": "packages/hub/src/components/shared-primitives/StatusSummaryCard.svelte",
+	"verdict": "fail",
+	"rows": 3,
+	"failures": [
+		{
+			"row": "shared-1.png",
+			"check": "picture",
+			"viewport": "1440x960",
+			"expected": "no large area of rgb(241,228,186) (light yellow): the design crop has it over 0% of the part",
+			"seen": "over 27% of the built part"
+		},
+		{
+			"row": "shared-1.png",
+			"check": "picture",
+			"viewport": "1440x960",
+			"expected": "text and icons as heavy as in the design crop: 3679 pixels of full contrast against the background (within 15%)",
+			"seen": "5133.9 pixels: 40% heavier (bolder, larger or darker)"
+		}
+	],
+	"notes": [],
+	"screenshots": [
+		"/private/tmp/xy6k6y-computer-shared-frame/.cache/harness/part-tester/HubComputerDetailDialog/run-zu47fP/shared-1.example-1440x960.png",
+		"/private/tmp/xy6k6y-computer-shared-frame/.cache/harness/part-tester/HubComputerDetailDialog/run-zu47fP/shared-1.swap-1440x960.png",
+		"/private/tmp/xy6k6y-computer-shared-frame/.cache/harness/part-tester/HubComputerDetailDialog/run-zu47fP/shared-1.built-594x140.png",
+		"/private/tmp/xy6k6y-computer-shared-frame/.cache/harness/part-tester/HubComputerDetailDialog/run-zu47fP/shared-1.design-594x141.png"
+	],
+	"advisory": {
+		"design": {
+			"x": 427,
+			"y": 288,
+			"width": 586,
+			"height": 133
+		},
+		"built": {
+			"x": 0,
+			"y": 0,
+			"width": 586,
+			"height": 132
+		}
+	},
+	"picture": {
+		"crop": "/Users/danielfugere/projects/harness/.cache/harness/task-worktrees/cde05181-78d9-44c9-b841-81b94153ddba/output/build-plans/HubComputerDetailDialog/run-zu47fP/shared-1.png",
+		"built": "/private/tmp/xy6k6y-computer-shared-frame/.cache/harness/part-tester/HubComputerDetailDialog/run-zu47fP/shared-1.built-594x140.png",
+		"design": {
+			"width": 586,
+			"height": 133,
+			"outside": [
+				242,
+				245,
+				250
+			],
+			"background": [
+				241,
+				238,
+				222
+			],
+			"filled": true,
+			"palette": [
+				{
+					"rgb": [
+						241,
+						238,
+						222
+					],
+					"share": 0.919
+				},
+				{
+					"rgb": [
+						201,
+						196,
+						172
+					],
+					"share": 0.033
+				}
+			],
+			"frame": {
+				"sides": [
+					"top",
+					"right",
+					"bottom",
+					"left"
+				],
+				"colour": [
+					201,
+					196,
+					172
+				],
+				"radius": 11.3,
+				"corners": "rounded"
+			},
+			"content": {
+				"x": 17,
+				"y": 19,
+				"width": 552,
+				"height": 99
+			},
+			"ink": 3679
+		},
+		"seen": {
+			"width": 586,
+			"height": 132,
+			"outside": [
+				242,
+				245,
+				250
+			],
+			"background": [
+				241,
+				238,
+				222
+			],
+			"filled": true,
+			"palette": [
+				{
+					"rgb": [
+						241,
+						238,
+						222
+					],
+					"share": 0.646
+				},
+				{
+					"rgb": [
+						241,
+						228,
+						186
+					],
+					"share": 0.274
+				},
+				{
+					"rgb": [
+						201,
+						196,
+						172
+					],
+					"share": 0.036
+				}
+			],
+			"frame": {
+				"sides": [
+					"top",
+					"right",
+					"bottom",
+					"left"
+				],
+				"colour": [
+					201,
+					196,
+					172
+				],
+				"radius": 10.6,
+				"corners": "rounded"
+			},
+			"content": {
+				"x": 17,
+				"y": 19,
+				"width": 552,
+				"height": 98
+			},
+			"ink": 5133.9
+		},
+		"difference": 0
+	}
+}
