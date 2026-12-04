@@ -5,10 +5,27 @@
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let {
+		label,
+		onclick,
+		pressed,
+		disabled = false
+	}: {
+		label: string;
+		onclick?: (event: MouseEvent) => void;
+		pressed?: boolean;
+		disabled?: boolean;
+	} = $props();
 </script>
 
-<hx-button type="button" class="tab-button" data-harness-component="tab-button">{label}</hx-button>
+<hx-button
+	type="button"
+	class="tab-button"
+	data-harness-component="tab-button"
+	{onclick}
+	aria-pressed={pressed}
+	{disabled}>{label}</hx-button
+>
 
 <style>
 	.tab-button {
