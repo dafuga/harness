@@ -1,0 +1,221 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/bda470ffd8b53870441fffd2974ec125a8402ec32de4a791fda79e24c2a0822b/tmp-layout/harness-snapshot-yDsOZ1/source
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part in the tester > a sidebar whose crop spans the height is given that height, and judged as a component
+PART TESTER PASS: Proof sidebar (6 rows)
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part in the tester > the same sidebar judged as a plain component is only as tall as its content
+PART TESTER FAIL: Proof sidebar (2 failed checks on 6 rows)
+- proof-sidebar.png [picture 800x600] expected: the part 200x600 px, the size the design crop draws it (each side within 2px or 4%); seen: 200x108 px
+- proof-sidebar.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 87% without one, mostly within 185x600 px at 15,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part with a content slot > a shell is rendered with a dashed placeholder child in its slot, and judged on its own region
+PART TESTER PASS: Proof side shell (6 rows)
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part with a content slot > a layout that does not render its children, or not where the slot is, fails
+PART TESTER FAIL: Proof side shell (1 failed check on 6 rows)
+- slot:page-content [slot 800x600] expected: the placeholder child passed as `children` fills the page-content slot: 600x600 px at 200,0 on the artboard (each side within 2px or 4%); seen: no placeholder in the page: the layout does not render its children
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a shared layout part with a content slot > a layout that does not render its children, or not where the slot is, fails
+PART TESTER FAIL: Proof side shell (1 failed check on 6 rows)
+- slot:page-content [slot 800x600] expected: the placeholder child passed as `children` fills the page-content slot: 600x600 px at 200,0 on the artboard (each side within 2px or 4%); seen: 600x600 px at 240,0
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a frame is held against its crop with the slot left out of the comparison
+PART TESTER FAIL: Proof frame (1 failed check on 1 rows)
+- proof-frame.png [picture 800x600] expected: the design crop proof-frame.png as this computer renders the plan's saved artboard at 800x600; when it is not, that is a plan/host defect the worker cannot fix: re-plan the page on this computer; seen: the design crop does not match how this computer renders the design (fonts diff...
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a phone tab bar is judged at the size its rows give, not at the desktop size
+PART TESTER FAIL: Proof tab bar (1 failed check on 4 rows)
+- proof-tabbar.png [picture 390x600] expected: the design crop proof-tabbar.png as this computer renders the plan's saved artboard at 800x600; when it is not, that is a plan/host defect the worker cannot fix: re-plan the page on this computer; seen: the design crop does not match how this computer renders the design (fonts di...
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+ ❯ test/commands/build-command/part-tester-layout.e2e.test.ts (7 tests | 2 failed) 13408ms
+   ✓ a shared layout part in the tester > a sidebar whose crop spans the height is given that height, and judged as a component  1783ms
+   ✓ a shared layout part in the tester > the same sidebar judged as a plain component is only as tall as its content  1154ms
+   ✓ a shared layout part with a content slot > a shell is rendered with a dashed placeholder child in its slot, and judged on its own region  1278ms
+   ✓ a shared layout part with a content slot > a layout that does not render its children, or not where the slot is, fails  2208ms
+   × a layout part whose slot lies in its own crop, or on the phone > a frame is held against its crop with the slot left out of the comparison 1096ms
+     → expected { exit: 1, report: { …(10) }, …(2) } to match object { exit: +0, failures: [] }
+(12 matching properties omitted from actual)
+   × a layout part whose slot lies in its own crop, or on the phone > a phone tab bar is judged at the size its rows give, not at the desktop size 807ms
+     → expected { exit: 1, report: { …(10) }, …(2) } to match object { exit: +0, failures: [] }
+(12 matching properties omitted from actual)
+   ✓ an existing layout component judged by the build itself > the real port runs the tester on the file as it is: no worker, no test of its own  4433ms
+ ❯ test/commands/build-command/build-layout-board.test.ts (3 tests | 3 failed) 22ms
+   × a layout part drawn on another artboard than the desktop one > its row keeps where the plan measured it, and the desktop tree gives it no row 12ms
+     → expected { id: 'PhoneTabBar', …(13) } to match object { rect: { x: +0, y: 763, …(2) }, …(2) }
+(16 matching properties omitted from actual)
+   × a layout part drawn on another artboard than the desktop one > its rows and look are read from its own artboard's tree, at its own size 5ms
+     → expected [ 'e4 Lists' ] to deeply equal [ 'e5 Home', 'e6 Tasks' ]
+   × a layout part drawn on another artboard than the desktop one > an element its artboard draws elsewhere, or an artboard not read, leaves it unread 2ms
+     → expected undefined to deeply equal { ids: [ 'e4' ], crop: true, …(1) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-layout-board.test.ts > a layout part drawn on another artboard than the desktop one > its row keeps where the plan measured it, and the desktop tree gives it no row
+AssertionError: expected { id: 'PhoneTabBar', …(13) } to match object { rect: { x: +0, y: 763, …(2) }, …(2) }
+(16 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "artboard": "designs/hub-drawn-pages/HomePhone.html",[39m
+[32m-   "artboardIndex": 1,[39m
+[32m-   "rect": {[39m
+[32m-     "height": 81,[39m
+[31m+   "backdrop": false,[39m
+[31m+   "decision": "new",[39m
+[31m+   "description": "Shared bottom tab bar for phone screens.",[39m
+[31m+   "designMatch": undefined,[39m
+[31m+   "elementId": "e4",[39m
+[31m+   "id": "PhoneTabBar",[39m
+[31m+   "image": "layout-1.png",[39m
+[31m+   "kind": "layout",[39m
+[31m+   "layoutRole": "phone-tab-bar",[39m
+[31m+   "name": "Phone tab bar",[39m
+[31m+   "slot": null,[39m
+[31m+   "source": undefined,[39m
+[31m+   "usedBy": [[39m
+[31m+     "HubListsPage",[39m
+[31m+   ],[39m
+[31m+   "viewport": {[39m
+[31m+     "height": 844,[39m
+[2m      "width": 390,[22m
+[32m-     "x": 0,[39m
+[32m-     "y": 763,[39m
+[2m    },[22m
+[2m  }[22m
+
+ ❯ test/commands/build-command/build-layout-board.test.ts:46:37
+     44| describe('a layout part drawn on another artboard than the desktop one…
+     45|  test('its row keeps where the plan measured it, and the desktop tree …
+     46|   expect(layoutPlanPart.parse(row)).toMatchObject({ rect: row.rect, ar…
+       |                                     ^
+     47|   // e4 is the page's heading in the desktop tree: no row or box of th…
+     48|   const read = bar(buildPartRows(input));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/commands/build-command/build-layout-board.test.ts > a layout part drawn on another artboard than the desktop one > its rows and look are read from its own artboard's tree, at its own size
+AssertionError: expected [ 'e4 Lists' ] to deeply equal [ 'e5 Home', 'e6 Tasks' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "e5 Home",[39m
+[32m-   "e6 Tasks",[39m
+[31m+   "e4 Lists",[39m
+[2m  ][22m
+
+ ❯ test/commands/build-command/build-layout-board.test.ts:56:66
+     54|   const board = { index: 1, file: 'artboard-1.html', viewport, element…
+     55|   const read = looked({ ...board, looks: new Map() });
+     56|   expect(read.rows.map((found) => `${found.id} ${found.value}`)).toEqu…
+       |                                                                  ^
+     57|   expect(read).toMatchObject({
+     58|    ...{ box: row.rect, view: viewport },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/commands/build-command/build-layout-board.test.ts > a layout part drawn on another artboard than the desktop one > an element its artboard draws elsewhere, or an artboard not read, leaves it unread
+AssertionError: expected undefined to deeply equal { ids: [ 'e4' ], crop: true, …(1) }
+
+[32m- Expected:[39m 
+{
+  "crop": true,
+  "ids": [
+    "e4",
+  ],
+  "why": "e4 is at 0,763 390x81 in the plan and at 0,700 390x81 in artboard-1.html as it renders now",
+}
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ test/commands/build-command/build-layout-board.test.ts:69:77
+     67|  test('an element its artboard draws elsewhere, or an artboard not rea…
+     68|   const moved = { index: 1, file: 'artboard-1.html', viewport, looks: …
+     69|   expect(looked({ ...moved, elements: tree(box(0, 700, 390, 81)) }).un…
+       |                                                                             ^
+     70|    ...{ ids: ['e4'], crop: true },
+     71|    why: 'e4 is at 0,763 390x81 in the plan and at 0,700 390x81 in artb…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a frame is held against its crop with the slot left out of the comparison
+AssertionError: expected { exit: 1, report: { …(10) }, …(2) } to match object { exit: +0, failures: [] }
+(12 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 0,[39m
+[32m-   "failures": [],[39m
+[31m+   "exit": 1,[39m
+[31m+   "failures": [[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "the design crop proof-frame.png as this computer renders the plan's saved artboard at 800x600; when it is not, that is a plan/host defect the worker cannot fix: re-plan the page on this computer",[39m
+[31m+       "row": "proof-frame.png",[39m
+[31m+       "seen": "the design crop does not match how this computer renders the design (fonts differ?): the crop has a border rgb(207,214,224) (light grey tinted blue) on the left, as the design crop draws it; rendered here: no border line",[39m
+[31m+       "viewport": "800x600",[39m
+[31m+     },[39m
+[31m+   ],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-layout.e2e.test.ts:134:17
+    132|  test('a frame is held against its crop with the slot left out of the …
+    133|   const frame = await judged(proofFrame, 'proof-frame', frameProps);
+    134|   expect(frame).toMatchObject({ exit: 0, failures: [] });
+       |                 ^
+    135|   const body = { x: 401, y: 60, width: 399, height: 540 };
+    136|   expect(frame.report.shell).toMatchObject({ name: 'dialog-body', box:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/commands/build-command/part-tester-layout.e2e.test.ts > a layout part whose slot lies in its own crop, or on the phone > a phone tab bar is judged at the size its rows give, not at the desktop size
+AssertionError: expected { exit: 1, report: { …(10) }, …(2) } to match object { exit: +0, failures: [] }
+(12 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "exit": 0,[39m
+[32m-   "failures": [],[39m
+[31m+   "exit": 1,[39m
+[31m+   "failures": [[39m
+[31m+     {[39m
+[31m+       "check": "picture",[39m
+[31m+       "expected": "the design crop proof-tabbar.png as this computer renders the plan's saved artboard at 800x600; when it is not, that is a plan/host defect the worker cannot fix: re-plan the page on this computer",[39m
+[31m+       "row": "proof-tabbar.png",[39m
+[31m+       "seen": "the design crop does not match how this computer renders the design (fonts differ?): the crop has a border rgb(207,214,224) (light grey tinted blue) on the top, as the design crop draws it; rendered here: no border line",[39m
+[31m+       "viewport": "390x600",[39m
+[31m+     },[39m
+[31m+   ],[39m
+[2m  }[22m
+
+ ❯ test/commands/build-command/part-tester-layout.e2e.test.ts:147:15
+    145|  test('a phone tab bar is judged at the size its rows give, not at the…
+    146|   const bar = await judged(proofTabBar, 'proof-tabbar', tabProps);
+    147|   expect(bar).toMatchObject({ exit: 0, failures: [] });
+       |               ^
+    148|   expect(bar.shots.slice(0, 2)).toEqual([
+    149|    'proof-tabbar.example-390x600.png',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 5 passed (10)
+   Start at  02:52:41
+   Duration  22.04s (transform 728ms, setup 378ms, collect 2.07s, tests 13.43s, environment 0ms, prepare 113ms)
+
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
