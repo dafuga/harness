@@ -10,7 +10,14 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('TopicAndAgePair shows its design', () => {
-	const { body } = render(TopicAndAgePair, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('TopicAndAgePair shows its topic and age', () => {
+	const first = render(TopicAndAgePair, {
+		props: { topic: 'Atlas · release', age: '12 min ago' }
+	});
+	expect(visibleText(first.body)).toBe('Atlas · release 12 min ago');
+
+	const second = render(TopicAndAgePair, {
+		props: { topic: 'Beacon · review', age: '3 h ago' }
+	});
+	expect(visibleText(second.body)).toBe('Beacon · review 3 h ago');
 });
