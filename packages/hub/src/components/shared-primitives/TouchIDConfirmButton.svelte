@@ -26,7 +26,7 @@
 	{onclick}
 >
 	{#if method === 'faceId'}
-		<hx-svg class="touch-id-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+		<hx-svg class="touch-id-icon face-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 			<hx-svg-path d="M4 8V6a2 2 0 0 1 2-2h2" />
 			<hx-svg-path d="M16 4h2a2 2 0 0 1 2 2v2" />
 			<hx-svg-path d="M20 16v2a2 2 0 0 1-2 2h-2" />
@@ -86,6 +86,11 @@
 		stroke-width: 2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
+	}
+
+	.face-icon {
+		width: 18px;
+		height: 18px;
 	}
 
 	.touch-id-label {

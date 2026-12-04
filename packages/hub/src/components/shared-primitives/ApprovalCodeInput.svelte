@@ -65,6 +65,11 @@
 		opacity: var(--hx-opacity-secondary);
 	}
 
+	.approval-code-input:focus-visible {
+		outline: 2px solid var(--hx-color-accent);
+		outline-offset: 2px;
+	}
+
 	.approval-code-input:disabled {
 		opacity: var(--hx-opacity-secondary);
 	}

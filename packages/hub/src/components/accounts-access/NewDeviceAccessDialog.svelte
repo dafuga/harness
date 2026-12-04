@@ -126,17 +126,25 @@
 		background: transparent;
 	}
 	.device-dialog::backdrop {
-		background: var(--hx-color-scrim);
+		background: color-mix(in srgb, var(--hx-color-text) 40%, transparent);
 	}
 	.device-dialog :global(.dialog-frame) {
 		height: auto;
 		min-height: 443px;
 	}
-	.device-body {
+	.device-dialog :global(.dialog-frame-body) {
 		display: flex;
 		flex-direction: column;
-		gap: 14px;
+	}
+	.device-body {
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: column;
+		gap: 19px;
 		margin: 0;
+	}
+	.device-body :global(.approval-actions) {
+		margin-top: auto;
 	}
 	.grab {
 		display: none;
@@ -157,19 +165,16 @@
 		.device-dialog {
 			width: 100%;
 			max-width: 100%;
+			max-height: 100%;
 			height: 100%;
+			margin: 0;
 			overflow: auto;
 		}
 		.device-dialog :global(.dialog-frame) {
 			min-height: 100%;
 			padding: 0;
 		}
-		.device-dialog :global(.dialog-frame-body) {
-			display: flex;
-			flex-direction: column;
-		}
 		.device-body {
-			flex: 1 1 auto;
 			padding: 0 16px;
 		}
 		.grab {
