@@ -1,0 +1,51 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/cedac7ef7879ea084c1a449d5d638af2900b689b26b387912b430d6b69bd3d04/tmp/harness-snapshot-0ceIEE/source
+
+ ❯ test/commands/build-command/build-judge-tokens.e2e.test.ts (5 tests | 2 failed | 3 skipped) 11ms
+   ↓ the theme token of each colour a part draws > a colour the theme has a token for is told to the worker as that token
+   ↓ the theme token of each colour a part draws > a colour no theme token has stops the build before any part work
+   × mapping nearby colours to shared roles > the reported board colours map to shared tokens of the same role 7ms
+     → expected 'The design of Example draws 5 colours…' to be undefined
+   × mapping nearby colours to shared roles > a nearby token of another role and a distant token of the same role are refused 2ms
+     → the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+   ↓ remapping split fill tokens in row paint > a row paint token whose board shade moved to a -fill token in the app theme is remapped
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/build-judge-tokens.e2e.test.ts > mapping nearby colours to shared roles > the reported board colours map to shared tokens of the same role
+AssertionError: expected 'The design of Example draws 5 colours…' to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+"The design of Example draws 5 colours no token of the app's light theme has: background #d7e7f8 (the design draws it with no token; the nearest theme token is --hx-color-info-soft = #e9f3ff), border #a9b1bb (the design draws it with no token; the nearest theme token is --hx-color-border-strong = #b2b8bf), text #4875a4 (the design draws it with no token; the nearest theme token is --hx-color-badge-slate = #5d6f8c), text #5a6674 (the design draws it with no token; the nearest theme token is --hx-color-text-muted = #56606a), background #9ec2b5 (the design draws it with no token; the nearest theme token is --hx-color-added = #a9c8b7). A worker may not write a literal colour, so no part can match them and no part work was started. Give theme tokens these values, or draw the design in theme values, then build again."
+
+ ❯ test/commands/build-command/build-judge-tokens.e2e.test.ts:126:47
+    124|   };
+    125|   const fixed = withColourTokens<BuildRows>(input, theme);
+    126|   expect(missingTokenBlock(fixed, 'Example')).toBeUndefined();
+       |                                               ^
+    127|   expect(fixed.parts[0].colours?.map(({ token }) => token)).toEqual([
+    128|    '--hx-color-info-soft',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/commands/build-command/build-judge-tokens.e2e.test.ts > mapping nearby colours to shared roles > a nearby token of another role and a distant token of the same role are refused
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ ❯ test/commands/build-command/build-judge-tokens.e2e.test.ts:147:47
+    145|    '--hx-color-info-ink': 'rgb(255,0,0)'
+    146|   });
+    147|   expect(missingTokenBlock(fixed, 'Example')).toContain('text #4875a4'…
+       |                                               ^
+    148|  });
+    149| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 skipped (5)
+   Start at  10:47:05
+   Duration  8.18s (transform 1.01s, setup 264ms, collect 1.77s, tests 11ms, environment 0ms, prepare 60ms)
+
