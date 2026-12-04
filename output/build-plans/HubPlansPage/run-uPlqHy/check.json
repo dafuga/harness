@@ -1,0 +1,259 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubPlansPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole screen: sidebar, top bar, the Plans modal with its header, filter row, all five plan cards, and the page background.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0991e771ee0b23c63c454732f2abad6065b6ffcfcacd6d8393b8ea24a5ff5fe1",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e3.",
+      "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e190"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+      "sha256": "0ebcd26c986c2808663911bd33bfa9263815719fb0652ac0773da9d64028cd35"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-2.png",
+      "elementIds": [
+        "e191"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e191.",
+      "sha256": "9ac1e02af3f28427cb9cfb498752e63790839c10a6fd90f104b84debcaf4af37"
+    },
+    {
+      "name": "Status filter bar",
+      "image": "main-0.png",
+      "elementIds": [
+        "e202"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full row of six status buttons (All 5, Draft 1, In review 1, Approved 1, In progress 1, Done 1) with their count badges, and nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "15287d247d05d7ef86d8102102424bcf0c3f6cb9621924b805a4796858c0244d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Plan list",
+      "image": "main-1.png",
+      "elementIds": [
+        "e215"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows all five plan cards in one column, each with title, status badge, update line, progress bar with fraction, three checklist items, and Open plan and Discuss buttons. Nothing else is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d334376c43cdba4396228730a5e92db5ffee248758d4bd97a4bb845216ff8b8b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "New plan button",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e196"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The enlarged crop shows the whole yellow 'New plan' button with its plus icon and label, with only a small margin around it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "201a93b8c0eb375499f7f04d98d535a70bedc059ebca9198fc7961e86dae704d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Close icon button",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e199"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The enlarged crop shows the whole square icon-only button with its X icon and rounded border, with only a small margin around it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "65b048a2ca03b822c3536d2b2753e277ebffbda5f9f66bc460c3e14dafc9c031",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status filter chip",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e203"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole pill-shaped button with its border, the 'All' label and the count '5'. The count is part of the chip's drawn content, so it is not extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "437cdc311afb626d7bda38dee8be06c417fb3409a2636a501441d94831e0d940",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e216"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete bordered card with its title, badge, update line, progress bar, checklist and both action buttons, with no part cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "bcfeec54009dfde697789ffd2e3b404d18507c5ef0e7f5e58f0f6cd0a1959a7e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Plan card",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e216"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete card frame with title, status badge, update line, progress bar with 2/5 count, milestone checklist and both buttons, all intact.",
+      "model": "claude-haiku-5-5",
+      "sha256": "bcfeec54009dfde697789ffd2e3b404d18507c5ef0e7f5e58f0f6cd0a1959a7e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status badge",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e220"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Enlarged crop shows the full 'In review' pill with its background and label, with no text or edge cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "584ba4b540b9c55b2f4b3f9c080dcbc6ae1c9363f0cb9ef9d7cd29bc26086f3d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Progress bar",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e223",
+        "e224"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the thin track with its inner yellow fill and rounded ends, and does not include the 2/5 count or caption.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c78db13c2b9aab68efba47d36fb4ceda29ffebb43dfc01aac70c838ebb629eb4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Milestone checklist",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e226"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows all three milestone entries with their icons and status phrases, with no part of the group cut off or extra content beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9b58dc01a38914702a676ce50f61f8a5804200fb6a043d029dbc01acf0fc0988",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Milestone item",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e227"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one complete milestone row: check icon, 'Agree the five sections' text and 'Done' status, with no clipping or neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d61b581a647e6e79811d2faa508c2bff109df6c69df6b4f5b1c3661301a9748e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Open plan button",
+      "image": "shared-9.png",
+      "elementIds": [
+        "e238"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete button outline with the arrow icon and 'Open plan' label, with no clipping or extra content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9e6713a34748606ffeece8b5a9e739820d042b62b7e3cc64c906e78d2d4d3886",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Discuss button",
+      "image": "shared-10.png",
+      "elementIds": [
+        "e241"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete button outline with the speech-bubble icon and 'Discuss' label, with no clipping or extra content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b506ea4c1a974c1ab9b4b2fa2870d0eafd8431252e14d29fc774761d9b2bff98",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 17,
+  "layout": 3,
+  "main": 3,
+  "shared": 11,
+  "behaviors": 6,
+  "chargedAttempts": 7
+}
