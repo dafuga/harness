@@ -4,11 +4,11 @@
 	"artboards": [
 		{
 			"file": "Desktop.html",
-			"title": "Hub Explorer: desktop"
+			"title": "Harness explorer: desktop"
 		},
 		{
 			"file": "Phone.html",
-			"title": "Hub Explorer: phone"
+			"title": "Harness explorer: phone"
 		}
 	]
 }
