@@ -25,10 +25,10 @@ function passLine(build: TaskBuild, pass: PartPass) {
 }
 
 const frameLine = (slot: PartSlot) =>
-	`Frame: this part is the frame around ${slot.part}. Its crop shows one of them whole, but draw only the frame itself (surface, border, radius, padding). Take the content as the snippet prop \`children\` (\`children?: Snippet\`, with \`import type { Snippet } from 'svelte'\`) and render it inside the frame with \`{@render children?.()}\`. Draw none of the text or controls the crop shows and take no prop for them. The shared tester passes a snippet of its own and fails this part unless that shows inside the frame, with no other text.`;
+	`Frame: this part is the frame around ${slot.part}. Its crop shows one of them whole, but draw only the frame itself (surface, border, radius, padding). Take the content as the snippet prop \`children\` (\`children?: Snippet\`, with \`import type { Snippet } from 'svelte'\`) and render it inside the frame with \`{@render children?.()}\`. Also take optional \`tone\` (\`'default' | 'error' | 'warning'\`, using \`--hx-color-border\`, \`--hx-color-error-line\`, \`--hx-color-warning-line\`; default to \`'default'\` and set \`example\` to whichever tone this crop draws) and optional \`flush\` (\`flush?: boolean\`; when true, padding is 0) so callers whose border colour or padding differs from this crop can compose the frame directly. Draw none of the text or controls the crop shows and take no prop for them. The shared tester passes a snippet of its own and fails this part unless that shows inside the frame, with no other text.`;
 
 const framePassLine = (frame: string) =>
-	`Frame: ${frame} is this part's frame and draws only the surface. Render everything this part shows between the <${frame}> and </${frame}> tags, not before or after it.`;
+	`Frame: ${frame} is this part's frame and draws only the surface. Render everything this part shows between the <${frame}> and </${frame}> tags, not before or after it; pass its \`tone\` or \`flush\` props when this part's border colour or padding differs from its default.`;
 
 /**
  * Pure: what a part is told about a part the design draws inside another that does not compose
