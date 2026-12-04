@@ -3330,7 +3330,17 @@
         "task": "build-ym6chx3f2k-answer-textarea",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "The design of HubOtherAnswerDialog draws 1 colour no token of the app's light theme has: border #e2c262 (the design draws it with --hx-color-primary-line; the nearest theme token is --hx-color-primary-light = #ba9936). A worker may not write a literal colour, so no part can match them and no part work was started. Give theme tokens these values, or draw the design in theme values, then build again.",
+            "cause": "contract",
+            "minutes": 0.2817448895833334
+          }
+        ],
         "module": "hub.component.shared-primitives-answer-textarea",
         "registered": "55f0944d612aa0830164534d1fb8c4cf0c6bf751",
         "scaffold": "atomic"
