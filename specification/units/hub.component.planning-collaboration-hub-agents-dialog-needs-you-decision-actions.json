@@ -1,0 +1,91 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-agents-dialog-needs-you-decision-actions",
+	"kind": "component",
+	"title": "HubAgentsDialogNeedsYouDecisionActions",
+	"responsibility": "Owns the HubAgentsDialogNeedsYouDecisionActions Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-decision-action-button",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubAgentsDialogNeedsYouDecisionActions.svelte"
+		],
+		"symbols": ["HubAgentsDialogNeedsYouDecisionActions", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubAgentsDialogNeedsYouDecisionActions.approveLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubAgentsDialogNeedsYouDecisionActions.notYetLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubAgentsDialogNeedsYouDecisionActions.onApprove",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "HubAgentsDialogNeedsYouDecisionActions.onNotYet",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubAgentsDialogNeedsYouDecisionActions",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-decision-action-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubAgentsDialogNeedsYouDecisionActions.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubAgentsDialogNeedsYouDecisionActions.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

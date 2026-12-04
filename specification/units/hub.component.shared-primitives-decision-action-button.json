@@ -30,6 +30,12 @@
 				"type": "() => void",
 				"required": false,
 				"default": "undefined (omitted)"
+			},
+			{
+				"name": "DecisionActionButton.variant",
+				"type": "'primary' | 'secondary'",
+				"required": false,
+				"default": "primary"
 			}
 		],
 		"outputs": [
