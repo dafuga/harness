@@ -1,0 +1,193 @@
+[
+  {
+    "name": "PrivateBrowsersPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Full page is shown with sidebar, heading, three session rows, and the summary line, with no part cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d3c75188b80d9760ebd3a6b9a29c140dbcfb84dcf027d70781c7c600fce64c28",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "2009f848d68cbdef262906bb7bf5cfc39ce846f63292c26465c9912f7e2e591a"
+  },
+  {
+    "name": "Phone tab bar",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e60"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e60.",
+    "sha256": "68f913f50857394e605fa7ca59d54ec2139bdeabb78d75e893017cce957a9c79"
+  },
+  {
+    "name": "Page title",
+    "image": "main-0.png",
+    "elementIds": [
+      "e52"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop holds only the level-one heading \"Private browsers\" with no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c00dd54fef1e6672c38b799715a3d105e5b6c5cf0a2f6b9540e995758ef01479",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Running browsers list",
+    "image": "main-1.png",
+    "elementIds": [
+      "e53"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows all three session rows with their site, computer, task, live or idle badge, start time, and Open viewer button. No other section is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "dd77002a1fa703a0ba8ba2678940f4d0d2c9487646741f807424ff590fca1df8",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Open viewer button",
+    "image": "main-2.png",
+    "elementIds": [
+      "e74"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the whole button with its eye icon and \"Open viewer\" label and border intact, enlarged 3 times.",
+    "model": "claude-haiku-5-5",
+    "sha256": "ec0a00e1bd98004ec268903a02dfecde6a608fb35e9535eb013b0dae85b7ea07",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Running count summary",
+    "image": "main-3.png",
+    "elementIds": [
+      "e128"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows only the summary line reading \"3 running · hidden on their Macs\".",
+    "model": "claude-haiku-5-5",
+    "sha256": "627861d64f7a25f5ad48a38a9cc0dd22dce984cc1234b95e1583b421561b0785",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e54"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one complete session card with its rounded edges and background, including all its contents, with no part cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1cc0035846adfa7033eea1701c1ce4ad47937e0464f933b102caf89114a00dd9",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Session card",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e54"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one complete openai.com sign-in card, from the globe icon through the Open viewer button, with nothing cut off or extra beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1cc0035846adfa7033eea1701c1ce4ad47937e0464f933b102caf89114a00dd9",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Browser session list",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e54",
+      "e78",
+      "e103"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows three complete session cards stacked as rows, matching the three visible sessions, with no heading or other section content included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "dd77002a1fa703a0ba8ba2678940f4d0d2c9487646741f807424ff590fca1df8",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Label value pair",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e65"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the 'Task' label with its value 'Rotate OpenAI key' whole, enlarged 3 times, with no other part of the card included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "ad20c5edcf4cc2cb88aca6ebe108ffe7eacf5bc1a594a13877ea216267786af7",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e69"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete 'live' pill with its dot and text, with its outline intact and no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9c593a8382aa8bfb4bb286eab23e64dc445b8043d90936d8dd903df2d82b9d31",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Labeled icon button",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e74"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole beige button with its border, the eye icon, and the full 'Open viewer' text. Nothing beside the button is included, and the margin is within tolerance.",
+    "model": "claude-haiku-5-5",
+    "sha256": "ec0a00e1bd98004ec268903a02dfecde6a608fb35e9535eb013b0dae85b7ea07",
+    "priorFailures": [],
+    "retries": []
+  }
+]

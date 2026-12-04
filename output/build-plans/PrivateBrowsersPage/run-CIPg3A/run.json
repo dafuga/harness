@@ -1,0 +1,1039 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "PrivateBrowsersPage",
+    "designRevision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+    "approvalItem": "k63xw9qfv8",
+    "imageFolder": "output/build-plans/PrivateBrowsersPage/run-CIPg3A",
+    "pictures": [
+      {
+        "name": "PrivateBrowsersPage",
+        "file": "artboard-0.png",
+        "sha256": "d3c75188b80d9760ebd3a6b9a29c140dbcfb84dcf027d70781c7c600fce64c28",
+        "width": 1440,
+        "height": 760,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "2009f848d68cbdef262906bb7bf5cfc39ce846f63292c26465c9912f7e2e591a",
+        "width": 1440,
+        "height": 760,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-1.png",
+        "sha256": "68f913f50857394e605fa7ca59d54ec2139bdeabb78d75e893017cce957a9c79",
+        "width": 390,
+        "height": 63,
+        "x": 0,
+        "y": 777
+      },
+      {
+        "name": "Page title",
+        "file": "main-0.png",
+        "sha256": "c00dd54fef1e6672c38b799715a3d105e5b6c5cf0a2f6b9540e995758ef01479",
+        "width": 1156,
+        "height": 40,
+        "x": 252,
+        "y": 28
+      },
+      {
+        "name": "Running browsers list",
+        "file": "main-1.png",
+        "sha256": "dd77002a1fa703a0ba8ba2678940f4d0d2c9487646741f807424ff590fca1df8",
+        "width": 1156,
+        "height": 253,
+        "x": 252,
+        "y": 79
+      },
+      {
+        "name": "Open viewer button",
+        "file": "main-2.png",
+        "sha256": "ec0a00e1bd98004ec268903a02dfecde6a608fb35e9535eb013b0dae85b7ea07",
+        "width": 139,
+        "height": 43,
+        "x": 1248,
+        "y": 98
+      },
+      {
+        "name": "Running count summary",
+        "file": "main-3.png",
+        "sha256": "627861d64f7a25f5ad48a38a9cc0dd22dce984cc1234b95e1583b421561b0785",
+        "width": 1156,
+        "height": 27,
+        "x": 252,
+        "y": 347
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "1cc0035846adfa7033eea1701c1ce4ad47937e0464f933b102caf89114a00dd9",
+        "width": 1156,
+        "height": 82,
+        "x": 252,
+        "y": 79
+      },
+      {
+        "name": "Session card",
+        "file": "shared-1.png",
+        "sha256": "1cc0035846adfa7033eea1701c1ce4ad47937e0464f933b102caf89114a00dd9",
+        "width": 1156,
+        "height": 82,
+        "x": 252,
+        "y": 79
+      },
+      {
+        "name": "Browser session list",
+        "file": "shared-2.png",
+        "sha256": "dd77002a1fa703a0ba8ba2678940f4d0d2c9487646741f807424ff590fca1df8",
+        "width": 1156,
+        "height": 253,
+        "x": 252,
+        "y": 79
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-3.png",
+        "sha256": "ad20c5edcf4cc2cb88aca6ebe108ffe7eacf5bc1a594a13877ea216267786af7",
+        "width": 204,
+        "height": 48,
+        "x": 767,
+        "y": 96
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-4.png",
+        "sha256": "9c593a8382aa8bfb4bb286eab23e64dc445b8043d90936d8dd903df2d82b9d31",
+        "width": 63,
+        "height": 34,
+        "x": 985,
+        "y": 103
+      },
+      {
+        "name": "Labeled icon button",
+        "file": "shared-5.png",
+        "sha256": "ec0a00e1bd98004ec268903a02dfecde6a608fb35e9535eb013b0dae85b7ea07",
+        "width": 139,
+        "height": 43,
+        "x": 1248,
+        "y": 98
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0030247,
+          "minutes": 2.1879433256833334,
+          "usage": {
+            "input_tokens": 7657,
+            "output_tokens": 4518,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0018451,
+          "minutes": 1.5315105291666666,
+          "usage": {
+            "input_tokens": 4686,
+            "output_tokens": 2753,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0036991000000000003,
+          "minutes": 1.8109298972333334,
+          "usage": {
+            "input_tokens": 4936,
+            "output_tokens": 6411,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0022183999999999997,
+          "minutes": 0.8511306791666662,
+          "usage": {
+            "input_tokens": 4364,
+            "output_tokens": 3564,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.00035820000000000003,
+          "minutes": 1.0703314187499995,
+          "usage": {
+            "input_tokens": 2317,
+            "output_tokens": 253,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009511000000000001,
+          "minutes": 1.1911875451333336,
+          "usage": {
+            "input_tokens": 4366,
+            "output_tokens": 1029,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007985000000000001,
+          "minutes": 1.3660682423666664,
+          "usage": {
+            "input_tokens": 3760,
+            "output_tokens": 845,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 10.009101637499999,
+      "costUsd": 0.0128951,
+      "artboard": "designs/private-browsers-page/Desktop.html",
+      "artboardBlob": "0dd531558f9c54308ad54770dcaa9c39c8a350b0"
+    },
+    "main": [
+      {
+        "name": "PrivateBrowsersPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Page title",
+        "description": "Level-one heading \"Private browsers\" at the top of the main content area.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Running browsers list",
+        "description": "Section titled \"Running browsers\" that holds three repeated session rows. Each row shows the site or page being viewed, the computer name, a task or session label with its title, a live or idle state badge, and the start time. Rows: \"openai.com - Sign in\" on daniel-primary-mbp (Task: Rotate OpenAI key, live, started 23:41); \"github.com/settings/tokens\" on harbor-mbp-2 (Session for: Harness UI Work, idle 6 min, started 23:12); \"staging.buildflexity.com/admin\" on daniel-primary-mbp (Task: BuildFlexity staging deploy, live, started 22:58).",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Open viewer button",
+        "description": "Reusable button labeled \"Open viewer\" with a leading icon, placed at the end of each running browser row. Opens the viewer for that row's session.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Running count summary",
+        "description": "Summary line below the running browsers list reading \"3 running · hidden on their Macs\".",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "image": "main-3.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "Box around one browser session's content, shown as an article container at roughly 1152x72. Three frames appear in the running browsers list, one per session.",
+        "usedBy": [
+          "Session card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Session card",
+        "description": "Specific card built from the card frame, one per running browser: openai.com sign-in, github.com/settings/tokens, and staging.buildflexity.com/admin. Shows the session's source or host link, a label value pair for the task or session, a label value pair for the start time, a status badge, and an Open viewer button.",
+        "usedBy": [
+          "Browser session list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Browser session list",
+        "description": "List of running browser sessions inside the running browsers section. Its repeated row is the session card, and three rows are visible.",
+        "usedBy": [
+          "Running browsers list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Label value pair",
+        "description": "Small label text ('Task', 'Session for', 'Started') shown with its value text ('Rotate OpenAI key', 'Harness UI Work', 'BuildFlexity staging deploy', '23:41', '23:12', '22:58').",
+        "usedBy": [
+          "Session card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small pill holding a dot and status text: 'live' on the two running sessions and 'idle 6 min' on the idle session.",
+        "usedBy": [
+          "Session card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Labeled icon button",
+        "description": "Button with the text 'Open viewer' and a 16x16 icon at roughly 128x32. One appears at the bottom of each session card, three in total.",
+        "usedBy": [
+          "Open viewer button"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Running browsers read source",
+        "description": "Reads the running private-browser sessions on the signed-in account's linked computers, so the page can list each session with its computer, task, start time and live or idle state.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Hub Home reading controller",
+        "description": "Starts and refreshes the signed-in reading that feeds the page, keeps the last complete snapshot while a refresh runs, and stops reads when the page is left.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home shared source",
+        "description": "Provides and retrieves the shared reactive reading and snapshot cache so the running browser list updates live as session states change.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Signed-in access gate",
+        "description": "Exposes the Hub Home snapshot to the page only when the signed-in account is granted access, and otherwise shows no browser data.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Running browser formatting helper",
+        "description": "Pure helper that groups running sessions by state, derives the live or idle label and idle duration, formats start times, and produces the running count summary.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Open viewer action",
+        "description": "Opens the viewer for a chosen running browser session from its row control.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 760
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 760
+        },
+        "artboard": "designs/private-browsers-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 760
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "PrivateBrowsersPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e60",
+        "rect": {
+          "x": 0,
+          "y": 777,
+          "width": 390,
+          "height": 63
+        },
+        "viewport": {
+          "width": 390,
+          "height": 840
+        },
+        "artboard": "designs/private-browsers-page/Phone.html",
+        "artboardIndex": 1,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "PrivateBrowsersPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full page is shown with sidebar, heading, three session rows, and the summary line, with no part cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d3c75188b80d9760ebd3a6b9a29c140dbcfb84dcf027d70781c7c600fce64c28",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "2009f848d68cbdef262906bb7bf5cfc39ce846f63292c26465c9912f7e2e591a"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e60"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e60.",
+        "sha256": "68f913f50857394e605fa7ca59d54ec2139bdeabb78d75e893017cce957a9c79"
+      },
+      {
+        "name": "Page title",
+        "image": "main-0.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop holds only the level-one heading \"Private browsers\" with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c00dd54fef1e6672c38b799715a3d105e5b6c5cf0a2f6b9540e995758ef01479",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Running browsers list",
+        "image": "main-1.png",
+        "elementIds": [
+          "e53"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows all three session rows with their site, computer, task, live or idle badge, start time, and Open viewer button. No other section is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dd77002a1fa703a0ba8ba2678940f4d0d2c9487646741f807424ff590fca1df8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Open viewer button",
+        "image": "main-2.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole button with its eye icon and \"Open viewer\" label and border intact, enlarged 3 times.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ec0a00e1bd98004ec268903a02dfecde6a608fb35e9535eb013b0dae85b7ea07",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Running count summary",
+        "image": "main-3.png",
+        "elementIds": [
+          "e128"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows only the summary line reading \"3 running · hidden on their Macs\".",
+        "model": "claude-haiku-5-5",
+        "sha256": "627861d64f7a25f5ad48a38a9cc0dd22dce984cc1234b95e1583b421561b0785",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete session card with its rounded edges and background, including all its contents, with no part cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1cc0035846adfa7033eea1701c1ce4ad47937e0464f933b102caf89114a00dd9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Session card",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete openai.com sign-in card, from the globe icon through the Open viewer button, with nothing cut off or extra beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1cc0035846adfa7033eea1701c1ce4ad47937e0464f933b102caf89114a00dd9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Browser session list",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e54",
+          "e78",
+          "e103"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows three complete session cards stacked as rows, matching the three visible sessions, with no heading or other section content included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dd77002a1fa703a0ba8ba2678940f4d0d2c9487646741f807424ff590fca1df8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e65"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the 'Task' label with its value 'Rotate OpenAI key' whole, enlarged 3 times, with no other part of the card included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ad20c5edcf4cc2cb88aca6ebe108ffe7eacf5bc1a594a13877ea216267786af7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e69"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete 'live' pill with its dot and text, with its outline intact and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9c593a8382aa8bfb4bb286eab23e64dc445b8043d90936d8dd903df2d82b9d31",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Labeled icon button",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole beige button with its border, the eye icon, and the full 'Open viewer' text. Nothing beside the button is included, and the margin is within tolerance.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ec0a00e1bd98004ec268903a02dfecde6a608fb35e9535eb013b0dae85b7ea07",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 13,
+    "layout": 2,
+    "main": 5,
+    "shared": 6,
+    "behaviors": 6,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/PrivateBrowsersPage.json",
+    "artboards": [
+      {
+        "name": "Private browsers: desktop",
+        "path": "designs/private-browsers-page/Desktop.html",
+        "blob": "0dd531558f9c54308ad54770dcaa9c39c8a350b0"
+      },
+      {
+        "name": "Private browsers: phone",
+        "path": "designs/private-browsers-page/Phone.html",
+        "blob": "696c2f4eda2280e0304927d7bf8a10bec21c0082"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Running browsers read source",
+          "description": "Reads the running private-browser sessions on the signed-in account's linked computers, so the page can list each session with its computer, task, start time and live or idle state.",
+          "usedBy": [
+            "PrivateBrowsersPage"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Hub Home reading controller",
+          "description": "Starts and refreshes the signed-in reading that feeds the page, keeps the last complete snapshot while a refresh runs, and stops reads when the page is left.",
+          "usedBy": [
+            "PrivateBrowsersPage"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Hub Home shared source",
+          "description": "Provides and retrieves the shared reactive reading and snapshot cache so the running browser list updates live as session states change.",
+          "usedBy": [
+            "PrivateBrowsersPage"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Signed-in access gate",
+          "description": "Exposes the Hub Home snapshot to the page only when the signed-in account is granted access, and otherwise shows no browser data.",
+          "usedBy": [
+            "PrivateBrowsersPage"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Running browser formatting helper",
+          "description": "Pure helper that groups running sessions by state, derives the live or idle label and idle duration, formats start times, and produces the running count summary.",
+          "usedBy": [
+            "PrivateBrowsersPage"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Open viewer action",
+          "description": "Opens the viewer for a chosen running browser session from its row control.",
+          "usedBy": [
+            "PrivateBrowsersPage"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Page title",
+          "description": "Level-one heading \"Private browsers\" at the top of the main content area."
+        },
+        {
+          "name": "Running browsers list",
+          "description": "Section titled \"Running browsers\" that holds three repeated session rows. Each row shows the site or page being viewed, the computer name, a task or session label with its title, a live or idle state badge, and the start time. Rows: \"openai.com - Sign in\" on daniel-primary-mbp (Task: Rotate OpenAI key, live, started 23:41); \"github.com/settings/tokens\" on harbor-mbp-2 (Session for: Harness UI Work, idle 6 min, started 23:12); \"staging.buildflexity.com/admin\" on daniel-primary-mbp (Task: BuildFlexity staging deploy, live, started 22:58)."
+        },
+        {
+          "name": "Open viewer button",
+          "description": "Reusable button labeled \"Open viewer\" with a leading icon, placed at the end of each running browser row. Opens the viewer for that row's session."
+        },
+        {
+          "name": "Running count summary",
+          "description": "Summary line below the running browsers list reading \"3 running · hidden on their Macs\"."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "Box around one browser session's content, shown as an article container at roughly 1152x72. Three frames appear in the running browsers list, one per session.",
+          "usedBy": [
+            "Session card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Session card",
+          "description": "Specific card built from the card frame, one per running browser: openai.com sign-in, github.com/settings/tokens, and staging.buildflexity.com/admin. Shows the session's source or host link, a label value pair for the task or session, a label value pair for the start time, a status badge, and an Open viewer button.",
+          "usedBy": [
+            "Browser session list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Browser session list",
+          "description": "List of running browser sessions inside the running browsers section. Its repeated row is the session card, and three rows are visible.",
+          "usedBy": [
+            "Running browsers list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label value pair",
+          "description": "Small label text ('Task', 'Session for', 'Started') shown with its value text ('Rotate OpenAI key', 'Harness UI Work', 'BuildFlexity staging deploy', '23:41', '23:12', '22:58').",
+          "usedBy": [
+            "Session card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small pill holding a dot and status text: 'live' on the two running sessions and 'idle 6 min' on the idle session.",
+          "usedBy": [
+            "Session card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Labeled icon button",
+          "description": "Button with the text 'Open viewer' and a 16x16 icon at roughly 128x32. One appears at the bottom of each session card, three in total.",
+          "usedBy": [
+            "Open viewer button"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "PrivateBrowsersPage",
+      "file": "artboard-0.png",
+      "sha256": "d3c75188b80d9760ebd3a6b9a29c140dbcfb84dcf027d70781c7c600fce64c28",
+      "width": 1440,
+      "height": 760,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "2009f848d68cbdef262906bb7bf5cfc39ce846f63292c26465c9912f7e2e591a",
+      "width": 1440,
+      "height": 760,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-1.png",
+      "sha256": "68f913f50857394e605fa7ca59d54ec2139bdeabb78d75e893017cce957a9c79",
+      "width": 390,
+      "height": 63,
+      "x": 0,
+      "y": 777
+    },
+    {
+      "name": "Page title",
+      "file": "main-0.png",
+      "sha256": "c00dd54fef1e6672c38b799715a3d105e5b6c5cf0a2f6b9540e995758ef01479",
+      "width": 1156,
+      "height": 40,
+      "x": 252,
+      "y": 28
+    },
+    {
+      "name": "Running browsers list",
+      "file": "main-1.png",
+      "sha256": "dd77002a1fa703a0ba8ba2678940f4d0d2c9487646741f807424ff590fca1df8",
+      "width": 1156,
+      "height": 253,
+      "x": 252,
+      "y": 79
+    },
+    {
+      "name": "Open viewer button",
+      "file": "main-2.png",
+      "sha256": "ec0a00e1bd98004ec268903a02dfecde6a608fb35e9535eb013b0dae85b7ea07",
+      "width": 139,
+      "height": 43,
+      "x": 1248,
+      "y": 98
+    },
+    {
+      "name": "Running count summary",
+      "file": "main-3.png",
+      "sha256": "627861d64f7a25f5ad48a38a9cc0dd22dce984cc1234b95e1583b421561b0785",
+      "width": 1156,
+      "height": 27,
+      "x": 252,
+      "y": 347
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "1cc0035846adfa7033eea1701c1ce4ad47937e0464f933b102caf89114a00dd9",
+      "width": 1156,
+      "height": 82,
+      "x": 252,
+      "y": 79
+    },
+    {
+      "name": "Session card",
+      "file": "shared-1.png",
+      "sha256": "1cc0035846adfa7033eea1701c1ce4ad47937e0464f933b102caf89114a00dd9",
+      "width": 1156,
+      "height": 82,
+      "x": 252,
+      "y": 79
+    },
+    {
+      "name": "Browser session list",
+      "file": "shared-2.png",
+      "sha256": "dd77002a1fa703a0ba8ba2678940f4d0d2c9487646741f807424ff590fca1df8",
+      "width": 1156,
+      "height": 253,
+      "x": 252,
+      "y": 79
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-3.png",
+      "sha256": "ad20c5edcf4cc2cb88aca6ebe108ffe7eacf5bc1a594a13877ea216267786af7",
+      "width": 204,
+      "height": 48,
+      "x": 767,
+      "y": 96
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-4.png",
+      "sha256": "9c593a8382aa8bfb4bb286eab23e64dc445b8043d90936d8dd903df2d82b9d31",
+      "width": 63,
+      "height": 34,
+      "x": 985,
+      "y": 103
+    },
+    {
+      "name": "Labeled icon button",
+      "file": "shared-5.png",
+      "sha256": "ec0a00e1bd98004ec268903a02dfecde6a608fb35e9535eb013b0dae85b7ea07",
+      "width": 139,
+      "height": 43,
+      "x": 1248,
+      "y": 98
+    }
+  ]
+}
