@@ -3320,7 +3320,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.011214390000000001,
   "inventoryMinutes": 0.06368181635,
   "taskBuild": {
     "plan": "output/build-plans/HubTaskDetailPage/run-KobnzN",
@@ -3387,11 +3387,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.08933623463333351
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 3d333b7eb7fd04ea8fa8b62c63d9848d165e07d8",
+            "costUsd": 0.011214390000000001,
+            "turns": 1,
+            "result": "pass",
+            "minutes": 3.6590923631333334
           }
         ],
         "module": "hub.component.shared-primitives-status-chip",
         "registered": "4eeaf8534f3a1eed60803e137033439b11a415bb",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "3d333b7eb7fd04ea8fa8b62c63d9848d165e07d8"
       },
       {
         "name": "Recommended tag",
