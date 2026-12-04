@@ -18,14 +18,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/DialogFrame.svelte"
-		],
-		"symbols": [
-			"DialogFrame",
-			"example",
-			"DialogFrame.scheduledActions"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/DialogFrame.svelte"],
+		"symbols": ["DialogFrame", "example", "DialogFrame.scheduledActions"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -102,8 +96,7 @@
 				"outputs": [
 					{
 						"name": "DialogFrame.scheduledActions",
-						"type": "markup",
-						"description": "The configured Schedule and Close controls when a caller supplies no actions snippet."
+						"type": "markup"
 					}
 				],
 				"errors": [],
