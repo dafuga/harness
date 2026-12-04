@@ -9,7 +9,8 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
+			"hub.component.shared-primitives-exclusion-list",
+			"reports.component.shared-primitives-atoms-html-h4",
 			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
@@ -17,22 +18,30 @@
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubViewSpecDialogOutOfScope.svelte"
 		],
-		"symbols": ["HubViewSpecDialogOutOfScope"]
+		"symbols": ["HubViewSpecDialogOutOfScope", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubViewSpecDialogOutOfScope.label",
+				"name": "HubViewSpecDialogOutOfScope.title",
 				"type": "string",
-				"required": false,
-				"default": "HubViewSpecDialogOutOfScope"
+				"required": true
+			},
+			{
+				"name": "HubViewSpecDialogOutOfScope.rows",
+				"type": "{ text: string }[]",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubViewSpecDialogOutOfScope",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,7 +51,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-exclusion-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h4",
 			"via": "import",
 			"origin": "derived"
 		},
