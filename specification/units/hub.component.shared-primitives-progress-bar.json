@@ -15,13 +15,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/ProgressBar.svelte"
-		],
-		"symbols": [
-			"ProgressBar",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/ProgressBar.svelte"],
+		"symbols": ["ProgressBar", "example"]
 	},
 	"contract": {
 		"origin": "declared",
