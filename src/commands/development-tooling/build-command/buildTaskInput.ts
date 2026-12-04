@@ -90,7 +90,7 @@ const fixedInputs = (rows?: PartRows) => [
 const taskTitle = (part: BuildPart) =>
 	`${part.action === 'edit' ? 'Edit' : 'Build'} ${part.kind} ${part.component}`;
 /** The build's check of one part: an edit is checked with every existing test before the tester. */
-function taskCheck(build: TaskBuild, part: BuildPart, judge?: BuildJudge) {
+export function taskCheck(build: TaskBuild, part: BuildPart, judge?: BuildJudge) {
 	const judged = judge ? partJudgeArgv(build, part, judge) : undefined;
 	if (part.action === 'edit')
 		return { argv: changeCheckArgv(build, part, judged), timeoutMs: 600000 };

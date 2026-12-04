@@ -5,6 +5,7 @@ import { ExpectedCliError } from '../../core/errors';
 import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
 import { registerSharedList } from './build-command/componentRegistryLive';
 
+import { registerAdopt } from './build-command/buildAdoptCommand';
 import { registerEyeReview } from './build-command/eyeRejudgeCommand';
 import { previewBuild } from './build-command/previewBuild';
 import { manageBuild, startBuild } from './build-command/mockBuild';
@@ -67,6 +68,7 @@ export class BuildCommand {
 		}
 		this.registerActions(build);
 		registerEyeReview(build);
+		registerAdopt(build);
 	}
 
 	private registerActions(build: Command) {
