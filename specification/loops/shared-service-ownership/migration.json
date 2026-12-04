@@ -2462,15 +2462,21 @@
 			"unit": "hub.controller.hub-api",
 			"from": "packages/hub/src/controllers/hub-api-controller/HubApiController.ts",
 			"to": "packages/hub/src/routes/api/[...path]/hub-api-controller/HubApiController.ts",
-			"definition": "d11e938271fccb670af2f039d3f6630e37bec09b5de424dde1d44e54d8e5f1ec",
+			"definition": "87b245b80f959a3c5be2f86c6ea5f0e3c27d472a9c7eb0c1504a0a9446799b25",
 			"relocationDefinition": "9110e98fa4d5b30d509362ae7a3da4433467c345dd97c1179a0d205d3625ddb0",
 			"review": {
-				"commit": "a69176ea006aab257af58ae59ebae18a510fb812",
+				"commit": "dcea3b69525e6a220012d6c46bcfcf096ed20ba5",
 				"path": "packages/hub/src/routes/api/[...path]/hub-api-controller/HubApiController.ts",
-				"definition": "d11e938271fccb670af2f039d3f6630e37bec09b5de424dde1d44e54d8e5f1ec",
-				"reason": "Let the verified Hub owner discover the empty collection when collaboration is disabled."
+				"definition": "87b245b80f959a3c5be2f86c6ea5f0e3c27d472a9c7eb0c1504a0a9446799b25",
+				"reason": "Route the opt-in membership read through the authenticated project controller."
 			},
 			"previousReviews": [
+				{
+					"commit": "a69176ea006aab257af58ae59ebae18a510fb812",
+					"path": "packages/hub/src/routes/api/[...path]/hub-api-controller/HubApiController.ts",
+					"definition": "d11e938271fccb670af2f039d3f6630e37bec09b5de424dde1d44e54d8e5f1ec",
+					"reason": "Let the verified Hub owner discover the empty collection when collaboration is disabled."
+				},
 				{
 					"commit": "0816efe0e469ca8c3963f583590289d253961a79",
 					"path": "packages/hub/src/controllers/hub-api-controller/HubApiController.ts",

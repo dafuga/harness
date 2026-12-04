@@ -6966,6 +6966,13 @@
 			"commit": "66a32ed5e8b2ed42bb220d89e82f87a2663c4747",
 			"reason": "Ask the planner to estimate real test cost and include the mock-mode checklist in costly app proposals.",
 			"definition": "8bd18d770bb636dbf1ed28c5a0bbe1471d261c8c9e870acf9e22ed74de3a01d3"
+		},
+		{
+			"unit": "hub.function.browser-projects",
+			"name": "browserProjects",
+			"commit": "dcea3b69525e6a220012d6c46bcfcf096ed20ba5",
+			"reason": "Expose the pending invitation roster through the existing browser project client.",
+			"definition": "50ba60180abcb62b2f05cc59cab0ae6881aa1a7948205c51f800f0edfa7c29dd"
 		}
 	],
 	"retiredOwners": [
