@@ -11,6 +11,15 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('HubSignInSignInHelperText shows its design', () => {
-	const { body } = render(HubSignInSignInHelperText, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const { body } = render(HubSignInSignInHelperText, {
+		props: { text: 'Use the same Google account on your phone and computer.' }
+	});
+	expect(visibleText(body)).toBe('Use the same Google account on your phone and computer.');
+});
+
+test('HubSignInSignInHelperText shows the text it is given', () => {
+	const { body } = render(HubSignInSignInHelperText, {
+		props: { text: 'Sign in on both devices with one account.' }
+	});
+	expect(visibleText(body)).toBe('Sign in on both devices with one account.');
 });

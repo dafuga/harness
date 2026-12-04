@@ -10,7 +10,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('SocialSignInButton shows its design', () => {
-	const { body } = render(SocialSignInButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('SocialSignInButton shows the label it is given', () => {
+	const { body } = render(SocialSignInButton, { props: { label: 'Sign in with Google' } });
+	expect(visibleText(body)).toBe('Sign in with Google');
+});
+
+test('SocialSignInButton shows a different label when given different props', () => {
+	const { body } = render(SocialSignInButton, { props: { label: 'Continue with Google' } });
+	expect(visibleText(body)).toBe('Continue with Google');
 });
