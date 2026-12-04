@@ -9,30 +9,40 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-new-reminder-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubRemindersSummaryAndNewReminderBar.svelte"
 		],
-		"symbols": ["HubRemindersSummaryAndNewReminderBar"]
+		"symbols": ["HubRemindersSummaryAndNewReminderBar", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubRemindersSummaryAndNewReminderBar.label",
+				"name": "HubRemindersSummaryAndNewReminderBar.summary",
 				"type": "string",
-				"required": false,
-				"default": "HubRemindersSummaryAndNewReminderBar"
+				"required": true
+			},
+			{
+				"name": "HubRemindersSummaryAndNewReminderBar.newReminderLabel",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubRemindersSummaryAndNewReminderBar",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,12 +52,22 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-new-reminder-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}
