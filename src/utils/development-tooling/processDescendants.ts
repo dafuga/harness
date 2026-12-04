@@ -12,17 +12,17 @@ import { BoundedCommandAdapter } from '../../adapters/execution-runtimes/Bounded
 const readMs = 5000;
 
 /**
- * Process ids, parents, groups and start times only: nothing else about any process is read.
+ * Read identity and status for running processes only. A zombie has already exited.
  * Null when they could not be read; a table without this very process was not read.
  */
 export async function processTable(): Promise<Row[] | null> {
 	try {
 		const out = await new BoundedCommandAdapter().checked(
 			'ps',
-			['-A', '-o', 'pid=,ppid=,pgid=,lstart='],
+			['-A', '-o', 'pid=,ppid=,pgid=,stat=,lstart='],
 			{ maxBuffer: 16_000_000, timeoutMs: readMs, env: { LC_ALL: 'C' } }
 		);
-		const rows = out.toString('utf8').split('\n').flatMap(parsed);
+		const rows = out.toString('utf8').split('\n').flatMap(parsed).filter(isRunning);
 		return rows.some((row) => row.pid === process.pid) ? rows : null;
 	} catch {
 		return null;
@@ -32,12 +32,13 @@ export async function processTable(): Promise<Row[] | null> {
 const table = async (): Promise<Row[]> => (await processTable()) ?? [];
 
 function parsed(line: string): Row[] {
-	const found = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(.+?)\s*$/.exec(line);
+	const found = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(.+?)\s*$/.exec(line);
 	if (!found) return [];
 	const [pid, parent, group] = [Number(found[1]), Number(found[2]), Number(found[3])];
-	return [{ pid, parent, group, started: found[4] }];
+	return [{ pid, parent, group, state: found[4], started: found[5] }];
 }
 
+const isRunning = ({ state }: Row) => !state?.startsWith('Z');
 const exists = (known: TrackedProcess, rows: Row[]) =>
 	rows.some((row) => row.pid === known.pid && row.started === known.started);
 const identity = ({ pid, started }: TrackedProcess): TrackedProcess => ({ pid, started });
@@ -99,7 +100,7 @@ function observed(state: Following, rows: Row[]): Row[] {
 export function processDescendants(root: number, read: ProcessTable = processTable): Descendants {
 	const state: Following = { root, rootStarted: null, open: true, owned: new Map() };
 	let looking = false;
-	const rowsNow = async () => read().catch(() => null);
+	const rowsNow = async () => (await read().catch(() => null))?.filter(isRunning) ?? null;
 	const look = async () => {
 		if (looking) return;
 		looking = true;

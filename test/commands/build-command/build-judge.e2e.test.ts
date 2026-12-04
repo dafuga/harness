@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
+import { chromium } from 'playwright';
 import { afterEach, describe, expect, test } from 'vitest';
 import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
 import type { BuildRows } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
@@ -17,6 +18,12 @@ let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
 const rows = `${realPlanFolder}/part-rows.json`;
 const env = () => ({ PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR });
 const libs = process.env.LD_LIBRARY_PATH;
+const customBrowserEnv = (root: string) => ({
+	...env(),
+	HOME: join(root, 'no-default-browser-cache'),
+	LD_LIBRARY_PATH: libs,
+	PLAYWRIGHT_BROWSERS_PATH: chromium.executablePath().split(/[/\\]chromium-\d+[/\\]/)[0]
+});
 
 describe('fixing the judge of a build', () => {
 	afterEach(() => workspace?.remove());
@@ -24,7 +31,7 @@ describe('fixing the judge of a build', () => {
 	test('rows are written by script, committed, hashed with the tester, and Chromium is started once', async () => {
 		workspace = await partTesterWorkspace();
 		const { root } = workspace;
-		const judge = await fixBuildJudge(root, itemRowPlan(), { ...env(), LD_LIBRARY_PATH: libs });
+		const judge = await fixBuildJudge(root, itemRowPlan(), customBrowserEnv(root));
 		expect(judge).toEqual({
 			rows,
 			hash: await partTesterHash(root, rows),

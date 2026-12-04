@@ -20,7 +20,10 @@ export async function runTaskCheck(
 			signal,
 			timeoutMs: check.timeoutMs ?? 180_000,
 			maxBuffer: 1024 * 1024,
-			env: { HARNESS_RESOURCES_HOME: process.env.HARNESS_RESOURCES_HOME }
+			env: {
+				HARNESS_RESOURCES_HOME: process.env.HARNESS_RESOURCES_HOME,
+				PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH
+			}
 		});
 		return {
 			receipt: {
