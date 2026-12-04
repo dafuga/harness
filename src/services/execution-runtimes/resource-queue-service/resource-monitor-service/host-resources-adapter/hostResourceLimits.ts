@@ -15,8 +15,8 @@ export function hostResourceLimits(
 	return linuxLimits(root, membership);
 }
 function linuxLimits(root: string, membership: string): HostLimits {
-	if (!existsSync(root + '/cgroup.controllers'))
-		throw new HostResourceLimitsError('Resource admission requires cgroup v2 on Linux');
+	// Without v2, admission uses the adapter's CPU counters, affinity and /proc/meminfo.
+	if (readOptional(root + '/cgroup.controllers') === undefined) return {};
 	const relative = /^0::(.*)$/m.exec(readFileSync(membership, 'utf8'))?.[1];
 	if (!relative) throw new HostResourceLimitsError('Cannot establish cgroup membership');
 	if (relative.split('/').includes('..')) throw new HostResourceLimitsError('Invalid cgroup path');
