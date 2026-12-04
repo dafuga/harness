@@ -25,8 +25,11 @@ const fallbackRoles: [ColourUse, RegExp][] = [
 ];
 
 /** Read compound token names from their most specific purpose, e.g. surface-card-line. */
-const role = (name: string): ColourUse | undefined =>
-	fallbackRoles.find(([, words]) => words.test(name))?.[0];
+function matchesRole(name: string, use: ColourUse): boolean {
+	// The base success colour also fills status dots and progress bars.
+	if (name === '--hx-color-success') return use === 'background' || use === 'text';
+	return fallbackRoles.find(([, words]) => words.test(name))?.[0] === use;
+}
 
 /** CIE76 distance, kept below the pixel matcher's own colour reach. */
 const roleDistance = 16;
@@ -84,7 +87,7 @@ function named(
 		list.filter((entry) => entry.distance === list[0]?.distance).map(({ name }) => name);
 	const close = byGap.filter(
 		({ name, distance }) =>
-			name.startsWith('--hx-color-') && role(name) === use && distance <= roleDistance
+			name.startsWith('--hx-color-') && matchesRole(name, use) && distance <= roleDistance
 	);
 	const token = pick(nearest(close), use);
 	if (token) return { use, colour, token, replacement: theme[token] };

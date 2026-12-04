@@ -6,7 +6,7 @@ const key = (red: number, green: number, blue: number) => (red << 16) | (green <
 const rgb = (value: string) => (value.match(/\d+/g) ?? []).map(Number) as Rgb;
 
 /** Remap only pixels whose approved source colour has one target across all of its uses. */
-export function picturePalette(picture: PartPicture, colours: ColourToken[]): PartPicture {
+function paletteReplacements(colours: ColourToken[]) {
 	const replacements = new Map<number, Rgb | undefined>();
 	for (const { colour, replacement } of colours) {
 		const source = key(...rgb(colour));
@@ -17,7 +17,12 @@ export function picturePalette(picture: PartPicture, colours: ColourToken[]): Pa
 			replacements.has(source) && (!prior || key(...prior) !== key(...value)) ? undefined : value
 		);
 	}
+	return replacements;
+}
+
+export function picturePalette(picture: PartPicture, colours: ColourToken[]): PartPicture {
 	if (!colours.some(({ replacement }) => replacement)) return picture;
+	const replacements = paletteReplacements(colours);
 	const data = new Uint8Array(picture.data);
 	const { x, y, width, height } = picture.box;
 	for (let row = y; row < y + height; row++) {
