@@ -19,6 +19,7 @@
 
 <script lang="ts">
 	import DialogFrame from '../shared-primitives/DialogFrame.svelte';
+	import HtmlForm from '$shared/shared-primitives/atoms/HtmlForm.svelte';
 	import NewDeviceAccessDialogRequestDetails from '../planning-collaboration/NewDeviceAccessDialogRequestDetails.svelte';
 	import NewDeviceAccessDialogApprovalCodeEntry from '../planning-collaboration/NewDeviceAccessDialogApprovalCodeEntry.svelte';
 	import NewDeviceAccessDialogApprovalActions from '../planning-collaboration/NewDeviceAccessDialogApprovalActions.svelte';
@@ -91,7 +92,7 @@
 {#if open}
 	<hx-dialog bind:this={dialogEl} class="device-dialog" aria-labelledby={titleId} oncancel={cancel}>
 		<DialogFrame title="" variant="newDeviceAccessDialog">
-			<form class="device-body" aria-busy={busy ? 'true' : 'false'} onsubmit={submit}>
+			<HtmlForm class="device-body" aria-busy={busy ? 'true' : 'false'} onsubmit={submit}>
 				<hx-div class="device-head">
 					<hx-div class="grab" aria-hidden="true"></hx-div>
 					<hx-h2 id={titleId} class="device-title">{title}</hx-h2>
@@ -115,7 +116,7 @@
 					onDeny={() => onDeny?.()}
 					onConfirm={() => submit()}
 				/>
-			</form>
+			</HtmlForm>
 		</DialogFrame>
 	</hx-dialog>
 {/if}
@@ -140,14 +141,15 @@
 		display: flex;
 		flex-direction: column;
 	}
-	.device-body {
+	/* The form is rendered by the HtmlForm atom, so its class is matched from this scope. */
+	.device-dialog :global(.device-body) {
 		flex: 1 1 auto;
 		display: flex;
 		flex-direction: column;
 		gap: 19px;
 		margin: 0;
 	}
-	.device-body :global(.approval-actions) {
+	.device-dialog :global(.device-body .approval-actions) {
 		margin-top: auto;
 	}
 	.device-head {
@@ -181,7 +183,7 @@
 			min-height: 100%;
 			padding: 0;
 		}
-		.device-body {
+		.device-dialog :global(.device-body) {
 			padding: 0 16px;
 		}
 		.device-head {
