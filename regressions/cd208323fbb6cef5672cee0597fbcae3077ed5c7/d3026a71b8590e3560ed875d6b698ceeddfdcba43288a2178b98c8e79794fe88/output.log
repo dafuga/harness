@@ -1,0 +1,51 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/cedac7ef7879ea084c1a449d5d638af2900b689b26b387912b430d6b69bd3d04/tmp/harness-snapshot-Bwrae8/source
+
+ ❯ test/commands/build-command/part-tester-phone.test.ts (10 tests | 1 failed) 36ms
+   ✓ the page at the phone size against the approved phone artboard > every row of the phone artboard is shown there 11ms
+   ✓ the page at the phone size against the approved phone artboard > rows the phone artboard stacks or sets side by side cannot be built otherwise 2ms
+   ✓ the page at the phone size against the approved phone artboard > a desktop row the phone artboard leaves out cannot be shown at the phone size 2ms
+   ✓ a section at the phone size against its share of the phone artboard > a section the phone artboard shows nothing of cannot show its desktop rows there 1ms
+   ✓ sideways scroll at the phone size > a page or a section wider than the phone cannot pass, with or without phone rows 1ms
+   ✓ sideways scroll at the phone size > a component is drawn at its own width and is not looked at at the phone size 1ms
+   ✓ phone layout boxes excluded from section phone row counts > a repeated label inside PhoneTabBar does not require a section to render it twice 3ms
+   ✓ phone layout boxes excluded from section phone row counts > a bare numeric phone badge also present inside another section phrase is not owned by one section 1ms
+   × phone layout boxes excluded from section phone row counts > a bottom-aligned shared layout keeps its approved phone position 10ms
+     → expected [] to deeply equal [ { row: 'PhoneTabBar.svelte', …(4) } ]
+   ✓ phone layout boxes excluded from section phone row counts > phone-only props shown at phone size pass swap when hidden at desktop 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/part-tester-phone.test.ts > phone layout boxes excluded from section phone row counts > a bottom-aligned shared layout keeps its approved phone position
+AssertionError: expected [] to deeply equal [ { row: 'PhoneTabBar.svelte', …(4) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "check": "phone",
+-     "expected": "Phone tab bar ends at the bottom of the viewport (844px)",
+-     "row": "PhoneTabBar.svelte",
+-     "seen": "ends at 804px",
+-     "viewport": "390x844",
+-   },
+- ]
++ []
+
+ ❯ test/commands/build-command/part-tester-phone.test.ts:320:39
+    318|    [390, ['Phone tab bar']]
+    319|   ]);
+    320|   expect((await judge(804)).failures).toEqual([
+       |                                       ^
+    321|    {
+    322|     row: 'PhoneTabBar.svelte',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  10:01:04
+   Duration  6.88s (transform 448ms, setup 276ms, collect 373ms, tests 36ms, environment 0ms, prepare 58ms)
+
