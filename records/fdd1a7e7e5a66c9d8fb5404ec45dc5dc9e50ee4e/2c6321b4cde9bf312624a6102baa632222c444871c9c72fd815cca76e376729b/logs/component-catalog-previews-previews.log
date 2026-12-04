@@ -1,0 +1,11 @@
+headless-run: local Linux VM, up to 1 CPUs. Artifacts: /Users/danielfugere/.local/state/headless-run/artifacts-7swooH
+headless-run: Xvfb unavailable; running with no display (headless browsers only).
+Chromium 156.0.8078.79 built on Debian GNU/Linux 12 (bookworm)
+
+Running 3 tests using 1 worker
+
+  ✓  1 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › reports.component.projects-sessions-hub-home-hub-personal-workspace at desktop (2.8s)
+  ✓  2 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › reports.component.projects-sessions-hub-home-hub-personal-workspace at tablet (2.1s)
+  ✓  3 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › reports.component.projects-sessions-hub-home-hub-personal-workspace at mobile (2.1s)
+
+  3 passed (10.9s)
