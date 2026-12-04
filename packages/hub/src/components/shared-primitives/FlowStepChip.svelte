@@ -21,18 +21,18 @@
 		width: 106px;
 		height: 41px;
 		margin: 0;
-		padding: 10px 8px;
+		padding: var(--hx-space-10) var(--hx-space-8);
 		background: var(--hx-color-ask);
-		border: 1px solid var(--hx-color-option-line);
-		border-radius: 8px;
+		border: var(--hx-border-thin) solid var(--hx-color-option-line);
+		border-radius: var(--hx-radius-small);
 		color: var(--hx-color-text-dialog);
 	}
 
 	.flow-step-chip-label {
 		margin: 0;
-		font-size: 13px;
-		font-weight: 600;
-		line-height: 1.2;
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-semibold);
+		line-height: var(--hx-style-leading-tight);
 		white-space: nowrap;
 	}
 </style>
