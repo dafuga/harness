@@ -1,0 +1,12 @@
+{
+  "name": "blockers-recheck-2803",
+  "page": "HubBlockersPage",
+  "target": "packages/hub/src/components/planning-collaboration/HubBlockersPage.svelte",
+  "parts": [
+    "Recheck status badge"
+  ],
+  "budgetUsd": 0.4,
+  "concurrency": 3,
+  "goal": "Build only the Recheck status badge using the canonical StatusBadge where it can be reused; retain the approved crop and synthetic data; no duplicate implementation or page wiring.",
+  "owner": "dzpb50vbz6"
+}
