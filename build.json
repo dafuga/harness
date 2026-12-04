@@ -3523,7 +3523,16 @@
         "task": "build-g74e4swssc-save-button",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-g74e4swssc-save-button for hub.component.shared-primitives-save-button at 09697b137b0aa20022a74c8c13f7aaa5ab509b7f",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03943405833333333
+          }
+        ],
         "module": "hub.component.shared-primitives-save-button",
         "registered": "09697b137b0aa20022a74c8c13f7aaa5ab509b7f",
         "scaffold": "atomic"
