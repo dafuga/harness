@@ -9,7 +9,7 @@
 </script>
 
 <hx-ul class="step-list" data-harness-component="step-row">
-	{#each rows as title}
+	{#each rows as title, index (index)}
 		<hx-li class="step-row">
 			<hx-svg
 				class="step-icon"
