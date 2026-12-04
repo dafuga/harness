@@ -3372,7 +3372,16 @@
         "task": "build-0fz6asrmjp-form-field-list",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-0fz6asrmjp-form-field-list for hub.component.shared-primitives-form-field-list at b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03553230486666671
+          }
+        ],
         "module": "hub.component.shared-primitives-form-field-list",
         "registered": "b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
         "scaffold": "atomic"
