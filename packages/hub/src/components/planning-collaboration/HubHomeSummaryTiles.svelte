@@ -102,8 +102,29 @@
 	@media (max-width: 600px) {
 		.summary-tiles {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			column-gap: 14px;
-			row-gap: 4px;
+			column-gap: var(--hx-space-14);
+			row-gap: var(--hx-space-4);
+		}
+
+		.summary-tile :global(.stat-card) {
+			height: auto;
+		}
+
+		.summary-tile :global(.card-frame) {
+			padding: var(--hx-space-16) var(--hx-space-16) var(--hx-space-24);
+		}
+
+		.summary-tile :global(.status-dot-label),
+		.summary-tile :global(.label-value-pair-label) {
+			font-size: var(--hx-type-size-compact);
+		}
+
+		.summary-tile :global(.label-value-pair-value) {
+			font-size: var(--hx-type-size-stat);
+		}
+
+		.summary-tile :global(.stat-card-caption) {
+			font-size: var(--hx-type-size-xs);
 		}
 	}
 </style>
