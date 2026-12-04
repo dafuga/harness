@@ -10,7 +10,9 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('PrivateBrowsersPageTitle shows its design', () => {
-	const { body } = render(PrivateBrowsersPageTitle, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('PrivateBrowsersPageTitle shows the title it is given', () => {
+	const { body } = render(PrivateBrowsersPageTitle, { props: { title: 'Private browsers' } });
+	expect(visibleText(body)).toBe('Private browsers');
+	const other = render(PrivateBrowsersPageTitle, { props: { title: 'Work browsers' } });
+	expect(visibleText(other.body)).toBe('Work browsers');
 });

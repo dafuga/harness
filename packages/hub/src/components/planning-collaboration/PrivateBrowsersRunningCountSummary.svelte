@@ -1,9 +1,27 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
-<script lang="ts">
-	let { label = 'PrivateBrowsersRunningCountSummary' }: { label?: string } = $props();
+<script module lang="ts">
+	export const example = {
+		text: '3 running · hidden on their Macs'
+	};
 </script>
 
-<hx-section data-harness-component="private-browsers-running-count-summary">
-	<hx-h2>{label}</hx-h2>
-</hx-section>
+<script lang="ts">
+	let { text }: { text: string } = $props();
+</script>
+
+<hx-p class="running-count-summary" data-harness-component="private-browsers-running-count-summary"
+	>{text}</hx-p
+>
+
+<style>
+	.running-count-summary {
+		margin: 4px 0 0;
+		padding: 0;
+		font-size: 13px;
+		font-weight: 400;
+		line-height: 1.4;
+		color: var(--hx-color-text-muted);
+		white-space: nowrap;
+	}
+</style>

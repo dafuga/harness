@@ -10,7 +10,14 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('PrivateBrowsersOpenViewerButton shows its design', () => {
-	const { body } = render(PrivateBrowsersOpenViewerButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('PrivateBrowsersOpenViewerButton shows the label it is given', () => {
+	const { body } = render(PrivateBrowsersOpenViewerButton, { props: { label: 'Open viewer' } });
+	expect(visibleText(body)).toBe('Open viewer');
+});
+
+test('PrivateBrowsersOpenViewerButton shows a different label when given other props', () => {
+	const { body } = render(PrivateBrowsersOpenViewerButton, {
+		props: { label: 'Open session viewer' }
+	});
+	expect(visibleText(body)).toBe('Open session viewer');
 });
