@@ -1,0 +1,2255 @@
+{
+	"parts": [
+		{
+			"part": "HubConfirmAnswerDialog",
+			"rows": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 505,
+						"y": 435,
+						"width": 430,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "This is a {decision kind} decision. Answer {option label}?",
+					"runs": [
+						"This is a",
+						"decision. Answer",
+						"?"
+					],
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 21.7
+						}
+					}
+				},
+				{
+					"id": "e199",
+					"box": {
+						"x": 561,
+						"y": 437,
+						"width": 101,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "{decision kind}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 21.7
+						}
+					}
+				},
+				{
+					"id": "e200",
+					"box": {
+						"x": 779,
+						"y": 437,
+						"width": 91,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "{option label}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(27,90,153)",
+							"fontSize": 14,
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 21.7
+						}
+					}
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 505,
+						"y": 468,
+						"width": 430,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "{option effect}",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 430,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 19.5
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 713,
+						"y": 545,
+						"width": 79,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Cancel",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 77,
+							"height": 34,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 7,
+							"padding": [
+								8,
+								16,
+								8,
+								16
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 15.6
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 713,
+						"y": 545,
+						"width": 79,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Cancel",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 77,
+							"height": 34
+						}
+					}
+				},
+				{
+					"id": "e209",
+					"box": {
+						"x": 801,
+						"y": 545,
+						"width": 134,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Confirm answer",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 134,
+							"height": 34,
+							"background": "rgb(251,235,188)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(226,194,98)"
+							},
+							"radius": 7,
+							"padding": [
+								8,
+								16,
+								8,
+								16
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 13,
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 15.6
+						}
+					}
+				},
+				{
+					"id": "e209",
+					"box": {
+						"x": 801,
+						"y": 545,
+						"width": 134,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Confirm answer",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 46
+						},
+						"shape": {
+							"width": 134,
+							"height": 34
+						},
+						"paint": [
+							"--hx-color-primary-tint"
+						]
+					}
+				},
+				{
+					"id": "e196",
+					"box": {
+						"x": 547,
+						"y": 392,
+						"width": 130,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "Confirm answer",
+					"look": {
+						"struck": false,
+						"size": 17,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 17,
+							"fontWeight": 700,
+							"letterSpacing": 0,
+							"lineHeight": 22.1
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 518,
+						"y": 481,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						98,
+						65,
+						94,
+						73,
+						90,
+						80,
+						84,
+						87,
+						77,
+						92,
+						69,
+						96,
+						62,
+						99,
+						54,
+						100,
+						46,
+						100,
+						38,
+						99,
+						31,
+						96,
+						23,
+						92,
+						16,
+						87,
+						10,
+						80,
+						6,
+						73,
+						2,
+						65,
+						1,
+						58,
+						0,
+						50,
+						1,
+						42,
+						2,
+						35,
+						6,
+						27,
+						10,
+						20,
+						16,
+						13,
+						23,
+						8,
+						31,
+						4,
+						38,
+						1,
+						46,
+						0,
+						54,
+						0,
+						62,
+						1,
+						69,
+						4,
+						77,
+						8,
+						84,
+						13,
+						90,
+						20,
+						94,
+						27,
+						98,
+						35,
+						99,
+						42,
+						100,
+						50,
+						50,
+						44,
+						50,
+						52,
+						50,
+						60,
+						50,
+						68,
+						50,
+						76,
+						54,
+						25,
+						48,
+						29,
+						48,
+						21,
+						54,
+						25
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M8 7.2v4\"/><circle cx=\"8\" cy=\"4.9\" r=\".5\" fill=\"currentColor\"/></svg>",
+					"colour": "rgb(86,96,106)",
+					"size": {
+						"width": 14,
+						"height": 14
+					},
+					"by": "{option effect}"
+				},
+				{
+					"id": "e193",
+					"box": {
+						"x": 513,
+						"y": 395,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						98,
+						65,
+						94,
+						73,
+						90,
+						80,
+						84,
+						87,
+						77,
+						92,
+						69,
+						96,
+						62,
+						99,
+						54,
+						100,
+						46,
+						100,
+						38,
+						99,
+						31,
+						96,
+						23,
+						92,
+						16,
+						87,
+						10,
+						80,
+						6,
+						73,
+						2,
+						65,
+						1,
+						58,
+						0,
+						50,
+						1,
+						42,
+						2,
+						35,
+						6,
+						27,
+						10,
+						20,
+						16,
+						13,
+						23,
+						8,
+						31,
+						4,
+						38,
+						1,
+						46,
+						0,
+						54,
+						0,
+						62,
+						1,
+						69,
+						4,
+						77,
+						8,
+						84,
+						13,
+						90,
+						20,
+						94,
+						27,
+						98,
+						35,
+						99,
+						42,
+						100,
+						50,
+						28,
+						52,
+						34,
+						57,
+						39,
+						63,
+						45,
+						64,
+						50,
+						58,
+						56,
+						53,
+						61,
+						47,
+						66,
+						41,
+						72,
+						35
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M5.3 8.2l1.8 1.8 3.6-3.8\"/></svg>",
+					"colour": "rgb(107,74,0)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
+					"by": "Confirm answer",
+					"tile": {
+						"id": "e192",
+						"width": 32,
+						"height": 32,
+						"background": "rgb(252,242,212)",
+						"border": {
+							"width": 1,
+							"line": "solid",
+							"colour": "rgb(205,198,162)"
+						},
+						"radius": 8
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e190",
+					"box": {
+						"x": 480,
+						"y": 366,
+						"width": 480,
+						"height": 228
+					},
+					"rows": [
+						"e198",
+						"e199",
+						"e200",
+						"e206",
+						"e208",
+						"e209",
+						"e196"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(27,90,153)",
+					"token": "--hx-color-info-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,231,180)",
+					"token": "--hx-color-primary-tint",
+					"replacement": "rgb(251,235,188)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"token": "--hx-color-primary-line-strong"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(107,74,0)",
+					"token": "--hx-color-primary-ink"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				}
+			],
+			"region": {
+				"x": 480,
+				"y": 366,
+				"width": 480,
+				"height": 228
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Confirm answer",
+						"box": {
+							"x": 48,
+							"y": 41,
+							"width": 149,
+							"height": 23
+						},
+						"look": {
+							"style": {
+								"fontSize": 20,
+								"fontWeight": 700,
+								"letterSpacing": 0,
+								"lineHeight": 26
+							}
+						},
+						"times": 2
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "This is a {decision kind} decision. Answer {option label}?",
+						"box": {
+							"x": 31,
+							"y": 99,
+							"width": 281,
+							"height": 41
+						},
+						"look": {
+							"style": {
+								"fontSize": 15,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 22.5
+							}
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "{option effect}",
+						"box": {
+							"x": 70,
+							"y": 169,
+							"width": 98,
+							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 15,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 22.5
+							}
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Cancel",
+						"box": {
+							"x": 169,
+							"y": 543,
+							"width": 52,
+							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0
+							}
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "control",
+						"role": "button",
+						"value": "Confirm answer",
+						"box": {
+							"x": 16,
+							"y": 470,
+							"width": 358,
+							"height": 48
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "control",
+						"role": "button",
+						"value": "Cancel",
+						"box": {
+							"x": 16,
+							"y": 528,
+							"width": 358,
+							"height": 48
+						}
+					}
+				],
+				"absent": [],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 16,
+							"y": 42,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							100,
+							50,
+							99,
+							58,
+							97,
+							67,
+							94,
+							74,
+							89,
+							81,
+							83,
+							88,
+							76,
+							93,
+							69,
+							96,
+							60,
+							99,
+							52,
+							100,
+							44,
+							100,
+							35,
+							98,
+							27,
+							95,
+							20,
+							90,
+							14,
+							85,
+							8,
+							78,
+							4,
+							71,
+							1,
+							62,
+							0,
+							54,
+							0,
+							46,
+							1,
+							38,
+							4,
+							29,
+							8,
+							22,
+							14,
+							15,
+							20,
+							10,
+							27,
+							5,
+							35,
+							2,
+							44,
+							0,
+							52,
+							0,
+							60,
+							1,
+							69,
+							4,
+							76,
+							7,
+							83,
+							12,
+							89,
+							19,
+							94,
+							26,
+							97,
+							33,
+							99,
+							42,
+							100,
+							50,
+							28,
+							53,
+							34,
+							59,
+							40,
+							65,
+							45,
+							68,
+							51,
+							62,
+							56,
+							55,
+							61,
+							49,
+							67,
+							43,
+							72,
+							36
+						],
+						"mark": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--hx-color-primary)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l3 3 5-6\"/></svg>",
+						"by": "Confirm answer"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 44,
+							"y": 169,
+							"width": 16,
+							"height": 16
+						},
+						"points": [
+							0,
+							48,
+							11,
+							48,
+							21,
+							48,
+							32,
+							48,
+							43,
+							48,
+							54,
+							48,
+							64,
+							48,
+							75,
+							48,
+							86,
+							48,
+							97,
+							48,
+							62,
+							8,
+							70,
+							16,
+							77,
+							23,
+							85,
+							31,
+							92,
+							39,
+							100,
+							46,
+							96,
+							54,
+							89,
+							61,
+							81,
+							69,
+							73,
+							77,
+							66,
+							84,
+							58,
+							92
+						],
+						"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"var(--hx-color-ask-head)\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>",
+						"by": "{option effect}"
+					}
+				],
+				"ground": {
+					"width": 390,
+					"height": 600,
+					"background": [
+						242,
+						245,
+						250
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								242,
+								245,
+								250
+							],
+							"share": 0.773
+						},
+						{
+							"rgb": [
+								242,
+								238,
+								223
+							],
+							"share": 0.128
+						},
+						{
+							"rgb": [
+								117,
+								82,
+								0
+							],
+							"share": 0.07
+						}
+					],
+					"frame": {
+						"sides": []
+					},
+					"content": {
+						"x": 16,
+						"y": 12,
+						"width": 358,
+						"height": 564
+					},
+					"ink": 19947.7
+				},
+				"shares": [
+					{
+						"part": "Decision summary",
+						"rows": [
+							"p2",
+							"p3"
+						]
+					},
+					{
+						"part": "Answer actions",
+						"rows": [
+							"p1",
+							"p5",
+							"p6"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Decision summary",
+			"box": {
+				"x": 481,
+				"y": 423,
+				"width": 478,
+				"height": 108
+			},
+			"rows": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 505,
+						"y": 435,
+						"width": 430,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "This is a {decision kind} decision. Answer {option label}?",
+					"runs": [
+						"This is a",
+						"decision. Answer",
+						"?"
+					],
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 21.7
+						}
+					}
+				},
+				{
+					"id": "e199",
+					"box": {
+						"x": 561,
+						"y": 437,
+						"width": 101,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "{decision kind}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 21.7
+						}
+					}
+				},
+				{
+					"id": "e200",
+					"box": {
+						"x": 779,
+						"y": 437,
+						"width": 91,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "{option label}",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(27,90,153)",
+							"fontSize": 14,
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 21.7
+						}
+					}
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 505,
+						"y": 468,
+						"width": 430,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "{option effect}",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 430,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 19.5
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 518,
+						"y": 481,
+						"width": 14,
+						"height": 15
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						98,
+						65,
+						94,
+						73,
+						90,
+						80,
+						84,
+						87,
+						77,
+						92,
+						69,
+						96,
+						62,
+						99,
+						54,
+						100,
+						46,
+						100,
+						38,
+						99,
+						31,
+						96,
+						23,
+						92,
+						16,
+						87,
+						10,
+						80,
+						6,
+						73,
+						2,
+						65,
+						1,
+						58,
+						0,
+						50,
+						1,
+						42,
+						2,
+						35,
+						6,
+						27,
+						10,
+						20,
+						16,
+						13,
+						23,
+						8,
+						31,
+						4,
+						38,
+						1,
+						46,
+						0,
+						54,
+						0,
+						62,
+						1,
+						69,
+						4,
+						77,
+						8,
+						84,
+						13,
+						90,
+						20,
+						94,
+						27,
+						98,
+						35,
+						99,
+						42,
+						100,
+						50,
+						50,
+						44,
+						50,
+						52,
+						50,
+						60,
+						50,
+						68,
+						50,
+						76,
+						54,
+						25,
+						48,
+						29,
+						48,
+						21,
+						54,
+						25
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M8 7.2v4\"/><circle cx=\"8\" cy=\"4.9\" r=\".5\" fill=\"currentColor\"/></svg>",
+					"colour": "rgb(86,96,106)",
+					"size": {
+						"width": 14,
+						"height": 14
+					},
+					"by": "{option effect}"
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(27,90,153)",
+					"token": "--hx-color-info-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "This is a {decision kind} decision. Answer {option label}?",
+						"box": {
+							"x": 31,
+							"y": 99,
+							"width": 281,
+							"height": 41
+						},
+						"look": {
+							"style": {
+								"fontSize": 15,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 22.5
+							}
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "{option effect}",
+						"box": {
+							"x": 70,
+							"y": 169,
+							"width": 98,
+							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 15,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 22.5
+							}
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Answer actions",
+			"box": {
+				"x": 481,
+				"y": 530,
+				"width": 478,
+				"height": 63
+			},
+			"rows": [
+				{
+					"id": "e208",
+					"box": {
+						"x": 713,
+						"y": 545,
+						"width": 79,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Cancel",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 77,
+							"height": 34,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 7,
+							"padding": [
+								8,
+								16,
+								8,
+								16
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 15.6
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 713,
+						"y": 545,
+						"width": 79,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Cancel",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 77,
+							"height": 34
+						}
+					}
+				},
+				{
+					"id": "e209",
+					"box": {
+						"x": 801,
+						"y": 545,
+						"width": 134,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Confirm answer",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 134,
+							"height": 34,
+							"background": "rgb(251,235,188)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(226,194,98)"
+							},
+							"radius": 7,
+							"padding": [
+								8,
+								16,
+								8,
+								16
+							],
+							"colour": "rgb(107,74,0)",
+							"fontSize": 13,
+							"fontWeight": 600,
+							"letterSpacing": 0,
+							"lineHeight": 15.6
+						}
+					}
+				},
+				{
+					"id": "e209",
+					"box": {
+						"x": 801,
+						"y": 545,
+						"width": 134,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Confirm answer",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 46
+						},
+						"shape": {
+							"width": 134,
+							"height": 34
+						},
+						"paint": [
+							"--hx-color-primary-tint"
+						]
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e209",
+					"hue": 46,
+					"colour": "rgb(251,235,188)",
+					"box": {
+						"x": 801,
+						"y": 545,
+						"width": 134,
+						"height": 34
+					}
+				}
+			],
+			"style": {
+				"id": "e207",
+				"width": 478,
+				"height": 63,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"radius": 10,
+				"padding": [
+					14,
+					24,
+					14,
+					24
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,231,180)",
+					"token": "--hx-color-primary-tint",
+					"replacement": "rgb(251,235,188)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"token": "--hx-color-primary-line-strong"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(107,74,0)",
+					"token": "--hx-color-primary-ink"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Confirm answer",
+						"box": {
+							"x": 48,
+							"y": 41,
+							"width": 149,
+							"height": 23
+						},
+						"look": {
+							"style": {
+								"fontSize": 20,
+								"fontWeight": 700,
+								"letterSpacing": 0,
+								"lineHeight": 26
+							}
+						},
+						"times": 2
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Cancel",
+						"box": {
+							"x": 169,
+							"y": 543,
+							"width": 52,
+							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0
+							}
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "control",
+						"role": "button",
+						"value": "Confirm answer",
+						"box": {
+							"x": 16,
+							"y": 470,
+							"width": 358,
+							"height": 48
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "control",
+						"role": "button",
+						"value": "Cancel",
+						"box": {
+							"x": 16,
+							"y": 528,
+							"width": 358,
+							"height": 48
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 480,
+				"y": 366,
+				"width": 480,
+				"height": 228
+			},
+			"rows": [
+				{
+					"id": "e196",
+					"box": {
+						"x": 547,
+						"y": 392,
+						"width": 130,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "Confirm answer",
+					"look": {
+						"struck": false,
+						"size": 17,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 17,
+							"fontWeight": 700,
+							"letterSpacing": 0,
+							"lineHeight": 22.1
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 480,
+					"y": 424,
+					"width": 480,
+					"height": 170
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e193",
+					"box": {
+						"x": 513,
+						"y": 395,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						98,
+						65,
+						94,
+						73,
+						90,
+						80,
+						84,
+						87,
+						77,
+						92,
+						69,
+						96,
+						62,
+						99,
+						54,
+						100,
+						46,
+						100,
+						38,
+						99,
+						31,
+						96,
+						23,
+						92,
+						16,
+						87,
+						10,
+						80,
+						6,
+						73,
+						2,
+						65,
+						1,
+						58,
+						0,
+						50,
+						1,
+						42,
+						2,
+						35,
+						6,
+						27,
+						10,
+						20,
+						16,
+						13,
+						23,
+						8,
+						31,
+						4,
+						38,
+						1,
+						46,
+						0,
+						54,
+						0,
+						62,
+						1,
+						69,
+						4,
+						77,
+						8,
+						84,
+						13,
+						90,
+						20,
+						94,
+						27,
+						98,
+						35,
+						99,
+						42,
+						100,
+						50,
+						28,
+						52,
+						34,
+						57,
+						39,
+						63,
+						45,
+						64,
+						50,
+						58,
+						56,
+						53,
+						61,
+						47,
+						66,
+						41,
+						72,
+						35
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M5.3 8.2l1.8 1.8 3.6-3.8\"/></svg>",
+					"colour": "rgb(107,74,0)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
+					"by": "Confirm answer",
+					"tile": {
+						"id": "e192",
+						"width": 32,
+						"height": 32,
+						"background": "rgb(252,242,212)",
+						"border": {
+							"width": 1,
+							"line": "solid",
+							"colour": "rgb(205,198,162)"
+						},
+						"radius": 8
+					}
+				}
+			],
+			"style": {
+				"id": "e190",
+				"width": 480,
+				"height": 228,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 481,
+				"y": 367,
+				"width": 478,
+				"height": 57
+			},
+			"rows": [
+				{
+					"id": "e196",
+					"box": {
+						"x": 547,
+						"y": 392,
+						"width": 130,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "Confirm answer",
+					"look": {
+						"struck": false,
+						"size": 17,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 17,
+							"fontWeight": 700,
+							"letterSpacing": 0,
+							"lineHeight": 22.1
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"icons": [
+				{
+					"id": "e193",
+					"box": {
+						"x": 513,
+						"y": 395,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						100,
+						50,
+						99,
+						58,
+						98,
+						65,
+						94,
+						73,
+						90,
+						80,
+						84,
+						87,
+						77,
+						92,
+						69,
+						96,
+						62,
+						99,
+						54,
+						100,
+						46,
+						100,
+						38,
+						99,
+						31,
+						96,
+						23,
+						92,
+						16,
+						87,
+						10,
+						80,
+						6,
+						73,
+						2,
+						65,
+						1,
+						58,
+						0,
+						50,
+						1,
+						42,
+						2,
+						35,
+						6,
+						27,
+						10,
+						20,
+						16,
+						13,
+						23,
+						8,
+						31,
+						4,
+						38,
+						1,
+						46,
+						0,
+						54,
+						0,
+						62,
+						1,
+						69,
+						4,
+						77,
+						8,
+						84,
+						13,
+						90,
+						20,
+						94,
+						27,
+						98,
+						35,
+						99,
+						42,
+						100,
+						50,
+						28,
+						52,
+						34,
+						57,
+						39,
+						63,
+						45,
+						64,
+						50,
+						58,
+						56,
+						53,
+						61,
+						47,
+						66,
+						41,
+						72,
+						35
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"6.2\"/><path d=\"M5.3 8.2l1.8 1.8 3.6-3.8\"/></svg>",
+					"colour": "rgb(107,74,0)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
+					"tile": {
+						"id": "e192",
+						"width": 32,
+						"height": 32,
+						"background": "rgb(252,242,212)",
+						"border": {
+							"width": 1,
+							"line": "solid",
+							"colour": "rgb(205,198,162)"
+						},
+						"radius": 8
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(138,106,16)",
+					"token": "--hx-color-primary-ink",
+					"replacement": "rgb(107,74,0)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				}
+			],
+			"picture": "layout-2.png"
+		},
+		{
+			"part": "SectionHeading",
+			"box": {
+				"x": 547,
+				"y": 392,
+				"width": 130,
+				"height": 23
+			},
+			"rows": [
+				{
+					"id": "e196",
+					"box": {
+						"x": 547,
+						"y": 392,
+						"width": 130,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "Confirm answer",
+					"look": {
+						"struck": false,
+						"size": 17,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e196",
+				"colour": "rgb(26,35,48)",
+				"fontSize": 17,
+				"fontWeight": 700,
+				"letterSpacing": 0,
+				"lineHeight": 22.1
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "CancelButton",
+			"box": {
+				"x": 713,
+				"y": 545,
+				"width": 79,
+				"height": 34
+			},
+			"rows": [
+				{
+					"id": "e208",
+					"box": {
+						"x": 713,
+						"y": 545,
+						"width": 79,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Cancel",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 713,
+						"y": 545,
+						"width": 79,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Cancel",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 77,
+							"height": 34
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e208",
+				"width": 77,
+				"height": 34,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 7,
+				"padding": [
+					8,
+					16,
+					8,
+					16
+				],
+				"colour": "rgb(26,35,48)",
+				"fontSize": 13,
+				"fontWeight": 600,
+				"letterSpacing": 0,
+				"lineHeight": 15.6
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "ConfirmAnswerButton",
+			"box": {
+				"x": 801,
+				"y": 545,
+				"width": 134,
+				"height": 34
+			},
+			"rows": [
+				{
+					"id": "e209",
+					"box": {
+						"x": 801,
+						"y": 545,
+						"width": 134,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Confirm answer",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						]
+					}
+				},
+				{
+					"id": "e209",
+					"box": {
+						"x": 801,
+						"y": 545,
+						"width": 134,
+						"height": 34
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Confirm answer",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 46
+						},
+						"shape": {
+							"width": 134,
+							"height": 34
+						},
+						"paint": [
+							"--hx-color-primary-tint"
+						]
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e209",
+					"hue": 46,
+					"colour": "rgb(251,235,188)",
+					"box": {
+						"x": 801,
+						"y": 545,
+						"width": 134,
+						"height": 34
+					}
+				}
+			],
+			"style": {
+				"id": "e209",
+				"width": 134,
+				"height": 34,
+				"background": "rgb(251,235,188)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(226,194,98)"
+				},
+				"radius": 7,
+				"padding": [
+					8,
+					16,
+					8,
+					16
+				],
+				"colour": "rgb(107,74,0)",
+				"fontSize": 13,
+				"fontWeight": 600,
+				"letterSpacing": 0,
+				"lineHeight": 15.6
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(246,231,180)",
+					"token": "--hx-color-primary-tint",
+					"replacement": "rgb(251,235,188)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"token": "--hx-color-primary-line-strong"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(107,74,0)",
+					"token": "--hx-color-primary-ink"
+				}
+			],
+			"picture": "shared-2.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Pending decision source",
+			"description": "Reads the decision ask (its kind and options) from the shared Hub Home snapshot so the dialog shows the ask the user chose.",
+			"usedBy": [
+				"HubConfirmAnswerDialog"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Decision wording helper",
+			"description": "Pure formatter that builds the confirmation sentence and the option effect text from the decision kind and the selected option label.",
+			"usedBy": [
+				"HubConfirmAnswerDialog"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Ask answer API client",
+			"description": "Calls the endpoint that records the chosen option as the answer to a decision ask.",
+			"usedBy": [
+				"Confirm answer action"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Confirm answer action",
+			"description": "Mutation that submits the selected answer, refreshes the Hub Home snapshot on success, and reports failure without closing the dialog.",
+			"usedBy": [
+				"HubConfirmAnswerDialog"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Answer dialog controller",
+			"description": "Open and close state for the confirmation dialog, with a submitting guard so repeated clicks on Confirm answer send one request and Cancel dismisses without answering.",
+			"usedBy": [
+				"HubConfirmAnswerDialog"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "5a9499c0477a18c9476c51d0b6526c89c5738790",
+		"viewport": {
+			"width": 1440,
+			"height": 960
+		},
+		"elements": 209,
+		"scheme": "body-document-order"
+	},
+	"pageName": "HubConfirmAnswerDialog",
+	"viewport": {
+		"width": 1440,
+		"height": 960
+	}
+}
