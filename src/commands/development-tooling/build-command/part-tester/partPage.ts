@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { chromium, type Page } from '@playwright/test';
 import type { DesignBox } from '../buildPartRows.types';
+import { captureLaunch, type TextMode } from './captureText';
 import type { LayoutCopy, LayoutMark } from './partLayout.types';
 import type { BoardShot, ProofShot } from './partPicture.types';
 import { screenFacts } from './partPhoneGround';
@@ -83,13 +84,25 @@ async function besideRows(
 	if (html.includes(slotMark)) sight.slot = await slotEdges(page);
 }
 
-/** Real Chromium with the in-page functions: each look is a fresh page of static markup. */
-export async function openPartPage(script: string, libs?: string): Promise<PartPage> {
+/**
+ * The tester's Chromium. Its text is drawn in gray, as the plan pictures a design; `lcd` leaves
+ * LCD text on, only for a part held against a crop stored with LCD text.
+ */
+function launchChromium(libs?: string, text: TextMode = 'gray') {
 	const env = { ...process.env, ...(libs ? { LD_LIBRARY_PATH: libs } : {}) } as Record<
 		string,
 		string
 	>;
-	const browser = await chromium.launch({ env });
+	return chromium.launch({ env, ...captureLaunch(text) });
+}
+
+/** Real Chromium with the in-page functions: each look is a fresh page of static markup. */
+export async function openPartPage(
+	script: string,
+	libs?: string,
+	text?: TextMode
+): Promise<PartPage> {
+	const browser = await launchChromium(libs, text);
 	return {
 		async look({ html, viewport, rows, values, shot, whole, loose, screen, ...rest }: PartLook) {
 			const { proof, layouts } = rest;
