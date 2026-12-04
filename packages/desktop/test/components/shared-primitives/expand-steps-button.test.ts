@@ -11,6 +11,13 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('ExpandStepsButton shows its design', () => {
-	const { body } = render(ExpandStepsButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const collapsed = render(ExpandStepsButton, {
+		props: { action: 'Show', count: 6, noun: 'steps', expanded: false }
+	});
+	expect(visibleText(collapsed.body)).toBe('Show 6 steps');
+
+	const expanded = render(ExpandStepsButton, {
+		props: { action: 'Hide', count: 3, noun: 'steps', expanded: true }
+	});
+	expect(visibleText(expanded.body)).toBe('Hide 3 steps');
 });
