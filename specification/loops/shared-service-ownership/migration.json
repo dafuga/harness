@@ -2462,15 +2462,21 @@
 			"unit": "hub.controller.hub-api",
 			"from": "packages/hub/src/controllers/hub-api-controller/HubApiController.ts",
 			"to": "packages/hub/src/routes/api/[...path]/hub-api-controller/HubApiController.ts",
-			"definition": "87b245b80f959a3c5be2f86c6ea5f0e3c27d472a9c7eb0c1504a0a9446799b25",
+			"definition": "eed1cafa7600217ba7815757975358a3eadd5989c17d78bf5d11025f1cc51f79",
 			"relocationDefinition": "9110e98fa4d5b30d509362ae7a3da4433467c345dd97c1179a0d205d3625ddb0",
 			"review": {
-				"commit": "dcea3b69525e6a220012d6c46bcfcf096ed20ba5",
+				"commit": "d4d749676c8f679039e332d678207dd8c7077ed1",
 				"path": "packages/hub/src/routes/api/[...path]/hub-api-controller/HubApiController.ts",
-				"definition": "87b245b80f959a3c5be2f86c6ea5f0e3c27d472a9c7eb0c1504a0a9446799b25",
-				"reason": "Route the opt-in membership read through the authenticated project controller."
+				"definition": "eed1cafa7600217ba7815757975358a3eadd5989c17d78bf5d11025f1cc51f79",
+				"reason": "Keep membership response selection in one function within the routing complexity limit."
 			},
 			"previousReviews": [
+				{
+					"commit": "dcea3b69525e6a220012d6c46bcfcf096ed20ba5",
+					"path": "packages/hub/src/routes/api/[...path]/hub-api-controller/HubApiController.ts",
+					"definition": "87b245b80f959a3c5be2f86c6ea5f0e3c27d472a9c7eb0c1504a0a9446799b25",
+					"reason": "Route the opt-in membership read through the authenticated project controller."
+				},
 				{
 					"commit": "a69176ea006aab257af58ae59ebae18a510fb812",
 					"path": "packages/hub/src/routes/api/[...path]/hub-api-controller/HubApiController.ts",
