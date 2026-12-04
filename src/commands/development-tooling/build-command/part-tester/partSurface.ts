@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { PartRows } from '../buildPartRows.types';
-import { boxFailures, holds } from './partBoxChecks';
+import { boxFailures } from './partBoxChecks';
+import { holds } from './partBoxFill';
 import { placedRows, rowLabel } from './partOrder';
 import type { RowFailure } from './partTester.types';
 import type { PageSight } from './partVisibility.types';
