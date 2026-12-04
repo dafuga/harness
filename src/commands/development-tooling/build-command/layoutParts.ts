@@ -43,7 +43,8 @@ function collectLayoutCandidates() {
 	const doc = globalThis.document;
 	const [vw, vh] = [globalThis.innerWidth, globalThis.innerHeight];
 	const all = Array.from(doc.body.querySelectorAll('*'));
-	const dlgSel = '[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"],.psheet';
+	const dlgSel =
+		'[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"],.psheet,[data-harness-landmark="dialog"]';
 	const openDialog = Array.from(doc.body.querySelectorAll(dlgSel))
 		.filter((el) => el.checkVisibility({ checkOpacity: true }))
 		.at(-1);
@@ -75,7 +76,7 @@ function collectLayoutCandidates() {
 		const rect = isInteresting(el, tag, cls) ? toRect(el) : null;
 		if (!rect) return;
 		items.push({
-			tag,
+			tag: el.matches('[data-harness-landmark="dialog-header"]') ? 'header' : tag,
 			cls,
 			role: el.getAttribute('role') ?? '',
 			dataLayout: el.getAttribute('data-layout') ?? '',
