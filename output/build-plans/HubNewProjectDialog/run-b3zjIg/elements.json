@@ -1,0 +1,291 @@
+[
+  {
+    "id": "e105",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x416",
+    "rect": {
+      "x": 460,
+      "y": 244,
+      "width": 520,
+      "height": 412
+    }
+  },
+  {
+    "id": "e106",
+    "parent": "e105",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x72",
+    "rect": {
+      "x": 461,
+      "y": 245,
+      "width": 518,
+      "height": 70
+    }
+  },
+  {
+    "id": "e107",
+    "parent": "e106",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "New project",
+    "painted": false,
+    "trimmed": false,
+    "size": "104x24",
+    "rect": {
+      "x": 485,
+      "y": 269,
+      "width": 103,
+      "height": 21
+    }
+  },
+  {
+    "id": "e108",
+    "parent": "e106",
+    "tag": "button",
+    "role": "",
+    "label": "Close",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 923,
+      "y": 263,
+      "width": 32,
+      "height": 33
+    }
+  },
+  {
+    "id": "e109",
+    "parent": "e108",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 932,
+      "y": 272,
+      "width": 14,
+      "height": 15
+    }
+  },
+  {
+    "id": "e111",
+    "parent": "e105",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x272",
+    "rect": {
+      "x": 461,
+      "y": 314,
+      "width": 518,
+      "height": 269
+    }
+  },
+  {
+    "id": "e112",
+    "parent": "e111",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 485,
+      "y": 338,
+      "width": 470,
+      "height": 67
+    }
+  },
+  {
+    "id": "e113",
+    "parent": "e112",
+    "tag": "label",
+    "role": "",
+    "label": "",
+    "text": "Repository",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x16",
+    "rect": {
+      "x": 485,
+      "y": 338,
+      "width": 470,
+      "height": 17
+    }
+  },
+  {
+    "id": "e114",
+    "parent": "e112",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x40",
+    "rect": {
+      "x": 485,
+      "y": 362,
+      "width": 470,
+      "height": 43
+    }
+  },
+  {
+    "id": "e115",
+    "parent": "e114",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Choose a repository",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x40",
+    "rect": {
+      "x": 485,
+      "y": 362,
+      "width": 470,
+      "height": 43
+    }
+  },
+  {
+    "id": "e116",
+    "parent": "e114",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 930,
+      "y": 377,
+      "width": 12,
+      "height": 13
+    }
+  },
+  {
+    "id": "e118",
+    "parent": "e111",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 485,
+      "y": 424,
+      "width": 470,
+      "height": 67
+    }
+  },
+  {
+    "id": "e119",
+    "parent": "e118",
+    "tag": "label",
+    "role": "",
+    "label": "",
+    "text": "Project name",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x16",
+    "rect": {
+      "x": 485,
+      "y": 424,
+      "width": 470,
+      "height": 17
+    }
+  },
+  {
+    "id": "e120",
+    "parent": "e118",
+    "tag": "input",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x40",
+    "rect": {
+      "x": 485,
+      "y": 448,
+      "width": 470,
+      "height": 43
+    }
+  },
+  {
+    "id": "e121",
+    "parent": "e111",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Create project",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x48",
+    "rect": {
+      "x": 485,
+      "y": 514,
+      "width": 470,
+      "height": 45
+    }
+  },
+  {
+    "id": "e122",
+    "parent": "e105",
+    "tag": "footer",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x72",
+    "rect": {
+      "x": 461,
+      "y": 582,
+      "width": 518,
+      "height": 73
+    }
+  },
+  {
+    "id": "e123",
+    "parent": "e122",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Connected as ada-example. The server checks again that you administer the repository.",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x40",
+    "rect": {
+      "x": 485,
+      "y": 599,
+      "width": 470,
+      "height": 40
+    }
+  }
+]

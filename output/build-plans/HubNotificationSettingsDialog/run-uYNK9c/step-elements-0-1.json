@@ -1,0 +1,128 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Intro description\",\"description\":\"Explanatory paragraph at the top of the dialog body (e198) stating that one notification covers every open decision, is sent when a new one appears, and repeats every 15 minutes while any stays open.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Quiet hours\",\"description\":\"Quiet hours group (e199). Contains the labeled checkbox toggle 'Quiet hours (Lisbon time)' (e200, e201) and the From/Until time window (e204). Uses the quiet hours draft and save controller for its draft state.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Quiet hours time field\",\"description\":\"Reusable time-entry control used twice in the quiet hours window: the From field (e205, showing 22:00) and the Until field (e212, showing 07:00). Each shows a required-marked label, a formatted time value, and a trailing chevron icon.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Last delivery status\",\"description\":\"Status line (e219, role status) below the quiet hours window showing the outcome of the most recent delivery. Wording comes from the delivery status wording helper.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Turn off on this device action\",\"description\":\"Text-style action button (e225) with a trailing icon, placed in the dialog footer. Turns browser notifications off for this device only and keeps the device's push subscription in step.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Save action\",\"description\":\"Primary Save button (e232) in the dialog footer, next to the turn-off action. Saves the quiet-hours window from the draft.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Generic bordered or filled box that wraps grouped content. Visible as the 464-wide box around the quiet hours settings and the 464-wide delivery status box.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Quiet hours card\",\"description\":\"Card built from the card frame (464x128 box). Holds the quiet hours settings list, which contains the toggle row and the time range row.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Delivery status card\",\"description\":\"Card built from the card frame (464x64 box with role status). Shows a leading 16x16 icon and the last delivery status text line.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Quiet hours settings list\",\"description\":\"List of label and control rows inside the quiet hours card: a checkbox toggle row followed by a time range row.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Settings row\",\"description\":\"Repeated label and control row in the quiet hours settings list. The toggle row shows the 'Quiet hours (Lisbon time)' label with a checkbox. The time range row shows the From and Until label value pairs.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Quiet hours toggle\",\"description\":\"Checkbox-role control (16x16 box with check icon) placed beside the 'Quiet hours (Lisbon time)' text label.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label value pair\",\"description\":\"Field label followed by its value box. Shows 'From' or 'Until' with a required asterisk, then the time value box (208x64 unit).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Time input\",\"description\":\"Box (208x40) showing a time value, 22:00 for From and 07:00 for Until, with a trailing 16x16 icon. Shown as a plain box with no textbox role in the primary design.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Turn off button\",\"description\":\"Text button (200x40) reading 'Turn off on this device' with a 16x16 icon. It is not icon-only.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Save button\",\"description\":\"Text button (64x40) reading 'Save'.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|||520x960\ne191|e190|div||||520x72\ne192|e191|div||||32x32\ne193|e192|svg||||16x16\ne196|e191|h1|||Notifications|120x32\ne197|e190|div||||520x816\ne198|e197|p|||One notification covers every open decision. It is sent when a new one appears, then every 15 minutes while any stays open.|464x40\ne199|e197|div||||464x128\ne200|e199|div|||Quiet hours (Lisbon time)|424x24\nt9|e200|text|||Quiet hours (Lisbon time)|176x16\ne201|e200|span|checkbox|||16x16\ne202|e201|svg||||16x16\ne204|e199|div||||424x64\ne205|e204|div||||208x64\ne206|e205|label|||From|208x16\nt15|e206|text|||From|32x16\ne207|e206|span|||*|8x16\ne208|e205|div|||22:00|208x40\nt18|e208|text|||22:00|208x40\ne209|e208|svg||||16x16\ne212|e204|div||||208x64\ne213|e212|label|||Until|208x16\nt22|e213|text|||Until|32x16\ne214|e213|span|||*|8x16\ne215|e212|div|||07:00|208x40\nt25|e215|text|||07:00|208x40\ne216|e215|svg||||16x16\ne219|e197|div|status|||464x64\ne220|e219|svg||||16x16\ne223|e219|span|||Last delivery status line (wording comes from lastDelivery in hubHomeNotificationText; that file is not in the source)|464x64\ne224|e190|div||||520x72\ne225|e224|span|||Turn off on this device|200x40\nt32|e225|text|||Turn off on this device|200x40\ne226|e225|svg||||16x16\ne232|e224|span|||Save|64x40",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0018052,
+    "minutes": 1.197381597216667,
+    "usage": {
+      "input_tokens": 3767,
+      "output_tokens": 2857,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Intro description",
+        "ids": [
+          "e198"
+        ]
+      },
+      {
+        "name": "Quiet hours",
+        "ids": [
+          "e199"
+        ]
+      },
+      {
+        "name": "Quiet hours time field",
+        "ids": [
+          "e205"
+        ]
+      },
+      {
+        "name": "Last delivery status",
+        "ids": [
+          "e219"
+        ]
+      },
+      {
+        "name": "Turn off on this device action",
+        "ids": [
+          "e225"
+        ]
+      },
+      {
+        "name": "Save action",
+        "ids": [
+          "e232"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e199"
+        ]
+      },
+      {
+        "name": "Quiet hours card",
+        "ids": [
+          "e199"
+        ]
+      },
+      {
+        "name": "Delivery status card",
+        "ids": [
+          "e219"
+        ]
+      },
+      {
+        "name": "Quiet hours settings list",
+        "ids": [
+          "e200",
+          "e204"
+        ]
+      },
+      {
+        "name": "Settings row",
+        "ids": [
+          "e200"
+        ]
+      },
+      {
+        "name": "Quiet hours toggle",
+        "ids": [
+          "e201"
+        ]
+      },
+      {
+        "name": "Label value pair",
+        "ids": [
+          "e205"
+        ]
+      },
+      {
+        "name": "Time input",
+        "ids": [
+          "e208"
+        ]
+      },
+      {
+        "name": "Turn off button",
+        "ids": [
+          "e225"
+        ]
+      },
+      {
+        "name": "Save button",
+        "ids": [
+          "e232"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

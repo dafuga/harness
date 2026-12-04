@@ -1,0 +1,97 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Box around grouped content that wraps each card-level group in the dialog body, 584px wide in the primary design. It is the generic container from which the three specific cards are built.",
+      "usedBy": [
+        "Status summary card",
+        "Resource breakdown card",
+        "Sessions card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status summary card",
+      "description": "Card built from Card frame at the top of the Computer status section. It contains the reason line '{reason} · {reason}', the 'CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target' line, and a pressure message row with a 16x16 icon and the '{pressure message}' text.",
+      "usedBy": [
+        "Computer status"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Resource breakdown card",
+      "description": "Card built from Card frame in the Resource usage section. It contains the Resource metrics list covering RAM, CPU · 1 minute and Startup disk.",
+      "usedBy": [
+        "Resource usage"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Sessions card",
+      "description": "Card built from Card frame in the Running sessions section. It contains the Section heading 'Running sessions', the Session list, and the '{count} without listed details' text line.",
+      "usedBy": [
+        "Running sessions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small badge in the header of the Computer status section, 88x24, showing the '{status}' text next to a small 8x8 graphic.",
+      "usedBy": [
+        "Computer status"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Heading element (h2, 552x24) that titles a content group. In the primary design it shows 'Running sessions'.",
+      "usedBy": [
+        "Sessions card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Resource metrics list",
+      "description": "List of label and value rows inside the Resource breakdown card. Its rows are RAM, CPU · 1 minute and Startup disk.",
+      "usedBy": [
+        "Resource breakdown card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label and value pair",
+      "description": "Repeated row that pairs a label span with a value span. Labels are 'RAM', 'CPU · 1 minute' and 'Startup disk'. Values are '{free} GB free of {total} GB', '{load} load / {cores} · {free} estimated free cores' and '{free} GB free'. The label spans are 32px, 96px and 80px wide and the value spans are 176px, 312px and 88px wide.",
+      "usedBy": [
+        "Resource metrics list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Session list",
+      "description": "Container for the running session entries, placed below the Section heading inside the Sessions card. In the primary design it holds one Session row.",
+      "usedBy": [
+        "Sessions card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Session row",
+      "description": "Repeated row for one running session. It contains a session title link ('{session title}', 96x24) and a 'From {origin}' span (96x24).",
+      "usedBy": [
+        "Session list"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

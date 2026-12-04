@@ -1,0 +1,1430 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubNotificationSettingsDialog",
+    "designRevision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+    "approvalItem": "h34kdzztyh",
+    "imageFolder": "output/build-plans/HubNotificationSettingsDialog/run-uYNK9c",
+    "pictures": [
+      {
+        "name": "HubNotificationSettingsDialog",
+        "file": "artboard-0.png",
+        "sha256": "aaf6b6a0ec1a2970045d8741197fbfc9fe9c50a79007946757dc45478c4b2abf",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "f086e981bf599921ad2010f898df81cfb6e7d4f876e02f33f75c045d319a5f80",
+        "width": 520,
+        "height": 960,
+        "x": 920,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "19baf0a1c9ee11bdf0995c01c3a6d837cbccc682b68b0fcf54e88758a1a045b9",
+        "width": 519,
+        "height": 77,
+        "x": 921,
+        "y": 0
+      },
+      {
+        "name": "Intro description",
+        "file": "main-0.png",
+        "sha256": "9a8081168a2f91e4ef656d18f3e22aae853ae87023ce0147b8fefdc337f74433",
+        "width": 471,
+        "height": 49,
+        "x": 945,
+        "y": 91
+      },
+      {
+        "name": "Quiet hours",
+        "file": "main-1.png",
+        "sha256": "398cee1a05c7901b04b9488b4fc31e461e1cae950413590846d1f9a6e4cebc42",
+        "width": 471,
+        "height": 139,
+        "x": 945,
+        "y": 149
+      },
+      {
+        "name": "Quiet hours time field",
+        "file": "main-2.png",
+        "sha256": "bcb5df40111dcaf609638b9d022db039a76fbde500289cd752f568bc877cdd2e",
+        "width": 214,
+        "height": 71,
+        "x": 964,
+        "y": 200
+      },
+      {
+        "name": "Last delivery status",
+        "file": "main-3.png",
+        "sha256": "918889d5fe3c052caea33c24b2349213d867b375e828ff2da5c441cd82d0b991",
+        "width": 471,
+        "height": 70,
+        "x": 945,
+        "y": 297
+      },
+      {
+        "name": "Turn off on this device action",
+        "file": "main-4.png",
+        "sha256": "eeefff1add94d34d4fe5c381c9c9c4c9248b3b65af176271c553ad5434858506",
+        "width": 204,
+        "height": 44,
+        "x": 1138,
+        "y": 900
+      },
+      {
+        "name": "Save action",
+        "file": "main-5.png",
+        "sha256": "518b98191c0390fc5c12e947b8f939692c61f5d3abfe45455514765660589cbf",
+        "width": 73,
+        "height": 44,
+        "x": 1343,
+        "y": 900
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "398cee1a05c7901b04b9488b4fc31e461e1cae950413590846d1f9a6e4cebc42",
+        "width": 471,
+        "height": 139,
+        "x": 945,
+        "y": 149
+      },
+      {
+        "name": "Quiet hours card",
+        "file": "shared-1.png",
+        "sha256": "398cee1a05c7901b04b9488b4fc31e461e1cae950413590846d1f9a6e4cebc42",
+        "width": 471,
+        "height": 139,
+        "x": 945,
+        "y": 149
+      },
+      {
+        "name": "Delivery status card",
+        "file": "shared-2.png",
+        "sha256": "918889d5fe3c052caea33c24b2349213d867b375e828ff2da5c441cd82d0b991",
+        "width": 471,
+        "height": 70,
+        "x": 945,
+        "y": 297
+      },
+      {
+        "name": "Quiet hours settings list",
+        "file": "shared-3.png",
+        "sha256": "0041e33df11052d6821c90448b3fe69b5b586d0a9c5980ea5de11288ac779783",
+        "width": 433,
+        "height": 105,
+        "x": 964,
+        "y": 166
+      },
+      {
+        "name": "Settings row",
+        "file": "shared-4.png",
+        "sha256": "cfedf8ba4c20fc7b57deb6a3d493ffe6d4bbac49b3ba8f63660a3fae566e4149",
+        "width": 433,
+        "height": 29,
+        "x": 964,
+        "y": 166
+      },
+      {
+        "name": "Quiet hours toggle",
+        "file": "shared-5.png",
+        "sha256": "054e7d3fde4f29713e67cd0e6ad1c14c86574444a1c785f4540865b8409c29c0",
+        "width": 26,
+        "height": 27,
+        "x": 964,
+        "y": 167
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-6.png",
+        "sha256": "bcb5df40111dcaf609638b9d022db039a76fbde500289cd752f568bc877cdd2e",
+        "width": 214,
+        "height": 71,
+        "x": 964,
+        "y": 200
+      },
+      {
+        "name": "Time input",
+        "file": "shared-7.png",
+        "sha256": "7b8f3aa474b085393a9e90db6271c3640f4e944483b890dddcf62e154e927d80",
+        "width": 214,
+        "height": 47,
+        "x": 964,
+        "y": 224
+      },
+      {
+        "name": "Turn off button",
+        "file": "shared-8.png",
+        "sha256": "eeefff1add94d34d4fe5c381c9c9c4c9248b3b65af176271c553ad5434858506",
+        "width": 204,
+        "height": 44,
+        "x": 1138,
+        "y": 900
+      },
+      {
+        "name": "Save button",
+        "file": "shared-9.png",
+        "sha256": "518b98191c0390fc5c12e947b8f939692c61f5d3abfe45455514765660589cbf",
+        "width": 73,
+        "height": 44,
+        "x": 1343,
+        "y": 900
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0029509000000000002,
+          "minutes": 1.5022106243166669,
+          "usage": {
+            "input_tokens": 6179,
+            "output_tokens": 4666,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0014002,
+          "minutes": 0.7012634055666667,
+          "usage": {
+            "input_tokens": 3477,
+            "output_tokens": 2105,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0045658,
+          "minutes": 0.7631232048666667,
+          "usage": {
+            "input_tokens": 3393,
+            "output_tokens": 8453,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0018052,
+          "minutes": 1.197381597216667,
+          "usage": {
+            "input_tokens": 3767,
+            "output_tokens": 2857,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0004131,
+          "minutes": 0.44831888611666654,
+          "usage": {
+            "input_tokens": 2446,
+            "output_tokens": 337,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008565,
+          "minutes": 0.5577179888833333,
+          "usage": {
+            "input_tokens": 3055,
+            "output_tokens": 1102,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011058,
+          "minutes": 0.6590550229166668,
+          "usage": {
+            "input_tokens": 3083,
+            "output_tokens": 1595,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011312,
+          "minutes": 0.7068621937499998,
+          "usage": {
+            "input_tokens": 3882,
+            "output_tokens": 1486,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 6.535932923633335,
+      "costUsd": 0.0142287,
+      "artboard": "designs/hub-notification-settings-dialog/Desktop.html",
+      "artboardBlob": "290b2ae298a3dd52c9e5c3e378939fe28f74d985"
+    },
+    "main": [
+      {
+        "name": "HubNotificationSettingsDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Intro description",
+        "description": "Explanatory paragraph at the top of the dialog body (e198) stating that one notification covers every open decision, is sent when a new one appears, and repeats every 15 minutes while any stays open.",
+        "usedBy": [
+          "HubNotificationSettingsDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Quiet hours",
+        "description": "Quiet hours group (e199). Contains the labeled checkbox toggle 'Quiet hours (Lisbon time)' (e200, e201) and the From/Until time window (e204). Uses the quiet hours draft and save controller for its draft state.",
+        "usedBy": [
+          "HubNotificationSettingsDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Quiet hours time field",
+        "description": "Reusable time-entry control used twice in the quiet hours window: the From field (e205, showing 22:00) and the Until field (e212, showing 07:00). Each shows a required-marked label, a formatted time value, and a trailing chevron icon.",
+        "usedBy": [
+          "HubNotificationSettingsDialog"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Last delivery status",
+        "description": "Status line (e219, role status) below the quiet hours window showing the outcome of the most recent delivery. Wording comes from the delivery status wording helper.",
+        "usedBy": [
+          "HubNotificationSettingsDialog"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Turn off on this device action",
+        "description": "Text-style action button (e225) with a trailing icon, placed in the dialog footer. Turns browser notifications off for this device only and keeps the device's push subscription in step.",
+        "usedBy": [
+          "HubNotificationSettingsDialog"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Save action",
+        "description": "Primary Save button (e232) in the dialog footer, next to the turn-off action. Saves the quiet-hours window from the draft.",
+        "usedBy": [
+          "HubNotificationSettingsDialog"
+        ],
+        "image": "main-5.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "Generic bordered or filled box that wraps grouped content. Visible as the 464-wide box around the quiet hours settings and the 464-wide delivery status box.",
+        "usedBy": [
+          "Quiet hours card",
+          "Delivery status card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Quiet hours card",
+        "description": "Card built from the card frame (464x128 box). Holds the quiet hours settings list, which contains the toggle row and the time range row.",
+        "usedBy": [
+          "Quiet hours"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Delivery status card",
+        "description": "Card built from the card frame (464x64 box with role status). Shows a leading 16x16 icon and the last delivery status text line.",
+        "usedBy": [
+          "Last delivery status"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Quiet hours settings list",
+        "description": "List of label and control rows inside the quiet hours card: a checkbox toggle row followed by a time range row.",
+        "usedBy": [
+          "Quiet hours card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Settings row",
+        "description": "Repeated label and control row in the quiet hours settings list. The toggle row shows the 'Quiet hours (Lisbon time)' label with a checkbox. The time range row shows the From and Until label value pairs.",
+        "usedBy": [
+          "Quiet hours settings list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Quiet hours toggle",
+        "description": "Checkbox-role control (16x16 box with check icon) placed beside the 'Quiet hours (Lisbon time)' text label.",
+        "usedBy": [
+          "Quiet hours"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Label value pair",
+        "description": "Field label followed by its value box. Shows 'From' or 'Until' with a required asterisk, then the time value box (208x64 unit).",
+        "usedBy": [
+          "Quiet hours time field",
+          "Quiet hours"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Time input",
+        "description": "Box (208x40) showing a time value, 22:00 for From and 07:00 for Until, with a trailing 16x16 icon. Shown as a plain box with no textbox role in the primary design.",
+        "usedBy": [
+          "Quiet hours time field",
+          "Label value pair"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Turn off button",
+        "description": "Text button (200x40) reading 'Turn off on this device' with a 16x16 icon. It is not icon-only.",
+        "usedBy": [
+          "Turn off on this device action"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Save button",
+        "description": "Text button (64x40) reading 'Save'.",
+        "usedBy": [
+          "Save action"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Notification settings API",
+        "description": "Reads the owner's notification settings and saves the quiet-hours window from the dialog.",
+        "usedBy": [
+          "Quiet hours draft and save controller"
+        ],
+        "repoPath": "packages/hub/src/routes/api/push/+server.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Browser push subscription API",
+        "description": "Saves or removes this browser's push subscription so turning notifications off on this device takes effect.",
+        "usedBy": [
+          "Turn off on this device action"
+        ],
+        "repoPath": "packages/hub/src/routes/api/push/subscription/+server.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Browser notification toggle action",
+        "description": "Turns browser notifications off for this device and keeps the Hub's subscription in step.",
+        "usedBy": [
+          "Turn off on this device action"
+        ],
+        "repoPath": "packages/hub/src/lib/networking-security/hubPush.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Delivery status wording helper",
+        "description": "Provides the wording for the last delivery status line shown in the dialog.",
+        "usedBy": [
+          "Last delivery status line"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Quiet hours time helper",
+        "description": "Validates and formats the quiet-hours start and end times in Lisbon time.",
+        "usedBy": [
+          "Quiet hours draft and save controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Quiet hours draft and save controller",
+        "description": "Holds the draft quiet-hours window, tracks saving state, and sends it to the settings API from the Save action.",
+        "usedBy": [
+          "Quiet hours section",
+          "Save action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubNotificationSettingsDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-notification-settings-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubNotificationSettingsDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e190",
+        "rect": {
+          "x": 920,
+          "y": 0,
+          "width": 520,
+          "height": 960
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-notification-settings-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 920,
+          "y": 73,
+          "width": 520,
+          "height": 887
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubNotificationSettingsDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e191",
+        "rect": {
+          "x": 921,
+          "y": 0,
+          "width": 519,
+          "height": 73
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-notification-settings-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubNotificationSettingsDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop is the full screenshot showing the sidebar, dashboard, and the notifications dialog with heading, intro, quiet hours group, status line, and footer buttons. Nothing of the page is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "aaf6b6a0ec1a2970045d8741197fbfc9fe9c50a79007946757dc45478c4b2abf",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e190"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+        "sha256": "f086e981bf599921ad2010f898df81cfb6e7d4f876e02f33f75c045d319a5f80"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e191"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e191.",
+        "sha256": "19baf0a1c9ee11bdf0995c01c3a6d837cbccc682b68b0fcf54e88758a1a045b9"
+      },
+      {
+        "name": "Intro description",
+        "image": "main-0.png",
+        "elementIds": [
+          "e198"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete two-line paragraph, from 'One notification covers' to 'while any stays open.' with nothing cut off or extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9a8081168a2f91e4ef656d18f3e22aae853ae87023ce0147b8fefdc337f74433",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Quiet hours",
+        "image": "main-1.png",
+        "elementIds": [
+          "e199"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole group: the bordered card, the checked 'Quiet hours (Lisbon time)' checkbox, and both From and Until time fields.",
+        "model": "claude-haiku-5-5",
+        "sha256": "398cee1a05c7901b04b9488b4fc31e461e1cae950413590846d1f9a6e4cebc42",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Quiet hours time field",
+        "image": "main-2.png",
+        "elementIds": [
+          "e205"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete From field: required-marked label, the 22:00 value, and the trailing clock icon inside the bordered input, with only a small margin.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bcb5df40111dcaf609638b9d022db039a76fbde500289cd752f568bc877cdd2e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Last delivery status",
+        "image": "main-3.png",
+        "elementIds": [
+          "e219"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full status line with its leading send icon and the complete wording inside the shaded box.",
+        "model": "claude-haiku-5-5",
+        "sha256": "918889d5fe3c052caea33c24b2349213d867b375e828ff2da5c441cd82d0b991",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Turn off on this device action",
+        "image": "main-4.png",
+        "elementIds": [
+          "e225"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole bordered button with its icon and the full 'Turn off on this device' span, with no cut-off text. The icon is on the leading side, but the layout word in the description is not grounds for rejection.",
+        "model": "claude-haiku-5-5",
+        "sha256": "eeefff1add94d34d4fe5c381c9c9c4c9248b3b65af176271c553ad5434858506",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Save action",
+        "image": "main-5.png",
+        "elementIds": [
+          "e232"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete primary Save button with its 'Save' label fully inside the rounded edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "518b98191c0390fc5c12e947b8f939692c61f5d3abfe45455514765660589cbf",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e199"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete bordered box holding the quiet hours settings, with all four edges visible and its contents inside. The generic frame need not also show the delivery status box.",
+        "model": "claude-haiku-5-5",
+        "sha256": "398cee1a05c7901b04b9488b4fc31e461e1cae950413590846d1f9a6e4cebc42",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Quiet hours card",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e199"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole quiet hours card: the checkbox heading, the From and Until labels, both time fields and the card border. Nothing belonging to the card is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "398cee1a05c7901b04b9488b4fc31e461e1cae950413590846d1f9a6e4cebc42",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Delivery status card",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e219"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete status box with its leading icon and the full status text line inside the rounded border. No part of the card is missing.",
+        "model": "claude-haiku-5-5",
+        "sha256": "918889d5fe3c052caea33c24b2349213d867b375e828ff2da5c441cd82d0b991",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Quiet hours settings list",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e200",
+          "e204"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the checkbox toggle row with its label and the From/Until time range row with both value boxes, all within the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0041e33df11052d6821c90448b3fe69b5b586d0a9c5980ea5de11288ac779783",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Settings row",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e200"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the single toggle row: the checkbox and the 'Quiet hours (Lisbon time)' label, with nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cfedf8ba4c20fc7b57deb6a3d493ffe6d4bbac49b3ba8f63660a3fae566e4149",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Quiet hours toggle",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e201"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole checkbox with its check icon at magnified size, with a small margin around the box.",
+        "model": "claude-haiku-5-5",
+        "sha256": "054e7d3fde4f29713e67cd0e6ad1c14c86574444a1c785f4540865b8409c29c0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e205"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the From label with its asterisk, the 22:00 value box with its clock icon, and the full rounded box border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bcb5df40111dcaf609638b9d022db039a76fbde500289cd752f568bc877cdd2e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Time input",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e208"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full 22:00 value box with its trailing clock icon and all four borders visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7b8f3aa474b085393a9e90db6271c3640f4e944483b890dddcf62e154e927d80",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Turn off button",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e225"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full 200x40 text button with its border, the 16x16 bell-off icon, and the whole 'Turn off on this device' label, with only small margin around it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "eeefff1add94d34d4fe5c381c9c9c4c9248b3b65af176271c553ad5434858506",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Save button",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e232"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole brown 'Save' button with its rounded edges and the complete 'Save' label, with no other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "518b98191c0390fc5c12e947b8f939692c61f5d3abfe45455514765660589cbf",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 20,
+    "layout": 3,
+    "main": 7,
+    "shared": 10,
+    "behaviors": 6,
+    "chargedAttempts": 8
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubNotificationSettingsDialog.json",
+    "artboards": [
+      {
+        "name": "Notification settings: desktop",
+        "path": "designs/hub-notification-settings-dialog/Desktop.html",
+        "blob": "290b2ae298a3dd52c9e5c3e378939fe28f74d985"
+      },
+      {
+        "name": "Hub notification settings: phone",
+        "path": "designs/hub-notification-settings-dialog/Phone.html",
+        "blob": "ffeeb0f68473a7d3d65ff6d102d9ed26e0aa310e"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Notification settings API",
+          "description": "Reads the owner's notification settings and saves the quiet-hours window from the dialog.",
+          "usedBy": [
+            "Quiet hours draft and save controller"
+          ],
+          "repoPath": "packages/hub/src/routes/api/push/+server.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Browser push subscription API",
+          "description": "Saves or removes this browser's push subscription so turning notifications off on this device takes effect.",
+          "usedBy": [
+            "Turn off on this device action"
+          ],
+          "repoPath": "packages/hub/src/routes/api/push/subscription/+server.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Browser notification toggle action",
+          "description": "Turns browser notifications off for this device and keeps the Hub's subscription in step.",
+          "usedBy": [
+            "Turn off on this device action"
+          ],
+          "repoPath": "packages/hub/src/lib/networking-security/hubPush.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Delivery status wording helper",
+          "description": "Provides the wording for the last delivery status line shown in the dialog.",
+          "usedBy": [
+            "Last delivery status line"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Quiet hours time helper",
+          "description": "Validates and formats the quiet-hours start and end times in Lisbon time.",
+          "usedBy": [
+            "Quiet hours draft and save controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Quiet hours draft and save controller",
+          "description": "Holds the draft quiet-hours window, tracks saving state, and sends it to the settings API from the Save action.",
+          "usedBy": [
+            "Quiet hours section",
+            "Save action"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Intro description",
+          "description": "Explanatory paragraph at the top of the dialog body (e198) stating that one notification covers every open decision, is sent when a new one appears, and repeats every 15 minutes while any stays open."
+        },
+        {
+          "name": "Quiet hours",
+          "description": "Quiet hours group (e199). Contains the labeled checkbox toggle 'Quiet hours (Lisbon time)' (e200, e201) and the From/Until time window (e204). Uses the quiet hours draft and save controller for its draft state."
+        },
+        {
+          "name": "Quiet hours time field",
+          "description": "Reusable time-entry control used twice in the quiet hours window: the From field (e205, showing 22:00) and the Until field (e212, showing 07:00). Each shows a required-marked label, a formatted time value, and a trailing chevron icon."
+        },
+        {
+          "name": "Last delivery status",
+          "description": "Status line (e219, role status) below the quiet hours window showing the outcome of the most recent delivery. Wording comes from the delivery status wording helper."
+        },
+        {
+          "name": "Turn off on this device action",
+          "description": "Text-style action button (e225) with a trailing icon, placed in the dialog footer. Turns browser notifications off for this device only and keeps the device's push subscription in step."
+        },
+        {
+          "name": "Save action",
+          "description": "Primary Save button (e232) in the dialog footer, next to the turn-off action. Saves the quiet-hours window from the draft."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "Generic bordered or filled box that wraps grouped content. Visible as the 464-wide box around the quiet hours settings and the 464-wide delivery status box.",
+          "usedBy": [
+            "Quiet hours card",
+            "Delivery status card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Quiet hours card",
+          "description": "Card built from the card frame (464x128 box). Holds the quiet hours settings list, which contains the toggle row and the time range row.",
+          "usedBy": [
+            "Quiet hours"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Delivery status card",
+          "description": "Card built from the card frame (464x64 box with role status). Shows a leading 16x16 icon and the last delivery status text line.",
+          "usedBy": [
+            "Last delivery status"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Quiet hours settings list",
+          "description": "List of label and control rows inside the quiet hours card: a checkbox toggle row followed by a time range row.",
+          "usedBy": [
+            "Quiet hours card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Settings row",
+          "description": "Repeated label and control row in the quiet hours settings list. The toggle row shows the 'Quiet hours (Lisbon time)' label with a checkbox. The time range row shows the From and Until label value pairs.",
+          "usedBy": [
+            "Quiet hours settings list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Quiet hours toggle",
+          "description": "Checkbox-role control (16x16 box with check icon) placed beside the 'Quiet hours (Lisbon time)' text label.",
+          "usedBy": [
+            "Quiet hours"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label value pair",
+          "description": "Field label followed by its value box. Shows 'From' or 'Until' with a required asterisk, then the time value box (208x64 unit).",
+          "usedBy": [
+            "Quiet hours time field",
+            "Quiet hours"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Time input",
+          "description": "Box (208x40) showing a time value, 22:00 for From and 07:00 for Until, with a trailing 16x16 icon. Shown as a plain box with no textbox role in the primary design.",
+          "usedBy": [
+            "Quiet hours time field",
+            "Label value pair"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Turn off button",
+          "description": "Text button (200x40) reading 'Turn off on this device' with a 16x16 icon. It is not icon-only.",
+          "usedBy": [
+            "Turn off on this device action"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Save button",
+          "description": "Text button (64x40) reading 'Save'.",
+          "usedBy": [
+            "Save action"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubNotificationSettingsDialog",
+      "file": "artboard-0.png",
+      "sha256": "aaf6b6a0ec1a2970045d8741197fbfc9fe9c50a79007946757dc45478c4b2abf",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "f086e981bf599921ad2010f898df81cfb6e7d4f876e02f33f75c045d319a5f80",
+      "width": 520,
+      "height": 960,
+      "x": 920,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "19baf0a1c9ee11bdf0995c01c3a6d837cbccc682b68b0fcf54e88758a1a045b9",
+      "width": 519,
+      "height": 77,
+      "x": 921,
+      "y": 0
+    },
+    {
+      "name": "Intro description",
+      "file": "main-0.png",
+      "sha256": "9a8081168a2f91e4ef656d18f3e22aae853ae87023ce0147b8fefdc337f74433",
+      "width": 471,
+      "height": 49,
+      "x": 945,
+      "y": 91
+    },
+    {
+      "name": "Quiet hours",
+      "file": "main-1.png",
+      "sha256": "398cee1a05c7901b04b9488b4fc31e461e1cae950413590846d1f9a6e4cebc42",
+      "width": 471,
+      "height": 139,
+      "x": 945,
+      "y": 149
+    },
+    {
+      "name": "Quiet hours time field",
+      "file": "main-2.png",
+      "sha256": "bcb5df40111dcaf609638b9d022db039a76fbde500289cd752f568bc877cdd2e",
+      "width": 214,
+      "height": 71,
+      "x": 964,
+      "y": 200
+    },
+    {
+      "name": "Last delivery status",
+      "file": "main-3.png",
+      "sha256": "918889d5fe3c052caea33c24b2349213d867b375e828ff2da5c441cd82d0b991",
+      "width": 471,
+      "height": 70,
+      "x": 945,
+      "y": 297
+    },
+    {
+      "name": "Turn off on this device action",
+      "file": "main-4.png",
+      "sha256": "eeefff1add94d34d4fe5c381c9c9c4c9248b3b65af176271c553ad5434858506",
+      "width": 204,
+      "height": 44,
+      "x": 1138,
+      "y": 900
+    },
+    {
+      "name": "Save action",
+      "file": "main-5.png",
+      "sha256": "518b98191c0390fc5c12e947b8f939692c61f5d3abfe45455514765660589cbf",
+      "width": 73,
+      "height": 44,
+      "x": 1343,
+      "y": 900
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "398cee1a05c7901b04b9488b4fc31e461e1cae950413590846d1f9a6e4cebc42",
+      "width": 471,
+      "height": 139,
+      "x": 945,
+      "y": 149
+    },
+    {
+      "name": "Quiet hours card",
+      "file": "shared-1.png",
+      "sha256": "398cee1a05c7901b04b9488b4fc31e461e1cae950413590846d1f9a6e4cebc42",
+      "width": 471,
+      "height": 139,
+      "x": 945,
+      "y": 149
+    },
+    {
+      "name": "Delivery status card",
+      "file": "shared-2.png",
+      "sha256": "918889d5fe3c052caea33c24b2349213d867b375e828ff2da5c441cd82d0b991",
+      "width": 471,
+      "height": 70,
+      "x": 945,
+      "y": 297
+    },
+    {
+      "name": "Quiet hours settings list",
+      "file": "shared-3.png",
+      "sha256": "0041e33df11052d6821c90448b3fe69b5b586d0a9c5980ea5de11288ac779783",
+      "width": 433,
+      "height": 105,
+      "x": 964,
+      "y": 166
+    },
+    {
+      "name": "Settings row",
+      "file": "shared-4.png",
+      "sha256": "cfedf8ba4c20fc7b57deb6a3d493ffe6d4bbac49b3ba8f63660a3fae566e4149",
+      "width": 433,
+      "height": 29,
+      "x": 964,
+      "y": 166
+    },
+    {
+      "name": "Quiet hours toggle",
+      "file": "shared-5.png",
+      "sha256": "054e7d3fde4f29713e67cd0e6ad1c14c86574444a1c785f4540865b8409c29c0",
+      "width": 26,
+      "height": 27,
+      "x": 964,
+      "y": 167
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-6.png",
+      "sha256": "bcb5df40111dcaf609638b9d022db039a76fbde500289cd752f568bc877cdd2e",
+      "width": 214,
+      "height": 71,
+      "x": 964,
+      "y": 200
+    },
+    {
+      "name": "Time input",
+      "file": "shared-7.png",
+      "sha256": "7b8f3aa474b085393a9e90db6271c3640f4e944483b890dddcf62e154e927d80",
+      "width": 214,
+      "height": 47,
+      "x": 964,
+      "y": 224
+    },
+    {
+      "name": "Turn off button",
+      "file": "shared-8.png",
+      "sha256": "eeefff1add94d34d4fe5c381c9c9c4c9248b3b65af176271c553ad5434858506",
+      "width": 204,
+      "height": 44,
+      "x": 1138,
+      "y": 900
+    },
+    {
+      "name": "Save button",
+      "file": "shared-9.png",
+      "sha256": "518b98191c0390fc5c12e947b8f939692c61f5d3abfe45455514765660589cbf",
+      "width": 73,
+      "height": 44,
+      "x": 1343,
+      "y": 900
+    }
+  ]
+}

@@ -1,0 +1,893 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubPlanDetailDialog",
+    "designRevision": "39c75ff1f9db27d0bbcc43a8a6cb7d44cad12c59",
+    "approvalItem": "0v33y219fd",
+    "imageFolder": "output/build-plans/HubPlanDetailDialog/run-9WEnUD",
+    "pictures": [
+      {
+        "name": "HubPlanDetailDialog",
+        "file": "artboard-0.png",
+        "sha256": "739c7cd515c6a798d6daee2404620d6a0ff08db0ca988edf6f5ee935beb8448d",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "d68b6cef7e74778eb2b720e789b9cc90d0dc1f5fb8dbb516a82e919a8852499b",
+        "width": 680,
+        "height": 434,
+        "x": 380,
+        "y": 263
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "fea019359e22bec625665b06da8240f17b5967646a34a0789aff6fd256f5ecb8",
+        "width": 678,
+        "height": 92,
+        "x": 381,
+        "y": 264
+      },
+      {
+        "name": "Stage and planning details",
+        "file": "main-0.png",
+        "sha256": "d08cae690620d81d44a7c312a2e506921abebf27f781d8d348a90c73e62bf704",
+        "width": 638,
+        "height": 58,
+        "x": 401,
+        "y": 368
+      },
+      {
+        "name": "Steps",
+        "file": "main-1.png",
+        "sha256": "55384b1de6e9ecd8de3f8e61977e82290d998d92145f2dd8c4f697cc476e3d1b",
+        "width": 638,
+        "height": 238,
+        "x": 401,
+        "y": 438
+      },
+      {
+        "name": "Close icon button",
+        "file": "shared-0.png",
+        "sha256": "42b8db2a700be91139c90ace88106821adedeb5744bebd06ad0bf28a85a5bd71",
+        "width": 40,
+        "height": 40,
+        "x": 999,
+        "y": 282
+      },
+      {
+        "name": "Steps heading",
+        "file": "shared-1.png",
+        "sha256": "596444c3872684ffb89b0bb30f8c5c3a140b41f1ebc73d5c47a8055593bb4d0c",
+        "width": 638,
+        "height": 26,
+        "x": 401,
+        "y": 438
+      },
+      {
+        "name": "Step list",
+        "file": "shared-2.png",
+        "sha256": "121249da2f811a78134cf75019707acec57fec6edb63ecab65dc3b3623ccd3ab",
+        "width": 638,
+        "height": 208,
+        "x": 401,
+        "y": 468
+      },
+      {
+        "name": "Step row",
+        "file": "shared-3.png",
+        "sha256": "24226bfcf154704e016f7911f139709306c84f18479392219cbc7fada4ab401e",
+        "width": 638,
+        "height": 52,
+        "x": 401,
+        "y": 468
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0024027000000000002,
+          "minutes": 1.4896212848666666,
+          "usage": {
+            "input_tokens": 5597,
+            "output_tokens": 3686,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008641,
+          "minutes": 3.10977935175,
+          "usage": {
+            "input_tokens": 2811,
+            "output_tokens": 1166,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0018260000000000001,
+          "minutes": 2.49357392585,
+          "usage": {
+            "input_tokens": 2720,
+            "output_tokens": 3108,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009047,
+          "minutes": 1.0654999332500001,
+          "usage": {
+            "input_tokens": 2657,
+            "output_tokens": 1278,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0004897,
+          "minutes": 1.7176319236499995,
+          "usage": {
+            "input_tokens": 2412,
+            "output_tokens": 497,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008087000000000001,
+          "minutes": 1.8277791657666667,
+          "usage": {
+            "input_tokens": 3777,
+            "output_tokens": 862,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 11.703885585133332,
+      "costUsd": 0.007295900000000001,
+      "artboard": "designs/hub-plan-detail-dialog/Desktop.html",
+      "artboardBlob": "c1f78cae38a47d89520caa6a6e4b66490cc06b87"
+    },
+    "main": [
+      {
+        "name": "HubPlanDetailDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Stage and planning details",
+        "description": "Single line of text under the dialog content area showing the plan's stage and planning details. Sits in its own block above the steps list.",
+        "usedBy": [
+          "HubPlanDetailDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Steps",
+        "description": "Section headed 'Steps · [done] of [total] complete' that lists the plan's steps in order. Each row shows a status icon and the step title. The four step rows are repeated instances of the same row, grouped here as one list.",
+        "usedBy": [
+          "HubPlanDetailDialog"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Close icon button",
+        "description": "Icon-only button with the accessible label Close, sized 32x32, containing a 16x16 svg glyph and no visible text.",
+        "usedBy": [
+          "HubPlanDetailDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Steps heading",
+        "description": "Section heading (h2) reading 'Steps · [done] of [total] complete', sized 632x16, titling the steps section.",
+        "usedBy": [
+          "Steps"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Step list",
+        "description": "Container of four step entries inside the steps section, sized 632x200.",
+        "usedBy": [
+          "Steps"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Step row",
+        "description": "Repeated entry in the step list, each sized 632x48, showing a 16x16 svg icon followed by a [step title] span.",
+        "usedBy": [
+          "Step list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Plan detail store",
+        "description": "Holds the open plan's loaded detail, loading and error state, and the last complete snapshot while a refresh runs.",
+        "usedBy": [
+          "HubPlanDetailDialog",
+          "Steps section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Plan detail API client",
+        "description": "Reads one plan's detail for the signed-in account and returns only the data that account is granted.",
+        "usedBy": [
+          "Plan detail store"
+        ],
+        "repoPath": "packages/hub/src/utils/browser-bridge/browserBridge.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Plan detail projection",
+        "description": "Combines the plan's catalog entity with its contract, stage summary and step records for the detail read.",
+        "usedBy": [
+          "Plan detail API client"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Plan step records source",
+        "description": "Validates the committed plan and turns its current steps into planning records with their done or pending state.",
+        "usedBy": [
+          "Plan detail projection"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Plan summary helper",
+        "description": "Derives the completed and total step counts, the project and state label line, and the stage detail line from plan data.",
+        "usedBy": [
+          "HubPlanDetailDialog",
+          "Steps section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Plan detail dialog controller",
+        "description": "Opens the dialog for a chosen plan, closes it on request, and clears the store so the next open starts clean.",
+        "usedBy": [
+          "HubPlanDetailDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubPlanDetailDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-plan-detail-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubPlanDetailDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e190",
+        "rect": {
+          "x": 380,
+          "y": 263,
+          "width": 680,
+          "height": 434
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-plan-detail-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 380,
+          "y": 352,
+          "width": 680,
+          "height": 345
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubPlanDetailDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e191",
+        "rect": {
+          "x": 381,
+          "y": 264,
+          "width": 678,
+          "height": 88
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-plan-detail-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubPlanDetailDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full page screenshot shows the sidebar, top bar, dashboard tiles, dialog and footer note, with no visible cut-off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "739c7cd515c6a798d6daee2404620d6a0ff08db0ca988edf6f5ee935beb8448d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e190"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+        "sha256": "d68b6cef7e74778eb2b720e789b9cc90d0dc1f5fb8dbb516a82e919a8852499b"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e191"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e191.",
+        "sha256": "fea019359e22bec625665b06da8240f17b5967646a34a0789aff6fd256f5ecb8"
+      },
+      {
+        "name": "Stage and planning details",
+        "image": "main-0.png",
+        "elementIds": [
+          "e199"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole beige block with its border and the complete single line of stage and planning text.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d08cae690620d81d44a7c312a2e506921abebf27f781d8d348a90c73e62bf704",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Steps",
+        "image": "main-1.png",
+        "elementIds": [
+          "e201"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop includes the heading and all four step rows with their status icons and titles, and the list is not clipped.",
+        "model": "claude-haiku-5-5",
+        "sha256": "55384b1de6e9ecd8de3f8e61977e82290d998d92145f2dd8c4f697cc476e3d1b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Close icon button",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e195"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the full rounded button border and the centred X glyph, with no visible clipping.",
+        "model": "claude-haiku-5-5",
+        "sha256": "42b8db2a700be91139c90ace88106821adedeb5744bebd06ad0bf28a85a5bd71",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Steps heading",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e202"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop holds only the complete bold heading text 'Steps · [done] of [total] complete' with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "596444c3872684ffb89b0bb30f8c5c3a140b41f1ebc73d5c47a8055593bb4d0c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Step list",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e203"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows all four step entries, each with its icon and [step title] span, and no other content beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "121249da2f811a78134cf75019707acec57fec6edb63ecab65dc3b3623ccd3ab",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Step row",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e204"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows one complete step entry with its 16x16 check icon followed by the [step title] span, within its bordered row.",
+        "model": "claude-haiku-5-5",
+        "sha256": "24226bfcf154704e016f7911f139709306c84f18479392219cbc7fada4ab401e",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 10,
+    "layout": 3,
+    "main": 3,
+    "shared": 4,
+    "behaviors": 6,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubPlanDetailDialog.json",
+    "artboards": [
+      {
+        "name": "Hub plan detail: desktop dialog",
+        "path": "designs/hub-plan-detail-dialog/Desktop.html",
+        "blob": "c1f78cae38a47d89520caa6a6e4b66490cc06b87"
+      },
+      {
+        "name": "Hub plan detail: phone",
+        "path": "designs/hub-plan-detail-dialog/Phone.html",
+        "blob": "33ff32434ba5cd78ff4f821b32ad75352c3f39e6"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Plan detail store",
+          "description": "Holds the open plan's loaded detail, loading and error state, and the last complete snapshot while a refresh runs.",
+          "usedBy": [
+            "HubPlanDetailDialog",
+            "Steps section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Plan detail API client",
+          "description": "Reads one plan's detail for the signed-in account and returns only the data that account is granted.",
+          "usedBy": [
+            "Plan detail store"
+          ],
+          "repoPath": "packages/hub/src/utils/browser-bridge/browserBridge.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Plan detail projection",
+          "description": "Combines the plan's catalog entity with its contract, stage summary and step records for the detail read.",
+          "usedBy": [
+            "Plan detail API client"
+          ],
+          "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Plan step records source",
+          "description": "Validates the committed plan and turns its current steps into planning records with their done or pending state.",
+          "usedBy": [
+            "Plan detail projection"
+          ],
+          "repoPath": "packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Plan summary helper",
+          "description": "Derives the completed and total step counts, the project and state label line, and the stage detail line from plan data.",
+          "usedBy": [
+            "HubPlanDetailDialog",
+            "Steps section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Plan detail dialog controller",
+          "description": "Opens the dialog for a chosen plan, closes it on request, and clears the store so the next open starts clean.",
+          "usedBy": [
+            "HubPlanDetailDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Stage and planning details",
+          "description": "Single line of text under the dialog content area showing the plan's stage and planning details. Sits in its own block above the steps list."
+        },
+        {
+          "name": "Steps",
+          "description": "Section headed 'Steps · [done] of [total] complete' that lists the plan's steps in order. Each row shows a status icon and the step title. The four step rows are repeated instances of the same row, grouped here as one list."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Close icon button",
+          "description": "Icon-only button with the accessible label Close, sized 32x32, containing a 16x16 svg glyph and no visible text.",
+          "usedBy": [
+            "HubPlanDetailDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Steps heading",
+          "description": "Section heading (h2) reading 'Steps · [done] of [total] complete', sized 632x16, titling the steps section.",
+          "usedBy": [
+            "Steps"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Step list",
+          "description": "Container of four step entries inside the steps section, sized 632x200.",
+          "usedBy": [
+            "Steps"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Step row",
+          "description": "Repeated entry in the step list, each sized 632x48, showing a 16x16 svg icon followed by a [step title] span.",
+          "usedBy": [
+            "Step list"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubPlanDetailDialog",
+      "file": "artboard-0.png",
+      "sha256": "739c7cd515c6a798d6daee2404620d6a0ff08db0ca988edf6f5ee935beb8448d",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "d68b6cef7e74778eb2b720e789b9cc90d0dc1f5fb8dbb516a82e919a8852499b",
+      "width": 680,
+      "height": 434,
+      "x": 380,
+      "y": 263
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "fea019359e22bec625665b06da8240f17b5967646a34a0789aff6fd256f5ecb8",
+      "width": 678,
+      "height": 92,
+      "x": 381,
+      "y": 264
+    },
+    {
+      "name": "Stage and planning details",
+      "file": "main-0.png",
+      "sha256": "d08cae690620d81d44a7c312a2e506921abebf27f781d8d348a90c73e62bf704",
+      "width": 638,
+      "height": 58,
+      "x": 401,
+      "y": 368
+    },
+    {
+      "name": "Steps",
+      "file": "main-1.png",
+      "sha256": "55384b1de6e9ecd8de3f8e61977e82290d998d92145f2dd8c4f697cc476e3d1b",
+      "width": 638,
+      "height": 238,
+      "x": 401,
+      "y": 438
+    },
+    {
+      "name": "Close icon button",
+      "file": "shared-0.png",
+      "sha256": "42b8db2a700be91139c90ace88106821adedeb5744bebd06ad0bf28a85a5bd71",
+      "width": 40,
+      "height": 40,
+      "x": 999,
+      "y": 282
+    },
+    {
+      "name": "Steps heading",
+      "file": "shared-1.png",
+      "sha256": "596444c3872684ffb89b0bb30f8c5c3a140b41f1ebc73d5c47a8055593bb4d0c",
+      "width": 638,
+      "height": 26,
+      "x": 401,
+      "y": 438
+    },
+    {
+      "name": "Step list",
+      "file": "shared-2.png",
+      "sha256": "121249da2f811a78134cf75019707acec57fec6edb63ecab65dc3b3623ccd3ab",
+      "width": 638,
+      "height": 208,
+      "x": 401,
+      "y": 468
+    },
+    {
+      "name": "Step row",
+      "file": "shared-3.png",
+      "sha256": "24226bfcf154704e016f7911f139709306c84f18479392219cbc7fada4ab401e",
+      "width": 638,
+      "height": 52,
+      "x": 401,
+      "y": 468
+    }
+  ]
+}

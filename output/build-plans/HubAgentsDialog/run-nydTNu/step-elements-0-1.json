@@ -1,0 +1,127 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Agent list column\",\"description\":\"Left column (360x768) listing the signed-in account's agents in four status groups, in order: Needs you, Working, Idle, Offline. Each group has an uppercase heading with its count (NEEDS YOU 1, WORKING 3, IDLE 1, OFFLINE 1) followed by that group's agent cards.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Agent card\",\"description\":\"Reusable row control (336x88) repeated once per agent across the status groups (six instances in the primary design). Each card shows the agent name, a status badge (Needs you, Working, Idle, or Offline), a one-line activity or ask summary, and a meta line with computer, model, and recency (for example, primary Mac · Opus 5.5 · 4m, or Last seen yesterday 18:40 for offline agents).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Chief of Staff chat header\",\"description\":\"Header row at the top of the chat panel (760x72) showing the Chief of Staff name, its computer and model line (primary Mac · Opus 5.5), and a Needs you status badge. This is the chat panel's own header, not the dialog or page header.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Chief of Staff message thread\",\"description\":\"Scrollable conversation area (760x560) of timestamped messages from Chief of Staff and Grok Bot. It includes the morning brief, the staging test results with the Nudge production window ask, a follow-up question about changes since the last production deploy, and a summary of the two commits, each with a time stamp.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Needs-you decision actions\",\"description\":\"Action row (760x48) with two buttons for responding to Chief of Staff's pending ask: Approve Sat 09:00 (primary, 152x40) and Not yet (80x40).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Message composer\",\"description\":\"Composer bar (760x80) for sending a message to Chief of Staff. It holds a recipient listbox showing the Chief of Staff option, a text input with the placeholder Message Chief of Staff..., and a Send icon button (40x40).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Generic box that surrounds and groups content. On the primary it shows as the box behind each agent tile and each chat message bubble.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Agent status tile\",\"description\":\"Clickable 336x88 box for one agent. Shows the agent name, a Status badge, a task line, and a meta line with machine, model and elapsed time, such as 'primary Mac · Opus 5.5 · 4m'. Appears in the NEEDS YOU, WORKING, IDLE and OFFLINE groups.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Group heading\",\"description\":\"Uppercase h3 heading that names an agent state group with its count, such as NEEDS YOU 1, WORKING 3, IDLE 1 and OFFLINE 1. Sized 336x32.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small label holding one agent state text: Needs you (80x24), Working (64x24), Idle (40x24) or Offline (56x24). Used inside agent tiles and in the Chief of Staff chat header.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Message bubble\",\"description\":\"Box holding one chat message: a paragraph of text and its timestamp, such as 22:04. Sized from 392x64 to 512x88 on the primary.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Decision action button\",\"description\":\"Text button for answering a pending decision. Two appear: one labelled Approve Sat 09:00 (152x40) and one labelled Not yet (80x40).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Message text field\",\"description\":\"Single text input (544x40) with the placeholder 'Message Chief of Staff...' for typing a message.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Recipient listbox\",\"description\":\"Listbox (104x32) with one option labelled Chief of Staff, showing which agent the message is addressed to.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Send icon button\",\"description\":\"Icon-only 40x40 button holding a 16x16 icon, with the accessible label Send, used to submit the typed message.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Close icon button\",\"description\":\"Icon-only 32x32 button holding a 16x16 icon, with the accessible label Close, placed in the dialog's top bar.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne191|-|section|dialog|||1120x832\ne192|e191|header||||1120x64\ne193|e192|div||||304x24\ne194|e193|h2|||Agents|64x24\ne195|e193|p|||3 working · 6 agents on 3 computers|224x16\ne196|e192|button||Close||32x32\ne197|e196|svg||||16x16\ne199|e191|div||||1120x768\ne200|e199|div||||360x768\ne201|e200|div||||336x120\ne202|e201|h3|||NEEDS YOU 1|336x32\ne203|e201|button||||336x88\ne204|e203|span||||312x24\ne205|e204|span|||Chief of Staff|88x16\ne206|e204|span|||Needs you|80x24\ne207|e203|span|||Asks: approve the Nudge production window, S...|312x16\ne208|e203|span|||primary Mac · Opus 5.5 · 4m|312x16\ne209|e200|div||||336x296\ne210|e209|h3|||WORKING 3|336x32\ne211|e209|button||||336x88\ne212|e211|span||||312x24\ne213|e212|span|||Grok Bot|64x16\ne214|e212|span|||Working|64x24\ne215|e211|span|||Running Nudge real-call tests on staging|312x16\ne216|e211|span|||the box · Sol 6.2 · 12m|312x16\ne217|e209|button||||336x88\ne218|e217|span||||312x24\ne219|e218|span|||Harness builder|104x16\ne220|e218|span|||Working|64x24\ne221|e217|span|||Hub home redesign mockups|312x16\ne222|e217|span|||M82 · Opus 5.5 · 38m|312x16\ne223|e209|button||||336x88\ne224|e223|span||||312x24\ne225|e224|span|||Tracker keeper|104x16\ne226|e224|span|||Working|64x24\ne227|e223|span|||Replaying spoke queues after the hub restart|312x24\ne228|e223|span|||the box · Terra 6.1 · 1h|312x16\ne229|e200|div||||336x120\ne230|e229|h3|||IDLE 1|336x32\ne231|e229|button||||336x88\ne232|e231|span||||312x24\ne233|e232|span|||Research|64x16\ne234|e232|span|||Idle|40x24\ne235|e231|span|||Last: compared voice model latency|312x16\ne236|e231|span|||primary Mac · Sonnet 5.5 · 2h|312x16\ne237|e200|div||||336x120\ne238|e237|h3|||OFFLINE 1|336x32\ne239|e237|button||||336x88\ne240|e239|span||||312x24\ne241|e240|span|||Release bot|80x16\ne242|e240|span|||Offline|56x24\ne243|e239|span|||Last seen yesterday 18:40|312x16\ne244|e239|span|||M82 · Haiku 5.5 · 1d|312x16\ne245|e199|section||||760x768\ne246|e245|header||||760x72\ne247|e246|div||||136x40\ne248|e247|h3|||Chief of Staff|136x24\ne249|e247|p|||primary Mac · Opus 5.5|136x16\ne250|e246|span|||Needs you|80x24\ne251|e245|div||||760x560\ne252|e251|div||||392x64\ne253|e252|p|||Morning brief is out. One thing needs you before 09:00.|392x48\ne254|e252|time|||22:04|40x16\ne255|e251|div||||512x88\ne256|e255|p|||Grok Bot finished the staging call tests: 6 of 6 passed. Approve the Nudge production window for Sat 09:00? Rollback is the previous deploy.|512x64\ne257|e255|time|||22:26|40x16\ne258|e251|div||||344x64\ne259|e258|p|||What changed since the last production deploy?|344x48\ne260|e258|time|||22:27|40x16\ne261|e251|div||||512x88\ne262|e261|p|||Two commits: carrier-busy retry and a copy fix. Both have passing tests and staging call recordings.|512x64\ne263|e261|time|||22:28|40x16\ne264|e245|div||||760x48\ne265|e264|button|||Approve Sat 09:00|152x40\ne266|e264|button|||Not yet|80x40\ne267|e245|div||||760x80\ne268|e267|div||||712x48\ne269|e268|div|listbox|||104x32\ne270|e269|span|option||Chief of Staff|104x32\ne271|e268|input||Message Chief of Staff...||544x40\ne272|e268|button||Send||40x40\ne273|e272|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0020957,
+    "minutes": 0.7392507479166666,
+    "usage": {
+      "input_tokens": 5002,
+      "output_tokens": 3191,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Agent list column",
+        "ids": [
+          "e200"
+        ]
+      },
+      {
+        "name": "Agent card",
+        "ids": [
+          "e203"
+        ]
+      },
+      {
+        "name": "Chief of Staff chat header",
+        "ids": [
+          "e246"
+        ]
+      },
+      {
+        "name": "Chief of Staff message thread",
+        "ids": [
+          "e251"
+        ]
+      },
+      {
+        "name": "Needs-you decision actions",
+        "ids": [
+          "e264"
+        ]
+      },
+      {
+        "name": "Message composer",
+        "ids": [
+          "e267"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e255"
+        ]
+      },
+      {
+        "name": "Agent status tile",
+        "ids": [
+          "e203"
+        ]
+      },
+      {
+        "name": "Group heading",
+        "ids": [
+          "e202"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e206"
+        ]
+      },
+      {
+        "name": "Message bubble",
+        "ids": [
+          "e255"
+        ]
+      },
+      {
+        "name": "Decision action button",
+        "ids": [
+          "e265"
+        ]
+      },
+      {
+        "name": "Message text field",
+        "ids": [
+          "e271"
+        ]
+      },
+      {
+        "name": "Recipient listbox",
+        "ids": [
+          "e269"
+        ]
+      },
+      {
+        "name": "Send icon button",
+        "ids": [
+          "e272"
+        ]
+      },
+      {
+        "name": "Close icon button",
+        "ids": [
+          "e196"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
