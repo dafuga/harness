@@ -111,10 +111,33 @@ export function phoneFacts(part: PartRows, phone: Exclude<PhoneDesign, { reason:
 	return facts;
 }
 
+/** Whether a phone sight element lies inside any phone-only layout box (such as PhoneTabBar). */
+function inLayoutBoxes({ edges: [left, top, right, bottom] }: DesignSeen, boxes: DesignBox[]) {
+	return boxes.some(
+		(box) =>
+			left >= box.x - 2 &&
+			top >= box.y - 2 &&
+			right <= box.x + box.width + 2 &&
+			bottom <= box.y + box.height + 2
+	);
+}
+
+/** A phone artboard without rows drawn inside phone-only layout parts, for section ownership. */
+function withoutPhoneLayouts(sight: DesignSight, parts: PartRows[]): DesignSight {
+	const boxes = parts.flatMap((part) => (part.phoneOnly && part.box ? [part.box] : []));
+	if (!boxes.length) return sight;
+	return {
+		...sight,
+		texts: sight.texts.filter((seen) => !inLayoutBoxes(seen, boxes)),
+		controls: sight.controls.filter((seen) => !inLayoutBoxes(seen, boxes))
+	};
+}
+
 /**
  * Pure: the build's rows with the phone facts of each page and the share of each section, or
- * with why there are none. A section is judged on the rows it owns before the page is built;
- * the page keeps the whole artboard, where alone the order across sections can be seen.
+ * with why there are none. A section is judged on the rows it owns outside phone-only layouts
+ * before the page is built; the page keeps the whole artboard, where alone the order across
+ * sections and phone layouts can be seen.
  */
 export function withPhone<Rows extends BuildRows>(
 	rows: Rows,
@@ -124,7 +147,7 @@ export function withPhone<Rows extends BuildRows>(
 ): Rows {
 	if ('reason' in phone) return { ...rows, phone: phone.reason };
 	const { width, height } = phone;
-	const drawn = phoneRows(phone.sight);
+	const drawn = phoneRows(withoutPhoneLayouts(phone.sight, rows.parts));
 	const owners = phoneOwners(rows.parts, sections, drawn);
 	const shares = pageShares(sections, drawn, owners);
 	const named = new Set(sections.map((section) => section.name));
