@@ -18,7 +18,7 @@ Main page components
 Shared components
 | Part | What it does | Used by | Decision | Design library match | Image |
 | --- | --- | --- | --- | --- | --- |
-| Status chip | Reuse the shared chip for the shown short status labels. Preserve each label, leading icon or dot, and semantic tone. | Attention status chips | reuse | HubAboutPage/StatusChip | [View](./shared-1.png) |
+| Status chip | Extend the existing shared StatusChip with the opt-in 34px Alerts variant and four semantic states. Preserve the About text-only default and its tests. | Attention status chips | adapt | HubAboutPage/StatusChip | [View](./shared-1.png) |
 | Status badge | Compact text label showing an agent's state inside its card, such as "Working", "Needs you", "Idle", or "Offline". | Agent card | new | — | [View](./shared-2.png) |
 | Card frame | Rectangular box that wraps a group of agent content and separates it from the page background. | Agent card | new | — | [View](./shared-3.png) |
 | Agent card | Specific card built on the card frame for one agent. It shows a two-letter avatar, the agent name with a status badge, a meta line (such as the session watch or last-active text or an "Asked:" question), and a full-width Open chat button. | Agent cards list | new | — | [View](./shared-4.png) |

@@ -389,7 +389,7 @@
     "shared": [
       {
         "name": "Status chip",
-        "description": "Reuse the shared chip for the shown short status labels. Preserve each label, leading icon or dot, and semantic tone.",
+        "description": "Extend the shared StatusChip with an opt-in Alerts variant. Preserve the About text-only default exactly, including its original example and tests. Alerts have 34px height and an aria-hidden monitor, dot, bell, or login glyph. Use four semantic values for overloaded, needs-you, reminders and login, with the same shared warning colors for overloaded and reminders as the board. Use Hub theme tokens. Export a page-specific example showing the Laptop overloaded Alerts state while keeping the About example unchanged. Add coverage for all four states and the default.",
         "usedBy": [
           "Attention status chips"
         ],
@@ -663,7 +663,36 @@
         "artboardIndex": 0,
         "image": "main-0.png"
       }
-    ]
+    ],
+    "change": {
+      "rows": [
+        {
+          "part": "Status chip",
+          "action": "adapt",
+          "unit": "hub.component.shared-primitives-status-chip",
+          "source": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+          "contract": "specification/units/hub.component.shared-primitives-status-chip.json",
+          "tests": [
+            "packages/hub/test/components/shared-primitives/status-chip.test.ts"
+          ],
+          "reason": "The approved Agents chips reuse the shared unit with an opt-in visual variant.",
+          "users": [],
+          "compatibility": {
+            "statement": "Existing About calls using text alone retain the same DOM, styling, accessibility and default example. Only an explicitly selected Alerts variant accepts an alert kind and renders a glyph."
+          }
+        },
+        {
+          "part": "Add agent button",
+          "action": "keep",
+          "source": "packages/hub/src/components/shared-primitives/AddAgentButton.svelte"
+        },
+        {
+          "part": "Open chat button",
+          "action": "keep",
+          "source": "packages/hub/src/components/shared-primitives/OpenChatButton.svelte"
+        }
+      ]
+    }
   },
   "check": {
     "passed": true,
