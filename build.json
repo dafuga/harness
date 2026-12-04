@@ -3305,6 +3305,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): e3 [example] expected: text \"Add login\" visible to a person; seen: not in the page | e5 [look] expected: the icon (e5) drawn in rgb(26,35,48), as the design has it; seen: drawn in rgb(86,96,106) | e2 [style] expected: padding 20px 28px 20px 28px, 639x77px, as the design draws this part (e2); seen: padding 22px 24px 18px 24px, 639x88px | e4 [style] expected: padding 1px 6px 1px 6px, as the design draws button \"Close\"; seen: no padding | layout-1.png [picture] expected: the part 639x77 px, the size the design crop draws it (each side within 2px or 4%); seen: 639x88 px | layout-1.png [picture] expected: the content (text and icons) 583x36 px at 28,20 from its top left corner, as in the design crop; seen: 591x46 px at 24,22 from its top left corner | layout-1.png [picture] expected: text and icons as heavy as in the design crop: 608.6 pixels of full contrast against the background (within 15%); seen: 1824.6 pixels: 200% heavier (bolder, larger or darker) | layout-1.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 43% without one, mostly within 571x20 px at 28,30 of the part: another shape, size, weight, colour or place",
             "cause": "differs",
             "minutes": 0.07015029098333332
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-eg64dyvrsq-page-header for hub.component.shared-primitives-page-header at 2a86550b9db0858fa9d2d5e0b8789aaa163b17d4",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03495099999999996
           }
         ],
         "action": "edit",
