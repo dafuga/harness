@@ -1,0 +1,138 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubAboutPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x2000\ne2|e1|aside||||224x2000\ne3|e2|nav||App navigation||192x280\ne4|e3|ul||||192x280\ne5|e4|li||||192x40\ne6|e5|a||||192x40\ne7|e6|svg||||16x16\ne9|e6|span|||Home|40x24\ne10|e4|li||||192x40\ne11|e10|a||||192x40\ne12|e11|svg||||16x16\ne14|e11|span|||Tasks|40x24\ne15|e4|li||||192x40\ne16|e15|a||||192x40\ne17|e16|svg||||16x16\ne20|e16|span|||Reminders|72x24\ne21|e4|li||||192x40\ne22|e21|a||||192x40\ne23|e22|svg||||16x16\ne26|e22|span|||Agents|48x24\ne27|e4|li||||192x40\ne28|e27|a||||192x40\ne29|e28|svg||||16x16\ne31|e28|span|||Projects|56x24\ne32|e4|li||||192x40\ne33|e32|a||||192x40\ne34|e33|svg||||16x16\ne37|e33|span|||Scheduled|72x24\ne38|e4|li||||192x40\ne39|e38|a||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|32x24\ne44|e2|div||||192x40\ne45|e44|a||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|56x24\ne51|e1|div||||1224x2000\ne52|e51|header||||1224x64\ne53|e52|a||||96x24\ne54|e53|svg||||24x24\ne57|e53|span|||Harness|64x24\ne58|e52|nav||Page||272x40\ne59|e58|a|||How it works|88x24\ne60|e58|a|||Download|64x24\ne61|e58|a|||Log in|72x40\ne62|e51|section||||1224x464\ne63|e62|div||||544x360\ne64|e63|p|||FOR PEOPLE WHO BUILD SOFTWARE WITH CODING AGENTS|544x16\ne65|e63|h1|||Build with agents.|544x104\nt49|e65|text|||Build with agents.|368x56\ne66|e65|span|||Ship what you can prove.|472x104\ne67|e63|p|||Harness gives every project a clear shape (small focused files, generators and specs) and runs each change as a loop: a failing test first, |544x112\ne68|e63|div||||544x40\ne69|e68|a|||Log in|72x40\ne70|e68|button|||Mac app coming soon|176x40\ne71|e63|p|||Mac app · Shared projects in any browser · iPhone app coming soon|544x24\ne72|e62|div||||544x312\ne73|e72|div||||544x56\ne74|e73|span|||Harness loop · checkout-flow|200x24\ne75|e72|div||||544x56\ne76|e75|span|||Spec: customers can check out|200x24\ne77|e75|span|||spec|48x24\ne78|e72|div||||544x56\ne79|e78|span|||Failing test recorded first|160x24\ne80|e78|span|||red|40x24\ne81|e72|div||||544x56\ne82|e81|span|||Repair passes the same test|184x24\ne83|e81|span|||green|56x24\ne84|e72|div||||544x56\ne85|e84|span|||Audit, tests and screenshots|192x24\ne86|e84|span|||proof|48x24\ne87|e72|p|||Every change carries its own evidence.|544x48\ne88|e51|section||||1224x376\ne89|e88|p|||HOW IT WORKS|1144x16\ne90|e88|h2|||From an idea to a proven change in three steps|1144x40\ne91|e88|div||||1144x184\ne92|e91|article||||368x184\ne93|e92|span|||1|32x32\ne94|e92|h3|||Describe the change|328x24\ne95|e92|p|||Write the goal as a short spec. Harness generators lay out the files the way your project expects, so nothing starts from a blank page.|328x72\ne96|e91|article||||368x184\ne97|e96|span|||2|32x32\ne98|e96|h3|||Run the loop|328x24\ne99|e96|p|||Your agent works in small steps: it records a failing test first, then repairs the code until that same, unchanged test passes.|328x72\ne100|e91|article||||368x184\ne101|e100|span|||3|32x32\ne102|e100|h3|||Ship the proof|328x24\ne103|e100|p|||Each change lands with its tests, audit and screenshots attached. Reviewers see what was proven, not just what was claimed.|328x72\ne104|e51|section||||1224x448\ne105|e104|p|||WHY HARNESS|1144x16\ne106|e104|h2|||Built for people and agents working together|1144x40\ne107|e104|div||||1144x264\ne108|e107|article||||560x128\ne109|e108|h3|||One structure agents can follow|520x24\ne110|e108|p|||Generators, specs and audit limits keep files small and predictable, so an agent reads the project the way you do.|520x48\ne111|e107|article||||560x128\ne112|e111|h3|||Proof, not promises|520x24\ne113|e111|p|||Loops keep the failing run, the repair and the passing run, with fresh screenshots for every UI change.|520x48\ne114|e107|article||||560x128\ne115|e114|h3|||Shared with your team|520x24\ne116|e114|p|||Invite readers, commenters and writers. Everyone browses the same pages, components and history.|520x48\ne117|e107|article||||560x128\ne118|e117|h3|||On your Mac and in the browser|520x24\ne119|e117|p|||The Mac app runs your local projects with your agents. Shared projects open in any browser, with iPhone next.|520x48\ne120|e51|section||||1224x392\ne121|e120|div||||1144x296\ne122|e121|p|||DOWNLOAD|96x24\ne123|e121|h2|||Get Harness on your Mac|344x40\ne124|e121|p|||The desktop app opens your projects, runs loops with your coding agents and keeps shared projects in sync with this Hub.|560x48\ne125|e121|div||||360x40\ne126|e125|button|||Mac app coming soon|176x40\ne127|e125|span|||iPhone app · Coming soon|176x24\ne128|e121|p|||The Mac build is being prepared and will be posted here.|368x24\ne129|e51|footer||||1224x104\ne130|e129|div||||392x48\ne131|e130|div||||392x24\ne132|e131|svg||||24x24\ne135|e131|span|||Harness|64x24\ne136|e130|p|||Structure, loops and proof for software built with coding agents.|392x24\ne137|e129|nav||Footer||272x40\ne138|e137|a|||How it works|88x24\ne139|e137|a|||Download|64x24\ne140|e137|a|||Log in|72x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"HubAboutPage: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|header||||392x96\\ne2|e1|div||||360x48\\ne3|e2|a|||Harness|104x48\\nt3|e3|text|||Harness|72x24\\ne4|e3|svg||||24x24\\ne7|e2|a|||Log in|80x48\\ne8|e1|nav||Page sections||376x48\\ne9|e8|a|||How it works|104x48\\ne10|e8|a|||Download|88x48\\ne11|-|main||||392x2144\\ne12|e11|section||||368x592\\ne13|e12|p|||FOR PEOPLE WHO BUILD SOFTWARE WITH CODING AGENTS|336x32\\ne14|e12|h1|||Build with agents.|336x64\\nt13|e14|text|||Build with agents.|224x32\\ne15|e14|span|||Ship what you can prove.|288x64\\ne16|e12|p|||Harness gives every project a clear shape (small focused files, generators and specs) and runs each change as a loop: a failing test first, |336x96\\ne17|e12|div||||336x48\\ne18|e17|a|||Log in|80x48\\ne19|e17|button|||Mac app coming soon|184x48\\ne20|e12|p|||Mac app · Shared projects in any browser · iPhone app coming soon|336x40\\ne21|e12|div||||336x248\\ne22|e21|p|||Harness loop · checkout-flow|304x24\\ne23|e21|div||||304x160\\ne24|e23|div||||304x40\\ne25|e24|span|||Spec: customers can check out|232x16\\ne26|e24|span|||spec|40x24\\ne27|e23|div||||304x40\\ne28|e27|span|||Failing test recorded first|240x16\\ne29|e27|span|||red|32x24\\ne30|e23|div||||304x40\\ne31|e30|span|||Repair passes the same test|232x16\\ne32|e30|span|||green|48x24\\ne33|e23|div||||304x40\\ne34|e33|span|||Audit, tests and screenshots|232x16\\ne35|e33|span|||proof|48x24\\ne36|e21|p|||Every change carries its own evidence.|304x16\\ne37|e11|section||||368x456\\ne38|e37|p|||HOW IT WORKS|336x16\\ne39|e37|h2|||From an idea to a proven change in three steps|336x48\\ne40|e37|div||||336x344\\ne41|e40|div||||336x120\\ne42|e41|span|||1|32x32\\ne43|e41|div||||272x96\\ne44|e43|h3|||Describe the change|272x16\\ne45|e43|p|||Write the goal as a short spec. Harness generators lay out the files the way your project expects, so nothing starts from a blank page.|272x72\\ne46|e40|div||||336x104\\ne47|e46|span|||2|32x32\\ne48|e46|div||||272x80\\ne49|e48|h3|||Run the loop|272x16\\ne50|e48|p|||Your agent works in small steps: it records a failing test first, then repairs the code until that same, unchanged test passes.|272x56\\ne51|e40|div||||336x104\\ne52|e51|span|||3|32x32\\ne53|e51|div||||272x80\\ne54|e53|h3|||Ship the proof|272x24\\ne55|e53|p|||Each change lands with its tests, audit and screenshots attached. Reviewers see what was proven, not just what was claimed.|272x56\\ne56|e11|section||||368x552\\ne57|e56|p|||WHY HARNESS|336x16\\ne58|e56|h2|||Built for people and agents working together|336x48\\ne59|e56|div||||336x440\\ne60|e59|div||||336x104\\ne61|e60|h3|||One structure agents can follow|304x16\\ne62|e60|p|||Generators, specs and audit limits keep files small and predictable, so an agent reads the project the way you do.|304x56\\ne63|e59|div||||336x104\\ne64|e63|h3|||Proof, not promises|304x24\\ne65|e63|p|||Loops keep the failing run, the repair and the passing run, with fresh screenshots for every UI change.|304x56\\ne66|e59|div||||336x104\\ne67|e66|h3|||Shared with your team|304x16\\ne68|e66|p|||Invite readers, commenters and writers. Everyone browses the same pages, components and history.|304x56\\ne69|e59|div||||336x104\\ne70|e69|h3|||On your Mac and in the browser|304x16\\ne71|e69|p|||The Mac app runs your local projects with your agents. Shared projects open in any browser, with iPhone next.|304x56\\ne72|e11|section||||368x264\\ne73|e72|p|||DOWNLOAD|336x16\\ne74|e72|h2|||Get Harness on your Mac|336x24\\ne75|e72|p|||The desktop app opens your projects, runs loops with your coding agents and keeps shared projects in sync with this Hub.|336x56\\ne76|e72|div||||336x48\\ne77|e76|button|||Mac app coming soon|184x48\\ne78|e72|p|||The Mac build is being prepared and will be posted here.|336x16\\ne79|e72|div||||336x24\\ne80|e79|span|||iPhone app · Coming soon|160x24\\ne81|-|footer||||392x160\\ne82|e81|p|||Harness|360x24\\ne83|e81|p|||Structure, loops and proof for software built with coding agents.|360x40\\ne84|e81|nav||Footer||376x48\\ne85|e84|a|||How it works|104x48\\ne86|e84|a|||Download|88x48\\ne87|e84|a|||Log in|56x48\"}]\nPage sections [\"HubAboutPage\",\"Sidebar\",\"Phone tab bar\",\"Top bar\",\"Hero\",\"Loop preview\",\"How it works\",\"Why Harness\",\"Download\",\"Footer\",\"Log in link\",\"Mac app download button\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0081035,
+    "minutes": 1.0772076479166666,
+    "usage": {
+      "input_tokens": 6435,
+      "output_tokens": 14920,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Link list",
+        "description": "Navigation element holding three text links (How it works, Download, Log in). It appears in the top bar and in the footer.",
+        "usedBy": [
+          "Top bar",
+          "Footer"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Text link",
+        "description": "Anchor showing plain visible text: How it works, Download, or Log in. It is the repeated row of the link list and also the Log in control.",
+        "usedBy": [
+          "Link list",
+          "Log in link"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Coming-soon button",
+        "description": "Button, 176x40, labeled 'Mac app coming soon'. It appears in the hero and in the download section.",
+        "usedBy": [
+          "Hero",
+          "Download",
+          "Mac app download button"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Card frame",
+        "description": "Generic bordered or filled box that wraps grouped content such as a heading, paragraph or rows. The specific cards below are built from it.",
+        "usedBy": [
+          "Loop trace card",
+          "Step card",
+          "Feature card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Loop trace card",
+        "description": "Card built from Card frame, sized 544x312. It shows a title line 'Harness loop · checkout-flow', the loop step list, and a closing caption 'Every change carries its own evidence.'",
+        "usedBy": [
+          "Loop preview"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Loop step list",
+        "description": "Group of four repeated step rows inside the loop trace card: spec, failing test, repair and audit.",
+        "usedBy": [
+          "Loop trace card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Loop step row",
+        "description": "Repeated row that pairs a step label, such as 'Failing test recorded first', with a status chip value, such as 'red'. It is a label and value pair.",
+        "usedBy": [
+          "Loop step list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Status chip",
+        "description": "Small tag, 24 px tall, showing one short word: spec, red, green or proof.",
+        "usedBy": [
+          "Loop step row"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Section heading",
+        "description": "Second-level heading (h2) that opens a page section's content, such as 'From an idea to a proven change in three steps', 'Built for people and agents working together' or 'Get Harness on your Mac'.",
+        "usedBy": [
+          "How it works",
+          "Why Harness",
+          "Download"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Step card",
+        "description": "Card built from Card frame, sized 368x184. It shows a 32x32 numbered marker (1, 2 or 3), a heading and a paragraph.",
+        "usedBy": [
+          "How it works"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Feature card",
+        "description": "Card built from Card frame, sized 560x128. It shows a heading and a paragraph describing one Harness capability.",
+        "usedBy": [
+          "Why Harness"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

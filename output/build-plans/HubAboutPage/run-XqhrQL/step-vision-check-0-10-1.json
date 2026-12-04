@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Link list\",\"description\":\"Navigation element holding three text links (How it works, Download, Log in). It appears in the top bar and in the footer.\",\"contains\":[\"a: How it works\",\"a: Download\",\"a: Log in\"],\"holdsWhole\":[\"nav\"],\"enlarged\":2},{\"name\":\"Text link\",\"description\":\"Anchor showing plain visible text: How it works, Download, or Log in. It is the repeated row of the link list and also the Log in control.\",\"contains\":[\"a: How it works\"],\"holdsWhole\":[\"a\"],\"enlarged\":5},{\"name\":\"Coming-soon button\",\"description\":\"Button, 176x40, labeled 'Mac app coming soon'. It appears in the hero and in the download section.\",\"contains\":[\"button: Mac app coming soon\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"Card frame\",\"description\":\"Generic bordered or filled box that wraps grouped content such as a heading, paragraph or rows. The specific cards below are built from it.\",\"contains\":[\"h3: One structure agents can follow\",\"p: Generators, specs and audit limits keep files sm\"],\"holdsWhole\":[\"article\"]},{\"name\":\"Loop trace card\",\"description\":\"Card built from Card frame, sized 544x312. It shows a title line 'Harness loop · checkout-flow', the loop step list, and a closing caption 'Every change carries its own evidence.'\",\"contains\":[\"span: Harness loop · checkout-flow\",\"span: Spec: customers can check out\",\"span: spec\",\"span: Failing test recorded first\",\"span: red\",\"span: Repair passes the same test\",\"span: green\",\"span: Audit, tests and screenshots\",\"span: proof\",\"p: Every change carries its own evidence.\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "1872576e94467b541d8d298f5b3bba94fc9362caf48fe463bf4430f890c1b42c",
+      "2f3ece37c31bd700511e80f9f18cc47ea0ebfe4b66aed19d088a29d3e2c06557",
+      "b9c777572cb58a71da1c77f62c8020361b0af9179af5c99d370c121eb6ac5309",
+      "419d917ba4d95d69f391e40d6e6ba85da5e04d466ba780d6d6f0f34c472b2a9a",
+      "876942192d4b477ee01a16cb5c61dfb8097b810b885550c9d800fb6e089672e0"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.000839,
+    "minutes": 0.09959734513333339,
+    "usage": {
+      "input_tokens": 3350,
+      "output_tokens": 1008,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Link list",
+        "problem": "none",
+        "reason": "Shows all three links (How it works, Download, Log in) inside the nav, with no cut-off and no neighbouring content."
+      },
+      {
+        "name": "Text link",
+        "problem": "none",
+        "reason": "Shows the complete 'How it works' text link with no clipping and nothing beside it."
+      },
+      {
+        "name": "Coming-soon button",
+        "problem": "none",
+        "reason": "Shows the full bordered button labeled 'Mac app coming soon' with its edges visible and no extra content."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Shows the whole bordered card with its heading and paragraph, with rounded corners and bottom edge intact."
+      },
+      {
+        "name": "Loop trace card",
+        "problem": "none",
+        "reason": "Shows the whole card: title line, four step rows with chips, and the closing caption, with the card border visible on all sides."
+      }
+    ]
+  },
+  "validation": "passed"
+}
