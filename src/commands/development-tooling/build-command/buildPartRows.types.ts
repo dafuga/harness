@@ -181,6 +181,8 @@ export interface SlotPlace {
 
 /** Every part's rows, fixed before any worker starts, and the data rows no part holds. */
 export interface BuildRows extends ReadRows {
+	/** The plan’s page, used to select a shared part’s example for this crop. */
+	pageName?: string;
 	parts: PartRows[];
 	page: PlanPart[];
 	/** Why no look facts were written: no part can pass, and the build stops before part work. */

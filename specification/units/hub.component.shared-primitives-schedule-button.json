@@ -22,6 +22,12 @@
 				"name": "ScheduleButton.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "ScheduleButton.onclick",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [

@@ -53,6 +53,7 @@ export async function openPartRenderer(
 			const module = await server.ssrLoadModule('/' + relative(root, join(repo, target)));
 			return {
 				example: module.example as PartProps | undefined,
+				examples: module.examples as Record<string, PartProps> | undefined,
 				html: (props: PartProps) => render(module.default, { props })
 			};
 		},
