@@ -10,7 +10,24 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('ItemRow shows its design', () => {
-	const { body } = render(ItemRow, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('ItemRow shows its title, meta and status from two different prop sets', () => {
+	const design = render(ItemRow, {
+		props: {
+			title: 'Approve the Atlas release candidate',
+			meta: 'Atlas · asked 40 min ago',
+			status: 'Needs you'
+		}
+	});
+	expect(visibleText(design.body)).toBe(
+		'Approve the Atlas release candidate Atlas · asked 40 min ago Needs you'
+	);
+
+	const other = render(ItemRow, {
+		props: {
+			title: 'Review the billing export',
+			meta: 'Finance · asked 2 h ago',
+			status: 'Blocked'
+		}
+	});
+	expect(visibleText(other.body)).toBe('Review the billing export Finance · asked 2 h ago Blocked');
 });
