@@ -1,0 +1,1 @@
+{"name":"device-access-1","page":"NewDeviceAccessDialog","target":"packages/hub/src/components/accounts-access/NewDeviceAccessDialog.svelte","parts":["Touch ID confirm button"],"budgetUsd":0.5,"concurrency":3,"goal":"Build the approved NewDeviceAccessDialog design as a presentation fixture with a caller-owned callback and no live device access","owner":"s7weq1"}
