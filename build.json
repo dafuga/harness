@@ -3253,7 +3253,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.025698274999999996,
   "taskBuild": {
@@ -3297,7 +3297,10 @@
         "task": "build-0s5hxmrygz-social-sign-in-button",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-social-sign-in-button",
+        "registered": "11af310e114c09a30facee41f98f792010aadbc0",
+        "scaffold": "atomic"
       },
       {
         "name": "Harness logo",
@@ -3340,7 +3343,10 @@
         "task": "build-0s5hxmrygz-hub-sign-in-sign-in-helper-text",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text",
+        "registered": "11af310e114c09a30facee41f98f792010aadbc0",
+        "scaffold": "atomic"
       },
       {
         "name": "HubSignInPage",
@@ -3359,6 +3365,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
