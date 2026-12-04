@@ -62,7 +62,7 @@
 			},
 			{
 				"name": "PageHeader.variant",
-				"type": "'panel' | 'dialog' | 'page' | 'title' | 'toolbar'",
+				"type": "'panel' | 'dialog' | 'page' | 'title' | 'toolbar' | 'takeover'",
 				"required": false,
 				"default": "panel",
 				"description": "Page, dialog, panel, title-only crop, or a toolbar with leading and trailing controls. Defaults to panel."
