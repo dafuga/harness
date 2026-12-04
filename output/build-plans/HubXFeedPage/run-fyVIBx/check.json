@@ -1,0 +1,194 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubXFeedPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full page screenshot shows the sidebar with all nav links and Settings, the X feed heading, the tab bar, and the Following card with its three posts. Nothing is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "09adbcbf9a8e2eb5d48b6405dca30ad5bee74d6fae3c6853dc6f32e26359a98e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "1a12bd6919aa499bdc36ee8b66e251c10415231b9283904b28f5dd9552b7831d"
+    },
+    {
+      "name": "Feed header",
+      "image": "main-0.png",
+      "elementIds": [
+        "e41"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the 'X feed' h1 and the full five-button tab bar with its border and rounded container. Nothing from outside the header is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "30690e022a1bdfe8fcd551c775cf7043a3205bc91f1d540fb96de1cb67cbf1ca",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Feed tab bar",
+      "image": "main-1.png",
+      "elementIds": [
+        "e43"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows all five segmented tabs (Following, For You, Mentions, Bookmarks, List posts) with the active Following state and the container border intact.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3fd75d312a0898f59264e4ec9bccf39f7f1b53b858a4073303e11f35eb250cc9",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Feed post list section",
+      "image": "main-2.png",
+      "elementIds": [
+        "e49"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the 'Following' h2, the bordered card container, and all three post entries (Maya Chen, Owen Reyes, Priya Nair) with their bodies. The section is complete.",
+      "model": "claude-haiku-5-5",
+      "sha256": "57a4d418b985487bb8933bcbf45832967658ac727ae10784d8b9bba317d1b034",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Feed post card",
+      "image": "main-3.png",
+      "elementIds": [
+        "e51"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows one intact post item: author display name, @-handle, the arrow icon, and the full body text, with its bottom divider. Repeated instances are not needed for a representative card.",
+      "model": "claude-haiku-5-5",
+      "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e42"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete 'X feed' heading text with a small margin and no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "200bb1d034a3322e09095f3c90ad3949249db807daa3ecdabf52aa11aa107cdd",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Tab button",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e44"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole Following button with its fill and its single label, nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c7f6969ba7df575ff223236e5b60cf6993d8154cc7bb4957e1ce7f265740ed27",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Post list",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e51",
+        "e58",
+        "e65"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows all three entries (Maya Chen, Owen Reyes, Priya Nair) with their dividers and full text, with no entry cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3fc1c2179ba20f8271b3aafbf7c7b65f65c5ec9c823b73b9f8d360af0276482b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Post list row",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e52",
+        "e57"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The crop shows the full entry: the bold author name 'Maya Chen', the handle '(@mayachen_dev)', the link icon, and the complete post text. Nothing else is included beyond a small margin.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a89d2be72ddba032d95783ebb0eddca4c7ce08a4a1406559c24fa1d5164cfd03",
+      "priorFailures": [
+        "unrelated: Post list row has the same picture as Post summary card: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e51"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The crop shows the full card: the same author link and complete post text on a tinted fill, with the card's top and bottom edges visible. No neighbouring content appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+      "priorFailures": [
+        "unrelated: Card frame has the same picture as Post list row: each part must picture its own element."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Post summary card",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e51"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole post card: the author line with name, handle and trailing icon, plus the body text, framed by the card's top and bottom rules. Nothing beside the card appears. The trailing icon is a diagonal arrow rather than the check icon the description names, but it is still the card's own icon.",
+      "model": "claude-haiku-5-5",
+      "sha256": "53d1a37615cc93555b1ee0a882e9a8287f7cc04e07843a11fea5f7fa7b9bf220",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 12,
+  "layout": 1,
+  "main": 5,
+  "shared": 6,
+  "behaviors": 6,
+  "chargedAttempts": 9
+}

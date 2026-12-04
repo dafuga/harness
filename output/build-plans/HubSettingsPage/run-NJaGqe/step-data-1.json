@@ -1,0 +1,69 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubArtifactCommit.ts: Report a creation commit only when bounded artifact history shows one complete introduction.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.ts: hub Design Canvases\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntityContract.ts: Prefer the plan contract, otherwise hash the registered unit contract.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts: Check PNG structure and bounded decompressed scanlines before exposing dimensions.\n- packages/hub/src/routes/api/[...path]/hubCache.ts: Provide disposable projection caching in R2 or an in-memory fallback.\n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/development-tooling/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/networking-security/hub-catalog/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/controllers/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubAttachedRecord.ts: Validate the original record and its manifest identity and file declarations before projecting it.\n- packages/hub/src/utils/browser-bridge/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/browser-bridge/browserEvidenceReads.ts: Use the project permission guard for evidence and verified artifact requests.\n- packages/hub/src/utils/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/utils/networking-security/hub-designs/design.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, a\n- packages/hub/src/utils/networking-security/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/utils/verification-evidence/authConfig.ts: Validate supplied authentication settings and disable unavailable integrations without fallback credentials.\n- packages/hub/src/utils/verification-evidence/hubAttachedRecord.ts: Validate the original record and its manifest identity and file declarations before projecting it.\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\nApproved primary design for HubSettingsPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||224x640\ne3|e1|div||||1224x640\ne4|e3|header||||1224x96\ne5|e4|a|||Back to project|112x16\nt5|e5|text|||Back to project|96x16\ne6|e5|svg||||16x16\ne8|e4|h1|||Settings|1144x24\ne9|e3|main||||1224x208\ne10|e9|section||||720x160\ne11|e10|h2|||Agents|680x24\ne12|e10|div||||680x56\ne13|e12|label|||Design options|104x24\ne14|e12|div||||240x40\ne15|e14|select||||216x40\ne17|e14|svg||||16x16\ne19|e10|p|||How many designs a Plan of a page, shell or component asks for. Kept on this device.|680x24\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Hub settings: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|header||||392x112\\ne2|e1|a|||Back to project|128x48\\nt2|e2|text|||Back to project|96x16\\ne3|e2|svg||||16x16\\ne5|e1|h1|||Settings|360x32\\ne6|-|main||||392x224\\ne7|e6|section||||360x192\\ne8|e7|h2|||Agents|328x24\\ne9|e7|span|||Design options|328x16\\ne10|e7|div|combobox|Design options||328x48\\ne11|e10|span|||3 designs|328x48\\ne12|e10|svg||||16x16\\ne14|e7|p|||How many designs a Plan of a page, shell or component asks for. Kept on this device.|328x40\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0017467,
+    "minutes": 1.0506213145833334,
+    "usage": {
+      "input_tokens": 5127,
+      "output_tokens": 2468,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Agent design-options store",
+        "description": "Holds the device-local design-count setting shown under Agents and keeps it across visits. The Kept on this device note means it is never sent to the server.",
+        "usedBy": [
+          "Hub settings page Agents section",
+          "Design options select"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Design-count option helper",
+        "description": "Builds the selectable design counts and the matching 'N designs' value text, and checks that a chosen count is allowed.",
+        "usedBy": [
+          "Design options select",
+          "Selected design-count value display"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Set design-count action",
+        "description": "Validates a newly chosen design count from the select and writes it to the device-local store.",
+        "usedBy": [
+          "Design options select change handler"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Project page context for back link",
+        "description": "Supplies the current project so the Back to project link can return to that project's page.",
+        "usedBy": [
+          "Back to project link"
+        ],
+        "repoPath": "packages/hub/src/utils/browserContext.ts",
+        "status": "exists"
+      }
+    ]
+  },
+  "validation": "passed"
+}

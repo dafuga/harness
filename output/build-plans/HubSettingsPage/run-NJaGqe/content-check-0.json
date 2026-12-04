@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Select field",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e15"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "clipped",
+      "reason": "The crop shows the left edge and the '3 designs' text, but the right end of the select and its 16x16 chevron icon are cut off at the crop edge.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a4e9aec9992503342d581a73c41f9c37d0073246476709b258e408057350e610",
+      "priorFailures": [
+        "clipped: The crop shows the left edge and the '3 designs' text, but the right end of the select and its 16x16 chevron icon are cut off at the crop edge."
+      ],
+      "retries": []
+    }
+  ]
+}

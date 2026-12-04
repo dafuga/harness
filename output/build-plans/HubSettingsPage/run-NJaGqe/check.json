@@ -1,0 +1,118 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubSettingsPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full page shows the header with Back to project and Settings, the Agents card with its label, select, chevron and note, plus the blank sidebar. Nothing of the page is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "326304b76c2df35b747c2150060f261cc017949fdd564f2c762d4a64e05cb49a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Page header",
+      "image": "main-0.png",
+      "elementIds": [
+        "e4"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the back link with its arrow, the Settings h1 and the header's bottom border. No neighbouring content appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "dce2048dff2b7df29f6571249989cba0ede9ab0369e8c337da5e003bf547a436",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Agents section",
+      "image": "main-1.png",
+      "elementIds": [
+        "e10"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole Agents card: the Agents heading, the Design options label, the 3 designs select with chevron, and the full note text.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4743048afb8dbd9be1127515a0e2ed5309bc39e9bb5ae10823c011d8008c57cb",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e11"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows only the Agents h2 heading, fully visible with no other content beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9b25266e7d9e84341d3485871d0602c711d8d70b5b6b4ada84c880d70b27ab3f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Back link",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e5"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Enlarged crop shows the complete arrow icon and the full text Back to project, including descenders, with only small free space around them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "43bba7390b6a6bf6b4d8035883e6958b4dfde02b647f4d31120e671380b8ffd4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Settings row",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e12"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full row: the 'Design options' label on the left and the select with its chevron on the right, with no part cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f8a563cf86db4e7df42e6e49338a39538395cf758bd18a49923eece28d95feaf",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Select field",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e15",
+        "e17"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The crop shows the whole dropdown, with its rounded border, the '3 designs' value and the chevron icon. All of it is part of the select, and nothing else is visible.",
+      "model": "claude-sonnet-5-5",
+      "sha256": "06d4d3ae631a66b2bc7e10f9e42a0da08c461778dd8d5e13bd5cd299db898113",
+      "priorFailures": [
+        "clipped: The crop shows the left edge and the '3 designs' text, but the right end of the select and its 16x16 chevron icon are cut off at the crop edge.",
+        "extra: The crop shows the select with its border and chevron, but also the visible text \"3 designs\" inside it. The description says the approved select has no visible text, so this text is extra content."
+      ],
+      "retries": []
+    }
+  ],
+  "pictures": 7,
+  "layout": 0,
+  "main": 3,
+  "shared": 4,
+  "behaviors": 4,
+  "chargedAttempts": 10
+}

@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 6 shows its crop at 6 times its design size, each design pixel drawn as a block of 6 by 6 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubSettingsPage\",\"description\":\"The entire primary page\",\"contains\":[\"a: Back to project\",\"svg\",\"h1: Settings\",\"h2: Agents\",\"label: Design options\",\"select\",\"p: How many designs a Plan of a page, shell or comp\"],\"holdsWhole\":[]},{\"name\":\"Page header\",\"description\":\"Top bar of the Settings page. On the left is a \\\"Back to project\\\" link with an arrow icon. Beside it is the \\\"Settings\\\" page title (h1).\",\"contains\":[\"a: Back to project\",\"svg\",\"h1: Settings\"],\"holdsWhole\":[\"header\"],\"section\":true},{\"name\":\"Agents section\",\"description\":\"Main content block titled \\\"Agents\\\" (h2). It contains a \\\"Design options\\\" label with a select control and its dropdown chevron icon, followed by a note: \\\"How many designs a Plan of a page, shell or component asks for. Kept on this device.\\\"\",\"contains\":[\"h2: Agents\",\"label: Design options\",\"select\",\"svg\",\"p: How many designs a Plan of a page, shell or comp\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Section heading\",\"description\":\"Heading text that titles a section. In the page header it reads 'Settings' (h1, 1144x24). In the Agents section it reads 'Agents' (h2, 680x24).\",\"contains\":[\"h2: Agents\"],\"holdsWhole\":[\"h2\"]},{\"name\":\"Back link\",\"description\":\"Navigation link with the text 'Back to project' and a 16x16 icon alongside it. The link box is 112x16 and the text is 96x16.\",\"contains\":[\"a: Back to project\",\"svg\"],\"holdsWhole\":[\"a\"],\"enlarged\":6}]",
+    "images": [
+      "76663388a63b2596955cfe3374fe3d87645d383036c9ef23b61550069607b7c1",
+      "77b6657bdaff1a5bbab2bf8e6c84408f1ea9eaaea451b7c64794356762be06a2",
+      "7bae5970e969b2eb69e9053e560b5eddd69a4b2a14bdf50d871b105e54fa90da",
+      "ba07c4519d0c3468efd841c895957b159d538cfacccd20bfa820de6a20833b03",
+      "145febbba6eb5394b1ada4b719c47ad4e3288d4cd2746fa6d585fecb32cd7013"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010979000000000002,
+    "minutes": 3.048242085416667,
+    "usage": {
+      "input_tokens": 4009,
+      "output_tokens": 1394,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubSettingsPage",
+        "problem": "none",
+        "reason": "Full page shows the header with Back to project and Settings, the Agents card with its label, select, chevron and note, plus the blank sidebar. Nothing of the page is cut off."
+      },
+      {
+        "name": "Page header",
+        "problem": "none",
+        "reason": "Crop shows the back link with its arrow, the Settings h1 and the header's bottom border. No neighbouring content appears."
+      },
+      {
+        "name": "Agents section",
+        "problem": "none",
+        "reason": "Crop shows the whole Agents card: the Agents heading, the Design options label, the 3 designs select with chevron, and the full note text."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Crop shows only the Agents h2 heading, fully visible with no other content beside it."
+      },
+      {
+        "name": "Back link",
+        "problem": "none",
+        "reason": "Enlarged crop shows the complete arrow icon and the full text Back to project, including descenders, with only small free space around them."
+      }
+    ]
+  },
+  "validation": "passed"
+}

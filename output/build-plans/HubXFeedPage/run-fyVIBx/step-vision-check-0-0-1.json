@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"HubXFeedPage\",\"description\":\"The entire primary page\",\"contains\":[\"div: Harness Hub\",\"a: Home\",\"svg\",\"a: Tasks\",\"a: Reminders\",\"a: Lists\",\"a: Agents\",\"a: Projects\",\"a: Scheduled\",\"a: Plans\",\"a: Settings\",\"h1: X feed\",\"button: Following\",\"button: For You\"],\"holdsWhole\":[]},{\"name\":\"Feed header\",\"description\":\"Top bar of the page with the 'X feed' heading (h1) and the row of feed tabs beneath or beside it. Contains the page title and the Feed tab bar control. Not a shared layout component.\",\"contains\":[\"h1: X feed\",\"button: Following\",\"button: For You\",\"button: Mentions\",\"button: Bookmarks\",\"button: List posts\"],\"holdsWhole\":[\"header\"],\"section\":true},{\"name\":\"Feed tab bar\",\"description\":\"Reusable row of five segmented tab buttons (Following, For You, Mentions, Bookmarks, List posts) for switching the feed. Shows the active tab and emits selection changes. Defaults to Following.\",\"contains\":[\"button: Following\",\"button: For You\",\"button: Mentions\",\"button: Bookmarks\",\"button: List posts\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Feed post list section\",\"description\":\"Main content section with the active tab's heading (h2, currently 'Following') and the stacked list of three feed post cards.\",\"contains\":[\"h2: Following\",\"span: Maya Chen\",\"span: (@mayachen_dev)\",\"svg\",\"p: Shipped the first pass of the sync queue today. \",\"span: Owen Reyes\",\"span: (@owenreyes)\",\"p: Harness agents can now pause and wait for a huma\",\"span: Priya Nair\",\"span: (@priyanair)\",\"p: Reminder: the Fluora design review moved to Thur\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Feed post card\",\"description\":\"Reusable post item showing an author link with display name and @-handle, a verification-style icon, and the post body text. Repeated three times in the feed post list.\",\"contains\":[\"span: Maya Chen\",\"span: (@mayachen_dev)\",\"svg\",\"p: Shipped the first pass of the sync queue today. \"],\"holdsWhole\":[\"article\"],\"section\":true}]",
+    "images": [
+      "e41c047b0144680a448decedf699656066876d223084d89f061c43e4026bd418",
+      "6ded79535f4031edc0bf182d4c39085af3f751ab4433c7f2843feea6f40663fa",
+      "67b7df8cf806722a20327cac6a25fdb0f299ff0f8e08de1791fc0549feacbcd9",
+      "16216dc7bc96ca7c39bc43f1f3ad4769036f74720dd270dc803bf0f4fffdf14d",
+      "9335bc54804723903f2a15350d6a5beb1603487c57f05cf30f7fee5669bfef39"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0012839000000000001,
+    "minutes": 0.7456390847166665,
+    "usage": {
+      "input_tokens": 4584,
+      "output_tokens": 1651,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubXFeedPage",
+        "problem": "none",
+        "reason": "Full page screenshot shows the sidebar with all nav links and Settings, the X feed heading, the tab bar, and the Following card with its three posts. Nothing is cut off."
+      },
+      {
+        "name": "Feed header",
+        "problem": "none",
+        "reason": "Crop shows the 'X feed' h1 and the full five-button tab bar with its border and rounded container. Nothing from outside the header is included."
+      },
+      {
+        "name": "Feed tab bar",
+        "problem": "none",
+        "reason": "Crop shows all five segmented tabs (Following, For You, Mentions, Bookmarks, List posts) with the active Following state and the container border intact."
+      },
+      {
+        "name": "Feed post list section",
+        "problem": "none",
+        "reason": "Crop shows the 'Following' h2, the bordered card container, and all three post entries (Maya Chen, Owen Reyes, Priya Nair) with their bodies. The section is complete."
+      },
+      {
+        "name": "Feed post card",
+        "problem": "none",
+        "reason": "Crop shows one intact post item: author display name, @-handle, the arrow icon, and the full body text, with its bottom divider. Repeated instances are not needed for a representative card."
+      }
+    ]
+  },
+  "validation": "passed"
+}
