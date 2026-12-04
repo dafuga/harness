@@ -10,7 +10,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('LabelValuePair shows its design', () => {
-	const { body } = render(LabelValuePair, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('LabelValuePair shows its label stacked above its value', () => {
+	const { body } = render(LabelValuePair, { props: { label: 'Needs you', value: '3' } });
+	expect(visibleText(body)).toBe('Needs you 3');
+});
+
+test('LabelValuePair shows other label and value text from its props', () => {
+	const { body } = render(LabelValuePair, { props: { label: 'Quota', value: '95%' } });
+	expect(visibleText(body)).toBe('Quota 95%');
 });
