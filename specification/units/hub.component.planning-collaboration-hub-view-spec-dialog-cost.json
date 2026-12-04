@@ -3,8 +3,8 @@
 	"id": "hub.component.planning-collaboration-hub-view-spec-dialog-cost",
 	"kind": "component",
 	"title": "HubViewSpecDialogCost",
-	"responsibility": "Owns the HubViewSpecDialogCost Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the heading and explanatory cost note for a Hub specification.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -15,35 +15,44 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/planning-collaboration/HubViewSpecDialogCost.svelte"],
-		"symbols": ["HubViewSpecDialogCost", "example"]
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubViewSpecDialogCost.svelte"
+		],
+		"symbols": [
+			"HubViewSpecDialogCost",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubViewSpecDialogCost.heading",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible heading for the cost section."
 			},
 			{
 				"name": "HubViewSpecDialogCost.note",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Cost explanation supplied by the caller."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubViewSpecDialogCost",
-				"type": "markup"
+				"type": "markup",
+				"description": "A section containing the supplied heading and cost note."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example heading and free-tier note for the approved Spec dialog design."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

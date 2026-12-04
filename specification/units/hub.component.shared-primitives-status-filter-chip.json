@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-status-filter-chip",
 	"kind": "component",
 	"title": "StatusFilterChip",
-	"responsibility": "Owns the StatusFilterChip Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays a Hub plan status filter with its count.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -14,35 +14,44 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/StatusFilterChip.svelte"],
-		"symbols": ["StatusFilterChip", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/StatusFilterChip.svelte"
+		],
+		"symbols": [
+			"StatusFilterChip",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "StatusFilterChip.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible status filter label and accessible button name."
 			},
 			{
 				"name": "StatusFilterChip.count",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible count as formatted by the caller."
 			}
 		],
 		"outputs": [
 			{
 				"name": "StatusFilterChip",
-				"type": "markup"
+				"type": "markup",
+				"description": "A native button with a status label and displayed count."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example All filter with a count of five."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

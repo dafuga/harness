@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-exclusion-list-row",
 	"kind": "component",
 	"title": "ExclusionListRow",
-	"responsibility": "Owns the ExclusionListRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays one item outside the scope of a Hub specification.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -14,30 +14,38 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/ExclusionListRow.svelte"],
-		"symbols": ["ExclusionListRow", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/ExclusionListRow.svelte"
+		],
+		"symbols": [
+			"ExclusionListRow",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "ExclusionListRow.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible text naming the excluded item."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ExclusionListRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "A list item containing the supplied exclusion text."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example exclusion for email and SMS."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

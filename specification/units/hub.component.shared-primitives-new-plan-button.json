@@ -3,38 +3,48 @@
 	"id": "hub.component.shared-primitives-new-plan-button",
 	"kind": "component",
 	"title": "NewPlanButton",
-	"responsibility": "Owns the NewPlanButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the labeled New plan button for the Hub plans interface.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
-		"uses": ["reports.component.shared-primitives-atoms-html-button"]
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button"
+		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/NewPlanButton.svelte"],
-		"symbols": ["NewPlanButton", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/NewPlanButton.svelte"
+		],
+		"symbols": [
+			"NewPlanButton",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "NewPlanButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible button label and accessible name."
 			}
 		],
 		"outputs": [
 			{
 				"name": "NewPlanButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "A native button displaying the supplied label."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example label for the approved New plan button crop."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

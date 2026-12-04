@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-plan-step-row",
 	"kind": "component",
 	"title": "PlanStepRow",
-	"responsibility": "Owns the PlanStepRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a plan step label beside a decorative dot in a Hub plan card.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,30 +16,38 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/PlanStepRow.svelte"],
-		"symbols": ["PlanStepRow", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/PlanStepRow.svelte"
+		],
+		"symbols": [
+			"PlanStepRow",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PlanStepRow.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible name of the plan step."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PlanStepRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "A list item containing the step label and a dot hidden from assistive technology."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example step label for the approved Plans dialog crop."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},
