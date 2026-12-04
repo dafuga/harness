@@ -1,0 +1,96 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubEvidenceScope.ts: Bind authorized evidence reads to a project, branch and immutable notes/evidence revisions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts: Check PNG structure and bounded decompressed scanlines before exposing dimensions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewPolicy.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cookie.\n- packages/hub/src/services/request-session-service/authHttp.ts: Build uncached auth responses and validate bounded JSON requests and authentication headers.\n- packages/hub/src/utils/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/development-tooling/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubAttachedRecord.ts: Validate the original record and its manifest identity and file declarations before projecting it.\n- packages/hub/src/utils/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/HubEvidenceService.ts: Owns the HubEvidenceService service workflow.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/HubProjectionService.ts: Owns the HubProjectionService service workflow.\n- packages/hub/src/routes/api/push/subscription/+server.ts: Saves or removes the owner browser's push subscription.\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubPinnedSource.ts: Build a source context pinned to an exact commit and recognize safe stored evidence paths.\n- packages/hub/src/utils/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cookie.\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/verification-evidence/composeHubAuth.ts: Wire configured session, sign-in, email proof, native handoff and optional GitHub services.\n- packages/hub/src/controllers/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/lib/networking-security/hubPush.ts: Turns browser notifications on and off and keeps the Hub's subscription in step.\nApproved primary design for HubViewSpecDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|Spec review||1120x696\ne191|e190|div||||1120x80\ne192|e191|div||||256x48\ne193|e192|h2|||Spec review|256x24\ne194|e192|p|||Notes app · notification-service.md · PR 12|256x16\ne195|e191|button||Close|×|32x32\ne196|e190|div||||1120x608\ne197|e196|section||||584x560\ne198|e197|h3|||Notification service|528x32\ne199|e197|p|||Sample spec. A session that needs a decision sends one push to the owner’s phone. The push carries an item id, never message text.|528x40\ne200|e197|h4|||Flow|528x24\ne201|e197|div|img|Session to queue to sender to phone||528x40\ne202|e201|div|||Session|104x40\ne203|e201|svg||||24x16\ne205|e201|div|||Queue|104x40\ne206|e201|svg||||24x16\ne208|e201|div|||Sender|104x40\ne209|e201|svg||||24x16\ne211|e201|div|||Phone|104x40\ne212|e197|h4|||Delivery rules|528x24\ne213|e197|div||||528x152\ne214|e213|div||||528x40\ne215|e214|span|||Case|136x16\ne216|e214|span|||/|8x16\ne217|e214|span|||Behaviour|216x16\ne218|e214|span|||/|8x16\ne219|e214|span|||Retry|112x16\ne220|e213|div||||528x40\ne221|e220|span|||New question|136x24\ne222|e220|span|||/|8x24\ne223|e220|span|||One push per open question|216x24\ne224|e220|span|||/|8x24\ne225|e220|span|||3 tries|112x24\ne226|e213|div||||528x40\ne227|e226|span|||Answered|136x24\ne228|e226|span|||/|8x24\ne229|e226|span|||Pending push is cancelled|216x24\ne230|e226|span|||/|8x24\ne231|e226|span|||None|112x24\ne232|e213|div||||528x40\ne233|e232|span|||Phone offline|136x24\ne234|e232|span|||/|8x24\ne235|e232|span|||Held by the platform for 24h|216x24\ne236|e232|span|||/|8x24\ne237|e232|span|||Platform|112x24\ne238|e197|h4|||Cost|528x24\ne239|e197|p|||Runs within the free tier at the expected volume of under 200 pushes a day.|528x24\ne240|e197|h4|||Out of scope|528x24\ne241|e197|ul||||528x40\ne242|e241|li|||Email and SMS|512x24\ne243|e241|li|||Quiet hours|512x24\ne244|e196|section||||464x408\ne245|e244|h3|||Your decision|424x24\ne246|e244|p|||Approve this spec before the build starts?|424x24\ne247|e244|button||||424x72\ne248|e247|b|||Approve and start the build|216x24\ne249|e247|span|||Recommended|112x24\ne250|e247|span|||Merges the spec, then the build session starts|392x16\ne251|e244|button||||424x72\ne252|e251|b|||Approve without Android|200x24\ne253|e251|span|||iOS ships first; Android becomes a later task|392x16\ne254|e244|button||||424x72\ne255|e254|b|||Ask for changes|128x24\ne256|e254|span|||The session revises the spec and asks again|392x16\ne257|e244|button||||424x72\ne258|e257|b|||Other…|56x24\ne259|e257|span|||Write your own answer|392x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Spec review: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x1504\\ne2|e1|header||||392x80\\ne3|e2|div||||304x48\\ne4|e3|h1|||Spec review|304x24\\ne5|e3|p|||Notes app · notification-service.md · PR 12|304x16\\ne6|e2|button||Close|×|48x48\\ne7|e1|section||||392x672\\ne8|e7|h2|||Notification service|360x24\\ne9|e7|p|||Sample spec. A session that needs a decision sends one push to the owner’s phone. The push carries an item id, never message text.|360x64\\ne10|e7|h2|||Flow|360x24\\ne11|e7|div|img|Session to queue to sender to phone||360x48\\ne12|e11|div|||Session|72x48\\ne13|e11|svg||||16x16\\ne15|e11|div|||Queue|72x48\\ne16|e11|svg||||16x16\\ne18|e11|div|||Sender|72x48\\ne19|e11|svg||||16x16\\ne21|e11|div|||Phone|72x48\\ne22|e7|h2|||Delivery rules|360x24\\ne23|e7|div||||360x216\\ne24|e23|div||||360x40\\ne25|e24|span|||Case|88x24\\ne26|e24|span|||/|8x24\\ne27|e24|span|||Behaviour|136x24\\ne28|e24|span|||/|8x24\\ne29|e24|span|||Retry|72x24\\ne30|e23|div||||360x56\\ne31|e30|span|||New question|88x24\\ne32|e30|span|||/|8x24\\ne33|e30|span|||One push per open question|136x40\\ne34|e30|span|||/|8x24\\ne35|e30|span|||3 tries|72x24\\ne36|e23|div||||360x64\\ne37|e36|span|||Answered|88x24\\ne38|e36|span|||/|8x24\\ne39|e36|span|||Pending push is cancelled|136x40\\ne40|e36|span|||/|8x24\\ne41|e36|span|||None|72x24\\ne42|e23|div||||360x64\\ne43|e42|span|||Phone offline|88x24\\ne44|e42|span|||/|8x24\\ne45|e42|span|||Held by the platform for 24h|136x40\\ne46|e42|span|||/|8x24\\ne47|e42|span|||Platform|72x24\\ne48|e7|h2|||Cost|360x24\\ne49|e7|p|||Runs within the free tier at the expected volume of under 200 pushes a day.|360x40\\ne50|e7|h2|||Out of scope|360x24\\ne51|e7|ul||||360x56\\ne52|e51|li|||Email and SMS|336x32\\ne53|e51|li|||Quiet hours|336x32\\ne54|e1|section||||392x752\\ne55|e54|h2|||Your decision|360x24\\ne56|e54|p|||Approve this spec before the build starts?|360x24\\ne57|e54|button||||360x88\\ne58|e57|b|||Approve and start the build|232x24\\ne59|e57|span|||Recommended|120x24\\ne60|e57|span|||Merges the spec, then the build session starts|336x24\\ne61|e54|button||||360x72\\ne62|e61|b|||Approve without Android|216x24\\ne63|e61|span|||iOS ships first; Android becomes a later task|336x24\\ne64|e54|button||||360x72\\ne65|e64|b|||Ask for changes|136x24\\ne66|e64|span|||The session revises the spec and asks again|336x24\\ne67|e54|button||||360x72\\ne68|e67|b|||Other…|64x24\\ne69|e67|span|||Write your own answer|336x24\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0034661,
+    "minutes": 1.1543913736666667,
+    "usage": {
+      "input_tokens": 7381,
+      "output_tokens": 5456,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Spec document source",
+        "description": "Provides the spec document pinned to the PR's exact commit and checks that its stored path is safe to show.",
+        "repoPath": "packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubPinnedSource.ts",
+        "status": "exists",
+        "usedBy": [
+          "Spec review read client"
+        ]
+      },
+      {
+        "name": "Browser request base",
+        "description": "Sends same-origin requests to the hub API using the existing session cookie.",
+        "repoPath": "packages/hub/src/utils/browserApi.ts",
+        "status": "exists",
+        "usedBy": [
+          "Spec review read client",
+          "Spec decision action"
+        ]
+      },
+      {
+        "name": "Spec review read client",
+        "description": "Reads the spec document and its current review state, including any decision already made.",
+        "repoPath": "NEW",
+        "status": "new",
+        "usedBy": [
+          "Spec review dialog controller"
+        ]
+      },
+      {
+        "name": "Spec decision action",
+        "description": "Submits the chosen approval, change request, or custom answer for the spec review and reports success or failure.",
+        "repoPath": "NEW",
+        "status": "new",
+        "usedBy": [
+          "Spec review dialog controller"
+        ]
+      },
+      {
+        "name": "Spec section parser",
+        "description": "Splits the spec document into its description, flow steps, delivery-rule rows, cost note, and out-of-scope items.",
+        "repoPath": "NEW",
+        "status": "new",
+        "usedBy": [
+          "Spec review dialog controller"
+        ]
+      },
+      {
+        "name": "Decision option mapper",
+        "description": "Maps each review choice to its submitted decision value, flags the recommended choice, and requires a written answer for Other.",
+        "repoPath": "NEW",
+        "status": "new",
+        "usedBy": [
+          "Spec review dialog controller"
+        ]
+      },
+      {
+        "name": "Spec review dialog controller",
+        "description": "Tracks dialog open and close, the selected choice, the Other draft text, and whether a submission is in progress.",
+        "repoPath": "NEW",
+        "status": "new",
+        "usedBy": [
+          "Decision choices section",
+          "Spec document sections"
+        ]
+      }
+    ]
+  },
+  "validation": "Correct the measured validation failure: Non-visual modules look like individual UI data fields instead of real code modules (stores, API clients, helpers, state, actions, controllers)."
+}

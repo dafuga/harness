@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Out of scope\",\"description\":\"Heading and a bulleted list of items excluded from this spec: Email and SMS, and Quiet hours.\",\"contains\":[\"h4: Out of scope\",\"li: Email and SMS\",\"li: Quiet hours\"],\"holdsWhole\":[\"h4\",\"ul\"],\"section\":true},{\"name\":\"Decision panel\",\"description\":\"Heading and question asking whether the spec should be approved before the build starts, followed by the stacked list of decision options.\",\"contains\":[\"h3: Your decision\",\"p: Approve this spec before the build starts?\",\"b: Approve and start the build\",\"span: Recommended\",\"span: Merges the spec, then the build session starts\",\"b: Approve without Android\",\"span: iOS ships first; Android becomes a later task\",\"b: Ask for changes\",\"span: The session revises the spec and asks again\",\"b: Other…\",\"span: Write your own answer\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Decision option\",\"description\":\"Reusable selectable option button with a bold action label and a supporting description line. Used four times in the decision panel: Approve and start the build (marked Recommended), Approve without Android, Ask for changes, and Other… (write your own answer).\",\"contains\":[\"b: Approve and start the build\",\"span: Recommended\",\"span: Merges the spec, then the build session starts\",\"b: Approve without Android\",\"span: iOS ships first; Android becomes a later task\",\"b: Ask for changes\",\"span: The session revises the spec and asks again\",\"b: Other…\",\"span: Write your own answer\"],\"holdsWhole\":[\"button\",\"button\",\"button\",\"button\"],\"section\":true},{\"name\":\"Card frame\",\"description\":\"Bordered or filled box that groups content. Visible as the outer box around the Spec body (584x560), the Delivery rules box (528x152) and the Decision question card (464x408).\",\"contains\":[\"h3: Notification service\",\"p: Sample spec. A session that needs a decision sen\",\"h4: Flow\",\"div: Session\",\"svg\",\"div: Queue\",\"div: Sender\",\"div: Phone\",\"h4: Delivery rules\",\"span: Case\",\"span: |\",\"span: Behaviour\",\"span: Retry\",\"span: New question\"],\"holdsWhole\":[\"section\"]},{\"name\":\"Decision question card\",\"description\":\"Specific card built from the card frame. Holds the Your decision heading, the question 'Approve this spec before the build starts?' and the four decision answer buttons (464x408).\",\"contains\":[\"h3: Your decision\",\"p: Approve this spec before the build starts?\",\"b: Approve and start the build\",\"span: Recommended\",\"span: Merges the spec, then the build session starts\",\"b: Approve without Android\",\"span: iOS ships first; Android becomes a later task\",\"b: Ask for changes\",\"span: The session revises the spec and asks again\",\"b: Other…\",\"span: Write your own answer\"],\"holdsWhole\":[\"section\"]}]",
+    "images": [
+      "243a57bde394d824d7a0db7ccd179632bd333d05536bfaff4ea7bd8f72bda514",
+      "56d954a87fda7f23deaed4d1c96fe8f6a9a901e07e0bdf79eb914cfe08b3fdcf",
+      "376e2e6f11d72c04d8c2221ddc94cb74dd77e58ff9fc65631f379037326ca414",
+      "90ae5a1ced9ff1d02793f4bc0f8db37bf21dd2edb4d6dd731f1969380f646fe8",
+      "56d954a87fda7f23deaed4d1c96fe8f6a9a901e07e0bdf79eb914cfe08b3fdcf"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.001317,
+    "minutes": 0.5866229792166666,
+    "usage": {
+      "input_tokens": 4155,
+      "output_tokens": 1803,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Out of scope",
+        "problem": "none",
+        "reason": "Shows the h4 heading 'Out of scope' and both list items, Email and SMS and Quiet hours, with nothing clipped."
+      },
+      {
+        "name": "Decision panel",
+        "problem": "none",
+        "reason": "Shows the 'Your decision' heading, the approval question, and all four stacked decision options within the cream panel."
+      },
+      {
+        "name": "Decision option",
+        "problem": "none",
+        "reason": "Shows all four option buttons with bold labels and description lines, including the Recommended chip on the first, with only the parent background as margin."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Shows the full Notification service card with its border on all sides, including the heading, Flow, Delivery rules table, Cost and Out of scope sections."
+      },
+      {
+        "name": "Decision question card",
+        "problem": "none",
+        "reason": "Shows the full decision card with its heading, question and all four answer buttons inside the bordered box."
+      }
+    ]
+  },
+  "validation": "passed"
+}

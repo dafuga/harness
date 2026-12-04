@@ -1,0 +1,98 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Bordered or filled box that groups content. Visible as the outer box around the Spec body (584x560), the Delivery rules box (528x152) and the Decision question card (464x408).",
+      "usedBy": [
+        "Spec body",
+        "Delivery rules",
+        "Decision question card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Decision question card",
+      "description": "Specific card built from the card frame. Holds the Your decision heading, the question 'Approve this spec before the build starts?' and the four decision answer buttons (464x408).",
+      "usedBy": [
+        "Decision panel"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Heading text that titles a block. Shown as h3 for Notification service and Your decision, and as h4 for Flow, Delivery rules, Cost and Out of scope.",
+      "usedBy": [
+        "Spec body",
+        "Decision panel"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Flow step chip",
+      "description": "Small labeled box, 104x40, with one step name each: Session, Queue, Sender, Phone. The four chips are linked by arrow icons inside the Flow diagram.",
+      "usedBy": [
+        "Flow"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Rules table",
+      "description": "Grid of text cells with four rows of three cells, separated by / markers. The first row reads Case, Behaviour, Retry. The following rows show values such as New question, One push per open question, 3 tries.",
+      "usedBy": [
+        "Delivery rules"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Exclusion list",
+      "description": "Bulleted list (ul), 528x40, of two items: Email and SMS, and Quiet hours.",
+      "usedBy": [
+        "Out of scope"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Exclusion list row",
+      "description": "Single list item (li) inside the exclusion list, each 512x24, showing one excluded item such as Email and SMS or Quiet hours.",
+      "usedBy": [
+        "Exclusion list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Decision answer button",
+      "description": "Button, 424x72, showing a bold answer label (Approve and start the build, Approve without Android, Ask for changes, Other…) and a short description line below it. Used four times as the answer choices.",
+      "usedBy": [
+        "Decision option"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Recommended tag",
+      "description": "Small status label, 112x24, reading Recommended. Shown inside the first decision answer button, Approve and start the build.",
+      "usedBy": [
+        "Decision answer button"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "Icon-only button, 32x32, showing a × glyph and labeled Close for accessibility.",
+      "usedBy": [
+        "HubViewSpecDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
