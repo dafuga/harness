@@ -1,0 +1,142 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e60 text "Atlas · release"
+- e61 text "12 min ago"
+- e65 text "Deploy the Atlas release candidate to production now?"
+- e68 text "Deploy now"
+- e69 text "Recommended"
+- e71 text "Wait until morning"
+- e74 text "Borealis · tasks page"
+- e75 text "1 h ago"
+- e79 text "Which layout should the Tasks page use on desktop?"
+- e82 text "Three columns"
+- e83 text "Recommended"
+- e85 text "One list"
+- e87 text "Table"
+- e90 text "Cinder · sign-up test"
+- e91 text "3 h ago"
+- e95 text "Spend up to $5 on load tests before launch?"
+- e98 text "Run the tests"
+- e99 text "Recommended"
+- e101 text "Skip them"
+- e6 text "Harness Hub"
+- e12 text "Home"
+- e17 text "Tasks"
+- e18 text "3"
+- e23 text "Reminders"
+- e24 text "2"
+- e29 text "Agents"
+- e33 text "Projects"
+- e38 text "Scheduled"
+- e43 text "Plans"
+- e50 text "Settings"
+- e54 text "Needs you"
+- e55 text "3"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Atlas · release" (e60): background var(--hx-color-info-soft)
+- text "Recommended" (e69): background var(--hx-color-chip-run)
+- text "Borealis · tasks page" (e74): background var(--hx-color-info-soft)
+- text "Recommended" (e83): background var(--hx-color-chip-run)
+- text "Cinder · sign-up test" (e90): background var(--hx-color-info-soft)
+- text "Recommended" (e99): background var(--hx-color-chip-run)
+- text "3" (e18): background var(--hx-color-error-fill)
+- text "2" (e24): background var(--hx-color-primary-fill)
+- text "3" (e55): background var(--hx-color-primary-tint)
+- one box (e58) around the 6 rows from text "Atlas · release" (e60) to text "Wait until morning" (e71)
+- one box (e67) around the 2 rows from text "Deploy now" (e68) to text "Recommended" (e69)
+- one box (e72) around the 7 rows from text "Borealis · tasks page" (e74) to text "Table" (e87)
+- one box (e81) around the 2 rows from text "Three columns" (e82) to text "Recommended" (e83)
+- one box (e88) around the 6 rows from text "Cinder · sign-up test" (e90) to text "Skip them" (e101)
+- one box (e97) around the 2 rows from text "Run the tests" (e98) to text "Recommended" (e99)
+- icon beside "12 min ago 12 min ago" (e62) and 2 more like it: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+- icon beside "Harness Hub" (e4): <svg viewBox="0 0 12 12"><rect width="12" height="12" rx="3"/></svg>
+- icon beside "Home" (e9): <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+- icon beside "Tasks 3" (e14): <svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/></svg>
+- icon beside "Reminders 2" (e20): <svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>
+- icon beside "Agents" (e26): <svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>
+- icon beside "Projects" (e31): <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+- icon beside "Scheduled" (e35): <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+- icon beside "Plans" (e40): <svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
+- icon beside "Settings" (e46): <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+- 22px text: "Needs you"
+- 16px text: "Deploy the Atlas release cand...", "Which layout should the Tasks...", "Spend up to $5 on load tests ..."
+- 15px text: "Harness Hub"
+- 14px text: "Home", "Tasks", "Reminders", "Agents", "Projects", "Scheduled" and 2 more
+- 13px text: "Deploy now", "Wait until morning", "Three columns", "One list", "Table", "Run the tests" and 1 more
+- 12px text: "Atlas · release", "12 min ago", "Borealis · tasks page", "1 h ago", "Cinder · sign-up test", "3 h ago" and 1 more
+- 11px text: "Recommended", "3", "2"
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "3" (e18): 20x20px, background rgb(217,55,63), radius pill, padding 0px 6px 0px 6px, text rgb(255,255,255) 11px bold
+- text "2" (e24): 20x20px, background rgb(243,195,59), radius pill, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px bold
+- text "3" (e55): 24x22px, background rgb(251,235,188), radius pill, padding 0px 8px 0px 8px, text rgb(107,74,0) 12px bold
+- text "Recommended" (e69): 107x20px, background rgb(212,238,226), radius pill, padding 0px 8px 0px 8px, text rgb(12,102,69) 11px bold
+- text "Recommended" (e99): 107x20px, background rgb(212,238,226), radius pill, padding 0px 8px 0px 8px, text rgb(12,102,69) 11px bold
+- text "Recommended" (e83): 107x20px, background rgb(212,238,226), radius pill, padding 0px 8px 0px 8px, text rgb(12,102,69) 11px bold
+- text "Atlas · release" (e60): 115x24px, background rgb(232,243,255), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px bold
+- text "Settings" (e50): 195x47px, border-top 1px solid rgb(207,214,224), square corners, padding 12px 0px 0px 0px, text rgb(51,65,79) 14px regular
+- text "Cinder · sign-up test" (e90): 156x24px, background rgb(232,243,255), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px bold
+- text "Borealis · tasks page" (e74): 160x24px, background rgb(232,243,255), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px bold
+- and 22 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- background: var(--hx-color-info-soft) = #e8f3ff (board #d7e7f8)
+- text: var(--hx-color-info-ink) = #1b5a99
+- text: var(--hx-color-text-muted) = #56606a (board #5a6674)
+- text: var(--hx-color-text) = #0d1a26
+- background: var(--hx-color-chip-run) = #d4eee2 (board #d2efe1)
+- text: var(--hx-color-success-ink) = #0c6645
+- border: var(--hx-color-surface-card-line) = #cfd6e0 (board #d4dae3)
+- background: var(--hx-color-surface-raised) = #e4e8ed (board #e0e6ef)
+- text: var(--hx-color-chip-grey-text) = #33414f
+- background: var(--hx-color-error-fill) = #d9373f
+- text: var(--hx-color-primary-contrast) = #ffffff
+- background: var(--hx-color-primary-fill) = #f3c33b
+- background: var(--hx-color-primary-tint) = #fbebbc (board #f6e7b4)
+- text: var(--hx-color-primary-ink) = #6b4a00
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1280: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Harness Hub" (p1) at 50,17, 130x21px
+- text "Needs you" (p2) at 16,72, 142x28px
+- text "3" (p3) at 176,79, 8x14px
+- text "Only open questions with choices. Blocked wor..." (p4) at 16,115, 353x36px
+- text "Atlas · release" (p5) at 31,182, 105x15px
+- text "12 min ago" (p6) at 286,182, 73x15px
+- text "Deploy the Atlas release candidate to product..." (p7) at 31,208, 316x41px
+- text "Deploy now" (p8) at 44,273, 88x18px
+- text "Recommended" (p9) at 247,276, 91x13px
+- text "Wait until morning" (p10) at 44,327, 138x18px
+- text "Borealis · tasks page" (p11) at 31,402, 153x15px
+- text "1 h ago" (p12) at 310,402, 49x15px
+- text "Which layout should the Tasks page use on des..." (p13) at 31,428, 324x41px
+- text "Three columns" (p14) at 44,494, 111x18px
+- text "One list" (p16) at 44,548, 57x18px
+- text "Table" (p17) at 44,602, 39x18px
+- text "Cinder · sign-up test" (p18) at 31,677, 150x15px
+- text "3 h ago" (p19) at 310,677, 49x15px
+- text "Spend up to $5 on load tests before launch?" (p20) at 31,703, 325x40px
+- text "Run the tests" (p21) at 44,768, 100x18px
+- text "Skip them" (p23) at 44,822, 76x18px
+- text "Home" (p24) at 29,900, 45x16px
+- text "Tasks" (p25) at 212,900, 43x16px
+- text "Reminders" (p27) at 29,952, 84x16px
+- text "2" (p28) at 162,953, 8x14px
+- text "Agents" (p29) at 212,952, 55x16px
+- text "Projects" (p30) at 29,1004, 64x16px
+- text "Scheduled" (p31) at 212,1004, 82x16px
+- text "Plans" (p32) at 29,1056, 43x16px
+- text "Settings" (p33) at 212,1056, 66x16px
+- button "Home" (p24) at 16,886, 175x44px
+- button "Tasks 3" (p35) at 199,886, 175x44px
+- button "Reminders 2" (p36) at 16,938, 175x44px
+- button "Agents" (p29) at 199,938, 175x44px
+- button "Projects" (p30) at 16,990, 175x44px
+- button "Scheduled" (p31) at 199,990, 175x44px
+- button "Plans" (p32) at 16,1042, 175x44px
+- button "Settings" (p33) at 199,1042, 175x44px
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Open questions list: p11, p12, p13, p14, p16, p17, p18, p19, p20, p21, p23
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
