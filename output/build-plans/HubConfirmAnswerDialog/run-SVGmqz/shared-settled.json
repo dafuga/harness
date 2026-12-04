@@ -1,0 +1,32 @@
+{
+  "components": [
+    {
+      "name": "SectionHeading",
+      "description": "Heading text element (h2) reading \"Confirm answer\" at the top of the dialog, rendered as a 128x24 text line with no visible border or fill.",
+      "usedBy": [
+        "HubConfirmAnswerDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "CancelButton",
+      "description": "Secondary button labeled \"Cancel\" in the bottom action row, 80x32, placed before the confirm button in the row.",
+      "usedBy": [
+        "Answer actions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "ConfirmAnswerButton",
+      "description": "Button labeled \"Confirm answer\" in the bottom action row, 136x32, placed after the Cancel button in the row.",
+      "usedBy": [
+        "Answer actions"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubConfirmAnswerDialog\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"h2: Confirm answer\",\"p: This is a decision. Answer ?\",\"span: {decision kind}\",\"span: {option label}\",\"span: {option effect}\",\"button: Cancel\",\"button: Confirm answer\"],\"holdsWhole\":[]},{\"name\":\"Decision summary\",\"description\":\"Message block at the top of the dialog body. Shows the question 'This is a {decision kind} decision. Answer {option label}?' as a paragraph with inline kind and option-label placeholders, followed by a row with an icon (e202) and the {option effect} text describing what the answer does. Phone alternate uses the same content (e7 with e8 and e9).\",\"contains\":[\"p: This is a decision. Answer ?\",\"span: {decision kind}\",\"span: {option label}\",\"svg\",\"span: {option effect}\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Answer actions\",\"description\":\"Action row at the bottom of the dialog body with two buttons: a Cancel button (80x32 on desktop) that dismisses without answering, and a Confirm answer button (136x32 on desktop) that submits the chosen option. On phone, the same two actions stack as full-width buttons (360x48 each), with Confirm answer above Cancel.\",\"contains\":[\"button: Cancel\",\"button: Confirm answer\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"SectionHeading\",\"description\":\"Heading text element (h2) reading \\\"Confirm answer\\\" at the top of the dialog, rendered as a 128x24 text line with no visible border or fill.\",\"contains\":[\"h2: Confirm answer\"],\"holdsWhole\":[\"h2\"],\"enlarged\":5},{\"name\":\"CancelButton\",\"description\":\"Secondary button labeled \\\"Cancel\\\" in the bottom action row, 80x32, placed before the confirm button in the row.\",\"contains\":[\"button: Cancel\"],\"holdsWhole\":[\"button\"],\"enlarged\":4}]",
+    "images": [
+      "de127a3211eaac6b9ca261e8a3dfa73a6fb9a9e5bc287bac0bebd2ebb058f035",
+      "d4a4929b9a65fcc4e43d580c9a290676822b39b5b81220a80062aa540b963bd4",
+      "083aa3c31ff67bd5fe32811c5d221c8b2b02166325f8515f4c869ca5a82a596f",
+      "e603951880d3971c93c25cece5ef6aec6810e6af194b605f017785d786d2d397",
+      "167b7a7ff2a91cd9748fc78555d83a1850d4ac08167bc745bd5171b9e94967b0"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0011239000000000002,
+    "minutes": 1.3571000249999998,
+    "usage": {
+      "input_tokens": 3969,
+      "output_tokens": 1454,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubConfirmAnswerDialog",
+        "problem": "none",
+        "reason": "The crop is the full screenshot of the page, including the dialog, sidebar, and dashboard behind the overlay. Nothing appears cut off."
+      },
+      {
+        "name": "Decision summary",
+        "problem": "none",
+        "reason": "Shows the full question paragraph with the kind and option-label placeholders, plus the info icon row with the option effect text. Nothing is missing or cut off."
+      },
+      {
+        "name": "Answer actions",
+        "problem": "none",
+        "reason": "Shows both the Cancel and Confirm answer buttons in the action row with their footer background. Nothing is cut off."
+      },
+      {
+        "name": "SectionHeading",
+        "problem": "none",
+        "reason": "Shows the complete 'Confirm answer' heading text, enlarged, with no extra content beside it."
+      },
+      {
+        "name": "CancelButton",
+        "problem": "none",
+        "reason": "Shows the whole Cancel button with its rounded border and label, with no neighbouring confirm button included."
+      }
+    ]
+  },
+  "validation": "passed"
+}
