@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-search-input",
+	"uid": "u_354bfdfvso",
 	"kind": "component",
 	"title": "SearchInput",
 	"responsibility": "Expose a named search field with the approved Hub search appearance and an editable query.",
@@ -17,13 +18,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/SearchInput.svelte"
-		],
-		"symbols": [
-			"SearchInput",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/SearchInput.svelte"],
+		"symbols": ["SearchInput", "example"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -101,6 +97,5 @@
 		"size": "frozen",
 		"complexity": "frozen",
 		"performance": []
-	},
-	"uid": "u_354bfdfvso"
+	}
 }
