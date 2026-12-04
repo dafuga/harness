@@ -100,5 +100,9 @@
 			min-width: 0;
 			height: 50px;
 		}
+
+		.code-field :global(.approval-code-input::placeholder) {
+			color: transparent;
+		}
 	}
 </style>

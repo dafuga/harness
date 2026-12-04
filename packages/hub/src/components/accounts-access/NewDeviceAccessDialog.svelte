@@ -91,8 +91,10 @@
 	<hx-dialog bind:this={dialogEl} class="device-dialog" aria-labelledby={titleId} oncancel={cancel}>
 		<DialogFrame title="" variant="newDeviceAccessDialog">
 			<form class="device-body" aria-busy={busy ? 'true' : 'false'} onsubmit={submit}>
-				<hx-div class="grab" aria-hidden="true"></hx-div>
-				<hx-h2 id={titleId} class="device-title">{title}</hx-h2>
+				<hx-div class="device-head">
+					<hx-div class="grab" aria-hidden="true"></hx-div>
+					<hx-h2 id={titleId} class="device-title">{title}</hx-h2>
+				</hx-div>
 				<NewDeviceAccessDialogRequestDetails {rows} />
 				<NewDeviceAccessDialogApprovalCodeEntry
 					{label}
@@ -147,6 +149,9 @@
 	.device-body :global(.approval-actions) {
 		margin-top: auto;
 	}
+	.device-head {
+		display: contents;
+	}
 	.grab {
 		display: none;
 	}
@@ -178,18 +183,23 @@
 		.device-body {
 			padding: 0 16px;
 		}
+		.device-head {
+			display: block;
+			margin: 0 -16px -3px;
+			padding: 11px 16px 0;
+			border-bottom: 1px solid var(--hx-color-option-line);
+		}
 		.grab {
 			display: block;
 			width: 40px;
 			height: 5px;
-			margin: 10px auto 0;
+			margin: 0 auto;
 			border-radius: var(--hx-radius-pill);
 			background: var(--hx-color-border-strong);
 		}
 		.device-title {
-			margin: 0 -16px;
-			padding: 14px 16px;
-			border-bottom: 1px solid var(--hx-color-option-line);
+			margin: 17px 0 0;
+			padding-bottom: 14px;
 		}
 	}
 </style>
