@@ -1,0 +1,74 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-done-filter-toggle",
+	"uid": "u_fzpvjddone",
+	"kind": "component",
+	"title": "DoneFilterToggle",
+	"responsibility": "Renders the Show done filter toggle pill in the Work Dialog top bar.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-span"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/DoneFilterToggle.svelte"],
+		"symbols": ["DoneFilterToggle", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "DoneFilterToggle.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible toggle label such as Show done."
+			},
+			{
+				"name": "DoneFilterToggle.checked",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether completed tasks are currently shown."
+			}
+		],
+		"outputs": [
+			{
+				"name": "DoneFilterToggle",
+				"type": "markup",
+				"description": "A pill-shaped switch span whose aria-checked value tracks checked."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Representative Show done toggle for the part tester."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/DoneFilterToggle.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/DoneFilterToggle.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
