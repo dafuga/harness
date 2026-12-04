@@ -7,14 +7,22 @@
 <script lang="ts">
 	import PrimaryActionButton from '../shared-primitives/PrimaryActionButton.svelte';
 
-	let { label }: { label: string } = $props();
+	let {
+		label,
+		onActivate,
+		ariaHaspopup
+	}: {
+		label: string;
+		onActivate?: (event: MouseEvent) => void;
+		ariaHaspopup?: 'dialog';
+	} = $props();
 </script>
 
 <hx-div
 	class="hub-members-invite-someone-button"
 	data-harness-component="hub-members-invite-someone-button"
 >
-	<PrimaryActionButton {label} />
+	<PrimaryActionButton {label} {onActivate} {ariaHaspopup} />
 </hx-div>
 
 <style>

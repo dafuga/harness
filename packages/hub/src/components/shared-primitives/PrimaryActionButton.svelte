@@ -5,13 +5,23 @@
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let {
+		label,
+		onActivate,
+		ariaHaspopup
+	}: {
+		label: string;
+		onActivate?: (event: MouseEvent) => void;
+		ariaHaspopup?: 'dialog';
+	} = $props();
 </script>
 
 <hx-button
 	class="primary-action-button"
 	type="button"
 	data-harness-component="primary-action-button"
+	onclick={onActivate}
+	aria-haspopup={ariaHaspopup}
 >
 	<hx-svg
 		class="primary-action-button-icon"
