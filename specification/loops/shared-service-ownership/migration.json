@@ -1698,12 +1698,12 @@
 			"unit": "desktop.service.native-auth",
 			"from": "packages/desktop/src/services/NativeAuthService.ts",
 			"to": "packages/desktop/src/lib/development-tooling/desktop-initialization/NativeAuthService.ts",
-			"definition": "31b3d0e0210c12bab5bbd4ebb88050e5faff9d071d74375350af431e7fda98d1",
+			"definition": "f2e4f9ebec32ac0dddca29376d49958f507aebb2e4e7edf12b79f5d884703454",
 			"relocationDefinition": "67a3c6213e0976f629348ba23061f5fa8274ef5c97eb067ee00cba2f8005485f",
 			"review": {
-				"commit": "5554ce26d9691268c3eff876f4d680341ffdd334",
+				"commit": "357232ea47f7efe77157f81bc965a20919eb68b6",
 				"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/NativeAuthService.ts",
-				"definition": "31b3d0e0210c12bab5bbd4ebb88050e5faff9d071d74375350af431e7fda98d1",
+				"definition": "f2e4f9ebec32ac0dddca29376d49958f507aebb2e4e7edf12b79f5d884703454",
 				"reason": "Forward authenticated GET and POST /api/hub-personal requests through the native account bridge for Work/Personal sync (ct7cts)."
 			},
 			"previousReviews": [
@@ -7856,7 +7856,7 @@
 			"definition": "a08e98b29b16994ca755adefd441c7d5ac60abdc21593c859f28cdb42d461fd8",
 			"relocationDefinition": "f54f1586b418a653ad39961751f61e977322b2dfa5d0ab7c8f660f3bb3cdd01a",
 			"review": {
-				"commit": "5554ce26d9691268c3eff876f4d680341ffdd334",
+				"commit": "357232ea47f7efe77157f81bc965a20919eb68b6",
 				"path": "packages/desktop/src/lib/verification-evidence/select-environment/capacitor-account-adapter/CapacitorAccountAdapter.ts",
 				"definition": "a08e98b29b16994ca755adefd441c7d5ac60abdc21593c859f28cdb42d461fd8",
 				"reason": "Forward signed GET and POST /api/hub-personal requests on the iOS account adapter (ct7cts)."
