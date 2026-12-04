@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-new-device-code-requesting-device",
+	"kind": "component",
+	"title": "NewDeviceCodeRequestingDevice",
+	"responsibility": "Owns the NewDeviceCodeRequestingDevice Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-device-label-and-value-pair",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/NewDeviceCodeRequestingDevice.svelte"
+		],
+		"symbols": ["NewDeviceCodeRequestingDevice", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "NewDeviceCodeRequestingDevice.deviceLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "NewDeviceCodeRequestingDevice.deviceName",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "NewDeviceCodeRequestingDevice",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-device-label-and-value-pair",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/NewDeviceCodeRequestingDevice.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/NewDeviceCodeRequestingDevice.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
