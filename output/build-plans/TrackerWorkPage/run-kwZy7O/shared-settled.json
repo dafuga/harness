@@ -1,0 +1,163 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Level-2 heading that titles a page section. Visible in the primary as the text \"Plans\", \"Scheduled\", and \"Work in progress\".",
+      "usedBy": [
+        "Plans section",
+        "Scheduled section",
+        "Work in progress section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Day group heading",
+      "description": "Level-3 heading that labels a day group of scheduled items. Visible in the primary as \"Today\", \"Tomorrow\", and \"Mon 7 Dec\".",
+      "usedBy": [
+        "Scheduled section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter pill button",
+      "description": "Pill-shaped button that filters plans by status. Shows a status label and a trailing count. Visible in the primary as All, Draft, Waiting for approval, Approved, In progress, and Done.",
+      "usedBy": [
+        "Plan status filter buttons"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Count badge",
+      "description": "Small numeric badge showing a count. Visible in the primary beside the Work in progress heading (2) and inside each filter pill button (2, 0, 1, 1, 0, 0).",
+      "usedBy": [
+        "Filter pill button",
+        "Work in progress section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Bordered or filled box that wraps a block of content. In the primary it appears as the article box around each plan's content.",
+      "usedBy": [
+        "Plan summary card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Plan summary card",
+      "description": "Card built from the card frame that summarizes one plan. Shows a title button, a status badge, meta tags with updated and start text, a step progress bar, a plan step list, and a show steps button. Visible in the primary for \"Hub Plans page build\" and \"Vault import flow\".",
+      "usedBy": [
+        "Plan cards"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Plan title button",
+      "description": "Text button inside a plan card's heading that shows the plan name. Visible in the primary as \"Hub Plans page build\" and \"Vault import flow\".",
+      "usedBy": [
+        "Plan summary card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Badge that shows a plan's approval state as text. Visible in the primary as \"Waiting for approval\" and \"Approved\".",
+      "usedBy": [
+        "Plan summary card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Meta tag chip",
+      "description": "Small tag with a leading icon and a text value. Used for project, device, model, repeat, start time, and duration values. Visible in the primary as Harness, BuildFlexity, starts 22:00, dcnuc3, daniel-primary-mbp, Repeats, Opus, and 42 min or 18 min.",
+      "usedBy": [
+        "Plan summary card",
+        "Schedule item button",
+        "Work item row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Step progress bar",
+      "description": "Progress meter made of a track and a fill. Reports how many plan steps are done, shown in the primary as 0 of 6 steps done and 0 of 3 steps done. The count text beside it is separate.",
+      "usedBy": [
+        "Plan summary card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Show steps button",
+      "description": "Button with an icon and a text label that reveals a plan's full step list. Visible in the primary as \"Show 6 steps\".",
+      "usedBy": [
+        "Plan summary card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Plan step list",
+      "description": "Unordered list of a plan's step texts shown inside a plan card.",
+      "usedBy": [
+        "Plan summary card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Plan step row",
+      "description": "One repeated step entry in the plan step list. Shows the step text with a decorative icon. Visible in the primary as \"Plan list with status filters\", \"Plan detail side panel\", \"Approve and start buttons\", \"Choose the Vault export file\", \"Map fields to login records\", and \"Show the duplicate check result\".",
+      "usedBy": [
+        "Plan step list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Schedule item list",
+      "description": "Group of scheduled items that sit under one day group heading.",
+      "usedBy": [
+        "Scheduled section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Schedule item button",
+      "description": "Button-style row for one scheduled run. Shows a time, a label, and meta tags for the device and repeat setting. Visible in the primary as \"Morning brief weekdays\", \"Nightly release check\", and \"Weekly backup verify\".",
+      "usedBy": [
+        "Schedule item list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Work item list",
+      "description": "Container that holds the work in progress rows.",
+      "usedBy": [
+        "Work in progress section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Work item row",
+      "description": "One repeated work in progress entry. Shows a title, meta tags for project, device, and model, and a duration tag. Visible in the primary as \"Harness UI Work - drawing missing screens\" and \"Lists build - part 3 of 7\".",
+      "usedBy": [
+        "Work item list"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
