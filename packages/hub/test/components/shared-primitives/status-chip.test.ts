@@ -10,7 +10,9 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('StatusChip shows its design', () => {
-	const { body } = render(StatusChip, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('StatusChip shows the word it is given', () => {
+	const spec = render(StatusChip, { props: { text: 'spec' } });
+	const green = render(StatusChip, { props: { text: 'green' } });
+	expect(visibleText(spec.body)).toBe('spec');
+	expect(visibleText(green.body)).toBe('green');
 });
