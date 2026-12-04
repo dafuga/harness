@@ -103,6 +103,20 @@
 			"note": "Batch 15 REGISTRY note 16:15Z"
 		},
 		{
+			"component": "IconTile",
+			"target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/IconTile.svelte",
+				"packages/hub/test/components/shared-primitives/icon-tile.test.ts"
+			],
+			"owner": "HubDesignsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "1af1db960ae621828b24f240ad597c32fb78c984",
+			"receipt": "3d4db2f775cb4b82478efee564398a12c59ff25c647e17adbaea134461a5a2ac",
+			"at": "2026-12-04T19:15:03.272Z"
+		},
+		{
 			"component": "LabeledIconButton",
 			"target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
 			"files": [
