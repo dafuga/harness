@@ -163,6 +163,20 @@
 			"note": "REGISTRY v1 layout"
 		},
 		{
+			"component": "PageTitleHeading",
+			"target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
+				"packages/hub/test/components/shared-primitives/page-title-heading.test.ts"
+			],
+			"owner": "HubDesignsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "aa1ec77e39a3e9db9ed4ef80d32b958554b778fa",
+			"receipt": "3d4db2f775cb4b82478efee564398a12c59ff25c647e17adbaea134461a5a2ac",
+			"at": "2026-12-04T19:14:53.851Z"
+		},
+		{
 			"component": "PhoneTabBar",
 			"target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
 			"files": [
