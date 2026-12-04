@@ -1,0 +1,1 @@
+{"name":"private-browsers-1","page":"PrivateBrowsersPage","target":"packages/hub/src/routes/(accounts-access)/private-browsers/+page.svelte","parts":["Page title","Open viewer button","Running count summary"],"budgetUsd":1.5,"concurrency":3,"goal":"Build the approved PrivateBrowsersPage design with fixture data only","owner":"vsg883"}
