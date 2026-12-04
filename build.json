@@ -3339,7 +3339,10 @@
           "component": "PageTitleHeading",
           "target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
           "owner": "HubDesignsPage",
-          "state": "build"
+          "state": "build",
+          "branch": "build/integration-4dec",
+          "commit": "aa1ec77e39a3e9db9ed4ef80d32b958554b778fa",
+          "published": true
         },
         "stages": [
           {
@@ -3371,7 +3374,8 @@
         "module": "hub.component.shared-primitives-page-title-heading",
         "registered": "38ba1648227a8e5748ea3bd57bb2a84c9e39c880",
         "scaffold": "atomic",
-        "checkpoint": "102c238c177bab5e42746baae465bad5bb25a088"
+        "checkpoint": "102c238c177bab5e42746baae465bad5bb25a088",
+        "landed": "56b137ff981f1d0672e70eea9855d39f940ff789"
       },
       {
         "name": "Add design button",
@@ -3390,7 +3394,10 @@
           "component": "AddDesignButton",
           "target": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
           "owner": "HubDesignsPage",
-          "state": "build"
+          "state": "build",
+          "branch": "build/integration-4dec",
+          "commit": "2fee7c9888f651e10d54ff5c3c825752aa28da75",
+          "published": true
         },
         "stages": [
           {
@@ -3422,7 +3429,8 @@
         "module": "hub.component.shared-primitives-add-design-button",
         "registered": "38ba1648227a8e5748ea3bd57bb2a84c9e39c880",
         "scaffold": "atomic",
-        "checkpoint": "c2339c27656ca015b8010bd3b80ada6e47d0c9e6"
+        "checkpoint": "c2339c27656ca015b8010bd3b80ada6e47d0c9e6",
+        "landed": "56b137ff981f1d0672e70eea9855d39f940ff789"
       },
       {
         "name": "Status badge",
@@ -3463,7 +3471,10 @@
           "component": "IconTile",
           "target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
           "owner": "HubDesignsPage",
-          "state": "build"
+          "state": "build",
+          "branch": "build/integration-4dec",
+          "commit": "1af1db960ae621828b24f240ad597c32fb78c984",
+          "published": true
         },
         "stages": [
           {
@@ -3495,7 +3506,8 @@
         "module": "hub.component.shared-primitives-icon-tile",
         "registered": "38ba1648227a8e5748ea3bd57bb2a84c9e39c880",
         "scaffold": "atomic",
-        "checkpoint": "f9096c3af911c07a26fd8aec4d795f85297d6143"
+        "checkpoint": "f9096c3af911c07a26fd8aec4d795f85297d6143",
+        "landed": "56b137ff981f1d0672e70eea9855d39f940ff789"
       },
       {
         "name": "Canvas list row",
