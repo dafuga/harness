@@ -11,6 +11,13 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('HubLinkedComputerDialogLinkedComputerRow shows its design', () => {
-	const { body } = render(HubLinkedComputerDialogLinkedComputerRow, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const online = render(HubLinkedComputerDialogLinkedComputerRow, {
+		props: { name: 'Office Mac', status: 'Online', online: true }
+	});
+	expect(visibleText(online.body)).toBe('Office Mac Online');
+
+	const offline = render(HubLinkedComputerDialogLinkedComputerRow, {
+		props: { name: 'Studio Mini', status: 'Offline', online: false }
+	});
+	expect(visibleText(offline.body)).toBe('Studio Mini Offline');
 });
