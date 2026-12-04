@@ -1,0 +1,105 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "The bordered or filled box that groups a block of content. It shows as a rounded surface behind the conversation block and the composer block.",
+      "usedBy": [
+        "Conversation list",
+        "Composer"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Conversation card",
+      "description": "The specific card built from the card frame that holds the conversation heading, the thread tab buttons and the message list.",
+      "usedBy": [
+        "Conversation list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Composer card",
+      "description": "The specific card built from the card frame that holds the visual plan line, the request text input and the mode option buttons.",
+      "usedBy": [
+        "Composer"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "A bold heading line at the top of a content block, showing the text Conversation.",
+      "usedBy": [
+        "Conversation list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Thread tab button",
+      "description": "A small labelled button that selects a thread, shown as Thread #1 and Thread #3 side by side.",
+      "usedBy": [
+        "Thread tabs"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Message list",
+      "description": "An ordered list that stacks the messages of the selected thread.",
+      "usedBy": [
+        "Conversation list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Message row",
+      "description": "One repeated list item showing a single message sentence, such as the search box move request and its version 3 reply.",
+      "usedBy": [
+        "Message list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "A small status marker with a dot icon and the text Ready.",
+      "usedBy": [
+        "Status line"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Request text input",
+      "description": "A multi-line text field that shows the placeholder prompt asking for a question, design plan or code change.",
+      "usedBy": [
+        "Composer"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Mode option button",
+      "description": "One of four equal labelled buttons, Comment, Ask, Plan and Change, that sets the composer mode.",
+      "usedBy": [
+        "Mode buttons"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "An icon-only button showing a cross mark, labelled Close conversation, placed at the top right of the header.",
+      "usedBy": [
+        "Page header"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

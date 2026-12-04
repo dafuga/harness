@@ -1,0 +1,52 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"ThreadPage\",\"description\":\"The entire primary page\",\"contains\":[\"h2: Order activity · Thread #3\",\"p: Desktop · v3 · selected region\",\"button: ×\",\"h3: Conversation\",\"button: Thread #1\",\"button: Thread #3\",\"li: Move the search box above the results table.\",\"li: Version 3 places the search box above the result\",\"span: Ready\",\"svg\",\"p: Visual plan · 3 design options\",\"textarea\",\"button: Comment\",\"button: Ask\"],\"holdsWhole\":[]},{\"name\":\"Thread tabs\",\"description\":\"Two thread selector buttons, Thread #1 and Thread #3, in a row at the top of the conversation area. They switch the selected thread.\",\"contains\":[\"button: Thread #1\",\"button: Thread #3\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Conversation list\",\"description\":\"A section under the Conversation heading containing an ordered list of two conversation entries: 'Move the search box above the results table.' and 'Version 3 places the search box above the results table.'\",\"contains\":[\"li: Move the search box above the results table.\",\"li: Version 3 places the search box above the result\"],\"holdsWhole\":[\"ol\"],\"section\":true},{\"name\":\"Status line\",\"description\":\"A small status indicator with a status icon and the text Ready, shown beside the composer and reflecting the conversation status.\",\"contains\":[\"span: Ready\",\"svg\"],\"holdsWhole\":[\"span\"],\"section\":true,\"enlarged\":4},{\"name\":\"Visual plan summary\",\"description\":\"A one-line muted summary reading 'Visual plan · 3 design options' above the composer.\",\"contains\":[\"p: Visual plan · 3 design options\"],\"holdsWhole\":[\"p\"],\"section\":true}]",
+    "images": [
+      "ff74ccb1441a5db9149ba42e7bfb7ba04586d33f4a7810e0f3da5b4b92f65fec",
+      "f892c0a0fb38de08e56c4927339374f4229aea8735d3750486b0c01344132b5a",
+      "cabf2b255bfa94ddec96a52293e0b6bad3e0f62ecc5203ad41fdcfa5c304c475",
+      "5c7759a21661fb96dca2cebab0bbd59e2251af1fc850481d3c8f96649cecf2d5",
+      "8a8b0ac146d8ef5c6dcbbeb560d3a7b69471a232932ce9157e7be3390ba47c98"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.384570701233333
+  },
+  "output": {
+    "items": [
+      {
+        "name": "ThreadPage",
+        "problem": "none",
+        "reason": "The crop shows the whole page: sidebar, header, cards, the open thread drawer with its composer and Comment, Ask, Plan and Change buttons. Cards under the drawer are cut by the overlay as drawn."
+      },
+      {
+        "name": "Thread tabs",
+        "problem": "none",
+        "reason": "Both Thread #1 and Thread #3 buttons are fully visible in the crop, with nothing else beside them."
+      },
+      {
+        "name": "Conversation list",
+        "problem": "none",
+        "reason": "Both entries, Move the search box above the results table and Version 3 places the search box above the results table, are fully visible."
+      },
+      {
+        "name": "Status line",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete Ready pill with its status dot and text, with no clipping."
+      },
+      {
+        "name": "Visual plan summary",
+        "problem": "none",
+        "reason": "The full one-line summary Visual plan · 3 design options is visible, with nothing beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}
