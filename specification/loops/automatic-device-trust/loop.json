@@ -1,8 +1,8 @@
 {
 	"name": "automatic-device-trust",
-	"goal": "A new device signs in with Google, receives encrypted sync grants after a trusted device approves, and syncs without pairing codes.",
+	"goal": "A new device signs in with Google, displays a one-time code, and syncs after a trusted device enters the code and biometrically approves encrypted sync grants.",
 	"createdAt": "2026-12-03T20:57:37.551Z",
-	"updatedAt": "2026-12-03T20:57:37.551Z",
+	"updatedAt": "2026-12-04T01:46:05.521Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -12,7 +12,9 @@
 		{
 			"id": "spec",
 			"title": "Confirm scope, success criteria, constraints, and proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T01:46:05.521Z",
+			"evidence": "Tracker 0zrebk: consensus on Google-bound request and Daniel’s 3 Dec typed-code refinement. The spec defines expiry, bounded attempts, biometrics, atomic grants, and physical iPhone proof."
 		},
 		{
 			"id": "implement",
@@ -34,7 +36,7 @@
 		{
 			"id": "check",
 			"title": "Run the project check script.",
-			"command": "bun run check",
+			"command": "bun run check --item 0zrebk",
 			"step": "verify"
 		}
 	]

@@ -93,8 +93,10 @@ grant signature.
 [Automatic device trust](google-device-linking.md) defines the enrollment
 protocol, biometric approval, Vault migration and recovery. New native devices
 bind their public keys to a verified Google handoff and receive the scope keys
-only after a trusted device approves. The approval flow uses the existing HPKE
-grant format and replaces the commit/reveal code comparison.
+only after a trusted device accepts the one-time code displayed on the new
+device and confirms with biometrics. The approval flow uses the existing HPKE
+grant format. The typed code is bound to the Google sign-in request and replaces
+the commit/reveal code comparison.
 
 Revoking appends `revoke`, then `rotate` for every scope that device held, with
 fresh grants for the remaining devices. Older epochs stay readable by remaining

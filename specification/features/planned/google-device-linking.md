@@ -10,9 +10,10 @@ reviewedAt: null
 
 Tracker item `0zrebk90nr`. Sign in with Google on a new Mac or iPhone. Harness
 automatically requests approval from every eligible trusted device on the
-account. Approve on one device using Face ID or Touch ID and the new device
-starts syncing. The normal path has no QR scanner, typed pairing code, or manual
-server settings. A trusted device is an active, approval-capable device on the
+account. Type the one-time code shown on the new device into the approval
+prompt on a trusted device, then confirm with Face ID or Touch ID. The new
+device starts syncing without a QR scanner or manual server settings. A trusted
+device is an active, approval-capable device on the
 signed [account device chain](sealed-account-sync.md).
 
 ## Request and approval
@@ -36,25 +37,34 @@ signed [account device chain](sealed-account-sync.md).
    existing enrollment until an independent binding is available.
 3. The broker queues the immutable request under the verified account for up to
    ten minutes. It sends generic notifications to eligible devices and retains
-   the request for inbox polling or reconnect. The new app shows “Approve this
-   device on your iPhone or Mac.” The approval screen identifies the signed-in
-   account, request time and requesting platform and labels the requester-set
-   device name as such. The approval screen asks the user to proceed only if
-   they just signed in. Someone who controls the Google account can request
-   enrollment, so the trusted device must still approve the specific request.
+   the request for inbox polling or reconnect. After the Google handoff and
+   device proof, the identity authority issues a uniformly random six-digit
+   code for this request. It returns the code only to the requesting device over
+   HTTPS and binds the verifier to the request digest and both new public keys.
+   Keep the verifier and an atomic attempt counter at the identity authority.
+   The code expires with the request. The new app shows the code and where to
+   enter it. The trusted device shows one prompt with the account, request time,
+   platform, requester-supplied device name and a code field. Keep the code out
+   of URLs, notifications, logs, the relay and captured live evidence.
 4. The approver verifies the assertion, request expiry, key encodings and current
-   signed chain head. It displays the verified request and checks that the same
-   request and chain head still apply after a fresh biometric confirmation.
+   signed chain head before accepting code input. The identity authority checks
+   the typed code over HTTPS from the authenticated approver and limits the
+   request to five wrong attempts across devices. A wrong code yields no grant.
+   Exhaustion or expiry requires a fresh request and code. A correctly entered
+   code yields a short-lived signed confirmation for the request digest and
+   approving device. The native app then asks for biometric confirmation and
+   checks that the same request and chain head still apply afterward.
    Reuse the existing Vault broker inbox, native biometric gate and signed
    decision flow (`yedhbr`). Give enrollment its own signed purpose and bind the
    decision to the request digest, account, new keys, current chain head and
-   authorized scope and epoch list. A credential-release approval cannot
+   code confirmation, authorized scope and epoch list. A credential-release approval cannot
    enroll a device. Cancelled biometrics leave the request pending.
 5. The approver signs the enrollment entry and wraps the permitted scope
    keys with the existing HPKE sync grant format. The signed decision commits
    to the new chain entry and the exact ciphertext bundle. Atomically compare
    the expected chain head, commit the enrollment and grants, and consume the
-   request. The first valid terminal decision wins. A stale head requires
+   request. Reject approvals without a matching, unexpired code confirmation.
+   A committed request cannot authorize another enrollment. The first valid terminal decision wins. A stale head requires
    fresh review and approval. A lost response can fetch or idempotently retry
    the committed response by request ID. A denial or expiry releases no grants.
    Existing independent chain and grant writes are insufficient for enrollment.
@@ -112,7 +122,8 @@ can still be withheld from an isolated client until it learns a newer head.
    then Vault migration and the pairing UI removal.
 2. Extend the existing Hub sync route tests, Vault broker tests, native Vault
    inbox fixture and Swift sealed interop checks. Cover same-account success,
-   cross-account denial, substituted keys, wrong purpose, expiry, biometric cancel,
+   cross-account denial, substituted keys, wrong purpose, wrong code, bounded
+   concurrent retries, expiry, biometric cancel,
    concurrency, lost replies, revocation races, stale or forged chains, recovery,
    and zero plaintext in transport and storage. Verify both native entry points
    and that the old Vault QR action and scan route are unreachable in Release.
@@ -128,7 +139,8 @@ can still be withheld from an isolated client until it learns a newer head.
 4. After release approval, run one physical-device check with no provider spend.
    Sign in on a clean new Mac with the authorized live Google account, confirm
    the request appears
-   on trusted devices, approve on a trusted iPhone with Face ID, and read a
+   on trusted devices, enter the code on a trusted iPhone, confirm with Face ID,
+   and read a
    synthetic synced item on the Mac. Record installed versions, test revision and
    the real sequence in the feature-delivery video without recording account
-   credentials, recovery material or key bytes.
+   credentials, the approval code, recovery material or key bytes.
