@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "TrackerQueuedWritesDialog",
+  "decision": "approved",
+  "approvalItem": "8ysd78pev6",
+  "revision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+  "artboards": [
+    {
+      "name": "Tracker queued writes: desktop",
+      "path": "designs/tracker-queued-writes-dialog/Desktop.html",
+      "blob": "4241af2208311cb0a9b2e5ea6018b3d49dc1690b"
+    },
+    {
+      "name": "Tracker queued writes: phone",
+      "path": "designs/tracker-queued-writes-dialog/Phone.html",
+      "blob": "6a2c3014c799b11624799b5a91ca5d19dbe7e843"
+    }
+  ],
+  "library": []
+}
