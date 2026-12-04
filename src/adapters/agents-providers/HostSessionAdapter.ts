@@ -4,6 +4,7 @@ import { lstat, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promise
 import { isAbsolute, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
+import { ExpectedCliError } from '../../core/errors';
 import type {
 	TaskRunInput,
 	TaskRunner
@@ -109,7 +110,7 @@ async function checkQueue(queue: string) {
 		(directory.mode & 0o077) !== 0 ||
 		directory.uid !== process.getuid?.()
 	)
-		throw new Error(
+		throw new ExpectedCliError(
 			'Host-session queue must be an absolute path to a private directory owned by this user.'
 		);
 }
@@ -135,7 +136,7 @@ async function waitForReply(path: string, signal: AbortSignal) {
 		if (text !== undefined) {
 			const result = reply.parse(JSON.parse(text));
 			if (result.status === 'failed')
-				throw new Error('The host session declined the model request.');
+				throw new ExpectedCliError('The host session declined the model request.');
 			return result;
 		}
 		await delay(200, undefined, { signal });
