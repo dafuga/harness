@@ -48,7 +48,7 @@
 </script>
 
 <hx-ul class="row-list" data-harness-component="row-list">
-	{#each rows as row}
+	{#each rows as row, index (index)}
 		<hx-li class="row">
 			<hx-div class="row-text">
 				<hx-span class="row-title">{row.title}</hx-span>
