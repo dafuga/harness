@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-card-frame",
+	"kind": "component",
+	"title": "CardFrame",
+	"responsibility": "Owns the CardFrame Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-div"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/CardFrame.svelte"],
+		"symbols": ["CardFrame", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "CardFrame.appearance",
+				"type": "'card' | 'phone' | 'row'",
+				"required": false,
+				"default": "card"
+			},
+			{
+				"name": "CardFrame.children",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "CardFrame",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/CardFrame.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
