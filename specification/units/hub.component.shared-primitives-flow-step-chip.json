@@ -1,0 +1,81 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-flow-step-chip",
+	"uid": "u_rxfpesp2bz",
+	"kind": "component",
+	"title": "FlowStepChip",
+	"responsibility": "Shows one labeled step in the flow diagram of a Hub specification.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/shared-primitives/FlowStepChip.svelte"
+		],
+		"symbols": [
+			"FlowStepChip",
+			"example"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "FlowStepChip.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible step name supplied by the caller, such as Session, Queue, Sender, or Phone."
+			}
+		],
+		"outputs": [
+			{
+				"name": "FlowStepChip",
+				"type": "markup",
+				"description": "A non-interactive chip displaying the supplied step name."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The Session label used for the approved design crop and build tester."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/FlowStepChip.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/FlowStepChip.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
