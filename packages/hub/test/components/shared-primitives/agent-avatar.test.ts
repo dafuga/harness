@@ -10,7 +10,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('AgentAvatar shows its design', () => {
-	const { body } = render(AgentAvatar, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('AgentAvatar shows its initials', () => {
+	const { body } = render(AgentAvatar, { props: { initials: 'CS' } });
+	expect(visibleText(body)).toBe('CS');
+});
+
+test('AgentAvatar shows other initials passed as props', () => {
+	const { body } = render(AgentAvatar, { props: { initials: 'AB' } });
+	expect(visibleText(body)).toBe('AB');
 });
