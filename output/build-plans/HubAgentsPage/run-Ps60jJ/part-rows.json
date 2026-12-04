@@ -4209,6 +4209,68 @@
 						"by": "More"
 					}
 				],
+				"ground": {
+					"width": 390,
+					"height": 844,
+					"background": [
+						242,
+						239,
+						227
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								242,
+								245,
+								250
+							],
+							"share": 0.495
+						},
+						{
+							"rgb": [
+								242,
+								239,
+								227
+							],
+							"share": 0.417
+						},
+						{
+							"rgb": [
+								211,
+								238,
+								229
+							],
+							"share": 0.018
+						},
+						{
+							"rgb": [
+								213,
+								217,
+								222
+							],
+							"share": 0.017
+						},
+						{
+							"rgb": [
+								169,
+								177,
+								187
+							],
+							"share": 0.014
+						}
+					],
+					"frame": {
+						"sides": []
+					},
+					"content": {
+						"x": 1,
+						"y": 9,
+						"width": 388,
+						"height": 801
+					},
+					"ink": 24081.1
+				},
 				"shares": [
 					{
 						"part": "Roster toolbar",
