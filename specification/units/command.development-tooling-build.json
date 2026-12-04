@@ -1160,7 +1160,7 @@
 			},
 			{
 				"name": "saveRenderedArtboard.primary",
-				"type": "{ html: string; viewport: { width: number; height: number }; elements: CropCandidate[]; picture: { file: string }; }",
+				"type": "{ html: string; viewport: { width: number; height: number }; elements: RenderedItem[]; picture: { file: string }; }",
 				"required": true
 			},
 			{
@@ -4125,7 +4125,7 @@
 					},
 					{
 						"name": "saveRenderedArtboard.primary",
-						"type": "{ html: string; viewport: { width: number; height: number }; elements: CropCandidate[]; picture: { file: string }; }",
+						"type": "{ html: string; viewport: { width: number; height: number }; elements: RenderedItem[]; picture: { file: string }; }",
 						"required": true
 					}
 				],
