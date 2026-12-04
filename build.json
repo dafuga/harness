@@ -3522,7 +3522,17 @@
           "Status chip"
         ],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness build prepare",
+            "result": "fail",
+            "costUsd": 0,
+            "detail": "The design of HubRemindersPage draws 1 colour no token of the app's light theme has: icon #f2545b (the design draws it with --hx-color-error; the nearest theme token is --hx-color-error-fill = #d9373f). A worker may not write a literal colour, so no part can match them and no part work was started. Give theme tokens these values, or draw the design in theme values, then build again.",
+            "cause": "contract",
+            "minutes": 1.8052887821666666
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-reminders-top-bar",
         "registered": "ddc0b7d4125a030b62bba25e80542d5d53c612f3",
         "scaffold": "atomic"
