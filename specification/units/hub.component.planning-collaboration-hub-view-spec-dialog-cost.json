@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-view-spec-dialog-cost",
+	"uid": "u_epqedr77rl",
 	"kind": "component",
 	"title": "HubViewSpecDialogCost",
 	"responsibility": "Displays the heading and explanatory cost note for a Hub specification.",
@@ -15,13 +16,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/planning-collaboration/HubViewSpecDialogCost.svelte"
-		],
-		"symbols": [
-			"HubViewSpecDialogCost",
-			"example"
-		]
+		"source": ["packages/hub/src/components/planning-collaboration/HubViewSpecDialogCost.svelte"],
+		"symbols": ["HubViewSpecDialogCost", "example"]
 	},
 	"contract": {
 		"origin": "declared",

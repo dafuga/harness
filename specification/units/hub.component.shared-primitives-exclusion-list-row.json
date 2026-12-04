@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-exclusion-list-row",
+	"uid": "u_m6zw77sxan",
 	"kind": "component",
 	"title": "ExclusionListRow",
 	"responsibility": "Displays one item outside the scope of a Hub specification.",
@@ -14,13 +15,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/ExclusionListRow.svelte"
-		],
-		"symbols": [
-			"ExclusionListRow",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/ExclusionListRow.svelte"],
+		"symbols": ["ExclusionListRow", "example"]
 	},
 	"contract": {
 		"origin": "declared",

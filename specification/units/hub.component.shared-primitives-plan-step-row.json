@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-plan-step-row",
+	"uid": "u_j6dixzkpxp",
 	"kind": "component",
 	"title": "PlanStepRow",
 	"responsibility": "Renders a plan step label beside a decorative dot in a Hub plan card.",
@@ -16,13 +17,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/PlanStepRow.svelte"
-		],
-		"symbols": [
-			"PlanStepRow",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/PlanStepRow.svelte"],
+		"symbols": ["PlanStepRow", "example"]
 	},
 	"contract": {
 		"origin": "declared",

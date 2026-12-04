@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-new-plan-button",
+	"uid": "u_2avx2j2mxb",
 	"kind": "component",
 	"title": "NewPlanButton",
 	"responsibility": "Renders the labeled New plan button for the Hub plans interface.",
@@ -8,18 +9,11 @@
 	"status": "active",
 	"composition": {
 		"level": "molecule",
-		"uses": [
-			"reports.component.shared-primitives-atoms-html-button"
-		]
+		"uses": ["reports.component.shared-primitives-atoms-html-button"]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/NewPlanButton.svelte"
-		],
-		"symbols": [
-			"NewPlanButton",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/NewPlanButton.svelte"],
+		"symbols": ["NewPlanButton", "example"]
 	},
 	"contract": {
 		"origin": "declared",
