@@ -3270,7 +3270,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0.02823767,
   "inventoryMinutes": 0.0507472007,
   "taskBuild": {
@@ -3901,6 +3901,9 @@
           "props": "{ label }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/c2644fc5fc1f64a24e0b0bf00da010fbef646698170f16ef0e55d6c52c0c69f8/batch5-about-leaves/.cache/harness/part-tester/HubAboutPage/run-XqhrQL/sheet.png"
     }
   }
 }
