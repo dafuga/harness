@@ -1,0 +1,24 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Filter setting row",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e102",
+        "e114"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Filter setting row has the same picture as Filter settings list: each part must picture its own element.",
+      "model": "claude-sonnet-5-5",
+      "sha256": "88ed54ed1981a1ee137a36a2daf1b2873ca2822322fcc421334ee4eaeb72206b",
+      "priorFailures": [
+        "unrelated: Filter setting row has the same picture as Filter label value pair: pick a container showing multiple items instead of a single item.",
+        "unrelated: Filter setting row has the same picture as Filter settings list: each part must picture its own element."
+      ],
+      "retries": []
+    }
+  ]
+}
