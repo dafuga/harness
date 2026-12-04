@@ -12,6 +12,7 @@ import { runListedBuild } from '../../../src/commands/development-tooling/build-
 import type { ExistingVerdict } from '../../../src/commands/development-tooling/build-command/buildLayout.types';
 import type {
 	BuildPart,
+	TaskBuildPorts,
 	PublishedPlan,
 	WorkerOutcome
 } from '../../../src/commands/development-tooling/build-command/buildTask.types';
@@ -105,6 +106,8 @@ export async function registryBuild(given: {
 	/** False plans the page and leaves its build to `again`. */
 	start?: boolean;
 	judged?: (part: BuildPart) => ExistingVerdict;
+	/** The failure hand-off of this build, in place of the fake one. */
+	handoff?: TaskBuildPorts['handoff'];
 	outcome?: (module: string) => Partial<WorkerOutcome>;
 }) {
 	const page = given.page ?? me;
@@ -125,6 +128,7 @@ export async function registryBuild(given: {
 			judgedFiles.push(part.target);
 			return given.judged?.(part) ?? seen;
 		},
+		...(given.handoff ? { handoff: given.handoff } : {}),
 		registry: list.as(page)
 	};
 	const receipt = receiptFixture(plan);
