@@ -11,6 +11,11 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('SignOutButton shows its design', () => {
-	const { body } = render(SignOutButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const { body } = render(SignOutButton, { props: { label: 'Sign out' } });
+	expect(visibleText(body)).toBe('Sign out');
+});
+
+test('SignOutButton shows the label it is given', () => {
+	const { body } = render(SignOutButton, { props: { label: 'Log out' } });
+	expect(visibleText(body)).toBe('Log out');
 });
