@@ -25,8 +25,6 @@ Shared components
 Non-visual modules
 | Module | What it does | Used by | Repo path | Status |
 | --- | --- | --- | --- | --- |
-| New device request API | Reads the pending new-device access request for the signed-in account (account, device name, platform, and request time) through the browser auth API client. | NewDeviceAccessDialog | packages/hub/src/utils/accounts-access/browserAuth.ts | changes |
-| Device access approve and deny actions | Mutation actions that confirm the new device after biometric confirmation, or deny it, and report the outcome back to the dialog. | NewDeviceAccessDialog | NEW | new |
-| Approval code validation helper | Normalizes the typed code shown on the new device and decides whether the code is complete enough to enable confirmation. | NewDeviceAccessDialog | NEW | new |
-| Device request formatting helper | Formats the account, device name, platform, and requested time with its origin location for the details list. | NewDeviceAccessDialog | NEW | new |
-| Access dialog open and code-entry controller | Holds dialog open state, the typed code, submitting and error state, and closes the dialog after approve, deny, or dismissal. | NewDeviceAccessDialog | NEW | new |
+| Request display inputs | Receive open state, account label, device name, platform, requested-at display, confirmation method (Touch ID or Face ID) and busy/error state from the host. | NewDeviceAccessDialog | NEW | new |
+| Code entry and dialog events | Keep entered code in transient dialog state. Emit onConfirm(enteredCode), onDeny and onDismiss. Clear entry on dismissal. The host owns biometric confirmation, approval transport and enrollment. | NewDeviceAccessDialog | NEW | new |
+| Synthetic visual fixture | Use deterministic local request data and in-memory event handlers. Exercise confirm, deny, dismissal and failure without biometric prompts, network, credentials or provider calls. Keep the fixture out of production entry points. | NewDeviceAccessDialog | NEW | new |
