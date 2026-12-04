@@ -1,8 +1,10 @@
 // @harness-uid u_kw7hf3onif
+import type { LayoutBoards } from './buildLayoutBoard.types';
 import type { BuildRows, PartRows, PartRowsInput } from './buildPartRows.types';
 
 /** What the "used by" check reads: the planned parts, their crop roots and the design tree. */
-export type PartUsesInput = Pick<PartRowsInput, 'main' | 'shared' | 'visual' | 'elements'>;
+export type PartUsesInput = Pick<PartRowsInput, 'main' | 'shared' | 'visual' | 'elements'> &
+	LayoutBoards;
 
 /** A "used by" of the plan the design does not bear out: it draws no such part there. */
 export interface UnshownUse {

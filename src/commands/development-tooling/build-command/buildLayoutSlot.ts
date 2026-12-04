@@ -7,6 +7,9 @@ import type { DesignBox } from './designElement.types';
 /** The role of the one layout part no build makes: a top bar, dropped by decision on 3 Dec 2026. */
 export const droppedRole = 'top-bar';
 
+/** Pure: the plan draws the part on another artboard than the desktop one, as a phone tab bar. */
+export const onBoard = (part: Pick<PlanPart, 'artboardIndex'>) => (part.artboardIndex ?? 0) > 0;
+
 /** The slot each role leaves open; a page header has none. */
 const slotNames: Record<string, string> = {
 	sidebar: 'page-content',

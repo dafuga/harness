@@ -26,6 +26,8 @@ export interface ShellFields {
 	inside?: PartInside[];
 	/** The size the part is judged at when not the desktop one: a phone tab bar's. */
 	view?: LayoutView;
+	/** The part is drawn on another artboard: its saved markup and size, for the crop's proof. */
+	board?: { html: string; viewport: LayoutView };
 	/** A phone layout part whose row gave no size: judged at the phone artboard's. */
 	phoneOnly?: true;
 }

@@ -72,6 +72,24 @@ function sameDesign(saved: { blob: string; scheme?: string } | undefined, approv
 }
 
 /**
+ * One pass in an artboard's page: each element's look by its id, a position in the document,
+ * with the style it draws when it draws any, and the colour tokens the artboard declares.
+ */
+export async function pageLooks(page: Page, given?: string) {
+	await page.evaluate(given ?? (await partSightScript()));
+	const { looks, tokens } = await page.evaluate((global) => {
+		const sight = (globalThis as unknown as Record<string, DesignReader>)[global];
+		const styles = sight.designStyles();
+		const looks = sight
+			.designLooks()
+			.map((look, at) => (styles[at] ? { ...look, style: styles[at] } : look));
+		return { looks, tokens: sight.themeTokens() };
+	}, partSightGlobal);
+	const byId = new Map(looks.map((look, index) => [`e${index + 1}`, look]));
+	return { looks: byId, tokens, count: looks.length };
+}
+
+/**
  * How the approved desktop artboard draws every element of the plan, read again by script: no
  * model is called. A plan run that saved the render it measured (`folder` holds it) is read from
  * that exact markup at that exact size; an older plan from the design tree, at the size the
@@ -97,18 +115,8 @@ export async function readDesignLooks(
 			if (saved) await page.setViewportSize(saved.viewport);
 			const viewport = saved?.viewport ?? (await fitArtboard(page));
 			const moved = artboardDrift(plan, await renderedCropBoxes(page));
-			await page.evaluate(script);
-			// One pass in the page: each element's look, with the style it draws when it draws any.
-			const { looks, tokens } = await page.evaluate((global) => {
-				const sight = (globalThis as unknown as Record<string, DesignReader>)[global];
-				const styles = sight.designStyles();
-				const looks = sight
-					.designLooks()
-					.map((look, at) => (styles[at] ? { ...look, style: styles[at] } : look));
-				return { looks, tokens: sight.themeTokens() };
-			}, partSightGlobal);
-			const byId = new Map(looks.map((look, index) => [`e${index + 1}`, look]));
-			const read = { blob: approved.blob, viewport, elements: looks.length, scheme: measureScheme };
+			const { looks: byId, tokens, count } = await pageLooks(page, script);
+			const read = { blob: approved.blob, viewport, elements: count, scheme: measureScheme };
 			return { looks: byId, moved, tokens, read };
 		});
 	} catch (error) {

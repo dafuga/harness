@@ -12,7 +12,12 @@ export const driftSeen =
 	'the design crop does not match how this computer renders the design (fonts differ?)';
 
 /** The render the plan measured: its saved artboard and the size it was pictured at. */
-async function planRender(folder: string): Promise<RenderRecord | undefined> {
+async function planRender(
+	folder: string,
+	board?: DesignProof['board']
+): Promise<RenderRecord | undefined> {
+	// A part of another artboard is held against that artboard, saved beside the rows.
+	if (board) return { ...board, html: await readFile(join(folder, board.html), 'utf8') };
 	const text = await readFile(join(folder, 'artboard-render.json'), 'utf8').catch(() => undefined);
 	if (text === undefined) return undefined;
 	const { html, viewport } = JSON.parse(text) as Partial<RenderRecord>;
@@ -33,7 +38,7 @@ export async function designDrift(
 	report: Pick<PartReport, 'screenshots'>
 ): Promise<Pick<RowFailure, 'expected' | 'seen'> | undefined> {
 	const { picture, place, crop } = proof;
-	const render = place && page?.board ? await planRender(dirname(crop)) : undefined;
+	const render = place && page?.board ? await planRender(dirname(crop), proof.board) : undefined;
 	if (!render || !place || !page?.board) return undefined;
 	const size = `${picture.width}x${picture.height}`;
 	const shot = proof.shot.replace(/\.built\.png$/, `.design-${size}.png`);

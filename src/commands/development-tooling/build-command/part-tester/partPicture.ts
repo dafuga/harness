@@ -115,7 +115,16 @@ export async function readDesignProof(
 		const shot = join(out, `${stem}.built.png`);
 		// A layout with a slot: its own region is pictured, and a slot inside it is left out.
 		const { own, mask } = shellOf({ rows, layout }) ?? {};
-		const proof = { crop: asked.crop, picture: part, room, shot, whole: !rows.box, own, mask };
+		const proof = {
+			crop: asked.crop,
+			picture: part,
+			room,
+			shot,
+			whole: !rows.box,
+			own,
+			mask,
+			board: rows.board
+		};
 		return { ...proof, ...(place ? { place } : {}), ...(backdrop ? { backdrop } : {}) };
 	} catch (error) {
 		if (asked.must) fail(name, `${name}: ${firstLine(error)}`);
