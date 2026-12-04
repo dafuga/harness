@@ -133,6 +133,7 @@
 		min-height: 443px;
 	}
 	.device-dialog :global(.dialog-frame-body) {
+		flex: 1 1 auto;
 		display: flex;
 		flex-direction: column;
 	}

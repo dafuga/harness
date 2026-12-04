@@ -67,6 +67,7 @@
 			align-items: stretch;
 			justify-content: flex-start;
 			gap: 10px;
+			width: auto;
 			margin: auto -16px 0;
 			padding: 12px 16px 16px;
 			border-top: 1px solid var(--hx-color-option-line);
