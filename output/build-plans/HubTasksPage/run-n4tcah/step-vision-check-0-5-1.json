@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"New task button\",\"description\":\"Button labeled \\\"New task\\\" that starts creating a task.\",\"contains\":[\"div: New task\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":3},{\"name\":\"Status column\",\"description\":\"Repeated column with a header showing a status label and count, followed by a stacked list of task cards. Five instances: Needs you (3), Blocked (2), In progress (3), Up next (3), and Done (12 today).\",\"contains\":[\"span: Needs you\",\"span: 3\",\"div: Ship the Delta importer\",\"span: Delta\",\"p: 14 rows on staging have no customer. Skip them o\",\"b: A subsession asks:\",\"div: 4 subsessions\",\"svg\",\"div: Approve the Atlas release candidate\",\"span: Atlas\",\"div: Pick a name for the Birch beta\",\"span: Birch\",\"span: Blocked\",\"span: 2\"],\"holdsWhole\":[\"section\",\"section\",\"section\",\"section\",\"section\"],\"section\":true,\"clippedByDesign\":[\"span: Needs you\",\"span: Atlas\",\"div: 3 subsessions\",\"span: Done\"]},{\"name\":\"Task card\",\"description\":\"Repeated card for a single task, showing its title, one or more context chips (status, project, queue position, or outcome), and an optional note or subsession indicator. Appears in every status column.\",\"contains\":[\"div: Ship the Delta importer\",\"span: Needs you\",\"span: Delta\",\"p: 14 rows on staging have no customer. Skip them o\",\"b: A subsession asks:\",\"div: 4 subsessions\",\"svg\",\"div: Approve the Atlas release candidate\",\"span: Atlas\",\"div: Pick a name for the Birch beta\",\"span: Birch\",\"div: Renew the Cedar certificate\",\"span: Waiting on login\",\"span: Cedar\"],\"holdsWhole\":[\"article\",\"article\",\"article\",\"article\",\"article\",\"article\",\"article\",\"article\",\"article\",\"article\",\"article\",\"article\",\"article\"],\"section\":true,\"clippedByDesign\":[\"span: Needs you\",\"span: Atlas\",\"div: 3 subsessions\",\"span: Done\"]},{\"name\":\"Segmented control\",\"description\":\"A group of three side-by-side labeled options (Work, Personal, Both) in a 264x48 box. Work and Personal show a small icon beside their text; Both shows text only.\",\"contains\":[\"span: Work\",\"svg\",\"span: Personal\",\"span: Both\"],\"holdsWhole\":[\"div\"],\"enlarged\":2},{\"name\":\"Status tag\",\"description\":\"A small labeled chip or badge, about 16 to 40 px tall, showing short status or project text such as 'Laptop overloaded', '3 need you', 'Needs you', 'Waiting on login', 'Queued #1', 'Delta' or 'Atlas'. Some carry a leading icon or a small dot.\",\"contains\":[\"span: Needs you\"],\"holdsWhole\":[\"span\"],\"enlarged\":5}]",
+    "images": [
+      "e6a364f6756774f8ba1779117472b45a69038860a8605ed8bb04ae8fbccc19ca",
+      "6b218b4d54b6fbf37f99cc07f0f7a110104f7bcf696e9cdee976349c64260a15",
+      "db7b2b57c809b147a95ecf9fb5475c050b625492d09c4d717efb46e67b14b2f9",
+      "41e856556c944fa390addc475f80f853e6e760b47184c9e8738114c87ee2801d",
+      "31c831f1cf064d2dc6dfeafe6b4a4159abfee3465405a09e50c1d574bfa1c0a0"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0022934,
+    "minutes": 0.7284789294000003,
+    "usage": {
+      "input_tokens": 4594,
+      "output_tokens": 3668,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "New task button",
+        "problem": "none",
+        "reason": "The crop shows the full rounded button with its border and the complete 'New task' label, with only a small margin around it."
+      },
+      {
+        "name": "Status column",
+        "problem": "none",
+        "reason": "The crop shows all five status columns with their headers, counts, and stacked cards, and each column's bottom edge is visible. Nothing outside the column set is included."
+      },
+      {
+        "name": "Task card",
+        "problem": "none",
+        "reason": "The crop shows all 13 task cards across the five columns, each with its title and chips. The chips cut off at the bottom of some cards are clipped by the design itself, not by the crop."
+      },
+      {
+        "name": "Segmented control",
+        "problem": "none",
+        "reason": "The crop shows the whole three-option control with its border, including Work with its briefcase icon, Personal with its person icon, and text-only Both."
+      },
+      {
+        "name": "Status tag",
+        "problem": "none",
+        "reason": "The crop shows the complete 'Needs you' pill with its full rounded background and text, with only a small margin around it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Task list item",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e89"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Task list item has the same picture as Card frame: each part must picture its own element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ebeff123e7fde1579f60cff8f3554588a8114ad53c87aab5f0b4817ca5be0ba4",
+      "priorFailures": [
+        "unrelated: Task list item has the same picture as Card frame: each part must picture its own element."
+      ],
+      "retries": []
+    }
+  ]
+}

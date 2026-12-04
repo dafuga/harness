@@ -1,0 +1,78 @@
+{
+  "components": [
+    {
+      "name": "Segmented control",
+      "description": "A group of three side-by-side labeled options (Work, Personal, Both) in a 264x48 box. Work and Personal show a small icon beside their text; Both shows text only.",
+      "usedBy": [
+        "Scope toggle"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status tag",
+      "description": "A small labeled chip or badge, about 16 to 40 px tall, showing short status or project text such as 'Laptop overloaded', '3 need you', 'Needs you', 'Waiting on login', 'Queued #1', 'Delta' or 'Atlas'. Some carry a leading icon or a small dot.",
+      "usedBy": [
+        "Status chips",
+        "Task card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Column heading",
+      "description": "The heading row at the top of each status column. It shows a column label (for example 'Needs you', 'Blocked', 'In progress', 'Up next', 'Done') and a count text beside it, in a 192x24 row.",
+      "usedBy": [
+        "Status column"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "A bordered box that wraps one task's content: its title, status tags, note or subsession line. Cards are 192 px wide and vary in height from about 72 to 168 px.",
+      "usedBy": [
+        "Task card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Task list",
+      "description": "A vertical stack inside each status column that holds several task cards one after another, all 192 px wide.",
+      "usedBy": [
+        "Status column"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Task list item",
+      "description": "The repeated entry in a Task list: one bordered task card, built on the Card frame, appearing once per task in the column.",
+      "usedBy": [
+        "Task list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Toggle switch",
+      "description": "A 40x24 on/off switch made of a track and an inner element that shows the on or off state. It sits beside the 'Show subtasks' label.",
+      "usedBy": [
+        "Board summary and subtask toggle"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Add button",
+      "description": "A labeled 88x40 action control with the text 'New task' that starts creating a new task.",
+      "usedBy": [
+        "New task button"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
