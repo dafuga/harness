@@ -9,17 +9,31 @@
 	"composition": {
 		"level": "page",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h1",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.planning-collaboration-hub-home-page-note",
+			"hub.component.planning-collaboration-hub-home-summary-tiles",
+			"hub.component.planning-collaboration-hub-home-top-bar-status-chips",
+			"hub.component.planning-collaboration-hub-home-work-lists",
+			"hub.component.shared-primitives-phone-tab-bar",
+			"hub.component.shared-primitives-sidebar",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/routes/home/+page.svelte"],
-		"symbols": ["+page"]
+		"symbols": ["+page", "+page.children"]
 	},
 	"contract": {
 		"origin": "derived",
-		"inputs": [],
+		"inputs": [
+			{
+				"name": "+page.props",
+				"type": "Record<string, never>",
+				"required": true
+			}
+		],
 		"outputs": [
 			{
 				"name": "+page",
@@ -29,16 +43,70 @@
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": []
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "+page.children",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "+page.children",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h1",
+			"unit": "hub.component.planning-collaboration-hub-home-page-note",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "hub.component.planning-collaboration-hub-home-summary-tiles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.planning-collaboration-hub-home-top-bar-status-chips",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.planning-collaboration-hub-home-work-lists",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-phone-tab-bar",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-sidebar",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
 			"via": "import",
 			"origin": "derived"
 		}
