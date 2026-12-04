@@ -1,0 +1,99 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-dialog-frame",
+	"kind": "component",
+	"title": "DialogFrame",
+	"responsibility": "Owns the DialogFrame Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-page-header",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/DialogFrame.svelte"],
+		"symbols": ["DialogFrame", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "DialogFrame.title",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "DialogFrame.summary",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "DialogFrame.scheduleLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "DialogFrame.closeLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "DialogFrame.children",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "DialogFrame",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-page-header",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
