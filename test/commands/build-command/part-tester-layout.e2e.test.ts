@@ -142,6 +142,29 @@ describe('a layout part whose slot lies in its own crop, or on the phone', () =>
 		expect(plain.failures.map((failure) => failure.check)).toContain('picture');
 		expect(plain.report.shell).toBeUndefined();
 	}, 240_000);
+});
+
+describe('a slotted layout crop with a dashed placeholder', () => {
+	test('a plan crop with a dashed placeholder in its slot still passes drift and picture checks', async () => {
+		const cropPath = join(workspace.root, realPlanFolder, 'proof-frame.png');
+		const saved = readFileSync(cropPath);
+		const pixels = pngPixels(saved);
+		const copy = new Uint8Array(pixels.data);
+		for (let y = 60; y < pixels.height; y++)
+			for (let x = 5; x < pixels.width; x++)
+				copy.set([246, 245, 240, 255], (y * pixels.width + x) * 4);
+		const { PNG } = await import('pngjs');
+		const png = new PNG({ width: pixels.width, height: pixels.height });
+		png.data = Buffer.from(copy);
+		const { writeFileSync } = await import('node:fs');
+		writeFileSync(cropPath, PNG.sync.write(png));
+		try {
+			const slotted = await judged(proofFrame, 'proof-frame-placeholder', frameProps);
+			expect(slotted).toMatchObject({ exit: 0, failures: [] });
+		} finally {
+			writeFileSync(cropPath, saved);
+		}
+	}, 180_000);
 
 	test('a header inside a dialog surface cannot pass when built transparent on the page background', async () => {
 		// Run 157 (PageHeader): transparent header passed on blue-grey backdrop while showing beige alone.

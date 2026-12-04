@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { pictureFailures } from './partPictureChecks';
+import { maskSlot } from './partShell';
 import { comparePictures } from './pictureDifference';
 import { pngPixels } from './pngPixels';
 import type { DesignProof, RenderRecord } from './partPicture.types';
@@ -49,7 +50,8 @@ export async function designDrift(
 	});
 	report.screenshots.push(shot);
 	const now = { ...pngPixels(await readFile(shot)), box: picture.box };
-	const measure = { crop, built: shot, ...comparePictures(picture, now) };
+	const [wanted, fresh] = maskSlot(proof.mask, [picture, now]);
+	const measure = { crop, built: shot, ...comparePictures(wanted, fresh) };
 	const [first] = pictureFailures(measure, basename(crop), '');
 	if (!first) return undefined;
 	const view = `${render.viewport.width}x${render.viewport.height}`;
