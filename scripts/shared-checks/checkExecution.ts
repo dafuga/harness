@@ -12,7 +12,7 @@ import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
 import { allowsE2e, checkNeedsHeavyLane } from './checkScheduling';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
-import { pinnedToolchain } from '../build-kernel/pinnedToolchain';
+import { rustPreflight } from './checkToolchain';
 import type {
 	CandidateTree,
 	CheckObservation,
@@ -29,10 +29,22 @@ export async function executeCandidate(
 ): Promise<CheckOutcome> {
 	const started = performance.now();
 	const plan = await loadCandidatePlan(queue, candidate, release, signal);
-	const finish = candidateOutcome(candidate, plan, started);
+	const result = await executePlannedCandidate(queue, candidate, plan, signal);
+	return { ...result, elapsedMs: Math.round(performance.now() - started) };
+}
+
+export async function executePlannedCandidate(
+	queue: CheckQueue,
+	candidate: CandidateTree,
+	plan: CheckPlan,
+	signal: AbortSignal,
+	readOnly = false
+): Promise<CheckOutcome> {
+	const finish = candidateOutcome(candidate, plan, performance.now());
 	if (plan.mode === 'invalid') return finish('failed', []);
-	const cache = new SharedCheckCache(queue, candidate);
-	const satisfied = existingProof(cache, candidate, plan);
+	const cache = new SharedCheckCache(queue, candidate, readOnly ? null : undefined);
+	const satisfied = readOnly ? new Map() : existingProof(cache, candidate, plan);
+	if (readOnly) refreshSharedProof(cache, plan.checks, satisfied);
 
 	if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
 	if (plan.mode === 'unknown') {
@@ -113,17 +125,6 @@ async function runCandidateChecks(
 		return { ...outcome, observed };
 	} finally {
 		resources.close();
-	}
-}
-
-function rustPreflight(directory: string, env: CheckSnapshot['env']): string | undefined {
-	if (!existsSync(join(directory, 'rust-toolchain.toml'))) return;
-	try {
-		pinnedToolchain('cargo', { cwd: directory, env });
-		pinnedToolchain('rustc', { cwd: directory, env });
-	} catch (error) {
-		if (!(error instanceof Error)) throw error;
-		return error.message;
 	}
 }
 

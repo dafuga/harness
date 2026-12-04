@@ -1,0 +1,80 @@
+// @harness-uid u_sbz3zzk4fx
+import { getPriority, hostname, setPriority } from 'node:os';
+import { executePlannedCandidate } from './checkExecution';
+import { exactPlanId, exactReceiptPrefix } from './checkExactReceipt';
+import { checkCommit, checkGit, checkRepository } from './checkGit';
+import { checkPlan } from './checkPlanning';
+import { CheckQueue, sharedCheckHome } from './checkQueue';
+import { trustedCheckRemote } from './checkCache';
+
+async function checkExactWorker(signal: AbortSignal): Promise<number> {
+	const [base, commit, tree, planId, ...extra] = process.argv.slice(2);
+	const repo = checkRepository(process.cwd());
+	const format = checkGit(repo, ['rev-parse', '--show-object-format']);
+	const oid = /^[a-f0-9]+$/;
+	const width = format === 'sha1' ? 40 : format === 'sha256' ? 64 : 0;
+	if (
+		extra.length ||
+		!planId ||
+		!/^[a-f0-9]{64}$/.test(planId) ||
+		!base ||
+		!commit ||
+		!tree ||
+		![base, commit, tree].every((id) => id.length === width && oid.test(id)) ||
+		!trustedCheckRemote(repo)
+	)
+		return 75;
+
+	checkGit(repo, [
+		'fetch',
+		'--quiet',
+		'--no-tags',
+		'--no-auto-gc',
+		'--no-write-fetch-head',
+		'origin',
+		commit
+	]);
+	if (
+		checkCommit(repo, commit) !== commit ||
+		checkGit(repo, ['merge-base', base, commit]) !== base ||
+		checkGit(repo, ['rev-parse', `${commit}^{tree}`]) !== tree
+	)
+		return 75;
+	const queue = new CheckQueue(sharedCheckHome);
+	try {
+		let passed = false;
+		await queue.work(async () => {
+			const candidate = { repo, base, commit, tree };
+			const plan = await checkPlan(candidate, false);
+			signal.throwIfAborted();
+			if (exactPlanId(plan) !== planId) return;
+			const result = await executePlannedCandidate(queue, candidate, plan, signal, true);
+			if (result.status !== 'passed') {
+				console.error(result.detail ?? 'The second worker could not pass this candidate.');
+				return;
+			}
+			passed = true;
+			console.log(
+				exactReceiptPrefix + JSON.stringify({ ...result, planId, workerHost: hostname() })
+			);
+		});
+		return passed ? 0 : 75;
+	} finally {
+		queue.close();
+	}
+}
+
+if (import.meta.main) {
+	const abort = new AbortController();
+	const stop = () => abort.abort();
+	for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, stop);
+	try {
+		if (getPriority() < 10) setPriority(10);
+		process.exitCode = await checkExactWorker(abort.signal);
+	} catch (error) {
+		console.error(error instanceof Error ? error.message : 'Second exact worker unavailable.');
+		process.exitCode = abort.signal.aborted ? 130 : 75;
+	} finally {
+		for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.off(signal, stop);
+	}
+}

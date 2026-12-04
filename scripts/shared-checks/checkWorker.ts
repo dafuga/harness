@@ -1,12 +1,7 @@
 // @harness-uid u_sbz3zzk4fx
-import { hostname } from 'node:os';
-import {
-	CandidateConflict,
-	checkGit,
-	checkMain,
-	combineCandidates,
-	unpinCandidate
-} from './checkGit';
+import { dispatchExactCheck } from './checkExactDispatch';
+import { CandidateConflict, checkGit, checkMain, combineCandidates } from './checkGit';
+import { reportCompleted } from './checkNotifications';
 import type { CheckQueue } from './checkQueue';
 import type {
 	CheckBatch,
@@ -15,7 +10,7 @@ import type {
 	CheckWorkerDependencies
 } from './sharedCheck.types';
 
-/** Elect a worker, drain one compatible priority batch, and deliver durable results. */
+/** Elect one coordinator and drain compatible batches in priority order. */
 export async function workCheckQueue(
 	queue: CheckQueue,
 	deps: CheckWorkerDependencies
@@ -23,15 +18,53 @@ export async function workCheckQueue(
 	return await queue.work(async () => {
 		if (queue.pending().length) {
 			await Bun.sleep(750);
-			const waiting = queue.pending();
-			const first = waiting[0];
-			if (first) {
-				const batch = waiting.filter((request) => batchCompatible(first, request)).slice(0, 24);
-				await finishBatch(queue, batch, deps);
-			}
+			await drainBatches(queue, queue.pending(), deps);
 		}
 		await reportCompleted(queue, deps);
 	});
+}
+
+async function drainBatches(
+	queue: CheckQueue,
+	waiting: CheckRequest[],
+	deps: CheckWorkerDependencies
+) {
+	const first = waiting[0];
+	if (!first) return;
+	const peer =
+		first.exact &&
+		!first.release &&
+		waiting.find(
+			(request) =>
+				request.repo === first.repo &&
+				request.exact &&
+				!request.release &&
+				request.commit !== first.commit
+		);
+	if (!peer) return await finishBatch(queue, takeBatch(waiting, first), deps);
+	let dispatching = true;
+	const remote = dispatchExactCheck(queue, takeBatch(waiting, peer), first, deps.signal).finally(
+		() => {
+			dispatching = false;
+		}
+	);
+	try {
+		await finishBatch(queue, takeBatch(waiting, first), deps);
+		while (dispatching && !deps.signal.aborted) {
+			await reportCompleted(queue, deps);
+			const pending = queue
+				.pending()
+				.filter((request) => request.repo !== peer.repo || request.commit !== peer.commit);
+			if (pending[0]) await finishBatch(queue, takeBatch(pending, pending[0]), deps);
+			else await Promise.race([remote, Bun.sleep(500)]);
+		}
+	} finally {
+		await remote;
+	}
+}
+
+function takeBatch(waiting: CheckRequest[], first: CheckRequest): CheckRequest[] {
+	return waiting.filter((request) => batchCompatible(first, request)).slice(0, 24);
 }
 
 async function finishBatch(
@@ -153,44 +186,4 @@ function remember(
 ): void {
 	const commits = batch.map(({ commit }) => commit);
 	for (const request of batch) results.set(request.id, { ...verdict, batch: commits });
-}
-
-export async function reportCompleted(
-	queue: CheckQueue,
-	deps: Pick<CheckWorkerDependencies, 'note'>
-): Promise<void> {
-	for (const { request, result } of queue.unreported()) {
-		try {
-			unpinCandidate(request);
-		} catch {
-			// A retained ref does not make an otherwise durable result disappear.
-		}
-		try {
-			if (request.item) await deps.note(request.item, trackerResult(request, result));
-			queue.reported(request.id);
-		} catch {
-			console.error(`Tracker delivery pending for check request ${request.id}.`);
-		}
-	}
-}
-
-function trackerResult(request: CheckRequest, result: CheckResult): string {
-	const { status, mode, base, tree, batch, elapsedMs, checks, detail } = result;
-	const executed = checks.filter(({ source }) => source === 'executed').length;
-	const reused = checks.length - executed;
-	const selection = checks.map(({ id }) => id).join(', ');
-	const ci = checks.find(({ source }) => source === 'github-ci')?.log;
-	return [
-		`Shared check ${status} on ${hostname()} for ${request.commit} (request ${request.id}).`,
-		mode ? `Mode ${mode}.` : '',
-		tree ? `Tree ${tree} against base ${base}.` : '',
-		status === 'cancelled'
-			? ''
-			: `Batch ${batch.map((commit) => commit.slice(0, 12)).join(', ')}. Elapsed ${elapsedMs} ms. ${executed} executed, ${reused} reused.`,
-		selection ? `Checks: ${selection.slice(0, 700)}.` : '',
-		ci ? `GitHub CI: ${ci}.` : '',
-		detail ?? ''
-	]
-		.filter(Boolean)
-		.join(' ');
 }

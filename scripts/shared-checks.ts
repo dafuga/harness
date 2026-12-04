@@ -14,7 +14,9 @@ import {
 	unpinCandidate
 } from './shared-checks/checkGit';
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
-import { reportCompleted, workCheckQueue } from './shared-checks/checkWorker';
+import { watchCheckClient } from './shared-checks/checkClientWatch';
+import { reportCompleted } from './shared-checks/checkNotifications';
+import { workCheckQueue } from './shared-checks/checkWorker';
 import type { CheckCliDependencies, CheckRequest } from './shared-checks/sharedCheck.types';
 
 const usage =
@@ -30,13 +32,16 @@ export async function runSharedChecks(
 		throw new ExpectedCliError('Only GitHub Actions can submit a hosted check base.');
 	if (values.help) {
 		console.log(
-			`${usage}\nCancel on the submission host with bun run check --cancel REQUEST_ID.\nRun the foreground host worker with bun run check --serve.`
+			`${usage}\nCancel on the submission host with bun run check --cancel REQUEST_ID.\nRun the foreground host worker with bun run check --serve.\n` +
+				'For a second worker, install an exact-worker transport executable in the queue directory. ' +
+				'It forwards BASE COMMIT TREE PLAN_ID to scripts/shared-checks/checkExactWorker.ts in the peer checkout.'
 		);
 		return 0;
 	}
 	const queue = new CheckQueue(deps.home);
 	const abort = new AbortController();
 	const stop = () => abort.abort();
+	let stopWatching: (() => void) | undefined;
 	try {
 		if (values.cancel) {
 			const result = queue.cancel(checkRepository(process.cwd()), values.cancel);
@@ -47,6 +52,7 @@ export async function runSharedChecks(
 		process.on('SIGTERM', stop);
 		process.on('SIGINT', stop);
 		const request = values.serve ? undefined : submit(queue, values);
+		if (request) stopWatching = watchCheckClient(request.item, stop);
 		const { executeCandidate } = await import('./shared-checks/checkExecution');
 		if (getPriority() < 10) setPriority(10);
 		while (!abort.signal.aborted) {
@@ -65,7 +71,11 @@ export async function runSharedChecks(
 			await Bun.sleep(500);
 		}
 		return 130;
+	} catch (error) {
+		if (abort.signal.aborted) return 130;
+		throw error;
 	} finally {
+		stopWatching?.();
 		process.off('SIGTERM', stop);
 		process.off('SIGINT', stop);
 		queue.close();
