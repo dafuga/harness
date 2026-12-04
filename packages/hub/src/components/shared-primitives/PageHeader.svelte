@@ -16,7 +16,8 @@
 		| 'docked'
 		| 'notification-settings'
 		| 'vault-approval'
-		| 'heading';
+		| 'heading'
+		| 'agents-dialog';
 
 	export const example = {
 		title: 'Scheduled tasks',
@@ -57,10 +58,22 @@
 				return reviewActions;
 			}
 		},
-		HubMembersPage: { title: 'Members of Harness', variant: 'heading' }
+		HubMembersPage: { title: 'Members of Harness', variant: 'heading' },
+		HubAgentsDialog: {
+			title: 'Agents',
+			subtitle: '3 working · 6 agents on 3 computers',
+			variant: 'agents-dialog',
+			closeLabel: 'Close'
+		}
 	} satisfies Record<
 		string,
-		{ title: string; subtitle?: string; variant?: PageHeaderVariant; actions?: Snippet }
+		{
+			title: string;
+			subtitle?: string;
+			variant?: PageHeaderVariant;
+			actions?: Snippet;
+			closeLabel?: string;
+		}
 	>;
 </script>
 
@@ -72,13 +85,15 @@
 		subtitle,
 		actions,
 		leading,
-		variant = 'panel'
+		variant = 'panel',
+		closeLabel
 	}: {
 		title: string;
 		subtitle?: string;
 		actions?: Snippet;
 		leading?: Snippet;
 		variant?: PageHeaderVariant;
+		closeLabel?: string;
 	} = $props();
 </script>
 
@@ -155,6 +170,22 @@
 		{#if actions}
 			<hx-div class="page-header-actions">
 				{@render actions()}
+			</hx-div>
+		{:else if variant === 'agents-dialog'}
+			<hx-div class="page-header-actions">
+				<button type="button" class="agents-close" aria-label={closeLabel}>
+					<svg
+						width="14"
+						height="14"
+						viewBox="0 0 16 16"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.6"
+						stroke-linecap="round"
+						aria-hidden="true"
+						focusable="false"><path d="M4 4l8 8M12 4l-8 8" /></svg
+					>
+				</button>
 			</hx-div>
 		{/if}
 	</hx-section>
@@ -322,6 +353,59 @@
 		line-height: normal;
 		white-space: nowrap;
 	}
+	.page-header[data-variant='agents-dialog'] {
+		align-items: center;
+		gap: var(--hx-space-16);
+		padding: var(--hx-space-16) var(--hx-space-20) var(--hx-space-16) var(--hx-space-24);
+		border-bottom: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text);
+	}
+	.page-header[data-variant='agents-dialog'] .page-header-copy {
+		display: flex;
+		flex-direction: row;
+		align-items: baseline;
+		gap: var(--hx-space-14);
+	}
+	.page-header[data-variant='agents-dialog'] .page-header-title {
+		font-size: var(--hx-type-size-xl);
+		font-weight: 650;
+		line-height: var(--hx-space-24);
+		letter-spacing: normal;
+		white-space: nowrap;
+	}
+	.page-header[data-variant='agents-dialog'] .page-header-subtitle {
+		margin: 0;
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-regular);
+		line-height: normal;
+		letter-spacing: normal;
+		white-space: nowrap;
+		color: var(--hx-color-text-muted);
+	}
+	.agents-close {
+		box-sizing: border-box;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: var(--hx-space-32);
+		height: var(--hx-space-32);
+		min-width: 0;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		background: var(--hx-color-surface-card);
+		border: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+		border-radius: var(--hx-radius-small);
+		cursor: pointer;
+	}
+	.agents-close svg {
+		display: block;
+		width: var(--hx-space-14);
+		height: var(--hx-space-14);
+		color: var(--hx-color-chip-grey-text);
+	}
 	.review-close {
 		box-sizing: border-box;
 		display: inline-flex;
@@ -460,6 +544,36 @@
 		.review-close svg {
 			width: var(--hx-space-18);
 			height: var(--hx-space-18);
+		}
+	}
+	@media (max-width: 600px) {
+		.page-header[data-variant='agents-dialog'] {
+			align-items: flex-start;
+			gap: var(--hx-space-12);
+			padding: var(--hx-space-8) var(--hx-space-16) var(--hx-space-12);
+			border-bottom: 0;
+		}
+		.page-header[data-variant='agents-dialog'] .page-header-copy {
+			display: block;
+		}
+		.page-header[data-variant='agents-dialog'] .page-header-title {
+			font-size: var(--hx-space-22);
+			font-weight: var(--hx-style-weight-bold);
+			line-height: var(--hx-space-28);
+			white-space: normal;
+		}
+		.page-header[data-variant='agents-dialog'] .page-header-subtitle {
+			margin-top: var(--hx-space-2);
+			font-size: var(--hx-space-14);
+			line-height: var(--hx-space-20);
+			white-space: normal;
+		}
+		.page-header[data-variant='agents-dialog'] .agents-close {
+			width: var(--hx-space-44);
+			height: var(--hx-space-44);
+			border-radius: var(--hx-radius-large);
+			border-color: var(--hx-color-border);
+			background: var(--hx-color-option);
 		}
 	}
 </style>
