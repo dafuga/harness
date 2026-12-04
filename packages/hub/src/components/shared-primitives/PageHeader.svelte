@@ -28,7 +28,7 @@
 	export const examples = {
 		HubAgentsPage: { title: 'Agents', variant: 'title' },
 		get VaultRequestsPage() {
-			return { ...toolbarExample, variant: 'toolbar' };
+			return { ...toolbarExample, variant: 'toolbar' as const };
 		},
 		HubInviteDialog: {
 			title: 'Invite someone',
