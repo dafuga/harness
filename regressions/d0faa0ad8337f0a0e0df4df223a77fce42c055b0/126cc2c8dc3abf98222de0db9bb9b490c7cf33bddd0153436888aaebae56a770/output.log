@@ -1,0 +1,17 @@
+headless-run: local Linux VM, up to 1 CPUs. Artifacts: /Users/danielfugere/.local/state/headless-run/artifacts-reznFn
+headless-run: Xvfb unavailable; running with no display (headless browsers only).
+$ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+
+Running 9 tests using 1 worker
+
+  ✓  1 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.invitation-form at desktop (4.0s)
+  ✓  2 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.members-panel at desktop (3.9s)
+  ✓  3 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.page.projects-project-id-members at desktop (3.4s)
+  ✓  4 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.invitation-form at tablet (2.5s)
+  ✓  5 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.members-panel at tablet (2.4s)
+  ✓  6 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.page.projects-project-id-members at tablet (2.9s)
+  ✓  7 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.invitation-form at mobile (2.8s)
+  ✓  8 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.members-panel at mobile (2.7s)
+  ✓  9 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.page.projects-project-id-members at mobile (2.7s)
+
+  9 passed (32.2s)
