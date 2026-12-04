@@ -59,7 +59,7 @@ export function hubPreview(id: string, shown: ProjectSnapshot) {
 					id: 'preview-pending',
 					email: 'pending@example.invalid',
 					role: 'viewer',
-					expiresAt: stamp
+					expiresAt: '2026-10-21T10:00:00Z'
 				}
 			]
 		}),
