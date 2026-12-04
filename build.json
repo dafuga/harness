@@ -3449,6 +3449,15 @@
             "costUsd": 0.13357432000000002,
             "cause": "code",
             "minutes": 12.52846760625
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge d0885254f979a1f7ab921d232662777a7498b8d6a0d38a064646f3b740eff922: shared-4.png expected text and icons as heavy as in the design crop: 799.1 pixels of full contrast against the background (within 15%); seen 408.5 pixels: 49% lighter (thinner, smaller or paler)",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 8.263333390156428e-8
           }
         ],
         "module": "hub.component.shared-primitives-labeled-form-row",
