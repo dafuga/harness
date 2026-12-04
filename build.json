@@ -3277,7 +3277,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "parts-built",
   "costUsd": 0.057242940000000006,
   "inventoryMinutes": 0.09817401795000001,
   "taskBuild": {
@@ -3775,6 +3775,9 @@
           "props": "{ handoffId }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/tracker/managed/c680da31c189beb32fed8f494e6a58f59b9cf5972e49be119fc5df19b5f26ba6/designs-worktree/.cache/harness/part-tester/HubDesignsPage/run-1Yf6Zw/sheet.png"
     }
   }
 }
