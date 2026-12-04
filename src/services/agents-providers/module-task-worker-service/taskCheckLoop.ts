@@ -8,8 +8,9 @@ import type {
 import { taskWrites } from './taskClaim';
 import { formatTaskWrites } from './formatTaskWrites';
 import { runTaskCheck } from './taskCheck';
+import type { CheckTurns } from './taskDispatch.types';
 
-/** The first check plus at most three repair turns. */
+/** The first check plus at most three repair turns, unless the worker is given fewer. */
 const maxCheckRounds = 4;
 
 /** Continue the completed provider session after a failed check, within the same attempt. */
@@ -17,8 +18,9 @@ export async function taskCheckLoop(
 	task: ModuleTask,
 	input: TaskRunInput,
 	result: NonNullable<ModuleTask['result']>,
-	turn: (input: TaskRunInput) => Promise<TaskExecution>
+	{ turn, allowed = maxCheckRounds }: CheckTurns
 ): Promise<string | undefined> {
+	const limit = Math.min(Math.max(1, allowed), maxCheckRounds);
 	if (!task.check) {
 		await turn(input);
 		return undefined;
@@ -38,8 +40,7 @@ export async function taskCheckLoop(
 		if (receipt.status === 'passed') return undefined;
 		if (receipt.status !== 'failed')
 			return `Declared task check ended with status ${receipt.status}.`;
-		if (rounds.length >= maxCheckRounds)
-			return `Declared task check failed after ${rounds.length} rounds.`;
+		if (rounds.length >= limit) return `Declared task check failed after ${rounds.length} rounds.`;
 		const resume = resumableSession(execution);
 		if (!resume)
 			return 'Declared task check failed and the provider did not report a resumable session.';
