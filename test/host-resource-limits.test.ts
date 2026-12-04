@@ -35,14 +35,13 @@ test('hierarchical cgroup quotas retain the tightest CPU and memory headroom', (
 		memoryAvailableBytes: 1000
 	});
 });
-test('invalid quotas, unsupported cgroups and parent traversal fail closed', () => {
+test('invalid v2 quotas fail closed and missing v2 leaves admission to host counters', () => {
 	const f = fixture();
 	f.put('parent/child/cpu.max', 'bad 100000');
 	expect(() => hostResourceLimits(f.root, f.membership, 'linux')).toThrow('Invalid CPU quota');
 	f.put('membership', '0::/../escape');
 	expect(() => hostResourceLimits(f.root, f.membership, 'linux')).toThrow('Invalid cgroup path');
-	expect(() => hostResourceLimits(join(f.root, 'missing'), f.membership, 'linux')).toThrow(
-		'cgroup v2'
-	);
+	f.put('membership', '2:cpu,cpuacct:/sandbox\n3:memory:/sandbox');
+	expect(hostResourceLimits(join(f.root, 'missing'), f.membership, 'linux')).toEqual({});
 	expect(hostResourceLimits(f.root, f.membership, 'darwin')).toEqual({});
 });
