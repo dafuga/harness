@@ -29,10 +29,11 @@ async function unpictured(rows: RowFailure[], notes: string[] = []) {
 
 describe('the note says why there is no picture pair', () => {
 	test('the stored crop differs from this computer’s render: the part was never compared', async () => {
+		// A report from a tester before 4 December: a newer one holds the part against the render.
 		const drift = picture(`${driftSeen}: the crop has no large area of yellow; rendered here: 41%`);
 		expect(await unpictured([drift])).toBe(
 			note(
-				'no picture pair: the stored design crop differs from how this computer renders the design, so the built part was never compared with it (a plan or host defect: re-plan the page on this computer)'
+				'no picture pair: the stored design crop differs from how this computer renders the design, and the tester that judged this part did not compare it then: test the part again (harness build adopt <item> --part "<name>"), which holds it against this computer\'s render'
 			)
 		);
 	});
