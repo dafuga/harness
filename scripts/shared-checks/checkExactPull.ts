@@ -114,6 +114,7 @@ async function pullOne(remote: string, script: string, signal: AbortSignal) {
 }
 
 async function runPulledCheck(script: string, args: string[], signal: AbortSignal) {
+	console.error(`${new Date().toISOString()} Starting exact request ${args[1]}.`);
 	const result = await runIsolated({
 		command: process.execPath,
 		args: [script, '--pulled', ...args],

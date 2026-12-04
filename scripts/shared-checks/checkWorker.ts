@@ -42,12 +42,44 @@ async function drainBatches(
 		second.commit === first.commit
 	)
 		return await local;
-	const remote = dispatchExactCheck(queue, takeBatch(waiting, second), first, deps.signal);
+	return await workAlongsidePeer(queue, takeBatch(waiting, second), { first, local, deps });
+}
+
+async function workAlongsidePeer(
+	queue: CheckQueue,
+	batch: CheckRequest[],
+	{
+		first,
+		local,
+		deps
+	}: { first: CheckRequest; local: Promise<void>; deps: CheckWorkerDependencies }
+) {
+	const assigned = Promise.withResolvers<void>();
+	let running = true;
+	const remote = dispatchExactCheck(queue, batch, first, {
+		signal: deps.signal,
+		onClaim: assigned.resolve
+	}).finally(() => {
+		running = false;
+	});
 	try {
 		await local;
+		await Promise.race([remote, assigned.promise]);
+		while (running && !deps.signal.aborted) {
+			await reportCompleted(queue, deps);
+			const active = new Set(batch.map(({ id }) => id));
+			const waiting = queue.pending().filter(({ id }) => !active.has(id));
+			const next = waiting[0];
+			if (!next || sameCandidate(next, batch[0]!)) await Promise.race([remote, Bun.sleep(500)]);
+			else await finishBatch(queue, takeBatch(waiting, next), deps);
+		}
 	} finally {
 		await remote;
 	}
+}
+
+function sameCandidate(a: CheckRequest, b: CheckRequest): boolean {
+	return a.repo === b.repo && a.commit === b.commit;
 }
 
 function takeBatch(waiting: CheckRequest[], first: CheckRequest): CheckRequest[] {

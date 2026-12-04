@@ -117,8 +117,9 @@
 			"backgroundArguments",
 			"checkEnvironment",
 			"checkTypeConfig",
-			"boundedPrimaryPlan",
+			"allowsWorkerPlan",
 			"primaryBrowserCommand",
+			"hasPendingBrowserWork",
 			"rustPreflight",
 			"unitTestCommand",
 			"isRootUnitCheck",
@@ -287,6 +288,11 @@
 				"description": "Cancels the transport when the queue owner is stopping. Cancellation of any assigned request also cancels the transport."
 			},
 			{
+				"name": "dispatchExactCheck.onClaim",
+				"type": "unknown",
+				"required": true
+			},
+			{
 				"name": "exactOfferSocket.home",
 				"type": "string",
 				"required": true
@@ -305,6 +311,11 @@
 				"name": "offerExactCheck.signal",
 				"type": "AbortSignal",
 				"required": true
+			},
+			{
+				"name": "offerExactCheck.onClaim",
+				"type": "() => void",
+				"required": false
 			},
 			{
 				"name": "readProtocolLine.stream",
@@ -755,13 +766,34 @@
 				"required": true
 			},
 			{
-				"name": "boundedPrimaryPlan.plan",
+				"name": "allowsWorkerPlan.plan",
 				"type": "CheckPlan",
 				"required": true
 			},
 			{
+				"name": "allowsWorkerPlan.satisfied",
+				"type": "ReadonlyMap<string, CheckObservation>",
+				"required": true
+			},
+			{
+				"name": "allowsWorkerPlan.primaryWorker",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
 				"name": "primaryBrowserCommand.command",
 				"type": "SharedCheck['command']",
+				"required": true
+			},
+			{
+				"name": "hasPendingBrowserWork.plan",
+				"type": "CheckPlan",
+				"required": true
+			},
+			{
+				"name": "hasPendingBrowserWork.satisfied",
+				"type": "ReadonlyMap<string, CheckObservation>",
 				"required": true
 			},
 			{
@@ -1214,6 +1246,11 @@
 						"type": "AbortSignal",
 						"required": true,
 						"description": "Cancels the transport when the queue owner is stopping. Cancellation of any assigned request also cancels the transport."
+					},
+					{
+						"name": "dispatchExactCheck.onClaim",
+						"type": "unknown",
+						"required": true
 					}
 				],
 				"outputs": [
@@ -1261,6 +1298,11 @@
 						"name": "offerExactCheck.signal",
 						"type": "AbortSignal",
 						"required": true
+					},
+					{
+						"name": "offerExactCheck.onClaim",
+						"type": "() => void",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -2310,17 +2352,28 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "boundedPrimaryPlan",
+				"name": "allowsWorkerPlan",
 				"inputs": [
 					{
-						"name": "boundedPrimaryPlan.plan",
+						"name": "allowsWorkerPlan.plan",
 						"type": "CheckPlan",
 						"required": true
+					},
+					{
+						"name": "allowsWorkerPlan.satisfied",
+						"type": "ReadonlyMap<string, CheckObservation>",
+						"required": true
+					},
+					{
+						"name": "allowsWorkerPlan.primaryWorker",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [
 					{
-						"name": "boundedPrimaryPlan",
+						"name": "allowsWorkerPlan",
 						"type": "boolean"
 					}
 				],
@@ -2340,6 +2393,29 @@
 					{
 						"name": "primaryBrowserCommand",
 						"type": "string[] | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hasPendingBrowserWork",
+				"inputs": [
+					{
+						"name": "hasPendingBrowserWork.plan",
+						"type": "CheckPlan",
+						"required": true
+					},
+					{
+						"name": "hasPendingBrowserWork.satisfied",
+						"type": "ReadonlyMap<string, CheckObservation>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasPendingBrowserWork",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

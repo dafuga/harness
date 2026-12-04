@@ -11,29 +11,15 @@ import { trustedCheckRemote } from './checkCache';
 async function checkExactWorker(signal: AbortSignal): Promise<number> {
 	const args = process.argv.slice(2);
 	const pulled = args[0] === '--pulled';
-	const [base, commit, tree, planId, ...extra] = pulled ? args.slice(1) : args;
 	const repo = checkRepository(process.cwd());
-	const format = checkGit(repo, ['rev-parse', '--show-object-format']);
-	const oid = /^[a-f0-9]+$/;
-	const width = format === 'sha1' ? 40 : format === 'sha256' ? 64 : 0;
-	if (
-		extra.length ||
-		!planId ||
-		!/^[a-f0-9]{64}$/.test(planId) ||
-		!base ||
-		!commit ||
-		!tree ||
-		![base, commit, tree].every((id) => id.length === width && oid.test(id)) ||
-		!trustedCheckRemote(repo)
-	)
-		return 75;
-
-	if (!fetchExactCandidate(repo, base, commit, tree)) return 75;
+	const offer = validatedOffer(repo, pulled ? args.slice(1) : args);
+	if (!offer) return 75;
+	const { planId, ...candidate } = offer;
+	if (!fetchExactCandidate(repo, candidate.base, candidate.commit, candidate.tree)) return 75;
 	const queue = new CheckQueue(sharedCheckHome);
 	try {
 		let passed = false;
 		await queue.work(async () => {
-			const candidate = { repo, base, commit, tree };
 			const plan = await checkPlan(candidate, false);
 			signal.throwIfAborted();
 			if (exactPlanId(plan) !== planId) return;
@@ -64,6 +50,25 @@ async function checkExactWorker(signal: AbortSignal): Promise<number> {
 	} finally {
 		queue.close();
 	}
+}
+
+function validatedOffer(repo: string, args: string[]) {
+	const [base, commit, tree, planId, ...extra] = args;
+	const format = checkGit(repo, ['rev-parse', '--show-object-format']);
+	const oid = /^[a-f0-9]+$/;
+	const width = format === 'sha1' ? 40 : format === 'sha256' ? 64 : 0;
+	if (
+		extra.length ||
+		!planId ||
+		!/^[a-f0-9]{64}$/.test(planId) ||
+		!base ||
+		!commit ||
+		!tree ||
+		![base, commit, tree].every((id) => id.length === width && oid.test(id)) ||
+		!trustedCheckRemote(repo)
+	)
+		return;
+	return { repo, base, commit, tree, planId };
 }
 
 function fetchExactCandidate(repo: string, base: string, commit: string, tree: string): boolean {

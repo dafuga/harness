@@ -12,7 +12,12 @@ export function exactOfferSocket(home: string): string {
 	return join(home, 'exact-pull.sock');
 }
 
-export async function offerExactCheck(home: string, job: string[], signal: AbortSignal) {
+export async function offerExactCheck(
+	home: string,
+	job: string[],
+	signal: AbortSignal,
+	onClaim?: () => void
+) {
 	signal.throwIfAborted();
 	const path = exactOfferSocket(home);
 	if (lstatSync(path, { throwIfNoEntry: false })?.isSocket()) unlinkSync(path);
@@ -39,6 +44,7 @@ export async function offerExactCheck(home: string, job: string[], signal: Abort
 		try {
 			const receipt = readProtocolLine(worker, 2 * 1024 * 1024, signal);
 			worker.write(JSON.stringify(job) + '\n');
+			onClaim?.();
 			return await receipt;
 		} finally {
 			worker.destroy();

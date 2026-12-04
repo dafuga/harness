@@ -168,6 +168,7 @@ test('the primary worker caps direct Playwright and leaves unbounded wrappers on
 	for (const command of [
 		'bun run test:e2e',
 		'bun x playwright test --workers=8',
+		'bun x playwright test -j8',
 		'bun x playwright test a.spec.ts && bun x playwright test b.spec.ts'
 	])
 		expect(primaryBrowserCommand(['/bin/sh', '-c', command])).toBeUndefined();

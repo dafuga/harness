@@ -10,7 +10,12 @@ import { checkPlan, installCheckChromium, installCheckDependencies } from './che
 import type { CheckQueue } from './checkQueue';
 import type { CheckExecutionOptions, CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
-import { allowsE2e, boundedPrimaryPlan, checkNeedsHeavyLane } from './checkScheduling';
+import {
+	allowsE2e,
+	allowsWorkerPlan,
+	checkNeedsHeavyLane,
+	hasPendingBrowserWork
+} from './checkScheduling';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import { rustPreflight } from './checkToolchain';
 import type {
@@ -53,11 +58,7 @@ export async function executePlannedCandidate(
 			[...satisfied.values()],
 			`${plan.reason} Include this candidate in the combined release check.`
 		);
-	const bounded = options.primaryWorker && boundedPrimaryPlan(plan);
-	if (
-		(options.primaryWorker && !bounded) ||
-		(!options.primaryWorker && !allowsE2e() && hasPendingBrowserWork(plan, satisfied))
-	) {
+	if (!allowsWorkerPlan(plan, satisfied, options.primaryWorker)) {
 		return finish(
 			'blocked',
 			[...satisfied.values()],
@@ -90,16 +91,6 @@ async function loadCandidatePlan(
 	return plan;
 }
 
-function hasPendingBrowserWork(
-	plan: CheckPlan,
-	satisfied: ReadonlyMap<string, CheckObservation>
-): boolean {
-	return (
-		plan.checks.some((check) => check.browser && !satisfied.has(check.id)) ||
-		Boolean(plan.setup?.some((check) => check.browser))
-	);
-}
-
 async function runCandidateChecks(
 	{ queue, candidate, plan, cache, primaryWorker }: CandidateRun,
 	satisfied: ReadonlyMap<string, CheckObservation>,
@@ -109,7 +100,11 @@ async function runCandidateChecks(
 	const resources = new ResourceQueueService();
 	try {
 		const outcome = await withMacHeavyTestLane(
-			{ enabled: checkNeedsHeavyLane(plan), signal },
+			{
+				enabled: checkNeedsHeavyLane(plan),
+				signal,
+				env: primaryWorker ? { ...process.env, HARNESS_RESOURCE_PRIMARY_EXACT: '1' } : undefined
+			},
 			async (env, beforeStart) => {
 				await beforeStart();
 				return await inCheckWorktree(candidate, queue.home, async (directory) => {
@@ -117,15 +112,7 @@ async function runCandidateChecks(
 					if (blocked) return { status: 'blocked' as const, detail: blocked };
 					const failed = await runPlan(
 						{ plan, satisfied },
-						{
-							candidate,
-							directory,
-							queue,
-							signal,
-							resources,
-							beforeStart,
-							env: primaryWorker ? { ...env, HARNESS_RESOURCE_PRIMARY_EXACT: '1' } : env
-						},
+						{ candidate, directory, queue, signal, env, resources, beforeStart },
 						cache,
 						observed
 					);

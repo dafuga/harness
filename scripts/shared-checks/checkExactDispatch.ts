@@ -11,11 +11,16 @@ import { checkPlan } from './checkPlanning';
 import type { CheckQueue } from './checkQueue';
 import type { CheckRequest } from './sharedCheck.types';
 
+interface PeerDispatch {
+	signal: AbortSignal;
+	onClaim: () => void;
+}
+
 export async function dispatchExactCheck(
 	queue: CheckQueue,
 	batch: CheckRequest[],
 	primary: CheckRequest,
-	signal: AbortSignal
+	{ signal, onClaim }: PeerDispatch
 ): Promise<void> {
 	const first = batch[0];
 	if (!first) return;
@@ -27,12 +32,10 @@ export async function dispatchExactCheck(
 	const watcher = setInterval(inspect, 250);
 	try {
 		inspect();
-		const result = await remoteOutcome(
-			queue,
-			batch,
-			primary,
-			AbortSignal.any([signal, cancelled.signal])
-		);
+		const result = await remoteOutcome(queue, batch, primary, {
+			signal: AbortSignal.any([signal, cancelled.signal]),
+			onClaim
+		});
 		if (result && !signal.aborted && !cancelled.signal.aborted) {
 			const receipt = { ...result, batch: batch.map(({ commit }) => commit) };
 			queue.finish(new Map(batch.map(({ id }) => [id, receipt])), batch);
@@ -48,8 +51,9 @@ async function remoteOutcome(
 	queue: CheckQueue,
 	batch: CheckRequest[],
 	primary: CheckRequest,
-	signal: AbortSignal
+	dispatch: PeerDispatch
 ) {
+	const { signal, onClaim } = dispatch;
 	signal.throwIfAborted();
 	const { repo, commit, base: requestedBase } = batch[0]!;
 	const base = requestedBase ?? checkMain(repo);
@@ -61,8 +65,8 @@ async function remoteOutcome(
 	if (!planId) return;
 	const args = [base, commit, candidate.tree, planId];
 	const output = hasPullWorker(queue, batch[0]!)
-		? await offerExactCheck(queue.home, args, signal)
-		: await runExactTransport(queue, args, signal);
+		? await offerExactCheck(queue.home, args, signal, onClaim)
+		: await runExactTransport(queue, args, dispatch);
 	if (output) return verifiedExactReceipt(output, candidate, plan, planId);
 }
 
@@ -70,13 +74,18 @@ function hasPullWorker(queue: CheckQueue, request: CheckRequest) {
 	return existsSync(join(queue.home, 'exact-pull')) && trustedCheckRemote(request.repo);
 }
 
-async function runExactTransport(queue: CheckQueue, args: string[], signal: AbortSignal) {
+async function runExactTransport(
+	queue: CheckQueue,
+	args: string[],
+	{ signal, onClaim }: PeerDispatch
+) {
 	const outcome = await runIsolated({
 		command: join(queue.home, 'exact-worker'),
 		args,
 		cwd: queue.home,
 		env: process.env,
 		signal,
+		onSpawn: onClaim,
 		timeoutMs: exactWorkerLifetime,
 		log: join(queue.home, 'logs', `exact-worker-${randomUUID()}.log`),
 		maxLogBytes: 2 * 1024 * 1024
