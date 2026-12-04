@@ -52,7 +52,29 @@ export async function showArtboard(
 		: { width: 1440, height: 900 };
 	await page.setViewportSize(viewport);
 	await page.evaluate(() => globalThis.document.fonts.ready);
+	await page.evaluate(markDialogLandmarks);
 	return viewport;
+}
+
+/** Marks visual dialog landmarks for the planner without changing the saved artboard. */
+function markDialogLandmarks() {
+	const body = globalThis.document.body;
+	const semantic = '[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"],.psheet';
+	const visible = (element: Element) => element.checkVisibility({ checkOpacity: true });
+	if (Array.from(body.querySelectorAll(semantic)).some(visible)) return;
+	const frames = Array.from(body.querySelectorAll('section.drawer, div.sheet')).reverse();
+	for (const frame of frames.filter(visible)) {
+		const heading = Array.from(frame.children).find(
+			(child) =>
+				child.matches('header, .top, .bar') &&
+				child.querySelector('h1,h2,[role="heading"]') &&
+				child.querySelector('button[aria-label="Close" i]')
+		);
+		if (!heading) continue;
+		frame.setAttribute('data-harness-landmark', 'dialog');
+		heading.setAttribute('data-harness-landmark', 'dialog-header');
+		return;
+	}
 }
 /** Writes the exact rendered primary artboard HTML, viewport metadata, and element boxes for the part tester. */
 export async function saveRenderedArtboard(
