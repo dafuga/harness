@@ -10,14 +10,14 @@ import type { BuildRows } from '../../../src/commands/development-tooling/build-
 import { picturePalette } from '../../../src/commands/development-tooling/build-command/part-tester/partPicturePalette';
 import { planLookArtboard } from './partLookFixture';
 import { partTesterWorkspace, realPlanFolder } from './partTesterFixture';
-import { chipSheet, themeWithTokens, themeWithout } from './partTokenFixture';
+import { chipSheet, stranger, themeWithTokens, themeWithout } from './partTokenFixture';
 
 let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
 const rows = `${realPlanFolder}/part-rows.json`;
 const { PATH, HOME, TMPDIR, LD_LIBRARY_PATH } = process.env;
-const fix = async (theme: string) => {
+const fix = async (theme: string, sheet = chipSheet) => {
 	workspace = await partTesterWorkspace();
-	const plan = await planLookArtboard(workspace.root, { phone: false, theme }, chipSheet);
+	const plan = await planLookArtboard(workspace.root, { phone: false, theme }, sheet);
 	return fixBuildJudge(workspace.root, plan, { PATH, HOME, TMPDIR, LD_LIBRARY_PATH });
 };
 
@@ -63,17 +63,17 @@ describe('the theme token of each colour a part draws', () => {
 	}, 120_000);
 
 	test('a colour with no nearby token of its role stops the build before any part work', async () => {
-		// The fill and text may use nearby tokens. The border still needs an approved replacement.
+		// The fill and text may use nearby tokens. The line is far from every token of the theme.
 		const token = '--hx-[\\w-]+ = #[0-9a-f]{6}';
 		const missing = (use: string, value: string, name: string) =>
 			`${use} ${value} \\(the design draws it with ${name}; the nearest theme token is ${token}\\)`;
 		const refusal = new RegExp(
 			"^The design of HubListDetailPage draws 1 colour no token of the app's light theme has: " +
-				missing('border', '#e2c262', '--hx-color-primary-line') +
+				missing('border', stranger.line, '--hx-color-primary-line') +
 				'\\. A worker may not write a literal colour, so no part can match them and no part work was started\\. ' +
 				'Give theme tokens these values, or draw the design in theme values, then build again\\.$'
 		);
-		await expect(fix(themeWithout)).rejects.toThrow(refusal);
+		await expect(fix(themeWithout, stranger.sheet)).rejects.toThrow(refusal);
 		expect(existsSync(join(workspace.root, rows))).toBe(false);
 	}, 120_000);
 });
