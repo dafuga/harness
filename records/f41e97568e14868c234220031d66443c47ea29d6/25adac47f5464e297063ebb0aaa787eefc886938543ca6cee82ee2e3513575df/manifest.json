@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"record": "25adac47f5464e297063ebb0aaa787eefc886938543ca6cee82ee2e3513575df",
+	"source": {
+		"commit": "f41e97568e14868c234220031d66443c47ea29d6",
+		"tree": "7480d0316cbf2b3d370edf584e75d74d47262d20"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "0d512594c2f6953a347c721efae4c0c1f6a196d5d2050936da3b7c85e98ab0ee",
+			"bytes": 8905,
+			"storage": "git"
+		},
+		{
+			"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-toggle-switch-desktop.png",
+			"sha256": "528e265eaf31f56bcf5f354a612fc86296e5a176ec256940e9e88ee71851c61d",
+			"bytes": 781,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-toggle-switch-profile.json",
+			"sha256": "ba6f415eade621e22e2778e93830910e3e77e9895fbe8c9bc28f3a50e44315d4",
+			"bytes": 759,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-toggle-switch-tablet.png",
+			"sha256": "528e265eaf31f56bcf5f354a612fc86296e5a176ec256940e9e88ee71851c61d",
+			"bytes": 781,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-toggle-switch-mobile.png",
+			"sha256": "528e265eaf31f56bcf5f354a612fc86296e5a176ec256940e9e88ee71851c61d",
+			"bytes": 781,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "logs/component-catalog-previews-previews.log",
+			"sha256": "6ec6c23ff12357e9f8473e1da255c6292c6ed346d19e2f73d1ec4efe0f83e50a",
+			"bytes": 450,
+			"storage": "git"
+		}
+	]
+}
