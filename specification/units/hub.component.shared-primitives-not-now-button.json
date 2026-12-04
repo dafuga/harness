@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-not-now-button",
+	"uid": "u_4wjoymihwi",
 	"kind": "component",
 	"title": "NotNowButton",
-	"responsibility": "Owns the NotNowButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the secondary dismissal button and connects its optional action.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,28 +16,32 @@
 		"symbols": ["NotNowButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "NotNowButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible dismissal label."
 			},
 			{
 				"name": "NotNowButton.onclick",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional callback invoked when the button is activated."
 			}
 		],
 		"outputs": [
 			{
 				"name": "NotNowButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders the secondary dismissal button and connects its optional action."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Static sample props for the component preview."
 			}
 		],
 		"errors": [],

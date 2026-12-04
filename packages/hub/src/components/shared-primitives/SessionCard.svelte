@@ -1,5 +1,6 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_jsk4wtkem3 -->
 <script module lang="ts">
 	export const example = {
 		sourceLabel: 'openai.com - Sign in',

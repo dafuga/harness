@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-private-browsers-running-count-summary",
+	"uid": "u_xojcloocn7",
 	"kind": "component",
 	"title": "PrivateBrowsersRunningCountSummary",
-	"responsibility": "Owns the PrivateBrowsersRunningCountSummary Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the caller-formatted summary of running private browser sessions.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -17,22 +18,25 @@
 		"symbols": ["PrivateBrowsersRunningCountSummary", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PrivateBrowsersRunningCountSummary.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Display text summarizing the session count and visibility."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PrivateBrowsersRunningCountSummary",
-				"type": "markup"
+				"type": "markup",
+				"description": "Displays the caller-formatted summary of running private browser sessions."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Static sample props for the component preview."
 			}
 		],
 		"errors": [],

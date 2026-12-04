@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-icon-only-toolbar-button",
+	"uid": "u_ocxvvkguun",
 	"kind": "component",
 	"title": "IconOnlyToolbarButton",
-	"responsibility": "Owns the IconOnlyToolbarButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the toolbar back-arrow button with a caller-provided accessible name.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -19,22 +20,25 @@
 		"symbols": ["IconOnlyToolbarButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "IconOnlyToolbarButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Accessible name for the back-arrow button."
 			}
 		],
 		"outputs": [
 			{
 				"name": "IconOnlyToolbarButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders the toolbar back-arrow button with a caller-provided accessible name."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Static sample props for the component preview."
 			}
 		],
 		"errors": [],

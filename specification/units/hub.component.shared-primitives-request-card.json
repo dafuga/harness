@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-request-card",
+	"uid": "u_iwyjqbm47y",
 	"kind": "component",
 	"title": "RequestCard",
-	"responsibility": "Owns the RequestCard Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays a request title chip and a detail line with a key icon in the shared card frame.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-card-frame",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -19,50 +20,40 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/RequestCard.svelte"],
-		"symbols": ["RequestCard", "example", "RequestCard.children"]
+		"symbols": ["RequestCard", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "RequestCard.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Request title shown in the chip."
 			},
 			{
 				"name": "RequestCard.detail",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Request detail shown beside the key icon."
 			}
 		],
 		"outputs": [
 			{
 				"name": "RequestCard",
-				"type": "markup"
+				"type": "markup",
+				"description": "Displays a request title chip and a detail line with a key icon in the shared card frame."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Static sample props for the component preview."
 			}
 		],
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": [],
-		"snippets": [
-			{
-				"name": "RequestCard.children",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "RequestCard.children",
-						"type": "markup"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			}
-		]
+		"initialization": []
 	},
 	"dependencies": [
 		{

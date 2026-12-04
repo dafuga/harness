@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_uomoxcwmva -->
 <script module lang="ts">
 	export const example = {
 		text: 'Nothing you type is recorded or logged; the agent sees only that the step finished.'

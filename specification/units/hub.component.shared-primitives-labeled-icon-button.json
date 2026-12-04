@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-labeled-icon-button",
+	"uid": "u_fhxwvf7a7o",
 	"kind": "component",
 	"title": "LabeledIconButton",
-	"responsibility": "Owns the LabeledIconButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a button with an eye icon and a caller-provided visible label.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -21,22 +22,25 @@
 		"symbols": ["LabeledIconButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "LabeledIconButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible button label displayed beside the eye icon."
 			}
 		],
 		"outputs": [
 			{
 				"name": "LabeledIconButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders a button with an eye icon and a caller-provided visible label."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Static sample props for the component preview."
 			}
 		],
 		"errors": [],

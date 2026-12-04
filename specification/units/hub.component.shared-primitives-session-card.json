@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-session-card",
+	"uid": "u_jsk4wtkem3",
 	"kind": "component",
 	"title": "SessionCard",
-	"responsibility": "Owns the SessionCard Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the source, host, task, status, start time, and viewer control for a private browser session.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-card-frame",
 			"hub.component.shared-primitives-label-value-pair",
@@ -27,63 +28,74 @@
 		"symbols": ["SessionCard", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"primitives": ["hub.component.shared-primitives-status-badge"],
 		"inputs": [
 			{
 				"name": "SessionCard.sourceLabel",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible text for the session source link."
 			},
 			{
 				"name": "SessionCard.sourceHref",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Destination of the session source link."
 			},
 			{
 				"name": "SessionCard.host",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Display name of the host running the session."
 			},
 			{
 				"name": "SessionCard.taskLabel",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Caption introducing the task value."
 			},
 			{
 				"name": "SessionCard.task",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Display text for the task associated with the session."
 			},
 			{
 				"name": "SessionCard.status",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Status text passed to the shared status badge."
 			},
 			{
 				"name": "SessionCard.startedLabel",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Caption introducing the session start time."
 			},
 			{
 				"name": "SessionCard.started",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Human-readable time the session started."
 			},
 			{
 				"name": "SessionCard.viewerLabel",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible label of the viewer button."
 			}
 		],
 		"outputs": [
 			{
 				"name": "SessionCard",
-				"type": "markup"
+				"type": "markup",
+				"description": "Displays the source, host, task, status, start time, and viewer control for a private browser session."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Static sample props for the component preview."
 			}
 		],
 		"errors": [],

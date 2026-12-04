@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-text-toolbar-button",
+	"uid": "u_hztkj6od7b",
 	"kind": "component",
 	"title": "TextToolbarButton",
-	"responsibility": "Owns the TextToolbarButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the gold, text-only button used in the viewer toolbar.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,22 +16,25 @@
 		"symbols": ["TextToolbarButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TextToolbarButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible toolbar button label."
 			}
 		],
 		"outputs": [
 			{
 				"name": "TextToolbarButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders the gold, text-only button used in the viewer toolbar."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Static sample props for the component preview."
 			}
 		],
 		"errors": [],

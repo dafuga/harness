@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-private-browsers-page-title",
+	"uid": "u_jscbetq4ey",
 	"kind": "component",
 	"title": "PrivateBrowsersPageTitle",
-	"responsibility": "Owns the PrivateBrowsersPageTitle Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the primary heading for the private browsers list.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -20,22 +21,25 @@
 		"symbols": ["PrivateBrowsersPageTitle", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PrivateBrowsersPageTitle.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Title rendered as the page heading."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PrivateBrowsersPageTitle",
-				"type": "markup"
+				"type": "markup",
+				"description": "Displays the primary heading for the private browsers list."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Static sample props for the component preview."
 			}
 		],
 		"errors": [],

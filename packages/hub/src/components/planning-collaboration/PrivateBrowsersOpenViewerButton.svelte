@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_tkcjdhaqxi -->
 <script module lang="ts">
 	export const example = { label: 'Open viewer' };
 </script>

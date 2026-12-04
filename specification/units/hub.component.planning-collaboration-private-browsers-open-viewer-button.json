@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-private-browsers-open-viewer-button",
+	"uid": "u_tkcjdhaqxi",
 	"kind": "component",
 	"title": "PrivateBrowsersOpenViewerButton",
-	"responsibility": "Owns the PrivateBrowsersOpenViewerButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Places the shared eye-icon button in the private browser list header.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -20,22 +21,25 @@
 		"symbols": ["PrivateBrowsersOpenViewerButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PrivateBrowsersOpenViewerButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible text shown beside the eye icon."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PrivateBrowsersOpenViewerButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Places the shared eye-icon button in the private browser list header."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Static sample props for the component preview."
 			}
 		],
 		"errors": [],

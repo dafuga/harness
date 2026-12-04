@@ -1,5 +1,6 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_iwyjqbm47y -->
 <script module lang="ts">
 	export const example = {
 		title: 'Rotate OpenAI key',
@@ -15,30 +16,28 @@
 
 <hx-div class="request-card" data-harness-component="request-card">
 	<CardFrame appearance="card">
-		{#snippet children()}
-			<hx-span class="request-card__title">{title}</hx-span>
-			<hx-div class="request-card__detail">
-				<hx-svg
-					class="request-card__icon"
-					width="18"
-					height="18"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.8"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					aria-hidden="true"
-					focusable="false"
-				>
-					<hx-svg-circle cx="8" cy="15" r="4"></hx-svg-circle>
-					<hx-svg-path d="M11 12l9-9"></hx-svg-path>
-					<hx-svg-path d="M17 6l3 3"></hx-svg-path>
-					<hx-svg-path d="M14 9l2 2"></hx-svg-path>
-				</hx-svg>
-				<hx-span class="request-card__text">{detail}</hx-span>
-			</hx-div>
-		{/snippet}
+		<hx-span class="request-card__title">{title}</hx-span>
+		<hx-div class="request-card__detail">
+			<hx-svg
+				class="request-card__icon"
+				width="18"
+				height="18"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.8"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+				focusable="false"
+			>
+				<hx-svg-circle cx="8" cy="15" r="4"></hx-svg-circle>
+				<hx-svg-path d="M11 12l9-9"></hx-svg-path>
+				<hx-svg-path d="M17 6l3 3"></hx-svg-path>
+				<hx-svg-path d="M14 9l2 2"></hx-svg-path>
+			</hx-svg>
+			<hx-span class="request-card__text">{detail}</hx-span>
+		</hx-div>
 	</CardFrame>
 </hx-div>
 
