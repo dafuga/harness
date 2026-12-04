@@ -3424,7 +3424,16 @@
         "task": "build-0fz6asrmjp-date-and-time-list",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-0fz6asrmjp-date-and-time-list for hub.component.shared-primitives-date-and-time-list at b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.05255831181666666
+          }
+        ],
         "module": "hub.component.shared-primitives-date-and-time-list",
         "registered": "b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
         "scaffold": "atomic"
