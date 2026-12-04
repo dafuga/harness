@@ -10,7 +10,9 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('TextInput shows its design', () => {
-	const { body } = render(TextInput, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('TextInput shows no visible text for either prop set', () => {
+	const empty = render(TextInput, { props: {} as never });
+	const withValue = render(TextInput, { props: { value: 'Example draft' } as never });
+	expect(visibleText(empty.body)).toBe('');
+	expect(visibleText(withValue.body)).toBe('');
 });

@@ -1,9 +1,25 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
-<script lang="ts">
-	let { label = 'TextInput' }: { label?: string } = $props();
+<script module lang="ts">
+	export const example = {};
 </script>
 
-<hx-section data-harness-component="text-input">
-	<hx-h2>{label}</hx-h2>
-</hx-section>
+<script lang="ts">
+	let { value = $bindable('') }: { value?: string } = $props();
+</script>
+
+<hx-input-text class="text-input" bind:value data-harness-component="text-input" />
+
+<style>
+	.text-input {
+		box-sizing: border-box;
+		width: 470px;
+		height: 42px;
+		margin: 0;
+		padding: 0px 12px 0px 12px;
+		background: var(--hx-color-surface-card);
+		border: 1px solid var(--hx-color-surface-card-line);
+		border-radius: 8px;
+		font: inherit;
+	}
+</style>
