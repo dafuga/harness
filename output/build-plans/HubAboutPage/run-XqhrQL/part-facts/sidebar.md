@@ -24,7 +24,7 @@ Look, read from the approved design by script and judged by the shared tester:
 The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- this part (e2): 220x2000px, background rgb(242,245,250), border-right 1px solid rgb(212,218,227), square corners, padding 20px 12px 20px 12px
+- this part (e2): 220x2000px, background rgb(242,245,250), border-right 1px solid rgb(207,214,224), square corners, padding 20px 12px 20px 12px
 - text "Plans" (e43): text rgb(51,65,79) 14px regular
 - text "Tasks" (e14): text rgb(51,65,79) 14px regular
 - text "Home" (e9): text rgb(51,65,79) 14px regular
@@ -33,11 +33,11 @@ Style, read from the approved design by script and judged by the shared tester:
 - text "Settings" (e50): text rgb(51,65,79) 14px regular
 - text "Reminders" (e20): text rgb(51,65,79) 14px regular
 - text "Scheduled" (e37): text rgb(51,65,79) 14px regular
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
 
-Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - background: var(--hx-color-surface) = #f2f5fa
-- border: var(--hx-color-surface-card-line) = #d4dae3
+- border: var(--hx-color-surface-card-line) = #cfd6e0 (board #d4dae3)
 - text: var(--hx-color-chip-grey-text) = #33414f
 
 At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
