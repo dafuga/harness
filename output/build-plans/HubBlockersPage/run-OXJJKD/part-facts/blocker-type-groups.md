@@ -27,7 +27,7 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 
 Look, read from the approved design by script and judged by the shared tester:
 - text "2 duplicates merged" (e42): background var(--hx-color-info-soft)
-- text "Rechecking" (e53): background var(--hx-color-warning-soft)
+- text "Rechecking" (e53): background var(--hx-color-chip-rec)
 - text "3 duplicates merged" (e66): background var(--hx-color-info-soft)
 - one box (e21) around the 5 rows from text "Your decision · 2" (e22) to text "Harness Coder · Needs you · 2h" (e30)
 - one box (e31) around the 3 rows from text "Payment / cost · 1" (e32) to text "Shop Coder · Needs you · 12m" (e36)
@@ -42,27 +42,27 @@ Look, read from the approved design by script and judged by the shared tester:
 The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- text "Rechecking" (e53): 89x22px, background rgb(243,228,192), border 1px solid rgb(232,154,44), radius pill, padding 2px 8px 2px 8px, text rgb(110,76,18) 11px bold
-- text "3 duplicates merged" (e66): 145x22px, background rgb(215,231,248), border 1px solid rgb(156,194,232), radius pill, padding 2px 8px 2px 8px, text rgb(27,90,153) 11px bold
-- text "2 duplicates merged" (e42): 145x22px, background rgb(215,231,248), border 1px solid rgb(156,194,232), radius pill, padding 2px 8px 2px 8px, text rgb(27,90,153) 11px bold
-- text "Your decision · 2" (e22): 634x45px, border-bottom 1px solid rgb(212,218,227), square corners, padding 12px 16px 12px 16px, text rgb(13,26,38) 14px bold
-- text "Payment / cost · 1" (e32): 634x45px, border-bottom 1px solid rgb(212,218,227), square corners, padding 12px 16px 12px 16px, text rgb(13,26,38) 14px bold
-- text "Credential / access · 1" (e38): 634x45px, border-bottom 1px solid rgb(212,218,227), square corners, padding 12px 16px 12px 16px, text rgb(13,26,38) 14px bold
-- text "Waiting on another item · 2" (e45): 634x45px, border-bottom 1px solid rgb(212,218,227), square corners, padding 12px 16px 12px 16px, text rgb(13,26,38) 14px bold
-- text "External person · 1" (e56): 634x45px, border-bottom 1px solid rgb(212,218,227), square corners, padding 12px 16px 12px 16px, text rgb(13,26,38) 14px bold
-- text "Technical · 1" (e62): 634x45px, border-bottom 1px solid rgb(212,218,227), square corners, padding 12px 16px 12px 16px, text rgb(13,26,38) 14px bold
+- text "Rechecking" (e53): 89x22px, background rgb(236,223,180), border 1px solid rgb(232,154,44), radius pill, padding 2px 8px 2px 8px, text rgb(110,76,18) 11px bold
+- text "3 duplicates merged" (e66): 145x22px, background rgb(232,243,255), border 1px solid rgb(182,200,219), radius pill, padding 2px 8px 2px 8px, text rgb(27,90,153) 11px bold
+- text "2 duplicates merged" (e42): 145x22px, background rgb(232,243,255), border 1px solid rgb(182,200,219), radius pill, padding 2px 8px 2px 8px, text rgb(27,90,153) 11px bold
+- text "Your decision · 2" (e22): 634x45px, border-bottom 1px solid rgb(207,214,224), square corners, padding 12px 16px 12px 16px, text rgb(13,26,38) 14px bold
+- text "Payment / cost · 1" (e32): 634x45px, border-bottom 1px solid rgb(207,214,224), square corners, padding 12px 16px 12px 16px, text rgb(13,26,38) 14px bold
+- text "Credential / access · 1" (e38): 634x45px, border-bottom 1px solid rgb(207,214,224), square corners, padding 12px 16px 12px 16px, text rgb(13,26,38) 14px bold
+- text "Waiting on another item · 2" (e45): 634x45px, border-bottom 1px solid rgb(207,214,224), square corners, padding 12px 16px 12px 16px, text rgb(13,26,38) 14px bold
+- text "External person · 1" (e56): 634x45px, border-bottom 1px solid rgb(207,214,224), square corners, padding 12px 16px 12px 16px, text rgb(13,26,38) 14px bold
+- text "Technical · 1" (e62): 634x45px, border-bottom 1px solid rgb(207,214,224), square corners, padding 12px 16px 12px 16px, text rgb(13,26,38) 14px bold
 - text "Choose the canvas opening layout" (e29): text rgb(13,26,38) 14px bold
 - and 15 more elements, judged the same way
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
 
-Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
-- border: var(--hx-color-surface-card-line) = #d4dae3
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- border: var(--hx-color-surface-card-line) = #cfd6e0 (board #d4dae3)
 - text: var(--hx-color-text) = #0d1a26
-- text #5a6674: no theme token has this value
-- background #d7e7f8: no theme token has this value
-- border #9cc2e8: no theme token has this value
+- text: var(--hx-color-text-muted) = #56606a (board #5a6674)
+- background: var(--hx-color-info-soft) = #e8f3ff (board #d7e7f8)
+- border: var(--hx-color-info-line) = #b6c8db (board #9cc2e8)
 - text: var(--hx-color-info-ink) = #1b5a99
-- background #f3e4c0: no theme token has this value
+- background: var(--hx-color-chip-rec) = #ecdfb4 (board #f3e4c0)
 - border #e89a2c: no theme token has this value
 - text: var(--hx-color-warning-ink) = #6e4c12
 
