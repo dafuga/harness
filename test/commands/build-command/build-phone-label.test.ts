@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { buildPartRows } from '../../../src/commands/development-tooling/build-command/buildPartRows';
-import type { ContractRow } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
+import type {
+	ContractRow,
+	PartRows
+} from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import {
 	phoneRows,
 	withPhone
@@ -54,6 +57,40 @@ describe('a title and a button of one name on the phone artboard (run-SVGmqz)', 
 		expect(said(facts(footer).rows)).toEqual([
 			...['p2 text Confirm answer', 'p3 text Cancel'],
 			...['p2 control Confirm answer', 'p3 control Cancel']
+		]);
+	});
+});
+
+/**
+ * CatalogPage (run-YBKmyv): a field label beside its control. The phone names the control by the
+ * label; the desktop control is named by the value it shows. The label has always claimed both.
+ */
+describe('a loose label beside a control of the same name', () => {
+	const at = (x: number, y: number) => ({ x, y, width: 100, height: 20 });
+	const part: PartRows = {
+		part: 'Filter select group',
+		rows: [
+			{ id: 'e1', kind: 'text', value: 'Verification', box: at(0, 0) },
+			{ id: 'e2', kind: 'text', value: 'All verification', box: at(0, 30) },
+			{ id: 'e2', kind: 'control', role: 'combobox', value: 'All verification', box: at(0, 30) }
+		]
+	};
+	const plan = { name: part.part, description: part.part, usedBy: ['CatalogPage'] };
+	const phone = phoneOf([]);
+	const seen = (text: string, y: number, role?: string) => ({
+		...(role ? { role } : {}),
+		...{ text, edges: [16, y, 116, y + 20] as [number, number, number, number] }
+	});
+	const sight = {
+		texts: [seen('Verification', 10), seen('All verification', 40)],
+		controls: [seen('Verification', 40, 'combobox')]
+	};
+
+	test('the section keeps the control the phone names by its label', () => {
+		const rows = withPhone({ parts: [part], page: [] }, [], { ...phone, sight }, [plan]);
+		expect(said(rows.parts[0].phone!.rows)).toEqual([
+			...['p1 text Verification', 'p2 text All verification'],
+			'p3 control Verification'
 		]);
 	});
 });
