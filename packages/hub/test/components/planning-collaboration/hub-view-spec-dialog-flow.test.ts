@@ -10,7 +10,14 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('HubViewSpecDialogFlow shows its design', () => {
-	const { body } = render(HubViewSpecDialogFlow, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('HubViewSpecDialogFlow shows its heading and each step', () => {
+	const design = render(HubViewSpecDialogFlow, {
+		props: { title: 'Flow', steps: ['Session', 'Queue', 'Sender', 'Phone'] }
+	});
+	expect(visibleText(design.body)).toBe('Flow Session Queue Sender Phone');
+
+	const other = render(HubViewSpecDialogFlow, {
+		props: { title: 'Review', steps: ['Agent', 'Inbox', 'Mailer', 'Mobile'] }
+	});
+	expect(visibleText(other.body)).toBe('Review Agent Inbox Mailer Mobile');
 });
