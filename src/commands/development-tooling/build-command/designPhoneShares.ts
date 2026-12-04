@@ -47,7 +47,8 @@ function within(outer: PlanPart, inner: PlanPart, all: PlanPart[], depth = 0): b
 export function phoneOwners(parts: PartRows[], sections: PlanPart[], rows: ContractRow[]) {
 	const desk = sections.map((section) => {
 		const own = parts.find((part) => part.part === section.name);
-		return (own?.rows ?? []).map((row) => words(row.value));
+		// A sentence with a value in a span is claimed whole, or by the runs between its spans.
+		return (own?.rows ?? []).flatMap((row) => [row.value, ...(row.runs ?? [])].map(words));
 	});
 	return rows.map((row) => {
 		const claims = desk.map((own) => phoneClaim(own, words(row.value)));
@@ -63,19 +64,47 @@ export function phoneOwners(parts: PartRows[], sections: PlanPart[], rows: Contr
 }
 
 /**
+ * Pure: whether rows of the phone artboard hold a desktop text: one of them holds it, or its
+ * words stand in the texts one after another. The phone artboard is read a text node at a time,
+ * so a sentence it draws with a value in a span is several rows there.
+ */
+export function phoneHolds(rows: ContractRow[], value: string): boolean {
+	if (rows.some((row) => fold(row.value).includes(fold(value)))) return true;
+	const wanted = words(value);
+	const texts = rows.filter((row) => row.kind === 'text');
+	return (
+		wanted.length > 1 &&
+		runAt(
+			texts.flatMap((row) => words(row.value)),
+			wanted
+		) >= 0
+	);
+}
+
+/**
+ * Pure: whether rows of the phone artboard show a desktop row: its text, or, of a line with
+ * elements drawn in it, every run of the element's own text. The phone may keep a title and
+ * leave out the link drawn before it: only what it shows nothing of must be hidden there.
+ */
+export function phoneShows(rows: ContractRow[], row: ContractRow): boolean {
+	const runs = (row.runs ?? []).filter((run) => words(run).length);
+	return (
+		phoneHolds(rows, row.value) || (runs.length > 0 && runs.every((run) => phoneHolds(rows, run)))
+	);
+}
+
+/**
  * Pure: a section's share of the phone artboard: the rows it owns, and its desktop rows the
- * phone leaves out. A desktop row stays when a phone row that is its own, or nobody's, holds
- * its words; one seen only inside another section's row is left out here.
+ * phone leaves out. A desktop row stays when the phone rows that are its own, or nobody's, show
+ * it; one seen only inside another section's row is left out here.
  */
 export function sectionShare(part: PartRows, drawn: ContractRow[], owners: string[][]) {
 	const rows = drawn.filter((_, index) => owners[index].includes(part.part));
-	const kept = (value: string) =>
-		drawn.some(
-			(row, index) =>
-				fold(row.value).includes(fold(value)) &&
-				(!owners[index].length || owners[index].includes(part.part))
-		);
-	const absent = [...new Set(part.rows.filter((row) => !kept(row.value)).map((row) => row.id))];
+	const open = drawn.filter(
+		(_, index) => !owners[index].length || owners[index].includes(part.part)
+	);
+	const gone = part.rows.filter((row) => !phoneShows(open, row));
+	const absent = [...new Set(gone.map((row) => row.id))];
 	return { rows, absent } satisfies Pick<PhoneFacts, 'rows' | 'absent'>;
 }
 
