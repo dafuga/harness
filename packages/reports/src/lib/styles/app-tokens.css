@@ -18,6 +18,7 @@
 	--hx-color-primary-tint: color-mix(in srgb, var(--hx-color-primary) 22%, transparent);
 	--hx-color-primary-wash: color-mix(in srgb, var(--hx-color-primary) 6%, transparent);
 	--hx-color-primary-line: color-mix(in srgb, var(--hx-color-primary) 45%, transparent);
+	--hx-color-primary-line-strong: var(--hx-color-primary-line);
 	--hx-color-direct: color-mix(in srgb, var(--hx-color-primary) 35%, var(--hx-color-background));
 	--hx-color-primary-light: color-mix(in srgb, var(--hx-color-primary) 75%, var(--hx-color-text));
 	--hx-color-primary-contrast: var(--hx-color-background);
