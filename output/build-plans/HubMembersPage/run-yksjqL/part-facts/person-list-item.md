@@ -4,11 +4,11 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 - e61 text "Owner"
 
 Look, read from the approved design by script and judged by the shared tester:
-- icon (e54): <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+- icon (e54): <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>; 20x20px; colour var(--hx-color-text-muted) = #56606a; on a tile (e53) of 40x40px, background var(--hx-color-surface-raised) = #e4e8ed, radius pill
 - 15px text: "Daniel Fugere"
 - 13px text: "Signed in with Google", "Owner"
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
 - this part (e52): 1110x73px, background rgb(242,245,250), border-top 1px solid rgb(210,214,220), square corners, padding 16px 20px 16px 20px
@@ -24,3 +24,4 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - text: var(--hx-color-text-muted) = #56606a
 - background: var(--hx-color-surface-raised) = #e4e8ed
 - text: var(--hx-color-text-supporting) = #3b4650
+- icon: var(--hx-color-text-muted) = #56606a

@@ -11,12 +11,12 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 - e82 text "Viewer"
 
 Look, read from the approved design by script and judged by the shared tester:
-- icon (e54) and 2 more like it: <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+- icon (e54) and 2 more like it: <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>; 20x20px; colour var(--hx-color-text-muted) = #56606a; on a tile (e53) of 40x40px, background var(--hx-color-surface-raised) = #e4e8ed, radius pill
 - 15px text: "Daniel Fugere", "Maya Chen", "Luis Ortega"
 - 13px text: "Signed in with Google", "Owner", "Joined 12 Nov", "Maintainer", "Invited 2 days ago", "Viewer"
 - 12px text: "Pending"
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
 - text "Pending" (e80): 64x19px, background rgb(253,243,228), radius pill, padding 2px 8px 2px 8px, text rgb(110,76,18) 12px bold
@@ -38,6 +38,7 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - text: var(--hx-color-text-supporting) = #3b4650
 - background: var(--hx-color-warning-soft) = #fdf3e4 (board #fef5e8)
 - text: var(--hx-color-warning-ink) = #6e4c12
+- icon: var(--hx-color-text-muted) = #56606a
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x620: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
 - text "Daniel Fugere" (p5) at 85,206, 100x18px
