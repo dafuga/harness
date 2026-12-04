@@ -27,7 +27,7 @@
 			{
 				"name": "+page",
 				"type": "markup",
-				"description": "Page markup for the Members route, wrapped in HubFrame and titled “Harness · Members”; when session.actor is truthy, it renders MembersPanel keyed by projectId, and otherwise it renders the Members heading with LoginPanel reason “Sign in to see who is in this project.” projectId is page.params.projectId, falling back to an empty string when missing."
+				"description": "Page markup for the Members route, wrapped in HubFrame and titled “Harness · Members”; when session.actor is truthy, it renders MembersPanel keyed by projectId and the signed-in actor id, and otherwise it renders the Members heading with LoginPanel reason “Sign in to see who is in this project.” projectId is page.params.projectId, falling back to an empty string when missing."
 			}
 		],
 		"errors": [],

@@ -87,3 +87,57 @@ test('a forged actor or role is not accepted from request JSON', async () => {
 	expect(reply.status).toBe(403);
 	expect(await reply.json()).toEqual({ error: 'forbidden' });
 });
+
+test('only an owner can read active invitations with the membership roster', () =>
+	measureWorkload(
+		'collaboration.function.create-collaboration',
+		'project-membership-read',
+		async () => {
+			let now = new Date('2026-12-01T09:00:00Z');
+			const f = projectionFixture(() => now);
+			const invite = (email: string, projectId = project.id) =>
+				f.api.createInvitation(actor, { projectId, email, role: 'viewer' });
+			const expired = await invite('expired@example.invalid');
+			now = new Date(expired.expiresAt);
+			const accepted = await invite(outsider.email);
+			await f.api.acceptInvitation(outsider, {
+				projectId: project.id,
+				invitationId: accepted.id,
+				code: accepted.code
+			});
+			const second = await f.api.createProject(actor, {
+				name: 'Another project',
+				repositoryId: project.sourceRepository.id
+			});
+			await invite('other-project@example.invalid', second.id);
+			const pending = await invite('pending@example.invalid');
+			const path = base + project.id + '/members';
+			const request = new Request(path + '?include=pending-invitations');
+			const reply = await f.controller.handle(request);
+			expect(reply.status).toBe(200);
+			expect(reply.headers.get('Cache-Control')).toBe('no-store');
+			const legacy = await f.controller.handle(new Request(path));
+			const members = await legacy.json();
+			expect(members).toEqual([
+				expect.objectContaining({ actorId: actor.id, role: 'owner' }),
+				expect.objectContaining({ actorId: outsider.id, role: 'viewer' })
+			]);
+			expect(await reply.json()).toEqual({
+				members,
+				pendingInvitations: [
+					{
+						id: pending.id,
+						email: 'pending@example.invalid',
+						role: 'viewer',
+						expiresAt: pending.expiresAt
+					}
+				]
+			});
+			f.setActor(outsider);
+			const denied = await f.controller.handle(request);
+			expect(denied.status).toBe(403);
+			expect(await denied.json()).toEqual({ error: 'forbidden' });
+			f.setActor(null);
+			expect((await f.controller.handle(request)).status).toBe(401);
+		}
+	));

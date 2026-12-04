@@ -1,8 +1,9 @@
 import { expect, test, type Locator, type Page } from '../../../../test/support/browserTest';
-import { atlas, hostedFixture } from './hosted-fixture';
+import { hostedFixture } from './hosted-fixture';
 import { cardPanel, column, needCards, showColumn } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { overviewFixture } from './tracker-overview-fixture';
+import { captureMembers, inviteNewMember, membersFixture } from './members-fixture';
 
 /** The UI design patterns on the Hub overviews: actions above one list, forms only in dialogs. */
 const sizes = [
@@ -90,6 +91,22 @@ async function homeWithLinks(page: Page) {
 	return fixture;
 }
 
+for (const size of [...sizes, { id: 'tablet', width: 768, height: 1024 }]) {
+	test(`members invite from a dialog above the people list at ${size.id}`, async ({ page }) => {
+		await page.setViewportSize(size);
+		await page.goto(await membersFixture(page));
+		const people = page.getByRole('region', { name: 'People' });
+		await expect(people.getByRole('listitem')).toHaveCount(2);
+		const pending = people.getByRole('listitem').filter({ hasText: 'pending@example.invalid' });
+		await expect(pending.getByText('Pending', { exact: true })).toBeVisible();
+		await above(page.getByRole('button', { name: 'Invite someone', exact: true }), people);
+		await overview(page);
+		await captureMembers(page, size.id);
+		const opened = await dialog(page, 'Invite someone');
+		await inviteNewMember(page, opened, people);
+	});
+}
+
 for (const size of sizes) {
 	test(`shared projects keep New project in a dialog at ${size.id}`, async ({ page }) => {
 		await page.setViewportSize(size);
@@ -110,18 +127,6 @@ for (const size of sizes) {
 		await expect(opened.getByRole('button', { name: 'Create project' })).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(opened).toHaveCount(0);
-	});
-
-	test(`members invite from a dialog above the people list at ${size.id}`, async ({ page }) => {
-		await page.setViewportSize(size);
-		await hostedFixture(page);
-		await page.goto(`/projects/${atlas}/members`);
-		const people = page.getByRole('region', { name: 'People' });
-		await expect(people.getByRole('listitem')).toHaveCount(2);
-		await above(page.getByRole('button', { name: 'Invite someone', exact: true }), people);
-		await overview(page);
-		const opened = await dialog(page, 'Invite someone');
-		await expect(opened.getByRole('textbox', { name: 'Email', exact: true })).toBeVisible();
 	});
 
 	test(`devices list in one card with full-size remove buttons at ${size.id}`, async ({ page }) => {

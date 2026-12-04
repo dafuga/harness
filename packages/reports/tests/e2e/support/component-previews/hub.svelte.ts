@@ -42,6 +42,7 @@ export function hubPreview(id: string, shown: ProjectSnapshot) {
 		challenge: async () => ({ nonce: 'preview', csrf: 'preview' }),
 		signIn: done
 	});
+	const members = [{ actorId: actor.id, name: actor.name, email: actor.email, role: 'owner' }];
 	const projects = {
 		github: async () => ({ configured: true, connected: true, login: 'ada-example' }),
 		repositories: async () => ({
@@ -50,9 +51,18 @@ export function hubPreview(id: string, shown: ProjectSnapshot) {
 		}),
 		get: async () => project,
 		list: async () => [project],
-		members: async () => [
-			{ actorId: actor.id, name: actor.name, email: actor.email, role: 'owner' }
-		],
+		members: async () => members,
+		membership: async () => ({
+			members,
+			pendingInvitations: [
+				{
+					id: 'preview-pending',
+					email: 'pending@example.invalid',
+					role: 'viewer',
+					expiresAt: stamp
+				}
+			]
+		}),
 		create: async () => project,
 		invite: done,
 		accept: done

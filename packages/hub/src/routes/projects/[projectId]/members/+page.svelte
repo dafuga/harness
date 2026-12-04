@@ -14,6 +14,8 @@
 
 <svelte:head><title>Harness · Members</title></svelte:head>
 <HubFrame>
-	{#if session.actor}{#key projectId}<MembersPanel {projectId} />{/key}{:else}<hx-h1>Members</hx-h1>
+	{#if session.actor}{#key JSON.stringify([projectId, session.actor.id])}<MembersPanel
+				{projectId}
+			/>{/key}{:else}<hx-h1>Members</hx-h1>
 		<LoginPanel reason="Sign in to see who is in this project." />{/if}
 </HubFrame>

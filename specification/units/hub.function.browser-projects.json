@@ -70,15 +70,15 @@
 			},
 			{
 				"name": "browserProjects",
-				"type": "{ list: () => Promise<ProjectSummary[]>; get: (projectId: string) => Promise<ProjectSummary>; create: (input: { name: string; repositoryId: number; }) => Promise<ProjectSummary>; members: (projectId: string) => Promise<Member[]>; invite: (projectId: string, input: { email: string; role: Exclude<Role, \"owner\">; }) => Promise<Invitation>; accept: (projectId: string, invitationId: string, code: string) => Promise<ProjectSummary>; github: () => Promise<GithubStatus>; repositories: () => Promise<GithubRepositories>; }",
-				"description": "An object of eight methods (list, get, create, members, invite, accept, github, repositories) that each return the promise from api.get or api.send for a /api/projects or /api/github route. Permissions are decided by the server, which binds every request to the signed-in person; this object performs no checks of its own."
+				"type": "{ list: () => Promise<ProjectSummary[]>; get: (projectId: string) => Promise<ProjectSummary>; create: (input: { name: string; repositoryId: number; }) => Promise<ProjectSummary>; members: (projectId: string) => Promise<Member[]>; membership: (projectId: string) => Promise<ProjectMembership>; invite: (projectId: string, input: { email: string; role: Exclude<Role, \"owner\">; }) => Promise<Invitation>; accept: (projectId: string, invitationId: string, code: string) => Promise<ProjectSummary>; github: () => Promise<GithubStatus>; repositories: () => Promise<GithubRepositories>; }",
+				"description": "An object of nine methods (list, get, create, members, membership, invite, accept, github, repositories) that each return the promise from api.get or api.send for a /api/projects or /api/github route. Permissions are decided by the server, which binds every request to the signed-in person; this object performs no checks of its own. membership requests the roster with active pending invitations using the include query."
 			}
 		],
 		"errors": [
 			{
 				"name": "URIError",
 				"type": "thrown",
-				"description": "Thrown synchronously by encodeURIComponent when a project or invitation id contains an unpaired UTF-16 surrogate, in invitationLink or in the browserProjects get, members, invite and accept methods; no request is sent."
+				"description": "Thrown synchronously by encodeURIComponent when a project or invitation id contains an unpaired UTF-16 surrogate, in invitationLink or in the browserProjects get, members, membership, invite and accept methods; no request is sent."
 			},
 			{
 				"name": "TypeError",
@@ -162,8 +162,8 @@
 				"outputs": [
 					{
 						"name": "browserProjects",
-						"type": "{ list: () => Promise<ProjectSummary[]>; get: (projectId: string) => Promise<ProjectSummary>; create: (input: { name: string; repositoryId: number; }) => Promise<ProjectSummary>; members: (projectId: string) => Promise<Member[]>; invite: (projectId: string, input: { email: string; role: Exclude<Role, \"owner\">; }) => Promise<Invitation>; accept: (projectId: string, invitationId: string, code: string) => Promise<ProjectSummary>; github: () => Promise<GithubStatus>; repositories: () => Promise<GithubRepositories>; }",
-						"description": "An object of eight methods (list, get, create, members, invite, accept, github, repositories) that each return the promise from api.get or api.send for a /api/projects or /api/github route. Permissions are decided by the server, which binds every request to the signed-in person; this object performs no checks of its own."
+						"type": "{ list: () => Promise<ProjectSummary[]>; get: (projectId: string) => Promise<ProjectSummary>; create: (input: { name: string; repositoryId: number; }) => Promise<ProjectSummary>; members: (projectId: string) => Promise<Member[]>; membership: (projectId: string) => Promise<ProjectMembership>; invite: (projectId: string, input: { email: string; role: Exclude<Role, \"owner\">; }) => Promise<Invitation>; accept: (projectId: string, invitationId: string, code: string) => Promise<ProjectSummary>; github: () => Promise<GithubStatus>; repositories: () => Promise<GithubRepositories>; }",
+						"description": "An object of nine methods (list, get, create, members, membership, invite, accept, github, repositories) that each return the promise from api.get or api.send for a /api/projects or /api/github route. Permissions are decided by the server, which binds every request to the signed-in person; this object performs no checks of its own. membership requests the roster with active pending invitations using the include query."
 					}
 				],
 				"errors": [],

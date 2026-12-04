@@ -90,7 +90,14 @@ async function readProject(c: Context, operation: string): Promise<Response> {
 		return hubHttp({ ...project, executionAvailable: await executable(c, project) });
 	}
 	if (operation === 'designs') return hubDesignCanvasRead(c);
-	if (operation === 'members') return hubHttp(await api.listMembers(actor, projectId));
+	if (operation === 'members') {
+		const withPending = new URL(request.url).searchParams.get('include') === 'pending-invitations';
+		return hubHttp(
+			withPending
+				? await api.listMembership(actor, projectId)
+				: await api.listMembers(actor, projectId)
+		);
+	}
 	if (operation === 'registry') {
 		const commit = new URL(request.url).searchParams.get('commit');
 		if (!commit || !/^[a-f0-9]{40}$/.test(commit)) return hubFail('invalid-input');

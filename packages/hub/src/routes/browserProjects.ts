@@ -1,5 +1,5 @@
 // @harness-uid u_dmvu5todfr
-import type { Invitation, Member, ProjectSummary, Role } from 'collaboration';
+import type { Invitation, Member, ProjectMembership, ProjectSummary, Role } from 'collaboration';
 import type { GithubRepositories, GithubStatus } from '../models/accounts-access/HubAuth.types';
 import type { BrowserApi } from '../utils/browserApi';
 
@@ -14,6 +14,8 @@ export function browserProjects(api: BrowserApi) {
 		create: (input: { name: string; repositoryId: number }) =>
 			api.send<ProjectSummary>('POST', '/api/projects', input),
 		members: (projectId: string) => api.get<Member[]>(`${base(projectId)}/members`),
+		membership: (projectId: string) =>
+			api.get<ProjectMembership>(`${base(projectId)}/members?include=pending-invitations`),
 		invite: (projectId: string, input: { email: string; role: Exclude<Role, 'owner'> }) =>
 			api.send<Invitation>('POST', `${base(projectId)}/invitations`, input),
 		accept: (projectId: string, invitationId: string, code: string) =>

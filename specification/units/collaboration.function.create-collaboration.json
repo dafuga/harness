@@ -27,7 +27,7 @@
 			{
 				"name": "createCollaboration",
 				"type": "CollaborationApi",
-				"description": "The CollaborationApi object with nine methods (listProjects, createProject, getProject, listMembers, removeMember, createInvitation, acceptInvitation, addComment, listThreads) that each return a promise; a rejection is one of the errors listed for this unit or an error propagated from deps. Construction calls no adapter, and the object keeps no state beyond deps, so nothing is cached between calls."
+				"description": "The CollaborationApi object with ten methods (listProjects, createProject, getProject, listMembers, listMembership, removeMember, createInvitation, acceptInvitation, addComment, listThreads) that each return a promise; a rejection is one of the errors listed for this unit or an error propagated from deps. Construction calls no adapter, and the object keeps no state beyond deps, so nothing is cached between calls. listMembership reads one snapshot for an owner, returning members and unaccepted, unexpired invitation summaries for the requested project. Summaries have id, email, role and expiresAt."
 			}
 		],
 		"errors": [
@@ -39,7 +39,7 @@
 			{
 				"name": "Collaboration forbidden",
 				"type": "thrown",
-				"description": "Thrown with code 'forbidden' when the project is missing, the actor has no membership in it, or the member's role is not allowed for the method (owner only for listMembers, removeMember and createInvitation; owner, writer or commenter for addComment); createProject throws it for any failure of deps.authorizeRepository, for a repository that fails repositorySchema, and for a repository whose id differs from repositoryId."
+				"description": "Thrown with code 'forbidden' when the project is missing, the actor has no membership in it, or the member's role is not allowed for the method (owner only for listMembers, listMembership, removeMember and createInvitation; owner, writer or commenter for addComment); createProject throws it for any failure of deps.authorizeRepository, for a repository that fails repositorySchema, and for a repository whose id differs from repositoryId."
 			},
 			{
 				"name": "Collaboration conflict",
@@ -93,7 +93,7 @@
 					{
 						"name": "createCollaboration",
 						"type": "CollaborationApi",
-						"description": "The CollaborationApi object with nine methods (listProjects, createProject, getProject, listMembers, removeMember, createInvitation, acceptInvitation, addComment, listThreads) that each return a promise; a rejection is one of the errors listed for this unit or an error propagated from deps. Construction calls no adapter, and the object keeps no state beyond deps, so nothing is cached between calls."
+						"description": "The CollaborationApi object with ten methods (listProjects, createProject, getProject, listMembers, listMembership, removeMember, createInvitation, acceptInvitation, addComment, listThreads) that each return a promise; a rejection is one of the errors listed for this unit or an error propagated from deps. Construction calls no adapter, and the object keeps no state beyond deps, so nothing is cached between calls. listMembership reads one snapshot for an owner, returning members and unaccepted, unexpired invitation summaries for the requested project. Summaries have id, email, role and expiresAt."
 					}
 				],
 				"errors": [],
