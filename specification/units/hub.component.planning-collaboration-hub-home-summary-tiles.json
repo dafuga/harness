@@ -9,28 +9,32 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
+			"hub.component.shared-primitives-stat-card",
+			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/planning-collaboration/HubHomeSummaryTiles.svelte"],
-		"symbols": ["HubHomeSummaryTiles"]
+		"symbols": ["HubHomeSummaryTiles", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubHomeSummaryTiles.label",
-				"type": "string",
-				"required": false,
-				"default": "HubHomeSummaryTiles"
+				"name": "HubHomeSummaryTiles.tiles",
+				"type": "{\n\t\t\tlabel: string;\n\t\t\tdot?: boolean;\n\t\t\talert?: boolean;\n\t\t\tvalue: string | number;\n\t\t\tcaption: string;\n\t\t}[]",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeSummaryTiles",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,7 +44,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-stat-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
