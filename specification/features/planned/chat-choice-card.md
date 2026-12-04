@@ -11,11 +11,11 @@ chat are simplified and the font is the system fallback.
 
 The images are in `chat-choice-card/`. Each name below has a `-light.png` and a `-dark.png` version.
 
-| Surface | In the chat           | Dialogs: multi-select, Other, three confirms | All card states   |
-| ------- | --------------------- | -------------------------------------------- | ----------------- |
-| Hub web | `web-1-in-chat`       | `web-2-sheets`                               | `web-3-states`    |
-| Mac app | `mac-1-in-chat`       | `mac-2-sheets`                               | `mac-3-states`    |
-| iPhone  | `iphone-1-in-chat`    | `iphone-2-sheets`                            | `iphone-3-states` |
+| Surface | In the chat        | Dialogs: multi-select, Other, three confirms | All card states   |
+| ------- | ------------------ | -------------------------------------------- | ----------------- |
+| Hub web | `web-1-in-chat`    | `web-2-sheets`                               | `web-3-states`    |
+| Mac app | `mac-1-in-chat`    | `mac-2-sheets`                               | `mac-3-states`    |
+| iPhone  | `iphone-1-in-chat` | `iphone-2-sheets`                            | `iphone-3-states` |
 
 - `web-4-phone-width`: Hub web in a phone browser.
 - `iphone-4-narrow-long`: long labels at 390 and 320 pt, a clickable link, and the full-text sheet.
