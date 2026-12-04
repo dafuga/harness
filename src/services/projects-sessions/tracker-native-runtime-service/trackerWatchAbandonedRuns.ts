@@ -37,6 +37,7 @@ export function overdueAbandonedRuns(
 			latest?.state !== 'finished' ||
 			latest.outcome !== 'abandoned' ||
 			latest.failure_reason === 'stopped by operator' ||
+			latest.failure_reason === 'launch cancelled before startup' ||
 			latest.ended_at == null ||
 			now - latest.ended_at < recoveryGrace
 		)
