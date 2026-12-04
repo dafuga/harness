@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "ProjectGatePage",
+  "decision": "approved",
+  "approvalItem": "bdbmd9hecr",
+  "revision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+  "artboards": [
+    {
+      "name": "Project gate: desktop",
+      "path": "designs/project-gate-page/Desktop.html",
+      "blob": "290d691a8c39df76ea83c096cd7d6b599559ff41"
+    },
+    {
+      "name": "Project gate: phone",
+      "path": "designs/project-gate-page/Phone.html",
+      "blob": "4430efeed655e2aae763c536b710782c93fcf81c"
+    }
+  ],
+  "library": []
+}
