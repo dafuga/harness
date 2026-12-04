@@ -3497,7 +3497,16 @@
         "task": "build-g74e4swssc-turn-off-button",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-g74e4swssc-turn-off-button for hub.component.shared-primitives-turn-off-button at 09697b137b0aa20022a74c8c13f7aaa5ab509b7f",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03932844653333329
+          }
+        ],
         "module": "hub.component.shared-primitives-turn-off-button",
         "registered": "09697b137b0aa20022a74c8c13f7aaa5ab509b7f",
         "scaffold": "atomic"
