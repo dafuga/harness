@@ -11,6 +11,11 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('HubNewProjectDialogProjectNameField shows its design', () => {
-	const { body } = render(HubNewProjectDialogProjectNameField, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const design = render(HubNewProjectDialogProjectNameField, { props: { label: 'Project name' } });
+	expect(visibleText(design.body)).toBe('Project name');
+
+	const other = render(HubNewProjectDialogProjectNameField, {
+		props: { label: 'Repository name' }
+	});
+	expect(visibleText(other.body)).toBe('Repository name');
 });
