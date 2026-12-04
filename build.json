@@ -3389,7 +3389,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "queued-task",
   "costUsd": 0,
   "inventoryMinutes": 0.03490942708333333,
   "taskBuild": {
@@ -3434,10 +3434,24 @@
         "task": "build-5pd3180gv7-page-header",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): e36 [example] expected: text \"Review request\" visible to a person; seen: not in the page | e35 [style] expected: padding 18px 24px 18px 24px, 678x73px, as the design draws this part (e35); seen: padding 22px 24px 18px 24px, 678x88px | e37 [style] expected: background rgb(242,245,250), as the design draws button \"Close\"; seen: background rgb(250,252,254) | layout-2.png [picture] expected: the part 678x73 px, the size the design crop draws it (each side within 2px or 4%); seen: 678x88 px | layout-2.png [picture] expected: the content (text and icons) 629x36 px at 25,18 from its top left corner, as in the design crop; seen: 630x46 px at 24,22 from its top left corner | layout-2.png [picture] expected: text and icons as heavy as in the design crop: 858.3 pixels of full contrast against the background (within 15%); seen: 1824.6 pixels: 113% heavier (bolder, larger or darker) | layout-2.png [picture] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 43% without one, mostly within 616x16 px at 25,32 of the part: another shape, size, weight, colour or place",
+            "cause": "differs",
+            "minutes": 0.023430649999999997
+          }
+        ],
         "existing": {
           "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
-        }
+        },
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Dialog frame",
@@ -3719,6 +3733,221 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true,
+    "judge": {
+      "rows": "output/build-plans/VaultRequestReviewDialog/run-VjJbA4/part-rows.json",
+      "hash": "66490994b4a197ac295dd16cfe74232e9ac437c636ecf207e16f5f0c35942dac",
+      "out": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/b582bc669867233f2cfdc2b34a4d1e127f2c48a5a330933e411883d40960c58f/review-worktree/.cache/harness/part-tester/VaultRequestReviewDialog/run-VjJbA4",
+      "notes": [
+        "colours: not built in this run and not buildable until fixed: VaultRequestReviewDialog, Approval actions, Approve button: no theme token has border #e2c262"
+      ]
+    },
+    "reuse": {
+      "file": "output/build-plans/VaultRequestReviewDialog/run-VjJbA4/reuse.md",
+      "units": [
+        {
+          "name": "Card",
+          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
+          "kit": true,
+          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
+          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
+        },
+        {
+          "name": "Pill",
+          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+          "kit": true,
+          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
+          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
+        },
+        {
+          "name": "Notice",
+          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
+          "kit": true,
+          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
+          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
+        },
+        {
+          "name": "EmptyState",
+          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
+          "kit": true,
+          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
+          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
+        },
+        {
+          "name": "DataTable",
+          "import": "$shared/shared-primitives/DataTable.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
+          "kit": true,
+          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
+          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
+        },
+        {
+          "name": "DetailList",
+          "import": "$shared/shared-primitives/DetailList.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
+          "kit": true,
+          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
+          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
+        },
+        {
+          "name": "CodeLine",
+          "import": "$shared/shared-primitives/CodeLine.svelte",
+          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
+          "kit": true,
+          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
+          "props": "{ text, mode = 'clip', action, className = '' }"
+        },
+        {
+          "name": "Select",
+          "import": "$shared/Select.svelte",
+          "source": "packages/reports/src/components/Select.svelte",
+          "kit": true,
+          "purpose": "Provides a labeled native selection control with shared report styling.",
+          "props": "{ value = $bindable(''), ...props }"
+        },
+        {
+          "name": "SegmentedChoice",
+          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
+          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
+          "kit": true,
+          "purpose": "Offers a labeled group of string-valued choices.",
+          "props": "{ value = $bindable(''), options, label }"
+        },
+        {
+          "name": "Status",
+          "import": "$shared/shared-primitives/status/Status.svelte",
+          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
+          "kit": true,
+          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
+          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
+        },
+        {
+          "name": "ComparePanes",
+          "import": "$shared/shared-primitives/ComparePanes.svelte",
+          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
+          "kit": true,
+          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
+          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
+        },
+        {
+          "name": "Modal",
+          "import": "$shared/Modal.svelte",
+          "source": "packages/reports/src/components/Modal.svelte",
+          "kit": true,
+          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "BrandMark",
+          "import": "$shared/BrandMark.svelte",
+          "source": "packages/reports/src/components/BrandMark.svelte",
+          "kit": true,
+          "purpose": "Draws the modular Harness H using the surrounding text color.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "BrokerStatusBadge",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusBadge Svelte component.",
+          "props": "{ text }"
+        },
+        {
+          "name": "BrokerStatusList",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusList Svelte component.",
+          "props": "{ rows }"
+        },
+        {
+          "name": "BrokerStatusRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusRow Svelte component.",
+          "props": "{ name, status }"
+        },
+        {
+          "name": "HubFrame",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/HubFrame.svelte",
+          "kit": false,
+          "purpose": "Provides the shared-project page frame around supplied content.",
+          "props": "{ children, section = 'Shared projects' }"
+        },
+        {
+          "name": "InviteAccept",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/InviteAccept.svelte",
+          "kit": false,
+          "purpose": "Accepts a project invitation using the signed-in account and the separately supplied code.",
+          "props": "{ projectId, invitationId }"
+        },
+        {
+          "name": "MembersPanel",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/MembersPanel.svelte",
+          "kit": false,
+          "purpose": "Lists project members and exposes invitations to owners.",
+          "props": "{ projectId }"
+        },
+        {
+          "name": "NativeApproval",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/native-approval/NativeApproval.svelte",
+          "kit": false,
+          "purpose": "Approves a sign-in request from a Harness device using a separately typed one-time code.",
+          "props": "{ handoffId }"
+        },
+        {
+          "name": "PageHeaderToolbar",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/PageHeaderToolbar.svelte",
+          "kit": false,
+          "purpose": "Positions a page heading between optional leading and trailing controls, with a centered phone layou …",
+          "props": "{ title, leading, actions }"
+        },
+        {
+          "name": "PendingRequestList",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/PendingRequestList.svelte",
+          "kit": false,
+          "purpose": "Owns the PendingRequestList Svelte component.",
+          "props": "{ rows }"
+        },
+        {
+          "name": "PendingRequestRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/PendingRequestRow.svelte",
+          "kit": false,
+          "purpose": "Owns the PendingRequestRow Svelte component.",
+          "props": "{ title, detail, time }"
+        },
+        {
+          "name": "PhoneTabBar",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+          "kit": false,
+          "purpose": "Owns the PhoneTabBar Svelte component.",
+          "props": "{ items }"
+        },
+        {
+          "name": "ScheduleButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/ScheduleButton.svelte",
+          "kit": false,
+          "purpose": "Renders the caller-labelled Schedule button with responsive styling and forwards clicks to its calle …",
+          "props": "{ label, onclick }"
+        }
+      ]
+    }
   }
 }
