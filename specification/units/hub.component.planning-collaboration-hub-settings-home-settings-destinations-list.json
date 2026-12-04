@@ -1,0 +1,74 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-settings-home-settings-destinations-list",
+	"kind": "component",
+	"title": "HubSettingsHomeSettingsDestinationsList",
+	"responsibility": "Owns the HubSettingsHomeSettingsDestinationsList Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-destinations-menu",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubSettingsHomeSettingsDestinationsList.svelte"
+		],
+		"symbols": ["HubSettingsHomeSettingsDestinationsList", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubSettingsHomeSettingsDestinationsList.rows",
+				"type": "{ label: string; caption?: string; href?: string }[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubSettingsHomeSettingsDestinationsList",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-destinations-menu",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubSettingsHomeSettingsDestinationsList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubSettingsHomeSettingsDestinationsList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
