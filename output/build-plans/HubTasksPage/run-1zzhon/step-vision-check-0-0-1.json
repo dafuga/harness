@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubTasksPage\",\"description\":\"The entire primary page\",\"contains\":[\"span: Sessions running\",\"span: 7\",\"span: 4 Claude · 3 Codex\",\"span: Needs you\",\"span: 3\",\"span: Oldest waiting 2h 14m\",\"span: Computers\",\"span: Primary Mac\",\"span: Healthy\",\"span: 4 sessions · 62% load\",\"span: MacBook 2\",\"span: High load\",\"span: 3 sessions · 91% load\",\"span: Box\"],\"holdsWhole\":[],\"clippedByDesign\":[\"span: Merged\",\"span: PR #447\"]},{\"name\":\"Overview counts\",\"description\":\"Strip of two stat buttons near the top: Sessions running (7, with 4 Claude and 3 Codex) and Needs you (3, with oldest waiting 2h 14m).\",\"contains\":[\"span: Sessions running\",\"span: 7\",\"span: 4 Claude · 3 Codex\",\"span: Needs you\",\"span: 3\",\"span: Oldest waiting 2h 14m\"],\"holdsWhole\":[\"button\",\"button\"],\"section\":true,\"enlarged\":2},{\"name\":\"Computers panel\",\"description\":\"Panel titled Computers listing three linked machines: Primary Mac (Healthy, 4 sessions, 62% load), MacBook 2 (High load, 3 sessions, 91% load), and Box (Offline, last seen 16:40).\",\"contains\":[\"span: Computers\",\"span: Primary Mac\",\"span: Healthy\",\"span: 4 sessions · 62% load\",\"span: MacBook 2\",\"span: High load\",\"span: 3 sessions · 91% load\",\"span: Box\",\"span: Offline\",\"span: Last seen 16:40\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Quota panel\",\"description\":\"Panel titled Quota showing remaining usage per provider: Claude 5 hour window (64% left, resets 21:10) and Codex weekly window (22% left, resets Mon).\",\"contains\":[\"span: Quota\",\"span: Claude\",\"span: 5 hour\",\"span: left · resets 21:10\",\"span: 64%\",\"span: Codex\",\"span: weekly\",\"span: left · resets Mon\",\"span: 22%\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":2},{\"name\":\"Project filter chips\",\"description\":\"Row of project filter buttons: All projects (17), Harness (8), Notes app (5), and Shop site (4). Each chip shows its task count.\",\"contains\":[\"button: All projects\",\"span: 17\",\"button: Harness\",\"span: 8\",\"button: Notes app\",\"span: 5\",\"button: Shop site\",\"span: 4\"],\"holdsWhole\":[\"button\",\"button\",\"button\",\"button\"],\"section\":true}]",
+    "images": [
+      "3dfc65413f201c6d4c9ab7b37ac89f9176e59bd1a07597f44388cf56fef289e8",
+      "2ac4f51d32906c642e5f79c56624369c8323984f7e5fb38425f3df3fd0bb75d2",
+      "15abd37c8a536113aff28d11eec0401836698ef5390a6c08e0d8d6720dda364e",
+      "00a96cf4fc0c0788852b048a7d8af06b655b174f8a3306a52efd6395e9180d63",
+      "e4880b1f78184911c41e2ee97eb7cf36a028bb37b64492ddd40355fee2a9cbb7"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0011288000000000001,
+    "minutes": 0.13190131323333334,
+    "usage": {
+      "input_tokens": 4433,
+      "output_tokens": 1371,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubTasksPage",
+        "problem": "none",
+        "reason": "Full page is visible with header stats, computers, quota, filter chips, all four columns, and the live footer. Merged and PR #447 are design-clipped text, not a crop fault."
+      },
+      {
+        "name": "Overview counts",
+        "problem": "none",
+        "reason": "Shows exactly the two stat buttons, Sessions running (7, 4 Claude · 3 Codex) and Needs you (3, Oldest waiting 2h 14m), with their borders intact and no neighbouring parts."
+      },
+      {
+        "name": "Computers panel",
+        "problem": "none",
+        "reason": "Whole Computers panel is shown with its heading, Primary Mac, MacBook 2, and Box rows (Offline, Last seen 16:40), and the card's bottom border is visible."
+      },
+      {
+        "name": "Quota panel",
+        "problem": "none",
+        "reason": "Whole Quota panel is shown with its heading, Claude 5 hour and Codex weekly windows, both progress bars, and their captions, with the card border intact."
+      },
+      {
+        "name": "Project filter chips",
+        "problem": "none",
+        "reason": "All four filter chips are fully visible (All projects 17, Harness 8, Notes app 5, Shop site 4) with no other content beside them."
+      }
+    ]
+  },
+  "validation": "passed"
+}
