@@ -63,7 +63,7 @@
 			},
 			{
 				"name": "PageHeader.variant",
-				"type": "'panel' | 'dialog' | 'page' | 'title' | 'toolbar' | 'takeover' | 'docked'",
+				"type": "| 'panel'\n\t\t\t| 'dialog'\n\t\t\t| 'page'\n\t\t\t| 'title'\n\t\t\t| 'toolbar'\n\t\t\t| 'takeover'\n\t\t\t| 'docked'\n\t\t\t| 'notification-settings'",
 				"required": false,
 				"default": "panel",
 				"description": "Page, dialog, panel, title-only crop, or a toolbar with leading and trailing controls. Defaults to panel."
