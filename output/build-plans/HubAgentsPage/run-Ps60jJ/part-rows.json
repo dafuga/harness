@@ -4,6 +4,162 @@
 			"part": "HubAgentsPage",
 			"rows": [
 				{
+					"id": "e51",
+					"box": {
+						"x": 849,
+						"y": 14,
+						"width": 157,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Laptop overloaded",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 156,
+							"height": 34,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(250,222,179)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								13,
+								0,
+								13
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e55",
+					"box": {
+						"x": 1013,
+						"y": 14,
+						"width": 106,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "3 need you",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						],
+						"style": {
+							"width": 105,
+							"height": 34,
+							"background": "rgb(243,221,225)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(222,180,183)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								13,
+								0,
+								13
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e57",
+					"box": {
+						"x": 1126,
+						"y": 14,
+						"width": 143,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "2 reminders due",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 142,
+							"height": 34,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(250,222,179)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								13,
+								0,
+								13
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 1276,
+						"y": 14,
+						"width": 132,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "1 login needed",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-surface-raised"
+						],
+						"style": {
+							"width": 132,
+							"height": 34,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								13,
+								0,
+								13
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
 					"id": "e67",
 					"box": {
 						"x": 252,
@@ -1172,12 +1328,12 @@
 						"size": 11,
 						"lines": 1,
 						"paint": [
-							"--hx-color-error"
+							"--hx-color-error-fill"
 						],
 						"style": {
 							"width": 19,
 							"height": 19,
-							"background": "rgb(173,31,40)",
+							"background": "rgb(217,55,63)",
 							"radius": "pill",
 							"padding": [
 								0,
@@ -1390,6 +1546,285 @@
 				}
 			],
 			"icons": [
+				{
+					"id": "e52",
+					"box": {
+						"x": 863,
+						"y": 24,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						8,
+						4,
+						17,
+						4,
+						25,
+						4,
+						33,
+						4,
+						41,
+						4,
+						50,
+						4,
+						58,
+						4,
+						66,
+						4,
+						74,
+						4,
+						83,
+						4,
+						91,
+						4,
+						99,
+						8,
+						100,
+						16,
+						100,
+						25,
+						100,
+						33,
+						100,
+						41,
+						100,
+						50,
+						100,
+						58,
+						99,
+						66,
+						92,
+						71,
+						83,
+						71,
+						75,
+						71,
+						67,
+						71,
+						59,
+						71,
+						50,
+						71,
+						42,
+						71,
+						34,
+						71,
+						26,
+						71,
+						17,
+						71,
+						9,
+						71,
+						1,
+						67,
+						0,
+						59,
+						0,
+						50,
+						0,
+						42,
+						0,
+						34,
+						0,
+						25,
+						0,
+						17,
+						1,
+						9,
+						8,
+						4,
+						33,
+						96,
+						42,
+						96,
+						50,
+						96,
+						58,
+						96,
+						67,
+						96,
+						50,
+						79,
+						50,
+						88,
+						50,
+						96
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2\" y=\"3\" width=\"12\" height=\"8\" rx=\"1\"/><path d=\"M6 14h4M8 11v3\"/></svg>",
+					"by": "Laptop overloaded Laptop overloaded"
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 1140,
+						"y": 24,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						16,
+						64,
+						16,
+						55,
+						16,
+						47,
+						16,
+						38,
+						16,
+						30,
+						18,
+						21,
+						22,
+						14,
+						28,
+						8,
+						35,
+						3,
+						43,
+						0,
+						52,
+						0,
+						60,
+						2,
+						68,
+						5,
+						75,
+						11,
+						80,
+						18,
+						83,
+						26,
+						84,
+						34,
+						84,
+						43,
+						84,
+						51,
+						84,
+						60,
+						86,
+						68,
+						91,
+						75,
+						86,
+						77,
+						77,
+						77,
+						69,
+						77,
+						60,
+						77,
+						52,
+						77,
+						43,
+						77,
+						35,
+						77,
+						26,
+						77,
+						17,
+						77,
+						9,
+						77,
+						11,
+						71,
+						16,
+						64,
+						37,
+						91,
+						42,
+						98,
+						50,
+						100,
+						58,
+						98,
+						63,
+						91
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z\"/><path d=\"M6.5 14.2a1.6 1.6 0 0 0 3 0\"/></svg>",
+					"by": "2 reminders due 2 reminders due"
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 1290,
+						"y": 24,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						62,
+						2,
+						71,
+						2,
+						80,
+						2,
+						90,
+						2,
+						99,
+						4,
+						100,
+						13,
+						100,
+						22,
+						100,
+						31,
+						100,
+						41,
+						100,
+						50,
+						100,
+						59,
+						100,
+						69,
+						100,
+						78,
+						100,
+						87,
+						99,
+						96,
+						90,
+						98,
+						80,
+						98,
+						71,
+						98,
+						62,
+						98,
+						0,
+						50,
+						10,
+						50,
+						19,
+						50,
+						29,
+						50,
+						38,
+						50,
+						48,
+						50,
+						57,
+						50,
+						43,
+						26,
+						50,
+						33,
+						57,
+						40,
+						63,
+						47,
+						63,
+						54,
+						56,
+						60,
+						50,
+						67,
+						43,
+						74
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M9 3h3.5a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5H9\"/><path d=\"M2.5 8h7M7 5.5 9.5 8 7 10.5\"/></svg>",
+					"by": "1 login needed 1 login needed"
+				},
 				{
 					"id": "e7",
 					"box": {
@@ -2311,6 +2746,46 @@
 			],
 			"colours": [
 				{
+					"use": "background",
+					"colour": "rgb(252,242,212)",
+					"token": "--hx-color-primary-soft"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(250,228,167)",
+					"token": "--hx-color-warning-line",
+					"replacement": "rgb(250,222,179)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,223,225)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(222,165,169)",
+					"token": "--hx-color-error-line",
+					"replacement": "rgb(222,180,183)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(223,232,241)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(164,189,214)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
 					"use": "text",
 					"colour": "rgb(80,92,105)",
 					"token": "--hx-color-text-muted",
@@ -2326,11 +2801,6 @@
 					"colour": "rgb(169,177,187)",
 					"token": "--hx-color-border-strong",
 					"replacement": "rgb(178,184,191)"
-				},
-				{
-					"use": "text",
-					"colour": "rgb(13,26,38)",
-					"token": "--hx-color-text"
 				},
 				{
 					"use": "background",
@@ -2386,11 +2856,8 @@
 				{
 					"use": "background",
 					"colour": "rgb(173,31,40)",
-					"design": "--hx-color-error",
-					"nearest": {
-						"token": "--hx-color-error-ink",
-						"colour": "rgb(161,24,31)"
-					}
+					"token": "--hx-color-error-fill",
+					"replacement": "rgb(217,55,63)"
 				},
 				{
 					"use": "text",
@@ -2696,6 +3163,10 @@
 					}
 				],
 				"absent": [
+					"e51",
+					"e55",
+					"e57",
+					"e61",
 					"e111",
 					"e112",
 					"e113",
@@ -3766,6 +4237,527 @@
 							"p26"
 						]
 					}
+				]
+			}
+		},
+		{
+			"part": "Attention status chips",
+			"box": {
+				"x": 849,
+				"y": 14,
+				"width": 559,
+				"height": 34
+			},
+			"rows": [
+				{
+					"id": "e51",
+					"box": {
+						"x": 849,
+						"y": 14,
+						"width": 157,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Laptop overloaded",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 156,
+							"height": 34,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(250,222,179)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								13,
+								0,
+								13
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e55",
+					"box": {
+						"x": 1013,
+						"y": 14,
+						"width": 106,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "3 need you",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-need"
+						],
+						"style": {
+							"width": 105,
+							"height": 34,
+							"background": "rgb(243,221,225)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(222,180,183)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								13,
+								0,
+								13
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e57",
+					"box": {
+						"x": 1126,
+						"y": 14,
+						"width": 143,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "2 reminders due",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 142,
+							"height": 34,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(250,222,179)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								13,
+								0,
+								13
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 1276,
+						"y": 14,
+						"width": 132,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "1 login needed",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-surface-raised"
+						],
+						"style": {
+							"width": 132,
+							"height": 34,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": "pill",
+							"padding": [
+								0,
+								13,
+								0,
+								13
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e52",
+					"box": {
+						"x": 863,
+						"y": 24,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						8,
+						4,
+						17,
+						4,
+						25,
+						4,
+						33,
+						4,
+						41,
+						4,
+						50,
+						4,
+						58,
+						4,
+						66,
+						4,
+						74,
+						4,
+						83,
+						4,
+						91,
+						4,
+						99,
+						8,
+						100,
+						16,
+						100,
+						25,
+						100,
+						33,
+						100,
+						41,
+						100,
+						50,
+						100,
+						58,
+						99,
+						66,
+						92,
+						71,
+						83,
+						71,
+						75,
+						71,
+						67,
+						71,
+						59,
+						71,
+						50,
+						71,
+						42,
+						71,
+						34,
+						71,
+						26,
+						71,
+						17,
+						71,
+						9,
+						71,
+						1,
+						67,
+						0,
+						59,
+						0,
+						50,
+						0,
+						42,
+						0,
+						34,
+						0,
+						25,
+						0,
+						17,
+						1,
+						9,
+						8,
+						4,
+						33,
+						96,
+						42,
+						96,
+						50,
+						96,
+						58,
+						96,
+						67,
+						96,
+						50,
+						79,
+						50,
+						88,
+						50,
+						96
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2\" y=\"3\" width=\"12\" height=\"8\" rx=\"1\"/><path d=\"M6 14h4M8 11v3\"/></svg>",
+					"by": "Laptop overloaded Laptop overloaded"
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 1140,
+						"y": 24,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						16,
+						64,
+						16,
+						55,
+						16,
+						47,
+						16,
+						38,
+						16,
+						30,
+						18,
+						21,
+						22,
+						14,
+						28,
+						8,
+						35,
+						3,
+						43,
+						0,
+						52,
+						0,
+						60,
+						2,
+						68,
+						5,
+						75,
+						11,
+						80,
+						18,
+						83,
+						26,
+						84,
+						34,
+						84,
+						43,
+						84,
+						51,
+						84,
+						60,
+						86,
+						68,
+						91,
+						75,
+						86,
+						77,
+						77,
+						77,
+						69,
+						77,
+						60,
+						77,
+						52,
+						77,
+						43,
+						77,
+						35,
+						77,
+						26,
+						77,
+						17,
+						77,
+						9,
+						77,
+						11,
+						71,
+						16,
+						64,
+						37,
+						91,
+						42,
+						98,
+						50,
+						100,
+						58,
+						98,
+						63,
+						91
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z\"/><path d=\"M6.5 14.2a1.6 1.6 0 0 0 3 0\"/></svg>",
+					"by": "2 reminders due 2 reminders due"
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 1290,
+						"y": 24,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						62,
+						2,
+						71,
+						2,
+						80,
+						2,
+						90,
+						2,
+						99,
+						4,
+						100,
+						13,
+						100,
+						22,
+						100,
+						31,
+						100,
+						41,
+						100,
+						50,
+						100,
+						59,
+						100,
+						69,
+						100,
+						78,
+						100,
+						87,
+						99,
+						96,
+						90,
+						98,
+						80,
+						98,
+						71,
+						98,
+						62,
+						98,
+						0,
+						50,
+						10,
+						50,
+						19,
+						50,
+						29,
+						50,
+						38,
+						50,
+						48,
+						50,
+						57,
+						50,
+						43,
+						26,
+						50,
+						33,
+						57,
+						40,
+						63,
+						47,
+						63,
+						54,
+						56,
+						60,
+						50,
+						67,
+						43,
+						74
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M9 3h3.5a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5H9\"/><path d=\"M2.5 8h7M7 5.5 9.5 8 7 10.5\"/></svg>",
+					"by": "1 login needed 1 login needed"
+				}
+			],
+			"paints": [
+				{
+					"id": "e56",
+					"hue": 356,
+					"colour": "rgb(217,55,63)",
+					"box": {
+						"x": 1027,
+						"y": 28,
+						"width": 7,
+						"height": 6
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(252,242,212)",
+					"token": "--hx-color-primary-soft"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(250,228,167)",
+					"token": "--hx-color-warning-line",
+					"replacement": "rgb(250,222,179)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,223,225)",
+					"token": "--hx-color-chip-need",
+					"replacement": "rgb(243,221,225)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(222,165,169)",
+					"token": "--hx-color-error-line",
+					"replacement": "rgb(222,180,183)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(223,232,241)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(164,189,214)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(173,31,40)",
+					"token": "--hx-color-error-fill",
+					"replacement": "rgb(217,55,63)"
+				}
+			],
+			"picture": "main-status-chips.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [],
+				"absent": [
+					"e51",
+					"e55",
+					"e57",
+					"e61"
 				]
 			}
 		},
@@ -5413,12 +6405,12 @@
 						"size": 11,
 						"lines": 1,
 						"paint": [
-							"--hx-color-error"
+							"--hx-color-error-fill"
 						],
 						"style": {
 							"width": 19,
 							"height": 19,
-							"background": "rgb(173,31,40)",
+							"background": "rgb(217,55,63)",
 							"radius": "pill",
 							"padding": [
 								0,
@@ -6443,7 +7435,7 @@
 				{
 					"id": "e15",
 					"hue": 356,
-					"colour": "rgb(173,31,40)",
+					"colour": "rgb(217,55,63)",
 					"box": {
 						"x": 175,
 						"y": 120,
@@ -6496,11 +7488,8 @@
 				{
 					"use": "background",
 					"colour": "rgb(173,31,40)",
-					"design": "--hx-color-error",
-					"nearest": {
-						"token": "--hx-color-error-ink",
-						"colour": "rgb(161,24,31)"
-					}
+					"token": "--hx-color-error-fill",
+					"replacement": "rgb(217,55,63)"
 				},
 				{
 					"use": "text",
@@ -6565,12 +7554,12 @@
 						"size": 11,
 						"lines": 1,
 						"paint": [
-							"--hx-badge-error"
+							"--hx-color-error-fill"
 						],
 						"style": {
 							"width": 16,
 							"height": 16,
-							"background": "rgb(200,66,63)",
+							"background": "rgb(217,55,63)",
 							"radius": "pill",
 							"padding": [
 								0,
@@ -7266,7 +8255,7 @@
 				{
 					"id": "e73",
 					"hue": 1,
-					"colour": "rgb(200,66,63)",
+					"colour": "rgb(217,55,63)",
 					"box": {
 						"x": 128,
 						"y": 769,
@@ -7302,10 +8291,8 @@
 				{
 					"use": "background",
 					"colour": "rgb(200,66,63)",
-					"nearest": {
-						"token": "--hx-color-error-ink",
-						"colour": "rgb(161,24,31)"
-					}
+					"token": "--hx-color-error-fill",
+					"replacement": "rgb(217,55,63)"
 				},
 				{
 					"use": "text",
@@ -7370,6 +8357,184 @@
 				}
 			],
 			"picture": "shared-0.png"
+		},
+		{
+			"part": "Status chip",
+			"box": {
+				"x": 849,
+				"y": 14,
+				"width": 157,
+				"height": 34
+			},
+			"rows": [
+				{
+					"id": "e51",
+					"box": {
+						"x": 849,
+						"y": 14,
+						"width": 157,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "Laptop overloaded",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-soft"
+						]
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e52",
+					"box": {
+						"x": 863,
+						"y": 24,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						8,
+						4,
+						17,
+						4,
+						25,
+						4,
+						33,
+						4,
+						41,
+						4,
+						50,
+						4,
+						58,
+						4,
+						66,
+						4,
+						74,
+						4,
+						83,
+						4,
+						91,
+						4,
+						99,
+						8,
+						100,
+						16,
+						100,
+						25,
+						100,
+						33,
+						100,
+						41,
+						100,
+						50,
+						100,
+						58,
+						99,
+						66,
+						92,
+						71,
+						83,
+						71,
+						75,
+						71,
+						67,
+						71,
+						59,
+						71,
+						50,
+						71,
+						42,
+						71,
+						34,
+						71,
+						26,
+						71,
+						17,
+						71,
+						9,
+						71,
+						1,
+						67,
+						0,
+						59,
+						0,
+						50,
+						0,
+						42,
+						0,
+						34,
+						0,
+						25,
+						0,
+						17,
+						1,
+						9,
+						8,
+						4,
+						33,
+						96,
+						42,
+						96,
+						50,
+						96,
+						58,
+						96,
+						67,
+						96,
+						50,
+						79,
+						50,
+						88,
+						50,
+						96
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2\" y=\"3\" width=\"12\" height=\"8\" rx=\"1\"/><path d=\"M6 14h4M8 11v3\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e51",
+				"width": 156,
+				"height": 34,
+				"background": "rgb(252,242,212)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(250,222,179)"
+				},
+				"radius": "pill",
+				"padding": [
+					0,
+					13,
+					0,
+					13
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 12,
+				"fontWeight": 500
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(252,242,212)",
+					"token": "--hx-color-primary-soft"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(250,228,167)",
+					"token": "--hx-color-warning-line",
+					"replacement": "rgb(250,222,179)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-1.png"
 		},
 		{
 			"part": "Status badge",
@@ -9369,7 +10534,8 @@
 			"description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot for the agents roster.",
 			"usedBy": [
 				"Agents page data load",
-				"Agent cards list"
+				"Agent cards list",
+				"Attention status chips"
 			],
 			"status": "exists"
 		},
@@ -9404,7 +10570,8 @@
 			"name": "Needs-you link target",
 			"description": "Resolves an agent alert to the matching ask's chat or the needs-you list.",
 			"usedBy": [
-				"Agent card needs-you alert"
+				"Agent card needs-you alert",
+				"Attention status chips"
 			],
 			"status": "exists"
 		},

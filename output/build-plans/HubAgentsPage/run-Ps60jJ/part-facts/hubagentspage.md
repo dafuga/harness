@@ -1,4 +1,8 @@
 Contract rows, fixed by the build before you started (design element, kind, example value):
+- e51 text "Laptop overloaded"
+- e55 text "3 need you"
+- e57 text "2 reminders due"
+- e61 text "1 login needed"
 - e67 text "6 · 1 needs you · 3 working"
 - e68 text "Add agent"
 - e68 button "Add agent"
@@ -53,6 +57,10 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 - e49 text "Agents"
 
 Look, read from the approved design by script and judged by the shared tester:
+- text "Laptop overloaded" (e51): background var(--hx-color-primary-soft)
+- text "3 need you" (e55): background var(--hx-color-chip-need)
+- text "2 reminders due" (e57): background var(--hx-color-primary-soft)
+- text "1 login needed" (e61): background var(--hx-color-surface-raised)
 - text "CS" (e72): background var(--hx-color-selected)
 - text "Working" (e76): background var(--hx-color-selected)
 - text "AT" (e81): background var(--hx-color-background)
@@ -61,7 +69,7 @@ Look, read from the approved design by script and judged by the shared tester:
 - text "Working" (e94): background var(--hx-color-selected)
 - text "CE" (e99): background var(--hx-color-selected)
 - text "Working" (e103): background var(--hx-color-selected)
-- text "3" (e15): background var(--hx-color-error)
+- text "3" (e15): background var(--hx-color-error-fill)
 - text "2" (e21): background var(--hx-color-primary-fill)
 - one box (e70) around the 5 rows from text "CS" (e72) to button "Open chat" (e78)
 - one box (e79) around the 5 rows from text "AT" (e81) to button "Open chat" (e87)
@@ -69,9 +77,11 @@ Look, read from the approved design by script and judged by the shared tester:
 - one box (e97) around the 5 rows from text "CE" (e99) to button "Open chat" (e105)
 - one box (e106) around the 5 rows from text "DE" (e108) to button "Open chat" (e114)
 - one box (e115) around the 5 rows from text "RE" (e117) to button "Open chat" (e123)
+- icon beside "Laptop overloaded Laptop overloaded" (e52): <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></svg>
+- icon beside "2 reminders due 2 reminders due" (e58) and 1 more like it: <svg viewBox="0 0 16 16"><path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z"/><path d="M6.5 14.2a1.6 1.6 0 0 0 3 0"/></svg>
+- icon beside "1 login needed 1 login needed" (e62): <svg viewBox="0 0 16 16"><path d="M9 3h3.5a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5H9"/><path d="M2.5 8h7M7 5.5 9.5 8 7 10.5"/></svg>
 - icon beside "Home" (e7): <svg viewBox="0 0 16 16"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5h-3.5V9.5h-3v4h-3.5a.5.5 0 0 1-.5-.5z"/></svg>
 - icon beside "Tasks 3" (e11): <svg viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M5.5 5v6M8 5v6M10.5 5v4"/></svg>
-- icon beside "Reminders 2" (e17): <svg viewBox="0 0 16 16"><path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z"/><path d="M6.5 14.2a1.6 1.6 0 0 0 3 0"/></svg>
 - icon beside "Agents" (e23): <svg viewBox="0 0 16 16"><rect x="3" y="5.5" width="10" height="7.5" rx="2"/><path d="M8 3v2.5M6 9h.01M10 9h.01"/></svg>
 - icon beside "Projects" (e28): <svg viewBox="0 0 16 16"><path d="M2 4.5a1 1 0 0 1 1-1h3l1.5 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg>
 - icon beside "Scheduled" (e32): <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5"/></svg>
@@ -81,13 +91,13 @@ Look, read from the approved design by script and judged by the shared tester:
 - 15px text: "Harness Hub"
 - 14px text: "Home", "Tasks", "Reminders", "Agents", "Projects", "Scheduled" and 2 more
 - 13px text: "6 · 1 needs you · 3 working", "Add agent", "Chief of Staff", "Open chat", "Atlas", "Birch" and 8 more
-- 12px text: "CS", "Watching 9 sessions · Studio Mac", "AT", "Asked: approve the release ca...", "BI", "Writing the onboarding · Laptop" and 7 more
+- 12px text: "Laptop overloaded", "3 need you", "2 reminders due", "1 login needed", "CS", "Watching 9 sessions · Studio Mac" and 11 more
 - 11px text: "Working", "Needs you", "Idle", "Offline", "3", "2" and 2 more
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
 The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- text "3" (e15): 19x19px, background rgb(173,31,40), radius pill, padding 0px 5px 0px 5px, text rgb(255,255,255) 11px bold
+- text "3" (e15): 19x19px, background rgb(217,55,63), radius pill, padding 0px 5px 0px 5px, text rgb(255,255,255) 11px bold
 - text "2" (e21): 19x19px, background rgb(243,195,59), radius pill, padding 0px 5px 0px 5px, text rgb(13,26,38) 11px bold
 - text "Idle" (e112): 44x18px, background rgb(228,232,237), radius pill, padding 0px 7px 0px 7px, text rgb(86,96,106) 11px regular
 - text "Offline" (e121): 60x18px, background rgb(228,232,237), radius pill, padding 0px 7px 0px 7px, text rgb(86,96,106) 11px regular
@@ -97,26 +107,26 @@ Style, read from the approved design by script and judged by the shared tester:
 - text "CS" (e72): 36x36px, background rgb(236,237,238), border 1px solid rgb(167,204,193), radius pill, text rgb(12,102,69) 12px bold
 - text "AT" (e81): 36x36px, background rgb(242,239,227), border 1px solid rgb(190,184,161), radius pill, text rgb(143,67,0) 12px bold
 - text "BI" (e90): 36x36px, background rgb(236,237,238), border 1px solid rgb(167,204,193), radius pill, text rgb(12,102,69) 12px bold
-- and 35 more elements, judged the same way
+- and 39 more elements, judged the same way
 The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- background: var(--hx-color-primary-soft) = #fcf2d4
+- border: var(--hx-color-warning-line) = #fadeb3 (board #fae4a7)
+- text: var(--hx-color-text) = #0d1a26
+- background: var(--hx-color-chip-need) = #f3dde1 (board #f3dfe1)
+- border: var(--hx-color-error-line) = #deb4b7 (board #dea5a9)
+- background: var(--hx-color-surface-raised) = #e4e8ed (board #dfe8f1)
+- border: var(--hx-color-info-line) = #b6c8db (board #a4bdd6)
 - text: var(--hx-color-text-muted) = #56606a (board #505c69)
 - background: var(--hx-color-surface) = #f2f5fa
 - border: var(--hx-color-border-strong) = #b2b8bf (board #a9b1bb)
-- text: var(--hx-color-text) = #0d1a26
 - background: var(--hx-color-selected) = #ecedee (board #dde9e5)
 - border: var(--hx-color-success-line) = #a7ccc1 (board #9ec2b5)
 - text: var(--hx-color-success-ink) = #0c6645
 - background: var(--hx-color-background) = #f2efe3 (board #efe4db)
 - border: var(--hx-color-primary-line) = #beb8a1 (board #d2b499)
 - text: var(--hx-color-warning) = #8f4300
-- background: var(--hx-color-surface-raised) = #e4e8ed (board #e4e9f0)
-- border: var(--hx-color-border) = #d2d6dc (board #d5dbe3)
-- text: var(--hx-color-chip-grey-text) = #33414f
-- background #ad1f28: no theme token has this value
-- text: var(--hx-color-primary-contrast) = #ffffff
-- background: var(--hx-color-primary-fill) = #f3c33b
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
 - text "Agents" (p1) at 16,14, 67x23px
@@ -145,6 +155,10 @@ Phone, read from the approved phone artboard by script and judged by the shared 
 - text "Reminders" (p32) at 166,797, 60x13px
 - text "More" (p34) at 330,797, 28x13px
 It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Laptop overloaded" (e51)
+- text "3 need you" (e55)
+- text "2 reminders due" (e57)
+- text "1 login needed" (e61)
 - text "Delta" (e111)
 - text "Idle" (e112)
 - text "Last active 2 h ago" (e113)

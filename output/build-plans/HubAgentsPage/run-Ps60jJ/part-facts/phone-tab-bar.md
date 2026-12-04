@@ -10,7 +10,7 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 Drawn on another artboard than the desktop one: judged at 390x844, against artboard-1.html.
 
 Look, read from the approved design by script and judged by the shared tester:
-- text "3" (e73): background var(--hx-badge-error)
+- text "3" (e73): background var(--hx-color-error-fill)
 - text "2" (e80): background var(--hx-color-warning-fill)
 - e73, about 16x16px: painted red (hue 1)
 - icon beside "Home" (e63): <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
@@ -24,7 +24,7 @@ The tester fails a mismatch both ways: nothing else is struck or dashed, and a c
 
 Style, read from the approved design by script and judged by the shared tester:
 - this part (e60): 390x81px, background rgb(242,239,227), square corners
-- text "3" (e73): 16x16px, background rgb(200,66,63), radius pill, padding 0px 4px 0px 4px, text rgb(255,255,255) 11px bold
+- text "3" (e73): 16x16px, background rgb(217,55,63), radius pill, padding 0px 4px 0px 4px, text rgb(255,255,255) 11px bold
 - text "2" (e80): 16x16px, background rgb(243,173,65), radius pill, padding 0px 4px 0px 4px, text rgb(13,26,38) 11px bold
 - text "Home" (e66): text rgb(51,65,79) 11px bold
 - text "Tasks" (e74): text rgb(51,65,79) 11px bold
@@ -36,7 +36,7 @@ The tester reads the same values from the built part and fails a difference: col
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - background: var(--hx-color-background) = #f2efe3
 - text: var(--hx-color-chip-grey-text) = #33414f
-- background #c8423f: no theme token has this value
+- background: var(--hx-color-error-fill) = #d9373f (board #c8423f)
 - text: var(--hx-color-primary-contrast) = #ffffff
 - background: var(--hx-color-warning-fill) = #f3ad41 (board #f3b53d)
 - text: var(--hx-color-text) = #0d1a26

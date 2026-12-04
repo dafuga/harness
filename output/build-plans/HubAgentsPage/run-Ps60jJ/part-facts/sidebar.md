@@ -14,7 +14,7 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 Content slot page-content: 1220x900 px at 220,0 on the artboard, given by the plan.
 
 Look, read from the approved design by script and judged by the shared tester:
-- text "3" (e15): background var(--hx-color-error)
+- text "3" (e15): background var(--hx-color-error-fill)
 - text "2" (e21): background var(--hx-color-primary-fill)
 - e15, about 19x20px: painted red (hue 356)
 - e21, about 19x20px: painted yellow (hue 44)
@@ -34,7 +34,7 @@ The tester fails a mismatch both ways: nothing else is struck or dashed, and a c
 
 Style, read from the approved design by script and judged by the shared tester:
 - this part (e1): 220x900px, background rgb(242,245,250), border-right 1px solid rgb(210,214,220), square corners
-- text "3" (e15): 19x19px, background rgb(173,31,40), radius pill, padding 0px 5px 0px 5px, text rgb(255,255,255) 11px bold
+- text "3" (e15): 19x19px, background rgb(217,55,63), radius pill, padding 0px 5px 0px 5px, text rgb(255,255,255) 11px bold
 - text "2" (e21): 19x19px, background rgb(243,195,59), radius pill, padding 0px 5px 0px 5px, text rgb(13,26,38) 11px bold
 - text "Agents" (e26): 194x42px, background rgb(236,237,238), radius 8px, padding 0px 12px 0px 14px, text rgb(13,26,38) 14px regular
 - text "Harness Hub" (e4): text rgb(13,26,38) 15px bold
@@ -50,7 +50,7 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-color-surface) = #f2f5fa
 - border: var(--hx-color-border) = #d2d6dc (board #d5dbe3)
 - text: var(--hx-color-text) = #0d1a26
-- background #ad1f28: no theme token has this value
+- background: var(--hx-color-error-fill) = #d9373f (board #ad1f28)
 - text: var(--hx-color-primary-contrast) = #ffffff
 - background: var(--hx-color-primary-fill) = #f3c33b
 - background: var(--hx-color-selected) = #ecedee
