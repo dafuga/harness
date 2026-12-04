@@ -8,6 +8,9 @@
 		scheduleLabel: 'Schedule',
 		closeLabel: 'Close'
 	};
+	export const examples = {
+		HubNotificationSettingsDialog: { title: 'Notifications', variant: 'notification-settings' }
+	};
 </script>
 
 <script lang="ts">
@@ -23,6 +26,7 @@
 		summary,
 		scheduleLabel,
 		closeLabel,
+		variant,
 		children
 	}: {
 		title: string;
@@ -31,6 +35,7 @@
 		summary?: string;
 		scheduleLabel?: string;
 		closeLabel?: string;
+		variant?: 'notification-settings';
 		children?: Snippet;
 	} = $props();
 </script>
@@ -40,10 +45,16 @@
 	{#if closeLabel}<CloseIconButton label={closeLabel} />{/if}
 {/snippet}
 
-<hx-section class="dialog-frame" data-harness-component="dialog-frame">
+<hx-section class="dialog-frame" data-harness-component="dialog-frame" data-variant={variant}>
+	{#if variant === 'notification-settings'}
+		<hx-div class="dialog-frame-handle" aria-hidden="true"
+			><hx-div class="dialog-frame-grip"></hx-div></hx-div
+		>
+	{/if}
 	<PageHeader
 		{title}
 		subtitle={subtitle ?? summary}
+		variant={variant ?? 'panel'}
 		actions={actions ?? (scheduleLabel || closeLabel ? scheduledActions : undefined)}
 	/>
 	<hx-div class="dialog-frame-body">
@@ -78,6 +89,10 @@
 		overflow: auto;
 	}
 
+	.dialog-frame-handle {
+		display: none;
+	}
+
 	@media (max-width: 600px) {
 		.dialog-frame {
 			width: 100%;
@@ -88,6 +103,19 @@
 
 		.dialog-frame-body {
 			flex: 1 1 auto;
+		}
+
+		.dialog-frame[data-variant='notification-settings'] .dialog-frame-handle {
+			display: flex;
+			justify-content: center;
+			padding: var(--hx-space-10) 0 var(--hx-space-4);
+		}
+
+		.dialog-frame-grip {
+			width: var(--hx-space-40);
+			height: var(--hx-space-5);
+			border-radius: var(--hx-radius-pill);
+			background: var(--hx-color-border-strong);
 		}
 	}
 </style>
