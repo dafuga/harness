@@ -12,12 +12,12 @@ import type {
 	PartRows
 } from './buildPartRows.types';
 import { withBoards } from './buildLayoutBoardRows';
+import { partIcons, wordsOf } from './buildPartIcons';
 import { partRegions } from './buildPartSlots';
 import { partStyles } from './buildPartStyles';
 import type { PartUsesInput } from './buildPartUses.types';
 import type { DesignLooks, ElementLooks as Looks, MovedElements } from './designLook.types';
 import { hueFamily, hueGap } from './part-tester/lookHue';
-import type { PartIcon } from './part-tester/partIcon.types';
 
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
 const place = (rect: DesignBox) => `${rect.x},${rect.y} ${rect.width}x${rect.height}`;
@@ -29,14 +29,6 @@ export const movedWords = ({ id, plan, now }: MovedElement) =>
 		: `the plan's ${id} is not in the approved artboard as it renders now`;
 const area = (element: DesignElement) => element.rect.width * element.rect.height;
 
-/** The words an element and everything under it draw. */
-const wordsOf = (tree: ReturnType<typeof designTree>, id: string) =>
-	tidy(
-		tree
-			.under(id)
-			.map((element) => element.text)
-			.join(' ')
-	);
 /**
  * The tokens behind an element: its own, or those of a box that holds its words and no others.
  * A box that moved ends the search: a box further out is not the chip.
@@ -71,23 +63,6 @@ function rowLook(
 	const paint = chipPaint(row.id, looks, tree, gone);
 	const look = { ...(row.kind === 'text' ? text : control), ...(paint ? { paint } : {}) };
 	return { ...row, look };
-}
-/** The icons of a region, each with the words of the nearest box under the part's roots. */
-function icons(
-	region: DesignElement[],
-	looks: Looks,
-	tree: ReturnType<typeof designTree>,
-	roots: string[]
-): PartIcon[] {
-	return region.flatMap((element) => {
-		const icon = looks.get(element.id)?.icon;
-		if (!icon) return [];
-		let words = '';
-		for (let at = tree.byId.get(element.parent); at && !words && !roots.includes(at.id); )
-			[words, at] = [wordsOf(tree, at.id), tree.byId.get(at.parent)];
-		const said = words.length > 48 ? `${words.slice(0, 45)}...` : words;
-		return [{ id: element.id, box: element.rect, ...icon, ...(said ? { by: said } : {}) }];
-	});
 }
 /** The strong fills of a region, the largest first, one for each family of hues. */
 function paints(region: DesignElement[], looks: Looks): PartPaint[] {
@@ -164,7 +139,10 @@ export function withLooks<Rows extends BuildRows>(
 			}))
 			.filter((surface) => surface.rows.length > 1);
 		const found = {
-			icons: icons([...new Set(own)], looks, tree, roots.get(part.part) ?? []),
+			icons: partIcons([...new Set(own)], {
+				...{ looks, tree, roots: roots.get(part.part) ?? [] },
+				rows: new Set(ids)
+			}),
 			struck: struckTexts([...new Set(own)], part.rows, looks),
 			paints: rooted ? paints(own, looks) : [],
 			surfaces

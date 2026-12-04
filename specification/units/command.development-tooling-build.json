@@ -11,6 +11,10 @@
 		"source": [
 			"src/commands/development-tooling/BuildCommand.ts",
 			"src/commands/development-tooling/build-command/approvedBuildDesign.ts",
+			"src/commands/development-tooling/build-command/buildAdopt.ts",
+			"src/commands/development-tooling/build-command/buildAdopt.types.ts",
+			"src/commands/development-tooling/build-command/buildAdoptCommand.ts",
+			"src/commands/development-tooling/build-command/buildAdoptEffects.ts",
 			"src/commands/development-tooling/build-command/buildChange.types.ts",
 			"src/commands/development-tooling/build-command/buildChangeBrief.ts",
 			"src/commands/development-tooling/build-command/buildChangeCheck.ts",
@@ -29,6 +33,7 @@
 			"src/commands/development-tooling/build-command/buildLaunchRetry.ts",
 			"src/commands/development-tooling/build-command/buildLookBrief.ts",
 			"src/commands/development-tooling/build-command/buildOutput.ts",
+			"src/commands/development-tooling/build-command/buildOwnRows.ts",
 			"src/commands/development-tooling/build-command/buildPartFacts.ts",
 			"src/commands/development-tooling/build-command/buildPartLooks.ts",
 			"src/commands/development-tooling/build-command/buildPartRows.ts",
@@ -45,6 +50,7 @@
 			"src/commands/development-tooling/build-command/buildRetry.types.ts",
 			"src/commands/development-tooling/build-command/buildReuse.ts",
 			"src/commands/development-tooling/build-command/buildReuse.types.ts",
+			"src/commands/development-tooling/build-command/buildRowText.ts",
 			"src/commands/development-tooling/build-command/buildScaffoldBrief.ts",
 			"src/commands/development-tooling/build-command/buildShapeBrief.ts",
 			"src/commands/development-tooling/build-command/buildSlotBrief.ts",
@@ -69,6 +75,20 @@
 			"src/commands/development-tooling/build-command/change-check/propCompat.types.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/componentRegistry.ts",
+			"src/commands/development-tooling/build-command/componentRegistry.types.ts",
+			"src/commands/development-tooling/build-command/componentRegistryBuild.ts",
+			"src/commands/development-tooling/build-command/componentRegistryConfig.ts",
+			"src/commands/development-tooling/build-command/componentRegistryGit.ts",
+			"src/commands/development-tooling/build-command/componentRegistryImports.ts",
+			"src/commands/development-tooling/build-command/componentRegistryLive.ts",
+			"src/commands/development-tooling/build-command/componentRegistryNeeds.ts",
+			"src/commands/development-tooling/build-command/componentRegistryPlan.ts",
+			"src/commands/development-tooling/build-command/componentRegistryPublish.ts",
+			"src/commands/development-tooling/build-command/componentRegistryRead.ts",
+			"src/commands/development-tooling/build-command/componentRegistryRun.ts",
+			"src/commands/development-tooling/build-command/componentRegistryTable.ts",
+			"src/commands/development-tooling/build-command/componentRegistryTip.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.types.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.ts",
@@ -111,6 +131,7 @@
 			"src/commands/development-tooling/build-command/part-tester/designSight.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/iconShape.ts",
 			"src/commands/development-tooling/build-command/part-tester/judgePart.ts",
+			"src/commands/development-tooling/build-command/part-tester/loadBuildTool.ts",
 			"src/commands/development-tooling/build-command/part-tester/lookHue.ts",
 			"src/commands/development-tooling/build-command/part-tester/partBeside.ts",
 			"src/commands/development-tooling/build-command/part-tester/partControls.ts",
@@ -129,6 +150,7 @@
 			"src/commands/development-tooling/build-command/part-tester/partLook.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partLookChecks.ts",
 			"src/commands/development-tooling/build-command/part-tester/partOrder.ts",
+			"src/commands/development-tooling/build-command/part-tester/partOwnRows.ts",
 			"src/commands/development-tooling/build-command/part-tester/partOwnText.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPage.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPhone.ts",
@@ -165,6 +187,14 @@
 			"BuildCommand.registerPlan",
 			"BuildCommand.registerMode",
 			"approvedBuildDesign",
+			"adoptKeptPart",
+			"AdoptRequest",
+			"AdoptEffects",
+			"AdoptRun",
+			"AdoptResult",
+			"adoptLive",
+			"registerAdopt",
+			"adoptEffects",
 			"PartAction",
 			"PlanUser",
 			"PlanChange",
@@ -204,6 +234,9 @@
 			"relaunched",
 			"lookBrief",
 			"table",
+			"reusedAsIs",
+			"composersOf",
+			"reusedArgv",
 			"briefFactsLimit",
 			"rowsList",
 			"partFacts",
@@ -213,6 +246,9 @@
 			"withLooks",
 			"withDesignLooks",
 			"buildPartRows",
+			"ReadText",
+			"readBefore",
+			"readTexts",
 			"DesignBox",
 			"DesignElement",
 			"PartRoots",
@@ -260,6 +296,7 @@
 			"buildPlanInput",
 			"sharedKit",
 			"reuseBriefLimit",
+			"reuseBriefBudget",
 			"configAliases",
 			"reuseImport",
 			"reuseSpecifier",
@@ -274,6 +311,7 @@
 			"BuildReuse",
 			"sourcesRule",
 			"scaffoldBrief",
+			"markedFor",
 			"reuseBrief",
 			"shapeBrief",
 			"slotBrief",
@@ -314,6 +352,7 @@
 			"buildTaskBrief",
 			"checkArgv",
 			"partStem",
+			"taskCheck",
 			"buildTaskInput",
 			"newTaskBuild",
 			"failure",
@@ -346,6 +385,67 @@
 			"checkDesignPlan",
 			"CheckInput",
 			"Visual",
+			"packageOf",
+			"componentKey",
+			"registryRef",
+			"findRow",
+			"registryEntry",
+			"parseRegistryFile",
+			"registryFileText",
+			"upsertEntry",
+			"mergeRegistry",
+			"RegistryStatus",
+			"RegistryEntry",
+			"RegistryRow",
+			"RegistryClaim",
+			"RegistryConfig",
+			"RegistrySwitches",
+			"RegistryShared",
+			"RegistryPort",
+			"SharedMark",
+			"PlanMark",
+			"PlanMarks",
+			"PartRegistry",
+			"MarkedPart",
+			"ListedPart",
+			"ListPort",
+			"ListedRun",
+			"followPlan",
+			"flipPassed",
+			"settleFollowed",
+			"registryConfig",
+			"gitRegistry",
+			"buildRegistry",
+			"markPlanRun",
+			"sharedList",
+			"registerSharedList",
+			"MarkablePart",
+			"MarkablePlan",
+			"sharedName",
+			"sharedTarget",
+			"MarkContext",
+			"markPlan",
+			"markSharedParts",
+			"planMarksPath",
+			"writePlanMarks",
+			"readPlanMarks",
+			"withPlanMarks",
+			"registryIdentity",
+			"sharedTip",
+			"publishComponent",
+			"importSpecifiers",
+			"importCandidates",
+			"SharedFiles",
+			"PublishNeeds",
+			"pinOf",
+			"unitManifest",
+			"publishNeeds",
+			"refRows",
+			"viewRegistry",
+			"listedTaskBuild",
+			"runListedBuild",
+			"registryTable",
+			"marksTable",
 			"renderedCropBoxes",
 			"elementText",
 			"elementUnion",
@@ -376,6 +476,8 @@
 			"PhoneDesign",
 			"phoneClaim",
 			"phoneOwners",
+			"phoneHolds",
+			"phoneShows",
 			"sectionShare",
 			"pageShares",
 			"inspectPlanBoard",
@@ -447,6 +549,7 @@
 			"sameIcon",
 			"iconGap",
 			"judgePart",
+			"loadBuildTool",
 			"hueFamily",
 			"hueGap",
 			"hueName",
@@ -496,6 +599,12 @@
 			"rowLabel",
 			"placedRows",
 			"orderFailures",
+			"reusedSaid",
+			"leftSaid",
+			"pageExample",
+			"askedReused",
+			"ownRows",
+			"ownRowNotes",
 			"ownTexts",
 			"ownTextSeen",
 			"showsNoText",
@@ -609,6 +718,8 @@
 			"openPartRenderer",
 			"propLeaves",
 			"swapProps",
+			"lineOwnTexts",
+			"fixedContent",
 			"workerTestArgv",
 			"declaredProps",
 			"previewBuild",
@@ -667,6 +778,56 @@
 				"required": false,
 				"default": "process.cwd()",
 				"description": "Git checkout supplying the build and pinned source commits. Defaults to the current directory."
+			},
+			{
+				"name": "adoptKeptPart.run",
+				"type": "AdoptRun",
+				"required": true,
+				"description": "The build receipt and its plan, the build's own ports, the effects on the tree and how the receipt is saved."
+			},
+			{
+				"name": "adoptKeptPart.request",
+				"type": "AdoptRequest",
+				"required": true,
+				"description": "The failed part by its plan name, optionally the kept checkpoint to confirm and the eye reviewer of the check."
+			},
+			{
+				"name": "adoptLive.item",
+				"type": "string",
+				"required": true,
+				"description": "The tracker item of the live build whose receipt keeps the candidate."
+			},
+			{
+				"name": "adoptLive.request",
+				"type": "AdoptRequest",
+				"required": true,
+				"description": "The failed part by its plan name, optionally the kept checkpoint to confirm and the eye reviewer of the check."
+			},
+			{
+				"name": "adoptLive.ports",
+				"type": "TaskBuildPorts",
+				"required": false,
+				"default": null,
+				"description": "The build's ports; given by a test to prove no coder is reached. Defaults to the live ports of the working folder."
+			},
+			{
+				"name": "registerAdopt.build",
+				"type": "Command",
+				"required": true,
+				"description": "The build command that receives the adopt subcommand."
+			},
+			{
+				"name": "adoptEffects.root",
+				"type": "string",
+				"required": true,
+				"description": "The build's own tree: where the candidate files are written and the check runs."
+			},
+			{
+				"name": "adoptEffects.env",
+				"type": "Record<string, string | undefined>",
+				"required": false,
+				"default": "process.env",
+				"description": "The environment the check is given PATH, HOME, TMPDIR and the eye review's mock switch from."
 			},
 			{
 				"name": "editIntro.plan",
@@ -1002,6 +1163,36 @@
 				"description": "Ordered string cells for the table."
 			},
 			{
+				"name": "reusedAsIs.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "One part of the build."
+			},
+			{
+				"name": "composersOf.build",
+				"type": "Pick<TaskBuild, 'parts'>",
+				"required": true,
+				"description": "The build: every part with the parts it composes."
+			},
+			{
+				"name": "composersOf.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The part whose composing parts are asked for."
+			},
+			{
+				"name": "reusedArgv.build",
+				"type": "Pick<TaskBuild, 'parts'>",
+				"required": true,
+				"description": "The build: every part with the parts it composes."
+			},
+			{
+				"name": "reusedArgv.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The part being checked."
+			},
+			{
 				"name": "rowsList.rows",
 				"type": "PartRows",
 				"required": true,
@@ -1104,6 +1295,30 @@
 				"type": "PartRowsInput",
 				"required": true,
 				"description": "Plan parts, their crop root elements, the design tree and the plan's data rows."
+			},
+			{
+				"name": "readBefore.one",
+				"type": "DesignBox",
+				"required": true,
+				"description": "One box of the design tree."
+			},
+			{
+				"name": "readBefore.other",
+				"type": "DesignBox",
+				"required": true,
+				"description": "Another box of the same tree."
+			},
+			{
+				"name": "readBefore.line",
+				"type": "number",
+				"required": true,
+				"description": "The height of one line of text there: the lowest of the boxes being ordered."
+			},
+			{
+				"name": "readTexts.elements",
+				"type": "DesignElement[]",
+				"required": true,
+				"description": "The plan's design tree: elements, and the runs of their own text as rows with tag text."
 			},
 			{
 				"name": "scaffoldTier.kind",
@@ -1423,6 +1638,18 @@
 				"description": "The planned part; its scaffold field says how its files were seeded."
 			},
 			{
+				"name": "markedFor.parts",
+				"type": "BuildPart[]",
+				"required": true,
+				"description": "Every part of the build."
+			},
+			{
+				"name": "markedFor.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The part whose brief is written."
+			},
+			{
 				"name": "reuseBrief.reuse",
 				"type": "BuildReuse | undefined",
 				"required": true,
@@ -1439,6 +1666,12 @@
 				"type": "boolean",
 				"required": true,
 				"description": "True when the brief is too long to hold the list and names only the file."
+			},
+			{
+				"name": "reuseBrief.marked",
+				"type": "string[] | undefined",
+				"required": false,
+				"description": "Shared components the plan marked for this part to reuse; undefined for a plan without marks."
 			},
 			{
 				"name": "shapeBrief.rows",
@@ -1597,6 +1830,25 @@
 				"type": "Pick<BuildPart, 'image' | 'component'>",
 				"required": true,
 				"description": "Part with its crop image name and component name."
+			},
+			{
+				"name": "taskCheck.build",
+				"type": "TaskBuild",
+				"required": true,
+				"description": "The build: its base, its eye reviewer and where an edit's change check leaves its report."
+			},
+			{
+				"name": "taskCheck.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The part to check, with the children the check is to ask for."
+			},
+			{
+				"name": "taskCheck.judge",
+				"type": "BuildJudge",
+				"required": false,
+				"default": null,
+				"description": "The fixed judge; without one the part's own test is the check."
 			},
 			{
 				"name": "buildTaskInput.plan",
@@ -1948,6 +2200,520 @@
 				"description": "Crop decisions per part with their element ids."
 			},
 			{
+				"name": "packageOf.target",
+				"type": "string",
+				"required": true,
+				"description": "Repository path of a component file."
+			},
+			{
+				"name": "componentKey.target",
+				"type": "string",
+				"required": true,
+				"description": "Repository path of a component file."
+			},
+			{
+				"name": "registryRef.refs",
+				"type": "string",
+				"required": true,
+				"description": "Ref folder the list keeps planned components under."
+			},
+			{
+				"name": "registryRef.target",
+				"type": "string",
+				"required": true,
+				"description": "Repository path of the component file."
+			},
+			{
+				"name": "findRow.rows",
+				"type": "Row[]",
+				"required": true,
+				"description": "Rows of the shared-component list."
+			},
+			{
+				"name": "findRow.target",
+				"type": "string",
+				"required": true,
+				"description": "Repository path of the component looked for; its file name may be an alias of a row in the same package."
+			},
+			{
+				"name": "parseRegistryFile.text",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Text of harness.build.registry.json, or undefined when the shared branch has no such file."
+			},
+			{
+				"name": "registryFileText.entries",
+				"type": "RegistryEntry[]",
+				"required": true,
+				"description": "Entries to write."
+			},
+			{
+				"name": "upsertEntry.entries",
+				"type": "RegistryEntry[]",
+				"required": true,
+				"description": "Entries the file holds."
+			},
+			{
+				"name": "upsertEntry.entry",
+				"type": "RegistryEntry",
+				"required": true,
+				"description": "Entry to add or to put in place of the one with the same key; the old aliases are kept."
+			},
+			{
+				"name": "mergeRegistry.entries",
+				"type": "RegistryEntry[]",
+				"required": true,
+				"description": "EXISTING entries of the committed file."
+			},
+			{
+				"name": "mergeRegistry.refs",
+				"type": "RegistryRow[]",
+				"required": true,
+				"description": "PLANNED and FAIL rows read from the refs."
+			},
+			{
+				"name": "mergeRegistry.tree",
+				"type": "RegistryRow[]",
+				"required": false,
+				"default": [],
+				"description": "Rows for component files found on the shared branches that no entry names."
+			},
+			{
+				"name": "followPlan.run",
+				"type": "ListedRun",
+				"required": true,
+				"description": "The build run: its receipt, parts, plan and ports."
+			},
+			{
+				"name": "followPlan.scope",
+				"type": "BuildPart[]",
+				"required": true,
+				"description": "Parts this run may build."
+			},
+			{
+				"name": "flipPassed.run",
+				"type": "ListedRun",
+				"required": true,
+				"description": "The build run."
+			},
+			{
+				"name": "flipPassed.targets",
+				"type": "string[]",
+				"required": true,
+				"description": "Component files of the wave that just landed."
+			},
+			{
+				"name": "flipPassed.commit",
+				"type": "string",
+				"required": true,
+				"description": "Commit the wave landed as."
+			},
+			{
+				"name": "settleFollowed.run",
+				"type": "ListedRun",
+				"required": true,
+				"description": "The build run."
+			},
+			{
+				"name": "settleFollowed.scope",
+				"type": "BuildPart[]",
+				"required": true,
+				"description": "Parts this run could build."
+			},
+			{
+				"name": "registryConfig.text",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Text of harness.build.json, or undefined when the project has none."
+			},
+			{
+				"name": "registryConfig.switches",
+				"type": "RegistrySwitches",
+				"required": false,
+				"default": {},
+				"description": "Environment switches: off turns the list off, publish overrides the setting."
+			},
+			{
+				"name": "gitRegistry.root",
+				"type": "string",
+				"required": true,
+				"description": "Checkout the git commands run in."
+			},
+			{
+				"name": "gitRegistry.config",
+				"type": "RegistryConfig",
+				"required": true,
+				"description": "List settings."
+			},
+			{
+				"name": "gitRegistry.owner",
+				"type": "string",
+				"required": true,
+				"description": "Page whose plan or build writes entries."
+			},
+			{
+				"name": "gitRegistry.now",
+				"type": "() => number",
+				"required": false,
+				"description": "Clock; the system clock by default."
+			},
+			{
+				"name": "buildRegistry.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout."
+			},
+			{
+				"name": "buildRegistry.page",
+				"type": "string",
+				"required": true,
+				"description": "Page being built."
+			},
+			{
+				"name": "markPlanRun.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout."
+			},
+			{
+				"name": "markPlanRun.plan",
+				"type": "MarkablePlan & { folder: string }",
+				"required": true,
+				"description": "Published plan and its run folder."
+			},
+			{
+				"name": "markPlanRun.target",
+				"type": "string",
+				"required": false,
+				"description": "Route file of the page, when its unit is not registered yet."
+			},
+			{
+				"name": "sharedList.action",
+				"type": "string",
+				"required": false,
+				"default": "list",
+				"description": "list, add or take."
+			},
+			{
+				"name": "sharedList.file",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Component file for add and take."
+			},
+			{
+				"name": "sharedList.options",
+				"type": "ListOptions",
+				"required": true,
+				"description": "Page, aliases, pinning commit and JSON output."
+			},
+			{
+				"name": "registerSharedList.plan",
+				"type": "Command",
+				"required": true,
+				"description": "The harness plan command."
+			},
+			{
+				"name": "sharedName.part",
+				"type": "MarkablePart",
+				"required": true,
+				"description": "A shared or layout part of a plan."
+			},
+			{
+				"name": "sharedTarget.pkg",
+				"type": "string",
+				"required": true,
+				"description": "Package folder of the page."
+			},
+			{
+				"name": "sharedTarget.part",
+				"type": "MarkablePart",
+				"required": true,
+				"description": "A shared or layout part of a plan."
+			},
+			{
+				"name": "markPlan.plan",
+				"type": "MarkablePlan",
+				"required": true,
+				"description": "Published plan."
+			},
+			{
+				"name": "markPlan.rows",
+				"type": "RegistryRow[]",
+				"required": true,
+				"description": "Rows of the shared-component list."
+			},
+			{
+				"name": "markPlan.at",
+				"type": "MarkContext",
+				"required": true,
+				"description": "Page, its package and a check for files in the checkout."
+			},
+			{
+				"name": "markSharedParts.port",
+				"type": "RegistryPort",
+				"required": true,
+				"description": "The shared-component list."
+			},
+			{
+				"name": "markSharedParts.plan",
+				"type": "MarkablePlan",
+				"required": true,
+				"description": "Published plan."
+			},
+			{
+				"name": "markSharedParts.at",
+				"type": "MarkContext",
+				"required": true,
+				"description": "Page, its package and a check for files in the checkout."
+			},
+			{
+				"name": "planMarksPath.folder",
+				"type": "string",
+				"required": true,
+				"description": "Run folder of the plan."
+			},
+			{
+				"name": "writePlanMarks.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout."
+			},
+			{
+				"name": "writePlanMarks.folder",
+				"type": "string",
+				"required": true,
+				"description": "Run folder of the plan."
+			},
+			{
+				"name": "writePlanMarks.marks",
+				"type": "PlanMarks",
+				"required": true,
+				"description": "Marks to save."
+			},
+			{
+				"name": "readPlanMarks.root",
+				"type": "string",
+				"required": true,
+				"description": "Project checkout."
+			},
+			{
+				"name": "readPlanMarks.folder",
+				"type": "string",
+				"required": true,
+				"description": "Run folder of the plan."
+			},
+			{
+				"name": "withPlanMarks.plan",
+				"type": "Plan",
+				"required": true,
+				"description": "Published plan."
+			},
+			{
+				"name": "withPlanMarks.marks",
+				"type": "PlanMarks | undefined",
+				"required": true,
+				"description": "Saved marks, or undefined."
+			},
+			{
+				"name": "sharedTip.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git in the checkout."
+			},
+			{
+				"name": "sharedTip.config",
+				"type": "RegistryConfig",
+				"required": true,
+				"description": "List settings."
+			},
+			{
+				"name": "sharedTip.branch",
+				"type": "unknown",
+				"required": false,
+				"description": "Branch to read; the shared branch by default."
+			},
+			{
+				"name": "publishComponent.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git in the checkout."
+			},
+			{
+				"name": "publishComponent.config",
+				"type": "RegistryConfig",
+				"required": true,
+				"description": "List settings."
+			},
+			{
+				"name": "publishComponent.pass",
+				"type": "{ entry: RegistryEntry; source: string }",
+				"required": true,
+				"description": "The EXISTING entry and the commit that holds the passed files."
+			},
+			{
+				"name": "publishComponent.hooks",
+				"type": "{ raced?: (attempt: number) => Promise<void> }",
+				"required": false,
+				"default": {},
+				"description": "Test hook called after a lost push race."
+			},
+			{
+				"name": "importSpecifiers.text",
+				"type": "string",
+				"required": true,
+				"description": "Text of a source file: a component, a module or a style sheet."
+			},
+			{
+				"name": "importCandidates.from",
+				"type": "string",
+				"required": true,
+				"description": "The importing file, from the repository root."
+			},
+			{
+				"name": "importCandidates.specifier",
+				"type": "string",
+				"required": true,
+				"description": "The import as written."
+			},
+			{
+				"name": "importCandidates.aliases",
+				"type": "Record<string, string>",
+				"required": true,
+				"description": "Aliases of the importer's package, as its svelte.config.js declares them."
+			},
+			{
+				"name": "pinOf.row",
+				"type": "RegistryEntry",
+				"required": true,
+				"description": "An entry of the list."
+			},
+			{
+				"name": "unitManifest.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git in the checkout."
+			},
+			{
+				"name": "unitManifest.commit",
+				"type": "string",
+				"required": true,
+				"description": "Commit to read."
+			},
+			{
+				"name": "unitManifest.target",
+				"type": "string",
+				"required": true,
+				"description": "A component's file, from the repository root."
+			},
+			{
+				"name": "publishNeeds.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git in the checkout."
+			},
+			{
+				"name": "publishNeeds.config",
+				"type": "RegistryConfig",
+				"required": true,
+				"description": "List settings."
+			},
+			{
+				"name": "publishNeeds.pass",
+				"type": "{ entry: RegistryEntry; source: string }",
+				"required": true,
+				"description": "The EXISTING entry and the commit that holds the passed files."
+			},
+			{
+				"name": "publishNeeds.tip",
+				"type": "string",
+				"required": true,
+				"description": "Commit the shared branch is at."
+			},
+			{
+				"name": "refRows.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git in the checkout."
+			},
+			{
+				"name": "refRows.config",
+				"type": "RegistryConfig",
+				"required": true,
+				"description": "List settings."
+			},
+			{
+				"name": "refRows.only",
+				"type": "string",
+				"required": false,
+				"description": "One ref to read instead of all."
+			},
+			{
+				"name": "viewRegistry.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git in the checkout."
+			},
+			{
+				"name": "viewRegistry.config",
+				"type": "RegistryConfig",
+				"required": true,
+				"description": "List settings."
+			},
+			{
+				"name": "viewRegistry.targets",
+				"type": "string[]",
+				"required": true,
+				"description": "Component files to look for on the shared branches."
+			},
+			{
+				"name": "viewRegistry.time",
+				"type": "string",
+				"required": true,
+				"description": "Time written on rows found as files."
+			},
+			{
+				"name": "runListedBuild.receipt",
+				"type": "LiveReceipt",
+				"required": true,
+				"description": "Receipt of the build."
+			},
+			{
+				"name": "runListedBuild.plan",
+				"type": "PublishedPlan",
+				"required": true,
+				"description": "Published plan with its marks."
+			},
+			{
+				"name": "runListedBuild.ports",
+				"type": "TaskBuildPorts",
+				"required": true,
+				"description": "Build ports, with the list when the project has one."
+			},
+			{
+				"name": "runListedBuild.save",
+				"type": "SaveReceipt",
+				"required": true,
+				"description": "Saves the receipt."
+			},
+			{
+				"name": "registryTable.rows",
+				"type": "RegistryRow[]",
+				"required": true,
+				"description": "Rows of the list."
+			},
+			{
+				"name": "registryTable.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in milliseconds, for the age column."
+			},
+			{
+				"name": "marksTable.marks",
+				"type": "PlanMark[]",
+				"required": true,
+				"description": "Marks of one plan."
+			},
+			{
 				"name": "renderedCropBoxes.page",
 				"type": "Page",
 				"required": true,
@@ -2183,6 +2949,30 @@
 				"type": "ContractRow[]",
 				"required": true,
 				"description": "The phone artboard's rows."
+			},
+			{
+				"name": "phoneHolds.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "Rows of the phone artboard, in the order read."
+			},
+			{
+				"name": "phoneHolds.value",
+				"type": "string",
+				"required": true,
+				"description": "A desktop text."
+			},
+			{
+				"name": "phoneShows.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "Rows of the phone artboard, in the order read."
+			},
+			{
+				"name": "phoneShows.row",
+				"type": "ContractRow",
+				"required": true,
+				"description": "A desktop row, with the runs of its own text when it is a line with elements drawn in it."
 			},
 			{
 				"name": "sectionShare.part",
@@ -2853,6 +3643,12 @@
 				"type": "PartTools",
 				"required": true,
 				"description": "Renderer, browser page and report folder the judge works with."
+			},
+			{
+				"name": "loadBuildTool.name",
+				"type": "string",
+				"required": true,
+				"description": "Package name of the build tool, such as vite, resolved from where Harness runs."
 			},
 			{
 				"name": "hueGap.one",
@@ -3535,6 +4331,54 @@
 				"description": "Viewport label used in the failure text."
 			},
 			{
+				"name": "pageExample.part",
+				"type": "{ example?: PartProps; examples?: Record<string, PartProps> }",
+				"required": true,
+				"description": "The example props a component exports."
+			},
+			{
+				"name": "pageExample.pageName",
+				"type": "string",
+				"required": false,
+				"description": "The page whose crop is judged."
+			},
+			{
+				"name": "askedReused.names",
+				"type": "string | undefined",
+				"required": true,
+				"description": "The --reused value: a JSON list of part names, or undefined without the flag."
+			},
+			{
+				"name": "askedReused.fixed",
+				"type": "BuildRows",
+				"required": true,
+				"description": "The rows the build fixed for every part."
+			},
+			{
+				"name": "askedReused.own",
+				"type": "string",
+				"required": true,
+				"description": "The plan name of the part being judged."
+			},
+			{
+				"name": "ownRows.input",
+				"type": "PartJudgeInput",
+				"required": true,
+				"description": "The part to judge, with the rows of the parts that compose a reused component."
+			},
+			{
+				"name": "ownRows.examples",
+				"type": "Record<string, PartProps>",
+				"required": false,
+				"description": "The examples the component exports by page name."
+			},
+			{
+				"name": "ownRowNotes.report",
+				"type": "Pick<PartReport, 'notes'>",
+				"required": true,
+				"description": "A part's tester report."
+			},
+			{
 				"name": "ownTexts.sight",
 				"type": "PageSight",
 				"required": true,
@@ -4063,6 +4907,42 @@
 				"description": "Example values the example render showed."
 			},
 			{
+				"name": "lineOwnTexts.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "A part's fixed rows."
+			},
+			{
+				"name": "fixedContent.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "A part's fixed rows."
+			},
+			{
+				"name": "fixedContent.own",
+				"type": "{ id: string; value: string }[]",
+				"required": true,
+				"description": "The own texts of its lines, as lineOwnTexts gives them."
+			},
+			{
+				"name": "fixedContent.from",
+				"type": "number",
+				"required": true,
+				"description": "How many loose values were looked for before those own texts."
+			},
+			{
+				"name": "fixedContent.after",
+				"type": "PageSight",
+				"required": true,
+				"description": "What the swap render shows."
+			},
+			{
+				"name": "fixedContent.viewport",
+				"type": "string",
+				"required": true,
+				"description": "The size of that render, as width x height."
+			},
+			{
 				"name": "workerTestArgv.test",
 				"type": "string",
 				"required": true,
@@ -4373,6 +5253,124 @@
 						"description": "Invalid tracker decision, missing Git object, or mismatch in approved canvas or artboard bytes."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "adoptKeptPart",
+				"inputs": [
+					{
+						"name": "adoptKeptPart.run",
+						"type": "AdoptRun",
+						"required": true,
+						"description": "The build receipt and its plan, the build's own ports, the effects on the tree and how the receipt is saved."
+					},
+					{
+						"name": "adoptKeptPart.request",
+						"type": "AdoptRequest",
+						"required": true,
+						"description": "The failed part by its plan name, optionally the kept checkpoint to confirm and the eye reviewer of the check."
+					}
+				],
+				"outputs": [
+					{
+						"name": "adoptKeptPart",
+						"type": "Promise<AdoptResult>",
+						"description": "The verdict of the declared check on the kept candidate, recorded as a tester row in the saved receipt: a pass with the commit that landed the candidate's files, a fail with the tree put back. No task is queued, retried or worked."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The build has no parts or was cancelled; the part is unknown, already passed or kept no candidate; the checkpoint given is not the kept one or is not on this computer; a candidate file has uncommitted changes; the plan gives no judge; a part it composes is not built; or the eye reviewer is not one the build can call."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "adoptLive",
+				"inputs": [
+					{
+						"name": "adoptLive.item",
+						"type": "string",
+						"required": true,
+						"description": "The tracker item of the live build whose receipt keeps the candidate."
+					},
+					{
+						"name": "adoptLive.request",
+						"type": "AdoptRequest",
+						"required": true,
+						"description": "The failed part by its plan name, optionally the kept checkpoint to confirm and the eye reviewer of the check."
+					},
+					{
+						"name": "adoptLive.ports",
+						"type": "TaskBuildPorts",
+						"required": false,
+						"default": null,
+						"description": "The build's ports; given by a test to prove no coder is reached. Defaults to the live ports of the working folder."
+					}
+				],
+				"outputs": [
+					{
+						"name": "adoptLive",
+						"type": "Promise<AdoptResult>",
+						"description": "What adoptKeptPart gives for the live build, run in the working folder and saved to the build branch receipt."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The build item is unknown, its published plan changed or is missing, or adoptKeptPart refused."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registerAdopt",
+				"inputs": [
+					{
+						"name": "registerAdopt.build",
+						"type": "Command",
+						"required": true,
+						"description": "The build command that receives the adopt subcommand."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registerAdopt",
+						"type": "void",
+						"description": "Mounts harness build adopt <item> with --part (required), --checkpoint, --eye-model and --json; a failed adoption sets exit code 1."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "adoptEffects",
+				"inputs": [
+					{
+						"name": "adoptEffects.root",
+						"type": "string",
+						"required": true,
+						"description": "The build's own tree: where the candidate files are written and the check runs."
+					},
+					{
+						"name": "adoptEffects.env",
+						"type": "Record<string, string | undefined>",
+						"required": false,
+						"default": "process.env",
+						"description": "The environment the check is given PATH, HOME, TMPDIR and the eye review's mock switch from."
+					}
+				],
+				"outputs": [
+					{
+						"name": "adoptEffects",
+						"type": "AdoptEffects",
+						"description": "The live effects: whether a commit is here, which files differ from HEAD, files written from a commit in the working tree only, the check run in the tree and the tester's report on a part."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -5126,6 +6124,78 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "reusedAsIs",
+				"inputs": [
+					{
+						"name": "reusedAsIs.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "One part of the build."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reusedAsIs",
+						"type": "boolean",
+						"description": "True for a part the build takes from the shared component list as it is: judged before any task and never written here."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "composersOf",
+				"inputs": [
+					{
+						"name": "composersOf.build",
+						"type": "Pick<TaskBuild, 'parts'>",
+						"required": true,
+						"description": "The build: every part with the parts it composes."
+					},
+					{
+						"name": "composersOf.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The part whose composing parts are asked for."
+					}
+				],
+				"outputs": [
+					{
+						"name": "composersOf",
+						"type": "string[]",
+						"description": "Plan names of the parts that compose it, directly or through other parts, and that this build makes and judges in full, nearest first."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reusedArgv",
+				"inputs": [
+					{
+						"name": "reusedArgv.build",
+						"type": "Pick<TaskBuild, 'parts'>",
+						"required": true,
+						"description": "The build: every part with the parts it composes."
+					},
+					{
+						"name": "reusedArgv.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The part being checked."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reusedArgv",
+						"type": "string[]",
+						"description": "For a component reused as it is: --reused and the JSON list of the parts above it that are judged in full, so the tester judges it on its own rows. Empty for any other part."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "rowsList",
 				"inputs": [
 					{
@@ -5336,6 +6406,58 @@
 						"name": "buildPartRows",
 						"type": "BuildRows",
 						"description": "Contract rows for every part: visible texts and named controls under its crop roots, data rows attached by cited element id, slots and frames."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readBefore",
+				"inputs": [
+					{
+						"name": "readBefore.one",
+						"type": "DesignBox",
+						"required": true,
+						"description": "One box of the design tree."
+					},
+					{
+						"name": "readBefore.other",
+						"type": "DesignBox",
+						"required": true,
+						"description": "Another box of the same tree."
+					},
+					{
+						"name": "readBefore.line",
+						"type": "number",
+						"required": true,
+						"description": "The height of one line of text there: the lowest of the boxes being ordered."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readBefore",
+						"type": "boolean | undefined",
+						"description": "True when the first box is read before the other, false when after, undefined when the boxes give no order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readTexts",
+				"inputs": [
+					{
+						"name": "readTexts.elements",
+						"type": "DesignElement[]",
+						"required": true,
+						"description": "The plan's design tree: elements, and the runs of their own text as rows with tag text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTexts",
+						"type": "Map<string, ReadText>",
+						"description": "By element id, the line a person reads at each element with elements drawn in its lines, and the runs of its own text; no entry where its own text is all of it or the order is not sure."
 					}
 				],
 				"errors": [],
@@ -6069,6 +7191,32 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "markedFor",
+				"inputs": [
+					{
+						"name": "markedFor.parts",
+						"type": "BuildPart[]",
+						"required": true,
+						"description": "Every part of the build."
+					},
+					{
+						"name": "markedFor.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The part whose brief is written."
+					}
+				],
+				"outputs": [
+					{
+						"name": "markedFor",
+						"type": "string[] | undefined",
+						"description": "Names of the parts it composes that the plan marked reuse-existing or reuse-planned; undefined for a plan without marks."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "reuseBrief",
 				"inputs": [
 					{
@@ -6088,6 +7236,12 @@
 						"type": "boolean",
 						"required": true,
 						"description": "True when the brief is too long to hold the list and names only the file."
+					},
+					{
+						"name": "reuseBrief.marked",
+						"type": "string[] | undefined",
+						"required": false,
+						"description": "Shared components the plan marked for this part to reuse; undefined for a plan without marks."
 					}
 				],
 				"outputs": [
@@ -6464,6 +7618,39 @@
 						"name": "partStem",
 						"type": "unknown",
 						"description": "File stem shared by the part's tester report and screenshots: the crop's name without extension, else the component name."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "taskCheck",
+				"inputs": [
+					{
+						"name": "taskCheck.build",
+						"type": "TaskBuild",
+						"required": true,
+						"description": "The build: its base, its eye reviewer and where an edit's change check leaves its report."
+					},
+					{
+						"name": "taskCheck.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The part to check, with the children the check is to ask for."
+					},
+					{
+						"name": "taskCheck.judge",
+						"type": "BuildJudge",
+						"required": false,
+						"default": null,
+						"description": "The fixed judge; without one the part's own test is the check."
+					}
+				],
+				"outputs": [
+					{
+						"name": "taskCheck",
+						"type": "{ argv: string[]; timeoutMs: number }",
+						"description": "The check of a part's task: the shared tester on the fixed judge, behind the change check for an edit, or the part's own test when there is no judge; with its time limit."
 					}
 				],
 				"errors": [],
@@ -7153,6 +8340,1044 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "packageOf",
+				"inputs": [
+					{
+						"name": "packageOf.target",
+						"type": "string",
+						"required": true,
+						"description": "Repository path of a component file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "packageOf",
+						"type": "unknown",
+						"description": "The package folder the file stands in, or \".\" outside packages."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "componentKey",
+				"inputs": [
+					{
+						"name": "componentKey.target",
+						"type": "string",
+						"required": true,
+						"description": "Repository path of a component file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "componentKey",
+						"type": "unknown",
+						"description": "The key one component has in the list: its package and its file name in lower case."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registryRef",
+				"inputs": [
+					{
+						"name": "registryRef.refs",
+						"type": "string",
+						"required": true,
+						"description": "Ref folder the list keeps planned components under."
+					},
+					{
+						"name": "registryRef.target",
+						"type": "string",
+						"required": true,
+						"description": "Repository path of the component file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registryRef",
+						"type": "unknown",
+						"description": "The one git ref that holds this component while it is PLANNED or FAIL."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "findRow",
+				"inputs": [
+					{
+						"name": "findRow.rows",
+						"type": "Row[]",
+						"required": true,
+						"description": "Rows of the shared-component list."
+					},
+					{
+						"name": "findRow.target",
+						"type": "string",
+						"required": true,
+						"description": "Repository path of the component looked for; its file name may be an alias of a row in the same package."
+					}
+				],
+				"outputs": [
+					{
+						"name": "findRow",
+						"type": "Row | undefined",
+						"description": "The row for that component, or undefined when the list does not name it."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "parseRegistryFile",
+				"inputs": [
+					{
+						"name": "parseRegistryFile.text",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Text of harness.build.registry.json, or undefined when the shared branch has no such file."
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseRegistryFile",
+						"type": "RegistryEntry[]",
+						"description": "The EXISTING entries of the file; an absent file is an empty list."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registryFileText",
+				"inputs": [
+					{
+						"name": "registryFileText.entries",
+						"type": "RegistryEntry[]",
+						"required": true,
+						"description": "Entries to write."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registryFileText",
+						"type": "string",
+						"description": "The canonical file text: entries sorted by key, tab indented, one trailing newline."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "upsertEntry",
+				"inputs": [
+					{
+						"name": "upsertEntry.entries",
+						"type": "RegistryEntry[]",
+						"required": true,
+						"description": "Entries the file holds."
+					},
+					{
+						"name": "upsertEntry.entry",
+						"type": "RegistryEntry",
+						"required": true,
+						"description": "Entry to add or to put in place of the one with the same key; the old aliases are kept."
+					}
+				],
+				"outputs": [
+					{
+						"name": "upsertEntry",
+						"type": "RegistryEntry[]",
+						"description": "A new list with the entry in place."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "mergeRegistry",
+				"inputs": [
+					{
+						"name": "mergeRegistry.entries",
+						"type": "RegistryEntry[]",
+						"required": true,
+						"description": "EXISTING entries of the committed file."
+					},
+					{
+						"name": "mergeRegistry.refs",
+						"type": "RegistryRow[]",
+						"required": true,
+						"description": "PLANNED and FAIL rows read from the refs."
+					},
+					{
+						"name": "mergeRegistry.tree",
+						"type": "RegistryRow[]",
+						"required": false,
+						"default": [],
+						"description": "Rows for component files found on the shared branches that no entry names."
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergeRegistry",
+						"type": "RegistryRow[]",
+						"description": "One row a component; a committed EXISTING entry wins over a ref, a ref over a file in the tree."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "followPlan",
+				"inputs": [
+					{
+						"name": "followPlan.run",
+						"type": "ListedRun",
+						"required": true,
+						"description": "The build run: its receipt, parts, plan and ports."
+					},
+					{
+						"name": "followPlan.scope",
+						"type": "BuildPart[]",
+						"required": true,
+						"description": "Parts this run may build."
+					}
+				],
+				"outputs": [
+					{
+						"name": "followPlan",
+						"type": "unknown",
+						"description": "Resolves when every marked part is set to reuse, wait or build from the list; existing components are brought from their pins and no model is called."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "flipPassed",
+				"inputs": [
+					{
+						"name": "flipPassed.run",
+						"type": "ListedRun",
+						"required": true,
+						"description": "The build run."
+					},
+					{
+						"name": "flipPassed.targets",
+						"type": "string[]",
+						"required": true,
+						"description": "Component files of the wave that just landed."
+					},
+					{
+						"name": "flipPassed.commit",
+						"type": "string",
+						"required": true,
+						"description": "Commit the wave landed as."
+					}
+				],
+				"outputs": [
+					{
+						"name": "flipPassed",
+						"type": "unknown",
+						"description": "Resolves when each component this page planned and built is written to the list as EXISTING with its pin; one the list refuses, such as one that imports a file the shared branch would lack, keeps the one-line reason on its part and in a tracker note."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "settleFollowed",
+				"inputs": [
+					{
+						"name": "settleFollowed.run",
+						"type": "ListedRun",
+						"required": true,
+						"description": "The build run."
+					},
+					{
+						"name": "settleFollowed.scope",
+						"type": "BuildPart[]",
+						"required": true,
+						"description": "Parts this run could build."
+					}
+				],
+				"outputs": [
+					{
+						"name": "settleFollowed",
+						"type": "unknown",
+						"description": "Resolves when a reused component that is not this page's drawing is marked differs and each planned component that failed here is written as FAIL."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registryConfig",
+				"inputs": [
+					{
+						"name": "registryConfig.text",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Text of harness.build.json, or undefined when the project has none."
+					},
+					{
+						"name": "registryConfig.switches",
+						"type": "RegistrySwitches",
+						"required": false,
+						"default": {},
+						"description": "Environment switches: off turns the list off, publish overrides the setting."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registryConfig",
+						"type": "RegistryConfig | undefined",
+						"description": "The list settings with defaults filled in, or undefined when the project names no shared branch."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "gitRegistry",
+				"inputs": [
+					{
+						"name": "gitRegistry.root",
+						"type": "string",
+						"required": true,
+						"description": "Checkout the git commands run in."
+					},
+					{
+						"name": "gitRegistry.config",
+						"type": "RegistryConfig",
+						"required": true,
+						"description": "List settings."
+					},
+					{
+						"name": "gitRegistry.owner",
+						"type": "string",
+						"required": true,
+						"description": "Page whose plan or build writes entries."
+					},
+					{
+						"name": "gitRegistry.now",
+						"type": "() => number",
+						"required": false,
+						"description": "Clock; the system clock by default."
+					}
+				],
+				"outputs": [
+					{
+						"name": "gitRegistry",
+						"type": "RegistryPort",
+						"description": "The list as kept in git: entries in a file on the shared branch, planned components as refs written by compare-and-swap push."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildRegistry",
+				"inputs": [
+					{
+						"name": "buildRegistry.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout."
+					},
+					{
+						"name": "buildRegistry.page",
+						"type": "string",
+						"required": true,
+						"description": "Page being built."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildRegistry",
+						"type": "RegistryPort | undefined",
+						"description": "The list port of a live build, whose fetch also lands and registers the files; undefined in mock mode and when the project names no list."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "markPlanRun",
+				"inputs": [
+					{
+						"name": "markPlanRun.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout."
+					},
+					{
+						"name": "markPlanRun.plan",
+						"type": "MarkablePlan & { folder: string }",
+						"required": true,
+						"description": "Published plan and its run folder."
+					},
+					{
+						"name": "markPlanRun.target",
+						"type": "string",
+						"required": false,
+						"description": "Route file of the page, when its unit is not registered yet."
+					}
+				],
+				"outputs": [
+					{
+						"name": "markPlanRun",
+						"type": "unknown",
+						"description": "The saved marks file, the marks and their table; new shared parts are written to the list as PLANNED."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sharedList",
+				"inputs": [
+					{
+						"name": "sharedList.action",
+						"type": "string",
+						"required": false,
+						"default": "list",
+						"description": "list, add or take."
+					},
+					{
+						"name": "sharedList.file",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Component file for add and take."
+					},
+					{
+						"name": "sharedList.options",
+						"type": "ListOptions",
+						"required": true,
+						"description": "Page, aliases, pinning commit and JSON output."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedList",
+						"type": "unknown",
+						"description": "The list as a table or JSON; add lists a component a commit already holds, take hands a planned or failed one to another page."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "add without a file or a commit that holds it, take of a component that is not planned, or a project that names no list."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registerSharedList",
+				"inputs": [
+					{
+						"name": "registerSharedList.plan",
+						"type": "Command",
+						"required": true,
+						"description": "The harness plan command."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registerSharedList",
+						"type": "unknown",
+						"description": "Mounts harness plan shared on it."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sharedName",
+				"inputs": [
+					{
+						"name": "sharedName.part",
+						"type": "MarkablePart",
+						"required": true,
+						"description": "A shared or layout part of a plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedName",
+						"type": "unknown",
+						"description": "The component name the part is built as."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sharedTarget",
+				"inputs": [
+					{
+						"name": "sharedTarget.pkg",
+						"type": "string",
+						"required": true,
+						"description": "Package folder of the page."
+					},
+					{
+						"name": "sharedTarget.part",
+						"type": "MarkablePart",
+						"required": true,
+						"description": "A shared or layout part of a plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedTarget",
+						"type": "string",
+						"description": "Repository path the part's component file has."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "markPlan",
+				"inputs": [
+					{
+						"name": "markPlan.plan",
+						"type": "MarkablePlan",
+						"required": true,
+						"description": "Published plan."
+					},
+					{
+						"name": "markPlan.rows",
+						"type": "RegistryRow[]",
+						"required": true,
+						"description": "Rows of the shared-component list."
+					},
+					{
+						"name": "markPlan.at",
+						"type": "MarkContext",
+						"required": true,
+						"description": "Page, its package and a check for files in the checkout."
+					}
+				],
+				"outputs": [
+					{
+						"name": "markPlan",
+						"type": "PlanMark[]",
+						"description": "One mark a part: reuse-existing, reuse-planned, new-shared or page-specific."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "markSharedParts",
+				"inputs": [
+					{
+						"name": "markSharedParts.port",
+						"type": "RegistryPort",
+						"required": true,
+						"description": "The shared-component list."
+					},
+					{
+						"name": "markSharedParts.plan",
+						"type": "MarkablePlan",
+						"required": true,
+						"description": "Published plan."
+					},
+					{
+						"name": "markSharedParts.at",
+						"type": "MarkContext",
+						"required": true,
+						"description": "Page, its package and a check for files in the checkout."
+					}
+				],
+				"outputs": [
+					{
+						"name": "markSharedParts",
+						"type": "Promise<PlanMarks>",
+						"description": "The marks of the plan after every new-shared part is written as PLANNED; a part another page wrote first becomes reuse-planned."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "planMarksPath",
+				"inputs": [
+					{
+						"name": "planMarksPath.folder",
+						"type": "string",
+						"required": true,
+						"description": "Run folder of the plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "planMarksPath",
+						"type": "unknown",
+						"description": "Path of shared-components.json in that folder."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "writePlanMarks",
+				"inputs": [
+					{
+						"name": "writePlanMarks.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout."
+					},
+					{
+						"name": "writePlanMarks.folder",
+						"type": "string",
+						"required": true,
+						"description": "Run folder of the plan."
+					},
+					{
+						"name": "writePlanMarks.marks",
+						"type": "PlanMarks",
+						"required": true,
+						"description": "Marks to save."
+					}
+				],
+				"outputs": [
+					{
+						"name": "writePlanMarks",
+						"type": "unknown",
+						"description": "Resolves to the path written."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readPlanMarks",
+				"inputs": [
+					{
+						"name": "readPlanMarks.root",
+						"type": "string",
+						"required": true,
+						"description": "Project checkout."
+					},
+					{
+						"name": "readPlanMarks.folder",
+						"type": "string",
+						"required": true,
+						"description": "Run folder of the plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPlanMarks",
+						"type": "Promise<PlanMarks | undefined>",
+						"description": "The saved marks, or undefined for a plan from before marks."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "withPlanMarks",
+				"inputs": [
+					{
+						"name": "withPlanMarks.plan",
+						"type": "Plan",
+						"required": true,
+						"description": "Published plan."
+					},
+					{
+						"name": "withPlanMarks.marks",
+						"type": "PlanMarks | undefined",
+						"required": true,
+						"description": "Saved marks, or undefined."
+					}
+				],
+				"outputs": [
+					{
+						"name": "withPlanMarks",
+						"type": "Plan",
+						"description": "The plan with each part carrying its mark; unchanged without marks."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "sharedTip",
+				"inputs": [
+					{
+						"name": "sharedTip.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git in the checkout."
+					},
+					{
+						"name": "sharedTip.config",
+						"type": "RegistryConfig",
+						"required": true,
+						"description": "List settings."
+					},
+					{
+						"name": "sharedTip.branch",
+						"type": "unknown",
+						"required": false,
+						"description": "Branch to read; the shared branch by default."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sharedTip",
+						"type": "unknown",
+						"description": "Commit the branch is at on the remote, fetched when the checkout lacks it; undefined when the remote has no such branch."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "publishComponent",
+				"inputs": [
+					{
+						"name": "publishComponent.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git in the checkout."
+					},
+					{
+						"name": "publishComponent.config",
+						"type": "RegistryConfig",
+						"required": true,
+						"description": "List settings."
+					},
+					{
+						"name": "publishComponent.pass",
+						"type": "{ entry: RegistryEntry; source: string }",
+						"required": true,
+						"description": "The EXISTING entry and the commit that holds the passed files."
+					},
+					{
+						"name": "publishComponent.hooks",
+						"type": "{ raced?: (attempt: number) => Promise<void> }",
+						"required": false,
+						"default": {},
+						"description": "Test hook called after a lost push race."
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishComponent",
+						"type": "Promise<{ published: boolean; commit?: string; tries: number; reason?: string }>",
+						"description": "Whether the component's own files with its unit manifest, the imported components the shared branch lacked and its entry were pushed, the commit of its own files, and the tries used; never forced. With a reason, an import was neither on the shared branch nor EXISTING in the list and nothing was pushed."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "importSpecifiers",
+				"inputs": [
+					{
+						"name": "importSpecifiers.text",
+						"type": "string",
+						"required": true,
+						"description": "Text of a source file: a component, a module or a style sheet."
+					}
+				],
+				"outputs": [
+					{
+						"name": "importSpecifiers",
+						"type": "string[]",
+						"description": "Every module the file imports or re-exports from, once each and as written, without a ?query: static and dynamic imports and a style's @import; none from a comment."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "importCandidates",
+				"inputs": [
+					{
+						"name": "importCandidates.from",
+						"type": "string",
+						"required": true,
+						"description": "The importing file, from the repository root."
+					},
+					{
+						"name": "importCandidates.specifier",
+						"type": "string",
+						"required": true,
+						"description": "The import as written."
+					},
+					{
+						"name": "importCandidates.aliases",
+						"type": "Record<string, string>",
+						"required": true,
+						"description": "Aliases of the importer's package, as its svelte.config.js declares them."
+					}
+				],
+				"outputs": [
+					{
+						"name": "importCandidates",
+						"type": "string[]",
+						"description": "The repository files the import may name, the path as written first, then with each ending an import may leave out; empty for a package or a framework module."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "pinOf",
+				"inputs": [
+					{
+						"name": "pinOf.row",
+						"type": "RegistryEntry",
+						"required": true,
+						"description": "An entry of the list."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pinOf",
+						"type": "string",
+						"description": "The entry's pin as a person reads it: branch@short commit."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "unitManifest",
+				"inputs": [
+					{
+						"name": "unitManifest.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git in the checkout."
+					},
+					{
+						"name": "unitManifest.commit",
+						"type": "string",
+						"required": true,
+						"description": "Commit to read."
+					},
+					{
+						"name": "unitManifest.target",
+						"type": "string",
+						"required": true,
+						"description": "A component's file, from the repository root."
+					}
+				],
+				"outputs": [
+					{
+						"name": "unitManifest",
+						"type": "Promise<string | undefined>",
+						"description": "Path of the one unit manifest whose owned sources hold the file at that commit; undefined when no unit owns it there."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "publishNeeds",
+				"inputs": [
+					{
+						"name": "publishNeeds.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git in the checkout."
+					},
+					{
+						"name": "publishNeeds.config",
+						"type": "RegistryConfig",
+						"required": true,
+						"description": "List settings."
+					},
+					{
+						"name": "publishNeeds.pass",
+						"type": "{ entry: RegistryEntry; source: string }",
+						"required": true,
+						"description": "The EXISTING entry and the commit that holds the passed files."
+					},
+					{
+						"name": "publishNeeds.tip",
+						"type": "string",
+						"required": true,
+						"description": "Commit the shared branch is at."
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishNeeds",
+						"type": "Promise<PublishNeeds>",
+						"description": "The component's own files with its unit manifest, and the imported components the shared branch lacks, each from its pin and the deepest first; or the one-line reason not to publish when an import is neither on the shared branch nor an EXISTING component whose pin can be fetched."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "refRows",
+				"inputs": [
+					{
+						"name": "refRows.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git in the checkout."
+					},
+					{
+						"name": "refRows.config",
+						"type": "RegistryConfig",
+						"required": true,
+						"description": "List settings."
+					},
+					{
+						"name": "refRows.only",
+						"type": "string",
+						"required": false,
+						"description": "One ref to read instead of all."
+					}
+				],
+				"outputs": [
+					{
+						"name": "refRows",
+						"type": "Promise<RegistryRow[]>",
+						"description": "PLANNED and FAIL rows as the remote holds them, each with the object its ref points at."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "viewRegistry",
+				"inputs": [
+					{
+						"name": "viewRegistry.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git in the checkout."
+					},
+					{
+						"name": "viewRegistry.config",
+						"type": "RegistryConfig",
+						"required": true,
+						"description": "List settings."
+					},
+					{
+						"name": "viewRegistry.targets",
+						"type": "string[]",
+						"required": true,
+						"description": "Component files to look for on the shared branches."
+					},
+					{
+						"name": "viewRegistry.time",
+						"type": "string",
+						"required": true,
+						"description": "Time written on rows found as files."
+					}
+				],
+				"outputs": [
+					{
+						"name": "viewRegistry",
+						"type": "Promise<RegistryRow[]>",
+						"description": "The whole list: committed entries, refs and files found in the tree, one row a component."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runListedBuild",
+				"inputs": [
+					{
+						"name": "runListedBuild.receipt",
+						"type": "LiveReceipt",
+						"required": true,
+						"description": "Receipt of the build."
+					},
+					{
+						"name": "runListedBuild.plan",
+						"type": "PublishedPlan",
+						"required": true,
+						"description": "Published plan with its marks."
+					},
+					{
+						"name": "runListedBuild.ports",
+						"type": "TaskBuildPorts",
+						"required": true,
+						"description": "Build ports, with the list when the project has one."
+					},
+					{
+						"name": "runListedBuild.save",
+						"type": "SaveReceipt",
+						"required": true,
+						"description": "Saves the receipt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runListedBuild",
+						"type": "unknown",
+						"description": "The receipt after the build followed the plan's marks; without a list or marks it is the ordinary task build."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registryTable",
+				"inputs": [
+					{
+						"name": "registryTable.rows",
+						"type": "RegistryRow[]",
+						"required": true,
+						"description": "Rows of the list."
+					},
+					{
+						"name": "registryTable.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in milliseconds, for the age column."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registryTable",
+						"type": "string",
+						"description": "Text table: component, owner, status, branch and commit, age."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "marksTable",
+				"inputs": [
+					{
+						"name": "marksTable.marks",
+						"type": "PlanMark[]",
+						"required": true,
+						"description": "Marks of one plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "marksTable",
+						"type": "string",
+						"description": "Text table: part, mark, component, built by, pin."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "renderedCropBoxes",
 				"inputs": [
 					{
@@ -7660,6 +9885,58 @@
 						"name": "phoneOwners",
 						"type": "unknown",
 						"description": "For each phone row, the names of the sections that own it; empty when unrelated sections claim it alike."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneHolds",
+				"inputs": [
+					{
+						"name": "phoneHolds.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "Rows of the phone artboard, in the order read."
+					},
+					{
+						"name": "phoneHolds.value",
+						"type": "string",
+						"required": true,
+						"description": "A desktop text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneHolds",
+						"type": "boolean",
+						"description": "True when one phone row holds the text, or its words stand in the phone texts one after another."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneShows",
+				"inputs": [
+					{
+						"name": "phoneShows.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "Rows of the phone artboard, in the order read."
+					},
+					{
+						"name": "phoneShows.row",
+						"type": "ContractRow",
+						"required": true,
+						"description": "A desktop row, with the runs of its own text when it is a line with elements drawn in it."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneShows",
+						"type": "boolean",
+						"description": "True when the phone rows hold the row, or every run of its own text."
 					}
 				],
 				"errors": [],
@@ -9139,6 +11416,32 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "loadBuildTool",
+				"inputs": [
+					{
+						"name": "loadBuildTool.name",
+						"type": "string",
+						"required": true,
+						"description": "Package name of the build tool, such as vite, resolved from where Harness runs."
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadBuildTool",
+						"type": "Promise<Tool>",
+						"description": "The tool's module, loaded when first needed so the CLI bundle never contains it."
+					}
+				],
+				"errors": [
+					{
+						"name": "Build tool not loaded",
+						"type": "thrown",
+						"description": "The package is not installed or failed to load: one line naming it, the loader's reason and how to install it ('The part tester could not load vite (...). Install it where Harness runs: bun add -d vite')."
+					}
+				],
 				"errorStatus": "declared"
 			},
 			{
@@ -10639,6 +12942,110 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "pageExample",
+				"inputs": [
+					{
+						"name": "pageExample.part",
+						"type": "{ example?: PartProps; examples?: Record<string, PartProps> }",
+						"required": true,
+						"description": "The example props a component exports."
+					},
+					{
+						"name": "pageExample.pageName",
+						"type": "string",
+						"required": false,
+						"description": "The page whose crop is judged."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageExample",
+						"type": "PartProps | undefined",
+						"description": "The example the component exports for this page, else its default example."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "askedReused",
+				"inputs": [
+					{
+						"name": "askedReused.names",
+						"type": "string | undefined",
+						"required": true,
+						"description": "The --reused value: a JSON list of part names, or undefined without the flag."
+					},
+					{
+						"name": "askedReused.fixed",
+						"type": "BuildRows",
+						"required": true,
+						"description": "The rows the build fixed for every part."
+					},
+					{
+						"name": "askedReused.own",
+						"type": "string",
+						"required": true,
+						"description": "The plan name of the part being judged."
+					}
+				],
+				"outputs": [
+					{
+						"name": "askedReused",
+						"type": "PartRows[] | undefined",
+						"description": "The fixed rows of the named parts in the order given, without the part itself; undefined when the part is not one reused as it is."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "ownRows",
+				"inputs": [
+					{
+						"name": "ownRows.input",
+						"type": "PartJudgeInput",
+						"required": true,
+						"description": "The part to judge, with the rows of the parts that compose a reused component."
+					},
+					{
+						"name": "ownRows.examples",
+						"type": "Record<string, PartProps>",
+						"required": false,
+						"description": "The examples the component exports by page name."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownRows",
+						"type": "{ input: PartJudgeInput; notes: string[] }",
+						"description": "For a reused component without an example of this page whose every content row is held by a fully judged part above it: the input with only its own rows (the style of its crop root without size, no content rows, no picture) and notes naming what was judged and what was left to which parts. Otherwise the input unchanged, with a note when a reused component is judged in full because some row is held by no such part."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "ownRowNotes",
+				"inputs": [
+					{
+						"name": "ownRowNotes.report",
+						"type": "Pick<PartReport, 'notes'>",
+						"required": true,
+						"description": "A part's tester report."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownRowNotes",
+						"type": "string[]",
+						"description": "The notes that say what a reused component was judged on and what was left to the part that composes it; none for any other part."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "ownTexts",
 				"inputs": [
 					{
@@ -10699,7 +13106,7 @@
 					{
 						"name": "showsNoText",
 						"type": "unknown",
-						"description": "True for a part cropped at an element whose crop holds no text row and that is not a frame."
+						"description": "True for a part cropped at an element whose crop holds no text row and that is neither a frame nor a reused component judged on its own rows."
 					}
 				],
 				"errors": [],
@@ -11223,7 +13630,7 @@
 					{
 						"name": "Tester script build failure",
 						"type": "thrown",
-						"description": "The bundler returned no output for the in-page tester functions ('The in-page tester script was not built.'), or its own build error propagates."
+						"description": "Vite could not be loaded ('The part tester could not load vite ...'), the in-page functions' source is not beside the CLI or in its checkout ('The part tester's in-page functions ... are not beside this CLI.'), the bundler returned no output for the in-page tester functions ('The in-page tester script was not built.'), or its own build error propagates."
 					}
 				],
 				"errorStatus": "declared"
@@ -11763,7 +14170,7 @@
 					{
 						"name": "Renderer start failure",
 						"type": "propagated",
-						"description": "The tester's Vite server cannot start or cannot load Svelte's server renderer."
+						"description": "Vite or its Svelte plugin could not be loaded ('The part tester could not load vite ...'), or the tester's Vite server cannot start or cannot load Svelte's server renderer."
 					}
 				],
 				"errorStatus": "declared"
@@ -11818,6 +14225,70 @@
 						"name": "swapProps",
 						"type": "unknown",
 						"description": "The props with each shown text and number replaced by its own marker, and the list of markers."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "lineOwnTexts",
+				"inputs": [
+					{
+						"name": "lineOwnTexts.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "A part's fixed rows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "lineOwnTexts",
+						"type": "{ id: string; value: string }[]",
+						"description": "The own text of each text row that also holds the text of elements drawn in its line, once an element."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "fixedContent",
+				"inputs": [
+					{
+						"name": "fixedContent.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "A part's fixed rows."
+					},
+					{
+						"name": "fixedContent.own",
+						"type": "{ id: string; value: string }[]",
+						"required": true,
+						"description": "The own texts of its lines, as lineOwnTexts gives them."
+					},
+					{
+						"name": "fixedContent.from",
+						"type": "number",
+						"required": true,
+						"description": "How many loose values were looked for before those own texts."
+					},
+					{
+						"name": "fixedContent.after",
+						"type": "PageSight",
+						"required": true,
+						"description": "What the swap render shows."
+					},
+					{
+						"name": "fixedContent.viewport",
+						"type": "string",
+						"required": true,
+						"description": "The size of that render, as width x height."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fixedContent",
+						"type": "RowFailure[]",
+						"description": "A swap failure for each row still shown, and for the own text still shown of a line that is gone."
 					}
 				],
 				"errors": [],
@@ -12117,6 +14588,11 @@
 		},
 		{
 			"unit": "function.units-config",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.entity-lens",
 			"via": "import",
 			"origin": "derived"
 		},

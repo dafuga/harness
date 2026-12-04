@@ -3,6 +3,7 @@ import { declaredTokens, tokenColour } from './partIcon';
 import { closeBoxes, colourParts, shownBox, textHolder } from './partLook';
 import { ownText, textSize } from './partShape';
 import type { StyleBorder, StyleEdge, StyleFacts, StyleSide } from './partStyle.types';
+import { shapeFill } from './shapeFill';
 
 /* global document, getComputedStyle */
 /*
@@ -149,14 +150,21 @@ export const themeTokens = (): Record<string, string> =>
 		})
 	);
 
-/** The colour of every fill a person can see in the part, of at least 16 square pixels, on white. */
+/**
+ * The colour of every fill a person can see in the part, of at least 16 square pixels, on white:
+ * the background colour of a box, and the fill of an svg shape over the area it covers. Read to
+ * find a colour the design paints, never to refuse one it does not.
+ */
 export function fillColours(part: Element): string[] {
 	const seen = new Set<string>();
 	for (const el of part.querySelectorAll('*')) {
 		const edges = shownBox(el);
+		if (!edges) continue;
+		const area = (edges[2] - edges[0]) * (edges[3] - edges[1]);
 		const { background } = boxFacts(el);
-		if (edges && background && (edges[2] - edges[0]) * (edges[3] - edges[1]) >= 16)
-			seen.add(background);
+		const shape = background ? undefined : shapeFill(el);
+		if (background && area >= 16) seen.add(background);
+		if (shape && area * shape.share >= 16) seen.add(onWhite(shape.colour));
 	}
 	return [...seen];
 }

@@ -21,8 +21,8 @@ const inside = (box: DesignBox, around: DesignBox) => ({
 	...{ x: box.x - around.x, y: box.y - around.y }
 });
 
-/** The box around two boxes. */
-function boxAround(one: DesignBox, other: DesignBox): DesignBox {
+/** Pure: the box around two boxes. */
+export function boxAround(one: DesignBox, other: DesignBox): DesignBox {
 	const [x, y] = [Math.min(one.x, other.x), Math.min(one.y, other.y)];
 	const far = Math.max(one.x + one.width, other.x + other.width);
 	const low = Math.max(one.y + one.height, other.y + other.height);

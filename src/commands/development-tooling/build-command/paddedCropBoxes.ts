@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { rectUnion } from './designCropCandidates';
 import { cropInside, drawn } from './designCropFacts';
+import { likeSiblings } from './repeatedInstance';
 import type { CropRect, Elements } from './designCropCandidates.types';
 import type { Side } from './partPictureFault.types';
 import type { Size } from './sharedPartCrop.types';
@@ -44,12 +45,22 @@ function grow(at: CropRect, side: Side, by: number) {
 	return { strip, grown: rectUnion([at, strip]) };
 }
 /**
+ * The other instances of a part cut from one element the design repeats. Whatever each draws, a
+ * line below a row for one, its box is no free space: a strip of it would show as a frame.
+ */
+function otherInstances(elements: Elements, start: CropRect) {
+	const cut = elements.filter((e) => sides.every((side) => past(e.rect, start)[side] === 0));
+	return cut.flatMap((e) => likeSiblings(elements, e.id));
+}
+/**
  * Grows a box by up to the padding on each side in turn, while the strip added is free: inside the
  * artboard and a listed box, since nothing is known of what lies beyond them, touching nothing drawn
- * beside the part, and a border's width clear of the edge of every drawn box around it.
+ * beside the part and no other instance of it, and a border's width clear of the edge of every drawn
+ * box around it.
  */
 function padded(elements: Elements, start: CropRect, board: Size): CropRect {
-	const beside = drawnElements(elements).filter((e) => !cropInside(e.rect, start));
+	const known = [...drawnElements(elements), ...otherInstances(elements, start)];
+	const beside = known.filter((e) => !cropInside(e.rect, start));
 	const around = (e: CropRect, grown: CropRect, side: Side) =>
 		cropInside(grown, e) && past(e, grown)[side] >= borderWidth;
 	const free = (side: Side, { strip, grown }: ReturnType<typeof grow>) =>

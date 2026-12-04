@@ -1,8 +1,9 @@
 // @harness-uid u_kw7hf3onif
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { createServer } from 'vite';
+import type { svelte as sveltePlugin } from '@sveltejs/vite-plugin-svelte';
+import type { createServer as viteServer } from 'vite';
+import { loadBuildTool } from './loadBuildTool';
 import type { PartProps, PartRenderer, RenderedPart, TesterProject } from './partTester.types';
 
 /** The package's own import aliases: `$lib`, and whatever its svelte.config.js declares. */
@@ -18,6 +19,14 @@ async function aliases(root: string) {
 	]);
 }
 
+/** Vite and its Svelte plugin, loaded when a renderer is opened and never bundled into the CLI. */
+async function rendererTools() {
+	const { createServer } = await loadBuildTool<{ createServer: typeof viteServer }>('vite');
+	const plugin = '@sveltejs/vite-plugin-svelte';
+	const { svelte } = await loadBuildTool<{ svelte: typeof sveltePlugin }>(plugin);
+	return { createServer, svelte };
+}
+
 /**
  * Load parts as the server renders them, each component's styles included in the rendered head,
  * through a Vite server the tester owns: nothing is read from the project's Vite or test config.
@@ -27,6 +36,7 @@ export async function openPartRenderer(
 	project: TesterProject
 ): Promise<PartRenderer> {
 	const root = join(repo, project.root);
+	const { createServer, svelte } = await rendererTools();
 	const server = await createServer({
 		configFile: false,
 		root,

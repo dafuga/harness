@@ -1,0 +1,136 @@
+// @harness-uid u_kw7hf3onif
+import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
+import { ExpectedCliError } from '../../../core/errors';
+import { registryEntry, registryRef } from './componentRegistry';
+import type {
+	RegistryClaim,
+	RegistryConfig,
+	RegistryEntry,
+	RegistryPort,
+	RegistryRow
+} from './componentRegistry.types';
+import { publishComponent } from './componentRegistryPublish';
+import { refRows, viewRegistry } from './componentRegistryRead';
+import { registryIdentity } from './componentRegistryTip';
+
+/** What git says when a compare-and-swap push finds the ref is not what the writer saw. */
+const lost = /stale info|rejected|cannot lock|failed to (lock|update)|already exists/i;
+
+/** The well-known empty tree: a ref's commit holds its entry as its message and no file. */
+const emptyTree = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+
+/**
+ * The shared-component list in git, with no service of its own: EXISTING entries are a file on
+ * the shared branch, read without rebasing onto it, and each PLANNED or failed component is one
+ * ref on the remote, written by a compare-and-swap push so the first writer wins on every
+ * computer.
+ */
+class GitRegistry implements RegistryPort {
+	private readonly git: GitAdapter;
+
+	constructor(
+		root: string,
+		private readonly config: RegistryConfig,
+		private readonly owner: string,
+		private readonly now: () => number
+	) {
+		this.git = new GitAdapter(root);
+	}
+
+	view = (targets: string[] = []) => viewRegistry(this.git, this.config, targets, this.at());
+
+	plan = async (claim: RegistryClaim, seen?: RegistryRow) => {
+		const entry = { ...(await this.entry(claim)), status: 'PLANNED' as const };
+		return this.write(entry, seen?.from === 'ref' ? seen.oid : '');
+	};
+
+	fetch = async (row: RegistryEntry) => {
+		const { remote } = this.config;
+		if (!row.commit) throw new ExpectedCliError(`${row.component} is listed without a commit.`);
+		if (await this.has(row.commit)) return;
+		await this.git.attempt(['fetch', '--quiet', '--no-tags', remote, row.commit]);
+		if (!(await this.has(row.commit)) && row.branch)
+			await this.git.attempt(['fetch', '--quiet', '--no-tags', remote, row.branch]);
+		if (await this.has(row.commit)) return;
+		const where = row.branch ?? 'no branch';
+		throw new ExpectedCliError(
+			`The commit ${row.commit} that pins ${row.component} is not on ${remote} (${where}).`
+		);
+	};
+
+	passed = async (claim: RegistryClaim) => {
+		const { commit } = claim;
+		if (!commit) throw new ExpectedCliError(`${claim.component} passed without a commit.`);
+		const entry = { ...(await this.entry(claim)), status: 'EXISTING' as const, commit };
+		const { config, git } = this;
+		const done = config.publish
+			? await publishComponent(git, config, { entry, source: commit })
+			: undefined;
+		// An import the shared branch would lack: nothing is pushed and the component is not flipped.
+		if (done?.reason) throw new ExpectedCliError(done.reason);
+		if (done?.published && done.commit) {
+			await git.attempt(['push', '--quiet', config.remote, `:${this.ref(claim.target)}`]);
+			return { published: true, branch: config.branch, commit: done.commit, tries: done.tries };
+		}
+		// Unpublished, the pass stands on the component's own ref, pinned to the build's branch.
+		const held = await this.mine(claim.target);
+		if (held.free) await this.write(entry, held.oid);
+		return { published: false, branch: entry.branch, commit };
+	};
+
+	failed = async (claim: RegistryClaim) => {
+		const held = await this.mine(claim.target);
+		const evidence = claim.evidence ? { evidence: claim.evidence } : {};
+		const entry = { ...(await this.entry(claim)), status: 'FAIL' as const, ...evidence };
+		if (held.free) await this.write(entry, held.oid);
+	};
+
+	private at = () => new Date(this.now()).toISOString();
+	private ref = (target: string) => registryRef(this.config.refs, target);
+	private has = async (commit: string) =>
+		(await this.git.attempt(['cat-file', '-e', `${commit}^{commit}`])) !== undefined;
+
+	/** What this owner writes of a component, on the branch its checkout is on. */
+	private async entry(claim: RegistryClaim) {
+		const branch = (await this.git.attempt(['rev-parse', '--abbrev-ref', 'HEAD'])) ?? '';
+		return {
+			...{ component: claim.component, target: claim.target, files: claim.files },
+			...{ owner: this.owner, branch, at: this.at() },
+			...(claim.receipt ? { receipt: claim.receipt } : {}),
+			...(claim.aliases?.length ? { aliases: claim.aliases } : {})
+		};
+	}
+
+	/** The ref of a component as it is now, and whether this owner may write over it. */
+	private async mine(target: string) {
+		const [held] = await refRows(this.git, this.config, this.ref(target));
+		return { free: !held || held.owner === this.owner, oid: held?.oid };
+	}
+
+	/** Write an entry to its ref if the ref is still what `expected` says: absent, or that object. */
+	private async write(entry: RegistryEntry, expected = '') {
+		const { git, config } = this;
+		const message = JSON.stringify(registryEntry.parse(entry));
+		await git.run(['hash-object', '-t', 'tree', '-w', '--stdin'], { input: '' });
+		const made = ['commit-tree', emptyTree, '-m', message];
+		const commit = await git.run(made, { env: registryIdentity });
+		const ref = this.ref(entry.target);
+		const lease = `--force-with-lease=${ref}:${expected}`;
+		const pushed = await git.exec(['push', '--quiet', lease, config.remote, `${commit}:${ref}`]);
+		if (pushed.code === 0) return true;
+		const refused = pushed.stderr.toString().trim();
+		if (lost.test(refused)) return false;
+		throw new ExpectedCliError(`The shared-component list refused ${ref}: ${refused}`);
+	}
+}
+
+/**
+ * The project's shared-component list as one page's plan or build reaches it. `owner` is that
+ * page; `now` gives the time its entries are written at.
+ */
+export const gitRegistry = (
+	root: string,
+	config: RegistryConfig,
+	owner: string,
+	now: () => number = Date.now
+): RegistryPort => new GitRegistry(root, config, owner, now);

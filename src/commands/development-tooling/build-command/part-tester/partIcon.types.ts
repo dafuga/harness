@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignBox } from '../buildPartRows.types';
+import type { RootStyle, StyleFacts } from './partStyle.types';
 import type { Edges } from './partVisibility.types';
 
 /**
@@ -13,6 +14,10 @@ export interface IconLook {
 	points: IconPoints;
 	/** Its markup without classes, when short enough to be told. */
 	mark?: string;
+	/** The colour most of its line is drawn in, as seen on white: a stroke's, else a fill's. */
+	colour?: string;
+	/** The box its svg is laid out in, in pixels. */
+	size?: { width: number; height: number };
 }
 
 /** One icon a person can see in a built part or an artboard; no points when none could be read. */
@@ -20,6 +25,8 @@ export interface SeenIcon extends Partial<IconLook> {
 	edges: Edges;
 	/** An artboard only: the words drawn with it, such as the label of its tab. */
 	by?: string;
+	/** A built part: the box painted around this icon alone, when there is one. */
+	tile?: StyleFacts;
 }
 
 /** An icon of the approved design that a part draws. */
@@ -29,6 +36,8 @@ export interface PartIcon extends IconLook {
 	box: DesignBox;
 	/** The words the design draws with it. */
 	by?: string;
+	/** The box the design paints around this icon alone, with its design element. */
+	tile?: RootStyle;
 }
 
 /** Which of the design's tokens the build paints behind a row. */
