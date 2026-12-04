@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { StyleBorder, StyleEdge, StyleFacts, StyleSide } from './partStyle.types';
+import type { StyleBorder, StyleEdge, StyleFacts, StyleRing, StyleSide } from './partStyle.types';
 
 const sides: StyleSide[] = ['top', 'right', 'bottom', 'left'];
 const px = (value: number) => `${value}px`;
@@ -30,6 +30,15 @@ export const paddingWords = (padding?: number[]) =>
 	padding?.some(Boolean) ? `padding ${padding.map(px).join(' ')}` : 'no padding';
 
 /** Pure: a weight as the class a person tells apart: bold from 600, regular below. */
+export const ringWords = (ring?: StyleRing) =>
+	ring ? `ring ${px(ring.width)} ${ring.colour}` : 'no ring';
+
+/** What a field draws beyond its box, in words: its placeholder's colour and its ring. */
+const fieldWords = ({ placeholder, ring }: StyleFacts) => [
+	placeholder && `placeholder ${placeholder}`,
+	ring && ringWords(ring)
+];
+
 export const weightWords = (weight: number) => (weight >= 600 ? 'bold' : 'regular');
 
 /** Pure: everything an element draws, in one line of plain words, its box first. */
@@ -43,7 +52,8 @@ export function styleWords(style: StyleFacts): string {
 		border && borderWords(border),
 		painted && radiusWords(style.radius),
 		style.padding && paddingWords(style.padding),
-		colour && `text ${text.filter(Boolean).join(' ')}`
+		colour && `text ${text.filter(Boolean).join(' ')}`,
+		...fieldWords(style)
 	]
 		.filter(Boolean)
 		.join(', ');

@@ -35,6 +35,11 @@ function textOf({ colour, fontSize, fontWeight }: StyleFacts = {}): StyleFacts {
 	return colour === undefined ? {} : { colour, fontSize, fontWeight };
 }
 
+/** What a field draws beyond its box: its placeholder's colour and its ring. */
+function fieldOf({ placeholder, ring }: StyleFacts = {}): StyleFacts {
+	return { ...(placeholder ? { placeholder } : {}), ...(ring ? { ring } : {}) };
+}
+
 const isHeading = ({ tag, role }: DesignElement) => /^h[1-6]$/.test(tag) || role === 'heading';
 
 /** The box an element paints, or that of a box around the same words and no others; a moved box ends it. */
@@ -67,7 +72,8 @@ function rowStyle(id: string, source: StyleSource): StyleFacts | undefined {
 	if (!element) return undefined;
 	const { looks } = source;
 	if (element.tag === 'text') return kept(textOf(looks.get(element.parent)?.style));
-	return kept({ ...chipBox(id, source), ...textOf(looks.get(id)?.style) });
+	const own = looks.get(id)?.style;
+	return kept({ ...chipBox(id, source), ...textOf(own), ...fieldOf(own) });
 }
 
 /** The crop root's own style, taking its nearest painted ancestor surface when a solid box is transparent. */

@@ -15,7 +15,8 @@ import type { BuildPartKind, PublishedPlan } from './buildTask.types';
 export const briefFactsLimit = 12_000;
 
 const rowLine = (row: ContractRow) =>
-	`- ${row.id} ${row.kind === 'text' ? 'text' : row.role} "${row.value}"`;
+	`- ${row.id} ${row.kind === 'text' ? 'text' : row.role} "${row.value}"` +
+	(row.placeholder ? `, placeholder "${row.placeholder}"` : '');
 
 /** Pure: the rows a part is judged on, as its worker reads them. */
 export const rowsList = (rows: PartRows) =>

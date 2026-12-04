@@ -9,7 +9,7 @@ import { pictureFailures, standaloneBackgroundFailure } from './partPictureCheck
 import { comparePictures } from './pictureDifference';
 import { ownPicture } from './pictureFacts';
 import { innerMeasure } from './pictureInner';
-import { backgroundColour, outsideColour } from './pictureFrame';
+import { backdropColour, backgroundColour } from './pictureFrame';
 import { maskSlot, shellOf } from './partShell';
 import { pngPixels } from './pngPixels';
 import type {
@@ -126,7 +126,7 @@ export async function readDesignProof(
 			picture.width - right,
 			picture.height - bottom
 		];
-		const backdrop = outsideColour(part);
+		const backdrop = backdropColour(part, rows.style);
 		const shot = join(out, `${stem}.built.png`);
 		// A layout with a slot: its own region is pictured, and a slot inside it is left out.
 		const { own, mask } = shellOf({ rows, layout }) ?? {};

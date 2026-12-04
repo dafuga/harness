@@ -33,10 +33,33 @@ export interface StyleFacts {
 	colour?: string;
 	fontSize?: number;
 	fontWeight?: number;
+	/** A field: the colour of the placeholder it shows, read with its opacity. */
+	placeholder?: string;
+	/** A field: the ring drawn around it. */
+	ring?: StyleRing;
 }
 
-/** What a colour paints: a fill, a line, text, or an icon. */
-export type ColourUse = 'background' | 'border' | 'text' | 'icon';
+/**
+ * A ring around a box: a shadow that only spreads, with no offset or blur, as a focused field
+ * has. Its colour is as seen on white; a see-through one also says what it is mixed from, the
+ * solid colour and its share in percent, so the worker can write it as a mix of a token.
+ */
+export interface StyleRing {
+	width: number;
+	colour: string;
+	solid?: string;
+	share?: number;
+}
+
+/** A field of the approved artboard: its accessible name, its placeholder, and if it holds the focus. */
+export interface FieldRead {
+	name: string;
+	placeholder?: string;
+	focused?: true;
+}
+
+/** What a colour paints: a fill, a line, text, an icon, a field's placeholder, or its ring. */
+export type ColourUse = 'background' | 'border' | 'text' | 'icon' | 'placeholder' | 'ring';
 
 /** One colour a part draws, with the app theme token of that value for the worker to write. */
 export interface ColourToken {
@@ -50,6 +73,8 @@ export interface ColourToken {
 	design?: string;
 	/** No token has it: the theme token of the nearest value, and that value. */
 	nearest?: { token: string; colour: string };
+	/** A ring: the percent of the colour that is mixed with transparent, when it is see-through. */
+	share?: number;
 }
 
 /** The style of a part's crop root, with the design element it was read from. */

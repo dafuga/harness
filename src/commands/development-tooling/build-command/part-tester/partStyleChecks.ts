@@ -2,7 +2,8 @@
 import type { ContractRow, PartRows } from '../buildPartRows.types';
 import { rowLabel } from './partOrder';
 import type { StyleEdge, StyleFacts, StyleMiss } from './partStyle.types';
-import { borderSides, borderWords, paddingWords, radiusWords, weightWords } from './partStyleWords';
+import { borderSides, borderWords, paddingWords, radiusWords } from './partStyleWords';
+import { ringWords, weightWords } from './partStyleWords';
 import type { RowFailure } from './partTester.types';
 import type { PageSight } from './partVisibility.types';
 
@@ -89,6 +90,27 @@ function textMisses(design: StyleFacts, built: StyleFacts): (StyleMiss | undefin
 }
 
 /**
+ * A field: the colour of its placeholder, as text is judged, and its ring: there, the design's
+ * width within 1px and its colour. Both are computed styles on either side, so no reach for
+ * anti-aliasing applies. A contract that names neither judges neither.
+ */
+function placeholderMiss(design: StyleFacts, built: StyleFacts): StyleMiss | undefined {
+	const [wanted, drawn] = [design.placeholder, built.placeholder];
+	if (!wanted || (drawn && sameColour(wanted, drawn))) return undefined;
+	const seen = drawn ? `placeholder colour ${drawn}` : 'no placeholder shown';
+	return [`placeholder colour ${wanted}`, seen];
+}
+
+function ringMiss(design: StyleFacts, built: StyleFacts): StyleMiss | undefined {
+	const [wanted, drawn] = [design.ring, built.ring];
+	if (!wanted) return undefined;
+	const same = drawn && Math.abs(wanted.width - drawn.width) <= 1;
+	return same && sameColour(wanted.colour, drawn.colour)
+		? undefined
+		: [ringWords(wanted), ringWords(drawn)];
+}
+
+/**
  * Pure: every property one built element draws differently from its design element. A box the
  * design paints is compared on its background, border, corners, padding and size; where the
  * built part paints no box, its missing background and border say so and the rest is left out.
@@ -105,7 +127,9 @@ export function styleMisses(design: StyleFacts, built: StyleFacts, sized = true)
 		borderMiss(design, built),
 		...(both ? boxed.map((miss) => miss(design, built)) : [])
 	];
-	return [...box, ...textMisses(design, built)].filter((miss): miss is StyleMiss => Boolean(miss));
+	const field = [placeholderMiss(design, built), ringMiss(design, built)];
+	const all = [...box, ...textMisses(design, built), ...field];
+	return all.filter((miss): miss is StyleMiss => Boolean(miss));
 }
 
 /** A row the page shows exactly once: only such a row stands for its design element. */
