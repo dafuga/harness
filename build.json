@@ -3312,7 +3312,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.1038192094,
   "taskBuild": {
@@ -3522,7 +3522,10 @@
           "Status chip"
         ],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.planning-collaboration-hub-reminders-top-bar",
+        "registered": "ddc0b7d4125a030b62bba25e80542d5d53c612f3",
+        "scaffold": "atomic"
       },
       {
         "name": "Summary and new reminder bar",
@@ -3619,6 +3622,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
