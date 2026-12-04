@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-lBDWpe/source
+
+ ✓ test/services/projects-sessions/tracker-host-watchdog.test.ts (2 tests) 2469ms
+   ✓ journals one idle nudge, escalates a stale pane and forwards its alert once to the primary CoS  1553ms
+   ✓ retains the legacy MB2 observed row while its pane is live and closes it without a provider launch  888ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  02:07:48
+   Duration  7.97s (transform 1.28s, setup 147ms, collect 1.75s, tests 2.47s, environment 0ms, prepare 31ms)
+
