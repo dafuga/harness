@@ -3,7 +3,7 @@ import {
 	ladderFrom,
 	parseTrackerModelSpec
 } from '../../../../utils/agents-providers/parseTrackerModelSpec';
-import { eyeAnswerSchema, eyePrompt } from './partEyePrompt';
+import { eyeAnswerSchema, eyePairPrompt } from './partEyePrompt';
 import type { EyeAsk, EyeLimits, EyeModel, EyeReviewer } from './partEyeReview.types';
 
 /** Who reviews a tier-1 fail unless another model is asked. */
@@ -68,7 +68,7 @@ export function modelEyeReviewer(
 			const result = await structuredDesignCall(cwd, {
 				...{ model, effort, budget: budgetUsd(), schema: eyeAnswerSchema },
 				// Blind unless asked: the two pictures and the definitions, no tier-1 row.
-				prompt: eyePrompt(rows ? pair.rows : undefined),
+				prompt: eyePairPrompt(pair, rows),
 				images: [pair.design, pair.built],
 				signal: AbortSignal.timeout(timeoutMs)
 			});
