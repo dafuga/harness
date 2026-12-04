@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "GamePreviewPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Game Views preview: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Game Views: phone"
+		}
+	]
+}
