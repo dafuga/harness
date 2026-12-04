@@ -1,0 +1,276 @@
+{
+	"id": "e75b5621470d9ca73c5b27f8a3776a1b52a129d8956098b18170424f017b48a9",
+	"schemaVersion": 1,
+	"componentSchemaVersion": 2,
+	"repository": "/home/harness/.local/state/tracker/managed/41b8de335806855bcd91f2a04679fae33c1330d21335a88d09d099daf984b715/eqgpe2-catalog-next",
+	"source": {
+		"commit": "f610800e8833c7720e9dd7fe4c39dd3efa98b0e4",
+		"tree": "05c637bae9e127dd3a7354d6e28067715f8fcfde",
+		"base": null
+	},
+	"profile": {
+		"id": "b1ac200134b5ecb6",
+		"platform": "linux",
+		"arch": "x64",
+		"cpu": "Intel(R) Core(TM) i7-8559U CPU @ 2.70GHz",
+		"cores": 8,
+		"memoryBytes": 67284983808,
+		"runtime": "bun 1.2.18"
+	},
+	"tools": [
+		{
+			"id": "harness",
+			"version": "0.1.5"
+		},
+		{
+			"id": "ffmpeg",
+			"version": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers"
+		},
+		{
+			"id": "ffprobe",
+			"version": "ffprobe version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2007-2024 the FFmpeg developers"
+		},
+		{
+			"id": "node",
+			"version": "v24.22.3"
+		},
+		{
+			"id": "git",
+			"version": "git version 2.53.0"
+		},
+		{
+			"id": "git-lfs",
+			"version": "git-lfs/3.7.1 (GitHub; linux amd64; go 1.25.0)"
+		},
+		{
+			"id": "cargo",
+			"version": "cargo 1.99.0 (5f94df478 2026-08-27)"
+		},
+		{
+			"id": "rustc",
+			"version": "rustc 1.99.0 (b940084d7 2026-09-28)"
+		},
+		{
+			"id": "playwright",
+			"version": "Version 1.63.0"
+		},
+		{
+			"id": "chromium",
+			"version": "chromium 153.0.8010.12 revision 1243"
+		},
+		{
+			"id": "wrangler",
+			"version": "4.149.0"
+		}
+	],
+	"startedAt": "2026-12-04T12:48:48.449Z",
+	"finishedAt": "2026-12-04T12:51:54.207Z",
+	"status": "failed",
+	"tests": [
+		{
+			"id": "component-catalog-previews:previews",
+			"kind": "e2e",
+			"runner": "command",
+			"target": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts explorer-shell-component-catalog.spec.ts",
+			"status": "passed",
+			"durationMs": 19111,
+			"log": {
+				"path": "logs/component-catalog-previews-previews.log",
+				"bytes": 522,
+				"sha256": "3a9d9024766e6da9968d60c70fde3d03a808ad3afbe4587afd1bd92e300b008e"
+			}
+		}
+	],
+	"scenarios": [
+		{
+			"id": "component-catalog-previews",
+			"status": "passed",
+			"testedRevision": "f610800e8833c7720e9dd7fe4c39dd3efa98b0e4",
+			"states": [
+				{
+					"id": "hub-component-planning-collaboration-hub-blockers-blocker-type-filter",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-planning-collaboration-hub-blockers-blocker-type-filter",
+							"viewport": "desktop",
+							"clip": {
+								"x": 12,
+								"y": 74,
+								"width": 896,
+								"height": 48
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/f610800e8833c7720e9dd7fe4c39dd3efa98b0e4/component-catalog-previews/previews/hub-component-planning-collaboration-hub-blockers-blocker-type-filter-desktop.png",
+							"sha256": "f073f2d8959e52d88c139d4ba63693117f3958ff80b3c9f82f8cde9f2bf8a932",
+							"bytes": 6976,
+							"capturedAt": "2026-12-04T12:51:50.873Z",
+							"server": {
+								"buildId": "08b517c88f742f7f67deff4dbc2a2e1e0807129d954fa6e6bed118d2a245414b",
+								"revision": "f610800e8833c7720e9dd7fe4c39dd3efa98b0e4"
+							}
+						},
+						{
+							"evidence": "profiles",
+							"kind": "benchmark",
+							"state": "hub-component-planning-collaboration-hub-blockers-blocker-type-filter",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/f610800e8833c7720e9dd7fe4c39dd3efa98b0e4/component-catalog-previews/previews/hub-component-planning-collaboration-hub-blockers-blocker-type-filter-profile.json",
+							"sha256": "7f1e50a8854c226aab5db14698cfc93512e864b0e4c45202faeecba0466d6b18",
+							"bytes": 807,
+							"capturedAt": "2026-12-04T12:51:50.873Z"
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-planning-collaboration-hub-blockers-blocker-type-filter",
+							"viewport": "tablet",
+							"clip": {
+								"x": 12,
+								"y": 74,
+								"width": 744,
+								"height": 48
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/f610800e8833c7720e9dd7fe4c39dd3efa98b0e4/component-catalog-previews/previews/hub-component-planning-collaboration-hub-blockers-blocker-type-filter-tablet.png",
+							"sha256": "dd8c05a9502f00db9e15b9181567c36bf1d8d3e4829bd4d53c9ed0a97efb8aba",
+							"bytes": 6889,
+							"capturedAt": "2026-12-04T12:51:50.875Z",
+							"server": {
+								"buildId": "08b517c88f742f7f67deff4dbc2a2e1e0807129d954fa6e6bed118d2a245414b",
+								"revision": "f610800e8833c7720e9dd7fe4c39dd3efa98b0e4"
+							}
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-planning-collaboration-hub-blockers-blocker-type-filter",
+							"viewport": "mobile",
+							"clip": {
+								"x": 12,
+								"y": 94,
+								"width": 366,
+								"height": 164
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/f610800e8833c7720e9dd7fe4c39dd3efa98b0e4/component-catalog-previews/previews/hub-component-planning-collaboration-hub-blockers-blocker-type-filter-mobile.png",
+							"sha256": "7de712080e4b2bafed296df15a6985fe17041bcf7b54982121e8be7093ad1798",
+							"bytes": 11462,
+							"capturedAt": "2026-12-04T12:51:50.879Z",
+							"server": {
+								"buildId": "08b517c88f742f7f67deff4dbc2a2e1e0807129d954fa6e6bed118d2a245414b",
+								"revision": "f610800e8833c7720e9dd7fe4c39dd3efa98b0e4"
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"gates": {
+		"snapshot": "passed",
+		"registry": "passed",
+		"ledger": "passed",
+		"tests": "passed",
+		"scenarios": "failed",
+		"reasons": "passed",
+		"budgets": "passed"
+	},
+	"failures": [
+		"Scoped to hub.component.planning-collaboration-hub-blockers-blocker-type-filter: only its scenario states ran, so this record is partial and never a full pass."
+	],
+	"components": [
+		{
+			"unit": "hub.component.planning-collaboration-hub-blockers-blocker-type-filter",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "eadfb6badb6efc79e5c8f91863b2b991c6e981084f5398cd8e4d846fbe0a664d",
+			"source": "96035204e7a842c80a82c61125e56e0dbe07aa18f173c4ee637e8a924af60ef8",
+			"contract": "573c9a92575e2aa39a362967e8fd214a0c1db60b7b67eb8f75052418b6d0e529",
+			"runtime": "1be1568540203f666008bceaffdccf0cd6cca318b1e6800e549ec41c12744771",
+			"files": [
+				{
+					"path": "packages/hub/src/components/planning-collaboration/HubBlockersBlockerTypeFilter.svelte",
+					"hash": "4bb55c0edceed32e9850dbb86ef7e748c9e2b6a5"
+				}
+			]
+		}
+	],
+	"measurements": [
+		{
+			"unit": "hub.component.planning-collaboration-hub-blockers-blocker-type-filter",
+			"metric": "latency-warm-ms",
+			"unitOfMeasure": "ms",
+			"value": 90.34439600000042,
+			"method": "Median of five real Chromium remounts after one warmup. Includes fixture, settling and browser-protocol overhead; not isolated component latency.",
+			"workload": "representative-browser-mount",
+			"target": "module",
+			"samples": 5,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "f610800e8833c7720e9dd7fe4c39dd3efa98b0e4",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.component.planning-collaboration-hub-blockers-blocker-type-filter",
+			"metric": "memory-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 27549404,
+			"method": "Chromium used JavaScript heap after the representative render and explicit garbage collection. Includes the fixture and Svelte runtime; not incremental allocation or peak RSS.",
+			"workload": "representative-browser-mount",
+			"target": "module",
+			"samples": 1,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "f610800e8833c7720e9dd7fe4c39dd3efa98b0e4",
+			"artifacts": []
+		}
+	],
+	"impact": {
+		"runtime": "module",
+		"expanded": false,
+		"changed": [],
+		"units": {
+			"direct": [],
+			"indirect": [],
+			"added": [],
+			"removed": []
+		},
+		"uncertain": []
+	},
+	"skippedBuilds": [
+		"reports",
+		"hub",
+		"planning",
+		"desktop-renderer",
+		"desktop-main",
+		"entity-preview"
+	],
+	"builds": [
+		{
+			"id": "shell-fixture",
+			"directory": "packages/reports/output/shell-fixture",
+			"buildId": "08b517c88f742f7f67deff4dbc2a2e1e0807129d954fa6e6bed118d2a245414b",
+			"files": 13
+		}
+	],
+	"budgets": {
+		"status": "passed",
+		"findings": []
+	},
+	"reasons": {
+		"status": "passed",
+		"entries": [],
+		"missing": []
+	}
+}

@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.planning-collaboration-hub-blockers-blocker-type-filter at desktop (3.8s)
+  ✓  2 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.planning-collaboration-hub-blockers-blocker-type-filter at tablet (3.1s)
+  ✓  3 tests/e2e/explorer-shell-component-catalog.spec.ts:86:3 › hub.component.planning-collaboration-hub-blockers-blocker-type-filter at mobile (3.0s)
+
+  3 passed (18.0s)
