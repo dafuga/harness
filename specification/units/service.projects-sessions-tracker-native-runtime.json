@@ -5,7 +5,7 @@
 	"kind": "service",
 	"title": "TrackerNativeRuntimeService",
 	"responsibility": "Compose Tracker node persistence, sync, dispatch, host watchdog, and operator services.",
-	"responsibilityOrigin": "derived",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"configControls": [
 		{
