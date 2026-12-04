@@ -39,6 +39,19 @@ export async function layoutMarks(layouts: LayoutMark[] = [], renderer: PartRend
 	return Promise.all(marked);
 }
 
+/** Shared layout parts checked at this viewport: phone-only layouts on phone, desktop on desktop. */
+export function layoutsAt(
+	layouts: LayoutMark[] | undefined,
+	viewportWidth: number,
+	name: string
+): LayoutMark[] | undefined {
+	if (name !== 'example' || !layouts?.length) return undefined;
+	const kept = layouts.filter((layout) =>
+		viewportWidth <= 480 ? layout.phoneOnly : !layout.phoneOnly
+	);
+	return kept.length ? kept : undefined;
+}
+
 /**
  * Pure: a part that draws its own copy of a shared layout part beside the shared component. Half
  * of the layout part's rows, or more, drawn outside the component's own elements is a copy: one
