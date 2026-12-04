@@ -1,0 +1,2156 @@
+{
+	"parts": [
+		{
+			"part": "PhoneConnectionDialog",
+			"rows": [
+				{
+					"id": "e51",
+					"box": {
+						"x": 600,
+						"y": 375,
+						"width": 472,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Computer awake · works while its screen is locked",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e55",
+					"box": {
+						"x": 618,
+						"y": 401,
+						"width": 454,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "2 projects · Plan and Change allowed",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 600,
+						"y": 447,
+						"width": 116,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "This phone:",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 728,
+						"y": 446,
+						"width": 344,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Priya's iPhone",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 600,
+						"y": 491,
+						"width": 116,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Key",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 728,
+						"y": 490,
+						"width": 344,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 882,
+						"y": 576,
+						"width": 115,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Disconnect",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 114,
+							"height": 38,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								18,
+								0,
+								18
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 882,
+						"y": 576,
+						"width": 115,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Disconnect",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 114,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 1008,
+						"y": 576,
+						"width": 83,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Sign out",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 1008,
+						"y": 576,
+						"width": 83,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Sign out",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 581,
+						"y": 290,
+						"width": 98,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "Connection",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 1063,
+						"y": 287,
+						"width": 32,
+						"height": 33
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e53",
+					"box": {
+						"x": 600,
+						"y": 380,
+						"width": 10,
+						"height": 11
+					},
+					"points": [
+						100,
+						50,
+						99,
+						57,
+						98,
+						65,
+						95,
+						73,
+						90,
+						80,
+						85,
+						86,
+						78,
+						91,
+						71,
+						96,
+						63,
+						98,
+						55,
+						100,
+						48,
+						100,
+						41,
+						99,
+						33,
+						97,
+						25,
+						94,
+						18,
+						89,
+						12,
+						83,
+						7,
+						76,
+						4,
+						69,
+						1,
+						61,
+						0,
+						54,
+						0,
+						46,
+						1,
+						39,
+						4,
+						31,
+						7,
+						24,
+						12,
+						17,
+						18,
+						11,
+						25,
+						6,
+						33,
+						3,
+						41,
+						1,
+						48,
+						0,
+						55,
+						0,
+						63,
+						2,
+						71,
+						4,
+						78,
+						9,
+						85,
+						14,
+						90,
+						20,
+						95,
+						27,
+						98,
+						35,
+						99,
+						43,
+						100,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>",
+					"by": "Computer awake · works while its screen is lo..."
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 1071,
+						"y": 295,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>",
+					"by": "Connection"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e43",
+					"box": {
+						"x": 556,
+						"y": 268,
+						"width": 560,
+						"height": 364
+					},
+					"rows": [
+						"e51",
+						"e55",
+						"e58",
+						"e59",
+						"e61",
+						"e62",
+						"e64",
+						"e65",
+						"e45",
+						"e46"
+					]
+				},
+				{
+					"id": "e50",
+					"box": {
+						"x": 581,
+						"y": 358,
+						"width": 510,
+						"height": 182
+					},
+					"rows": [
+						"e51",
+						"e55",
+						"e58",
+						"e59",
+						"e61",
+						"e62"
+					]
+				}
+			],
+			"region": {
+				"x": 556,
+				"y": 268,
+				"width": 560,
+				"height": 364
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Connection",
+						"box": {
+							"x": 16,
+							"y": 32,
+							"width": 108,
+							"height": 23
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Computer awake · works while its screen is locked",
+						"box": {
+							"x": 51,
+							"y": 114,
+							"width": 276,
+							"height": 37
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "2 projects · Plan and Change allowed",
+						"box": {
+							"x": 33,
+							"y": 169,
+							"width": 238,
+							"height": 17
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "This phone:",
+						"box": {
+							"x": 33,
+							"y": 218,
+							"width": 72,
+							"height": 16
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Priya's iPhone",
+						"box": {
+							"x": 33,
+							"y": 238,
+							"width": 113,
+							"height": 20
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Key",
+						"box": {
+							"x": 33,
+							"y": 291,
+							"width": 23,
+							"height": 16
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31",
+						"box": {
+							"x": 33,
+							"y": 315,
+							"width": 287,
+							"height": 38
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Disconnect",
+						"box": {
+							"x": 152,
+							"y": 489,
+							"width": 86,
+							"height": 18
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Sign out",
+						"box": {
+							"x": 164,
+							"y": 545,
+							"width": 62,
+							"height": 18
+						}
+					},
+					{
+						"id": "p1",
+						"kind": "control",
+						"role": "dialog",
+						"value": "Connection",
+						"box": {
+							"x": 0,
+							"y": 0,
+							"width": 390,
+							"height": 600
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "control",
+						"role": "button",
+						"value": "Close",
+						"box": {
+							"x": 330,
+							"y": 22,
+							"width": 44,
+							"height": 44
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "control",
+						"role": "button",
+						"value": "Disconnect",
+						"box": {
+							"x": 16,
+							"y": 474,
+							"width": 358,
+							"height": 48
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "control",
+						"role": "button",
+						"value": "Sign out",
+						"box": {
+							"x": 16,
+							"y": 532,
+							"width": 358,
+							"height": 44
+						}
+					}
+				],
+				"absent": [],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 341,
+							"y": 33,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							2,
+							0,
+							11,
+							9,
+							20,
+							17,
+							28,
+							26,
+							37,
+							35,
+							46,
+							43,
+							54,
+							52,
+							63,
+							61,
+							72,
+							70,
+							80,
+							78,
+							89,
+							87,
+							98,
+							96,
+							98,
+							4,
+							89,
+							13,
+							80,
+							22,
+							72,
+							30,
+							63,
+							39,
+							54,
+							48,
+							46,
+							57,
+							37,
+							65,
+							28,
+							74,
+							20,
+							83,
+							11,
+							91,
+							2,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
+						"by": "Connection"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 33,
+							"y": 117,
+							"width": 10,
+							"height": 10
+						},
+						"points": [
+							100,
+							50,
+							100,
+							56,
+							99,
+							62,
+							97,
+							68,
+							94,
+							74,
+							90,
+							80,
+							86,
+							85,
+							81,
+							89,
+							75,
+							93,
+							69,
+							96,
+							63,
+							98,
+							57,
+							99,
+							51,
+							100,
+							46,
+							100,
+							40,
+							99,
+							33,
+							97,
+							27,
+							95,
+							22,
+							91,
+							16,
+							87,
+							12,
+							82,
+							8,
+							77,
+							5,
+							71,
+							2,
+							65,
+							1,
+							59,
+							0,
+							53,
+							0,
+							47,
+							1,
+							41,
+							2,
+							35,
+							5,
+							29,
+							8,
+							23,
+							12,
+							18,
+							16,
+							13,
+							22,
+							9,
+							27,
+							5,
+							33,
+							3,
+							40,
+							1,
+							46,
+							0,
+							51,
+							0,
+							57,
+							1,
+							63,
+							2,
+							69,
+							4,
+							75,
+							7,
+							81,
+							11,
+							86,
+							15,
+							90,
+							20,
+							94,
+							26,
+							97,
+							32,
+							99,
+							38,
+							100,
+							44,
+							100,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"5\"/></svg>",
+						"by": "Computer awake · works while its screen is lo..."
+					}
+				],
+				"ground": {
+					"width": 390,
+					"height": 600,
+					"background": [
+						242,
+						245,
+						250
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								242,
+								245,
+								250
+							],
+							"share": 0.956
+						}
+					],
+					"frame": {
+						"sides": [
+							"top"
+						],
+						"colour": [
+							213,
+							217,
+							222
+						]
+					},
+					"content": {
+						"x": 16,
+						"y": 9,
+						"width": 358,
+						"height": 554
+					},
+					"ink": 9725.7
+				},
+				"shares": [
+					{
+						"part": "Connection details",
+						"rows": [
+							"p2",
+							"p3",
+							"p4",
+							"p5",
+							"p6",
+							"p7"
+						]
+					},
+					{
+						"part": "Connection actions",
+						"rows": [
+							"p8",
+							"p9"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Connection details",
+			"box": {
+				"x": 581,
+				"y": 358,
+				"width": 510,
+				"height": 182
+			},
+			"rows": [
+				{
+					"id": "e51",
+					"box": {
+						"x": 600,
+						"y": 375,
+						"width": 472,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Computer awake · works while its screen is locked",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e55",
+					"box": {
+						"x": 618,
+						"y": 401,
+						"width": 454,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "2 projects · Plan and Change allowed",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 600,
+						"y": 447,
+						"width": 116,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "This phone:",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 728,
+						"y": 446,
+						"width": 344,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Priya's iPhone",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 600,
+						"y": 491,
+						"width": 116,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Key",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 728,
+						"y": 490,
+						"width": 344,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e53",
+					"box": {
+						"x": 600,
+						"y": 380,
+						"width": 10,
+						"height": 11
+					},
+					"points": [
+						100,
+						50,
+						99,
+						57,
+						98,
+						65,
+						95,
+						73,
+						90,
+						80,
+						85,
+						86,
+						78,
+						91,
+						71,
+						96,
+						63,
+						98,
+						55,
+						100,
+						48,
+						100,
+						41,
+						99,
+						33,
+						97,
+						25,
+						94,
+						18,
+						89,
+						12,
+						83,
+						7,
+						76,
+						4,
+						69,
+						1,
+						61,
+						0,
+						54,
+						0,
+						46,
+						1,
+						39,
+						4,
+						31,
+						7,
+						24,
+						12,
+						17,
+						18,
+						11,
+						25,
+						6,
+						33,
+						3,
+						41,
+						1,
+						48,
+						0,
+						55,
+						0,
+						63,
+						2,
+						71,
+						4,
+						78,
+						9,
+						85,
+						14,
+						90,
+						20,
+						95,
+						27,
+						98,
+						35,
+						99,
+						43,
+						100,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>",
+					"by": "Computer awake · works while its screen is lo..."
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e50",
+					"box": {
+						"x": 581,
+						"y": 358,
+						"width": 510,
+						"height": 182
+					},
+					"rows": [
+						"e51",
+						"e55",
+						"e58",
+						"e59",
+						"e61",
+						"e62"
+					]
+				}
+			],
+			"style": {
+				"id": "e50",
+				"width": 510,
+				"height": 181,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(217,213,196)"
+				},
+				"radius": 10,
+				"padding": [
+					16,
+					18,
+					16,
+					18
+				]
+			},
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Computer awake · works while its screen is locked",
+						"box": {
+							"x": 51,
+							"y": 114,
+							"width": 276,
+							"height": 37
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "2 projects · Plan and Change allowed",
+						"box": {
+							"x": 33,
+							"y": 169,
+							"width": 238,
+							"height": 17
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "This phone:",
+						"box": {
+							"x": 33,
+							"y": 218,
+							"width": 72,
+							"height": 16
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Priya's iPhone",
+						"box": {
+							"x": 33,
+							"y": 238,
+							"width": 113,
+							"height": 20
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Key",
+						"box": {
+							"x": 33,
+							"y": 291,
+							"width": 23,
+							"height": 16
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31",
+						"box": {
+							"x": 33,
+							"y": 315,
+							"width": 287,
+							"height": 38
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Connection actions",
+			"box": {
+				"x": 557,
+				"y": 559,
+				"width": 558,
+				"height": 72
+			},
+			"rows": [
+				{
+					"id": "e64",
+					"box": {
+						"x": 882,
+						"y": 576,
+						"width": 115,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Disconnect",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 114,
+							"height": 38,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								18,
+								0,
+								18
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 882,
+						"y": 576,
+						"width": 115,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Disconnect",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 114,
+							"height": 38
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 1008,
+						"y": 576,
+						"width": 83,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Sign out",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 1008,
+						"y": 576,
+						"width": 83,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Sign out",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"style": {
+				"id": "e63",
+				"width": 558,
+				"height": 71,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(217,213,196)"
+					}
+				},
+				"padding": [
+					16,
+					24,
+					16,
+					24
+				]
+			},
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 600,
+				"rows": [
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Disconnect",
+						"box": {
+							"x": 152,
+							"y": 489,
+							"width": 86,
+							"height": 18
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Sign out",
+						"box": {
+							"x": 164,
+							"y": 545,
+							"width": 62,
+							"height": 18
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "control",
+						"role": "button",
+						"value": "Disconnect",
+						"box": {
+							"x": 16,
+							"y": 474,
+							"width": 358,
+							"height": 48
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "control",
+						"role": "button",
+						"value": "Sign out",
+						"box": {
+							"x": 16,
+							"y": 532,
+							"width": 358,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 556,
+				"y": 268,
+				"width": 560,
+				"height": 364
+			},
+			"rows": [
+				{
+					"id": "e45",
+					"box": {
+						"x": 581,
+						"y": 290,
+						"width": 98,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "Connection",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 1063,
+						"y": 287,
+						"width": 32,
+						"height": 33
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 900
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 556,
+					"y": 339,
+					"width": 560,
+					"height": 293
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e47",
+					"box": {
+						"x": 1071,
+						"y": 295,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>",
+					"by": "Connection"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e43",
+					"box": {
+						"x": 556,
+						"y": 268,
+						"width": 560,
+						"height": 364
+					},
+					"rows": [
+						"e45",
+						"e46"
+					]
+				}
+			],
+			"style": {
+				"id": "e43",
+				"width": 560,
+				"height": 363,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(217,213,196)"
+				},
+				"radius": 14
+			},
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 557,
+				"y": 269,
+				"width": 558,
+				"height": 70
+			},
+			"rows": [
+				{
+					"id": "e45",
+					"box": {
+						"x": 581,
+						"y": 290,
+						"width": 98,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "Connection",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 1063,
+						"y": 287,
+						"width": 32,
+						"height": 33
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 900
+			},
+			"icons": [
+				{
+					"id": "e47",
+					"box": {
+						"x": 1071,
+						"y": 295,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e44",
+				"width": 558,
+				"height": 69,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(217,213,196)"
+					}
+				},
+				"padding": [
+					18,
+					20,
+					18,
+					24
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"picture": "layout-2.png"
+		},
+		{
+			"part": "Details list",
+			"box": {
+				"x": 600,
+				"y": 433,
+				"width": 472,
+				"height": 90
+			},
+			"rows": [
+				{
+					"id": "e58",
+					"box": {
+						"x": 600,
+						"y": 447,
+						"width": 116,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "This phone:",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 728,
+						"y": 446,
+						"width": 344,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Priya's iPhone",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 600,
+						"y": 491,
+						"width": 116,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Key",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 728,
+						"y": 490,
+						"width": 344,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Details row",
+			"box": {
+				"x": 600,
+				"y": 433,
+				"width": 472,
+				"height": 45
+			},
+			"rows": [
+				{
+					"id": "e58",
+					"box": {
+						"x": 600,
+						"y": 447,
+						"width": 116,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "This phone:",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 728,
+						"y": 446,
+						"width": 344,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Priya's iPhone",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e57",
+				"width": 472,
+				"height": 45,
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(217,213,196)"
+					}
+				},
+				"padding": [
+					12,
+					0,
+					12,
+					0
+				],
+				"background": "rgb(250,252,254)"
+			},
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Label value pair",
+			"box": {
+				"x": 600,
+				"y": 446,
+				"width": 472,
+				"height": 20
+			},
+			"rows": [
+				{
+					"id": "e58",
+					"box": {
+						"x": 600,
+						"y": 447,
+						"width": 116,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "This phone:",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 728,
+						"y": 446,
+						"width": 344,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Priya's iPhone",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Close icon button",
+			"box": {
+				"x": 1063,
+				"y": 287,
+				"width": 32,
+				"height": 33
+			},
+			"rows": [
+				{
+					"id": "e46",
+					"box": {
+						"x": 1063,
+						"y": 287,
+						"width": 32,
+						"height": 33
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e47",
+					"box": {
+						"x": 1071,
+						"y": 295,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Disconnect button",
+			"box": {
+				"x": 882,
+				"y": 576,
+				"width": 115,
+				"height": 39
+			},
+			"rows": [
+				{
+					"id": "e64",
+					"box": {
+						"x": 882,
+						"y": 576,
+						"width": 115,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Disconnect",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 882,
+						"y": 576,
+						"width": 115,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Disconnect",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 114,
+							"height": 38
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e64",
+				"width": 114,
+				"height": 38,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					18,
+					0,
+					18
+				],
+				"colour": "rgb(26,35,48)",
+				"fontSize": 14,
+				"fontWeight": 600
+			},
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Sign out button",
+			"box": {
+				"x": 1008,
+				"y": 576,
+				"width": 83,
+				"height": 39
+			},
+			"rows": [
+				{
+					"id": "e65",
+					"box": {
+						"x": 1008,
+						"y": 576,
+						"width": 83,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Sign out",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 1008,
+						"y": 576,
+						"width": 83,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Sign out",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"style": {
+				"id": "e65",
+				"colour": "rgb(111,118,131)",
+				"fontSize": 14,
+				"fontWeight": 500
+			},
+			"picture": "shared-5.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Linked computer connection reader",
+			"description": "Reads this phone's connection to its linked computer: whether the computer is awake, how many projects it can reach, and the granted access level. Shared by the dialog's status line and details.",
+			"usedBy": [
+				"PhoneConnectionDialog"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Connection summary formatter",
+			"description": "Pure helper that turns the awake state, project count and access level into the one-line summary shown under the title.",
+			"usedBy": [
+				"PhoneConnectionDialog"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Device key fingerprint helper",
+			"description": "Reads this phone's device key from browser storage and formats it into grouped hex segments for display.",
+			"usedBy": [
+				"PhoneConnectionDialog"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Disconnect and sign-out actions",
+			"description": "Mutation actions that remove this phone's link to the computer and end the signed-in browser session, each reporting pending and failure state back to the dialog.",
+			"usedBy": [
+				"PhoneConnectionDialog"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Connection dialog open/close controller",
+			"description": "Owns the dialog's open and closed state, closes it on success or Escape, and guards against closing while a disconnect or sign-out is in flight.",
+			"usedBy": [
+				"PhoneConnectionDialog"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "cd59659b405e1c81554659f8e07cabe07e095644",
+		"viewport": {
+			"width": 1440,
+			"height": 900
+		},
+		"elements": 65,
+		"scheme": "body-document-order"
+	},
+	"pageName": "PhoneConnectionDialog",
+	"viewport": {
+		"width": 1440,
+		"height": 900
+	}
+}
