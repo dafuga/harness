@@ -19,7 +19,9 @@ const stage = z.object({
 	minutes: z.number().nonnegative(),
 	queuedMinutes: z.number().nonnegative().optional(),
 	costUsd: z.number().nonnegative(),
-	cause: z.enum(['code', 'contract', 'budget', 'spawn', 'compat', 'auth', 'infra']).optional(),
+	cause: z
+		.enum(['code', 'contract', 'budget', 'spawn', 'compat', 'auth', 'infra', 'differs'])
+		.optional(),
 	way: way.optional(),
 	step: ladderStep.optional(),
 	computer: z.string().optional()
@@ -32,7 +34,8 @@ const ran = z.object({
 });
 const part = z.object({
 	name: z.string(),
-	kind: z.enum(['component', 'section', 'page']),
+	kind: z.enum(['layout', 'component', 'section', 'page']),
+	existing: z.object({ match: z.string().optional() }).optional(),
 	component: z.string(),
 	description: z.string(),
 	image: z.string().nullable().optional(),
@@ -95,10 +98,15 @@ export const taskBuildSchema = z.object({
 			rows: z.string(),
 			hash: z.string(),
 			out: z.string(),
-			libs: z.string().optional()
+			libs: z.string().optional(),
+			notes: z.array(z.string()).optional()
 		})
 		.optional(),
 	reuse: z.object({ file: z.string(), units: z.array(reuseUnit) }).optional(),
 	selected: z.array(z.string()).min(1).optional(),
+	dropped: z
+		.array(z.object({ part: z.string(), reason: z.string(), target: z.string() }))
+		.optional(),
+	sheet: z.object({ path: z.string().optional(), reason: z.string().optional() }).optional(),
 	parts: z.array(part)
 });

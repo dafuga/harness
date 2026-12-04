@@ -8,6 +8,8 @@ import type {
 	PartRowsInput
 } from './buildPartRows.types';
 import { designTree, elementRole } from './buildDesignTree';
+import { shellRows } from './buildLayoutRows';
+import { onBoard } from './buildLayoutSlot';
 import { frameFields, partFrames, partSlots, slotFields } from './buildPartSlots';
 
 const controls = new Set([
@@ -47,14 +49,19 @@ function citedIds(usedBy: string[]) {
  * (the page) holds the rows of the parts that name it in "used by". A data row is attached to the
  * rows it cites by element id; one that cites no part's element stays a page row. A part the
  * design draws between another part's crop pieces becomes that part's slot. A frame is asked for
- * no row: its crop shows the content of a part built on it, which it takes as `children`.
+ * no row: its crop shows the content of a part built on it, which it takes as `children`. A
+ * shared layout part with a content slot is asked for no row the design draws in that slot.
  */
 export function buildPartRows(input: PartRowsInput): BuildRows {
 	const tree = designTree(input.elements);
+	const plan = [...input.main, ...input.shared];
+	// A layout part of another artboard is not in this tree: its row gives its box, and no row.
+	const off = new Map(plan.filter(onBoard).map((part) => [part.name, part.rect]));
+	const visual = input.visual.filter((part) => !off.has(part.name));
 	const cited = input.data.map((row) => ({ row, ids: citedIds(row.usedBy) }));
 	const held = new Set<string>();
 	const rooted = new Map<string, ContractRow[]>();
-	for (const part of input.visual.filter((row) => row.elementIds.length)) {
+	for (const part of visual.filter((row) => row.elementIds.length)) {
 		const elements = [...new Set(part.elementIds.flatMap(tree.under))];
 		for (const element of elements) held.add(element.id);
 		const rows = elements.flatMap(elementRows).map((row) => {
@@ -63,19 +70,26 @@ export function buildPartRows(input: PartRowsInput): BuildRows {
 		});
 		rooted.set(part.name, rows);
 	}
-	const plan = [...input.main, ...input.shared];
-	const roots = new Map(input.visual.map((part) => [part.name, part.elementIds]));
+	const roots = new Map(visual.map((part) => [part.name, part.elementIds]));
 	const box = (name: string) =>
 		union((roots.get(name) ?? []).flatMap((id) => tree.byId.get(id)?.rect ?? []));
-	const boxes = new Map(plan.map((part) => [part.name, box(part.name)]));
-	const places = partSlots(input);
-	const frames = partFrames(input);
-	const parts: PartRows[] = plan.map((part) => ({
-		part: part.name,
-		box: boxes.get(part.name),
-		rows: frames.has(part.name) ? [] : (rooted.get(part.name) ?? composed(plan, rooted, part.name)),
-		...frameFields(frames, boxes, part.name, slotFields(places, boxes, part.name))
-	}));
+	const boxes = new Map(plan.map((part) => [part.name, off.get(part.name) ?? box(part.name)]));
+	const places = partSlots({ ...input, visual });
+	const frames = partFrames({ ...input, visual });
+	const fields = (name: string) =>
+		frameFields(frames, boxes, name, slotFields(places, boxes, name));
+	const parts = plan.map((part) => {
+		const own = rooted.get(part.name) ?? composed(plan, rooted, part.name);
+		const rows = frames.has(part.name) ? [] : own;
+		const read: PartRows = {
+			part: part.name,
+			box: boxes.get(part.name),
+			rows,
+			...fields(part.name)
+		};
+		// A layout part with a slot keeps the rows of its own region; its users are told of it.
+		return shellRows(read, part, plan);
+	});
 	const page = cited.filter(({ ids }) => ![...ids].some((id) => held.has(id)));
 	return { parts, page: page.map(({ row }) => row) };
 }

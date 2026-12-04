@@ -4,6 +4,7 @@ import { editIntro, editRules, variantRules } from './buildChangeBrief';
 import { briefFactsLimit, partFacts, partFactsPath } from './buildPartFacts';
 import type { PartRows } from './buildPartRows.types';
 import { reuseBrief, scaffoldBrief, sourcesRule } from './buildScaffoldBrief';
+import { shellBrief } from './buildShellBrief';
 import { slotBrief } from './buildSlotBrief';
 import { showsNoText } from './part-tester/partOwnText';
 import { declaredProps } from './partProps';
@@ -13,7 +14,7 @@ const list = (parts: PlanPart[]) =>
 	parts.map((part) => `- ${part.name}: ${part.description}`).join('\n') || '- none';
 
 const propsRule =
-	'Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop.';
+	"Props: the plan lists page data by element, not by part, so nothing the crop shows is fixed content. Every text, label, count, date, name and on/off state in it is example data: take each as a typed prop through $props(), without a default, so the part that composes this one passes the real value. Take repeated rows as one array prop. When the description names multiple status, selected/unselected or colour variants (such as badges, dots, chips, tabs or highlighted cards), also accept an optional `tone` prop ('default' | 'error' | 'warning' | 'primary' | 'success' | 'info', using the matching --hx-color-* tokens and defaulting to the crop's tone) or `selected?: boolean` prop (defaulting to the crop's state) and forward them from composing parts; let pills and badges size from their padding rather than hardcoding the example label's width as `min-width`, and never shorten a button's accessible name with `aria-label` when its visible text (label + count) already names it.";
 
 const cropRule =
 	"This path is relative to your task's working folder, where the file is committed: open it there. Everything this task needs is inside that folder; never search the disk outside it (no find or ls on /, the home folder or other checkouts).";
@@ -72,7 +73,7 @@ export function buildTaskBrief(
 			...(part.image ? [`Design crop: ${plan.folder}/${part.image}\n${cropRule}`] : []),
 			...layoutTargets(plan, part),
 			`Composes: ${composes(build, part, landed)}`,
-			...(rows ? slotBrief(build, rows) : []),
+			...(rows ? [...slotBrief(build, rows), ...shellBrief(build, rows)] : []),
 			page ? `Data it shows:\n${list(plan.data)}` : propsRule,
 			...(edit ? editRules(plan, part) : newRules(build, part, listed)),
 			...(rows ? rowsBrief(plan, part, rows, filed) : []),

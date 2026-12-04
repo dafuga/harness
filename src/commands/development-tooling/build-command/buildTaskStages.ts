@@ -4,6 +4,7 @@ import { codePart, contracts, failure, refuse } from './buildTaskPart';
 import { buildBudget, pooled } from './buildTaskPool';
 import { activeParts } from './buildTaskSelect';
 import { built, passed, readyParts, taskWaves, waveNote } from './buildTaskWaves';
+import type { BuildSheetRecord } from './buildSheet.types';
 import type { BuildPart, PublishedPlan, TaskBuildPorts } from './buildTask.types';
 import type { SaveReceipt, TaskRun } from './buildTaskRun.types';
 import type { LiveReceipt } from './liveReceipt.types';
@@ -26,8 +27,24 @@ export async function runTaskBuild(
 	const waves = taskWaves(scope);
 	if (await prepare(run, scope)) await runWavesWithRequeue(run, scope, waves);
 	receipt.status = buildOutcome(run.build.parts, scope);
+	const sheet = await buildSheet(run);
+	if (sheet) run.build.sheet = sheet;
 	await run.save();
 	return receipt;
+}
+
+/**
+ * One picture of every part's design crop beside what was built, on a pass and on a blocked
+ * build alike. It is a report: failing to draw it records why and never changes the verdict.
+ */
+async function buildSheet({ build, plan, ports }: TaskRun): Promise<BuildSheetRecord | undefined> {
+	if (!ports.sheet) return undefined;
+	try {
+		return { path: await ports.sheet(build, plan) };
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		return { reason: reason.split('\n')[0].slice(0, 300) };
+	}
 }
 
 async function runWavesWithRequeue(run: TaskRun, scope: BuildPart[], waves: BuildPart[][]) {
@@ -83,7 +100,9 @@ function newRun(
 /** Before the first wave: the feature, every unregistered target in one commit, unlanded parts. */
 async function prepare(run: TaskRun, scope: BuildPart[]) {
 	const { receipt, build, plan, ports } = run;
-	const pending = scope.filter((part) => !part.reused && !part.module);
+	// An existing layout component, or one this build may not make, is no target: nothing is written.
+	const held = (part: BuildPart) => part.existing ?? (part.kind === 'layout' && part.refusal);
+	const pending = scope.filter((part) => !part.reused && !part.module && !held(part));
 	const started = ports.now();
 	receipt.status = 'registering-target';
 	try {
@@ -94,7 +113,8 @@ async function prepare(run: TaskRun, scope: BuildPart[]) {
 		}
 		if (pending.length) await register(run, pending, started);
 		// Rows and tester are fixed here, before any worker starts; a resumed build keeps them.
-		build.judge ??= await ports.judge(plan);
+		// A build of selected parts is gated on them and on what they use, not on the whole page.
+		build.judge ??= await ports.judge(plan, { target: build.target, parts: build.selected });
 		build.reuse ??= await reusable(run);
 		await land(run, scope.filter(built));
 	} catch (error) {
@@ -129,7 +149,9 @@ async function register(run: TaskRun, pending: BuildPart[], started: number) {
 /** The registered components the page's package can import, listed and committed once. */
 function reusable({ receipt, build, plan, ports }: TaskRun) {
 	const components = receipt.inventory?.components ?? [];
-	const skip = build.parts.map((part) => part.target);
+	// A dropped layout part is no part of the build, and none is told to import one that exists.
+	const gone = (build.dropped ?? []).map((part) => part.target);
+	const skip = [...build.parts.map((part) => part.target), ...gone];
 	return ports.reuse?.({ plan, target: build.target, components, skip });
 }
 
@@ -141,7 +163,8 @@ async function buildWave(run: TaskRun, ready: BuildPart[], label: string) {
 	const before = new Map(ready.map((part) => [part, part.stages.length]));
 	const queued: BuildPart[] = [];
 	for (const part of ready)
-		if (passed(part, 'contracts') || (await contracts(run, part))) queued.push(part);
+		if (part.existing || passed(part, 'contracts') || (await contracts(run, part)))
+			queued.push(part);
 	await pooled(queued, build.concurrency!, (part) => codePart(run, part));
 	await land(run, ready.filter(built));
 	const parts = ready.map((part) => ({ part, rows: part.stages.slice(before.get(part)) }));

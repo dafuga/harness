@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-04T04:18:11.729Z","name":"sbk6ze-part-background","goal":"Fail boxed and layout parts whose built standalone background misses their design surface (beige vs blue-grey) and inherit parent surface fill into style tokens","template":"bug-fix","templateLineage":["bug-fix"]}

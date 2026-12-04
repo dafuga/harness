@@ -11,7 +11,7 @@ const fromHere = (from: string, to: string) => {
 	return path.startsWith('.') ? path : './' + path;
 };
 
-const levels = { component: 'molecule', section: 'organism' } as const;
+const levels = { component: 'molecule', section: 'organism', layout: 'organism' } as const;
 
 /** Pure: the tier the generator gives a part: a shared part is a molecule, a section an organism. */
 export const scaffoldTier = (kind: PartScaffoldInput['kind']): 'page' | 'molecule' | 'organism' =>

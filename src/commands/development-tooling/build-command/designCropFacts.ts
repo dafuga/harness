@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
-import { elementUnion } from './designCropCandidates';
+import { elementUnion } from './designCropUnion';
 import type { CropRect, Elements } from './designCropCandidates.types';
 import type { Row } from './reviewDesignCrops.types';
 export const cropProblem = z.enum(['none', 'empty', 'clipped', 'unrelated', 'extra']);

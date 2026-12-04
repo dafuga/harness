@@ -1,8 +1,71 @@
 // @harness-uid u_kw7hf3onif
-import { chromium } from '@playwright/test';
+import { chromium, type Page } from '@playwright/test';
+import type { DesignBox } from '../buildPartRows.types';
+import type { LayoutCopy, LayoutMark } from './partLayout.types';
+import type { BoardShot, ProofShot } from './partPicture.types';
+import { slotMark } from './partShell';
 import { partSightGlobal } from './partSightScript';
 import type { PartLook, PartPage } from './partTester.types';
-import type { PageSight, WantedRow } from './partVisibility.types';
+import type { Edges, PageSight, WantedRow } from './partVisibility.types';
+
+/**
+ * The built part alone, as its design crop shows it: on the colour the crop has around the
+ * part and with the same room on each side. Gives the part's own box inside the saved picture.
+ * A part without a box of its own, the page, is pictured as the viewport shows it.
+ */
+async function proofPicture(
+	page: Page,
+	{ shot, room, backdrop, whole, own }: ProofShot,
+	built: () => Promise<PageSight['built']>
+): Promise<DesignBox | undefined> {
+	const view = page.viewportSize();
+	if (whole && view) {
+		await page.screenshot({ path: shot });
+		return { x: 0, y: 0, ...view };
+	}
+	await page.evaluate(
+		([pad, back]) => {
+			const part = globalThis.document.querySelector<HTMLElement>('#part');
+			if (part) part.style.margin = `${pad}px`;
+			for (const el of [globalThis.document.documentElement, globalThis.document.body])
+				if (back) el.style.setProperty('background', back, 'important');
+		},
+		[Math.max(...room), backdrop ?? ''] as const
+	);
+	const edges = await built();
+	if (!edges) return undefined;
+	// A shell's own region lies where its design has it inside what the shell rendered.
+	const [left, top] = [Math.floor(edges[0]) + (own?.x ?? 0), Math.floor(edges[1]) + (own?.y ?? 0)];
+	const [width, height] = own
+		? [own.width, own.height]
+		: [Math.ceil(edges[2]) - left, Math.ceil(edges[3]) - top];
+	const clip = {
+		...{ x: left - room[0], y: top - room[1] },
+		...{ width: width + room[0] + room[2], height: height + room[1] + room[3] }
+	};
+	await page.screenshot({ path: shot, clip, fullPage: true });
+	return { x: room[0], y: room[1], width, height };
+}
+
+/** Where the page shows the placeholder child a layout was passed; null when it shows none. */
+const slotEdges = (page: Page) =>
+	page.evaluate((mark): Edges | null => {
+		const rect = globalThis.document.querySelector(`[${mark}]`)?.getBoundingClientRect();
+		return rect?.width && rect.height ? [rect.left, rect.top, rect.right, rect.bottom] : null;
+	}, slotMark);
+
+/** The rows of shared layout parts the page draws outside the shared component's own elements. */
+const copies = (page: Page, layouts: LayoutMark[]) =>
+	page.evaluate(
+		([name, asked]) =>
+			(
+				globalThis as unknown as Record<
+					string,
+					{ layoutCopies(layouts: LayoutMark[]): LayoutCopy[] }
+				>
+			)[name].layoutCopies(asked),
+		[partSightGlobal, layouts] as const
+	);
 
 /** Real Chromium with the in-page functions: each look is a fresh page of static markup. */
 export async function openPartPage(script: string, libs?: string): Promise<PartPage> {
@@ -12,28 +75,47 @@ export async function openPartPage(script: string, libs?: string): Promise<PartP
 	>;
 	const browser = await chromium.launch({ env });
 	return {
-		async look({ html, viewport, rows, values, shot, whole, loose }: PartLook): Promise<PageSight> {
+		async look({ html, viewport, rows, values, shot, whole, loose, proof, layouts }: PartLook) {
 			const context = await browser.newContext({ viewport });
 			try {
 				const page = await context.newPage();
 				await page.setContent(html, { waitUntil: 'load' });
 				await page.addScriptTag({ content: script });
-				const sight = await page.evaluate(
-					([name, wanted, given, texts]) =>
-						(
-							globalThis as unknown as Record<
-								string,
-								{ sightPage(rows: WantedRow[], values: string[], loose: string[]): PageSight }
-							>
-						)[name].sightPage(wanted, given, texts),
-					[partSightGlobal, rows, values, loose ?? []] as const
-				);
+				const see = (wanted: WantedRow[], given: string[], texts: string[]) =>
+					page.evaluate(
+						([name, ...asked]) =>
+							(
+								globalThis as unknown as Record<
+									string,
+									{ sightPage(rows: WantedRow[], values: string[], loose: string[]): PageSight }
+								>
+							)[name].sightPage(...asked),
+						[partSightGlobal, wanted, given, texts] as const
+					);
+				const sight = await see(rows, values, loose ?? []);
 				const picture = whole
 					? page.screenshot({ path: shot, fullPage: true })
 					: page.locator('#part').screenshot({ path: shot, timeout: 5000 });
 				// A part that draws nothing has no picture; its rows already say so.
 				await picture.catch(() => undefined);
-				return sight;
+				if (layouts?.length) sight.copies = await copies(page, layouts);
+				if (html.includes(slotMark)) sight.slot = await slotEdges(page);
+				if (!proof) return sight;
+				const built = async () => (await see([], [], [])).built;
+				const box = await proofPicture(page, proof, built).catch(() => undefined);
+				return { ...sight, ...(box ? { pictured: box } : {}) };
+			} finally {
+				await context.close();
+			}
+		},
+		async board({ html, viewport, clip, shot }: BoardShot) {
+			const still = { viewport, javaScriptEnabled: false, serviceWorkers: 'block' as const };
+			const context = await browser.newContext(still);
+			try {
+				await context.route('**/*', (route) => route.abort());
+				const page = await context.newPage();
+				await page.setContent(html, { waitUntil: 'load' });
+				await page.screenshot({ path: shot, clip, animations: 'disabled' });
 			} finally {
 				await context.close();
 			}

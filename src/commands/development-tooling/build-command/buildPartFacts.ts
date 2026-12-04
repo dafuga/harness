@@ -2,6 +2,9 @@
 import { lookBrief } from './buildLookBrief';
 import { phoneBrief } from './buildPhoneBrief';
 import type { BuildRows, ContractRow, PartRows } from './buildPartRows.types';
+import { shellFacts } from './buildShellBrief';
+import { styleBrief } from './buildStyleBrief';
+import { isLayoutPart } from './buildLayoutPlan';
 import type { BuildPartKind, PublishedPlan } from './buildTask.types';
 
 /**
@@ -17,10 +20,12 @@ const rowLine = (row: ContractRow) =>
 export const rowsList = (rows: PartRows) =>
 	`Contract rows, fixed by the build before you started (design element, kind, example value):\n${rows.rows.map(rowLine).join('\n') || '- none'}`;
 
-/** Pure: everything the contract stage fixed for one part by script: its rows, look and phone. */
+/** Pure: everything the contract stage fixed for one part by script: its rows, look, style and phone. */
 export const partFacts = (kind: BuildPartKind, rows: PartRows) => [
 	rowsList(rows),
+	...shellFacts(rows),
 	...lookBrief(rows),
+	...styleBrief(rows),
 	...phoneBrief(kind, rows)
 ];
 
@@ -38,7 +43,9 @@ export const partFactsPath = (folder: string, part: string) =>
 export function partFactFiles(plan: PublishedPlan, fixed: Pick<BuildRows, 'parts'>) {
 	// A component is told nothing of the phone, a section its share, the page the whole artboard.
 	const shared = new Set(plan.shared.map((part) => part.name));
+	const layouts = new Set([...plan.main, ...plan.shared].filter(isLayoutPart).map((p) => p.name));
 	const kind = ({ part }: PartRows): BuildPartKind => {
+		if (layouts.has(part)) return 'layout';
 		if (shared.has(part)) return 'component';
 		return part === plan.name ? 'page' : 'section';
 	};

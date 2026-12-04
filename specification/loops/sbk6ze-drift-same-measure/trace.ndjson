@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T23:55:11.465Z","name":"sbk6ze-drift-same-measure","goal":"The contract stage measures the artboard exactly as the plan did, so a plan element is called moved only when it moved.","template":"bug-fix","templateLineage":["bug-fix"]}

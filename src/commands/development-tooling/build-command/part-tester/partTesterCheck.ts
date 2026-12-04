@@ -1,16 +1,19 @@
 // @harness-uid u_kw7hf3onif
 import { spawnSync } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { BuildRows } from '../buildPartRows.types';
-import type { BuildPartKind } from '../buildTask.types';
 import { judgePart } from './judgePart';
+import { askedKind } from './partContainer';
+import { askedLayouts } from './partLayoutUse';
 import { openPartPage } from './partPage';
+import { askedCrop, unjudgedPicture } from './partPicture';
 import { partReportLines } from './partReport';
 import { scaffoldFailures } from './partScaffold';
 import { partSightScript } from './partSightScript';
 import { partTesterHash } from './partTesterHash';
+import { lookReason } from './partUnread';
 import { partTesterProject } from './partTesterProject';
 import type { CheckFlags, PartJudgeInput } from './partTester.types';
 import { composeFailures } from './partUses';
@@ -20,7 +23,7 @@ import { workerTestArgv } from './workerTestArgv';
 const text = { type: 'string' } as const;
 const options = {
 	...{ part: text, kind: text, target: text, rows: text, hash: text, test: text },
-	...{ props: text, out: text, stem: text, libs: text, scaffold: text },
+	...{ props: text, out: text, stem: text, libs: text, scaffold: text, layouts: text },
 	selftest: { type: 'boolean' },
 	uses: { type: 'string', multiple: true }
 } as const;
@@ -28,8 +31,11 @@ const options = {
 /**
  * The check of one part task, run in the task's working folder at the worker's files: the
  * part's own test, then the build's shared tester against the rows the build fixed. Only this
- * verdict lets a part pass. --uses names the built parts the plan composes it from, comma-separated. By hand, leave out --hash and --test and give --props to try a part.
- * --selftest only starts the browser.
+ * verdict lets a part pass. --uses names the built parts the plan composes it from, comma-separated.
+ * --layouts names the shared layout parts it must use and may draw no copy of, as JSON pairs of
+ * plan name and file. The built part is pictured and held against the design crop its fixed rows name; a part tried
+ * by hand is held against the crop named as the stem, when one lies beside the rows. By hand,
+ * leave out --hash and --test and give --props to try a part. --selftest only starts the browser.
  */
 export async function partTesterCheck(argv: string[], repo = process.cwd()): Promise<number> {
 	const { values } = parseArgs({ args: argv, options });
@@ -57,18 +63,24 @@ async function verdict(
 	await mkdir(out, { recursive: true });
 	// A verdict left by an earlier round must not be read as this round's.
 	await rm(file, { force: true });
-	const kind = (values.kind ?? 'component') as BuildPartKind;
+	const { kind, layout } = askedKind(values.kind);
 	const props = values.props && JSON.parse(await readFile(values.props, 'utf8'));
-	const look = fixed.look;
-	const report = await judged({ repo, kind, target, rows, props, out, stem, look }, libs);
+	const { viewport } = fixed;
+	const look = lookReason(fixed);
+	const picture = askedCrop(resolve(repo, dirname(values.rows)), rows, stem);
+	const layouts = askedLayouts(values.layouts, fixed);
+	const shown = { rows, props, out, stem, look, viewport, picture, layouts };
+	const part = { repo, kind, layout, target, ...shown };
+	const report = await judged(part, libs);
 	// Rows cannot tell a planned part from a copy of it drawn inline: the source can.
 	const source = await readFile(resolve(repo, target), 'utf8').catch(() => '');
-	report.failures.push(...composeFailures(source, target, usedFiles(values.uses)));
+	const shared = layouts.map((used) => used.target);
+	report.failures.push(...composeFailures(source, target, usedFiles(values.uses), shared));
 	// A part that began as the project's scaffold keeps it: the registry's own rule, before landing.
 	report.failures.push(...scaffoldFailures(source, target, values.scaffold));
 	if (report.failures.length) report.verdict = 'fail';
 	await writeFile(file, JSON.stringify(report, null, '\t') + '\n');
-	console.log(partReportLines(report, file).join('\n'));
+	console.log([...partReportLines(report, file), ...unjudgedPicture(report, picture)].join('\n'));
 	return report.verdict === 'pass' ? 0 : 1;
 }
 

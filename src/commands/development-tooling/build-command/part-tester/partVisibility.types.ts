@@ -1,5 +1,8 @@
 // @harness-uid u_kw7hf3onif
+import type { DesignBox } from '../buildPartRows.types';
+import type { LayoutCopy } from './partLayout.types';
 import type { PartLookSight, SeenLook } from './partLook.types';
+import type { StyleFacts } from './partStyle.types';
 
 /** Left, top, right and bottom edges in page pixels. */
 export type Edges = [number, number, number, number];
@@ -32,6 +35,8 @@ export interface Sighting {
 	count: number;
 	/** How it looks, for the checks against the approved artboard. */
 	look?: SeenLook;
+	/** The style of the element that shows it: its text, and the box it or a chip around it paints. */
+	style?: StyleFacts;
 }
 
 export interface WantedRow {
@@ -49,6 +54,10 @@ export interface PageSight extends Partial<PartLookSight> {
 	values: string[];
 	/** The box around everything the part rendered. */
 	built: Edges | null;
+	/** The style of the part's root: the box that holds all it shows; null when it shows nothing. */
+	root?: StyleFacts | null;
+	/** The colour of every visible fill of the part, as seen on white. */
+	colours?: string[];
 	/** Every text of the part a person can see, in page order. */
 	texts: string[];
 	/** Per loose text: whether it is struck through, or null unless the part shows it exactly once. */
@@ -57,4 +66,10 @@ export interface PageSight extends Partial<PartLookSight> {
 	wide?: number;
 	/** What reaches furthest past the right edge of the viewport, in words; '' when nothing does. */
 	over?: string;
+	/** The part's box in the proof picture the tester took of it; never part of the page's answer. */
+	pictured?: DesignBox;
+	/** Where a layout shows the placeholder child it was passed; null when it shows none. */
+	slot?: Edges | null;
+	/** Rows of shared layout parts drawn outside the shared component; set by the tester's page. */
+	copies?: LayoutCopy[];
 }

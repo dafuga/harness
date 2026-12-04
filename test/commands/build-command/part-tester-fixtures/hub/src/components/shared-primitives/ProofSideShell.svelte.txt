@@ -1,0 +1,74 @@
+<script module lang="ts">
+	/** As a built layout has it: its own example, without the content it is passed. */
+	export const example = {
+		links: [
+			{ label: 'Home', href: '#home' },
+			{ label: 'Tasks', href: '#tasks' },
+			{ label: 'Agents', href: '#agents' }
+		]
+	};
+</script>
+
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+
+	let {
+		links,
+		wrong = '',
+		children
+	}: {
+		links: { label: string; href: string }[];
+		/** The wrong build the tester must refuse: none (no children), moved (the slot is inset). */
+		wrong?: string;
+		children?: Snippet;
+	} = $props();
+</script>
+
+<div class="side-shell">
+	<nav class="shell-side">
+		{#each links as link (link.href)}
+			<a class="shell-link" href={link.href}>{link.label}</a>
+		{/each}
+	</nav>
+	<div class="shell-main" class:moved={wrong === 'moved'}>
+		{#if wrong !== 'none'}{@render children?.()}{/if}
+	</div>
+</div>
+
+<style>
+	/* The design's own values: the tester holds the picture, not the tokens, against the crop. */
+	.side-shell {
+		display: flex;
+		width: 100%;
+		min-height: 600px;
+	}
+
+	.shell-side {
+		box-sizing: border-box;
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		gap: 8px;
+		width: 200px;
+		padding: 16px;
+		border-right: 1px solid #cfd6e0;
+		background: #fafcfe;
+	}
+
+	.shell-link {
+		font: 600 14px/20px sans-serif;
+		letter-spacing: 0;
+		color: #1a2330;
+		text-decoration: none;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	.shell-main {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.shell-main.moved {
+		padding-left: 40px;
+	}
+</style>

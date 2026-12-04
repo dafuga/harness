@@ -152,18 +152,34 @@ describe('parallel build record', () => {
 		expect(result.status).toBe('build-blocked');
 		expect(fake.notes.at(-1)).toMatch(/1 passed, 1 failed\nPill \| .* \| tester fail \(contract\)/);
 	});
+});
 
-	test('what the tester did not judge is said beside the part in its wave note', async () => {
+describe('the wave note of a part whose look was not read', () => {
+	test('a look the tester could not read is said beside the part in its wave note', async () => {
 		// Run 132 (Reminders): 16 of 16 parts passed without a word on the looks nobody judged.
+		// Build #1 (HubScheduledDialog): a look that was not read now fails the part, and says so.
 		const { result } = await run(receiptFixture(), buildPlanFixture(), fakePorts());
 		const part = result.taskBuild!.parts[0];
-		const unread = "look not judged on 1 of this part's design elements (e56)";
+		const unread =
+			"the design's look could not be read for 1 of this part's design elements (e56); a plan/contract defect the worker cannot fix: re-plan the page";
 		const rows = part.stages.map((row) =>
-			row.stage === 'tester' ? { ...row, detail: `judge 0a1b: 3 rows seen; ${unread}` } : row
+			row.stage === 'tester'
+				? {
+						...row,
+						result: 'fail' as const,
+						cause: 'code' as const,
+						detail: `judge 0a1b: ${unread}`
+					}
+				: row
 		);
 		const wave = { item: 'sbk6zejn71', label: 'wave 1 of 1', limit: 12, minutes: 1 };
 		const said = waveNote({ ...wave, parts: [{ part, rows }] }).split('\n')[1];
-		expect(said.split(' | ').at(-1)).toBe(unread);
+		expect(said.split(' | ').slice(2)).toEqual([
+			'tester fail (code)',
+			expect.stringMatching(/min$/),
+			expect.stringMatching(/^USD/),
+			unread
+		]);
 		const plain = waveNote({ ...wave, parts: [{ part, rows: part.stages }] }).split('\n')[1];
 		expect(plain).toMatch(/^Pill \| .* \| tester pass \| [\d.]+ min \| USD [\d.]+$/);
 	});

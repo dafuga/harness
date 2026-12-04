@@ -113,6 +113,53 @@ describe('a frame several parts are built on', () => {
 	});
 });
 
+describe('a frame cropped at a sibling instance of its user', () => {
+	const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+	const el = (id: string, parent: string, tag: string, text = '') => ({
+		...{ id, parent, tag, role: '', label: '', text },
+		rect: box(253, 86, 183, 110)
+	});
+	const planPart = (name: string, usedBy: string[]) => ({
+		name,
+		description: name,
+		usedBy,
+		image: null
+	});
+
+	test('Card frame wrapping a child used by Stat card is a frame with children slot', () => {
+		const sibling = buildPartRows({
+			main: [planPart('HubHomePage', [])],
+			shared: [
+				planPart('Card frame', ['Stat card', 'Item list']),
+				planPart('Stat card', ['HubHomePage']),
+				planPart('Item list', ['HubHomePage']),
+				planPart('Label value pair', ['Stat card'])
+			],
+			data: [],
+			visual: [
+				{ name: 'Card frame', elementIds: ['e76'] },
+				{ name: 'Label value pair', elementIds: ['e77'] },
+				{ name: 'Stat card', elementIds: ['e80'] },
+				{ name: 'Item list', elementIds: ['e110'] }
+			],
+			elements: [
+				el('e76', '', 'div'),
+				el('e77', 'e76', 'span', 'Needs you'),
+				el('e80', '', 'div'),
+				el('e110', '', 'div')
+			]
+		});
+		const by = (name: string) => sibling.parts.find((row) => row.part === name)!;
+		expect(by('Card frame').rows).toEqual([]);
+		expect(by('Card frame').slots).toEqual([
+			{ part: 'Stat card, Item list', prop: 'children', box: box(253, 86, 183, 110), frame: true }
+		]);
+		expect(by('Item list').passes).toEqual([
+			{ into: 'Card frame', part: 'Item list', prop: 'children', frame: true }
+		]);
+	});
+});
+
 describe('rows that belong to no single crop', () => {
 	test('the page, cropped at no element, holds the rows of the sections built into it', () => {
 		const page = rows('HubListDetailPage');

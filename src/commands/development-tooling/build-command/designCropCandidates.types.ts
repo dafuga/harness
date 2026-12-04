@@ -11,5 +11,28 @@ export type RenderedItem = {
 	text: string;
 	size: string;
 	rect: CropRect;
+	/** True when the element draws a background or border of its own. */
+	painted: boolean;
+	/** True when the design itself hides part of it, behind a box that clips its overflow or past the artboard. */
+	trimmed: boolean;
 };
 export type Elements = RenderedItem[];
+
+export type MeasuredItem = {
+	docIndex: number;
+	shown: boolean;
+	parent: number;
+	tag: string;
+	role: string;
+	label: string;
+	mixed: boolean;
+	painted: boolean;
+	wordless: boolean;
+	plain: boolean;
+	clips: boolean;
+	position: string;
+	box: Edges;
+	ink: Edges;
+	loose: { text: string; box: Edges }[];
+};
+export type Measured = MeasuredItem[];

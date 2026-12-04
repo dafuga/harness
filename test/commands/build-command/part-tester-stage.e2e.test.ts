@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { taskBuildPorts } from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
 import {
 	newTaskBuild,
@@ -7,6 +7,7 @@ import {
 } from '../../../src/commands/development-tooling/build-command/buildTaskStages';
 import type { TaskBuildPorts } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import type { LiveReceipt } from '../../../src/commands/development-tooling/build-command/liveReceipt.types';
+import { approveRealReplica } from './partReplicaFixture';
 import { itemRowPlan, partTesterWorkspace } from './partTesterFixture';
 
 const target = 'packages/hub/src/routes/lists/[listId]/+page.svelte';
@@ -82,6 +83,7 @@ const tester = (name: string) =>
 describe('the tester stage of a part, on the real Item row of build 9b01f29ba', () => {
 	beforeAll(async () => {
 		workspace = await partTesterWorkspace();
+		await approveRealReplica(workspace.root);
 		const ports = fixturePorts(workspace.root);
 		built = await runTaskBuild(receipt(), itemRowPlan(), ports, async () => undefined);
 	}, 480_000);
@@ -100,16 +102,15 @@ describe('the tester stage of a part, on the real Item row of build 9b01f29ba', 
 		expect(output.get('hub.ItemRow')).not.toContain('text "New" visible');
 	});
 
-	test('passes a row that shows the same rows and takes them from its props', () => {
-		expect(output.get('hub.ShownItemRow')).toContain('PART TESTER PASS: Shown item row (5 rows)');
-		expect(tester('Shown item row')).toEqual(['pass']);
-	});
-
-	test('a build whose approved design cannot be read again says its look was not judged', () => {
-		// The contract stage ran inside the build: this workspace records no approved design.
-		expect(output.get('hub.ShownItemRow')).toContain(
-			'note: look not judged: No approved design is available for HubListDetailPage'
-		);
+	test('refuses the row that shows the same rows on its picture alone: a dot proves no part', () => {
+		// The stand-in design holds a dot for each crop. Every row and every prop of this row is
+		// right, and still it cannot pass: its picture matches no design, and that is all it is told.
+		const said = output.get('hub.ShownItemRow')!;
+		expect(said).toContain('PART TESTER FAIL: Shown item row (');
+		const checks = [...said.matchAll(/^- \S+ \[(\w+) /gm)].map(([, check]) => check);
+		expect(checks.length).toBeGreaterThan(0);
+		expect(new Set(checks)).toEqual(new Set(['picture']));
+		expect(tester('Shown item row')).toEqual(['fail', 'fail']);
 	});
 
 	test('the receipt names the fixed rows and the hash of rows and tester', () => {
@@ -121,4 +122,40 @@ describe('the tester stage of a part, on the real Item row of build 9b01f29ba', 
 		});
 		expect(built.status).toBe('build-blocked');
 	});
+});
+
+describe('a build whose design look cannot be read', () => {
+	afterAll(() => vi.unstubAllEnvs());
+
+	test('stops at the contract stage before any worker task, in a MOCK rehearsal too', async () => {
+		// Build #1 (HubScheduledDialog, plan run-Gg8bGp): no look was read, every worker was paid
+		// and 12 of 14 parts passed. This workspace records no approved design to read.
+		const bare = await partTesterWorkspace();
+		const refusal =
+			/^The design's look could not be read for any part of HubListDetailPage: No approved design is available for HubListDetailPage\..* no part work was started\. Re-plan the page \(harness plan page HubListDetailPage\) and build again\.$/;
+		try {
+			for (const mock of ['', '1']) {
+				vi.stubEnv('HARNESS_BUILD_MOCK_RUNNER', mock);
+				const calls: string[] = [];
+				const ports: TaskBuildPorts = {
+					...fixturePorts(bare.root),
+					add: async () => void calls.push('add'),
+					work: async () => (
+						calls.push('work'),
+						{ status: 'review', costUsd: 0, checkPassed: false }
+					)
+				};
+				const blocked = await runTaskBuild(receipt(), itemRowPlan(), ports, async () => undefined);
+				expect(calls).toEqual([]);
+				expect(blocked.status).toBe('build-blocked');
+				expect(blocked.taskBuild!.judge).toBeUndefined();
+				const stages = blocked.taskBuild!.parts.flatMap((part) => part.stages);
+				const row = { stage: 'contracts', actor: 'harness build prepare', result: 'fail' };
+				expect(stages).toMatchObject([{ ...row, cause: 'contract' }]);
+				expect(stages[0].detail).toMatch(refusal);
+			}
+		} finally {
+			bare.remove();
+		}
+	}, 240_000);
 });

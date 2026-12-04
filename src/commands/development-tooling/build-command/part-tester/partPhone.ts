@@ -2,8 +2,9 @@
 import type { PartRows } from '../buildPartRows.types';
 import { besideFailures } from './partBeside';
 import { iconFailures } from './partIconChecks';
+import { copyFailures } from './partLayoutUse';
 import { orderFailures, rowLabel } from './partOrder';
-import type { LookAt, PartProps, PartReport, RowFailure, Viewport } from './partTester.types';
+import type { PartReport, PhoneLooks, RowFailure, Viewport } from './partTester.types';
 import type { PageSight } from './partVisibility.types';
 
 const most = 12;
@@ -81,12 +82,13 @@ export function phoneFailures(
 export async function judgePhone(
 	{ target, rows: wanted }: { target: string; rows: PartRows },
 	report: PartReport,
-	{ example, at, desk }: { example: PartProps; at: (rows?: PartRows) => LookAt; desk: PageSight }
+	{ example, at, desk, wide }: PhoneLooks
 ) {
 	const facts = wanted.phone;
 	const view = facts ? { width: facts.width, height: facts.height } : phone;
 	const small = await at()(example, view, 'example', []);
 	report.failures.push(...sidewaysFailures(target, small, view));
+	report.failures.push(...copyFailures(small.copies, size(view)));
 	if (facts) {
 		const part = { part: wanted.part, rows: facts.rows };
 		const shown = await at(part)(example, view, 'phone', []);
@@ -99,6 +101,6 @@ export async function judgePhone(
 	const gone = wanted.rows.filter((_, index) => desk.rows[index].ok && !small.rows[index].ok);
 	const ids = gone.map((row) => row.id).join(', ');
 	report.notes.push(
-		`At ${size(view)} rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 1440x900, ${gone.length} are not seen there${ids && ': ' + ids}.`
+		`At ${size(view)} rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at ${size(wide)}, ${gone.length} are not seen there${ids && ': ' + ids}.`
 	);
 }

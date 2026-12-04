@@ -1,9 +1,8 @@
 // @harness-uid u_kw7hf3onif
-import type { PartLookGap } from '../buildPartRows.types';
 import type { PartReport } from './partTester.types';
+import { isUnread } from './partUnread';
 
 const shownRows = 14;
-const shownIds = 6;
 const clip = (line: string) => (line.length > 330 ? line.slice(0, 327) + '...' : line);
 
 /**
@@ -27,31 +26,26 @@ export function partReportLines(report: PartReport, file?: string): string[] {
 		failed > shownRows ? [`- and ${failed - shownRows} more${file ? ` in ${file}` : ''}`] : [];
 	const fixed =
 		'The rows and the tester were fixed before this task started and cannot be changed: change the part.';
+	// A look nobody read is the plan's defect: telling the worker to change the part would be untrue.
+	const unread =
+		"The design's look was not read for this part: no change to the part can make it pass. Stop and report this plan defect; the page must be planned again.";
 	const notes = report.notes.map((note) => clip(`note: ${note}`));
-	return [head, ...rows, ...more, ...notes, ...(failed ? [fixed] : [])];
+	const last = report.failures.some(isUnread) ? unread : fixed;
+	return [head, ...rows, ...more, ...notes, ...(failed ? [last] : [])];
 }
 
-/** Pure: the note of a part whose design elements moved: how many are not judged, and why. */
-export function lookGapNote({ ids, crop, why }: PartLookGap): string {
-	const more = ids.length > shownIds ? `, and ${ids.length - shownIds} more` : '';
-	const own = crop
-		? '; its own crop is one of them, so the icons, colours, boxes and struck texts of the crop were not read'
-		: '';
-	return `look not judged on ${ids.length} of this part's design elements (${ids.slice(0, shownIds).join(', ')}${more}): ${why}${own}`;
+/** A look that was not read, short enough for one receipt line: which elements, whose defect. */
+function unreadSummary(seen: string): string {
+	const some = /^[^:]*\)/.exec(seen)?.[0];
+	const said = some ?? (seen.length > 200 ? seen.slice(0, 197) + '...' : seen);
+	return `${said}; a plan/contract defect the worker cannot fix: re-plan the page`;
 }
 
-/** What the report says of a look it did not judge, short enough for one receipt line. */
-function unjudged(report: PartReport): string {
-	const note = report.notes.find((line) => line.startsWith('look not judged'));
-	if (!note) return '';
-	const some = /^look not judged on [^:]*\)/.exec(note)?.[0];
-	return `; ${some ?? (note.length > 200 ? note.slice(0, 197) + '...' : note)}`;
-}
-
-/** Pure: one line for the build receipt: the rows seen or the first failure, and what was not judged. */
+/** Pure: one line for the build receipt: the rows seen, or the first failure and how many more. */
 export function partReportSummary(report: PartReport): string {
 	const first = report.failures[0];
-	if (!first) return `${report.rows} rows seen${unjudged(report)}`;
+	if (!first) return `${report.rows} rows seen`;
 	const more = report.failures.length > 1 ? ` (+${report.failures.length - 1} more)` : '';
-	return `${first.row} expected ${first.expected}; seen ${first.seen}${more}${unjudged(report)}`;
+	if (isUnread(first)) return `${unreadSummary(first.seen)}${more}`;
+	return `${first.row} expected ${first.expected}; seen ${first.seen}${more}`;
 }

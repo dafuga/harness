@@ -1,32 +1,13 @@
 // @harness-uid u_kw7hf3onif
+import type { ShellFields } from './buildLayoutRows.types';
+import type { ReadRows } from './buildLookGate.types';
 import type { PlanPart } from './buildTask.types';
 import type { PartIcon } from './part-tester/partIcon.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
+import type { ColourToken, RootStyle, StyleFacts } from './part-tester/partStyle.types';
+import type { DesignBox, DesignElement, PartRoots } from './designElement.types';
 
-export interface DesignBox {
-	x: number;
-	y: number;
-	width: number;
-	height: number;
-}
-
-/** One element of the plan's design tree (`elements.json`), read from the desktop artboard. */
-export interface DesignElement {
-	id: string;
-	parent: string;
-	tag: string;
-	role: string;
-	label: string;
-	text: string;
-	rect: DesignBox;
-}
-
-/** The design element(s) at the root of one part's crop, as `check.json` names them. */
-export interface PartRoots {
-	name: string;
-	image?: string | null;
-	elementIds: string[];
-}
+export type { DesignBox, DesignElement, PartRoots };
 
 /** One thing a person must find in the built part: a visible text, or a control by role and name. */
 export interface ContractRow {
@@ -59,6 +40,8 @@ export interface RowLook {
 	shape?: LookShape;
 	/** The design tokens whose colour is the background of the row or of the chip around it. */
 	paint?: string[];
+	/** The style its element draws: its text, and its box or a chip's; on the first row of an element. */
+	style?: StyleFacts;
 }
 
 /** A text the crop shows struck through that is no row: drawn between the crop's pieces. */
@@ -71,6 +54,8 @@ export interface StruckText {
 export interface PartPaint {
 	id: string;
 	hue: number;
+	/** The colour itself, as seen on white: what the build is judged on. */
+	colour?: string;
 	box: DesignBox;
 }
 
@@ -91,7 +76,7 @@ export interface MovedElement {
 	now?: DesignBox;
 }
 
-/** What one part is not judged on: the look of its design elements that moved. */
+/** What one part cannot be judged on, and so fails on: the look of its design elements that moved. */
 export interface PartLookGap {
 	/** The moved elements the part draws, in plan order. */
 	ids: string[];
@@ -166,14 +151,24 @@ export interface PhoneFacts {
 	icons?: PartIcon[];
 }
 
-export interface PartRows extends PartFields, PartLookFacts {
+export interface PartRows extends PartFields, PartLookFacts, ShellFields {
 	part: string;
 	/** A page or section: what the approved phone artboard shows of it; absent when none was read. */
 	phone?: PhoneFacts;
 	/** The box around the part's root element(s) on the desktop artboard; none for the page. */
 	box?: DesignBox;
-	/** The look this part is not judged on, because its elements moved; absent when none did. */
+	/** The look that was not read, because its elements moved: the part fails on it; absent when none did. */
 	unread?: PartLookGap;
+	/** The picture of the part's design crop in the plan folder: its built picture must match it. */
+	picture?: string;
+	/** The style of the one element the part is cropped at; none for the page or a crop of several. */
+	style?: RootStyle;
+	/** Each colour the part draws with the theme token of its value; none named when no token has it. */
+	colours?: ColourToken[];
+	/** Why the build fixed no design picture for the part: unproven, it never passes. */
+	unpictured?: string;
+	/** A part without a box, the page: the box of the design element that holds all its rows. */
+	region?: DesignBox;
 	rows: ContractRow[];
 }
 
@@ -185,15 +180,17 @@ export interface SlotPlace {
 }
 
 /** Every part's rows, fixed before any worker starts, and the data rows no part holds. */
-export interface BuildRows {
+export interface BuildRows extends ReadRows {
 	parts: PartRows[];
 	page: PlanPart[];
-	/** Why no look facts were written: no part is judged on its look, and each report says so. */
+	/** Why no look facts were written: no part can pass, and the build stops before part work. */
 	look?: string;
 	/** Plan elements the artboard draws elsewhere now: only their own look is left unread. */
 	moved?: MovedElement[];
 	/** Why the page has no phone facts: no phone artboard, or it could not be read. */
 	phone?: string;
+	/** The size the plan measured the desktop artboard at: built parts are pictured in it. */
+	viewport?: { width: number; height: number };
 }
 
 export interface PartRowsInput {

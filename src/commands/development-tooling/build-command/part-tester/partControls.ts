@@ -3,6 +3,8 @@ import type { DesignSight } from './designSight.types';
 import { seenIcons } from './partIcon';
 import { controlLook, designLooks, partLook, textLook } from './partLook';
 import { sideways } from './partSideways';
+import { controlStyle, designStyles, fillColours, rootStyle } from './partStyle';
+import { textStyle, themeTokens } from './partStyle';
 import {
 	boxesHidden,
 	clippedEdges,
@@ -113,10 +115,13 @@ export function sightPage(rows: WantedRow[], values: string[], loose: string[] =
 	return {
 		rows: rows.map((row) => {
 			const paint = row.look?.paint;
-			if (row.kind === 'text')
-				return { ...sightText(texts, row.value), ...textLook(root, row, paint) };
+			if (row.kind === 'text') {
+				const style = textStyle(root, row.value);
+				return { ...sightText(texts, row.value), ...textLook(root, row, paint), style };
+			}
 			const el = metBy(controls, row)[0]?.el;
-			const look = el ? { look: controlLook(el, root, paint) } : {};
+			const style = el && controlStyle(el, root, row.value);
+			const look = el ? { look: controlLook(el, root, paint), style } : {};
 			return { ...sightControl(controls, row), ...look };
 		}),
 		values: values.map((value) => {
@@ -124,6 +129,8 @@ export function sightPage(rows: WantedRow[], values: string[], loose: string[] =
 			return reachable.some((control) => valuePattern(value).test(control.name)) ? 'name' : '';
 		}),
 		built: clippedEdges(boxes, document.documentElement),
+		root: rootStyle(root),
+		colours: fillColours(root),
 		texts: shown.map((entry) => entry.text),
 		struck: loose.map((value) => {
 			const once = sightText(texts, value).count === 1;
@@ -164,4 +171,5 @@ export function designSight(): DesignSight {
 	return { texts, controls, icons };
 }
 
-export { designLooks, seenTexts, sightText, textHidden };
+export { designLooks, designStyles, seenTexts, sightText, textHidden, themeTokens };
+export { layoutCopies } from './partLayoutCopy';

@@ -4,7 +4,9 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { rowsOnParts } from './buildChangeRows';
+import { layoutPlanPart, withLayoutParts } from './buildLayoutPlan';
 import type { PublishedPlan } from './buildTask.types';
+import { readDesignViewport } from './designViewport';
 
 const users = z.array(
 	z.object({ unit: z.string(), source: z.string().optional(), tests: z.array(z.string()) })
@@ -48,9 +50,14 @@ const run = z.object({
 		main: z.array(part).min(1),
 		shared: z.array(part),
 		data: z.array(part),
+		// The shared layout parts of the page; a plan from before them has none.
+		layout: z.array(layoutPlanPart).optional(),
 		change: z.object({ rows: z.array(changeRow) }).optional()
 	})
 });
+const rect = z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() });
+// The plan's design tree, as far as a layout part's content slot is derived from it.
+const tree = z.array(z.object({ id: z.string(), parent: z.string(), rect }));
 const design = z.object({
 	decision: z.string(),
 	artboards: z.array(z.object({ path: z.string() }))
@@ -80,7 +87,12 @@ export async function publishedBuildPlan(
 		if (parsed?.result.name !== name) continue;
 		const artboards = approved.artboards.map((board) => board.path);
 		// A change plan's decisions go onto its parts here, so every reader of the plan sees them.
-		return rowsOnParts({ ...parsed.result, folder, artboards });
+		const read = { ...parsed.result, folder, artboards };
+		if (!read.layout?.length) return rowsOnParts(read);
+		// A layout part's slot is the plan's own, or derived here from the tree the plan measured.
+		const elements = (await readJson(join(root, folder, 'elements.json'), tree)) ?? [];
+		const viewport = await readDesignViewport(root, { name, folder });
+		return rowsOnParts(withLayoutParts(read, { elements, viewport }));
 	}
 	return undefined;
 }

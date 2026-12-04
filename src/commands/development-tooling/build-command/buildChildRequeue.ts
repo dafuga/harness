@@ -20,7 +20,8 @@ function builtDescendants(root: BuildPart, parts: BuildPart[]): BuildPart[] {
 		}
 	};
 	visit(root);
-	return parts.filter((part) => seen.has(part.name) && !part.reused && built(part));
+	const made = (part: BuildPart) => !part.reused && !part.existing;
+	return parts.filter((part) => seen.has(part.name) && made(part) && built(part));
 }
 
 function namedInVerdict(child: BuildPart, verdict: string): boolean {

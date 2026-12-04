@@ -1,0 +1,46 @@
+<script module lang="ts">
+	/** As a built layout has it: the title its own header shows, and nothing of its body. */
+	export const example = { title: 'Scheduled' };
+</script>
+
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+
+	let { title, children }: { title: string; children?: Snippet } = $props();
+</script>
+
+<div class="proof-frame">
+	<div class="frame-head"><h2 class="frame-title">{title}</h2></div>
+	<div class="frame-body">{@render children?.()}</div>
+</div>
+
+<style>
+	.proof-frame {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		border-left: 1px solid #cfd6e0;
+		background: #fafcfe;
+	}
+
+	.frame-head {
+		box-sizing: border-box;
+		height: 60px;
+		padding: 16px 24px;
+		border-bottom: 1px solid #cfd6e0;
+	}
+
+	.frame-title {
+		margin: 0;
+		font: 600 20px/28px sans-serif;
+		letter-spacing: 0;
+		color: #1a2330;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	.frame-body {
+		flex: 1;
+		min-height: 0;
+	}
+</style>

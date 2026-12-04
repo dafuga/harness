@@ -2,13 +2,15 @@ import { execFile } from 'node:child_process';
 import { resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { describe, expect, test } from 'vitest';
+import { withTempDir } from '../../support/temporary';
 
 const run = promisify(execFile);
 
 /** Run a test-owned script under Bun, the runtime of the build's CLI, and read its last line. */
-async function underBun(script: string) {
+async function underBun(script: string, ...given: string[]) {
 	const path = resolve('test/commands/build-command', script);
-	const { stdout } = await run('bun', ['run', path, process.cwd()], { timeout: 100_000 });
+	const argv = ['run', path, process.cwd(), ...given];
+	const { stdout } = await run('bun', argv, { timeout: 100_000 });
 	return JSON.parse(stdout.trim().split('\n').at(-1)!) as unknown;
 }
 
@@ -18,5 +20,27 @@ describe('the build under the Bun runtime its CLI runs in', () => {
 		// ("EBADF: bad file descriptor, epoll_ctl", or no exit ever reported) and the build never ended.
 		const watched = '1 heading read: exit 0, exit 0';
 		expect(await underBun('bunChildAfterRender.ts')).toEqual([watched, watched, watched]);
+	}, 120_000);
+
+	test('the sheet a build ends with is drawn in this process, and the next child is still watched', async () => {
+		// The receipt is committed by a git child right after the sheet's browser closed.
+		const sheet = '.cache/harness/part-tester/HubListsPage/run-test/sheet.png';
+		const seen = await withTempDir('build-sheet-runtime-', (folder) =>
+			underBun('bunSheetAfterBuild.ts', folder)
+		);
+		expect(seen).toEqual({
+			// A MOCK build has no judge and no built part: its crops are still drawn.
+			mock: { sheet, width: 1920, child: 'exit 0' },
+			// A build that ran one part, by the script entry with --only-tested: one band of real-size
+			// pictures, and a picture no taller than what it shows.
+			script: {
+				exit: 0,
+				said: 'again.png',
+				width: 1920,
+				shorter: true,
+				fitted: true,
+				child: 'exit 0'
+			}
+		});
 	}, 120_000);
 });

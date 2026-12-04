@@ -1,0 +1,43 @@
+<script module lang="ts">
+	/** As a built part has it: the example the tester renders when no props are given. */
+	export const example = {
+		links: [
+			{ label: 'Home', href: '#home' },
+			{ label: 'Tasks', href: '#tasks' },
+			{ label: 'Agents', href: '#agents' }
+		]
+	};
+</script>
+
+<script lang="ts">
+	let { links }: { links: { label: string; href: string }[] } = $props();
+</script>
+
+<nav class="proof-side">
+	{#each links as link (link.href)}
+		<a class="proof-link" href={link.href}>{link.label}</a>
+	{/each}
+</nav>
+
+<style>
+	/* The design's own values: the tester holds the picture, not the tokens, against the crop. */
+	.proof-side {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		width: 200px;
+		height: 100%;
+		padding: 16px;
+		border-right: 1px solid #cfd6e0;
+		background: #fafcfe;
+	}
+
+	.proof-link {
+		font: 600 14px/20px sans-serif;
+		letter-spacing: 0;
+		color: #1a2330;
+		text-decoration: none;
+		-webkit-font-smoothing: antialiased;
+	}
+</style>

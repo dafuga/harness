@@ -2,6 +2,7 @@
 import { changeCheckArgv } from './buildChangeCheck';
 import type { ContractRow, PartRows } from './buildPartRows.types';
 import { requiredUses } from './buildPartUses';
+import { shellInput } from './buildShellBrief';
 import { slotInput } from './buildSlotBrief';
 import { buildTaskBrief } from './buildTaskBrief';
 import { partTesterEntry } from './part-tester/partTesterHash';
@@ -32,18 +33,25 @@ export const checkArgv = workerTestArgv;
 export const partStem = (part: Pick<BuildPart, 'image' | 'component'>) =>
 	(part.image ?? part.component).replace(/\.[^.]+$/, '');
 
-/** The part's own test, then the build's shared tester against the fixed rows and the parts it must be made from: the one judge. */
-function judgeArgv(build: TaskBuild, part: BuildPart, judge: BuildJudge) {
+/**
+ * The part's own test, then the build's shared tester against the fixed rows and the parts it
+ * must be made from: the one judge. An existing component has no test of this build's.
+ */
+export function partJudgeArgv(build: TaskBuild, part: BuildPart, judge: BuildJudge) {
 	const used = build.parts.filter((child) => part.uses.includes(child.name));
+	const layouts = used.filter((child) => child.kind === 'layout');
+	const shells = layouts.map((child) => [child.name, child.target]);
 	return [
 		...['bun', 'run', partTesterEntry, '--part', part.name, '--kind', part.kind],
-		...['--target', part.target, '--test', part.test],
+		...['--target', part.target, ...(part.existing ? [] : ['--test', part.test])],
 		...['--rows', judge.rows, '--hash', judge.hash],
 		...['--out', judge.out, '--stem', partStem(part)],
 		...(judge.libs ? ['--libs', judge.libs] : []),
 		...(part.scaffold ? ['--scaffold', part.scaffold] : []),
 		// One argument for them all: the task queue takes at most 32, and a page composes many parts.
-		...(used.length ? ['--uses', used.map((child) => child.target).join(',')] : [])
+		...(used.length ? ['--uses', used.map((child) => child.target).join(',')] : []),
+		// The shared layout parts among them: used as they are, and never drawn again.
+		...(shells.length ? ['--layouts', JSON.stringify(shells)] : [])
 	];
 }
 
@@ -73,14 +81,15 @@ const rowInput = (row: ContractRow) => ({
 /** What the build fixed for the part: its rows, and the places it leaves open for other parts. */
 const fixedInputs = (rows?: PartRows) => [
 	...(rows?.rows.map(rowInput) ?? []),
-	...(rows?.slots?.map(slotInput) ?? [])
+	...(rows?.slots?.map(slotInput) ?? []),
+	...(rows?.shell ? [shellInput(rows.shell)] : [])
 ];
 
 const taskTitle = (part: BuildPart) =>
 	`${part.action === 'edit' ? 'Edit' : 'Build'} ${part.kind} ${part.component}`;
 /** The build's check of one part: an edit is checked with every existing test before the tester. */
 function taskCheck(build: TaskBuild, part: BuildPart, judge?: BuildJudge) {
-	const judged = judge ? judgeArgv(build, part, judge) : undefined;
+	const judged = judge ? partJudgeArgv(build, part, judge) : undefined;
 	if (part.action === 'edit')
 		return { argv: changeCheckArgv(build, part, judged), timeoutMs: 600000 };
 	return { argv: judged ?? checkArgv(part.test), timeoutMs: 300000 };

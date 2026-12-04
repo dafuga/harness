@@ -109,16 +109,34 @@ describe('the verdict as a retry reads it', () => {
 			'e0 expected text "Row 0" visible to a person; seen not in the page (+29 more)'
 		);
 		expect(partReportSummary({ ...report, verdict: 'pass', failures: [] })).toBe('40 rows seen');
-		// Run 132: what a part was not judged on is said with its verdict, passed or not.
-		const unread = "look not judged on 2 of this part's design elements (e56, e60)";
-		const moved = `${unread}: e56 is at 833,15 161x32 in the plan and at 867,22 114x18 in the approved artboard as it renders now`;
-		const partly = { ...report, verdict: 'pass' as const, failures: [], notes: [moved] };
-		expect(partReportSummary(partly)).toBe(`40 rows seen; ${unread}`);
-		expect(partReportSummary({ ...report, notes: [moved] })).toBe(
-			`e0 expected text "Row 0" visible to a person; seen not in the page (+29 more); ${unread}`
+	});
+
+	test('a look that was not read is a failed check the worker is told they cannot fix', () => {
+		// Build #1 (HubScheduledDialog, plan run-Gg8bGp): "look not judged" was a note on a pass.
+		const head =
+			"the design's look could not be read for 2 of this part's design elements (e4, e5)";
+		const unread = {
+			...{ row: 'e4', check: 'look' as const, viewport: '1440x900' },
+			expected:
+				"the design's look read by script for every design element of this part; when it was not, that is a plan/contract defect the worker cannot fix: re-plan the page",
+			seen: `${head}: e4 is at 945,22 164x26 in the plan and at 12,18 195x24 in the approved artboard as it renders now`
+		};
+		const cure = 'a plan/contract defect the worker cannot fix: re-plan the page';
+		expect(partReportSummary({ ...report, failures: [unread] })).toBe(`${head}; ${cure}`);
+		expect(partReportSummary({ ...report, failures: [unread, ...report.failures] })).toBe(
+			`${head}; ${cure} (+30 more)`
 		);
-		const none = 'look not judged: No approved design is available for HubListDetailPage';
-		expect(partReportSummary({ ...partly, notes: [none] })).toBe(`40 rows seen; ${none}`);
+		const none =
+			"the design's look could not be read for any element of this part: No approved design is available for HubListDetailPage";
+		expect(partReportSummary({ ...report, failures: [{ ...unread, seen: none }] })).toBe(
+			`${none}; ${cure}`
+		);
+		const lines = partReportLines({ ...report, failures: [unread] });
+		expect(lines[0]).toBe('PART TESTER FAIL: Item row (1 failed check on 40 rows)');
+		expect(lines[1]).toContain(`- e4 [look 1440x900] expected: ${unread.expected}; seen: ${head}`);
+		expect(lines.at(-1)).toBe(
+			"The design's look was not read for this part: no change to the part can make it pass. Stop and report this plan defect; the page must be planned again."
+		);
 	});
 });
 

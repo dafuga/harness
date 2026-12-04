@@ -1,0 +1,118 @@
+// @harness-uid u_kw7hf3onif
+import { mkdir, readdir, readFile } from 'node:fs/promises';
+import { basename, dirname, join } from 'node:path';
+import { sheetHtml, sheetVerdict, sheetWidth } from './buildSheetHtml';
+import { partStem } from './buildTaskInput';
+import { activeParts } from './buildTaskSelect';
+import { inspectPlanBoard } from './designPlanArtboard';
+import type {
+	SheetBand,
+	SheetPartName,
+	SheetPicture,
+	SheetRequest,
+	SheetSource,
+	SheetVerdict
+} from './buildSheet.types';
+import type { PublishedPlan, TaskBuild } from './buildTask.types';
+
+/** Chromium draws no picture taller than this; a taller sheet is refused, never cut short. */
+const tallest = 16_000;
+
+/** A PNG file as a sheet picture; undefined when it is missing or is no PNG. */
+async function picture(file: string): Promise<SheetPicture | undefined> {
+	const bytes = await readFile(file).catch(() => undefined);
+	if (!bytes || bytes.length < 24 || bytes.toString('latin1', 1, 4) !== 'PNG') return undefined;
+	const src = 'data:image/png;base64,' + bytes.toString('base64');
+	return { src, width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+/** A part's verdict file as the sheet shows it; undefined when the tester left none. */
+async function verdict(tested: string, stem: string): Promise<SheetVerdict | undefined> {
+	const text = await readFile(join(tested, `${stem}.json`), 'utf8').catch(() => undefined);
+	if (text === undefined) return undefined;
+	try {
+		return sheetVerdict(JSON.parse(text));
+	} catch {
+		return { ...sheetVerdict(undefined), lines: ['the tester verdict file is not valid JSON'] };
+	}
+}
+
+/**
+ * The built part alone, looked for in the tester folder as it is now. The picture proof's own
+ * picture comes first: the part on its crop's backdrop with the crop's room, so it compares with
+ * the crop pixel for pixel. An older verdict has only the example; one that names no picture
+ * falls back to the part's pictures left in the folder.
+ */
+async function builtPicture(tested: string, stem: string, report: SheetVerdict) {
+	const left = report.screenshots.length
+		? []
+		: (await readdir(tested).catch(() => [] as string[]))
+				.filter((name) => name.startsWith(`${stem}.`) && name.endsWith('.png'))
+				.sort();
+	const named = [report.built ?? '', ...report.screenshots, ...left]
+		.filter(Boolean)
+		.map((path) => basename(path));
+	const kinds = ['.built-', '.example-', ''];
+	const ordered = kinds.flatMap((kind) => named.filter((file) => file.includes(kind)));
+	// The picture the verdict names comes first: a layout with a slot names its whole render.
+	for (const name of [...named.slice(0, report.built ? 1 : 0), ...ordered]) {
+		const shown = await picture(join(tested, name));
+		if (shown) return shown;
+	}
+	return undefined;
+}
+
+async function band(source: SheetSource, part: SheetPartName): Promise<SheetBand> {
+	const report = await verdict(source.tested, part.stem);
+	const design = part.image ? await picture(join(source.plan, part.image)) : undefined;
+	// A picture without a verdict is an earlier round's: it is not this build's part.
+	const built = report && (await builtPicture(source.tested, part.stem, report));
+	const { kind, verdict: said, unjudged, lines } = report ?? sheetVerdict(undefined);
+	const shown = Object.fromEntries(
+		Object.entries({ verdict: said, design, built }).filter(([, value]) => value)
+	);
+	return { name: part.name, kind: kind ?? part.kind, unjudged, lines, ...shown };
+}
+
+/** Every part's crop, verdict and built picture, read from the plan run and tester folders. */
+export function readSheetBands(source: SheetSource): Promise<SheetBand[]> {
+	return Promise.all(source.parts.map((part) => band(source, part)));
+}
+
+/**
+ * Draw the sheet with the Chromium the build already reads designs with and write it as one PNG.
+ * Nothing is rerun: only the files the plan and the tester left are read.
+ */
+export async function writeBuildSheet(request: SheetRequest): Promise<string> {
+	const html = sheetHtml(request.title, await readSheetBands(request));
+	await mkdir(dirname(request.out), { recursive: true });
+	if (request.libs) process.env.LD_LIBRARY_PATH ??= request.libs;
+	await inspectPlanBoard(request.root, html, async (page) => {
+		await page.setViewportSize({ width: sheetWidth, height: 900 });
+		const height = Math.ceil((await page.locator('body').boundingBox())?.height ?? 0);
+		if (height > tallest)
+			throw new Error(`The sheet is ${height}px tall; one picture holds at most ${tallest}px.`);
+		// The picture is as tall as the sheet: a short sheet does not end in an empty page.
+		await page.setViewportSize({ width: sheetWidth, height: Math.max(1, height) });
+		await page.screenshot({ path: request.out, fullPage: true });
+	});
+	return request.out;
+}
+
+/** Where a build's tester keeps its verdicts; a build without a judge gets the same folder. */
+const testedFolder = (root: string, build: TaskBuild, plan: PublishedPlan) =>
+	build.judge?.out ?? join(root, '.cache/harness/part-tester', plan.name, basename(plan.folder));
+
+/** The sheet of one build: the parts it was asked to build, written beside the tester's verdicts. */
+export function buildSheetRequest(root: string, build: TaskBuild, plan: PublishedPlan) {
+	const tested = testedFolder(root, build, plan);
+	const parts = activeParts(build).map((part) => ({
+		...{ name: part.name, kind: part.kind, image: part.image, stem: partStem(part) }
+	}));
+	const request: SheetRequest = {
+		...{ title: plan.name, root, plan: join(root, plan.folder), tested, parts },
+		out: join(tested, 'sheet.png'),
+		...(build.judge?.libs ? { libs: build.judge.libs } : {})
+	};
+	return request;
+}

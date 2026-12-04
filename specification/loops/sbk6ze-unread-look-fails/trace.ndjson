@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-03T20:51:39.442Z","name":"sbk6ze-unread-look-fails","goal":"A part whose design look was not read fails the shared tester, and a build with an unread look stops at the contract stage before any worker is paid.","template":"bug-fix","templateLineage":["bug-fix"]}

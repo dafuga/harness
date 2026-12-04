@@ -7,16 +7,25 @@ import { promisify } from 'node:util';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
+import { contractGate } from './buildGateScope';
+import type { JudgeScope } from './buildLookGate.types';
 import { partFactFiles } from './buildPartFacts';
+import { withCrops } from './buildPartCrops';
+import { readLayoutBoards, saveLayoutBoards } from './buildLayoutBoards';
+import { judgedPlan } from './buildLayoutPlan';
 import { withDesignLooks } from './buildPartLooks';
 import { buildPartRows } from './buildPartRows';
 import { withUnshownUses } from './buildPartUses';
 import { partStem } from './buildTaskInput';
 import { readDesignLooks } from './designLook';
 import { readPhoneDesign, withPhone } from './designPhone';
+import { artboardPicture } from './designRender';
+import { readDesignViewport } from './designViewport';
 import { commitPaths } from './landBuiltParts';
+import { mockTaskRunner } from './mockTaskRunner';
 import { partReportSummary } from './part-tester/partReport';
 import { partTesterEntry, partTesterFolder, partTesterHash } from './part-tester/partTesterHash';
+import { withThemeColours } from './buildThemeTokens';
 import type { PartReport } from './part-tester/partTester.types';
 import type { BuildJudge, BuildPart, PublishedPlan } from './buildTask.types';
 
@@ -43,46 +52,87 @@ async function planJson<T>(root: string, plan: PublishedPlan, name: string, sche
 /**
  * Before the first task: read every part's rows from the plan by script, and how the approved
  * artboard draws them, commit them beside the plan and hash them with the tester. A plan without
- * a design tree gets no judge.
+ * a design tree gets no judge. A look that was not read stops the build here, before rows are
+ * fixed or a worker is paid: a part without its look can never pass. A MOCK rehearsal stops at
+ * the same place, then keeps each part's own test as its check, for its worker writes no part.
+ * So does a colour the design draws that no token of the app's theme has (`target` names the
+ * project whose theme it is): a worker cannot match it without a literal colour. And so does a
+ * part without its design picture: nothing could prove it. The gates run in the order of what
+ * each needs: the look first (nothing else is known without it), then the colours (named from
+ * the styles that were read), then the pictures (a file each). The rows carry the record of
+ * what was read; the tester passes no part of rows without it. A build of selected parts
+ * (`scope.parts`) is gated on them and on the parts they use; what the gates find in the parts
+ * left out is noted on the judge, and the rows are fixed for every part all the same.
  */
 export async function fixBuildJudge(
 	root: string,
-	plan: PublishedPlan,
-	env = process.env
+	saved: PublishedPlan,
+	env = process.env,
+	scope: JudgeScope = {}
 ): Promise<BuildJudge | undefined> {
 	// The tester's files live in the built project; a project without them keeps its own tests.
 	if (!existsSync(join(root, partTesterFolder))) return undefined;
+	// The shared layout parts are judged with the rest, less those drawn behind this page only.
+	const plan = judgedPlan(saved);
 	const crops = await planJson(root, plan, 'check.json', check);
 	const tree = await planJson(root, plan, 'elements.json', elements);
 	if (!crops || !tree) return undefined;
 	const { main, shared, data } = plan;
-	const read = { main, shared, data, visual: crops.visual, elements: tree };
+	// A layout part of another artboard (a phone tab bar) is read from that artboard, at its size.
+	const boards = await readLayoutBoards(root, plan);
+	const read = { main, shared, data, visual: crops.visual, elements: tree, boards };
 	const base = withUnshownUses(buildPartRows(read), read);
 	// The plan holds rectangles only: how each element looks is read again from the artboard.
-	const looked = withDesignLooks(base, read, await readDesignLooks(root, plan.name, tree));
-	// The page has no crop: at the phone size it is the phone artboard, read whole; each
-	// section is its share of that artboard and is judged on it before the page.
+	const design = await readDesignLooks(root, plan.name, tree, plan.folder);
+	// Each colour is named as the app theme's token of that value: a worker writes no literal.
+	const tokens = 'tokens' in design ? design.tokens : undefined;
+	const named = await withThemeColours(
+		withDesignLooks(base, read, design),
+		root,
+		scope.target,
+		tokens
+	);
+	// The page has no crop of its own: it is held against the whole artboard where its rows lie.
 	const cropped = new Set(crops.visual.filter((crop) => crop.elementIds.length).map((c) => c.name));
 	const pages = main.filter((part) => !part.usedBy.length && !cropped.has(part.name));
-	const fixed = withPhone(
+	// Each part is held against its design picture, or marked with why it has none.
+	const held = (image: string) => existsSync(join(root, plan.folder, image));
+	const looked = withCrops(named, await picturedParts(root, plan, pages), held, tree);
+	const { block, said } = contractGate(looked, plan, scope.parts);
+	if (block) throw new ExpectedCliError(block);
+	if (mockTaskRunner([], env)) return undefined;
+	// At the phone size the page is the phone artboard, read whole; each section is its share
+	// of that artboard and is judged on it before the page.
+	const phoned = withPhone(
 		looked,
 		pages.map((part) => part.name),
 		await readPhoneDesign(root, plan.name),
 		main.filter((part) => !pages.includes(part))
 	);
+	// A built part is pictured in a page of the size the plan measured the design at.
+	const fixed = { ...phoned, viewport: await readDesignViewport(root, plan) };
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
 	// The same facts in the words of a brief: a brief too long for the task queue names its file.
 	const facts = partFactFiles(plan, fixed);
 	await mkdir(join(root, plan.folder, 'part-facts'), { recursive: true });
 	await Promise.all(facts.map((file) => writeFile(join(root, file.path), file.text)));
-	const paths = [rows, ...facts.map((file) => file.path)];
+	const kept = await saveLayoutBoards(root, plan.folder, boards);
+	const paths = [rows, ...facts.map((file) => file.path), ...kept];
 	await commitPaths(new GitAdapter(root), `chore: fix the part rows of ${plan.name}`, paths);
 	const out = join(root, '.cache/harness/part-tester', plan.name, basename(plan.folder));
 	await mkdir(out, { recursive: true });
 	const libs = env.LD_LIBRARY_PATH;
 	await testerStarts(root, env, libs);
-	return { rows, hash: await partTesterHash(root, rows), out, ...(libs ? { libs } : {}) };
+	return { rows, hash: await partTesterHash(root, rows), out, ...(libs ? { libs } : {}), ...said };
+}
+
+/** The planned parts with the picture each is held against: a page without one, the whole artboard's. */
+async function picturedParts(root: string, plan: PublishedPlan, pages: PublishedPlan['main']) {
+	const whole = await artboardPicture(root, plan.folder);
+	return [...plan.main, ...plan.shared].map((part) =>
+		pages.includes(part) && !part.image ? { ...part, image: whole } : part
+	);
 }
 
 /**

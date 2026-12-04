@@ -57,6 +57,32 @@ describe('the plan elements an approved artboard no longer draws where the plan 
 	});
 });
 
+describe('a loose text run of the plan, found again in the artboard', () => {
+	const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+	const run = (id: string, text: string, x: number) => ({
+		...{ id, parent: 'e201', tag: 'text', role: '', label: '', text },
+		rect: box(x, 113, 19, 16)
+	});
+
+	test('is the same run under another number: its element and its words find it', () => {
+		// Plan run-jx0Bhw (HubScheduledDialog): elements are numbered by their place in the document,
+		// but a run of text by the rows listed before it. The plan listed the dialog (t11), the
+		// contract stage the whole artboard (t203): 9 runs were called moved and no part could start.
+		const plan = [run('t11', 'All', 958)];
+		expect(artboardDrift(plan, [run('t203', 'All', 958)])).toEqual([]);
+		// Two runs with the same words in one element are taken in order.
+		const twice = [run('t11', 'All', 958), run('t12', 'All', 990)];
+		expect(artboardDrift(twice, [run('t203', 'All', 958), run('t204', 'All', 990)])).toEqual([]);
+		// A run drawn elsewhere, or not drawn, is still told as moved.
+		expect(artboardDrift(plan, [run('t203', 'All', 960)])).toEqual([
+			{ id: 't11', plan: box(958, 113, 19, 16), now: box(960, 113, 19, 16) }
+		]);
+		expect(artboardDrift(plan, [run('t203', 'Routines', 958)])).toEqual([
+			{ id: 't11', plan: box(958, 113, 19, 16) }
+		]);
+	});
+});
+
 describe('the look facts of the parts when some plan elements moved', () => {
 	const moved = real.elements
 		.filter((element) => ['e50', 'e56', 'e60', 'e65', 'e69'].includes(element.id))
@@ -113,5 +139,58 @@ describe('the look facts of the parts when some plan elements moved', () => {
 		const row = named(withLooks({ ...buildPartRows(alone), moved: chip }, alone, outer), page)
 			.rows[1];
 		expect([row.id, row.look?.size, row.look?.paint]).toEqual(['e56', 12, undefined]);
+	});
+});
+
+describe('the surface background a boxed part inherits from its parent container', () => {
+	const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+	const element = (id: string, parent: string, tag: string, text = '') => ({
+		...{ id, parent, tag, role: '', label: '', text },
+		rect: box(920, 0, 520, 89)
+	});
+
+	test('a solid-bordered part root without its own background takes its ancestor surface', () => {
+		const elements = [
+			element('e190', '', 'section'),
+			element('e191', 'e190', 'header'),
+			element('e192', 'e191', 'h2', 'Scheduled tasks'),
+			element('e193', 'e190', 'button', 'Add rule')
+		];
+		const dialog = {
+			main: [part('Dialog', [])],
+			shared: [
+				part('Page header', ['Dialog']),
+				part('Plain title', ['Dialog']),
+				part('Dashed action', ['Dialog'])
+			],
+			data: [],
+			visual: [
+				{ name: 'Page header', elementIds: ['e191'] },
+				{ name: 'Plain title', elementIds: ['e192'] },
+				{ name: 'Dashed action', elementIds: ['e193'] }
+			],
+			elements
+		};
+		const line = (style: 'solid' | 'dashed') => ({
+			bottom: { width: 1, line: style, colour: 'rgb(210,214,220)' }
+		});
+		const plain = { struck: false, border: 'none' as const, surface: false };
+		const map = new Map<string, ElementLook>([
+			['e190', { ...plain, style: { width: 520, height: 960, background: 'rgb(242,245,250)' } }],
+			[
+				'e191',
+				{
+					...plain,
+					style: { width: 519, height: 88, border: line('solid'), padding: [22, 24, 18, 24] }
+				}
+			],
+			['e192', { ...plain, style: { colour: 'rgb(13,26,38)', fontSize: 18, fontWeight: 650 } }],
+			['e193', { ...plain, style: { width: 90, height: 28, border: line('dashed') } }]
+		]);
+		const fixed = withLooks(buildPartRows(dialog), dialog, map);
+		const by = (name: string) => fixed.parts.find((row) => row.part === name)!;
+		expect(by('Page header').style?.background).toBe('rgb(242,245,250)');
+		expect(by('Plain title').style?.background).toBeUndefined();
+		expect(by('Dashed action').style?.background).toBeUndefined();
 	});
 });

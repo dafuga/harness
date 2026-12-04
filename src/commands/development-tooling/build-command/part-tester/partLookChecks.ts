@@ -1,10 +1,11 @@
 // @harness-uid u_kw7hf3onif
-import type { ContractRow, PartRows } from '../buildPartRows.types';
+import type { ContractRow, PartPaint, PartRows } from '../buildPartRows.types';
 import { hueFamily, hueGap, hueName } from './lookHue';
 import { iconFailures, tokenSaid } from './partIconChecks';
 import type { LookSaid, SeenLook } from './partLook.types';
 import { rowLabel } from './partOrder';
 import { linesSaid, shapeSaid, sizeSaid } from './partShapeChecks';
+import { sameColour } from './partStyleChecks';
 import type { RowFailure } from './partTester.types';
 import type { PageSight } from './partVisibility.types';
 
@@ -51,8 +52,20 @@ function fillSaid(row: ContractRow, seen: SeenLook): LookSaid {
 	];
 }
 
-/** A strong colour the crop paints is painted somewhere in the build, in the same family of hues. */
-function paintSaid(hue: number, fills: number[]): LookSaid {
+/**
+ * A colour the crop paints is painted somewhere in the build: the colour itself, every channel
+ * within 6 of 255. Two shades of one hue are two colours: #755200 is not #f6e7b4. Only rows
+ * fixed before colours were read are judged on the family of hues.
+ */
+function paintSaid({ hue, colour }: PartPaint, { fills = [], colours }: PageSight): LookSaid {
+	if (colour && colours) {
+		if (colours.some((seen) => sameColour(seen, colour))) return undefined;
+		const shown = colours.join(', ');
+		return [
+			`something painted ${colour}, as the design paints this element`,
+			shown ? `painted here: ${shown}` : 'no colour painted'
+		];
+	}
 	if (fills.some((fill) => hueGap(fill, hue) <= hueFamily)) return undefined;
 	const shown = fills.map(hueName).join(', ');
 	return [
@@ -61,22 +74,81 @@ function paintSaid(hue: number, fills: number[]): LookSaid {
 	];
 }
 
-/**
- * Pure: the look of the example render against the approved artboard. Only what the contract
- * stage read is judged, and only on a row the page shows exactly once: a row without a look, a
- * loose text the part does not show, a part without paints are all left alone.
- */
-export function lookFailures(wanted: PartRows, sight: PageSight, viewport: string): RowFailure[] {
+const rowKey = (row: ContractRow) =>
+	`${row.kind}|${row.value.replace(/\s+/g, ' ').trim().toLowerCase()}`;
+
+/** Per-key count and whether every design row with that text shares the exact same look. */
+function rowGroups(rows: ContractRow[]) {
+	const byKey = new Map<string, ContractRow[]>();
+	for (const row of rows) {
+		const key = rowKey(row);
+		byKey.set(key, [...(byKey.get(key) ?? []), row]);
+	}
+	return new Map(
+		[...byKey].map(([key, list]) => {
+			const first = JSON.stringify(list[0].look ?? null);
+			return [
+				key,
+				{ count: list.length, same: list.every((r) => JSON.stringify(r.look ?? null) === first) }
+			];
+		})
+	);
+}
+
+/** A painted repeated row (such as a status badge sharing text with a heading) whose fill is absent. */
+function repeatedPaintSaid(row: ContractRow, colours?: string[]): LookSaid {
+	const bg = row.look?.style?.background;
+	const token = row.look?.paint?.[0];
+	if (!bg || !token || !colours || colours.some((seen) => sameColour(seen, bg))) return undefined;
+	const shown = colours.join(', ');
+	return [
+		`${rowLabel(row)} painted ${bg} (${token}), as the design paints it`,
+		shown ? `painted here: ${shown}` : 'no colour painted'
+	];
+}
+
+const rowChecks = [struckSaid, borderSaid, fillSaid, tokenSaid, sizeSaid, linesSaid, shapeSaid];
+
+const directMatch = (count: number, group?: { count: number; same: boolean }) =>
+	count === 1 || (Boolean(group?.same) && count === group?.count);
+
+/** Failures on one row: unique rows, unanimous repeated rows, or missing repeated-badge fills. */
+function rowLookFailures(wanted: PartRows, sight: PageSight, viewport: string): RowFailure[] {
 	const failures: RowFailure[] = [];
 	const tell = (row: string, said: LookSaid) => {
 		if (said) failures.push({ row, check: 'look', viewport, expected: said[0], seen: said[1] });
 	};
+	const groups = rowGroups(wanted.rows);
+	const seenKeys = new Set<string>();
+	const seenFills = new Set<string>();
 	wanted.rows.forEach((row, index) => {
 		const { ok, count, look } = sight.rows[index];
-		if (!ok || count !== 1 || !look) return;
-		const checks = [struckSaid, borderSaid, fillSaid, tokenSaid, sizeSaid, linesSaid, shapeSaid];
-		for (const said of checks) tell(row.id, said(row, look));
+		if (!ok) return;
+		const key = rowKey(row);
+		if (directMatch(count, groups.get(key))) {
+			if (!look || (count > 1 && seenKeys.has(key))) return;
+			seenKeys.add(key);
+			rowChecks.forEach((check) => tell(row.id, check(row, look)));
+			return;
+		}
+		const fillKey = `${key}|${row.look?.style?.background ?? ''}`;
+		if (seenFills.has(fillKey)) return;
+		seenFills.add(fillKey);
+		tell(row.id, repeatedPaintSaid(row, sight.colours));
 	});
+	return failures;
+}
+
+/**
+ * Pure: the look of the example render against the approved artboard. Only what the contract
+ * stage read is judged: rows shown once, unanimous repeated rows (all matching design rows carry
+ * the same look), and painted repeated rows whose design background does not appear in the part.
+ */
+export function lookFailures(wanted: PartRows, sight: PageSight, viewport: string): RowFailure[] {
+	const failures = rowLookFailures(wanted, sight, viewport);
+	const tell = (row: string, said: LookSaid) => {
+		if (said) failures.push({ row, check: 'look', viewport, expected: said[0], seen: said[1] });
+	};
 	(wanted.struck ?? []).forEach(({ id, value }, index) => {
 		const struck = sight.struck?.[index];
 		if (struck === false) tell(id, [`"${value}" struck through, ${asDesigned}`, unstruck]);
@@ -84,7 +156,7 @@ export function lookFailures(wanted: PartRows, sight: PageSight, viewport: strin
 	// A painted control is already judged as a row: one element, one line.
 	const told = new Set(failures.map((failure) => failure.row));
 	for (const paint of wanted.paints ?? [])
-		if (sight.fills && !told.has(paint.id)) tell(paint.id, paintSaid(paint.hue, sight.fills));
+		if (sight.fills && !told.has(paint.id)) tell(paint.id, paintSaid(paint, sight));
 	const icons = iconFailures(wanted.icons, sight.icons, { check: 'look', viewport });
 	return [...failures, ...icons].slice(0, most);
 }

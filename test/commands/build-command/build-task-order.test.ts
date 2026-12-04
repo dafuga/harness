@@ -63,13 +63,19 @@ describe('bottom-up build order', () => {
 		});
 	});
 
-	test('a component file that already exists is reused and gets no task', () => {
-		const existing = 'packages/hub/src/components/shared-primitives/Pill.svelte';
+	test('a component or section file that already exists is reused and gets no task', () => {
+		const existing = new Set([
+			'packages/hub/src/components/shared-primitives/Pill.svelte',
+			'packages/hub/src/components/planning-collaboration/HubListsHeader.svelte'
+		]);
 		const build = newTaskBuild('zv81my49pj', buildPlanFixture(), target, {
 			...coder,
-			exists: (path) => path === existing
+			exists: (path) => existing.has(path)
 		});
-		expect(build.parts.filter((part) => part.reused).map((part) => part.name)).toEqual(['Pill']);
+		expect(build.parts.filter((part) => part.reused).map((part) => part.name)).toEqual([
+			'Pill',
+			'Header'
+		]);
 	});
 
 	test('a plan without its own page entry still ends with the page', () => {

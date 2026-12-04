@@ -1,6 +1,9 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
 import type { BuildPartKind } from '../buildTask.types';
+import type { LayoutMark } from './partLayout.types';
+import type { BoardShot, DesignProof, PictureMeasure, ProofShot } from './partPicture.types';
+import type { ShellSeen } from './partShell.types';
 import type { Edges, PageSight, WantedRow } from './partVisibility.types';
 
 /** What the tester must know about the project a part is built in. */
@@ -28,7 +31,9 @@ export interface RowFailure {
 		| 'order'
 		| 'beside'
 		| 'look'
+		| 'style'
 		| 'surface'
+		| 'picture'
 		| 'phone'
 		| 'slot'
 		| 'render'
@@ -57,6 +62,10 @@ export interface PartReport {
 	notes: string[];
 	/** Built box against design box at the desktop size: recorded, never judged. */
 	advisory?: { design: DesignBox; built: DesignBox | null };
+	/** The picture proof: what was measured on the design crop and on the built picture. */
+	picture?: PictureMeasure;
+	/** A layout part with a content slot: the slot, and where its placeholder child was seen. */
+	shell?: ShellSeen;
 	screenshots: string[];
 }
 
@@ -73,8 +82,19 @@ export interface PartJudgeInput {
 	stem: string;
 	/** Library folder Chromium needs on hosts that lack its system libraries. */
 	libs?: string;
-	/** Why the build wrote no look facts beside the rows; every report then says so. */
+	/** The shared layout parts this part must use, and may draw no copy of. */
+	layouts?: LayoutMark[];
+	/** A shared layout part: judged as a component, with the shell's extent where its crop spans it. */
+	layout?: boolean;
+	/** Why the build wrote no look facts beside the rows; every part then fails on its look. */
 	look?: string;
+	/** The size the plan measured the design at: the part is rendered in a page of that size. */
+	viewport?: Viewport;
+	/**
+	 * The design crop to hold the built picture against; `must` when the fixed rows name it,
+	 * `none` the reason the build fixed no picture for the part.
+	 */
+	picture?: { crop: string; must: boolean; none?: string };
 }
 
 export type PartProps = Record<string, unknown>;
@@ -83,6 +103,17 @@ export interface RenderedPart {
 	head: string;
 	body: string;
 }
+
+/** What one part's renders are drawn from: its markup, the proof to picture, the layouts to find. */
+export interface PartDraw {
+	html: PartHtml;
+	proof?: DesignProof;
+	desktop: Viewport;
+	layouts?: LayoutMark[];
+}
+
+/** A loaded part as the server renders it with some props. */
+export type PartHtml = (props: PartProps) => RenderedPart;
 
 /** Parts loaded as the server renders them, through a Vite server the tester owns. */
 export interface PartRenderer {
@@ -110,10 +141,16 @@ export interface PartLook {
 	whole: boolean;
 	/** Texts that are no row whose look is asked: the ones the design strikes through. */
 	loose?: string[];
+	/** Also look for rows of these shared layout parts drawn outside the shared component. */
+	layouts?: LayoutMark[];
+	/** Also picture the built part alone, with the room its design crop shows around it. */
+	proof?: ProofShot;
 }
 
 export interface PartPage {
 	look(input: PartLook): Promise<PageSight>;
+	/** Picture a region of a static design page, scripts off, as the plan pictures its artboard. */
+	board?(input: BoardShot): Promise<void>;
 	close(): Promise<void>;
 }
 
@@ -129,6 +166,14 @@ export type LookAt = (
 	name: string,
 	values: string[]
 ) => Promise<PageSight>;
+
+/** What the phone judgement is given: the example, how to look, and the desktop look and size. */
+export interface PhoneLooks {
+	example: PartProps;
+	at: (rows?: PartRows) => LookAt;
+	desk: PageSight;
+	wide: Viewport;
+}
 
 /** One text or number inside example props, with the path that reaches it. */
 export interface PropLeaf {
@@ -149,7 +194,8 @@ export type CheckFlags = Partial<
 		| 'out'
 		| 'stem'
 		| 'libs'
-		| 'scaffold',
+		| 'scaffold'
+		| 'layouts',
 		string
 	>
 > & { selftest?: boolean; uses?: string[] };

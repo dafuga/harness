@@ -8,7 +8,9 @@ import { ModuleTaskService } from '../../../services/agents-providers/ModuleTask
 import { ModuleTaskWorkerService } from '../../../services/agents-providers/ModuleTaskWorkerService';
 import { loadUnits } from '../../../workflows/development-tooling/load-units/loadUnits';
 import { changeVerdict } from './buildChangeLookup';
+import { judgeExistingFile } from './buildExistingJudge';
 import { fixBuildJudge, judgeVerdict } from './buildJudge';
+import { buildSheetRequest, writeBuildSheet } from './buildSheet';
 import { atomsLookup, listReuse, seedTarget } from './buildTargetSeed';
 import { commitPaths, indexBuiltUnits, landBuiltParts } from './landBuiltParts';
 import { mockTaskRunner } from './mockTaskRunner';
@@ -38,10 +40,12 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		registerTargets: (targets) => registerTargets(root, targets),
 		reuse: (input) => listReuse(root, input),
 		land: (parts) => landAndIndex(root, parts),
-		// The MOCK worker writes no part, so a rehearsal keeps each part's own test as its check.
-		judge: async (plan) => (mockTaskRunner([]) ? undefined : fixBuildJudge(root, plan)),
+		// A MOCK rehearsal reads the design's look too and stops where a real build would.
+		judge: (plan, scope) => fixBuildJudge(root, plan, process.env, scope),
 		verdict: judgeVerdict,
+		judgeExisting: (build, part) => judgeExistingFile(root, build, part),
 		change: changeVerdict,
+		sheet: (build, plan) => writeBuildSheet(buildSheetRequest(root, build, plan)),
 		source: async (path) =>
 			existsSync(join(root, path)) ? readFile(join(root, path), 'utf8') : undefined,
 		note: async (text) => void (await trackerBuildCall(['note', tracker, text])),

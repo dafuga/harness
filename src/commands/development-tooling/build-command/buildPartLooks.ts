@@ -11,7 +11,9 @@ import type {
 	PartPaint,
 	PartRows
 } from './buildPartRows.types';
+import { withBoards } from './buildLayoutBoardRows';
 import { partRegions } from './buildPartSlots';
+import { partStyles } from './buildPartStyles';
 import type { PartUsesInput } from './buildPartUses.types';
 import type { DesignLooks, ElementLooks as Looks, MovedElements } from './designLook.types';
 import { hueFamily, hueGap } from './part-tester/lookHue';
@@ -94,7 +96,8 @@ function paints(region: DesignElement[], looks: Looks): PartPaint[] {
 		const fill = looks.get(element.id)?.fill;
 		if (typeof fill !== 'object' || area(element) < 16) continue;
 		if (kept.some((paint) => hueGap(paint.hue, fill.hue) < hueFamily)) continue;
-		kept.push({ id: element.id, hue: fill.hue, box: element.rect });
+		const colour = looks.get(element.id)?.style?.background;
+		kept.push({ id: element.id, hue: fill.hue, ...(colour ? { colour } : {}), box: element.rect });
 	}
 	return kept;
 }
@@ -132,6 +135,7 @@ function lookGap(
  * page) takes the boxes from the whole artboard and paints nothing of its own: the artboard
  * also draws the app around it. Struck texts that are no row come from the part's region, or for
  * the page from the regions of the parts built into it. A frame shows only what it is passed.
+ * Each part and row also gets the style its design element draws: colours, border, corners, text.
  * An element the rows name as moved gives no fact, a part whose crop root moved keeps no fact of
  * its crop, and each part names what it is therefore not judged on.
  */
@@ -168,13 +172,15 @@ export function withLooks<Rows extends BuildRows>(
 		return Object.fromEntries(Object.entries(found).filter(([, list]) => list.length));
 	};
 	const parts = rows.parts.map((part) => {
-		const gap = lookGap(part, roots.get(part.part) ?? [], tree, gone);
-		return {
+		const crop = roots.get(part.part) ?? [];
+		const gap = lookGap(part, crop, tree, gone);
+		const looked = {
 			...part,
 			rows: part.rows.map((row) => rowLook(row, looks, tree, gone)),
 			...(part.slots?.some((slot) => slot.frame) || gap?.crop ? {} : facts(part)),
 			...(gap ? { unread: gap } : {})
 		};
+		return partStyles(looked, crop, { looks, tree, gone });
 	});
 	return { ...rows, parts };
 }
@@ -187,5 +193,11 @@ export function withDesignLooks<Rows extends BuildRows>(
 ): Rows {
 	if ('reason' in design) return { ...rows, look: design.reason };
 	const named = design.moved.length ? { ...rows, moved: design.moved } : rows;
-	return withLooks(named, input, design.looks);
+	// The record of the reading goes with the rows: the tester passes no part of rows without it.
+	const looked = {
+		...withLooks(named, input, design.looks),
+		...(design.read ? { read: design.read } : {})
+	};
+	// A layout part of another artboard is read from that artboard's own tree and looks.
+	return withBoards(looked, input, withLooks);
 }

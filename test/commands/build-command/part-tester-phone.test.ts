@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
+import { withPhone } from '../../../src/commands/development-tooling/build-command/designPhone';
 import { judgePart } from '../../../src/commands/development-tooling/build-command/part-tester/judgePart';
+import { askedLayouts } from '../../../src/commands/development-tooling/build-command/part-tester/partLayoutUse';
 import type { PartTools } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 
 const at = (x: number, y: number, width = 60, height = 20) => ({ x, y, width, height });
@@ -165,5 +167,164 @@ describe('sideways scroll at the phone size', () => {
 		const component = await judged({ phone }, { stacked: wide }, 'component');
 		expect(component.looks.filter((shot) => shot.includes('390'))).toEqual([]);
 		expect(component.failures).toEqual([]);
+	});
+});
+
+describe('phone layout boxes excluded from section phone row counts', () => {
+	test('a repeated label inside PhoneTabBar does not require a section to render it twice', () => {
+		const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+		const rows: Parameters<typeof withPhone>[0] = {
+			page: [],
+			parts: [
+				{
+					part: 'HubHomePage',
+					rows: [{ id: 'e1', kind: 'text', value: 'Home', box: box(0, 0, 50, 20) }]
+				},
+				{
+					part: 'Top bar status chips',
+					rows: [{ id: 'e1', kind: 'text', value: 'Home', box: box(0, 0, 50, 20) }]
+				},
+				{
+					part: 'Phone tab bar',
+					view: { width: 390, height: 844 },
+					box: box(0, 763, 390, 81),
+					rows: []
+				}
+			]
+		};
+		const sight = {
+			texts: [
+				{ text: 'Home', edges: [16, 16, 66, 36] as [number, number, number, number] },
+				{ text: 'Home', edges: [20, 800, 56, 814] as [number, number, number, number] }
+			],
+			controls: []
+		};
+		const sections = [
+			{ name: 'Top bar status chips', description: '', usedBy: ['HubHomePage'], image: null }
+		];
+		const out = withPhone(rows, ['HubHomePage'], { width: 390, height: 844, sight }, sections);
+		const section = out.parts.find((part) => part.part === 'Top bar status chips')!;
+		const whole = out.parts.find((part) => part.part === 'HubHomePage')!;
+		expect(section.phone?.rows.map((row) => [row.value, row.times])).toEqual([['Home', undefined]]);
+		expect(whole.phone?.rows.map((row) => [row.value, row.times])).toEqual([['Home', 2]]);
+	});
+
+	test('a bare numeric phone badge also present inside another section phrase is not owned by one section', () => {
+		const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+		const rows: Parameters<typeof withPhone>[0] = {
+			page: [],
+			parts: [
+				{
+					part: 'HubHomePage',
+					rows: [
+						{ id: 'e1', kind: 'text', value: '2 reminders due', box: box(0, 0, 100, 20) },
+						{ id: 'e2', kind: 'text', value: '2', box: box(0, 400, 20, 20) }
+					]
+				},
+				{
+					part: 'Top bar status chips',
+					rows: [{ id: 'e1', kind: 'text', value: '2 reminders due', box: box(0, 0, 100, 20) }]
+				},
+				{
+					part: 'Work lists',
+					rows: [{ id: 'e2', kind: 'text', value: '2', box: box(0, 400, 20, 20) }]
+				}
+			]
+		};
+		const sight = {
+			texts: [{ text: '2', edges: [323, 11, 329, 22] as [number, number, number, number] }],
+			controls: []
+		};
+		const sections = [
+			{ name: 'Top bar status chips', description: '', usedBy: ['HubHomePage'], image: null },
+			{ name: 'Work lists', description: '', usedBy: ['HubHomePage'], image: null }
+		];
+		const out = withPhone(rows, ['HubHomePage'], { width: 390, height: 844, sight }, sections);
+		const lists = out.parts.find((part) => part.part === 'Work lists')!;
+		const whole = out.parts.find((part) => part.part === 'HubHomePage')!;
+		expect(lists.phone?.rows.map((row) => row.value)).toEqual([]);
+		expect(whole.phone?.rows.map((row) => row.value)).toEqual(['2']);
+	});
+
+	test('phone-only layouts are checked for stray copies on phone, not on desktop', async () => {
+		const fixed = {
+			page: [],
+			parts: [
+				{ part: 'Sidebar', view: { width: 1440, height: 960 }, rows: [text('e1', 'Home')] },
+				{ part: 'Phone tab bar', view: { width: 390, height: 844 }, rows: [text('e2', 'Home')] }
+			]
+		};
+		const layouts = askedLayouts(
+			JSON.stringify([
+				['Sidebar', 'Sidebar.svelte'],
+				['Phone tab bar', 'PhoneTabBar.svelte']
+			]),
+			fixed as never
+		);
+		expect(layouts.map((l) => [l.name, Boolean(l.phoneOnly)])).toEqual([
+			['Sidebar', false],
+			['Phone tab bar', true]
+		]);
+		const asked: [number, string[]][] = [];
+		const renderer = {
+			project: { root: '.', styles: [], html: '' },
+			part: async () => ({ html: () => ({ head: '', body: '' }) }),
+			styles: async () => ''
+		};
+		const page = {
+			look: async (call: { viewport: { width: number }; layouts?: { name: string }[] }) => {
+				if (call.layouts) asked.push([call.viewport.width, call.layouts.map((l) => l.name)]);
+				return { rows: [], values: [], built: [0, 0, 100, 100], texts: [] };
+			}
+		};
+		await judgePart(
+			{
+				repo: '.',
+				kind: 'page',
+				target: 'Page.svelte',
+				rows: { part: 'Page', rows: [], phone: { width: 390, height: 844, rows: [], absent: [] } },
+				layouts,
+				out: '.',
+				stem: 'page'
+			} as never,
+			{ renderer, page } as unknown as PartTools
+		);
+		expect(asked).toEqual([
+			[1440, ['Sidebar']],
+			[390, ['Phone tab bar']]
+		]);
+	});
+
+	test('phone-only props shown at phone size pass swap when hidden at desktop', async () => {
+		const renderer = {
+			project: { root: '.', styles: [], html: '' },
+			part: async () => ({
+				example: { title: 'Home', tabLabel: 'Home' },
+				html: () => ({ head: '', body: '' })
+			}),
+			styles: async () => ''
+		};
+		const page = {
+			look: async (call: { viewport: { width: number }; values: string[] }) => ({
+				rows: [],
+				values: call.values.map((v, i) =>
+					call.viewport.width <= 480 ? 'text' : i === 0 || v === 'Home' ? 'text' : ''
+				),
+				built: [0, 0, 100, 100],
+				texts: []
+			})
+		};
+		const report = await judgePart(
+			{
+				repo: '.',
+				kind: 'page',
+				target: 'Page.svelte',
+				rows: { part: 'Page', rows: [], phone: { width: 390, height: 844, rows: [], absent: [] } },
+				out: '.',
+				stem: 'page'
+			} as never,
+			{ renderer, page } as unknown as PartTools
+		);
+		expect(report.failures.filter((f) => f.check === 'swap')).toEqual([]);
 	});
 });
