@@ -13,11 +13,14 @@ export type DialogFrameVariant =
 	| 'hubScheduledPage'
 	| 'hubPlansPage'
 	| 'hubPlanDetailDialog'
-	| 'hubPlansDialog';
+	| 'hubPlansDialog'
+	| 'hubComputerDetailDialog'
+	| 'hubNewProjectDialog';
 
 export type DialogFrameProps = {
 	title: string;
 	subtitle?: string;
+	status?: string;
 	actions?: Snippet;
 	summary?: string;
 	scheduleLabel?: string;

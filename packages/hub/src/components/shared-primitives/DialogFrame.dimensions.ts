@@ -52,7 +52,9 @@ export const frameBoxes: Partial<Record<DialogFrameVariant, FrameBox>> = {
 	hubScheduledPage: { width: '880px', height: '799px', border: lineBorder, radius: '16px' },
 	hubPlansPage: { width: '880px', height: '807px', border: lineBorder, radius: '14px' },
 	hubPlanDetailDialog: { width: '680px', height: '436px', border: lineBorder, radius: '12px' },
-	hubPlansDialog: { width: '1240px', height: '629px', border: lineBorder, radius: '16px' }
+	hubPlansDialog: { width: '1240px', height: '629px', border: lineBorder, radius: '16px' },
+	hubComputerDetailDialog: { width: '640px', height: '625px', border: lineBorder, radius: '14px' },
+	hubNewProjectDialog: { width: '520px', height: '411px', border: lineBorder, radius: '14px' }
 };
 
 /** The PageHeader variant that draws each frame's header. */
@@ -65,7 +67,10 @@ export type HeaderVariant =
 	| 'takeover'
 	| 'vault-approval'
 	| 'plans-page'
-	| 'plan-detail';
+	| 'plan-detail'
+	| 'plans-dialog'
+	| 'computer-detail'
+	| 'new-project-dialog';
 
 const headerVariants: Record<DialogFrameVariant, HeaderVariant> = {
 	'notification-settings': 'notification-settings',
@@ -80,15 +85,23 @@ const headerVariants: Record<DialogFrameVariant, HeaderVariant> = {
 	hubScheduledPage: 'panel',
 	hubPlansPage: 'plans-page',
 	hubPlanDetailDialog: 'plan-detail',
-	hubPlansDialog: 'plans-page'
+	hubPlansDialog: 'plans-dialog',
+	hubComputerDetailDialog: 'computer-detail',
+	hubNewProjectDialog: 'new-project-dialog'
 };
 
 /** The header variant for a frame; the default frame has the panel header. */
 export const headerVariantOf = (variant: DialogFrameVariant | undefined): HeaderVariant =>
 	variant ? headerVariants[variant] : 'panel';
 
-/** Headers that draw their own close control when the frame gives no actions of its own. */
-export const ownActions: HeaderVariant[] = ['agents-dialog', 'plans-page'];
+/** Headers that take no scheduled actions: they draw their own close control, or none at all. */
+export const ownActions: HeaderVariant[] = [
+	'agents-dialog',
+	'plans-page',
+	'plans-dialog',
+	'computer-detail',
+	'new-project-dialog'
+];
 
 const titleInBody = new Set<DialogFrameVariant>([
 	'hubNewReminderDialog',
@@ -115,33 +128,4 @@ export const frameStyle = (variant: DialogFrameVariant | undefined): string | un
 		.filter(([, value]) => value !== undefined)
 		.map(([name, value]) => `${name}: ${value}`)
 		.join('; ');
-};
-
-/** The default frame's example: the Scheduled tasks header. */
-export const example = {
-	title: 'Scheduled tasks',
-	summary: '6 upcoming · 5 routines',
-	scheduleLabel: 'Schedule',
-	closeLabel: 'Close'
-};
-
-/** Data-only fixtures; the component exports them alongside the PageHeader-backed examples. */
-export const fixtures = {
-	HubNotificationSettingsDialog: {
-		title: 'Notifications',
-		variant: 'notification-settings' as const
-	},
-	VaultRequestReviewDialog: {
-		title: 'Review request',
-		closeLabel: 'Close',
-		variant: 'vault-approval' as const
-	},
-	HubNewReminderDialog: { title: '', variant: 'hubNewReminderDialog' as const },
-	PrivateTakeoverDialog: {
-		title: 'The agent needs you to enter a password',
-		variant: 'takeover' as const
-	},
-	NewDeviceAccessDialog: { title: '', variant: 'newDeviceAccessDialog' as const },
-	HubTaskDetailPage: { title: '', variant: 'hubTaskDetailPage' as const },
-	HubScheduledPage: { title: '', variant: 'hubScheduledPage' as const }
 };

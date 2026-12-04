@@ -2,25 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_qluzdorfdk -->
 <script module lang="ts">
-	import { examples as headerExamples } from './PageHeader.svelte';
-	import { example, fixtures } from './DialogFrame.dimensions';
-
-	export { example };
-	export const examples = {
-		...fixtures,
-		HubBrowserViewerDialog: {
-			...headerExamples.HubBrowserViewerDialog,
-			variant: 'hubBrowserViewerDialog' as const
-		},
-		HubAgentsDialog: { ...headerExamples.HubAgentsDialog, variant: 'hubAgentsDialog' as const },
-		HubInviteDialog: { ...headerExamples.HubInviteDialog, variant: 'hubInviteDialog' as const },
-		HubPlansPage: { ...headerExamples.HubPlansPage, variant: 'hubPlansPage' as const },
-		HubPlanDetailDialog: {
-			...headerExamples.HubPlanDetailDialog,
-			variant: 'hubPlanDetailDialog' as const
-		},
-		HubPlansDialog: { ...headerExamples.HubPlansPage, variant: 'hubPlansDialog' as const }
-	};
+	export { example, examples } from './DialogFrame.examples';
 </script>
 
 <script lang="ts">
@@ -33,6 +15,7 @@
 	let {
 		title,
 		subtitle,
+		status,
 		actions,
 		summary,
 		scheduleLabel,
@@ -48,7 +31,7 @@
 			Boolean(title || subtitle || summary || actions || scheduleLabel || closeLabel)
 	);
 	const headerVariant = $derived(headerVariantOf(variant));
-	// Headers that draw their own close control keep it; other frames use the scheduled actions.
+	// Headers that take no scheduled actions draw their own controls, or none; other frames use them.
 	const showsScheduledActions = $derived(
 		!ownActions.includes(headerVariant) && Boolean(scheduleLabel || closeLabel)
 	);
@@ -79,6 +62,7 @@
 			{closeLabel}
 			{primaryLabel}
 			subtitle={subtitle ?? summary}
+			{status}
 			variant={headerVariant}
 			actions={actions ?? (showsScheduledActions ? scheduledActions : undefined)}
 		/>
