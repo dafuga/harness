@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="390x844">
+<title>Agents: phone</title>
+<style>
+/* Project tokens (dark is the default on :root). */
+:root {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #2c4259;
+	--hx-color-tertiary: #73b7ff;
+	--hx-color-success: #34d399;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #f2545b;
+	--hx-color-info: #73b7ff;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-text: #f2f5fa;
+	--hx-color-border: #1f3144;
+	--hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
+	--hx-color-primary-contrast: var(--hx-color-background);
+	--hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
+	--hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 14%, transparent);
+	--hx-color-surface-raised: #14273a;
+	--hx-color-hover: color-mix(in srgb, var(--hx-color-text) 5%, transparent);
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-border-strong: #2c4259;
+	--hx-badge-warn: #f3c33b;
+	--hx-badge-error: #f2545b;
+	--hx-badge-info: #73b7ff;
+	--hx-badge-on: #0d1a26;
+	--hx-badge-on-strong: #0d1a26;
+
+	--hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--hx-type-size-2xs: 0.6875rem;
+	--hx-type-size-xs: 0.75rem;
+	--hx-type-size-compact: 0.8125rem;
+	--hx-type-size-sm: 0.875rem;
+	--hx-type-size-md: 0.9375rem;
+	--hx-type-size-xl: 1.25rem;
+	--hx-style-weight-medium: 500;
+	--hx-style-weight-semibold: 600;
+	--hx-style-weight-bold: 700;
+	--hx-radius-small: 8px;
+	--hx-radius: 10px;
+	--hx-radius-pill: 999px;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--hx-color-primary: #f3c33b;
+	--hx-color-success: #34d399;
+	--hx-color-error: #f2545b;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-text: #f2f5fa;
+	--hx-color-border: #1f3144;
+	--hx-color-border-strong: #2c4259;
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
+	--hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
+}
+
+/* Light theme. Surfaces and soft fills follow the approved picture, which wins over the base tokens. */
+:root[data-theme="light"] {
+	color-scheme: light;
+	--hx-color-primary: #755200;
+	--hx-color-primary-contrast: #ffffff;
+	--hx-color-secondary: #a9b1bb;
+	--hx-color-tertiary: #1b5a99;
+	--hx-color-success: #0c6645;
+	--hx-color-warning: #8f4300;
+	--hx-color-error: #ad1f28;
+	--hx-color-info: #1b5a99;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-surface-raised: #eceef2;
+	--hx-color-text: #0d1a26;
+	--hx-color-text-supporting: #33414f;
+	--hx-color-text-muted: #505c69;
+	--hx-color-border: #d5d9de;
+	--hx-color-border-strong: #b2b8bf;
+	--hx-color-success-soft: #d3eee5;
+	--hx-color-primary-soft: #f3e8c4;
+	--hx-badge-warn: #f3b53d;
+	--hx-badge-error: #c8423f;
+	--hx-badge-info: #2a5f9e;
+	--hx-badge-on: #0d1a26;
+	--hx-badge-on-strong: #ffffff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+	width: 390px;
+	height: 844px;
+	overflow: hidden;
+	background: var(--hx-color-background);
+}
+
+body {
+	font-family: var(--hx-font-family-body);
+	color: var(--hx-color-text);
+	-webkit-font-smoothing: antialiased;
+}
+
+.screen {
+	position: relative;
+	width: 390px;
+	height: 844px;
+	overflow: hidden;
+	background: var(--hx-color-background);
+}
+
+.abs { position: absolute; }
+
+/* Header */
+.hdr-line {
+	position: absolute;
+	left: 0;
+	top: 55px;
+	width: 390px;
+	height: 1px;
+	background: var(--hx-color-border);
+}
+
+.title {
+	position: absolute;
+	left: 16px;
+	top: 15px;
+	font-size: var(--hx-type-size-xl);
+	line-height: 22px;
+	font-weight: var(--hx-style-weight-bold);
+	color: var(--hx-color-text);
+	white-space: nowrap;
+}
+
+.hi {
+	position: absolute;
+	width: 24px;
+	height: 24px;
+	color: var(--hx-color-text-supporting);
+}
+
+.hi svg, .ic svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.badge {
+	position: absolute;
+	left: 16px;
+	top: -6px;
+	min-width: 16px;
+	height: 16px;
+	padding: 0 4px;
+	border-radius: var(--hx-radius-pill);
+	font-size: var(--hx-type-size-2xs);
+	font-weight: var(--hx-style-weight-bold);
+	line-height: 16px;
+	text-align: center;
+	color: var(--hx-badge-on-strong);
+	white-space: nowrap;
+}
+
+.b-warn { background: var(--hx-badge-warn); color: var(--hx-badge-on); }
+.b-error { background: var(--hx-badge-error); color: var(--hx-badge-on-strong); }
+.b-info { background: var(--hx-badge-info); color: var(--hx-badge-on-strong); }
+
+.sub-head {
+	position: absolute;
+	left: 16px;
+	top: 85px;
+	font-size: var(--hx-type-size-compact);
+	line-height: 18px;
+	color: var(--hx-color-text-supporting);
+	white-space: nowrap;
+}
+
+.add-btn {
+	position: absolute;
+	left: 276px;
+	top: 72px;
+	width: 98px;
+	height: 44px;
+	border: 1px solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-small);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: var(--hx-type-size-md);
+	font-weight: var(--hx-style-weight-bold);
+	color: var(--hx-color-text);
+	background: transparent;
+	white-space: nowrap;
+}
+
+/* Agent cards */
+.card {
+	position: absolute;
+	left: 16px;
+	width: 358px;
+	height: 130px;
+	background: var(--hx-color-surface);
+	border: 1px solid var(--hx-color-border);
+	border-radius: var(--hx-radius);
+}
+
+.av {
+	position: absolute;
+	left: 16px;
+	top: 18px;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: var(--hx-type-size-compact);
+	font-weight: var(--hx-style-weight-bold);
+	line-height: 1;
+}
+
+.av-ok { background: var(--hx-color-success-soft); color: var(--hx-color-success); }
+.av-warn { background: var(--hx-color-primary-soft); color: var(--hx-color-primary); }
+
+.nrow {
+	position: absolute;
+	left: 64px;
+	top: 14px;
+	height: 22px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	white-space: nowrap;
+}
+
+.name {
+	font-size: var(--hx-type-size-md);
+	line-height: 22px;
+	font-weight: var(--hx-style-weight-bold);
+	color: var(--hx-color-text);
+}
+
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 19px;
+	padding: 0 9px 0 8px;
+	border-radius: var(--hx-radius-pill);
+	font-size: var(--hx-type-size-xs);
+	font-weight: var(--hx-style-weight-semibold);
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.chip i {
+	display: block;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.chip-ok { background: var(--hx-color-success-soft); color: var(--hx-color-success); }
+.chip-warn { background: var(--hx-color-primary-soft); color: var(--hx-color-primary); }
+
+.sub {
+	position: absolute;
+	left: 64px;
+	top: 39px;
+	font-size: var(--hx-type-size-compact);
+	line-height: 18px;
+	color: var(--hx-color-text-muted);
+	white-space: nowrap;
+}
+
+.btn {
+	position: absolute;
+	left: 16px;
+	top: 68px;
+	width: 324px;
+	height: 44px;
+	border: 1px solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-small);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: var(--hx-type-size-md);
+	font-weight: var(--hx-style-weight-bold);
+	color: var(--hx-color-text);
+	background: transparent;
+}
+
+/* Bottom tab bar */
+.tabs {
+	position: absolute;
+	left: 0;
+	top: 763px;
+	width: 390px;
+	height: 81px;
+	background: var(--hx-color-background);
+}
+
+.tabs::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 390px;
+	height: 1px;
+	background: var(--hx-color-border);
+}
+
+.ni {
+	position: absolute;
+	top: 0;
+	width: 80px;
+	text-align: center;
+	color: var(--hx-color-text-supporting);
+}
+
+.ni.on { color: var(--hx-color-text); }
+
+.ic {
+	position: relative;
+	width: 22px;
+	height: 22px;
+	margin: 12px auto 0;
+}
+
+.lbl {
+	margin-top: 0;
+	font-size: var(--hx-type-size-2xs);
+	line-height: 14px;
+	font-weight: var(--hx-style-weight-bold);
+	white-space: nowrap;
+}
+</style>
+</head>
+<body>
+<div class="screen">
+
+	<!-- Header -->
+	<div class="title">Agents</div>
+
+	<div class="hi" style="left:216px;top:16px;">
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+		<span class="badge b-warn">1</span>
+	</div>
+	<div class="hi" style="left:260px;top:15px;">
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg>
+		<span class="badge b-error">3</span>
+	</div>
+	<div class="hi" style="left:304px;top:16px;">
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+		<span class="badge b-warn">2</span>
+	</div>
+	<div class="hi" style="left:348px;top:15px;">
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+		<span class="badge b-info">1</span>
+	</div>
+	<div class="hdr-line"></div>
+
+	<!-- Summary row -->
+	<div class="sub-head">6 · 1 needs you · 3 working</div>
+	<div class="add-btn">Add agent</div>
+
+	<!-- Card 1 -->
+	<div class="card" style="top:132px;">
+		<div class="av av-ok">CS</div>
+		<div class="nrow"><span class="name">Chief of Staff</span><span class="chip chip-ok"><i></i>Working</span></div>
+		<div class="sub">Watching 9 sessions · Studio Mac</div>
+		<div class="btn">Open chat</div>
+	</div>
+
+	<!-- Card 2 -->
+	<div class="card" style="top:275px;">
+		<div class="av av-warn">AT</div>
+		<div class="nrow"><span class="name">Atlas</span><span class="chip chip-warn"><i></i>Needs you</span></div>
+		<div class="sub">Asked: approve the release candidate?</div>
+		<div class="btn">Open chat</div>
+	</div>
+
+	<!-- Card 3 -->
+	<div class="card" style="top:417px;">
+		<div class="av av-ok">BI</div>
+		<div class="nrow"><span class="name">Birch</span><span class="chip chip-ok"><i></i>Working</span></div>
+		<div class="sub">Writing the onboarding · Laptop</div>
+		<div class="btn">Open chat</div>
+	</div>
+
+	<!-- Card 4 -->
+	<div class="card" style="top:560px;">
+		<div class="av av-ok">CE</div>
+		<div class="nrow"><span class="name">Cedar</span><span class="chip chip-ok"><i></i>Working</span></div>
+		<div class="sub">Fixing the sync error · Server</div>
+		<div class="btn">Open chat</div>
+	</div>
+
+	<!-- Bottom tab bar -->
+	<div class="tabs">
+		<div class="ni" style="left:4px;">
+			<div class="ic" style="color:var(--hx-color-text-supporting);">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
+			</div>
+			<div class="lbl">Home</div>
+		</div>
+
+		<div class="ni" style="left:83px;">
+			<div class="ic">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg>
+				<span class="badge b-error">3</span>
+			</div>
+			<div class="lbl">Tasks</div>
+		</div>
+
+		<div class="ni" style="left:156px;">
+			<div class="ic">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+				<span class="badge b-warn">2</span>
+			</div>
+			<div class="lbl">Reminders</div>
+		</div>
+
+		<div class="ni on" style="left:230px;">
+			<div class="ic">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4"/><path d="M9 13h.01M15 13h.01"/><path d="M2 14h2M20 14h2"/></svg>
+			</div>
+			<div class="lbl">Agents</div>
+		</div>
+
+		<div class="ni" style="left:304px;">
+			<div class="ic">
+				<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+			</div>
+			<div class="lbl">More</div>
+		</div>
+	</div>
+
+</div>
+</body>
+</html>
