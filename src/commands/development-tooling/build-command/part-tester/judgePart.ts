@@ -26,7 +26,14 @@ import type {
 	Viewport
 } from './partTester.types';
 import type { Edges, PageSight } from './partVisibility.types';
-import { fixedContent, lineOwnTexts, propLeaves, swapProps } from './swapProps';
+import {
+	fixedContent,
+	lineOwnTexts,
+	ownShowings,
+	propLeaves,
+	swapProps,
+	unshownSwaps
+} from './swapProps';
 
 /** The size a part is rendered at when the build fixed none: plans older than the design size. */
 const wide: Viewport = { width: 1440, height: 900 };
@@ -134,7 +141,14 @@ async function swapFailures(
 	shown: PageSight,
 	{ look, desktop }: { look: LookAt; desktop: Viewport }
 ) {
-	const leaves = propLeaves(example).filter((_, index) => shown.values[index]);
+	const all = propLeaves(example);
+	// A value seen only inside another prop's longer text is not a showing of its own.
+	const times = ownShowings(
+		all,
+		all.map((_, index) => shown.valueTimes?.[index]),
+		shown.values
+	);
+	const leaves = all.filter((leaf, index) => shown.values[index] && times.get(leaf.path) !== 0);
 	const swap = swapProps(example, new Set(leaves.map((leaf) => leaf.path)));
 	const markers = swap.markers.map((row) => row.marker);
 	const own = lineOwnTexts(rows);
@@ -142,18 +156,7 @@ async function swapFailures(
 		...markers,
 		...own.map((text) => text.value)
 	]);
-	const failed = { check: 'swap' as const, viewport: size(desktop) };
-	const unseen = swap.markers.flatMap(({ path, value }, index) =>
-		after.values[index]
-			? []
-			: [
-					{
-						...{ row: path, ...failed },
-						expected: `the value passed as ${path} is shown (the example "${value}" was)`,
-						seen: `the changed value of ${path} is not visible`
-					}
-				]
-	);
+	const unseen = unshownSwaps(swap.markers, after.values, times, size(desktop));
 	const held = { own, from: markers.length };
 	return [...unseen, ...fixedContent(rows, held, after, size(desktop))];
 }

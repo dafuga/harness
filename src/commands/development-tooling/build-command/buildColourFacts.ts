@@ -6,7 +6,8 @@ import type {
 	ColourUse,
 	StyleBorder,
 	StyleEdge,
-	StyleFacts
+	StyleFacts,
+	StyleRing
 } from './part-tester/partStyle.types';
 
 /** One icon judged on the theme's values: its own colour, and the colours of its tile. */
@@ -22,6 +23,15 @@ function iconFacts(
 	};
 }
 
+/** A ring on the theme's value: its own colour, or the mix of the solid colour its token gives. */
+function ringFacts(ring: StyleRing, mapped: (use: ColourUse, value: string) => string): StyleRing {
+	if (!ring.solid) return { ...ring, colour: mapped('ring', ring.colour) };
+	const solid = mapped('ring', ring.solid);
+	const share = (ring.share ?? 100) / 100;
+	const mix = (solid.match(/\d+/g) ?? []).map((part) => Number(part) * share + 255 * (1 - share));
+	return { ...ring, solid, colour: `rgb(${mix.map(Math.round).join(',')})` };
+}
+
 /** Preserve every measured property except colours explicitly mapped by the build contract. */
 export function applyColourFacts(part: PartRows, colours: ColourToken[]): PartRows {
 	if (!colours.length) return part;
@@ -35,6 +45,8 @@ export function applyColourFacts(part: PartRows, colours: ColourToken[]): PartRo
 			: Object.fromEntries(Object.entries(entry).map(([side, value]) => [side, edge(value)]));
 	const style = <Shape extends StyleFacts>(value: Shape): Shape => ({
 		...value,
+		...(value.placeholder ? { placeholder: mapped('placeholder', value.placeholder) } : {}),
+		...(value.ring ? { ring: ringFacts(value.ring, mapped) } : {}),
 		...(value.background ? { background: mapped('background', value.background) } : {}),
 		...(value.border ? { border: border(value.border) } : {}),
 		...(value.colour ? { colour: mapped('text', value.colour) } : {})

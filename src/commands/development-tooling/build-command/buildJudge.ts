@@ -40,7 +40,8 @@ const check = z.object({
 const elements = z.array(
 	z.object({
 		...{ id: z.string(), parent: z.string(), tag: z.string() },
-		...{ role: z.string(), label: z.string(), text: z.string(), rect: box }
+		...{ role: z.string(), label: z.string(), text: z.string(), rect: box },
+		placeholder: z.string().optional()
 	})
 );
 

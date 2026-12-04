@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { hex } from './buildColourTokens';
 import type { ContractRow, PartRows } from './buildPartRows.types';
-import type { ColourToken } from './part-tester/partStyle.types';
+import type { ColourToken, StyleFacts } from './part-tester/partStyle.types';
 import { styleWords } from './part-tester/partStyleWords';
 import { exactType } from './part-tester/partTypeWords';
 import { typeAsked, typeFails } from './buildTypeBrief';
@@ -30,6 +30,19 @@ const rule = (exact: boolean) =>
  * each row. The part comes first, then painted boxes before bare text, the smallest first, and
  * a long list is cut so the brief stays small. Nothing when the design gave no style fact.
  */
+const fieldRule =
+	'A placeholder is judged on its colour (::placeholder, opacity 1), a ring on its width within 1px and its colour: draw the ring as a box-shadow that only spreads (0 0 0 <width>), never as a border or an outline.';
+const hasField = (style?: StyleFacts) => Boolean(style?.placeholder ?? style?.ring);
+
+/** Pure: what the worker is told of each field the artboard draws with the focus in it. */
+const focusBrief = (rows: PartRows) =>
+	rows.rows
+		.filter((row) => row.look?.focused)
+		.map(
+			(row) =>
+				`The design draws ${label(row)} with the focus in it: what it shows only while focused (a ring, another border) belongs under :focus, and the tester focuses the field before it reads and pictures it. The browser's own focus outline is read and pictured too: write \`outline: none\` on the focused field unless the style above names an outline.`
+		);
+
 export function styleBrief(rows: PartRows): string[] {
 	const styled = rows.rows
 		.filter((row) => row.look?.style)
@@ -38,25 +51,24 @@ export function styleBrief(rows: PartRows): string[] {
 		...(rows.style ? [`- this part (${rows.style.id}): ${styleWords(rows.style)}`] : []),
 		...styled.map((row) => `- ${label(row)}: ${styleWords(row.look!.style!)}`)
 	];
-	if (!lines.length) return colourBrief(rows.colours);
+	if (!lines.length) return [...colourBrief(rows.colours), ...focusBrief(rows)];
 	const cut = lines.length - most;
 	const more = cut > 0 ? [`- and ${cut} more elements, judged the same way`] : [];
-	const exact = [rows.style, ...styled.map((row) => row.look?.style)].some(
-		(style) => style && exactType(style)
-	);
-	const style = `${head}\n${[...lines.slice(0, most), ...more].join('\n')}\n${rule(exact)}`;
-	return [style, ...colourBrief(rows.colours)];
+	const drawn = [rows.style, ...styled.map((row) => row.look?.style)];
+	const exact = drawn.some((style) => style && exactType(style));
+	const rules = drawn.some(hasField) ? `${rule(exact)} ${fieldRule}` : rule(exact);
+	const style = `${head}\n${[...lines.slice(0, most), ...more].join('\n')}\n${rules}`;
+	return [style, ...colourBrief(rows.colours), ...focusBrief(rows)];
 }
 
-const colourLine = ({ use, colour, token, replacement }: ColourToken) =>
-	token
-		? `- ${use}: var(${token}) = ${hex(replacement ?? colour)}${replacement ? ` (board ${hex(colour)})` : ''}`
-		: `- ${use} ${hex(colour)}: no theme token has this value`;
+function colourLine({ use, colour, token, replacement, share }: ColourToken) {
+	if (!token) return `- ${use} ${hex(colour)}: no theme token has this value`;
+	// A see-through ring is written as the design writes it: a share of its token on transparent.
+	if (share) return `- ${use}: color-mix(in srgb, var(${token}) ${share}%, transparent)`;
+	const board = replacement ? ` (board ${hex(colour)})` : '';
+	return `- ${use}: var(${token}) = ${hex(replacement ?? colour)}${board}`;
+}
 
-/**
- * Pure: each colour the part draws as the exact line to write: the theme token of that value.
- * A colour no token has is said plainly; the build stops before such a part is briefed.
- */
 export function colourBrief(colours: ColourToken[] = []): string[] {
 	if (!colours.length) return [];
 	const said =

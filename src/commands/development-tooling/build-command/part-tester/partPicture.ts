@@ -5,21 +5,15 @@ import type { DesignBox, PartRows } from '../buildPartRows.types';
 import { designDrift } from './partPictureBoard';
 import { picturePalette } from './partPicturePalette';
 import type { ColourToken } from './partStyle.types';
-import { pictureFailures, standaloneBackgroundFailure } from './partPictureChecks';
+import { pictureFailures } from './partPictureChecks';
+import { standaloneFill } from './partOwnFill';
 import { comparePictures } from './pictureDifference';
 import { ownPicture } from './pictureFacts';
 import { innerMeasure } from './pictureInner';
-import { backgroundColour, outsideColour } from './pictureFrame';
+import { backdropColour } from './pictureFrame';
 import { maskSlot, shellOf } from './partShell';
 import { pngPixels } from './pngPixels';
-import type {
-	CropCut,
-	DesignProof,
-	PartPicture,
-	Picture,
-	PictureMeasure,
-	ProofShot
-} from './partPicture.types';
+import type { CropCut, DesignProof, PartPicture, Picture, ProofShot } from './partPicture.types';
 import type { PartJudgeInput, PartPage, PartReport, RowFailure } from './partTester.types';
 
 const check = 'picture' as const;
@@ -126,7 +120,7 @@ export async function readDesignProof(
 			picture.width - right,
 			picture.height - bottom
 		];
-		const backdrop = outsideColour(part);
+		const backdrop = backdropColour(part, rows.style);
 		const shot = join(out, `${stem}.built.png`);
 		// A layout with a slot: its own region is pictured, and a slot inside it is left out.
 		const { own, mask } = shellOf({ rows, layout }) ?? {};
@@ -169,21 +163,6 @@ async function keepBuilt(shot: string, { width, height }: Picture): Promise<stri
 	const sized = shot.replace(/\.png$/, `-${width}x${height}.png`);
 	await rename(shot, sized);
 	return sized;
-}
-
-/** Check a standalone part's own background on the real page before the backdrop override. */
-async function standaloneFill(
-	proof: DesignProof,
-	design: PictureMeasure['design'],
-	row: string,
-	viewport: string
-): Promise<RowFailure[]> {
-	if (!proof.mustFill || !proof.example || proof.whole) return [];
-	const raw = await readFile(proof.example).catch(() => undefined);
-	if (!raw) return [];
-	const shot = pngPixels(raw);
-	const box = proof.own ?? { x: 0, y: 0, width: shot.width, height: shot.height };
-	return standaloneBackgroundFailure(design, backgroundColour({ ...shot, box }), row, viewport);
 }
 
 /**

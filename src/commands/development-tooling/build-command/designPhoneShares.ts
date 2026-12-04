@@ -32,6 +32,10 @@ export function phoneClaim(desk: string[][], row: string[]): 0 | 1 | 2 {
 	return cut || made.size === row.length ? 1 : 0;
 }
 
+/** The elements that are controls: a control row and the text row of its label share an id. */
+const controlIds = (rows: ContractRow[]) =>
+	new Set(rows.filter((row) => row.kind === 'control').map((row) => row.id));
+
 /** Whether `inner` is built into `outer`, directly or through the sections between them. */
 function within(outer: PlanPart, inner: PlanPart, all: PlanPart[], depth = 0): boolean {
 	if (inner.usedBy.includes(outer.name)) return true;
@@ -46,12 +50,29 @@ function within(outer: PlanPart, inner: PlanPart, all: PlanPart[], depth = 0): b
  */
 export function phoneOwners(parts: PartRows[], sections: PlanPart[], rows: ContractRow[]) {
 	const desk = sections.map((section) => {
-		const own = parts.find((part) => part.part === section.name);
+		const own = parts.find((part) => part.part === section.name)?.rows ?? [];
+		const control = controlIds(own);
 		// A sentence with a value in a span is claimed whole, or by the runs between its spans.
-		return (own?.rows ?? []).flatMap((row) => [row.value, ...(row.runs ?? [])].map(words));
+		const said = (row: ContractRow) => [row.value, ...(row.runs ?? [])].map(words);
+		const held = own.filter((row) => control.has(row.id));
+		return { held: held.flatMap(said), loose: own.filter((r) => !held.includes(r)).flatMap(said) };
 	});
+	const control = controlIds(rows);
+	// Words the phone writes both loose and as the label in a control: a title goes to a section's
+	// loose text and the label to its control. A control is claimed by any of them, as before.
+	const both = (row: ContractRow) =>
+		row.kind === 'text' &&
+		rows.some(
+			(other) =>
+				other.kind === 'text' &&
+				fold(other.value) === fold(row.value) &&
+				control.has(other.id) !== control.has(row.id)
+		);
 	return rows.map((row) => {
-		const claims = desk.map((own) => phoneClaim(own, words(row.value)));
+		const kind = control.has(row.id) ? 'held' : 'loose';
+		const claims = desk.map((own) =>
+			phoneClaim(both(row) ? own[kind] : [...own.held, ...own.loose], words(row.value))
+		);
 		const best = Math.max(0, ...claims);
 		const owners = sections.filter((_, index) => best > 0 && claims[index] === best);
 		const nested = owners.every((one) =>

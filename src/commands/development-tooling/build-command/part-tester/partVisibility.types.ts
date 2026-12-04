@@ -44,8 +44,8 @@ export interface WantedRow {
 	kind: 'text' | 'control';
 	role?: string;
 	value: string;
-	/** The design tokens the row is painted with, when the contract stage read any. */
-	look?: { paint?: string[] };
+	/** The design tokens the row is painted with; `focused` when the design draws the field focused. */
+	look?: { paint?: string[]; focused?: boolean };
 }
 
 /** The page's answer for a list of rows and a list of loose values. */
@@ -55,6 +55,8 @@ export interface PageSight extends Partial<PartLookSight> {
 	screen?: PictureFacts;
 	/** Per value: 'text' when shown as text, 'name' when it names a control, '' when neither. */
 	values: string[];
+	/** Per value: how many times a person sees it, as text or else as the name of a control. */
+	valueTimes?: number[];
 	/** The box around everything the part rendered. */
 	built: Edges | null;
 	/** The style of the part's root: the box that holds all it shows; null when it shows nothing. */

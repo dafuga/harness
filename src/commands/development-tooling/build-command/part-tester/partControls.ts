@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignSight } from './designSight.types';
 import { iconPaint } from './iconPaint';
+import { fieldRead } from './partField';
 import { seenIcons } from './partIcon';
 import { controlLook, designLooks, partLook, textLook } from './partLook';
 import { sideways } from './partSideways';
@@ -110,6 +111,9 @@ export function sightPage(rows: WantedRow[], values: string[], loose: string[] =
 	const root = document.querySelector('#part') ?? document.body;
 	const texts = seenTexts(root);
 	const controls = seenControls(root);
+	// A field the design draws with the focus in it is read, and pictured, focused.
+	for (const row of rows.filter((wanted) => wanted.look?.focused))
+		(metBy(controls, row)[0]?.el as HTMLElement | undefined)?.focus();
 	const shown = texts.filter((entry) => !entry.hidden);
 	const reachable = controls.filter((control) => !control.hidden);
 	const boxes = [...root.children].map((child) => child.getBoundingClientRect());
@@ -128,6 +132,10 @@ export function sightPage(rows: WantedRow[], values: string[], loose: string[] =
 		values: values.map((value) => {
 			if (findText(shown, value)) return 'text';
 			return reachable.some((control) => valuePattern(value).test(control.name)) ? 'name' : '';
+		}),
+		valueTimes: values.map((value) => {
+			const named = reachable.filter((control) => valuePattern(value).test(control.name));
+			return sightText(shown, value).count || named.length;
 		}),
 		built: clippedEdges(boxes, document.documentElement),
 		root: rootStyle(root),
@@ -173,6 +181,10 @@ export function designSight(): DesignSight {
 	const icons = seenIcons(document.body, drawn, true).filter((icon) => icon.points);
 	return { texts, controls, icons };
 }
+
+/** The approved artboard: each element that is a field, in document order; null for any other. */
+export const designFields = () =>
+	[...document.body.querySelectorAll('*')].map((el) => fieldRead(el));
 
 export { designLooks, designStyles, seenTexts, sightText, textHidden, themeTokens };
 export { layoutCopies } from './partLayoutCopy';

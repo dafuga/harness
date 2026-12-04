@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { IconLook, PaintSeen, SeenIcon } from './partIcon.types';
-import type { StyleFacts } from './partStyle.types';
+import type { FieldRead, StyleFacts } from './partStyle.types';
 import type { Edges } from './partVisibility.types';
 
 /** A border as a person sees it: on at least three sides, dashed (or dotted) or solid. */
@@ -39,6 +39,8 @@ export interface ElementLook extends TextShape {
 	paint?: string[];
 	/** An artboard's element: the box it paints and how it draws its own text, when it does either. */
 	style?: StyleFacts;
+	/** A field: its accessible name, its placeholder, and whether the artboard draws it focused. */
+	field?: FieldRead;
 }
 
 /** What the built part shows for one wanted row. */

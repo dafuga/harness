@@ -2,7 +2,7 @@
 import type { LookRead } from './buildLookGate.types';
 import type { MovedElement } from './buildPartRows.types';
 import type { ElementLook } from './part-tester/partLook.types';
-import type { StyleFacts } from './part-tester/partStyle.types';
+import type { FieldRead, StyleFacts } from './part-tester/partStyle.types';
 
 /** How the approved artboard draws each plan element, by element id. */
 export type ElementLooks = Map<string, ElementLook>;
@@ -23,6 +23,7 @@ export type DesignLooks =
 export interface DesignReader {
 	designLooks(): ElementLook[];
 	designStyles(): (StyleFacts | null)[];
+	designFields(): (FieldRead | null)[];
 	themeTokens(): Record<string, string>;
 }
 
