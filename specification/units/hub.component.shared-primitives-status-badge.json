@@ -8,17 +8,14 @@
 	"status": "active",
 	"composition": {
 		"level": "molecule",
-		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
-		]
+		"uses": ["reports.component.shared-primitives-atoms-html-span"]
 	},
 	"lineage": {
 		"predecessors": ["reports.component.status-badge"]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/StatusBadge.svelte"],
-		"symbols": ["StatusBadge"]
+		"symbols": ["StatusBadge", "example"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -26,14 +23,23 @@
 			{
 				"name": "StatusBadge.label",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "StatusBadge.tone",
+				"type": "StatusBadgeTone",
 				"required": false,
-				"default": "StatusBadge"
+				"default": "error"
 			}
 		],
 		"outputs": [
 			{
 				"name": "StatusBadge",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -43,12 +49,7 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}
