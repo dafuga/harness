@@ -3,6 +3,11 @@ import Foundation
 
 func accountGoogleChecks() {
     let bench = AccountBench()
+    let signer = P256.Signing.PrivateKey()
+    bench.session.makeLoginDevice = {
+        SealedDevice(deviceId: RemoteCoding.base64url(RemoteCoding.random(16)),
+                     kem: .software(P256.KeyAgreement.PrivateKey()), signing: .software(signer))
+    }
     let pending = try? bench.waiting(google: true)?.get()
     let handoff = bench.opened.first?.lastPathComponent ?? ""
     let code = String(repeating: "b", count: 43)
@@ -13,11 +18,6 @@ func accountGoogleChecks() {
           "Google account: the S256 challenge is bound to the iOS callback")
     check(HubAccountSession.browserCode(url, state: "other") == nil,
           "Google account: an unrelated callback is refused")
-    let signer = P256.Signing.PrivateKey()
-    bench.session.makeLoginDevice = {
-        SealedDevice(deviceId: RemoteCoding.base64url(RemoteCoding.random(16)),
-                     kem: .software(P256.KeyAgreement.PrivateKey()), signing: .software(signer))
-    }
     let devicePath = "/api/sync/v1/device-session"
     bench.hub.routes["GET " + devicePath] = { _ in hubJSON(200, ["state": "waiting-for-approval"]) }
     setupEnrollmentMailbox(bench)
@@ -27,6 +27,7 @@ func accountGoogleChecks() {
     check(stage?["state"] as? String == "waiting-for-approval" && stage?["actor"] == nil,
           "Google account: a new device waits after the native return")
     verifyEnrollmentOpening(bench, signer: signer)
+    verifyGoogleEnrollmentProof(bench, signer: signer, handoff: handoff)
     let reads = bench.hub.asked("/api/projects").count
     check(bench.request("/api/projects")?.refusal != nil && bench.hub.asked("/api/projects").count == reads,
           "Google account: a waiting device cannot read projects")
@@ -49,6 +50,27 @@ func accountGoogleChecks() {
           "Google account: a replay does not exchange again")
     nativeSignOutHistory(bench)
     verifyCancelledGoogleLogin(url, state: handoff)
+}
+
+private func verifyGoogleEnrollmentProof(_ bench: AccountBench, signer: P256.Signing.PrivateKey, handoff: String) {
+    let start = bench.hub.body("/api/auth/native/start")
+    let exchange = bench.hub.body("/api/auth/native/exchange")
+    let opening = bench.hub.body("/api/sync/v1/enroll")
+    guard let enrollment = exchange["enrollment"] as? [String: String],
+        let verifier = exchange["verifier"] as? String,
+        let requestId = enrollment["requestId"], let deviceId = enrollment["deviceId"],
+        let signingPublic = enrollment["signingPublic"], let kemPublic = enrollment["kemPublic"],
+        let signature = enrollment["signature"].flatMap(RemoteCoding.data(base64url:)),
+        let signed = try? P256.Signing.ECDSASignature(rawRepresentation: signature)
+    else { return check(false, "Google account: exchange carries a signed enrollment proof") }
+    let transcript = "[\"harness/enrollment/handoff/v1\",\"\(verifier)\",\"\(requestId)\",\"\(deviceId)\",\"\(signingPublic)\",\"\(kemPublic)\"]"
+    let challenge = RemoteCoding.base64url(RemoteCoding.sha256(Data(transcript.utf8)))
+    let message = Data("[\"harness/enrollment/proof/v1\",\"\(handoff)\",\"\(challenge)\"]".utf8)
+    let opened = bench.hub.asked("/api/sync/v1/enroll").first
+    check(start["challenge"] as? String == challenge && signer.publicKey.isValidSignature(signed, for: message) &&
+          opened?.value(forHTTPHeaderField: "X-Harness-Device") == deviceId &&
+          signingPublic == opening["signingPublic"] as? String && kemPublic == opening["kemPublic"] as? String,
+          "Google account: start, exchange and sealed enrollment use the same device identity")
 }
 
 private func verifyCancelledGoogleLogin(_ url: URL, state: String) {
