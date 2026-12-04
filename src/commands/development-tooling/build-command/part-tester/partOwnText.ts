@@ -45,7 +45,8 @@ export function noTextFailures(wanted: PartRows, sight: PageSight, viewport: str
 	if (!showsNoText(wanted)) return [];
 	const fields = new Set(fieldRows(wanted));
 	const held = wanted.rows.filter((row, at) => fields.has(row) && sight.rows[at]?.ok);
-	const names = new Set(held.map((row) => folded(row.value)));
+	const shown = held.flatMap((row) => [row.value, ...(row.placeholder ? [row.placeholder] : [])]);
+	const names = new Set(shown.map(folded));
 	const own = ownTexts(sight).filter((text) => !names.has(folded(text)));
 	if (!own.length) return [];
 	const shows = fields.size

@@ -10,7 +10,7 @@ import { standaloneFill } from './partOwnFill';
 import { comparePictures } from './pictureDifference';
 import { ownPicture } from './pictureFacts';
 import { innerMeasure } from './pictureInner';
-import { outsideColour } from './pictureFrame';
+import { backdropColour } from './pictureFrame';
 import { maskSlot, shellOf } from './partShell';
 import { pngPixels } from './pngPixels';
 import type { CropCut, DesignProof, PartPicture, Picture, ProofShot } from './partPicture.types';
@@ -120,7 +120,7 @@ export async function readDesignProof(
 			picture.width - right,
 			picture.height - bottom
 		];
-		const backdrop = outsideColour(part);
+		const backdrop = backdropColour(part, rows.style);
 		const shot = join(out, `${stem}.built.png`);
 		// A layout with a slot: its own region is pictured, and a slot inside it is left out.
 		const { own, mask } = shellOf({ rows, layout }) ?? {};
