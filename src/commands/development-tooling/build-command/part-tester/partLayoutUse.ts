@@ -17,7 +17,18 @@ export function askedLayouts(given: string | undefined, fixed: BuildRows): Layou
 		const found = fixed.parts.find((part) => part.part === name);
 		const rows = found?.rows ?? [];
 		const phoneOnly = Boolean(found?.phoneOnly ?? (found?.view && found.view.width <= 480));
-		return { name, target, marks: [], rows, ...(phoneOnly ? { phoneOnly } : {}) };
+		const height = found?.view?.height;
+		const box = found?.box;
+		const docked =
+			phoneOnly && height !== undefined && box && Math.abs(box.y + box.height - height) <= 2;
+		return {
+			name,
+			target,
+			marks: [],
+			rows,
+			...(phoneOnly ? { phoneOnly } : {}),
+			...(docked ? { bottom: height } : {})
+		};
 	});
 }
 
@@ -50,6 +61,25 @@ export function layoutsAt(
 		viewportWidth <= 480 ? layout.phoneOnly : !layout.phoneOnly
 	);
 	return kept.length ? kept : undefined;
+}
+
+/** Pure: a shared layout drawn against the phone artboard's edge must end at that edge. */
+export function layoutPlacementFailures(
+	layouts: LayoutCopy[] = [],
+	viewport: string
+): RowFailure[] {
+	return layouts.flatMap(({ name, target, edge }) => {
+		if (!edge || (edge.seen !== null && Math.abs(edge.seen - edge.expected) <= 2)) return [];
+		return [
+			{
+				row: target,
+				check: 'phone' as const,
+				viewport,
+				expected: `${name} ends at the bottom of the viewport (${edge.expected}px)`,
+				seen: edge.seen === null ? 'no visible layout edge' : `ends at ${edge.seen}px`
+			}
+		];
+	});
 }
 
 /**

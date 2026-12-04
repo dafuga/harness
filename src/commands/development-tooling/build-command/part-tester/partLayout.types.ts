@@ -16,6 +16,8 @@ export interface LayoutMark extends UsedLayout {
 	rows: WantedRow[];
 	/** Checked at the phone viewport rather than desktop (e.g. PhoneTabBar). */
 	phoneOnly?: boolean;
+	/** Bottom edge of a phone artboard that a shared layout touches. */
+	bottom?: number;
 }
 
 /** One row of a layout part that the page draws outside the shared component. */
@@ -33,4 +35,5 @@ export interface LayoutCopy {
 	/** The component's own elements could be told by their scoped style class. */
 	marked: boolean;
 	copies: CopiedRow[];
+	edge?: { expected: number; seen: number | null };
 }

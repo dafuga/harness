@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { seenControls } from './partControls';
+import { shownBox } from './partLook';
 import type { CopiedRow, LayoutCopy, LayoutMark } from './partLayout.types';
 import { seenTexts } from './partVisibility';
 import type { WantedRow } from './partVisibility.types';
@@ -31,6 +32,15 @@ function shown(root: Element, row: WantedRow): (Element | undefined)[] {
 		.map((control) => control.el);
 }
 
+function shownBottom(root: Element, own: string): number | null {
+	if (!own) return null;
+	const bottoms = [...root.querySelectorAll(own)].flatMap((el) => {
+		const box = shownBox(el);
+		return box ? [box[3]] : [];
+	});
+	return bottoms.length ? Math.round(Math.max(...bottoms)) : null;
+}
+
 /**
  * For each shared layout part a page must use: the named rows of that part the page draws outside
  * the shared component (bare numeric counts are left out so page counters never read as a copied
@@ -38,7 +48,7 @@ function shown(root: Element, row: WantedRow): (Element | undefined)[] {
  */
 export function layoutCopies(layouts: LayoutMark[]): LayoutCopy[] {
 	const root = document.querySelector('#part') ?? document.body;
-	return layouts.map(({ name, target, marks, rows }) => {
+	return layouts.map(({ name, target, marks, rows, bottom }) => {
 		const own = marks.map((mark) => `.${mark}`).join(',');
 		const named = rows.filter((row) => !isCount(row));
 		const copies = named.flatMap((row): CopiedRow[] => {
@@ -47,6 +57,8 @@ export function layoutCopies(layouts: LayoutMark[]): LayoutCopy[] {
 			const label = row.kind === 'text' ? `"${row.value}"` : `${row.role} "${row.value}"`;
 			return outside.slice(0, 1).map((el) => ({ row: label, where: place(el) }));
 		});
-		return { name, target, rows: named.length, marked: Boolean(own), copies };
+		const edge =
+			bottom === undefined ? {} : { edge: { expected: bottom, seen: shownBottom(root, own) } };
+		return { name, target, rows: named.length, marked: Boolean(own), copies, ...edge };
 	});
 }
