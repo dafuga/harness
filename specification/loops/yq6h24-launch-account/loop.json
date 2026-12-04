@@ -2,7 +2,7 @@
 	"name": "yq6h24-launch-account",
 	"goal": "Prove managed Tracker workers and their provider preflights receive USER and LOGNAME from the operating system account on every host",
 	"createdAt": "2026-12-04T13:57:13.784Z",
-	"updatedAt": "2026-12-04T13:57:24.863Z",
+	"updatedAt": "2026-12-04T13:59:00.495Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T13:58:58.198Z",
+			"evidence": "Recorded red at c1691a560a with Vitest managed-worker-roundtrip. The Claude preflight rejected startup when LOGNAME was missing, where the fixture expected started."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T13:59:00.495Z",
+			"evidence": "Resolve the host account once with /usr/bin/id -un after building a supported managed command. Share USER and LOGNAME between the preflight and the tmux worker."
 		},
 		{
 			"id": "green",
