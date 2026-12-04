@@ -205,6 +205,20 @@
 			"note": "REGISTRY v1"
 		},
 		{
+			"component": "LoopStepRow",
+			"target": "packages/hub/src/components/shared-primitives/LoopStepRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/LoopStepRow.svelte",
+				"packages/hub/test/components/shared-primitives/loop-step-row.test.ts"
+			],
+			"owner": "HubAboutPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "10f29310ab90476e5ddb09dcde31d04785548cce",
+			"receipt": "87efc254038d3a5c08351bd24cd9a63c5519dd0e749e5521964513aed0f78390",
+			"at": "2026-12-04T23:40:17.507Z"
+		},
+		{
 			"component": "MenuLinkList",
 			"target": "packages/hub/src/components/shared-primitives/MenuLinkList.svelte",
 			"files": [
@@ -367,10 +381,10 @@
 			],
 			"owner": "xy6k6y",
 			"status": "EXISTING",
-			"branch": "build/s7weq1-status-chip-handoff",
-			"commit": "d3ad9d43fe47eee7c6998a8e59687bcc64c89195",
+			"branch": "build/integration-4dec",
+			"commit": "6944d85aaa5a90860430588cf0384b5c011be2ec",
 			"at": "2026-12-04T16:15:00.000Z",
-			"note": "REGISTRY v1; text-only"
+			"note": "REGISTRY v1; text-only; brought unchanged from build/s7weq1-status-chip-handoff@d3ad9d43fe47eee7c6998a8e59687bcc64c89195"
 		},
 		{
 			"component": "StepRow",
