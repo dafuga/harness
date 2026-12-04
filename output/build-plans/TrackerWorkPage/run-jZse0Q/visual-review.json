@@ -1,0 +1,299 @@
+[
+  {
+    "name": "TrackerWorkPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Full page is visible: sidebar, page heading, Plans, Scheduled and Work in progress sections, with no clipping.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b87a698a8df563bda7b83854fc0667113c5906da9840979f532c72e94088ce27",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "59619d57cd9f257d4c1cb3f4c60d31c595a26892b51c449407571d60f8f319e3"
+  },
+  {
+    "name": "Plans",
+    "image": "main-0.png",
+    "elementIds": [
+      "e58"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Section shows its title, the six status filter buttons with counts, and both plan cards with progress bars and steps.",
+    "model": "claude-haiku-5-5",
+    "sha256": "8653edd6bb3063b4b86c6580e77c42ea9ebc42f6d8bf557d5890759294c29798",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Scheduled",
+    "image": "main-1.png",
+    "elementIds": [
+      "e130"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Section shows its title and the Today, Tomorrow and Mon 7 Dec day groups, each with its task row.",
+    "model": "claude-haiku-5-5",
+    "sha256": "db49a047dd170cd47435235fb120410762f5f81c0edaee9451233a5c54f33308",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Work in progress",
+    "image": "main-2.png",
+    "elementIds": [
+      "e188"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Section shows its title, count badge, sort hint and both in-progress rows with model and time estimates.",
+    "model": "claude-haiku-5-5",
+    "sha256": "13e414b011583ada292ad22c3436e7ea7dc10b1e7eb7e9e7ae6eb0f79152fa11",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e60"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Enlarged crop holds only the complete Plans heading text, with no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6ccbb4a65904ac810e144d1f624cfb1626d694a4388cf8ec373f100b791eea6d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e75"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole bordered card with its title, status badge, meta line, progress bar, steps and show-steps button, with the bottom border and edges intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a8ad25ead96868dd451aabed878803d9a933b5ae47c127f467adbb8af1c85746",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Plan card",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e75"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one complete plan card including title, status badge, project tag and updated time, progress bar with 0/6, steps list and expand button.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a8ad25ead96868dd451aabed878803d9a933b5ae47c127f467adbb8af1c85746",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e79"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole pill with its label 'Waiting for approval' and rounded edges, with no cut-off text or neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "8445cc37aaea20b0cb4b1405afac23644af579dd56cfa59f58734dc2c4b749c6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status filter button",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e62"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole filter button with its label 'All' and trailing count '2', with the full outline visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c545ca37908f642b8b62b955705acc1f0c0f8df932e5d960a8431d33fae3b5af",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Progress bar",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e86",
+      "e87"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full thin track with rounded ends at 0 of 6 done; the empty track is the meter as drawn, and no count or caption appears beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "683ffaf004916a3b18a044a37b27f0a9046a5a6cf18fc7ec090a6affa5c81381",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Step list",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e89"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the three step rows with their circle icons inside one hairline-topped list. No row is cut off and no neighbouring heading, button or footer appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d9fa6c2c3ace3d5467931a74b431da63b046310bd04fd4383517a6d665786b46",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Step list row",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e90"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one complete step entry: the name 'Plan list with status filters' with its circle icon. Nothing is cut off or extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5db60550b49fd6d5d991f091edcb663e2cc187283e4296972a41896210912e22",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Expand steps button",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e99"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full rounded button with its border on all sides, the chevron icon and the label 'Show 6 steps'. Nothing is cut off or extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "25d937be6154ce43f5093c3f8267c9c10ce8ee331e760409511519f4aa3762e4",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Tag chip",
+    "image": "shared-9.png",
+    "elementIds": [
+      "e81"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete pill outline with its folder icon and the label 'Harness'. Nothing is cut off or extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4b6aaf29194792c4f10a7c1c5ac0d20b0b31f0eb412fe05c3f7d7e617d010683",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Count badge",
+    "image": "shared-10.png",
+    "elementIds": [
+      "e191"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete circular badge with the bare number '2' and its background. Nothing is cut off or extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "bef6e76f34ff525c9e9ff0203c335b83190a7e224d1ea58951a3fd8003858130",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Day heading",
+    "image": "shared-11.png",
+    "elementIds": [
+      "e135"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows only the Today heading, complete at design size.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9643e2051f45b355483edf633f798336e9e08cc50c82c9eccf85a19e20c05348",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Schedule item button",
+    "image": "shared-12.png",
+    "elementIds": [
+      "e136"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Whole bordered button with time, title, device chip, Repeats chip and chevron.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5e264afbd12e04bbec86328cae6902755d5cddbaab08bb7368d22fbdc50bd8fa",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Work list",
+    "image": "shared-13.png",
+    "elementIds": [
+      "e195"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Container shows both stacked work entries with their contents and no neighbours.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5091ce47afb24921875937a5bf31c1a21744b1f3eb68177edecca6730fbee84d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Work list row",
+    "image": "shared-14.png",
+    "elementIds": [
+      "e196"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "One complete entry with title, project, device, model chips and 42 min duration.",
+    "model": "claude-haiku-5-5",
+    "sha256": "03e1a2492a08157e4606d2105536f4ff2e7c62345b1ea8397857770390296df9",
+    "priorFailures": [],
+    "retries": []
+  }
+]

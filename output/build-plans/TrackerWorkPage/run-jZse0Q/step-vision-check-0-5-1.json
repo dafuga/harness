@@ -1,0 +1,52 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Card frame\",\"description\":\"Bordered box with a filled background that wraps the content of a single plan article, holding its title, status, meta line, progress and steps.\",\"contains\":[\"button: Hub Plans page build\",\"span: Waiting for approval\",\"span: Harness\",\"svg\",\"span: updated 3 Dec, 09:14\",\"b: 0/6\",\"li: Plan list with status filters\",\"li: Plan detail side panel\",\"li: Approve and start buttons\",\"button: Show 6 steps\"],\"holdsWhole\":[\"article\"]},{\"name\":\"Plan card\",\"description\":\"Card showing one plan: a title button, a status badge, a meta line with a project tag and an updated time, a progress bar with a done count, a list of plan steps and an expand steps button.\",\"contains\":[\"button: Hub Plans page build\",\"span: Waiting for approval\",\"span: Harness\",\"svg\",\"span: updated 3 Dec, 09:14\",\"b: 0/6\",\"li: Plan list with status filters\",\"li: Plan detail side panel\",\"li: Approve and start buttons\",\"button: Show 6 steps\"],\"holdsWhole\":[\"article\"]},{\"name\":\"Status badge\",\"description\":\"Small labelled pill that shows a plan state such as Waiting for approval or Approved.\",\"contains\":[\"span: Waiting for approval\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Status filter button\",\"description\":\"Filter button labelled with a status name (All, Draft, Waiting for approval, Approved, In progress, Done) and a trailing count number; the active filter is set apart from the others.\",\"contains\":[\"button: All\",\"span: 2\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Progress bar\",\"description\":\"Thin track with a fill element showing how many plan steps are done; the done count text beside it is separate text and not part of the component.\",\"contains\":[],\"holdsWhole\":[\"div\",\"i\"]}]",
+    "images": [
+      "6ee244a4a4b3dd23a0db9a019dc141b0b7cfb3b5f36df0869b851d2733bcb282",
+      "6ee244a4a4b3dd23a0db9a019dc141b0b7cfb3b5f36df0869b851d2733bcb282",
+      "df8c510a6e8f7deae3d96588bfa7381ad70b09704296ed89029c065c8f48d973",
+      "b6dbdd0a48335034baec609f921681e79fe8a1737f2551f06be67da70b43d6fb",
+      "23423628f4ecf114d8ad4d44ead5f367d818b8380c08dc019e937026cb957e13"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.5617644612166667
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Shows the whole bordered card with its title, status badge, meta line, progress bar, steps and show-steps button, with the bottom border and edges intact."
+      },
+      {
+        "name": "Plan card",
+        "problem": "none",
+        "reason": "Shows one complete plan card including title, status badge, project tag and updated time, progress bar with 0/6, steps list and expand button."
+      },
+      {
+        "name": "Status badge",
+        "problem": "none",
+        "reason": "Shows the whole pill with its label 'Waiting for approval' and rounded edges, with no cut-off text or neighbouring content."
+      },
+      {
+        "name": "Status filter button",
+        "problem": "none",
+        "reason": "Shows the whole filter button with its label 'All' and trailing count '2', with the full outline visible."
+      },
+      {
+        "name": "Progress bar",
+        "problem": "none",
+        "reason": "Shows the full thin track with rounded ends at 0 of 6 done; the empty track is the meter as drawn, and no count or caption appears beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,52 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"TrackerWorkPage\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"span: Harness Hub\",\"a: Home\",\"a: Tasks\",\"a: Reminders\",\"a: Lists\",\"a: Agents\",\"a: Projects\",\"a: Scheduled\",\"a: Plans\",\"a: Settings\",\"h1: Plans and schedule\",\"h2: Plans\",\"button: All\"],\"holdsWhole\":[]},{\"name\":\"Plans\",\"description\":\"Top section under the page heading with a Plans title and a row of status filter buttons (All, Draft, Waiting for approval, Approved, In progress, Done), each showing a count. Below it is a list of plan cards. Each card shows the plan name, a status chip, the project and last-updated time, a step progress bar with an X/Y count, a short list of steps, and a Show steps control, and some cards show a start time.\",\"contains\":[\"h2: Plans\",\"button: All\",\"span: 2\",\"button: Draft\",\"span: 0\",\"button: Waiting for approval\",\"span: 1\",\"button: Approved\",\"button: In progress\",\"button: Done\",\"button: Hub Plans page build\",\"span: Waiting for approval\",\"span: Harness\",\"svg\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Scheduled\",\"description\":\"Section titled Scheduled that groups upcoming scheduled tasks under day headings (Today, Tomorrow, and a dated heading such as Mon 7 Dec). Each task is a tappable row showing its time, task name, target computer and a Repeats indicator.\",\"contains\":[\"h2: Scheduled\",\"h3: Today\",\"span: 07:30\",\"span: Morning brief weekdays\",\"span: daniel-primary-mbp\",\"svg\",\"span: Repeats\",\"h3: Tomorrow\",\"span: 02:00\",\"span: Nightly release check\",\"span: dcnuc3\",\"h3: Mon 7 Dec\",\"span: 08:00\",\"span: Weekly backup verify\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Work in progress\",\"description\":\"Section titled Work in progress with a count badge and a Soonest to finish first sort hint. It lists in-progress work items, each showing a title, project, agent model, and a remaining-time estimate such as 42 min.\",\"contains\":[\"h2: Work in progress\",\"span: 2\",\"div: Soonest to finish first\",\"svg\",\"span: Harness UI Work - drawing missing screens\",\"span: Harness\",\"span: dcnuc3\",\"span: Opus\",\"span: 42 min\",\"span: Lists build - part 3 of 7\",\"span: 18 min\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Section heading\",\"description\":\"Bold heading text at the top of a page section, showing the section title such as Plans, Scheduled or Work in progress.\",\"contains\":[\"h2: Plans\"],\"holdsWhole\":[\"h2\"],\"enlarged\":5}]",
+    "images": [
+      "6160cf5313d1174cd90dcd29d008e9996d81508cf7f0a2fa8c03e3beedf6640f",
+      "3da437d82a118543351f9e7cc1984058f56943856d21c7430ebcd1d23dd5424a",
+      "7258616960955ff38f7c1f872fd5059a9dcdba07932c96c89449dfbd58bf9a5c",
+      "162a575513c5b9361c50a08f27c2f9c293e998e2b4c44a706f7633fd77b74f5c",
+      "0bc041f7ed127615ffb4dcb7dc2e077f23a3b58649f5b4c1dc3e52dc0bce3092"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.3545379639666668
+  },
+  "output": {
+    "items": [
+      {
+        "name": "TrackerWorkPage",
+        "problem": "none",
+        "reason": "Full page is visible: sidebar, page heading, Plans, Scheduled and Work in progress sections, with no clipping."
+      },
+      {
+        "name": "Plans",
+        "problem": "none",
+        "reason": "Section shows its title, the six status filter buttons with counts, and both plan cards with progress bars and steps."
+      },
+      {
+        "name": "Scheduled",
+        "problem": "none",
+        "reason": "Section shows its title and the Today, Tomorrow and Mon 7 Dec day groups, each with its task row."
+      },
+      {
+        "name": "Work in progress",
+        "problem": "none",
+        "reason": "Section shows its title, count badge, sort hint and both in-progress rows with model and time estimates."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Enlarged crop holds only the complete Plans heading text, with no neighbouring content."
+      }
+    ]
+  },
+  "validation": "passed"
+}

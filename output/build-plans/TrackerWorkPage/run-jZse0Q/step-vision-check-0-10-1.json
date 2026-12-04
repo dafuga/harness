@@ -1,0 +1,52 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Step list\",\"description\":\"Unordered list of the plan's step names shown inside a plan card.\",\"contains\":[\"li: Plan list with status filters\",\"svg\",\"li: Plan detail side panel\",\"li: Approve and start buttons\"],\"holdsWhole\":[\"ul\"]},{\"name\":\"Step list row\",\"description\":\"One repeated step entry in the step list, showing the step name with a trailing icon.\",\"contains\":[\"li: Plan list with status filters\",\"svg\"],\"holdsWhole\":[\"li\"]},{\"name\":\"Expand steps button\",\"description\":\"Text button labelled Show 6 steps with a trailing chevron icon that reveals the remaining steps of a plan card.\",\"contains\":[\"button: Show 6 steps\",\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Tag chip\",\"description\":\"Small pill with a leading icon and a short label, used for project names, device names, models, start times and the Repeats marker.\",\"contains\":[\"span: Harness\",\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Count badge\",\"description\":\"Small numeric badge beside the Work in progress heading showing how many items are in progress.\",\"contains\":[\"span: 2\"],\"holdsWhole\":[\"span\"],\"enlarged\":5}]",
+    "images": [
+      "951663d1fd8dd1f0ec37223ed46204cc17fef88322413b5340bdd27d50831a51",
+      "dcb2f7d0099558553ff984c7818d5abda5a074874cb6be82bb93f8135ba26bf5",
+      "3bb3e9dafe26a6c8a3faff6cd857bc3deb95e3299d52e4c61a1a45df815a57ca",
+      "f64be4f87211d2479602feb014b373f32b42b6bdcf7eb69ae94330ad6ce2fd3d",
+      "3665a1dec18498c1190b730ea968a178b285bbfb5f7cb52041414c524414a072"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.2809702740333334
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Step list",
+        "problem": "none",
+        "reason": "Shows the three step rows with their circle icons inside one hairline-topped list. No row is cut off and no neighbouring heading, button or footer appears."
+      },
+      {
+        "name": "Step list row",
+        "problem": "none",
+        "reason": "Shows one complete step entry: the name 'Plan list with status filters' with its circle icon. Nothing is cut off or extra."
+      },
+      {
+        "name": "Expand steps button",
+        "problem": "none",
+        "reason": "Shows the full rounded button with its border on all sides, the chevron icon and the label 'Show 6 steps'. Nothing is cut off or extra."
+      },
+      {
+        "name": "Tag chip",
+        "problem": "none",
+        "reason": "Shows the complete pill outline with its folder icon and the label 'Harness'. Nothing is cut off or extra."
+      },
+      {
+        "name": "Count badge",
+        "problem": "none",
+        "reason": "Shows the complete circular badge with the bare number '2' and its background. Nothing is cut off or extra."
+      }
+    ]
+  },
+  "validation": "passed"
+}

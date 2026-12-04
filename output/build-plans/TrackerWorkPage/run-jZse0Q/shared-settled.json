@@ -1,0 +1,144 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Bold heading text at the top of a page section, showing the section title such as Plans, Scheduled or Work in progress.",
+      "usedBy": [
+        "Plans",
+        "Scheduled",
+        "Work in progress"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Bordered box with a filled background that wraps the content of a single plan article, holding its title, status, meta line, progress and steps.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Plan card",
+      "description": "Card showing one plan: a title button, a status badge, a meta line with a project tag and an updated time, a progress bar with a done count, a list of plan steps and an expand steps button.",
+      "usedBy": [
+        "Plans"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small labelled pill that shows a plan state such as Waiting for approval or Approved.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status filter button",
+      "description": "Filter button labelled with a status name (All, Draft, Waiting for approval, Approved, In progress, Done) and a trailing count number; the active filter is set apart from the others.",
+      "usedBy": [
+        "Plans"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Progress bar",
+      "description": "Thin track with a fill element showing how many plan steps are done; the done count text beside it is separate text and not part of the component.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Step list",
+      "description": "Unordered list of the plan's step names shown inside a plan card.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Step list row",
+      "description": "One repeated step entry in the step list, showing the step name with a trailing icon.",
+      "usedBy": [
+        "Step list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Expand steps button",
+      "description": "Text button labelled Show 6 steps with a trailing chevron icon that reveals the remaining steps of a plan card.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Tag chip",
+      "description": "Small pill with a leading icon and a short label, used for project names, device names, models, start times and the Repeats marker.",
+      "usedBy": [
+        "Plan card",
+        "Work list row",
+        "Schedule item button"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Count badge",
+      "description": "Small numeric badge beside the Work in progress heading showing how many items are in progress.",
+      "usedBy": [
+        "Work in progress"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Day heading",
+      "description": "Smaller heading above each group of scheduled items, showing a day label such as Today, Tomorrow or Mon 7 Dec.",
+      "usedBy": [
+        "Scheduled"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Schedule item button",
+      "description": "Bordered button that represents one scheduled task, showing its start time, its title, a device tag chip and a Repeats chip, with a trailing chevron icon.",
+      "usedBy": [
+        "Scheduled"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Work list",
+      "description": "Container listing the work items in progress as stacked entries.",
+      "usedBy": [
+        "Work in progress"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Work list row",
+      "description": "One repeated work entry showing a work title, tag chips for project, device and model, and a duration chip such as 42 min.",
+      "usedBy": [
+        "Work list"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
