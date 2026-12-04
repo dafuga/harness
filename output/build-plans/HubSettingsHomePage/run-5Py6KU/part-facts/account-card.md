@@ -6,11 +6,11 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 
 Look, read from the approved design by script and judged by the shared tester:
 - one box (e42) around the 3 rows from text "Daniel Fugere" (e44) to button "Sign out" (e47)
-- icon beside "Sign out Sign out" (e48): <svg viewBox="0 0 16 16"><path d="M9.5 3H13v10H9.5M6.5 5.5 4 8l2.5 2.5M4 8h6"/></svg>
+- icon beside "Sign out Sign out" (e48): <svg viewBox="0 0 16 16"><path d="M9.5 3H13v10H9.5M6.5 5.5 4 8l2.5 2.5M4 8h6"/></svg>; 14x14px; colour var(--hx-color-text) = #0d1a26
 - 14px text: "Daniel Fugere", "Signed in with Google"
 - 13px text: "Sign out"
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
 - this part (e42): 696x68px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 12px, padding 16px 20px 16px 20px
@@ -25,6 +25,7 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - text: var(--hx-color-text) = #0d1a26
 - text: var(--hx-color-chip-grey-text) = #33414f
 - border: var(--hx-color-info-line) = #b6c8db (board #b7c1cf)
+- icon: var(--hx-color-text) = #0d1a26
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
 - text "Daniel Fugere" (p2) at 76,98, 104x18px
