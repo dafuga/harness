@@ -8,31 +8,31 @@
 	"status": "active",
 	"composition": {
 		"level": "organism",
-		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
-		]
+		"uses": ["reports.component.shared-primitives-atoms-html-p"]
 	},
 	"owns": {
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubPlanDetailDialogStageAndPlanningDetails.svelte"
 		],
-		"symbols": ["HubPlanDetailDialogStageAndPlanningDetails"]
+		"symbols": ["HubPlanDetailDialogStageAndPlanningDetails", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubPlanDetailDialogStageAndPlanningDetails.label",
+				"name": "HubPlanDetailDialogStageAndPlanningDetails.text",
 				"type": "string",
-				"required": false,
-				"default": "HubPlanDetailDialogStageAndPlanningDetails"
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubPlanDetailDialogStageAndPlanningDetails",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,12 +42,7 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-p",
 			"via": "import",
 			"origin": "derived"
 		}
