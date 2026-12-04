@@ -10,7 +10,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('HubAgentsRosterFootnote shows its design', () => {
-	const { body } = render(HubAgentsRosterFootnote, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('HubAgentsRosterFootnote shows the note it is given', () => {
+	const first =
+		'Chief of Staff first, then agents that need you, working, idle, offline. Open chat opens the chat dock in the bottom-right corner; Add agent opens the existing dialog for adding or removing a session.';
+	const second = 'Reviewers first, then agents waiting on a decision. Add agent opens the dialog.';
+	expect(visibleText(render(HubAgentsRosterFootnote, { props: { note: first } }).body)).toBe(first);
+	expect(visibleText(render(HubAgentsRosterFootnote, { props: { note: second } }).body)).toBe(
+		second
+	);
 });
