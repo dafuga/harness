@@ -9,13 +9,13 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/ProgressBar.svelte"],
-		"symbols": ["ProgressBar"]
+		"symbols": ["ProgressBar", "example"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -23,14 +23,27 @@
 			{
 				"name": "ProgressBar.label",
 				"type": "string",
-				"required": false,
-				"default": "ProgressBar"
+				"required": true
+			},
+			{
+				"name": "ProgressBar.value",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "ProgressBar.max",
+				"type": "number",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "ProgressBar",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +53,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}
