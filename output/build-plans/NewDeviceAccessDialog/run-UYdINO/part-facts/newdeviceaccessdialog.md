@@ -20,11 +20,12 @@ Look, read from the approved design by script and judged by the shared tester:
 - one box (e190) around the 13 rows from text "Give this new device access?" (e192) to text "Confirm with Touch ID" (e218)
 - one box (e193) around the 8 rows from text "Account" (e195) to text "23:58 from Lisbon, PT" (e205)
 - one box (e206) around the 2 rows from textbox "Type the code shown on the new device Type th..." (e207) to text "Only approve if you just signed in on that de..." (e208)
+- icon beside "Confirm with Touch ID" (e212): 18x18px; colour var(--hx-color-primary-contrast) = #ffffff
 - 20px text: "Give this new device access?"
 - 14px text: "Personal account", "harbor-mbp-2", "macOS 26.1, MacBook Pro", "23:58 from Lisbon, PT", "Deny", "Confirm with Touch ID"
 - 13px text: "Account", "Name it gave itself", "Platform", "Requested", "Only approve if you just sign..."
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
 - text "Deny" (e210): 69x40px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 8px, padding 0px 16px 0px 16px, text rgb(26,35,48) 14px bold
@@ -50,6 +51,7 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-gold) = #755200
 - border: var(--hx-gold) = #755200
 - text: var(--hx-color-primary-contrast) = #ffffff
+- icon: var(--hx-color-primary-contrast) = #ffffff
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x780: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
 - text "Give this new device access?" (p1) at 20,31, 279x24px
