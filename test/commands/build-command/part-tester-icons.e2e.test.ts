@@ -134,8 +134,8 @@ describe('a built part against the icons and tokens of its design', () => {
 			['e10', 'style', desk]
 		]);
 		expect(warm.failures[1]).toMatchObject({
-			expected: 'background rgb(225,217,199), as the design draws "Due now"',
-			seen: 'background rgb(239,228,219)'
+			expected: 'background rgb(251,235,188), as the design draws "Due now"',
+			seen: 'background rgb(253,243,228)'
 		});
 		expect(warm.failures[0]).toMatchObject({
 			expected: '"Due now" on a background of --hx-color-primary-tint, as the design has it',

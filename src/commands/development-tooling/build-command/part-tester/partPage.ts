@@ -3,6 +3,7 @@ import { chromium, type Page } from '@playwright/test';
 import type { DesignBox } from '../buildPartRows.types';
 import type { LayoutCopy, LayoutMark } from './partLayout.types';
 import type { BoardShot, ProofShot } from './partPicture.types';
+import { screenFacts } from './partPhoneGround';
 import { slotMark } from './partShell';
 import { partSightGlobal } from './partSightScript';
 import type { PartLook, PartPage } from './partTester.types';
@@ -67,6 +68,21 @@ const copies = (page: Page, layouts: LayoutMark[]) =>
 		[partSightGlobal, layouts] as const
 	);
 
+/** The first screen as a person opens it, before anything is measured or scrolled. */
+const firstScreen = async (page: Page, asked?: boolean) =>
+	asked ? screenFacts(await page.screenshot()) : undefined;
+
+/** What the page shows beside its rows: copies of shared layouts, a left-out slot, its paint. */
+async function besideRows(
+	page: Page,
+	sight: PageSight,
+	{ html, layouts, painted }: Pick<PartLook, 'html' | 'layouts'> & { painted?: PageSight['screen'] }
+) {
+	if (painted) sight.screen = painted;
+	if (layouts?.length) sight.copies = await copies(page, layouts);
+	if (html.includes(slotMark)) sight.slot = await slotEdges(page);
+}
+
 /** Real Chromium with the in-page functions: each look is a fresh page of static markup. */
 export async function openPartPage(script: string, libs?: string): Promise<PartPage> {
 	const env = { ...process.env, ...(libs ? { LD_LIBRARY_PATH: libs } : {}) } as Record<
@@ -75,11 +91,13 @@ export async function openPartPage(script: string, libs?: string): Promise<PartP
 	>;
 	const browser = await chromium.launch({ env });
 	return {
-		async look({ html, viewport, rows, values, shot, whole, loose, proof, layouts }: PartLook) {
+		async look({ html, viewport, rows, values, shot, whole, loose, screen, ...rest }: PartLook) {
+			const { proof, layouts } = rest;
 			const context = await browser.newContext({ viewport });
 			try {
 				const page = await context.newPage();
 				await page.setContent(html, { waitUntil: 'load' });
+				const painted = await firstScreen(page, screen);
 				await page.addScriptTag({ content: script });
 				const see = (wanted: WantedRow[], given: string[], texts: string[]) =>
 					page.evaluate(
@@ -98,8 +116,7 @@ export async function openPartPage(script: string, libs?: string): Promise<PartP
 					: page.locator('#part').screenshot({ path: shot, timeout: 5000 });
 				// A part that draws nothing has no picture; its rows already say so.
 				await picture.catch(() => undefined);
-				if (layouts?.length) sight.copies = await copies(page, layouts);
-				if (html.includes(slotMark)) sight.slot = await slotEdges(page);
+				await besideRows(page, sight, { html, layouts, painted });
 				if (!proof) return sight;
 				const built = async () => (await see([], [], [])).built;
 				const box = await proofPicture(page, proof, built).catch(() => undefined);

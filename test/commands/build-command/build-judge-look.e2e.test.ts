@@ -162,7 +162,7 @@ describe('the style facts of a build, read from the approved artboard', () => {
 		);
 		expect(facts).toContain('- text "Done" (e2): text rgb(0,0,0) 16.4px bold\n');
 		expect(facts).toContain(
-			'Use the --hx-* design token whose value equals each colour; never write a literal colour.'
+			'Use the --hx-* design token specified for each colour; never write a literal colour.'
 		);
 	}, 120_000);
 });
