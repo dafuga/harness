@@ -40,8 +40,8 @@
 		</hx-div>
 	</hx-div>
 	<hx-div class="reminder-actions">
-		<IconActionButton snooze label="Snooze" onclick={onsnooze} />
 		<IconActionButton label="Mark done" onclick={ondone} />
+		<IconActionButton snooze label="Snooze" onclick={onsnooze} />
 	</hx-div>
 </hx-div>
 
@@ -52,8 +52,8 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--hx-space-16);
-		width: 569px;
-		max-width: 100%;
+		width: 100%;
+		max-width: 569px;
 		height: 61px;
 		padding: 0 var(--hx-space-16);
 		border-bottom: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
