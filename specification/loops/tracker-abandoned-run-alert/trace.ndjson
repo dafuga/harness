@@ -4,3 +4,4 @@
 {"event":"step.completed","timestamp":"2026-12-04T01:58:58.189Z","loop":"tracker-abandoned-run-alert","step":"red","evidence":"9856e9cb63 failed the unchanged host-watchdog test: Chief of Staff received zero abandoned-run alerts for the two seeded tasks."}
 {"event":"step.completed","timestamp":"2026-12-04T01:58:59.831Z","loop":"tracker-abandoned-run-alert","step":"implement","evidence":"Launch watchdog journals CoS alerts after five minutes without a started replacement. Reports of an operator stop are excluded."}
 {"event":"step.completed","timestamp":"2026-12-04T02:04:25.595Z","loop":"tracker-abandoned-run-alert","step":"green","evidence":"Same fixture bytes, Node command, and environment: red d2c4bbdac1 failed and green 2c088fdb04 passed the two standard host watchdog tests."}
+{"event":"step.completed","timestamp":"2026-12-04T02:06:44.023Z","loop":"tracker-abandoned-run-alert","step":"siblings","evidence":"siblings-6fe13356-7dc5-44f2-91e6-d4ba0a9cf8ed.json"}

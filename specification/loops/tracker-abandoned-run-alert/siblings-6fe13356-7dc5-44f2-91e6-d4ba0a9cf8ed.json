@@ -1,0 +1,928 @@
+{
+	"schemaVersion": 1,
+	"revision": "d0416d5aa2b78a8d6cd6fed85a86c04a902561cd",
+	"bugClass": {
+		"id": "abandoned-run-orphaning",
+		"title": "Abandoned runs can leave open work without recovery",
+		"cause": "A terminal abandoned outcome stops automatic retries, but the completion path neither starts a replacement attempt nor ensures a bounded alert for the still-open item. Monitoring that recognizes only queued or missing launches can miss this state. Intentional operator stops and closed tasks are outside the cause.",
+		"criteria": "Include a site if its runtime can mark an open task attempt terminal-abandoned and, on that path, retries stop while the task remains open without a replacement attempt or bounded alert. Also include a site if monitoring fails to detect this combination because it checks only queued or missing launches. Exclude intentional operator stops and already-closed tasks.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "outcome: 'abandoned'",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "outcome = 'abandoned'",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "outcome === 'abandoned'",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "outcome !== 'abandoned'",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "launch-queue-stuck",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "launch-without-run",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "finalReportHold",
+				"weight": 5
+			}
+		],
+		"contextTerms": [
+			"abandoned",
+			"attempt",
+			"open",
+			"retry",
+			"queued",
+			"launch",
+			"alert"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10800,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "0a758b51b9943d65e5d5",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runClaim.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 3,
+			"evidence": "`src/services/agents-providers/tracker-dispatcher-service/runClaim.ts:53-65` finishes an attempt as abandoned when `schedulingHold` applies and clears its launch. The excerpt does not establish whether the task remains open, whether a replacement attempt starts, or whether an alert is guaranteed."
+		},
+		{
+			"id": "f226ac294d03bebf0a37",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runTransition.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 3,
+			"evidence": "`src/services/agents-providers/tracker-dispatcher-service/runTransition.ts:86-98` routes a startup failure to `failRun` with outcome `abandoned` when the event is no longer pending. The excerpt does not show whether that path stops retries, leaves the task open, or provides replacement or bounded alert coverage."
+		},
+		{
+			"id": "5c18c29747c551c81e0c",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runMonitor.ts",
+			"line": 158,
+			"lastLine": 158,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "`abandonLost` marks a disappeared managed session finished with outcome `abandoned` and returns its ID as `failedRunId`; `abandon` also records an abandoned result (lines 151–167). The excerpt does not show whether the task remains open, whether a replacement attempt or bounded alert follows, or whether a separate intentional-stop path is involved."
+		},
+		{
+			"id": "942621c0c3fdb8441eb6",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch-queue-stuck",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts.ts:2-14` shows an alert-kind declaration and imports alert support, but does not show whether abandoned open runs are alerted or missed. No relevant trigger or guard is visible."
+		},
+		{
+			"id": "4c758751776251c3dab5",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit.ts",
+			"line": 74,
+			"lastLine": 74,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome = 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`retireLegacyRun` marks a legacy, unstarted launch abandoned only when it has expired, matches the queued receipt, and lacks a dispatch record (lines 66–78). The excerpt does not establish whether the item stays open, whether a replacement attempt is started, or whether a bounded alert is ensured."
+		},
+		{
+			"id": "1a6b39f3a84180e22e10",
+			"path": "test/services/projects-sessions/tracker-crash-resume.test.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "The fixture constructs an abandoned finished run with a loss reason (lines 17–33), but does not show runtime behavior, an open item, retry termination, or missing alert/replacement. It is test setup rather than evidence of the cause."
+		},
+		{
+			"id": "224cd214feeb82082058",
+			"path": "test/services/projects-sessions/tracker-session-health.test.ts",
+			"line": 142,
+			"lastLine": 142,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "The test fixture includes an open item with an abandoned outcome after a managed session disappears (lines 136–143), but the excerpt ends before showing reconciliation, retry behavior, replacement launch, or bounded alert. It does not establish that retries stop while the task remains open without recovery."
+		},
+		{
+			"id": "d7eddf84a78fe8cde569",
+			"path": "src/utils/projects-sessions/isTrackerPing.ts",
+			"line": 4,
+			"lastLine": 4,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch-queue-stuck",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "launch-without-run",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "The ping matcher recognizes `launch-without-run` and `launch-queue-stuck` (lines 3–4), but this excerpt does not show what those alerts monitor or whether they miss an open item whose attempt is terminal-abandoned."
+		},
+		{
+			"id": "62c8501650348ce0c2e4",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runClaim.ts",
+			"line": 99,
+			"lastLine": 99,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8c5654536569364c0b93",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runClaim.ts",
+			"line": 114,
+			"lastLine": 114,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f25f1606829ebb3d433e",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
+			"line": 85,
+			"lastLine": 85,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "finalReportHold",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "13e7e57e54b9decf75b4",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runClaim.ts",
+			"line": 197,
+			"lastLine": 197,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "79d4d4d8e9b40ba7e062",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchAbandonedRuns.ts",
+			"line": 24,
+			"lastLine": 25,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome = 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "420d3dc9060ecb08fd52",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d3fde0bbe6e9c68c8718",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runMonitor.ts",
+			"line": 170,
+			"lastLine": 170,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0b1cb738dadae8f5e536",
+			"path": "test/services/agents-providers/tracker-dispatcher-lifecycle.test.ts",
+			"line": 165,
+			"lastLine": 165,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bb40ee2a3839c47e5aec",
+			"path": "test/services/projects-sessions/tracker-run-liveness.test.ts",
+			"line": 141,
+			"lastLine": 141,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1079da705195081d9660",
+			"path": "test/support/trackerLaunchOutcomeFixture.ts",
+			"line": 210,
+			"lastLine": 210,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch-queue-stuck",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ed3bb2fe72382050441c",
+			"path": "test/services/agents-providers/tracker-dispatcher-lifecycle.test.ts",
+			"line": 116,
+			"lastLine": 116,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dc8a64e067a61c593e04",
+			"path": "test/services/agents-providers/tracker-dispatcher-lifecycle.test.ts",
+			"line": 138,
+			"lastLine": 138,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ae0ea386024511cc596f",
+			"path": "test/services/projects-sessions/tracker-crash-resume.test.ts",
+			"line": 68,
+			"lastLine": 68,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "40d9b074197ceef9b40f",
+			"path": "test/services/projects-sessions/tracker-task-type-launch.test.ts",
+			"line": 141,
+			"lastLine": 141,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c57d514db5660b56a0c1",
+			"path": "test/support/trackerDueLaunchFixture.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5fdd9ff1f47d1c0120a6",
+			"path": "test/support/trackerLaunchOutcomeFixture.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch-without-run",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6b7bf69ba4ea9a51910f",
+			"path": "test/support/trackerManagedLaunchAssertions.ts",
+			"line": 57,
+			"lastLine": 57,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "03b39d06eeb5d6c22df6",
+			"path": "test/support/trackerRecoveryStart.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b6e616b6f89a981f8adf",
+			"path": "test/utils/projects-sessions/is-tracker-ping.test.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch-queue-stuck",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e47483367c00ffcd0160",
+			"path": "test/services/agents-providers/tracker-dispatcher-outcomes.test.ts",
+			"line": 167,
+			"lastLine": 167,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "262701b93cc39dd7a131",
+			"path": "test/services/projects-sessions/tracker-gemini-quota-context.test.ts",
+			"line": 211,
+			"lastLine": 211,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dcfc1ede87dea9160898",
+			"path": "test/support/trackerDispatchQueueFixture.ts",
+			"line": 95,
+			"lastLine": 95,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5fce293ce43fc70c60ed",
+			"path": "test/utils/agents-providers/tracker-run-report.test.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "52e59b38bd0e42f0e755",
+			"path": "test/utils/agents-providers/tracker-run-report.test.ts",
+			"line": 100,
+			"lastLine": 100,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d9d4e6faa0d98ed3c185",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchAbandonedRuns.ts",
+			"line": 34,
+			"lastLine": 38,
+			"score": 28,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome === 'abandoned'",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "outcome !== 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 2,
+			"evidence": "`src/services/projects-sessions/tracker-native-runtime-service/trackerWatchAbandonedRuns.ts:34-38` selects open items with abandoned runs, skips runs stopped by an operator, and—after `recoveryGrace` with no live launch—emits an alert explicitly stating no replacement has started. This provides the bounded alert for the qualifying abandoned-run path."
+		},
+		{
+			"id": "933e203ae9e0d8229713",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
+			"line": 27,
+			"lastLine": 31,
+			"score": 28,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch-without-run",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "launch-queue-stuck",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "`src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts:15-31` imports `overdueAbandonedRuns` and defines launch watchdog alert kinds. The excerpt does not show the monitoring decision logic, but it visibly wires abandoned-run detection into this watchdog; no missed-detection mechanism is established."
+		},
+		{
+			"id": "5a474704ecb73e856eff",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome = 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "`src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState.ts:53-65` marks observed runs abandoned specifically when a hand-launched session ends or its item closes. Those conditions are outside the stated cause, and the excerpt does not show an open-task abandonment lacking recovery."
+		},
+		{
+			"id": "dc2a48d9594b576cd34a",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl.ts",
+			"line": 126,
+			"lastLine": 126,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "`src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl.ts:114-126` marks a run abandoned with reason `stopped by operator` and may reopen/requeue the item. Intentional operator stops are explicitly excluded."
+		},
+		{
+			"id": "e10c3d29f56a7ac7ba8b",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerRecoveryHistory.ts",
+			"line": 135,
+			"lastLine": 135,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "finalReportHold",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "`src/services/projects-sessions/tracker-native-runtime-service/trackerRecoveryHistory.ts:123-135` computes a recovery hold from prior run state and a final-report hold. It does not establish a terminal-abandoned completion path that leaves open work without recovery."
+		},
+		{
+			"id": "b9b1d663460875a45dc2",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerItemModelEvidence.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome === 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This helper classifies a run as a failed attempt only when it is finished and either has a failure outcome or meets the lost-without-handoff condition (lines 52–64). The abandoned check is limited to sessions with a matching loss reason and no context checkpoint; it does not show retries stopping while an open task remains unreplaced or unalerted."
+		},
+		{
+			"id": "a6e03b8388a0ca15460e",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/launchEligibility.ts",
+			"line": 173,
+			"lastLine": 173,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome === 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`finalReportHold` deliberately holds an abandoned session only when its failure reason has the final-report prefix and the item has not changed since the run ended (lines 167–179). This is a reported-and-stopped state, not evidence of an open task stranded without recovery."
+		},
+		{
+			"id": "b22bcfa8f95e2c558d53",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerFinalReports.ts",
+			"line": 99,
+			"lastLine": 107,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "These final-report helpers mark a session abandoned only after a watchdog check-in leaves it idle again or after a stopped note (lines 99–107). The evidence describes a terminal report/stop path and does not establish a still-open task left without replacement or bounded alert."
+		},
+		{
+			"id": "a420693362f2ca78c686",
+			"path": "test/services/agents-providers/tracker-dispatcher-lifecycle.test.ts",
+			"line": 91,
+			"lastLine": 91,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The test explicitly shows an item with `status: 'open'` and no launch after its queued, unstarted run is abandoned (lines 79–91), but this is the intentional `changeItem({ launch: null })` path. The bug class excludes intentional operator stops, and this fixture does not establish an automatic abandoned outcome lacking recovery."
+		},
+		{
+			"id": "a2b770af818eb3123bc9",
+			"path": "test/services/projects-sessions/tracker-run-liveness.test.ts",
+			"line": 127,
+			"lastLine": 127,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Test-only excerpt shows an abandoned first attempt followed by a queued replacement attempt (attempt 2) before the user’s unlaunch action; this is explicit recovery, not abandoned work left without a replacement. Lines 120–127."
+		},
+		{
+			"id": "2ef10a7afc75d9805240",
+			"path": "test/services/projects-sessions/tracker-managed-foreground.test.ts",
+			"line": 207,
+			"lastLine": 207,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Test excerpt shows the abandoned run is followed by an explicit launch request, then a new run reaches running state (id 3). This demonstrates replacement recovery; it does not establish the bug mechanism. Lines 202–211."
+		},
+		{
+			"id": "b6a21af7dd7667af968c",
+			"path": "test/services/projects-sessions/tracker-slot-invariants.test.ts",
+			"line": 188,
+			"lastLine": 188,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The run is intentionally stopped with a tracker note stating “stopped: waiting; resume from notes”; the criterion excludes intentional operator stops. The excerpt only shows a finished abandoned run and no slot alert after that stop (lines 184–189)."
+		},
+		{
+			"id": "eb41b3219a023da46636",
+			"path": "test/support/trackerLaunchOutcomeFixture.ts",
+			"line": 185,
+			"lastLine": 190,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch-queue-stuck",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The excerpt tests detection of a queued launch that becomes stale: it raises `launch-queue-stuck` after the 30-minute threshold (lines 185–190). It does not show an open task whose abandoned run is missed by monitoring."
+		},
+		{
+			"id": "1c2d4d6f293f27678023",
+			"path": "test/support/trackerManagedLaunchAssertions.ts",
+			"line": 131,
+			"lastLine": 131,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "When the retained launch directory is removed, the queued run is marked abandoned and a new run is created and reaches running state (lines 126–134). The replacement attempt is visible, so the stated cause is absent."
+		},
+		{
+			"id": "7e4b60a930725b2aad78",
+			"path": "test/commands/projects-sessions/tracker-flag-structured.test.ts",
+			"line": 165,
+			"lastLine": 165,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "launch-without-run",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "This excerpt exercises delivery ordering for watchdog alert kinds, including `launch-without-run`; it does not establish that monitoring checks only queued or missing launches or misses a terminal abandoned run (lines 155–165)."
+		},
+		{
+			"id": "0f88130c815b06f1abf1",
+			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
+			"line": 181,
+			"lastLine": 181,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "outcome: 'abandoned'",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The watchdog observes the run, then marks it abandoned after ten minutes and emits a `finished` alert for the item (lines 181–190). A bounded alert is visibly produced on the abandoned path, so the criterion’s missing-alert mechanism is absent."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/abandoned-run-orphaning.json"
+}

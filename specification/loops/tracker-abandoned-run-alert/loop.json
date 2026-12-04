@@ -2,7 +2,7 @@
 	"name": "tracker-abandoned-run-alert",
 	"goal": "Alert Chief of Staff within ten minutes when an open Tracker task has an abandoned run and no replacement starts.",
 	"createdAt": "2026-12-04T01:53:54.073Z",
-	"updatedAt": "2026-12-04T02:04:25.595Z",
+	"updatedAt": "2026-12-04T02:06:44.023Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -46,7 +46,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T02:06:44.023Z",
+			"evidence": "siblings-6fe13356-7dc5-44f2-91e6-d4ba0a9cf8ed.json"
 		},
 		{
 			"id": "verify",
