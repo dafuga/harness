@@ -3319,7 +3319,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.06368181635,
   "taskBuild": {
@@ -3379,7 +3379,10 @@
         "task": "build-wys5nqry3n-status-chip",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-status-chip",
+        "registered": "4eeaf8534f3a1eed60803e137033439b11a415bb",
+        "scaffold": "atomic"
       },
       {
         "name": "Recommended tag",
@@ -3628,6 +3631,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
