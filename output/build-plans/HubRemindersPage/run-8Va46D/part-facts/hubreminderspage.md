@@ -1,0 +1,190 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e50 text "Reminders"
+- e56 text "Laptop overloaded"
+- e60 text "3 need you"
+- e65 text "2 reminders due"
+- e69 text "1 login needed"
+- e71 text "11 in the next 14 days · 2 due now"
+- e72 text "New reminder"
+- e76 text "Work"
+- e77 text "7 · 2 due now"
+- e80 text "Run the weekly approvals"
+- e82 text "Due now"
+- e83 text "Atlas · Weekly"
+- e94 text "Check the Birch payment balance"
+- e96 text "Due now"
+- e97 text "Birch · Daily"
+- e108 text "Renew the Cedar test build"
+- e110 text "Today 18:00"
+- e111 text "Cedar"
+- e122 text "Review the Delta store listing"
+- e124 text "Tomorrow 09:00"
+- e125 text "Delta"
+- e136 text "Send the Atlas invoice"
+- e138 text "Wed 2 Dec"
+- e139 text "Atlas · Monthly"
+- e150 text "Rotate the Birch signing key"
+- e152 text "Fri 4 Dec"
+- e153 text "Birch · Due Mon 7 Dec"
+- e164 text "Plan the Cedar January release"
+- e166 text "Mon 7 Dec"
+- e167 text "Cedar"
+- e178 text "Personal"
+- e179 text "4"
+- e182 text "Call the garage about the service"
+- e184 text "Today 17:30"
+- e185 text "Car"
+- e196 text "Pay the home insurance"
+- e198 text "Tomorrow"
+- e199 text "Due Thu 3 Dec"
+- e210 text "Book the dentist"
+- e212 text "Wed 2 Dec"
+- e213 text "Health"
+- e224 text "Order a birthday present"
+- e226 text "Mon 7 Dec"
+- e227 text "Family"
+- e236 text "Due first, then by time. A title opens the detail dialog (full text, Done, Snooze until). New reminder opens the Chief of Staff chat with "R"
+- e6 text "Harness Hub"
+- e10 text "Home"
+- e15 text "Tasks"
+- e16 text "3"
+- e21 text "Reminders"
+- e22 text "2"
+- e27 text "Agents"
+- e31 text "Projects"
+- e36 text "Scheduled"
+- e41 text "Plans"
+- e47 text "Settings"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Laptop overloaded" (e56): background var(--hx-color-primary-soft)
+- text "3 need you" (e60): background var(--hx-color-error-soft)
+- text "2 reminders due" (e65): background var(--hx-color-primary-soft)
+- text "1 login needed" (e69): background var(--hx-color-info-soft)
+- text "Due now" (e82): background var(--hx-color-primary-soft)
+- text "Due now" (e96): background var(--hx-color-primary-soft)
+- text "Today 18:00" (e110): background var(--hx-color-info-soft)
+- text "Tomorrow 09:00" (e124): background var(--hx-color-info-soft)
+- text "Today 17:30" (e184): background var(--hx-color-info-soft)
+- text "Tomorrow" (e198): background var(--hx-color-info-soft)
+- text "3" (e16): background var(--hx-color-error)
+- text "2" (e22): background var(--hx-color-primary-fill)
+- one box (e74) around the 23 rows from text "Work" (e76) to text "Cedar" (e167)
+- one box (e176) around the 14 rows from text "Personal" (e178) to text "Family" (e227)
+- icon beside "Laptop overloaded" (e53): <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 13.5h4M8 11v2.5"/></svg>
+- icon beside "3 need you" (e58): <svg viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>
+- icon beside "2 reminders due" (e62) and 1 more like it: <svg viewBox="0 0 16 16"><path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z"/><path d="M6.8 14.2a1.3 1.3 0 0 0 2.4 0"/></svg>
+- icon beside "1 login needed" (e67): <svg viewBox="0 0 16 16"><path d="M9 3h3.5a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9M2.5 8h7M7 5.5 9.5 8 7 10.5"/></svg>
+- icon beside "Run the weekly approvals Due now Atlas · Weekly" (e86) and 10 more like it: <svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+- icon beside "Run the weekly approvals Due now Atlas · Weekly" (e89) and 10 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5.2V8l2 1.4"/></svg>
+- icon beside "Harness Hub" (e4): <svg viewBox="0 0 16 16"><rect x="0" y="0" width="16" height="16" rx="4"/></svg>
+- icon beside "Home" (e8): <svg viewBox="0 0 16 16"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z"/></svg>
+- icon beside "Tasks 3" (e12): <svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M6 3v10M10 3v10"/></svg>
+- icon beside "Agents" (e24): <svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 2.5V5M6 8.5h.01M10 8.5h.01M1.5 9v2M14.5 9v2"/></svg>
+- icon beside "Projects" (e29): <svg viewBox="0 0 16 16"><path d="M2.5 4.5a1 1 0 0 1 1-1h2.7l1.5 1.6h4.8a1 1 0 0 1 1 1v5.4a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
+- icon beside "Scheduled" (e33): <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>
+- icon beside "Plans" (e38): <svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z"/><path d="M6 9h4M6 11.5h4"/></svg>
+- icon beside "Settings" (e43): <svg viewBox="0 0 16 16"><path d="M2.5 4.5h11M2.5 11.5h11"/><circle cx="6" cy="4.5" r="1.5"/><circle cx="10.5" cy="11.5" r="1.5"/></svg>
+- 18px text: "Reminders"
+- 14px text: "Harness Hub"
+- 13px text: "New reminder", "Work", "Run the weekly approvals", "Check the Birch payment balance", "Renew the Cedar test build", "Review the Delta store listing" and 16 more
+- 12px text: "Laptop overloaded", "3 need you", "2 reminders due", "1 login needed", "11 in the next 14 days · 2 du...", "7 · 2 due now" and 2 more
+- 11px text: "Due now", "Atlas · Weekly", "Birch · Daily", "Today 18:00", "Cedar", "Tomorrow 09:00" and 18 more
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "3" (e16): 18x18px, background rgb(242,84,91), radius pill, padding 0px 5px 0px 5px, text rgb(242,245,250) 11px bold
+- text "2" (e22): 18x18px, background rgb(243,195,59), radius pill, padding 0px 5px 0px 5px, text rgb(13,26,38) 11px bold
+- text "Due now" (e82): 62x18px, background rgb(252,242,212), border 1px solid rgb(250,228,167), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Due now" (e96): 62x18px, background rgb(252,242,212), border 1px solid rgb(250,228,167), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Fri 4 Dec" (e152): 62x18px, background rgb(228,233,240), border 1px solid rgb(180,191,204), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Tomorrow" (e198): 67x18px, background rgb(235,245,255), border 1px solid rgb(199,226,255), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Wed 2 Dec" (e138): 73x18px, background rgb(228,233,240), border 1px solid rgb(180,191,204), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Wed 2 Dec" (e212): 73x18px, background rgb(228,233,240), border 1px solid rgb(180,191,204), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Mon 7 Dec" (e166): 72x18px, background rgb(228,233,240), border 1px solid rgb(180,191,204), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- text "Mon 7 Dec" (e226): 72x18px, background rgb(228,233,240), border 1px solid rgb(180,191,204), radius 4px, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px regular
+- and 46 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+
+Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text) = #0d1a26
+- background: var(--hx-color-primary-soft) = #fcf2d4
+- border #fae4a7: no theme token has this value
+- background: var(--hx-color-error-soft) = #fde7e8
+- border #fabbbd: no theme token has this value
+- background: var(--hx-color-info-soft) = #ebf5ff
+- border #c7e2ff: no theme token has this value
+- text #5b6876: no theme token has this value
+- background: var(--hx-color-surface) = #f2f5fa
+- border: var(--hx-color-indirect) = #b4bfcc
+- background: var(--hx-color-surface-raised) = #e4e9f0
+- border: var(--hx-color-primary-fill) = #f3c33b
+- background #f2545b: no theme token has this value
+- text: var(--panel) = #f2f5fa
+- background: var(--hx-color-primary-fill) = #f3c33b
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Reminders" (p1) at 16,16, 113x22px
+- text "1" (p2) at 237,11, 6x11px
+- text "3" (p3) at 281,11, 6x11px
+- text "2" (p4) at 325,11, 6x11px
+- text "11 in the next 14 days · 2 due now" (p6) at 16,85, 227x15px
+- text "New reminder" (p7) at 266,86, 92x16px
+- text "Work" (p8) at 33,144, 44x18px
+- text "7 · 2 due now" (p9) at 83,145, 88x15px
+- text "Run the weekly approvals" (p10) at 33,184, 181x16px
+- text "Due now" (p11) at 41,209, 59x14px
+- text "Atlas · Weekly" (p12) at 116,208, 91x15px
+- text "Check the Birch payment balance" (p13) at 33,245, 237x16px
+- text "Birch · Daily" (p15) at 116,269, 78x15px
+- text "Renew the Cedar test build" (p16) at 33,306, 190x16px
+- text "Today 18:00" (p17) at 41,331, 81x14px
+- text "Cedar" (p18) at 138,330, 39x15px
+- text "Review the Delta store listing" (p19) at 33,367, 206x16px
+- text "Tomorrow 09:00" (p20) at 41,392, 109x14px
+- text "Delta" (p21) at 166,391, 35x15px
+- text "Personal" (p22) at 33,446, 74x18px
+- text "4" (p23) at 113,447, 8x15px
+- text "Call the garage about the service" (p24) at 33,486, 234x16px
+- text "Today 17:30" (p25) at 41,511, 81x14px
+- text "Car" (p26) at 138,510, 22x15px
+- text "Pay the home insurance" (p27) at 33,547, 169x16px
+- text "Tomorrow" (p28) at 41,572, 67x14px
+- text "Due Thu 3 Dec" (p29) at 124,571, 96x15px
+- text "Home" (p30) at 26,799, 36x13px
+- text "Tasks" (p32) at 104,799, 34x13px
+- text "Agents" (p35) at 252,799, 44x13px
+- text "More" (p36) at 329,799, 32x13px
+- button "New reminder" (p7) at 251,72, 122x44px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Laptop overloaded" (e56)
+- text "3 need you" (e60)
+- text "2 reminders due" (e65)
+- text "1 login needed" (e69)
+- text "Send the Atlas invoice" (e136)
+- text "Wed 2 Dec" (e138)
+- text "Atlas · Monthly" (e139)
+- text "Rotate the Birch signing key" (e150)
+- text "Fri 4 Dec" (e152)
+- text "Birch · Due Mon 7 Dec" (e153)
+- text "Plan the Cedar January release" (e164)
+- text "Mon 7 Dec" (e166)
+- text "Book the dentist" (e210)
+- text "Wed 2 Dec" (e212)
+- text "Health" (e213)
+- text "Order a birthday present" (e224)
+- text "Mon 7 Dec" (e226)
+- text "Family" (e227)
+- text "Due first, then by time. A title opens the de..." (e236)
+- text "Harness Hub" (e6)
+- text "Projects" (e31)
+- text "Scheduled" (e36)
+- text "Plans" (e41)
+- text "Settings" (e47)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Top bar: p1
+- Summary and new reminder bar: p6, p7
+- Work reminder group: p8, p9, p13, p15, p16, p17, p18, p19, p20, p21
+- Personal reminder group: p22, p23, p24, p25, p26, p27, p28, p29
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
