@@ -36,7 +36,6 @@
 		align-items: center;
 		gap: 8px;
 		width: 100%;
-		padding: 4px;
 	}
 
 	.form-actions :global(button[type='button']) {
@@ -46,11 +45,11 @@
 
 	.form-actions :global(button[type='submit']) {
 		--hx-text-button-width: 130px;
-		--hx-text-button-font-size: 13.5px;
 	}
 
 	.form-actions :global(button) {
 		border-radius: 8px;
+		font-family: revert;
 	}
 
 	/* The disabled palette already supplies its contrast against the dialog surface. */
