@@ -10,7 +10,14 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('CardFrame shows its design', () => {
-	const { body } = render(CardFrame, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('CardFrame shows its label, count and detail from two different prop sets', () => {
+	const design = render(CardFrame, {
+		props: { label: 'Needs you', count: '3', detail: 'Oldest waiting 40 min' }
+	});
+	expect(visibleText(design.body)).toBe('Needs you 3 Oldest waiting 40 min');
+
+	const other = render(CardFrame, {
+		props: { label: 'Ready to merge', count: '12', detail: 'Newest 5 min ago' }
+	});
+	expect(visibleText(other.body)).toBe('Ready to merge 12 Newest 5 min ago');
 });

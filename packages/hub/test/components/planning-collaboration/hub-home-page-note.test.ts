@@ -10,7 +10,18 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('HubHomePageNote shows its design', () => {
-	const { body } = render(HubHomePageNote, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('HubHomePageNote shows the text it is given', () => {
+	const first = render(HubHomePageNote, {
+		props: {
+			text: 'Home is the dashboard: each tile opens its page. The board now lives on Tasks, reminders on Reminders and agents on Agents.'
+		}
+	});
+	expect(visibleText(first.body)).toBe(
+		'Home is the dashboard: each tile opens its page. The board now lives on Tasks, reminders on Reminders and agents on Agents.'
+	);
+
+	const second = render(HubHomePageNote, {
+		props: { text: 'Reminders are listed on their own page.' }
+	});
+	expect(visibleText(second.body)).toBe('Reminders are listed on their own page.');
 });
