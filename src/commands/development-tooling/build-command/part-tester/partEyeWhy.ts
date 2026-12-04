@@ -5,8 +5,9 @@ import { unpicturedSeen } from './partPicture';
 import { driftSeen } from './partPictureBoard';
 import type { PartReport } from './partTester.types';
 
+/** Only a report from an older tester holds this row: a newer one compares the part with the render. */
 const drift =
-	'the stored design crop differs from how this computer renders the design, so the built part was never compared with it (a plan or host defect: re-plan the page on this computer)';
+	'the stored design crop differs from how this computer renders the design, and the tester that judged this part did not compare it then: test the part again (harness build adopt <item> --part "<name>"), which holds it against this computer\'s render';
 const reused =
 	'a component reused as it is is judged on its own rows and no picture of it is taken';
 const nothing = 'the part draws nothing to picture';
