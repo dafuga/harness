@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Search input",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e57"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "empty",
+      "reason": "Crop blank, near-uniform or too small to identify.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a7d183e66e52f691ed068a35657989fec18eb97907a7dd73cb555e0ed93241b3",
+      "priorFailures": [
+        "empty: Crop blank, near-uniform or too small to identify."
+      ],
+      "retries": []
+    }
+  ]
+}
