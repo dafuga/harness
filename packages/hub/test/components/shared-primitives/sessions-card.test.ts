@@ -10,7 +10,31 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('SessionsCard shows its design', () => {
-	const { body } = render(SessionsCard, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('SessionsCard shows the design example text', () => {
+	const { body } = render(SessionsCard, {
+		props: {
+			heading: 'Running sessions',
+			sessions: [{ title: '{session title}', href: '#session', origin: '{origin}' }],
+			withoutDetails: '{count} without listed details'
+		}
+	});
+	expect(visibleText(body)).toBe(
+		'Running sessions {session title} From {origin} {count} without listed details'
+	);
+});
+
+test('SessionsCard shows the text it is given', () => {
+	const { body } = render(SessionsCard, {
+		props: {
+			heading: 'Active runs',
+			sessions: [
+				{ title: 'Build the Hub', href: '#build', origin: 'Mac mini' },
+				{ title: 'Review PR', href: '#review', origin: 'Laptop' }
+			],
+			withoutDetails: '3 without listed details'
+		}
+	});
+	expect(visibleText(body)).toBe(
+		'Active runs Build the Hub From Mac mini Review PR From Laptop 3 without listed details'
+	);
 });
