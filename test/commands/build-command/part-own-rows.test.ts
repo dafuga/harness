@@ -100,8 +100,7 @@ describe('a component reused as it is, judged on its own rows', () => {
 		expect(frame).toMatchObject({ verdict: 'pass', failures: [], rows: 0 });
 		expect(frame.notes).toEqual([
 			'Reused as it is from the shared component list, so judged on its own rows only: the style of e76 (background, border, corners, padding and text; not its size).',
-			'Left to the part that composes it and is judged in full with this page\'s content (Summary tiles): 3 content rows (e77 text "Needs you", e78 text "3", e79 text "Oldest waiting 40 min"), the size that follows from them (182x110 in the design) and the picture against shared-0.png.',
-			'No example props: the swap render was not run.'
+			'Left to the part that composes it and is judged in full with this page\'s content (Summary tiles): 3 content rows (e77 text "Needs you", e78 text "3", e79 text "Oldest waiting 40 min"), the size that follows from them (182x110 in the design) and the picture against shared-0.png.'
 		]);
 		// No picture of the design crop is taken or read: nothing is there for an eye review.
 		expect(frame.looks).toEqual(['part.example-1440x900.png']);
