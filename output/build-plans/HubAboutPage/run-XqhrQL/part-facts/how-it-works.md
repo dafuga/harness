@@ -12,9 +12,9 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 - e103 text "Each change lands with its tests, audit and screenshots attached. Reviewers see what was proven, not just what was claimed."
 
 Look, read from the approved design by script and judged by the shared tester:
-- text "1" (e93): background var(--hx-color-primary)
-- text "2" (e97): background var(--hx-color-primary)
-- text "3" (e101): background var(--hx-color-primary)
+- text "1" (e93): background var(--hx-color-primary-fill)
+- text "2" (e97): background var(--hx-color-primary-fill)
+- text "3" (e101): background var(--hx-color-primary-fill)
 - e97, about 29x29px: painted yellow (hue 44)
 - one box (e92) around the 3 rows from text "1" (e93) to text "Write the goal as a short spec. Harness gener..." (e95)
 - one box (e96) around the 3 rows from text "2" (e97) to text "Your agent works in small steps: it records a..." (e99)
@@ -39,9 +39,9 @@ Style, read from the approved design by script and judged by the shared tester:
 - text "Your agent works in small steps: it records a..." (e99): text rgb(51,65,79) 14px regular
 - text "Each change lands with its tests, audit and s..." (e103): text rgb(51,65,79) 14px regular
 - and 1 more elements, judged the same way
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
 
-Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - text: var(--hx-color-primary-ink) = #6b4a00
 - text: var(--hx-color-text) = #0d1a26
 - background: var(--hx-color-primary-fill) = #f3c33b

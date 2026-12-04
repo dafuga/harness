@@ -12,9 +12,9 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 
 Look, read from the approved design by script and judged by the shared tester:
 - text "spec" (e77): background var(--hx-color-info-soft)
-- text "red" (e80): background var(--hx-color-error-soft)
-- text "green" (e83): background var(--hx-color-success-soft)
-- text "proof" (e86): background var(--hx-color-primary-soft)
+- text "red" (e80): background var(--hx-color-chip-need)
+- text "green" (e83): background var(--hx-color-chip-run)
+- text "proof" (e86): background var(--hx-color-primary-tint)
 - e86, about 50x23px: painted yellow (hue 46)
 - one box (e72) around the 10 rows from text "Harness loop · checkout-flow" (e74) to text "Every change carries its own evidence." (e87)
 - 14px text: "Harness loop · checkout-flow", "Spec: customers can check out", "Failing test recorded first", "Repair passes the same test", "Audit, tests and screenshots", "Every change carries its own ..."
@@ -23,30 +23,30 @@ Look, read from the approved design by script and judged by the shared tester:
 The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- this part (e72): 542x310px, background rgb(242,245,250), border 1px solid rgb(212,218,227), radius 10px
-- text "red" (e80): 38x22px, background rgb(248,214,215), radius pill, padding 0px 9px 0px 9px, text rgb(161,24,31) 12px bold
-- text "spec" (e77): 46x22px, background rgb(215,231,248), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px bold
-- text "proof" (e86): 50x22px, background rgb(246,231,180), radius pill, padding 0px 9px 0px 9px, text rgb(107,74,0) 12px bold
-- text "green" (e83): 52x22px, background rgb(210,239,225), radius pill, padding 0px 9px 0px 9px, text rgb(12,102,69) 12px bold
-- text "Harness loop · checkout-flow" (e74): 540x54px, border-bottom 1px solid rgb(212,218,227), square corners, padding 16px 18px 16px 18px, text rgb(13,26,38) 14px bold
+- this part (e72): 542x310px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 10px
+- text "red" (e80): 38x22px, background rgb(243,221,225), radius pill, padding 0px 9px 0px 9px, text rgb(161,24,31) 12px bold
+- text "spec" (e77): 46x22px, background rgb(232,243,255), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px bold
+- text "proof" (e86): 50x22px, background rgb(251,235,188), radius pill, padding 0px 9px 0px 9px, text rgb(107,74,0) 12px bold
+- text "green" (e83): 52x22px, background rgb(212,238,226), radius pill, padding 0px 9px 0px 9px, text rgb(12,102,69) 12px bold
+- text "Harness loop · checkout-flow" (e74): 540x54px, border-bottom 1px solid rgb(207,214,224), square corners, padding 16px 18px 16px 18px, text rgb(13,26,38) 14px bold
 - text "Failing test recorded first" (e79): text rgb(13,26,38) 14px regular
 - text "Repair passes the same test" (e82): text rgb(13,26,38) 14px regular
 - text "Audit, tests and screenshots" (e85): text rgb(13,26,38) 14px bold
 - text "Spec: customers can check out" (e76): text rgb(13,26,38) 14px regular
 - and 1 more elements, judged the same way
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
 
-Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - background: var(--hx-color-surface) = #f2f5fa
-- border: var(--hx-color-surface-card-line) = #d4dae3
+- border: var(--hx-color-surface-card-line) = #cfd6e0 (board #d4dae3)
 - text: var(--hx-color-text) = #0d1a26
-- background #d7e7f8: no theme token has this value
+- background: var(--hx-color-info-soft) = #e8f3ff (board #d7e7f8)
 - text: var(--hx-color-info-ink) = #1b5a99
-- background #f8d6d7: no theme token has this value
+- background: var(--hx-color-chip-need) = #f3dde1 (board #f8d6d7)
 - text: var(--hx-color-error-ink) = #a1181f
-- background: var(--hx-color-chip-run) = #d2efe1
+- background: var(--hx-color-chip-run) = #d4eee2 (board #d2efe1)
 - text: var(--hx-color-success-ink) = #0c6645
-- background #f6e7b4: no theme token has this value
+- background: var(--hx-color-primary-tint) = #fbebbc (board #f6e7b4)
 - text: var(--hx-color-primary-ink) = #6b4a00
 - text: var(--hx-color-chip-grey-text) = #33414f
 

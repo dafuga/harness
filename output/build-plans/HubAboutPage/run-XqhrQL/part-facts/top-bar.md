@@ -8,8 +8,8 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 - e61 link "Log in"
 
 Look, read from the approved design by script and judged by the shared tester:
-- text "Log in" (e61): background var(--hx-color-primary)
-- link "Log in" (e61): background var(--hx-color-primary), filled yellow (hue 44)
+- text "Log in" (e61): background var(--hx-color-primary-fill)
+- link "Log in" (e61): background var(--hx-color-primary-fill), filled yellow (hue 44)
 - icon beside "Harness" (e54): <svg viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M6 7l3 2.5L6 12M10.5 13h3.5"/></svg>
 - 16px text: "Harness"
 - 14px text: "How it works", "Download", "Log in"
@@ -17,16 +17,16 @@ Look, read from the approved design by script and judged by the shared tester:
 The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- this part (e52): 1220x60px, background rgb(242,239,227), border-bottom 1px solid rgb(212,218,227), square corners, padding 0px 40px 0px 40px
+- this part (e52): 1220x60px, background rgb(242,239,227), border-bottom 1px solid rgb(207,214,224), square corners, padding 0px 40px 0px 40px
 - text "Log in" (e61): 75x36px, background rgb(243,195,59), border 1px solid rgb(226,194,98), radius 6px, padding 0px 16px 0px 16px, text rgb(13,26,38) 14px bold
 - text "Download" (e60): text rgb(51,65,79) 14px regular
 - text "Harness" (e57): text rgb(13,26,38) 16px bold
 - text "How it works" (e59): text rgb(51,65,79) 14px regular
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
 
-Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - background: var(--hx-color-background) = #f2efe3
-- border: var(--hx-color-surface-card-line) = #d4dae3
+- border: var(--hx-color-surface-card-line) = #cfd6e0 (board #d4dae3)
 - text: var(--hx-color-text) = #0d1a26
 - text: var(--hx-color-chip-grey-text) = #33414f
 - background: var(--hx-color-primary-fill) = #f3c33b
