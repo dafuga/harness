@@ -61,7 +61,8 @@ private func checkApprovalReview(_ bench: AccountBench, mailbox: ApprovalMailbox
     mailbox.revealed = true
     let review = try awaited { bench.session.reviewApproval(approvalID, done: $0) }?.get()
     let expected = try mailbox.code()
-    check(review?["code"] as? String == expected, "approval: the native approver computes the same comparison code as the joining device")
+    check(review?["state"] as? String == "ready" && review?["code"] == nil,
+          "approval: the native approver exposes readiness without returning the joining code")
     let decline = awaited { bench.session.approveDevice(approvalID, code: expected, authenticate: { $0(false) }, done: $0) }
     check(decline?.refusal != nil && bench.hub.asked(changesPath).isEmpty, "approval: declining local authentication cannot publish any grant")
     let wrong = awaited { bench.session.approveDevice(approvalID, code: "mismatch", authenticate: { $0(true) }, done: $0) }

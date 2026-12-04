@@ -113,7 +113,6 @@ async function decideFromBrowser(
 ) {
 	const inbox = page.getByRole('region', { name: 'Device approvals' });
 	const review = inbox.getByRole('button', { name: 'Review Harness Hub' });
-	await captureDeviceApproval(page, testInfo, 'inbox');
 	await expect(review).toBeVisible({ timeout: 19_000 });
 	await expect
 		.poll(() => shown(page, '/device-approval-notifications/'))
@@ -128,9 +127,10 @@ async function decideFromBrowser(
 	await captureDeviceApproval(page, testInfo, 'inbox');
 	await review.click();
 	const dialog = page.getByRole('dialog', { name: 'Approve Harness Hub' });
-	await captureDeviceApproval(page, testInfo, 'compare');
 	const input = dialog.getByRole('textbox', { name: 'Six-digit code' });
-	await expect(input).toBeVisible({ timeout: 15_000 });
+	await expect(input.or(dialog.getByText(/^\d{6}$/))).toBeVisible({ timeout: 15_000 });
+	await captureDeviceApproval(page, testInfo, 'compare');
+	await expect(input).toHaveValue('');
 	const code = (await target.getByText(/^\d{6}$/).textContent())!;
 	await expect(dialog.getByText(code, { exact: true })).toHaveCount(0);
 	const approve = dialog.getByRole('button', { name: 'Approve device' });
