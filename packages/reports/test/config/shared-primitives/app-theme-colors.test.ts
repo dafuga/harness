@@ -82,9 +82,17 @@ test('the light theme reassigns only catalog colors, only on a root switched to 
 	expect(rules).toEqual([":root[data-theme='light']"]);
 });
 
-const text = ['text', 'text-supporting', 'text-muted', 'success', 'error', 'info'];
-/* Bright bases: text in dark. In the shared light palette they are fills, read by their -ink. */
-const bright = ['primary', 'warning'];
+const text = [
+	'text',
+	'text-supporting',
+	'text-muted',
+	'primary',
+	'tertiary',
+	'success',
+	'warning',
+	'error',
+	'info'
+];
 /* Text in an accent color: of a status chip, a soft button, a list link, an ask heading. */
 const inks = ['primary-ink', 'error-ink', 'warning-ink', 'success-ink', 'info-ink'];
 test.each(Object.entries(themes))(
@@ -92,7 +100,7 @@ test.each(Object.entries(themes))(
 	(name, theme) => {
 		/* The dark error red measures 4.49 on raised layers, as it did before there were themes. */
 		const least = name === 'dark' ? 4.48 : 4.5;
-		const read = [...text, ...(name === 'dark' ? bright : []), ...inks, 'accent', 'ask-head'];
+		const read = [...text, ...inks, 'accent', 'ask-head'];
 		expect(
 			weakPairs(
 				theme,
@@ -148,6 +156,9 @@ const filled = [
 ];
 /* Solid or eight digit in light. The dark ones are mixes, read on whatever lies under them. */
 const lightFills = [
+	['text', 'primary-fill'],
+	['text', 'warning-fill'],
+	['text', 'tertiary-fill'],
 	['primary-ink', 'primary-soft'],
 	['text', 'primary-soft'],
 	['text', 'selected'],

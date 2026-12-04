@@ -22,6 +22,7 @@
 	--hx-color-primary-light: color-mix(in srgb, var(--hx-color-primary) 75%, var(--hx-color-text));
 	--hx-color-primary-contrast: var(--hx-color-background);
 	--hx-color-primary-ink: var(--hx-color-primary);
+	--hx-color-primary-fill: var(--hx-color-primary);
 	--hx-color-accent: var(--hx-color-primary);
 	--hx-color-on-accent: var(--hx-color-background);
 	--hx-color-chip-rec: var(--hx-color-primary-soft);
@@ -35,6 +36,8 @@
 	--hx-color-warning-soft: color-mix(in srgb, var(--hx-color-warning) 14%, transparent);
 	--hx-color-warning-line: color-mix(in srgb, var(--hx-color-warning) 40%, transparent);
 	--hx-color-warning-ink: var(--hx-color-warning);
+	--hx-color-warning-fill: var(--hx-color-warning);
+	--hx-color-tertiary-fill: var(--hx-color-tertiary);
 	--hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 14%, transparent);
 	--hx-color-error-line: color-mix(in srgb, var(--hx-color-error) 40%, transparent);
 	--hx-color-error-ink: var(--hx-color-error);

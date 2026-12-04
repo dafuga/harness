@@ -5,11 +5,12 @@
 export const appStyleColorRolesConfig = [
 	{
 		name: 'Primary',
-		use: 'the main action of a view, the current selection and checked controls. In light it is a bright fill that carries -contrast text, never text itself: text in the primary colour is -ink, or accent on lists. A quieter action is a -soft fill with a -line border and -ink text; chip-rec marks a recommended choice.',
+		use: 'the main action of a view, the current selection and checked controls. In light the base stays readable as app text and rings and carries -contrast text; -fill holds the bright board yellow that carries dark text, and -ink or accent writes primary text on paper. A quieter action is a -soft fill with a -line border and -ink text; chip-rec marks a recommended choice.',
 		where:
 			'Primary actions, the current navigation item and tab, checked switches, focused fields, the brand mark, selected map nodes and Desktop focus rings.',
 		base: '--hx-color-primary',
 		tokens: [
+			'--hx-color-primary-fill',
 			'--hx-color-primary-soft',
 			'--hx-color-primary-line',
 			'--hx-color-primary-ink',
@@ -33,9 +34,10 @@ export const appStyleColorRolesConfig = [
 	},
 	{
 		name: 'Tertiary',
-		use: 'a contrasting accent that marks where keyboard focus is. In light it is a bright blue: a fill, not a ring on paper.',
+		use: 'a contrasting accent that marks where keyboard focus is. In light the base stays readable as a ring on paper; -fill holds the bright board blue that carries dark text.',
 		where: 'The Reports keyboard focus ring.',
-		base: '--hx-color-tertiary'
+		base: '--hx-color-tertiary',
+		tokens: ['--hx-color-tertiary-fill']
 	},
 	{
 		name: 'Success',
@@ -53,10 +55,15 @@ export const appStyleColorRolesConfig = [
 	},
 	{
 		name: 'Warning',
-		use: 'blocked, unproven or interrupted work that needs attention but has not failed. In light it is a bright fill; its text is -ink.',
+		use: 'blocked, unproven or interrupted work that needs attention but has not failed. In light the base stays readable as text; -fill holds the bright board amber that carries dark text, and -ink writes warning text on chips.',
 		where: 'Blocked badges, unproven notices, audio and replay warnings, project activity.',
 		base: '--hx-color-warning',
-		tokens: ['--hx-color-warning-soft', '--hx-color-warning-line', '--hx-color-warning-ink']
+		tokens: [
+			'--hx-color-warning-fill',
+			'--hx-color-warning-soft',
+			'--hx-color-warning-line',
+			'--hx-color-warning-ink'
+		]
 	},
 	{
 		name: 'Error',

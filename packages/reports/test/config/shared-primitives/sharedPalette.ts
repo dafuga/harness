@@ -1,8 +1,9 @@
 /** The one shared palette of 4 Dec 2026: the light value each colour name has on most approved
    boards, which the app and every board then paint. An eight digit value is translucent. */
 export const sharedPalette = {
-	primary: '#f3c33b',
-	'primary-contrast': '#0d1a26',
+	primary: '#755200',
+	'primary-contrast': '#ffffff',
+	'primary-fill': '#f3c33b',
 	'primary-soft': '#f3c33b38',
 	'primary-line': '#6e612f73',
 	'primary-ink': '#6b4a00',
@@ -15,7 +16,8 @@ export const sharedPalette = {
 	'chip-rec': '#ecdfb4',
 	'chip-rec-text': '#5e4500',
 	secondary: '#b2b8bf',
-	tertiary: '#73b7ff',
+	tertiary: '#1b5a99',
+	'tertiary-fill': '#73b7ff',
 	success: '#0c6645',
 	'success-soft': '#34d3992e',
 	'success-line': '#22806566',
@@ -23,7 +25,8 @@ export const sharedPalette = {
 	added: '#a9c8b7',
 	'chip-run': '#d4eee2',
 	'chip-run-text': '#0c6645',
-	warning: '#f3ad41',
+	warning: '#8f4300',
+	'warning-fill': '#f3ad41',
 	'warning-soft': '#f3ad4124',
 	'warning-line': '#f3ad4166',
 	'warning-ink': '#6e4c12',
@@ -71,6 +74,9 @@ export const sharedPalette = {
    choice. None of these dark values is design-approved. */
 export const darkForwards = {
 	'primary-ink': 'primary',
+	'primary-fill': 'primary',
+	'tertiary-fill': 'tertiary',
+	'warning-fill': 'warning',
 	'surface-card': 'surface-raised',
 	'surface-card-line': 'border-strong',
 	'chip-grey': 'border',

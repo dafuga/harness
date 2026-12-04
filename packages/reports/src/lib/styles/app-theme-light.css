@@ -1,13 +1,15 @@
 /* @harness-uid u_54hxqc6nkm */
 /* The light theme, chosen per device on Settings. Dark is the default in app-tokens.css. It is the
    one shared palette of the approved page designs: each colour name holds the value most boards
-   draw, so a built part matches its design by exact value. Primary, warning and tertiary are
-   bright fills that carry dark text; as text an accent is its -ink. Soft fills, lines, hover and
-   selected are translucent (eight digit hex) and take the tone of the paper under them. */
+   draw, so a built part matches its design by exact value. Primary, warning and tertiary stay
+   readable as app text and rings; their bright shades from the boards are -fill tokens that carry
+   dark text. Soft fills, lines, hover and selected are translucent (eight digit hex) and take the
+   tone of the paper under them. */
 :root[data-theme='light'] {
 	color-scheme: light;
-	--hx-color-primary: #f3c33b;
-	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-primary: #755200;
+	--hx-color-primary-contrast: #ffffff;
+	--hx-color-primary-fill: #f3c33b;
 	--hx-color-primary-soft: #f3c33b38;
 	--hx-color-primary-line: #6e612f73;
 	--hx-color-primary-ink: #6b4a00;
@@ -20,7 +22,8 @@
 	--hx-color-chip-rec: #ecdfb4;
 	--hx-color-chip-rec-text: #5e4500;
 	--hx-color-secondary: #b2b8bf;
-	--hx-color-tertiary: #73b7ff;
+	--hx-color-tertiary: #1b5a99;
+	--hx-color-tertiary-fill: #73b7ff;
 	--hx-color-success: #0c6645;
 	--hx-color-success-soft: #34d3992e;
 	--hx-color-success-line: #22806566;
@@ -28,7 +31,8 @@
 	--hx-color-added: #a9c8b7;
 	--hx-color-chip-run: #d4eee2;
 	--hx-color-chip-run-text: #0c6645;
-	--hx-color-warning: #f3ad41;
+	--hx-color-warning: #8f4300;
+	--hx-color-warning-fill: #f3ad41;
 	--hx-color-warning-soft: #f3ad4124;
 	--hx-color-warning-line: #f3ad4166;
 	--hx-color-warning-ink: #6e4c12;
