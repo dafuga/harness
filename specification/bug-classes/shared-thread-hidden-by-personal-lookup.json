@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"revision": "376b9d3c0874357a94f508d480d77a51146f92f1",
+	"bugClass": {
+		"id": "shared-thread-hidden-by-personal-lookup",
+		"title": "Shared thread history hidden by an empty personal lookup",
+		"cause": "A live row uses a shared conversation thread already supplied by its parent, but the view reads only the current agent’s personal thread. If that personal lookup returns empty, the view hides the shared history instead of using the supplied thread.",
+		"criteria": "Apply when a view or handler for a shared conversation reads only an agent-scoped or user-scoped thread, ignoring a shared thread already present in its inputs, and an empty scoped result therefore makes existing shared history appear absent. Either the ignored parent-supplied thread or the empty scoped lookup may be the direct path to the failure.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "threadId",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "agentId",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "$:",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "filter",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "find",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "getPersonalThread",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "getThread",
+				"weight": 3
+			}
+		],
+		"contextTerms": ["thread", "agent", "messages", "history", "homeview", "shared"],
+		"pathHints": [
+			{
+				"contains": "packages/hub/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 4
+			},
+			{
+				"contains": "src/services/",
+				"weight": 2
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -1
+			}
+		]
+	}
+}
