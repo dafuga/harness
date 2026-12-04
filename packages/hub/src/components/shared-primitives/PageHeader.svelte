@@ -21,7 +21,8 @@
 		| 'plans-page'
 		| 'plan-detail'
 		| 'computer-detail'
-		| 'new-project-dialog';
+		| 'new-project-dialog'
+		| 'confirm-answer-dialog';
 
 	export const example = {
 		title: 'Scheduled tasks',
@@ -98,7 +99,8 @@
 			get actions() {
 				return newProjectActions;
 			}
-		}
+		},
+		HubConfirmAnswerDialog: { title: 'Confirm answer', variant: 'confirm-answer-dialog' }
 	} satisfies Record<
 		string,
 		{
@@ -213,6 +215,21 @@
 	<PageHeaderToolbar {title} {leading} {actions} />
 {:else}
 	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
+		{#if variant === 'confirm-answer-dialog'}
+			<hx-div class="page-header-mark" aria-hidden="true">
+				<svg
+					width="16"
+					height="16"
+					viewBox="0 0 16 16"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.8"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					><circle cx="8" cy="8" r="6.2" /><path d="M5.3 8.2l1.8 1.8 3.6-3.8" /></svg
+				>
+			</hx-div>
+		{/if}
 		{#if variant === 'notification-settings'}
 			<hx-div class="page-header-mark" aria-hidden="true">
 				<svg
@@ -424,6 +441,42 @@
 		font-size: var(--hx-type-size-xl);
 		font-weight: var(--hx-style-weight-bold);
 		line-height: normal;
+		white-space: nowrap;
+	}
+	.page-header[data-variant='confirm-answer-dialog'] {
+		align-items: center;
+		justify-content: flex-start;
+		gap: var(--hx-space-10);
+		padding: var(--hx-space-20) var(--hx-space-24) var(--hx-space-4);
+		border-bottom: 0;
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text-dialog);
+	}
+	.page-header[data-variant='confirm-answer-dialog'] .page-header-mark {
+		box-sizing: border-box;
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: var(--hx-space-32);
+		height: var(--hx-space-32);
+		border: var(--hx-border-thin) solid var(--hx-color-ask-line);
+		border-radius: var(--hx-radius-small);
+		background: var(--hx-color-primary-soft);
+	}
+	.page-header[data-variant='confirm-answer-dialog'] .page-header-mark svg {
+		display: block;
+		flex: none;
+		width: var(--hx-space-16);
+		height: var(--hx-space-16);
+		color: var(--hx-color-primary-ink);
+	}
+	.page-header[data-variant='confirm-answer-dialog'] .page-header-title {
+		margin: 0;
+		font-size: calc((var(--hx-type-size-base) + var(--hx-type-size-lg)) / 2);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: 1.3;
+		letter-spacing: var(--hx-style-tracking-normal);
 		white-space: nowrap;
 	}
 	.page-header[data-variant='takeover'] {
@@ -904,6 +957,25 @@
 		line-height: normal;
 		letter-spacing: normal;
 		white-space: nowrap;
+	}
+	@media (max-width: 600px) {
+		.page-header[data-variant='confirm-answer-dialog'] {
+			padding: var(--hx-space-8) var(--hx-space-20) 0;
+		}
+		.page-header[data-variant='confirm-answer-dialog'] .page-header-mark {
+			width: var(--hx-space-22);
+			height: var(--hx-space-22);
+			border: 0;
+			border-radius: 0;
+			background: transparent;
+		}
+		.page-header[data-variant='confirm-answer-dialog'] .page-header-mark svg {
+			width: var(--hx-space-22);
+			height: var(--hx-space-22);
+		}
+		.page-header[data-variant='confirm-answer-dialog'] .page-header-title {
+			font-size: var(--hx-type-size-xl);
+		}
 	}
 	.new-project-close {
 		box-sizing: border-box;
