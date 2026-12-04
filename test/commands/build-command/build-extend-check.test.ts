@@ -130,3 +130,65 @@ describe('the check of an edit that extends a shared layout part for one more pa
 		expect((await check([])).code).toBe(0);
 	});
 });
+
+const folder = header.replace('.svelte', '');
+/** The header re-exports its examples; each page lives in its own file, or in a group spread in. */
+const split = (pages: Record<string, string>, groups: Record<string, string> = {}) => {
+	write(
+		header,
+		source([]).replace(
+			'</script>',
+			`\texport { examples } from './PageHeader.examples';\n</script>`
+		)
+	);
+	const names = Object.keys(pages);
+	const imports = names.map((name) => `import { ${name} } from './PageHeader.examples/${name}';`);
+	const spreads = Object.keys(groups).map(
+		(name) => `import { ${name} } from './PageHeader.examples/${name}';`
+	);
+	const entries = [...names, ...Object.keys(groups).map((name) => `...${name}`)];
+	write(
+		`${folder}.examples.ts`,
+		[...imports, ...spreads, `export const examples = { ${entries.join(', ')} };`, ''].join('\n')
+	);
+	for (const [name, body] of Object.entries({ ...pages, ...groups }))
+		write(`${folder}.examples/${name}.ts`, `export const ${name} = ${body};\n`);
+};
+describe('the same check when the shared part keeps its page examples in companion files', () => {
+	const vault = `{\n\t${requests}\n}`;
+	beforeEach(() => {
+		split({ HubAgentsPage: "{ title: 'Agents', variant: 'title' }" }, { vault });
+		git('add', '.');
+		git('commit', '-q', '-m', 'chore: examples in companion files');
+		base = git('rev-parse', 'HEAD');
+	});
+
+	test("passes a new page's example in a file of its own, the earlier ones kept", async () => {
+		split(
+			{
+				HubAgentsPage: "{\n\ttitle: 'Agents',\n\tvariant: 'title'\n}",
+				VaultAddLoginDialog: "{ title: 'Add login', variant: 'dialog' }"
+			},
+			{ vault }
+		);
+		expect((await check()).code).toBe(0);
+	});
+
+	test("refuses a change to an earlier page's file, or to a group spread in, by the page's name", async () => {
+		split(
+			{ HubAgentsPage: "{ title: 'Add login', variant: 'title' }", VaultAddLoginDialog: '{}' },
+			{ vault: vault.replace('Requests', 'Logins') }
+		);
+		const { code, verdict } = await check();
+		expect(code).toBe(1);
+		expect(verdict).toMatchObject({ cause: 'frozen', ran: [] });
+		expect(verdict.detail).toContain('examples.HubAgentsPage, examples.VaultRequestsPage');
+	});
+
+	test('refuses an edit whose companion files give this page no example', async () => {
+		const { code, verdict } = await check();
+		expect(code).toBe(1);
+		expect(verdict).toMatchObject({ cause: 'rows' });
+		expect(verdict.detail).toContain('exports no examples.VaultAddLoginDialog');
+	});
+});

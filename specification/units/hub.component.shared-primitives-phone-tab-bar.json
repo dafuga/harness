@@ -21,7 +21,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"],
-		"symbols": ["PhoneTabBar", "example", "PhoneTabBar.tabIcon"]
+		"symbols": ["PhoneTabBar", "example", "examples", "PhoneTabBar.tabIcon"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -30,6 +30,12 @@
 				"name": "PhoneTabBar.items",
 				"type": "{ label: string; count?: string; tone?: 'error' | 'primary'; active?: boolean }[]",
 				"required": true
+			},
+			{
+				"name": "PhoneTabBar.variant",
+				"type": "'default' | 'private-browsers'",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -39,6 +45,10 @@
 			},
 			{
 				"name": "example",
+				"type": "unknown"
+			},
+			{
+				"name": "examples",
 				"type": "unknown"
 			}
 		],

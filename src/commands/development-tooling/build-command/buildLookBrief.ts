@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { iconLines, iconsPainted, paintedIconRule } from './buildIconBrief';
-import type { ContractRow, PartLookGap, PartRows, PartSurface } from './buildPartRows.types';
+import { boxLines, boxRule } from './buildBoxBrief';
+import type { ContractRow, PartLookGap, PartRows } from './buildPartRows.types';
 import { shapeBrief } from './buildShapeBrief';
 import { hueName } from './part-tester/lookHue';
 
@@ -19,13 +20,6 @@ function rowLine(row: ContractRow): string[] {
 		border === 'dashed' && fill === 'none' && 'no colour fill'
 	].filter(Boolean);
 	return said.length ? [`- ${label(row)}: ${said.join(', ')}`] : [];
-}
-
-/** A design box in words: its rows are one stretch of the design tree, so first and last name it. */
-function surfaceLine(rows: ContractRow[], surface: PartSurface) {
-	const inside = rows.filter((row) => surface.rows.includes(row.id));
-	const order = inside.sort((one, other) => Number(one.id.slice(1)) - Number(other.id.slice(1)));
-	return `- one box (${surface.id}) around the ${surface.rows.length} rows from ${label(order[0])} to ${label(order.at(-1)!)}`;
 }
 
 const rule =
@@ -66,7 +60,7 @@ export function lookBrief(rows: PartRows): string[] {
 			.map(
 				({ id, hue, box }) => `- ${id}, about ${box.width}x${box.height}px: painted ${hueName(hue)}`
 			),
-		...(rows.surfaces ?? []).map((surface) => surfaceLine(rows.rows, surface)),
+		...boxLines(rows),
 		...iconLines(rows.icons ?? [], rows.colours),
 		...shapeBrief(rows.rows)
 	];
@@ -75,7 +69,7 @@ export function lookBrief(rows: PartRows): string[] {
 	// A contract written before icons had a size, a colour or a tile is told as it was judged.
 	const drawn = `${iconsPainted(rows.icons) ? paintedIconRule : anyBox} ${token}`;
 	const read = lines.length
-		? [`${head}\n${lines.join('\n')}\n${rule}${marked ? ` ${drawn}` : ''}`]
+		? [`${head}\n${lines.join('\n')}\n${rule}${boxRule(rows)}${marked ? ` ${drawn}` : ''}`]
 		: [];
 	return [...read, ...unreadNote(rows.unread)];
 }

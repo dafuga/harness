@@ -8,6 +8,8 @@ export type RenderedItem = {
 	tag: string;
 	role: string;
 	label: string;
+	/** A field's placeholder, when it has one: kept apart from the name in `label`. */
+	placeholder?: string;
 	text: string;
 	size: string;
 	rect: CropRect;
@@ -25,6 +27,7 @@ export type MeasuredItem = {
 	tag: string;
 	role: string;
 	label: string;
+	placeholder: string;
 	mixed: boolean;
 	painted: boolean;
 	wordless: boolean;

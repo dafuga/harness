@@ -86,7 +86,7 @@ describe('a reused frame in Chromium, judged on its own rows', () => {
 		expect(after).toMatchObject({ exit: 0, failures: [] });
 		expect(after.report.notes.slice(0, 2)).toEqual([
 			'Reused as it is from the shared component list, so judged on its own rows only: the style of e197 (background, border, corners, padding and text; not its size).',
-			'Left to the part that composes it and is judged in full with this page\'s content (Progress card, Progress, HubListDetailPage): 4 content rows (e199 text "Progress", e201 text "5 of 12", e202 text "done", e206 text "7 left · last change 18:36 by Family"), the size that follows from them (400x140 in the design) and the picture against the design crop.'
+			'Left to the part that composes it and is judged in full with this page\'s content (Progress card, Progress, HubListDetailPage): 4 content rows (e199 text "Progress", e201 text "5 of 12 done", e202 text "done", e206 text "7 left · last change 18:36 by Family"), the size that follows from them (400x140 in the design) and the picture against the design crop.'
 		]);
 	}, 240_000);
 
@@ -119,7 +119,7 @@ describe('what the reused frame was not held to', () => {
 		expect(wrong.report.failures).toContainEqual(
 			expect.objectContaining({
 				...{ row: 'e201', check: 'example' },
-				expected: 'text "5 of 12" visible to a person'
+				expected: 'text "5 of 12 done" visible to a person'
 			})
 		);
 	}, 240_000);

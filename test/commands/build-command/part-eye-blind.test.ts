@@ -117,7 +117,7 @@ describe('a re-judge of rows the pictures cannot show', () => {
 			expect(calls).toHaveLength(0);
 			expect(row.outcome).toBe('not-reviewable');
 			expect(row.reason).toBe(
-				'2 order rows at 390x1100 are not in the pictures and can never be excused by eye'
+				'2 order rows at 390x1100 are not in the desktop pictures, and the bundle has no phone pictures (phone-design.png, phone-built.png) to judge them by'
 			);
 		}));
 

@@ -1,0 +1,76 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-exclusion-list-row",
+	"uid": "u_m6zw77sxan",
+	"kind": "component",
+	"title": "ExclusionListRow",
+	"responsibility": "Displays one item outside the scope of a Hub specification.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/ExclusionListRow.svelte"],
+		"symbols": ["ExclusionListRow", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ExclusionListRow.text",
+				"type": "string",
+				"required": true,
+				"description": "Visible text naming the excluded item."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ExclusionListRow",
+				"type": "markup",
+				"description": "A list item containing the supplied exclusion text."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example exclusion for email and SMS."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/ExclusionListRow.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/ExclusionListRow.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

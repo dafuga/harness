@@ -78,6 +78,16 @@ export interface PictureFacts {
 	ink: number;
 }
 
+/**
+ * Where the text and icons of a part sit inside its one painted box, such as the label of the
+ * one button a section holds: the box and the block drawn on its fill, each from the part's
+ * top left corner. The contract stage reads it from the design crop and the tester judges it.
+ */
+export interface InnerContent {
+	box: DesignBox;
+	content: DesignBox;
+}
+
 /** The measurements of one picture proof, kept in the part's report. */
 export interface PictureMeasure {
 	/** The design crop and the built picture that were compared. */
@@ -89,6 +99,8 @@ export interface PictureMeasure {
 	difference: number;
 	/** The box around the design's unmatched pixels, inside the part. */
 	where?: DesignBox;
+	/** The content of the part's one painted box: as its contract states it, and as built. */
+	inner?: { design: InnerContent; seen?: InnerContent };
 }
 
 /** How far two pictures of a part lie apart as a whole, and where. */
@@ -151,6 +163,10 @@ export interface DesignProof {
 	example?: string;
 	/** True when the part must paint its own surface rather than showing the page behind it. */
 	mustFill?: boolean;
+	/** Where the contract has the content of the part's one painted box; none in older rows. */
+	inner?: InnerContent;
+	/** A crop the plan cut from separate places: each piece in the crop's pixels, white between. */
+	pieces?: DesignBox[];
 }
 
 /** What the browser is asked for beside a look: the built part alone, with the same room. */

@@ -21,8 +21,8 @@ const inside = (box: DesignBox, around: DesignBox) => ({
 	...{ x: box.x - around.x, y: box.y - around.y }
 });
 
-/** The box around two boxes. */
-function boxAround(one: DesignBox, other: DesignBox): DesignBox {
+/** Pure: the box around two boxes. */
+export function boxAround(one: DesignBox, other: DesignBox): DesignBox {
 	const [x, y] = [Math.min(one.x, other.x), Math.min(one.y, other.y)];
 	const far = Math.max(one.x + one.width, other.x + other.width);
 	const low = Math.max(one.y + one.height, other.y + other.height);
@@ -130,6 +130,12 @@ function unmaskedAreas(box: DesignBox, cut: DesignBox): DesignBox[] {
 		{ x: box.x, y: cut.y, width: cut.x - box.x, height: cut.height },
 		{ x: cutRight, y: cut.y, width: right - cutRight, height: cut.height }
 	].filter((strip) => strip.width > 0 && strip.height > 0);
+}
+
+/** Pure: the strips of a box that lie outside another box: all of it when they do not meet. */
+export function outsideBox(box: DesignBox, other: DesignBox): DesignBox[] {
+	const cut = overlap(box, other);
+	return cut ? unmaskedAreas(box, cut) : [box];
 }
 
 /**

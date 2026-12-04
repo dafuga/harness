@@ -9,6 +9,7 @@ import { askedKind } from './partContainer';
 import { askedLayouts } from './partLayoutUse';
 import { eyeReviewAsked, eyeReviewerFrom } from './partEyeMock';
 import type { EyeFlags } from './partEyeReview.types';
+import { eyePhonePort, phonePairFiles } from './partEyePhone';
 import { eyeTier } from './partEyeTier';
 import { openPartPage } from './partPage';
 import { askedCrop, unjudgedPicture } from './partPicture';
@@ -95,8 +96,13 @@ async function verdict(
 	// Tier 2: a fail of visual rows only is shown to the eye reviewer; what it holds real fails.
 	const ask = { model: values['eye-model'], disputed: values['eye-disputed'] };
 	const reviewer = () => eyeReviewerFrom(ask, process.env, repo);
-	if (eyeReviewAsked(ask, process.env))
-		await eyeTier(report, { reviewer, cache: join(out, 'eye-review') });
+	// Rows measured at the phone size are judged on the phone artboard beside the phone render.
+	const plan = resolve(repo, dirname(values.rows));
+	const into = phonePairFiles(out, stem);
+	if (eyeReviewAsked(ask, process.env)) {
+		const phone = await eyePhonePort(report, { plan, rows, into });
+		await eyeTier(report, { reviewer, cache: join(out, 'eye-review'), ...phone });
+	}
 	await writeFile(file, JSON.stringify(report, null, '\t') + '\n');
 	console.log([...partReportLines(report, file), ...unjudgedPicture(report, picture)].join('\n'));
 	return report.verdict === 'pass' ? 0 : 1;

@@ -11,6 +11,7 @@ import { contractGate } from './buildGateScope';
 import type { JudgeScope } from './buildLookGate.types';
 import { partFactFiles } from './buildPartFacts';
 import { withCrops } from './buildPartCrops';
+import { withInnerContent } from './buildPartInner';
 import { readLayoutBoards, saveLayoutBoards } from './buildLayoutBoards';
 import { judgedPlan } from './buildLayoutPlan';
 import { withDesignLooks } from './buildPartLooks';
@@ -39,7 +40,8 @@ const check = z.object({
 const elements = z.array(
 	z.object({
 		...{ id: z.string(), parent: z.string(), tag: z.string() },
-		...{ role: z.string(), label: z.string(), text: z.string(), rect: box }
+		...{ role: z.string(), label: z.string(), text: z.string(), rect: box },
+		placeholder: z.string().optional()
 	})
 );
 
@@ -97,7 +99,9 @@ export async function fixBuildJudge(
 	const pages = main.filter((part) => !part.usedBy.length && !cropped.has(part.name));
 	// Each part is held against its design picture, or marked with why it has none.
 	const held = (image: string) => existsSync(join(root, plan.folder, image));
-	const looked = withCrops(named, await picturedParts(root, plan, pages), held, tree);
+	const pictured = withCrops(named, await picturedParts(root, plan, pages), held, tree);
+	// A crop tells what no element box does: where the content of a painted box sits inside it.
+	const looked = await withInnerContent(pictured, join(root, plan.folder));
 	const { block, said } = contractGate(looked, plan, scope.parts);
 	if (block) throw new ExpectedCliError(block);
 	if (mockTaskRunner([], env)) return undefined;
