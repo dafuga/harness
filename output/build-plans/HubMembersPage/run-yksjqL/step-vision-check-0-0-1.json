@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubMembersPage\",\"description\":\"The entire primary page\",\"contains\":[\"span: Harness Hub\",\"li: Home\",\"svg\",\"li: Tasks\",\"li: Reminders\",\"li: Lists\",\"li: Agents\",\"li: Projects\",\"li: Scheduled\",\"li: Plans\",\"li: Settings\",\"h1: Members of Harness\",\"button: Invite someone\",\"h2: People\"],\"holdsWhole\":[]},{\"name\":\"Invite someone button\",\"description\":\"Reusable control in the page top bar, labeled 'Invite someone' with a leading icon. It opens the invite dialog. Covers e43, its text, and its icon (e44).\",\"contains\":[\"button: Invite someone\",\"svg\"],\"holdsWhole\":[\"button\"],\"section\":true,\"enlarged\":3},{\"name\":\"Member list heading\",\"description\":\"Heading row above the member list with the 'People' title and a project scope filter labeled 'All projects' with a trailing icon. Covers e47, its heading (e48), and the filter (e49, t44, e50).\",\"contains\":[\"h2: People\",\"span: All projects\",\"svg\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":2},{\"name\":\"Member row\",\"description\":\"Repeated row for each member in the list (three instances on the primary design). Each row has a circular avatar icon, the member's name with a detail line (such as 'Signed in with Google', 'Joined 12 Nov', or 'Invited 2 days ago'), and a role label on the right (Owner, Maintainer, or Viewer). A pending invitation also shows a 'Pending' status tag next to the name. Covers e52, e62, and e72 with their children.\",\"contains\":[\"svg\",\"span: Daniel Fugere\",\"div: Signed in with Google\",\"span: Owner\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":2},{\"name\":\"Primary action button\",\"description\":\"Button sized 160x40 showing a 16x16 icon and the visible text 'Invite someone'.\",\"contains\":[\"button: Invite someone\",\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":3}]",
+    "images": [
+      "b51a877d972ed8309dedcecd35ceb94341ee88f5cf929468a7968512fb9419d4",
+      "12771c98ba644951570263202b730aa381eb3e10a4e4569ba3a58385e99b7a67",
+      "5d18dbe27bbd47460ae5f7fa1de46843a9be14bde740fe0320255e7ca4511c79",
+      "552fe8bb1cfae51e8630c9a6bf560a9c58af7217d6adae7f1ae608b9c5dc5c01",
+      "12771c98ba644951570263202b730aa381eb3e10a4e4569ba3a58385e99b7a67"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0012173000000000002,
+    "minutes": 0.16506254513333332,
+    "usage": {
+      "input_tokens": 4048,
+      "output_tokens": 1625,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubMembersPage",
+        "problem": "none",
+        "reason": "The full page is shown, including the sidebar, the page title, the Invite someone button, the People card with its three member rows, and the Settings item."
+      },
+      {
+        "name": "Invite someone button",
+        "problem": "none",
+        "reason": "The crop shows the whole yellow button with its plus icon and the 'Invite someone' label, with only a small margin around it."
+      },
+      {
+        "name": "Member list heading",
+        "problem": "none",
+        "reason": "The crop shows the 'People' heading and the 'All projects' filter with its chevron icon, and nothing from the rows below."
+      },
+      {
+        "name": "Member row",
+        "problem": "clipped",
+        "reason": "The section is described as three member rows, but the crop shows only the Daniel Fugere row. The Maya Chen and Luis Ortega rows, which belong to the same section, are missing."
+      },
+      {
+        "name": "Primary action button",
+        "problem": "none",
+        "reason": "The crop shows the whole button with its plus icon and 'Invite someone' text, with only a small margin around it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

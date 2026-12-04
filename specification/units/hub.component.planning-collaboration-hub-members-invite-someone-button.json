@@ -1,0 +1,86 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-members-invite-someone-button",
+	"kind": "component",
+	"title": "HubMembersInviteSomeoneButton",
+	"responsibility": "Owns the HubMembersInviteSomeoneButton Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-primary-action-button",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubMembersInviteSomeoneButton.svelte"
+		],
+		"symbols": ["HubMembersInviteSomeoneButton", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubMembersInviteSomeoneButton.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubMembersInviteSomeoneButton.onActivate",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "HubMembersInviteSomeoneButton.ariaHaspopup",
+				"type": "'dialog'",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubMembersInviteSomeoneButton",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-primary-action-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubMembersInviteSomeoneButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubMembersInviteSomeoneButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
