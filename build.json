@@ -3229,7 +3229,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.35166367,
+  "costUsd": 0.36523469,
   "inventoryMinutes": 0.02499773958333333,
   "taskBuild": {
     "plan": "output/build-plans/HubAgentsPage/run-dAaP4F",
@@ -3449,11 +3449,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.038549227083333366
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 65c377684794c4b6d8f6c01aa97595fafe234acf",
+            "result": "pass",
+            "costUsd": 0.013571020000000001,
+            "minutes": 1.8722550847333332
           }
         ],
         "module": "hub.component.shared-primitives-open-chat-button",
         "registered": "4b5ac5cbce79f825efb94f5b05bd970a6b7ef439",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "65c377684794c4b6d8f6c01aa97595fafe234acf"
       },
       {
         "name": "Agent status card",
