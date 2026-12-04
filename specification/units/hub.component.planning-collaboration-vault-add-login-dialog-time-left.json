@@ -1,0 +1,91 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-vault-add-login-dialog-time-left",
+	"kind": "component",
+	"title": "VaultAddLoginDialogTimeLeft",
+	"responsibility": "Owns the VaultAddLoginDialogTimeLeft Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-countdown-badge",
+			"hub.component.shared-primitives-label-value-pair",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/VaultAddLoginDialogTimeLeft.svelte"
+		],
+		"symbols": ["VaultAddLoginDialogTimeLeft", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "VaultAddLoginDialogTimeLeft.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "VaultAddLoginDialogTimeLeft.text",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "VaultAddLoginDialogTimeLeft",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-countdown-badge",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-label-value-pair",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/VaultAddLoginDialogTimeLeft.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/VaultAddLoginDialogTimeLeft.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
