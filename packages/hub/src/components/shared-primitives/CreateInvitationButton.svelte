@@ -5,10 +5,20 @@
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let {
+		label,
+		onclick,
+		disabled = false,
+		type = 'button'
+	}: {
+		label: string;
+		onclick?: (event: MouseEvent) => void;
+		disabled?: boolean;
+		type?: 'button' | 'submit';
+	} = $props();
 </script>
 
-<hx-button type="button" class="create-invitation-button">{label}</hx-button>
+<hx-button {type} {disabled} {onclick} class="create-invitation-button">{label}</hx-button>
 
 <style>
 	button.create-invitation-button {

@@ -6,8 +6,20 @@
 		name,
 		value,
 		label,
-		required
-	}: { id: string; name: string; value: string; label: string; required: boolean } = $props();
+		required,
+		onvalueinput
+	}: {
+		id: string;
+		name: string;
+		value: string;
+		label: string;
+		required: boolean;
+		onvalueinput?: (value: string) => void;
+	} = $props();
+
+	function handleInput(event: Event) {
+		onvalueinput?.((event.currentTarget as HTMLInputElement).value);
+	}
 </script>
 
 <hx-input-email
@@ -20,6 +32,7 @@
 	{required}
 	autocomplete="email"
 	spellcheck="false"
+	oninput={onvalueinput ? handleInput : undefined}
 />
 
 <style>

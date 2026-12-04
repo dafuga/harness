@@ -7,14 +7,24 @@
 <script lang="ts">
 	import CreateInvitationButton from '../shared-primitives/CreateInvitationButton.svelte';
 
-	let { label }: { label: string } = $props();
+	let {
+		label,
+		onclick,
+		disabled = false,
+		type = 'button'
+	}: {
+		label: string;
+		onclick?: (event: MouseEvent) => void;
+		disabled?: boolean;
+		type?: 'button' | 'submit';
+	} = $props();
 </script>
 
 <hx-footer
 	class="create-invitation-footer"
 	data-harness-component="hub-invite-dialog-create-invitation-footer"
 >
-	<CreateInvitationButton {label} />
+	<CreateInvitationButton {label} {onclick} {disabled} {type} />
 </hx-footer>
 
 <style>

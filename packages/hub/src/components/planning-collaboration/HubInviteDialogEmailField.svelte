@@ -18,12 +18,14 @@
 		value,
 		label,
 		marker,
-		required
+		required,
+		onvalueinput
 	}: {
 		value: string;
 		label: string;
 		marker: string;
 		required: boolean;
+		onvalueinput?: (value: string) => void;
 	} = $props();
 </script>
 
@@ -31,7 +33,7 @@
 	<hx-label class="email-label" for={id}
 		>{label}<hx-span class="required-marker" aria-hidden="true"> {marker}</hx-span></hx-label
 	>
-	<EmailTextInput {id} {name} {value} {label} {required} />
+	<EmailTextInput {id} {name} {value} {label} {required} {onvalueinput} />
 </hx-div>
 
 <style>

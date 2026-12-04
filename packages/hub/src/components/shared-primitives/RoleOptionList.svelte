@@ -13,18 +13,31 @@
 <script lang="ts">
 	import RoleOptionRow from './RoleOptionRow.svelte';
 
-	let { rows }: { rows: { text: string; selected: boolean }[] } = $props();
+	let {
+		rows,
+		onselect
+	}: { rows: { text: string; selected: boolean }[]; onselect?: (text: string) => void } = $props();
 </script>
+
+{#snippet optionContent(row: { text: string; selected: boolean })}
+	{#if row.selected}
+		<RoleOptionRow text={row.text} showIcon={true} />
+	{:else}
+		<hx-div class="role-option-list-plain">
+			<hx-span class="role-option-list-text">{row.text}</hx-span>
+		</hx-div>
+	{/if}
+{/snippet}
 
 <hx-ul class="role-option-list" role="listbox" data-harness-component="role-option-list">
 	{#each rows as row (row.text)}
 		<hx-li class="role-option-list-item" role="option" aria-selected={row.selected}>
-			{#if row.selected}
-				<RoleOptionRow text={row.text} showIcon={true} />
+			{#if onselect}
+				<hx-button type="button" class="role-option-list-action" onclick={() => onselect?.(row.text)}>
+					{@render optionContent(row)}
+				</hx-button>
 			{:else}
-				<hx-div class="role-option-list-plain">
-					<hx-span class="role-option-list-text">{row.text}</hx-span>
-				</hx-div>
+				{@render optionContent(row)}
 			{/if}
 		</hx-li>
 	{/each}
@@ -66,6 +79,23 @@
 		border: 0;
 		background: transparent;
 		color: var(--hx-color-text-dialog);
+	}
+
+	/* Interactive rows only (onselect supplied): a native button that fills the option, styled to stay transparent. */
+	.role-option-list-action {
+		appearance: none;
+		display: block;
+		box-sizing: border-box;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
 	}
 
 	.role-option-list-text {

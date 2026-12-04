@@ -12,8 +12,14 @@
 	let {
 		roleText,
 		expanded,
-		listboxId
-	}: { roleText: string; expanded: boolean; listboxId: string } = $props();
+		listboxId,
+		ontoggle
+	}: {
+		roleText: string;
+		expanded: boolean;
+		listboxId: string;
+		ontoggle?: () => void;
+	} = $props();
 </script>
 
 <hx-button
@@ -22,6 +28,7 @@
 	aria-haspopup="listbox"
 	aria-expanded={expanded}
 	aria-controls={listboxId}
+	onclick={ontoggle}
 	data-harness-component="role-dropdown-trigger"
 >
 	{roleText}

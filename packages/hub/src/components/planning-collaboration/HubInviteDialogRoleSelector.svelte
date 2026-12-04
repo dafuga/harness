@@ -23,16 +23,22 @@
 		roleText,
 		expanded,
 		listboxId,
-		rows
+		rows,
+		ontoggle,
+		onselect
 	}: {
 		label: string;
 		roleText: string;
 		expanded: boolean;
 		listboxId: string;
 		rows: { text: string; selected: boolean }[];
+		ontoggle?: () => void;
+		onselect?: (text: string) => void;
 	} = $props();
 
 	const labelId = $derived(`${listboxId}-label`);
+	/** Interactive use (any callback supplied) hides the list while collapsed; the static fixture keeps it. */
+	const showListbox = $derived(expanded || !(ontoggle || onselect));
 </script>
 
 <hx-div
@@ -50,16 +56,18 @@
 		aria-expanded={expanded}
 		aria-controls={listboxId}
 	>
-		<RoleDropdownTrigger {roleText} {expanded} {listboxId} />
+		<RoleDropdownTrigger {roleText} {expanded} {listboxId} {ontoggle} />
 	</hx-div>
-	<hx-div
-		class="hub-invite-role-selector-listbox"
-		id={listboxId}
-		role="listbox"
-		aria-labelledby={labelId}
-	>
-		<RoleOptionList {rows} />
-	</hx-div>
+	{#if showListbox}
+		<hx-div
+			class="hub-invite-role-selector-listbox"
+			id={listboxId}
+			role="listbox"
+			aria-labelledby={labelId}
+		>
+			<RoleOptionList {rows} {onselect} />
+		</hx-div>
+	{/if}
 </hx-div>
 
 <style>
