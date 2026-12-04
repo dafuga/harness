@@ -18,13 +18,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/TopicAndAgePair.svelte"
-		],
-		"symbols": [
-			"TopicAndAgePair",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/TopicAndAgePair.svelte"],
+		"symbols": ["TopicAndAgePair", "example"]
 	},
 	"contract": {
 		"origin": "declared",
