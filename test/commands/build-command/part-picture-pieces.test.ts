@@ -6,7 +6,8 @@ import type { DesignBox } from '../../../src/commands/development-tooling/build-
 import { designDrift } from '../../../src/commands/development-tooling/build-command/part-tester/partPictureBoard';
 import {
 	cropPieces,
-	keepPieces
+	keepPieces,
+	placesNote
 } from '../../../src/commands/development-tooling/build-command/part-tester/partPicturePieces';
 import { pngBytes } from '../../../src/commands/development-tooling/build-command/part-tester/pngBytes';
 import { pngPixels } from '../../../src/commands/development-tooling/build-command/part-tester/pngPixels';
@@ -99,11 +100,14 @@ const browser: PartPage = {
 	look: () => Promise.reject(new Error('the drift check looks at no part')),
 	close: () => Promise.resolve()
 };
+/** The proof the tester reads before the part is rendered: the crop, and its pieces when it has them. */
 async function proofOf(folder: string, crop: string): Promise<DesignProof> {
 	await mkdir(join(folder, 'out'), { recursive: true });
 	const picture = { ...pngPixels(readFileSync(crop)), box: { x: 4, y: 4, width: 70, height: 72 } };
 	const shot = join(folder, 'out', 'main-8.built.png');
-	return { crop, picture, place, room: [4, 4, 4, 4], shot, whole: false };
+	const cutFrom = await cropPieces(crop, place, board);
+	const proof = { crop, picture, place, room: [4, 4, 4, 4] as DesignProof['room'], shot };
+	return { ...proof, whole: false, ...(cutFrom ? { pieces: cutFrom } : {}) };
 }
 
 describe('a crop the plan cut from separate places of the design', () => {
@@ -131,11 +135,19 @@ describe('a crop the plan cut from separate places of the design', () => {
 		// HubAboutPage main-8: the render was held whole against a crop white between its pieces.
 		await withTempDir('crop-pieces-', async (folder) => {
 			const proof = await proofOf(folder, await planFolder(folder));
+			expect(proof.pieces).toEqual(pieces);
 			const report = { screenshots: [] as string[] };
 			expect(await designDrift(proof, browser, report)).toBeUndefined();
 			const [shot] = report.screenshots;
 			expect(pixel(pngPixels(readFileSync(shot)), 20, 30)).toEqual([255, 255, 255]);
 		});
+	});
+
+	test('a picture fail on it names the plan’s cut and the re-plan, as no part draws the gaps', () => {
+		// HubAboutPage main-8: the eye then judged REAL for the 1150 px between the two buttons.
+		expect(placesNote('main-8.png', 2)).toBe(
+			"the design crop main-8.png holds this part at 2 separate places of the page, white between them, and the built part is held against that whole picture: no part built alone draws the page's spacing between its places, so a picture fail here may be the plan's, not the part's. Re-plan the page so this part is cut at one of its places"
+		);
 	});
 });
 
