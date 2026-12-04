@@ -18,15 +18,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/DialogFrame.svelte"
-		],
-		"symbols": [
-			"DialogFrame",
-			"example",
-			"examples",
-			"DialogFrame.scheduledActions"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/DialogFrame.svelte"],
+		"symbols": ["DialogFrame", "example", "examples", "DialogFrame.scheduledActions"]
 	},
 	"contract": {
 		"origin": "declared",

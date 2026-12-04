@@ -20,15 +20,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
-		],
-		"symbols": [
-			"PhoneTabBar",
-			"example",
-			"examples",
-			"PhoneTabBar.tabIcon"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"],
+		"symbols": ["PhoneTabBar", "example", "examples", "PhoneTabBar.tabIcon"]
 	},
 	"contract": {
 		"origin": "declared",

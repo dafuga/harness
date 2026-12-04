@@ -21,9 +21,7 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/PageHeader.svelte"
-		],
+		"source": ["packages/hub/src/components/shared-primitives/PageHeader.svelte"],
 		"symbols": [
 			"PageHeader",
 			"example",
