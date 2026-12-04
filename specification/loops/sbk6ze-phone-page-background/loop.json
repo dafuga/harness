@@ -2,7 +2,7 @@
 	"name": "sbk6ze-phone-page-background",
 	"goal": "The whole-page check fails a page whose phone-size background or surface colours differ from the approved phone artboard (Daniel, 4 Dec, HubHomePage).",
 	"createdAt": "2026-12-04T12:49:37.881Z",
-	"updatedAt": "2026-12-04T12:49:42.435Z",
+	"updatedAt": "2026-12-04T13:00:13.068Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T12:51:18.292Z",
+			"evidence": "At 4742974c1 the unchanged page picture e2e fails: the surface-painted phone page gets no phone failure (expected [] to deep equally contain ObjectContaining)."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T13:00:10.544Z",
+			"evidence": "50600cc37: the contract stage reads the phone artboard's painted colours; the page's first phone screen is held to them with the desktop background and area checks."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T13:00:13.068Z",
+			"evidence": "Unchanged test passes at 50600cc37 (loop record green); judged on the real Home page build it fails exactly the two background rows Daniel saw."
 		},
 		{
 			"id": "siblings",
