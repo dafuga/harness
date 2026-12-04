@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-done-filter-toggle",
+	"uid": "u_jf347cni4e",
 	"kind": "component",
 	"title": "DoneFilterToggle",
 	"responsibility": "Displays the label for the Work dialog’s Show done filter.",

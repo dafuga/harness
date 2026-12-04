@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-duplicate-count-tag",
+	"uid": "u_2jd2po6xe5",
 	"kind": "component",
 	"title": "DuplicateCountTag",
 	"responsibility": "Displays the duplicate-merge summary on a Blockers row.",

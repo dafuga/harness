@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-tasks-new-task-button",
+	"uid": "u_57wgletrcq",
 	"kind": "component",
 	"title": "HubTasksNewTaskButton",
 	"responsibility": "Composes the Add button for the Tasks Board’s New task section.",
