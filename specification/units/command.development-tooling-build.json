@@ -10547,6 +10547,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "adapter.agents-providers-host-session",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.agents-providers-module-task-runner",
 			"via": "import",
 			"origin": "derived"

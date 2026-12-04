@@ -1,0 +1,227 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.agents-providers-host-session",
+	"uid": "u_42sqixteuj",
+	"kind": "adapter",
+	"title": "HostSessionAdapter",
+	"responsibility": "Exchange structured model and build task requests with an outer cloud subscription session through a private local queue.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/agents-providers/HostSessionAdapter.ts",
+			"src/adapters/agents-providers/HostSessionAdapter.types.ts"
+		],
+		"symbols": [
+			"HostSessionAdapter",
+			"HostSessionAdapter.constructor",
+			"HostSessionAdapter.configured",
+			"HostSessionAdapter.structured",
+			"HostSessionAdapter.exchange",
+			"HostSessionAdapter.run",
+			"HostStructuredRequest",
+			"HostSessionRequest"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HostSessionAdapter.constructor.queue",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HostSessionAdapter.structured.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HostSessionAdapter.structured.request",
+				"type": "HostStructuredRequest",
+				"required": true
+			},
+			{
+				"name": "HostSessionAdapter.exchange.request",
+				"type": "HostSessionRequest",
+				"required": true
+			},
+			{
+				"name": "HostSessionAdapter.exchange.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "HostSessionAdapter.exchange.attachments",
+				"type": "Buffer[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "HostSessionAdapter.run.input",
+				"type": "TaskRunInput",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HostSessionAdapter.configured",
+				"type": "unknown"
+			},
+			{
+				"name": "HostSessionAdapter.structured",
+				"type": "unknown"
+			},
+			{
+				"name": "HostSessionAdapter.exchange",
+				"type": "unknown"
+			},
+			{
+				"name": "HostSessionAdapter.run",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "HostSessionAdapter.configured",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HostSessionAdapter.configured",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "HostSessionAdapter.structured",
+				"inputs": [
+					{
+						"name": "HostSessionAdapter.structured.cwd",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "HostSessionAdapter.structured.request",
+						"type": "HostStructuredRequest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HostSessionAdapter.structured",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HostSessionAdapter.exchange",
+				"inputs": [
+					{
+						"name": "HostSessionAdapter.exchange.request",
+						"type": "HostSessionRequest",
+						"required": true
+					},
+					{
+						"name": "HostSessionAdapter.exchange.signal",
+						"type": "AbortSignal",
+						"required": true
+					},
+					{
+						"name": "HostSessionAdapter.exchange.attachments",
+						"type": "Buffer[]",
+						"required": false,
+						"default": []
+					}
+				],
+				"outputs": [
+					{
+						"name": "HostSessionAdapter.exchange",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HostSessionAdapter.run",
+				"inputs": [
+					{
+						"name": "HostSessionAdapter.run.input",
+						"type": "TaskRunInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HostSessionAdapter.run",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "HostSessionAdapter.constructor",
+				"inputs": [
+					{
+						"name": "HostSessionAdapter.constructor.queue",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HostSessionAdapter.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/agents-providers/HostSessionAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/agents-providers/HostSessionAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	},
+	"configControls": [
+		{
+			"source": "src/adapters/agents-providers/HostSessionAdapter.ts",
+			"name": "HARNESS_HOST_SESSION_QUEUE",
+			"audience": "operator",
+			"purpose": "Route pilot model turns through the outer cloud session using an existing private local directory."
+		}
+	]
+}
