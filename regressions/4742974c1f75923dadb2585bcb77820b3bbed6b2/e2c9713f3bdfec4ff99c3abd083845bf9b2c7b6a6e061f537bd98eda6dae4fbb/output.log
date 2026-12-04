@@ -1,0 +1,92 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/bee9d022aa795f6d09ca65971fa2fa1ddf2acc609e779d754cf8b0885bd1c1ef/tmp/harness-snapshot-oj66jn/source
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > the page against the artboard, inside the region the page itself draws > a dialog page as its design draws it passes over another app behind it
+PART TESTER PASS: Proof page (2 rows)
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 800x600, 0 are not seen there.
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > the page against the artboard, inside the region the page itself draws > a dialog page of another colour than its design cannot pass
+PART TESTER FAIL: Proof page (3 failed checks on 2 rows)
+- artboard-0.png [picture 800x600] expected: background rgb(250,252,254) (white) behind the content, as the design crop draws it; seen: background rgb(227,230,234) (light grey)
+- artboard-0.png [picture 800x600] expected: rgb(250,252,254) (white) over 99% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(227,230,234) (light grey)
+- artboard-0.png [picture 800x600] expected: no large area of rgb(227,230,234) (light grey): the design crop has it over 0% of the part; seen: over 99% of the built part
+note: At 390x844 rows and order were not judged: the plan lists no elements for the phone artboard. Of the rows seen at 800x600, 0 are not seen there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > a part that cannot be proven against a design picture > a part the build fixed no picture for never passes, however it is built
+PART TESTER FAIL: Proof badge (1 failed check on 1 rows)
+- Proof badge [picture 800x600] expected: a design picture of this part, its crop in the plan folder, to prove the built part against; without one that is a plan/contract defect the worker cannot fix: re-plan the page; seen: no design picture to prove this part against: the plan names no design crop for this part
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > a part that cannot be proven against a design picture > a crop changed after the build fixed it is not the one the tester was fixed with
+PART TESTER PASS: Proof badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > a part that cannot be proven against a design picture > a crop changed after the build fixed it is not the one the tester was fixed with
+PART TESTER FAIL: The rows or the tester differ from the ones the build fixed.
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > a part that cannot be proven against a design picture > a crop this computer renders otherwise fails as the plan's defect, not the part's
+PART TESTER PASS: Proof badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > a part that cannot be proven against a design picture > a crop this computer renders otherwise fails as the plan's defect, not the part's
+PART TESTER FAIL: Proof badge (1 failed check on 1 rows)
+- proof-badge.png [picture 800x600] expected: the design crop proof-badge.png as this computer renders the plan's saved artboard at 800x600; when it is not, that is a plan/host defect the worker cannot fix: re-plan the page on this computer; seen: the design crop does not match how this computer renders the design (fonts diff...
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+note: picture not judged: no design crop proof-badge.png beside the rows.
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > the page against the approved phone artboard, as it is painted > a page painted as its phone design is passes there
+PART TESTER FAIL: HubListDetailPage (3 failed checks on 2 rows)
+- hublistdetailpage.png [picture 800x600] expected: background rgb(255,0,0) (red) behind the content, as the design crop draws it; seen: background rgb(242,239,227) (light yellow)
+- hublistdetailpage.png [picture 800x600] expected: rgb(255,0,0) (red) over 100% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,239,227) (light yellow)
+- hublistdetailpage.png [picture 800x600] expected: no large area of rgb(242,239,227) (light yellow): the design crop has it over 0% of the part; seen: over 100% of the built part
+note: At 390x844 the 2 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture-page.e2e.test.ts > the page against the approved phone artboard, as it is painted > a page painting the card's colour behind everything on the phone cannot pass
+PART TESTER FAIL: HubListDetailPage (3 failed checks on 2 rows)
+- hublistdetailpage.png [picture 800x600] expected: background rgb(255,0,0) (red) behind the content, as the design crop draws it; seen: background rgb(242,239,227) (light yellow)
+- hublistdetailpage.png [picture 800x600] expected: rgb(255,0,0) (red) over 100% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(242,239,227) (light yellow)
+- hublistdetailpage.png [picture 800x600] expected: no large area of rgb(242,239,227) (light yellow): the design crop has it over 0% of the part; seen: over 100% of the built part
+note: At 390x844 the 2 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+ ❯ test/commands/build-command/part-tester-picture-page.e2e.test.ts (7 tests | 1 failed) 16308ms
+   ✓ the page against the artboard, inside the region the page itself draws > a dialog page as its design draws it passes over another app behind it  2480ms
+   ✓ the page against the artboard, inside the region the page itself draws > a dialog page of another colour than its design cannot pass  1507ms
+   ✓ a part that cannot be proven against a design picture > a part the build fixed no picture for never passes, however it is built  1006ms
+   ✓ a part that cannot be proven against a design picture > a crop changed after the build fixed it is not the one the tester was fixed with  1128ms
+   ✓ a part that cannot be proven against a design picture > a crop this computer renders otherwise fails as the plan's defect, not the part's  2113ms
+   ✓ the page against the approved phone artboard, as it is painted > a page painted as its phone design is passes there  1768ms
+   × the page against the approved phone artboard, as it is painted > a page painting the card's colour behind everything on the phone cannot pass 1692ms
+     → expected [] to deep equally contain ObjectContaining{…}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/part-tester-picture-page.e2e.test.ts > the page against the approved phone artboard, as it is painted > a page painting the card's colour behind everything on the phone cannot pass
+AssertionError: expected [] to deep equally contain ObjectContaining{…}
+
+[32m- Expected:[39m 
+ObjectContaining {
+  "check": "phone",
+  "expected": StringContaining "background rgb(242,239,227)",
+  "viewport": "390x844",
+}
+
+[31m+ Received:[39m 
+[]
+
+ ❯ test/commands/build-command/part-tester-picture-page.e2e.test.ts:157:54
+    155|  test("a page painting the card's colour behind everything on the phon…
+    156|   // Daniel, 4 December: the Home phone page passed with the wrong bac…
+    157|   expect(await painted('ground-surface', 'surface')).toContainEqual(
+       |                                                      ^
+    158|    expect.objectContaining({
+    159|     ...{ check: 'phone', viewport: '390x844' },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  12:50:18
+   Duration  33.09s (transform 2.06s, setup 689ms, collect 3.66s, tests 16.31s, environment 0ms, prepare 130ms)
+
