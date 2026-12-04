@@ -67,7 +67,9 @@ describe('landing built parts', () => {
 		expect(await landBuiltParts(root, [part])).toBe(first);
 		expect(git('rev-list', '--count', 'HEAD')).toBe('2');
 	});
+});
 
+describe('landing the companion files of a shared part', () => {
 	test('a shared part lands the companion files its checkpoint changed beside it, and only those', async () => {
 		writeFileSync(join(root, 'Pill.types.ts'), 'export type Pill = string;\n');
 		git('add', 'Pill.types.ts');
