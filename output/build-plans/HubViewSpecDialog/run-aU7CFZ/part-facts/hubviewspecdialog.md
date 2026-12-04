@@ -1,0 +1,142 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e198 text "Notification service"
+- e199 text "Sample spec. A session that needs a decision sends one push to the owner’s phone. The push carries an item id, never message text."
+- e200 text "Flow"
+- e202 text "Session"
+- e205 text "Queue"
+- e208 text "Sender"
+- e211 text "Phone"
+- e212 text "Delivery rules"
+- e215 text "Case"
+- e217 text "Behaviour"
+- e219 text "Retry"
+- e221 text "New question"
+- e223 text "One push per open question"
+- e225 text "3 tries"
+- e227 text "Answered"
+- e229 text "Pending push is cancelled"
+- e231 text "None"
+- e233 text "Phone offline"
+- e235 text "Held by the platform for 24h"
+- e237 text "Platform"
+- e238 text "Cost"
+- e239 text "Runs within the free tier at the expected volume of under 200 pushes a day."
+- e240 text "Out of scope"
+- e242 text "Email and SMS"
+- e243 text "Quiet hours"
+- e245 text "Your decision"
+- e246 text "Approve this spec before the build starts?"
+- e248 text "Approve and start the build"
+- e249 text "Recommended"
+- e250 text "Merges the spec, then the build session starts"
+- e252 text "Approve without Android"
+- e253 text "iOS ships first; Android becomes a later task"
+- e255 text "Ask for changes"
+- e256 text "The session revises the spec and asks again"
+- e258 text "Other…"
+- e259 text "Write your own answer"
+- e193 text "Spec review"
+- e194 text "Notes app · notification-service.md · PR 12"
+- e195 button "Close"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Recommended" (e249): background var(--hx-color-chip-rec)
+- one box (e190) around the 39 rows from text "Spec review" (e193) to text "Write your own answer" (e259)
+- one box (e197) around the 25 rows from text "Notification service" (e198) to text "Quiet hours" (e243)
+- one box (e213) around the 12 rows from text "Case" (e215) to text "Platform" (e237)
+- one box (e244) around the 11 rows from text "Your decision" (e245) to text "Write your own answer" (e259)
+- one box (e247) around the 3 rows from text "Approve and start the build" (e248) to text "Merges the spec, then the build session starts" (e250)
+- one box (e251) around the 2 rows from text "Approve without Android" (e252) to text "iOS ships first; Android becomes a later task" (e253)
+- one box (e254) around the 2 rows from text "Ask for changes" (e255) to text "The session revises the spec and asks again" (e256)
+- one box (e257) around the 2 rows from text "Other…" (e258) to text "Write your own answer" (e259)
+- icon beside "Session Queue Sender Phone" (e203) and 2 more like it: <svg width="20" height="12" viewBox="0 0 20 12"><path d="M0 6H17M12 1L18 6L12 11" fill="none" stroke="var(--muted)" stroke-width="1.5"/></svg>; 20x12px; colour var(--hx-color-text-muted) = #56606a
+- 20px text: "Notification service"
+- 18px text: "Spec review"
+- 16px text: "Your decision"
+- 14px text: "Flow", "Delivery rules", "Cost", "Out of scope", "Approve and start the build", "Approve without Android" and 2 more
+- 13px text: "Sample spec. A session that n...", "Session", "Queue", "Sender", "Phone", "New question" and 12 more
+- 12px text: "Case", "Behaviour", "Retry", "Merges the spec, then the bui...", "iOS ships first; Android beco...", "The session revises the spec ..." and 2 more
+- 11px text: "Recommended"
+- button "Close" (e195): its box is drawn 32x32px
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- button "Close" (e195): 32x32px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 8px, text rgb(26,35,48) 20px, font-weight 400, letter-spacing normal, line-height normal
+- text "Recommended" (e249): 97x20px, background rgb(236,223,180), radius pill, padding 2px 8px 2px 8px, text rgb(94,69,0) 11px, font-weight 600, letter-spacing normal, line-height 16px (1.45)
+- text "Session" (e202): 106x41px, background rgb(241,238,222), border 1px solid rgb(201,196,172), radius 8px, padding 10px 8px 10px 8px, text rgb(26,35,48) 13px, font-weight 600, letter-spacing normal, line-height 18.9px (1.45)
+- text "Queue" (e205): 106x41px, background rgb(241,238,222), border 1px solid rgb(201,196,172), radius 8px, padding 10px 8px 10px 8px, text rgb(26,35,48) 13px, font-weight 600, letter-spacing normal, line-height 18.9px (1.45)
+- text "Sender" (e208): 106x41px, background rgb(241,238,222), border 1px solid rgb(201,196,172), radius 8px, padding 10px 8px 10px 8px, text rgb(26,35,48) 13px, font-weight 600, letter-spacing normal, line-height 18.9px (1.45)
+- text "Phone" (e211): 106x41px, background rgb(241,238,222), border 1px solid rgb(201,196,172), radius 8px, padding 10px 8px 10px 8px, text rgb(26,35,48) 13px, font-weight 600, letter-spacing normal, line-height 18.9px (1.45)
+- text "Other…" (e258): text rgb(26,35,48) 14px, font-weight 700, letter-spacing normal, line-height 20.3px (1.45)
+- text "Retry" (e219): text rgb(26,35,48) 12px, font-weight 700, letter-spacing normal, line-height 17.4px (1.45)
+- text "3 tries" (e225): text rgb(26,35,48) 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "None" (e231): text rgb(26,35,48) 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- and 29 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse, a painted box within 2px or 4 percent of its size. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text-dialog) = #1a2330
+- text: var(--hx-color-chip-grey-text) = #33414f
+- background: var(--hx-color-ask) = #f1eede (board #f2eedf)
+- border: var(--hx-color-option-line) = #c9c4ac (board #d9d5c4)
+- background: var(--hx-color-chip-rec) = #ecdfb4
+- text: var(--hx-color-chip-rec-text) = #5e4500
+- text: var(--hx-color-text-muted) = #56606a (board #6f7683)
+- background: var(--hx-color-surface-card) = #fafcfe
+- border: var(--hx-color-surface-card-line) = #cfd6e0
+- icon: var(--hx-color-text-muted) = #56606a (board #6f7683)
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1500: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Spec review" (p1) at 16,18, 104x21px: 18px, font-weight 700, letter-spacing normal, line-height 26.1px (1.45)
+- text "Notes app · notification-service.md · PR 12" (p2) at 16,45, 259x16px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "Notification service" (p3) at 16,98, 151x18px: 16px, font-weight 700, letter-spacing normal, line-height 23.2px (1.45)
+- text "Sample spec. A session that needs a decision ..." (p4) at 16,126, 336x58px: 14px, font-weight 400, letter-spacing normal, line-height 20.3px (1.45)
+- text "Flow" (p5) at 16,206, 36x18px: 16px, font-weight 700, letter-spacing normal, line-height 23.2px (1.45)
+- text "Session" (p6) at 27,247, 49x16px: 13px, font-weight 600, letter-spacing normal, line-height 18.9px (1.45)
+- text "Queue" (p7) at 127,247, 41x16px: 13px, font-weight 600, letter-spacing normal, line-height 18.9px (1.45)
+- text "Sender" (p8) at 220,247, 45x16px: 13px, font-weight 600, letter-spacing normal, line-height 18.9px (1.45)
+- text "Phone" (p9) at 318,247, 40x16px: 13px, font-weight 600, letter-spacing normal, line-height 18.9px (1.45)
+- text "Delivery rules" (p10) at 16,298, 106x18px: 16px, font-weight 700, letter-spacing normal, line-height 23.2px (1.45)
+- text "Case" (p11) at 29,337, 32x16px: 13px, font-weight 700, letter-spacing normal, line-height 18.9px (1.45)
+- text "Behaviour" (p12) at 136,337, 65x16px: 13px, font-weight 700, letter-spacing normal, line-height 18.9px (1.45)
+- text "Retry" (p13) at 288,337, 35x16px: 13px, font-weight 700, letter-spacing normal, line-height 18.9px (1.45)
+- text "New question" (p14) at 29,387, 83x16px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "One push per open question" (p15) at 136,377, 115x35px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "3 tries" (p16) at 288,387, 38x16px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "Answered" (p17) at 29,445, 60x16px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "Pending push is cancelled" (p18) at 136,436, 96x35px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "None" (p19) at 288,445, 32x16px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "Phone offline" (p20) at 29,504, 80x16px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "Held by the platform for 24h" (p21) at 136,494, 124x35px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "Platform" (p22) at 288,504, 51x16px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "Cost" (p23) at 16,562, 36x18px: 16px, font-weight 700, letter-spacing normal, line-height 23.2px (1.45)
+- text "Runs within the free tier at the expected vol..." (p24) at 16,590, 325x38px: 14px, font-weight 400, letter-spacing normal, line-height 20.3px (1.45)
+- text "Out of scope" (p25) at 16,650, 99x18px: 16px, font-weight 700, letter-spacing normal, line-height 23.2px (1.45)
+- text "Email and SMS" (p26) at 36,678, 96x17px: 14px, font-weight 400, letter-spacing normal, line-height 20.3px (1.45)
+- text "Quiet hours" (p27) at 36,706, 75x17px: 14px, font-weight 400, letter-spacing normal, line-height 20.3px (1.45)
+- text "Your decision" (p28) at 16,768, 104x18px: 16px, font-weight 700, letter-spacing normal, line-height 23.2px (1.45)
+- text "Approve this spec before the build starts?" (p29) at 16,796, 270x17px: 14px, font-weight 400, letter-spacing normal, line-height 20.3px (1.45)
+- text "Approve and start the build" (p30) at 29,840, 199x18px: 15px, font-weight 700, letter-spacing normal, line-height 21.8px (1.45)
+- text "Recommended" (p31) at 244,843, 88x15px: 12px, font-weight 600, letter-spacing normal, line-height 17.4px (1.45)
+- text "Merges the spec, then the build session starts" (p32) at 29,863, 279x16px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "Approve without Android" (p33) at 29,918, 183x18px: 15px, font-weight 700, letter-spacing normal, line-height 21.8px (1.45)
+- text "iOS ships first; Android becomes a later task" (p34) at 29,942, 268x16px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "Ask for changes" (p35) at 29,997, 118x18px: 15px, font-weight 700, letter-spacing normal, line-height 21.8px (1.45)
+- text "The session revises the spec and asks again" (p36) at 29,1021, 268x16px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- text "Other…" (p37) at 29,1075, 55x18px: 15px, font-weight 700, letter-spacing normal, line-height 21.8px (1.45)
+- text "Write your own answer" (p38) at 29,1099, 137x16px: 13px, font-weight 400, letter-spacing normal, line-height 18.9px (1.45)
+- button "Close" (p39) at 330,16, 44x44px
+- button "Approve and start the buildRecommendedMerges ..." (p40) at 16,826, 358x68px
+- button "Approve without AndroidiOS ships first; Andro..." (p41) at 16,904, 358x69px
+- button "Ask for changesThe session revises the spec a..." (p42) at 16,983, 358x68px
+- button "Other…Write your own answer" (p43) at 16,1061, 358x69px
+Each text listed with a size is set at the phone size exactly as written here, not as on the desktop: the shared tester reads the same values from the built part there. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. The tester fails a text size more than 2px off, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse.
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Spec body: p3, p4
+- Flow: p5, p6, p7, p8, p9
+- Delivery rules: p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22
+- Cost: p23, p24
+- Out of scope: p25, p26, p27
+- Decision panel: p28, p29
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
