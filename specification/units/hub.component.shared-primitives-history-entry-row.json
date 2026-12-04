@@ -9,28 +9,32 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-label-value-pair",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-ul"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/HistoryEntryRow.svelte"],
-		"symbols": ["HistoryEntryRow"]
+		"symbols": ["HistoryEntryRow", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HistoryEntryRow.label",
-				"type": "string",
-				"required": false,
-				"default": "HistoryEntryRow"
+				"name": "HistoryEntryRow.entries",
+				"type": "{ time: string; text: string }[]",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "HistoryEntryRow",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +44,17 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-label-value-pair",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
 			"via": "import",
 			"origin": "derived"
 		}
