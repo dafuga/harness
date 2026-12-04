@@ -6,52 +6,104 @@
 :root[data-theme="dark"]{--bg:#0d1a26;--side:#101f2d;--card:#14273a;--drawer:#101f2d;--text:#f2f5fa;--muted:#8fa1b8;--border:#1f3144;--border2:#2c4259;--gold:#f3c33b;--ask:#2a2a24;--askline:#6b5a22;--pink:#4a232a;--pinkt:#f2a0a5;--green:#12392f;--greent:#34d399;--grey:#1f3144;--greyt:#cbd5e1;--white:#14273a;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;--hx-color-ask:#1d2422;--hx-color-ask-line:#4a4630;--hx-color-ask-head:#e3c36a;--hx-color-option:#14273a;--hx-color-option-line:#2c4259;--hx-color-chip-need:#3a2430;--hx-color-chip-need-text:#f6c9d0;--hx-color-chip-rec:#3b3318;--hx-color-chip-rec-text:#f3c33b;--hx-color-chip-run:#123a30;--hx-color-chip-run-text:#34d399;--hx-color-chip-grey:#1f3144;--hx-color-chip-grey-text:#cbd5e1;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
 </style>
 <meta charset="utf-8">
-<meta name="artboard-size" content="390x600">
-<title>Choose model</title>
+<meta name="viewport" content="width=390">
+<meta name="artboard-size" content="390x1080">
+<title>Model picker dialog: phone</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:390px;height:600px;overflow:hidden}
-body{background:var(--hx-color-background);font-family:var(--hx-font-family-body);color:var(--hx-color-text);display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
-.sheet{margin-top:auto;width:390px;background:var(--hx-color-surface);border-top:1px solid var(--hx-color-border);border-radius:22px 22px 0 0;box-shadow:0 -8px 24px color-mix(in srgb, var(--hx-color-text) 12%, transparent);padding:10px 20px 24px}
-.grip{width:40px;height:4px;border-radius:2px;background:var(--hx-color-border-strong);margin:0 auto 12px}
-.head{padding-bottom:14px}
-.title{font-size:17px;font-weight:700;line-height:1.3;color:var(--hx-color-text)}
-.prov{background:var(--hx-color-option);border:1px solid var(--hx-color-option-line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.prov+.prov{margin-top:12px}
-.prov-name{font-size:15px;font-weight:700;line-height:1.3;color:var(--hx-color-text)}
-.opts{display:flex;flex-direction:column;gap:8px}
-.opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--hx-color-option-line);border-radius:12px;background:var(--hx-color-surface);color:var(--hx-color-text);font-family:inherit;font-size:15px;font-weight:600;line-height:1.3;text-align:left;cursor:pointer}
-.opt.on{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-ink)}
-.opt svg{flex:0 0 auto}
-.reason{display:flex;align-items:center;gap:6px;align-self:flex-start;min-height:32px;padding:6px 12px;border-radius:999px;background:var(--hx-color-error-soft);color:var(--hx-color-error-ink);font-size:14px;font-weight:600;line-height:1.3}
-.reason svg{flex:0 0 auto}
+html,body{width:390px;height:1080px;overflow:hidden}
+body{background:var(--hx-color-surface);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:16px;line-height:1.3;-webkit-font-smoothing:antialiased}
+.sheet{width:390px;height:1080px;display:flex;flex-direction:column;background:var(--drawer);border-radius:20px 20px 0 0;overflow:hidden}
+.grab{flex:none;height:20px;display:flex;align-items:center;justify-content:center}
+.grab span{display:block;width:40px;height:4px;border-radius:4px;background:var(--hx-color-border-strong)}
+.head{flex:none;padding:4px 20px 12px}
+.head h2{font-size:20px;line-height:26px;font-weight:700;letter-spacing:-.01em;color:var(--hx-color-text)}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:4px 16px 12px}
+.group{background:var(--hx-color-option);border:1px solid var(--hx-color-option-line);border-radius:16px;padding:14px}
+.group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
+.group-head h3{font-size:16px;line-height:20px;font-weight:700;color:var(--hx-color-text)}
+.chip{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.chip-run{background:var(--hx-color-chip-run);color:var(--hx-color-chip-run-text)}
+.chip-grey{background:var(--hx-color-chip-grey);color:var(--hx-color-chip-grey-text)}
+.stack{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:0 14px;border:1px solid var(--hx-color-option-line);border-radius:12px;background:var(--white);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:16px;font-weight:500;line-height:20px;text-align:left;cursor:pointer}
+.opt[aria-pressed="true"]{border-color:var(--hx-color-primary);box-shadow:inset 0 0 0 1px var(--hx-color-primary);background:var(--hx-color-selected);font-weight:600}
+.opt:disabled{color:var(--hx-color-text-muted);background:var(--hx-color-surface);border-style:dashed;cursor:not-allowed}
+.opt svg{flex:none;width:18px;height:18px;color:var(--hx-color-primary-ink)}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:12px;font-family:var(--hx-font-family-body);font-size:16px;font-weight:600;line-height:20px;cursor:pointer}
+.btn-sec{background:var(--white);color:var(--hx-color-text);border:1px solid var(--hx-color-border-strong)}
+.btn-pri{background:var(--hx-color-primary);color:var(--hx-color-on-accent);border:1px solid var(--hx-color-primary)}
+.btn-wide{width:100%;margin-top:10px}
+.field{background:var(--hx-color-ask);border:1px solid var(--hx-color-ask-line);border-radius:16px;padding:14px}
+.field-label{font-size:14px;line-height:18px;font-weight:700;color:var(--hx-color-ask-head)}
+.seg{display:flex;gap:8px;margin-top:10px}
+.seg .opt{flex:1;justify-content:center;padding:0 8px;text-align:center}
+.foot{flex:none;display:flex;gap:10px;padding:12px 16px 28px;border-top:1px solid var(--hx-color-border);background:var(--hx-color-surface)}
+.foot .btn{flex:1}
 </style>
 </head>
 <body>
-<section class="sheet" role="dialog" aria-label="Choose model" aria-modal="true">
-  <div class="grip"></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="model-title">
+  <div class="grab" aria-hidden="true"><span></span></div>
+
   <header class="head">
-    <h2 class="title">Model: Claude Code · Sonnet 4.6</h2>
+    <h2 id="model-title">Model: Claude &middot; Opus 5.5</h2>
   </header>
 
-  <section class="prov" aria-labelledby="prov-claude">
-    <h3 class="prov-name" id="prov-claude">Claude Code</h3>
-    <div class="opts" role="group" aria-labelledby="prov-claude">
-      <button type="button" class="opt" aria-pressed="false"><span>Opus 4.1</span></button>
-      <button type="button" class="opt on" aria-pressed="true"><span>Sonnet 4.6</span>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <button type="button" class="opt" aria-pressed="false"><span>Haiku 4.5</span></button>
-    </div>
-  </section>
+  <div class="body">
+    <section class="group" aria-labelledby="h-claude">
+      <div class="group-head">
+        <h3 id="h-claude">Claude</h3>
+        <span class="chip chip-run" role="status">Signed in as Daniel</span>
+      </div>
+      <div class="stack" role="group" aria-label="Claude models">
+        <button type="button" class="opt" aria-pressed="false"><span>Fable 5.2</span></button>
+        <button type="button" class="opt" aria-pressed="true"><span>Opus 5.5</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10.5l4 4 8-8" fill="transparent" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="opt" aria-pressed="false"><span>Sonnet 5.5</span></button>
+        <button type="button" class="opt" aria-pressed="false"><span>Haiku 5.5</span></button>
+      </div>
+    </section>
 
-  <section class="prov" aria-labelledby="prov-codex">
-    <h3 class="prov-name" id="prov-codex">Codex</h3>
-    <p class="reason" role="status">
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-      <span>Not signed in</span>
-    </p>
-  </section>
-</section>
+    <section class="group" aria-labelledby="h-codex">
+      <div class="group-head">
+        <h3 id="h-codex">Codex</h3>
+        <span class="chip chip-run" role="status">Signed in</span>
+      </div>
+      <div class="stack" role="group" aria-label="Codex models">
+        <button type="button" class="opt" aria-pressed="false"><span>GPT-6.2 Sol</span></button>
+        <button type="button" class="opt" aria-pressed="false"><span>GPT-6.1 Terra</span></button>
+      </div>
+    </section>
+
+    <section class="group" aria-labelledby="h-gemini">
+      <div class="group-head">
+        <h3 id="h-gemini">Gemini</h3>
+        <span class="chip chip-grey" role="status">Signed out</span>
+      </div>
+      <button type="button" class="btn btn-sec btn-wide">Sign in to Gemini</button>
+      <div class="stack" role="group" aria-label="Gemini models">
+        <button type="button" class="opt" aria-pressed="false" disabled><span>Gemini 4 Neon</span></button>
+        <button type="button" class="opt" aria-pressed="false" disabled><span>Gemini 4 Hydrogen</span></button>
+        <button type="button" class="opt" aria-pressed="false" disabled><span>Gemini 4 Carbon</span></button>
+      </div>
+    </section>
+
+    <section class="field" aria-labelledby="effort-label">
+      <div class="field-label" id="effort-label">Effort</div>
+      <div class="seg" role="group" aria-labelledby="effort-label">
+        <button type="button" class="opt" aria-pressed="false"><span>Low</span></button>
+        <button type="button" class="opt" aria-pressed="false"><span>Medium</span></button>
+        <button type="button" class="opt" aria-pressed="true"><span>High</span></button>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <button type="button" class="btn btn-sec">Cancel</button>
+    <button type="button" class="btn btn-pri">Use model</button>
+  </footer>
+</div>
 </body>
 </html>
