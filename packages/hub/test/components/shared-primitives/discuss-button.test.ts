@@ -11,6 +11,11 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('DiscussButton shows its design', () => {
-	const { body } = render(DiscussButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const { body } = render(DiscussButton, { props: { label: 'Discuss' } });
+	expect(visibleText(body)).toBe('Discuss');
+});
+
+test('DiscussButton shows the label it is given', () => {
+	const { body } = render(DiscussButton, { props: { label: 'Reply' } });
+	expect(visibleText(body)).toBe('Reply');
 });

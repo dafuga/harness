@@ -10,7 +10,10 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('OpenPlanButton shows its design', () => {
-	const { body } = render(OpenPlanButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('OpenPlanButton shows its label for each prop set', () => {
+	const first = render(OpenPlanButton, { props: { label: 'Open plan' } });
+	expect(visibleText(first.body)).toBe('Open plan');
+
+	const second = render(OpenPlanButton, { props: { label: 'Open project plan' } });
+	expect(visibleText(second.body)).toBe('Open project plan');
 });
