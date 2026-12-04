@@ -1,6 +1,6 @@
 # Components packages/hub can import
 
-Import one of these instead of drawing the same thing again. Shared kit first. A relative path is written as packages/hub/src/routes/(accounts-access)/private-browsers/+page.svelte imports it: write it from your own file.
+Import one of these instead of drawing the same thing again. Shared kit first. A relative path is written as packages/hub/src/routes/(assembly-preview)/bgpgkd-browsers/+page.svelte imports it: write it from your own file.
 
 - Card: import Card from '$shared/explorer-ui/explorer-kit/Card.svelte'; Draws supplied content in an article, labelled section or list item with the shared card or module t … Props: { as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }
 - Pill: import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte'; Shows a short inline label, such as a state or a count, in the explorer pill style. Props: { as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }
@@ -133,6 +133,7 @@ Import one of these instead of drawing the same thing again. Shared kit first. A
 - PageHeader: import PageHeader from '../../../components/shared-primitives/PageHeader.svelte'; Renders a heading within its layout slot, with optional supporting text and caller-supplied controls … Props: { title, subtitle, actions, leading, variant = 'panel' }
 - PageHeaderToolbar: import PageHeaderToolbar from '../../../components/shared-primitives/PageHeaderToolbar.svelte'; Positions a page heading between optional leading and trailing controls, with a centered phone layou … Props: { title, leading, actions }
 - ScheduleButton: import ScheduleButton from '../../../components/shared-primitives/ScheduleButton.svelte'; Renders the caller-labelled Schedule button with responsive styling and forwards clicks to its calle … Props: { label, onclick }
+- SectionHeading: import SectionHeading from '../../../components/shared-primitives/SectionHeading.svelte'; Owns the SectionHeading Svelte component. Props: { label, size }
 - EmailProofPanel: import EmailProofPanel from '../../../components/verification-evidence/EmailProofPanel.svelte'; Collects the emailed verification code needed to finish sign-in. Props: { proof }
 - DeviceListRow: import DeviceListRow from '$shared/accounts-access/DeviceListRow.svelte'; Displays a linked device name, status and caller-provided controls as one list row. Props: { name, status, children }
 - ProviderPicker: import ProviderPicker from '$shared/agents-providers/provider-picker/ProviderPicker.svelte'; Lets a user inspect a session and queue or cancel its provider, model and reasoning-effort change. Props: { label = 'Model picker' }
