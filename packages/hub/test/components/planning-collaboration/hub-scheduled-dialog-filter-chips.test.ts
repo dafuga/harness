@@ -10,7 +10,28 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('HubScheduledDialogFilterChips shows its design', () => {
-	const { body } = render(HubScheduledDialogFilterChips, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('HubScheduledDialogFilterChips shows the design chips', () => {
+	const { body } = render(HubScheduledDialogFilterChips, {
+		props: {
+			chips: [
+				{ label: 'All', count: '6', selected: true },
+				{ label: 'Routines', count: '5' },
+				{ label: 'One-off', count: '1' },
+				{ label: 'Paused', count: '1' }
+			]
+		}
+	});
+	expect(visibleText(body)).toBe('All 6 Routines 5 One-off 1 Paused 1');
+});
+
+test('HubScheduledDialogFilterChips shows other chip props', () => {
+	const { body } = render(HubScheduledDialogFilterChips, {
+		props: {
+			chips: [
+				{ label: 'Mine', count: '12', selected: true },
+				{ label: 'Team', count: '3' }
+			]
+		}
+	});
+	expect(visibleText(body)).toBe('Mine 12 Team 3');
 });
