@@ -1,0 +1,99 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Login details\",\"description\":\"Heading and summary rows showing the requested login title, the site (npmjs.com) and the computer (Studio Mac) from the pending request.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Time left\",\"description\":\"Countdown row showing the remaining time before the login request expires (45s in the design).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Face ID action buttons\",\"description\":\"Group of three full-width approval buttons: Review with Face ID, Add with Face ID, and Deny, each with an icon.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Bordered rounded box with a white fill and thin grey outline. It holds the title 'Add a login for npm' and the divided detail rows. Nothing sits outside its border.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"Small, muted, uppercase text heading 'Login' placed above the card frame, outside its border.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Detail list\",\"description\":\"Vertical stack of label and value rows separated by thin divider lines, shown inside the card frame. It contains the Site, Computer and Time left rows.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label value pair\",\"description\":\"One row with a muted grey label on the left and a bold dark value on the right, as in 'Site' and 'npmjs.com'. The Time left row uses the same label styling with a badge as its value.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Countdown badge\",\"description\":\"Small pill-shaped badge with a pale amber fill, thin amber border and bold amber text showing the remaining time '45s'.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Close icon button\",\"description\":\"Icon-only button with a thin border and rounded corners that shows an X glyph. It sits in the top bar of the dialog.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Face ID review button\",\"description\":\"Full-width button with a pale amber fill, amber border and amber bold text 'Review with Face ID', with a face-scan icon before the label.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Face ID add button\",\"description\":\"Button with a white fill, thin grey border, dark bold text 'Add with Face ID', and a check-mark icon before the label.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Deny button\",\"description\":\"Button with a pale red fill, no visible border, dark red bold text 'Deny', and a ban-circle icon before the label.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|section||||640x800\ne2|e1|div||||640x80\ne3|e2|h1|||Add login|96x24\ne4|e2|button||Close||40x40\ne5|e4|svg||||16x16\ne7|e1|div||||640x480\ne8|e7|div||||584x240\ne9|e8|h2|||Login|584x16\ne10|e8|div||||584x208\ne11|e10|div|||Add a login for npm|544x40\ne12|e10|div||||544x48\ne13|e12|span|||Site|24x16\ne14|e12|span|||npmjs.com|80x16\ne15|e10|div||||544x48\ne16|e15|span|||Computer|64x16\ne17|e15|span|||Studio Mac|80x16\ne18|e10|div||||544x40\ne19|e18|span|||Time left|56x16\ne20|e18|span|||45s|56x24\ne21|e7|div||||584x160\ne22|e21|button|||Review with Face ID|584x48\nt21|e22|text|||Review with Face ID|584x48\ne23|e22|svg||||16x16\ne25|e21|button|||Add with Face ID|584x48\nt24|e25|text|||Add with Face ID|584x48\ne26|e25|svg||||16x16\ne28|e21|button|||Deny|584x48\nt27|e28|text|||Deny|584x48\ne29|e28|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.5687680169500001
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Login details",
+        "ids": [
+          "e11",
+          "e12",
+          "e15"
+        ]
+      },
+      {
+        "name": "Time left",
+        "ids": [
+          "e18"
+        ]
+      },
+      {
+        "name": "Face ID action buttons",
+        "ids": [
+          "e22",
+          "e25",
+          "e28"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e10"
+        ]
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e9"
+        ]
+      },
+      {
+        "name": "Detail list",
+        "ids": [
+          "e12",
+          "e15",
+          "e18"
+        ]
+      },
+      {
+        "name": "Label value pair",
+        "ids": [
+          "e12"
+        ]
+      },
+      {
+        "name": "Countdown badge",
+        "ids": [
+          "e20"
+        ]
+      },
+      {
+        "name": "Close icon button",
+        "ids": [
+          "e4"
+        ]
+      },
+      {
+        "name": "Face ID review button",
+        "ids": [
+          "e22"
+        ]
+      },
+      {
+        "name": "Face ID add button",
+        "ids": [
+          "e25"
+        ]
+      },
+      {
+        "name": "Deny button",
+        "ids": [
+          "e28"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

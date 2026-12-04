@@ -1,0 +1,87 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Bordered rounded box with a white fill and thin grey outline. It holds the title 'Add a login for npm' and the divided detail rows. Nothing sits outside its border.",
+      "usedBy": [
+        "Login details"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Small, muted, uppercase text heading 'Login' placed above the card frame, outside its border.",
+      "usedBy": [
+        "Login details"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Detail list",
+      "description": "Vertical stack of label and value rows separated by thin divider lines, shown inside the card frame. It contains the Site, Computer and Time left rows.",
+      "usedBy": [
+        "Login details"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label value pair",
+      "description": "One row with a muted grey label on the left and a bold dark value on the right, as in 'Site' and 'npmjs.com'. The Time left row uses the same label styling with a badge as its value.",
+      "usedBy": [
+        "Login details",
+        "Time left"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Countdown badge",
+      "description": "Small pill-shaped badge with a pale amber fill, thin amber border and bold amber text showing the remaining time '45s'.",
+      "usedBy": [
+        "Time left"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "Icon-only button with a thin border and rounded corners that shows an X glyph. It sits in the top bar of the dialog.",
+      "usedBy": [
+        "VaultAddLoginDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Face ID review button",
+      "description": "Full-width button with a pale amber fill, amber border and amber bold text 'Review with Face ID', with a face-scan icon before the label.",
+      "usedBy": [
+        "Face ID action buttons"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Face ID add button",
+      "description": "Button with a white fill, thin grey border, dark bold text 'Add with Face ID', and a check-mark icon before the label.",
+      "usedBy": [
+        "Face ID action buttons"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Deny button",
+      "description": "Button with a pale red fill, no visible border, dark red bold text 'Deny', and a ban-circle icon before the label.",
+      "usedBy": [
+        "Face ID action buttons"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

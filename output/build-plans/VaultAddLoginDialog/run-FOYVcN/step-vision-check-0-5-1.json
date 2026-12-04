@@ -1,0 +1,52 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Section heading\",\"description\":\"Small, muted, uppercase text heading 'Login' placed above the card frame, outside its border.\",\"contains\":[\"h2: Login\"],\"holdsWhole\":[\"h2\"]},{\"name\":\"Detail list\",\"description\":\"Vertical stack of label and value rows separated by thin divider lines, shown inside the card frame. It contains the Site, Computer and Time left rows.\",\"contains\":[\"span: Site\",\"span: npmjs.com\",\"span: Computer\",\"span: Studio Mac\",\"span: Time left\",\"span: 45s\"],\"holdsWhole\":[\"div\",\"div\",\"div\"]},{\"name\":\"Label value pair\",\"description\":\"One row with a muted grey label on the left and a bold dark value on the right, as in 'Site' and 'npmjs.com'. The Time left row uses the same label styling with a badge as its value.\",\"contains\":[\"span: Site\",\"span: npmjs.com\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Countdown badge\",\"description\":\"Small pill-shaped badge with a pale amber fill, thin amber border and bold amber text showing the remaining time '45s'.\",\"contains\":[\"span: 45s\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"Close icon button\",\"description\":\"Icon-only button with a thin border and rounded corners that shows an X glyph. It sits in the top bar of the dialog.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":3}]",
+    "images": [
+      "2c45a699114eba3ebc84d4a7a2b7f89d4a3f642caf2c1bb3f400403e8ac764d9",
+      "fbab2ab07463443d9de592324f9103c2d03732fb7509f176a2fc4781dff87c19",
+      "58c8adba5772923546267eb5132b531b3a5524c0eabf60c24350fdc86f1d0a02",
+      "083341db5b8ae71afb97292d3b5aaa998396f572fa9d14a35699f4fd8c39088e",
+      "9124d8da4d2c1e6976009874376648f8d7ed2a97f1e2f6ab2325b82f65eaebd6"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.5183558724666669
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Shows only the uppercase heading LOGIN above the card, complete with no neighbouring content."
+      },
+      {
+        "name": "Detail list",
+        "problem": "none",
+        "reason": "Shows the Site, Computer and Time left rows with their dividers inside the card, with no clipping or extra parts."
+      },
+      {
+        "name": "Label value pair",
+        "problem": "none",
+        "reason": "Shows one label and value row, Site with npmjs.com, with its divider; no other row or part is included."
+      },
+      {
+        "name": "Countdown badge",
+        "problem": "none",
+        "reason": "Shows the complete pill-shaped amber badge reading 45s with its border, uncut."
+      },
+      {
+        "name": "Close icon button",
+        "problem": "none",
+        "reason": "Shows the complete bordered rounded-square button with the X glyph, uncut and with no neighbouring elements."
+      }
+    ]
+  },
+  "validation": "passed"
+}
