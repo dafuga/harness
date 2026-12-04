@@ -31,7 +31,8 @@
 			{
 				"name": "isAntigravityClaude.model",
 				"type": "string | null",
-				"required": false
+				"required": false,
+				"description": "Tracker model identifier before effort is applied. Omit it when the run has no selected model."
 			},
 			{
 				"name": "ladderFrom.config",
@@ -84,7 +85,8 @@
 					{
 						"name": "isAntigravityClaude.model",
 						"type": "string | null",
-						"required": false
+						"required": false,
+						"description": "Tracker model identifier before effort is applied. Omit it when the run has no selected model."
 					}
 				],
 				"outputs": [
