@@ -36,12 +36,13 @@ export async function startThrowawayTracker(root: string, home: string) {
 			backupDirectory: join(directory, 'backups')
 		})
 	);
+	// Build children keep only an allowlisted environment, so each shim names the config itself.
+	const cli = `HARNESS_TRACKER_CONFIG="${config}" exec "${process.execPath}" "${join(root, 'src/cli/index.ts')}"`;
 	for (const [name, args] of [
 		['tracker', 'tracker '],
 		['harness', '']
 	]) {
-		const shim = `#!/bin/sh\nexec "${process.execPath}" "${join(root, 'src/cli/index.ts')}" ${args}"$@"\n`;
-		await writeFile(join(bin, name!), shim);
+		await writeFile(join(bin, name!), `#!/bin/sh\n${cli} ${args}"$@"\n`);
 		await chmod(join(bin, name!), 0o700);
 	}
 	const env = { HARNESS_TRACKER_CONFIG: config, PATH: `${bin}:${process.env.PATH}` };
