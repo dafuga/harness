@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /home/harness/.local/state/tracker/managed/b7b8c1abf7d00eae5a701afbe94913d0a9257378034e4b6af0de9432de3076b7/tmp/harness-snapshot-KPp6tk/source
+
+ ✓ test/plan-layout-components.test.ts (3 tests) 19234ms
+   ✓ plan drops top-bar, records layout slots and PhoneTabBar, and reuses layout ids across pages  9257ms
+   ✓ plan reuses an existing app layout component when present in the codebase  4713ms
+   ✓ checker fails when a page redraws a layout part or creates a duplicate layout component  5259ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  02:27:27
+   Duration  26.28s (transform 287ms, setup 265ms, collect 143ms, tests 19.23s, environment 0ms, prepare 51ms)
+
