@@ -10,7 +10,10 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('TextAction shows its design', () => {
-	const { body } = render(TextAction, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('TextAction shows the action label it is given', () => {
+	const tasks = render(TextAction, { props: { label: 'Open Tasks' } });
+	expect(visibleText(tasks.body)).toBe('Open Tasks');
+
+	const computers = render(TextAction, { props: { label: 'Open Computers' } });
+	expect(visibleText(computers.body)).toBe('Open Computers');
 });
