@@ -196,7 +196,11 @@ describe('repeated status badges against the approved artboard', () => {
 			style: { background: 'rgb(218,247,237)', colour: 'rgb(12,102,69)' }
 		};
 		const rows = [text('e179', 'Fine', fineLook), text('e184', 'Fine', fineLook)];
-		const wrong = seen({ paint: 'rgba(242, 84, 91, 0.12)', token: false }, [0, 0, 40, 20], 2);
+		const wrong = seen(
+			{ paint: { painted: [], unknown: [], ground: 'rgba(242, 84, 91, 0.12)' } },
+			[0, 0, 40, 20],
+			2
+		);
 		const fails = await judged({ rows }, { rows: [wrong, wrong] });
 		expect(fails).toEqual([
 			[
@@ -205,7 +209,17 @@ describe('repeated status badges against the approved artboard', () => {
 				'its background is rgba(242, 84, 91, 0.12)'
 			]
 		]);
-		const right = seen({ paint: 'rgba(29, 179, 125, 0.16)', token: true }, [0, 0, 40, 20], 2);
+		const right = seen(
+			{
+				paint: {
+					painted: ['--hx-color-success-soft'],
+					unknown: [],
+					ground: 'rgba(29, 179, 125, 0.16)'
+				}
+			},
+			[0, 0, 40, 20],
+			2
+		);
 		expect(await judged({ rows }, { rows: [right, right] })).toEqual([]);
 	});
 
