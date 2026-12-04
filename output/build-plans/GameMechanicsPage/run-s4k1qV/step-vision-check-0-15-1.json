@@ -1,0 +1,56 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Text input\",\"description\":\"An editable text field (role textbox) that displays and accepts text. In the mechanic entry card it holds the title 'Movement and collision' and the description 'Move independently from the view. Collect the key before passing the door.'\",\"contains\":[\"div: Movement and collision\",\"div: Move independently from the view. Collect the ke\"],\"holdsWhole\":[\"div\",\"div\"]},{\"name\":\"Tag chip\",\"description\":\"A small labeled tag (span) reading 'movement', shown in the title area of the mechanic entry card.\",\"contains\":[\"span: movement\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Value list\",\"description\":\"A list (role list) that groups the values for a label, such as 'x, y, choice' under Inputs or 'key-collected, door-opened' under Events.\",\"contains\":[\"span: x, y, choice\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Value list item\",\"description\":\"One repeated entry (role listitem) inside a value list, showing a value text such as 'x, y, choice' or 'key-collected, door-opened'.\",\"contains\":[\"span: x, y, choice\"],\"holdsWhole\":[\"span\"],\"enlarged\":4}]",
+    "images": [
+      "6c268d31feae13598167c846b9cf410c274f8b86b173e89f9d48da8015026021",
+      "0737179b38158084b3947884048ceab7106d5d212052ed21f6788191d2b943e6",
+      "94de5c93bdc7334235db7698c77557cffccfff2baab2cb1d524b0c5f4cfe6715",
+      "0ad7726f31b6593ac80e635c7a475b29b0d54d83600b844de502abbd8b3ef98a"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-15",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008407,
+    "minutes": 1.1328399069500001,
+    "usage": {
+      "input_tokens": 2987,
+      "output_tokens": 1084,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Text input",
+        "problem": "none",
+        "reason": "Both text fields are shown whole: the title 'Movement and collision' and the description 'Move independently from the view. Collect the key before passing the door.' The gap between them is the allowed omitted content, and nothing beside them is extra."
+      },
+      {
+        "name": "Tag chip",
+        "problem": "none",
+        "reason": "The full pill-shaped chip reading 'movement' is visible with its edges intact, and no other part is shown."
+      },
+      {
+        "name": "Value list",
+        "problem": "none",
+        "reason": "The crop shows the list container holding one intact 'x, y, choice' item. A single representative item is enough for a list that is not marked as a section, and no neighbouring content is shown."
+      },
+      {
+        "name": "Value list item",
+        "problem": "none",
+        "reason": "A single intact 'x, y, choice' chip is shown, with its full rounded outline and text visible and no other elements included."
+      }
+    ]
+  },
+  "validation": "passed"
+}

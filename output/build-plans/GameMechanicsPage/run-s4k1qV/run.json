@@ -1,0 +1,1496 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "GameMechanicsPage",
+    "designRevision": "839a9ffcb0a959320059dface3325686aa136be8",
+    "approvalItem": "g827j6sscg",
+    "imageFolder": "output/build-plans/GameMechanicsPage/run-s4k1qV",
+    "pictures": [
+      {
+        "name": "GameMechanicsPage",
+        "file": "artboard-0.png",
+        "sha256": "01bbd0ed22941a4edda92e609baf0332ccfa7e68e5098c012751ddacb15b715f",
+        "width": 1440,
+        "height": 680,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "6bcd9989af7ba3c823d2788c04b7c889c7a49ce96cc58dcc788037b7e6a36b32",
+        "width": 1440,
+        "height": 680,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-1.png",
+        "sha256": "375b22c94de10a570cb89796de8528b0951633d32e9ac703ded6fca9e4a1e0fa",
+        "width": 390,
+        "height": 69,
+        "x": 0,
+        "y": 1051
+      },
+      {
+        "name": "Top bar",
+        "file": "main-0.png",
+        "sha256": "6029ec7aad77830796afa2b48379a3d5c997501488246756ccb5898f8ae8790a",
+        "width": 1220,
+        "height": 73,
+        "x": 220,
+        "y": 0
+      },
+      {
+        "name": "View bar",
+        "file": "main-1.png",
+        "sha256": "7962d70c56d2b29ca09c6e40eb7e824e19ef5c87092eb58f891f31bf38933093",
+        "width": 1164,
+        "height": 99,
+        "x": 248,
+        "y": 88
+      },
+      {
+        "name": "Game section navigation",
+        "file": "main-2.png",
+        "sha256": "a3895c39da0c5247f9c24f565b07bd0bfcdb497d147cf3280957da4c8d720d1a",
+        "width": 308,
+        "height": 49,
+        "x": 248,
+        "y": 194
+      },
+      {
+        "name": "Mechanics section",
+        "file": "main-3.png",
+        "sha256": "525d7c2abbebf312979aabbe79c18015b94b36ea640a4cd24814e1552c500646",
+        "width": 1164,
+        "height": 335,
+        "x": 248,
+        "y": 250
+      },
+      {
+        "name": "Mechanic card",
+        "file": "main-4.png",
+        "sha256": "d76d360a415e14b2811c213bc448e0f9a406b17f101f35517bd1f6ca3f517a7a",
+        "width": 1164,
+        "height": 272,
+        "x": 248,
+        "y": 313
+      },
+      {
+        "name": "Add mechanic button",
+        "file": "main-5.png",
+        "sha256": "8d858ef41997326a77edd4f65abfd08509def8907a59c05d248020777658f157",
+        "width": 150,
+        "height": 47,
+        "x": 1262,
+        "y": 250
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-0.png",
+        "sha256": "4efa4c90b03b95a5f712c9a27902d73b916e186fcd2d6b5b8ae0b4dfe4b906d8",
+        "width": 368,
+        "height": 69,
+        "x": 265,
+        "y": 103
+      },
+      {
+        "name": "Dropdown button",
+        "file": "shared-1.png",
+        "sha256": "e016027734d90df2069b31fcb1095457d90f8c4a52f283d311df037a136fe1f4",
+        "width": 368,
+        "height": 47,
+        "x": 265,
+        "y": 125
+      },
+      {
+        "name": "Icon text button",
+        "file": "shared-2.png",
+        "sha256": "9a05f66eb2e966842517c5fdee6ad86e7fdac6c0b8859d30ad081bb25c1f94c2",
+        "width": 121,
+        "height": 47,
+        "x": 1224,
+        "y": 125
+      },
+      {
+        "name": "Icon only button",
+        "file": "shared-3.png",
+        "sha256": "a003122ae92bf3c798b63ed29fbca967c0d80d8c05ebf325689eaa3eeebfb2fa",
+        "width": 46,
+        "height": 47,
+        "x": 1349,
+        "y": 125
+      },
+      {
+        "name": "Tab button",
+        "file": "shared-4.png",
+        "sha256": "1515a2329337c2b3c0c584ad9cfdfc1cd1b54cf1cdb2adaf221163d9ffb7fcfa",
+        "width": 85,
+        "height": 37,
+        "x": 254,
+        "y": 200
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-5.png",
+        "sha256": "9acaaff6620c40022c4583e380789e976a56cac51abc096459e25912f4dc0ade",
+        "width": 509,
+        "height": 32,
+        "x": 248,
+        "y": 250
+      },
+      {
+        "name": "Mechanic entry card",
+        "file": "shared-6.png",
+        "sha256": "d76d360a415e14b2811c213bc448e0f9a406b17f101f35517bd1f6ca3f517a7a",
+        "width": 1164,
+        "height": 272,
+        "x": 248,
+        "y": 313
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-7.png",
+        "sha256": "d76d360a415e14b2811c213bc448e0f9a406b17f101f35517bd1f6ca3f517a7a",
+        "width": 1164,
+        "height": 272,
+        "x": 248,
+        "y": 313
+      },
+      {
+        "name": "Text input",
+        "file": "shared-8.png",
+        "sha256": "a4721803fca396f26f63d676c72d852f4fd0bb5d462e908f0dc65607044cab62",
+        "width": 1122,
+        "height": 146,
+        "x": 269,
+        "y": 355
+      },
+      {
+        "name": "Tag chip",
+        "file": "shared-9.png",
+        "sha256": "c8ff9dbaf40bf2436041797523ea4abb2d6452c0c0bfb5c919ed7636b6ff9729",
+        "width": 80,
+        "height": 31,
+        "x": 737,
+        "y": 363
+      },
+      {
+        "name": "Value list",
+        "file": "shared-10.png",
+        "sha256": "228fd145033bfb3376393017e6dad9e9354579481e08578edceeed6d15397627",
+        "width": 557,
+        "height": 35,
+        "x": 269,
+        "y": 531
+      },
+      {
+        "name": "Value list item",
+        "file": "shared-11.png",
+        "sha256": "dd5150d1d99987767860f5918b0aef9c73969fe02cb5bafb89add7319c44ee0f",
+        "width": 94,
+        "height": 35,
+        "x": 269,
+        "y": 531
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0029128,
+          "minutes": 1.6599614479166667,
+          "usage": {
+            "input_tokens": 7503,
+            "output_tokens": 4325,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0018226000000000002,
+          "minutes": 1.1569217097166669,
+          "usage": {
+            "input_tokens": 4316,
+            "output_tokens": 2782,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.007507,
+          "minutes": 1.7600167784666663,
+          "usage": {
+            "input_tokens": 4720,
+            "output_tokens": 14070,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0020825,
+          "minutes": 0.7603001534666672,
+          "usage": {
+            "input_tokens": 4725,
+            "output_tokens": 3220,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009609,
+          "minutes": 1.0188797374999994,
+          "usage": {
+            "input_tokens": 3619,
+            "output_tokens": 1198,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012392000000000002,
+          "minutes": 1.1056735854166677,
+          "usage": {
+            "input_tokens": 4457,
+            "output_tokens": 1587,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008407,
+          "minutes": 1.1328399069500001,
+          "usage": {
+            "input_tokens": 2987,
+            "output_tokens": 1084,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0016115,
+          "minutes": 1.3476642520833333,
+          "usage": {
+            "input_tokens": 3730,
+            "output_tokens": 2477,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 9.942257571516668,
+      "costUsd": 0.0189772,
+      "artboard": "designs/game-mechanics-page/Desktop.html",
+      "artboardBlob": "83df0add28ce9d87985d76d4dcf2e36a8f4a6a9d"
+    },
+    "main": [
+      {
+        "name": "GameMechanicsPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Top bar",
+        "description": "Page top bar with a back link labeled \"← Back to project\" and the \"Game Views\" heading.",
+        "usedBy": [
+          "GameMechanicsPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "View bar",
+        "description": "Bar showing the current view (\"The courtyard\") with a view picker, a \"New view\" button, and a view settings icon button.",
+        "usedBy": [
+          "GameMechanicsPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Game section navigation",
+        "description": "Navigation row with three tabs for the game sections: Preview, Checkpoints, and Mechanics.",
+        "usedBy": [
+          "GameMechanicsPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Mechanics section",
+        "description": "Mechanics page content with the \"Mechanics\" heading, a note that the rules apply in every view and do not change checkpoints, and the list of mechanic cards.",
+        "usedBy": [
+          "GameMechanicsPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Mechanic card",
+        "description": "Repeated card for one mechanic. Shows an editable title with a movement tag and a Remove button, an editable description, and read-only Inputs and Events lists.",
+        "usedBy": [
+          "GameMechanicsPage"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Add mechanic button",
+        "description": "Button labeled \"Add mechanic\" with a plus icon that adds a new mechanic to the Mechanics section.",
+        "usedBy": [
+          "GameMechanicsPage"
+        ],
+        "image": "main-5.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Label value pair",
+        "description": "A label span paired with a value element. In the View bar, the 'View' label is paired with the view dropdown button showing 'The courtyard'. In the Mechanic entry card, the 'Inputs' and 'Events' labels are each paired with a value list.",
+        "usedBy": [
+          "View bar",
+          "Mechanic entry card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Dropdown button",
+        "description": "A button that shows the currently selected view name, 'The courtyard', with a 16x16 icon, and works as the View bar's view picker. Full width of its label pair, 40 tall.",
+        "usedBy": [
+          "View bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Icon text button",
+        "description": "A button with a 16x16 icon and a text label. Instances read 'New view' and 'Add mechanic' (the add buttons) and 'Remove' (in the mechanic card).",
+        "usedBy": [
+          "Add mechanic button",
+          "View bar",
+          "Mechanic entry card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Icon only button",
+        "description": "A 40x40 button that shows only a 16x16 icon with no visible text. Its accessible label is 'View settings'.",
+        "usedBy": [
+          "View bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Tab button",
+        "description": "A text button for one game section, shown as 'Preview', 'Checkpoints' and 'Mechanics' in the Game section navigation. Each is 32 tall.",
+        "usedBy": [
+          "Game section navigation"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "An h2 heading that titles a page section. In the Mechanics section it reads 'Mechanics'.",
+        "usedBy": [
+          "Mechanics section"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Mechanic entry card",
+        "description": "A card built from the card frame that holds one mechanic. It shows a title text input with a movement tag, a description text input, an Inputs value row, an Events value row, and a Remove button.",
+        "usedBy": [
+          "Mechanics section"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "The bordered or filled box around a block of content. In the Mechanics section it wraps a single mechanic's title, description, inputs and events.",
+        "usedBy": [
+          "Mechanic entry card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Text input",
+        "description": "An editable text field (role textbox) that displays and accepts text. In the mechanic entry card it holds the title 'Movement and collision' and the description 'Move independently from the view. Collect the key before passing the door.'",
+        "usedBy": [
+          "Mechanic entry card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Tag chip",
+        "description": "A small labeled tag (span) reading 'movement', shown in the title area of the mechanic entry card.",
+        "usedBy": [
+          "Mechanic entry card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      },
+      {
+        "name": "Value list",
+        "description": "A list (role list) that groups the values for a label, such as 'x, y, choice' under Inputs or 'key-collected, door-opened' under Events.",
+        "usedBy": [
+          "Mechanic entry card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-10.png"
+      },
+      {
+        "name": "Value list item",
+        "description": "One repeated entry (role listitem) inside a value list, showing a value text such as 'x, y, choice' or 'key-collected, door-opened'.",
+        "usedBy": [
+          "Value list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-11.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Game mechanics API client",
+        "description": "Reads the game's mechanics list and sends create, update and remove requests for the mechanics that apply across every view.",
+        "usedBy": [
+          "Game mechanics store",
+          "Mechanic edit actions"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Game mechanics store",
+        "description": "Holds the game's mechanics list with loading and last complete state, and applies changes returned by the API client.",
+        "usedBy": [
+          "Mechanics section",
+          "Mechanic list helper"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Game views selection store",
+        "description": "Lists the game's views, tracks the selected view from the view bar, and keeps the active game section (Preview, Checkpoints, Mechanics).",
+        "usedBy": [
+          "View bar",
+          "Game section navigation"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Mechanic list helper",
+        "description": "Pure helpers that order mechanics, split and join comma-separated inputs and events, and validate title and description before saving.",
+        "usedBy": [
+          "Mechanic edit actions",
+          "Mechanics section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Mechanic edit actions",
+        "description": "Add, edit and remove mechanic actions that validate input with the list helper and call the store to persist changes.",
+        "usedBy": [
+          "Add mechanic button",
+          "Mechanics section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Game views page loader",
+        "description": "Reads the game and project from the route, loads views and mechanics on entry, and provides the back-to-project target.",
+        "usedBy": [
+          "Game views page"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Page API context",
+        "description": "Retrieves the page-scoped API service through Svelte context so the mechanics API client shares the signed-in session.",
+        "usedBy": [
+          "Game mechanics API client",
+          "Game views page loader"
+        ],
+        "repoPath": "packages/hub/src/routes/browserContext.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "GameMechanicsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 680
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 680
+        },
+        "artboard": "designs/game-mechanics-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 680
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "GameMechanicsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e51",
+        "rect": {
+          "x": 0,
+          "y": 1051,
+          "width": 390,
+          "height": 69
+        },
+        "viewport": {
+          "width": 390,
+          "height": 1120
+        },
+        "artboard": "designs/game-mechanics-page/Phone.html",
+        "artboardIndex": 1,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "GameMechanicsPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full-page screenshot shows the sidebar, top bar, view bar, section tabs, and the Mechanics section with its card. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "01bbd0ed22941a4edda92e609baf0332ccfa7e68e5098c012751ddacb15b715f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "6bcd9989af7ba3c823d2788c04b7c889c7a49ce96cc58dcc788037b7e6a36b32"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e51.",
+        "sha256": "375b22c94de10a570cb89796de8528b0951633d32e9ac703ded6fca9e4a1e0fa"
+      },
+      {
+        "name": "Top bar",
+        "image": "main-0.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the \"← Back to project\" link and the \"Game Views\" heading, which together make up the header, with no extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6029ec7aad77830796afa2b48379a3d5c997501488246756ccb5898f8ae8790a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "View bar",
+        "image": "main-1.png",
+        "elementIds": [
+          "e55"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the View label, the \"The courtyard\" picker, the \"New view\" button, and the settings icon button, all within the bar's full border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7962d70c56d2b29ca09c6e40eb7e824e19ef5c87092eb58f891f31bf38933093",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Game section navigation",
+        "image": "main-2.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete three-tab row (Preview, Checkpoints, Mechanics) inside its container, with nothing extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a3895c39da0c5247f9c24f565b07bd0bfcdb497d147cf3280957da4c8d720d1a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Mechanics section",
+        "image": "main-3.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Mechanics heading, the note, the Add mechanic button, and the complete mechanic card with its title, description, inputs, and events. The \"Add mechanic\" button is part of the section's own header row, so it is not extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "525d7c2abbebf312979aabbe79c18015b94b36ea640a4cd24814e1552c500646",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Mechanic card",
+        "image": "main-4.png",
+        "elementIds": [
+          "e82"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one complete card with its outline on all sides, the Title with movement tag and Remove button, the Description, and the Inputs and Events lists.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d76d360a415e14b2811c213bc448e0f9a406b17f101f35517bd1f6ca3f517a7a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Add mechanic button",
+        "image": "main-5.png",
+        "elementIds": [
+          "e79"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole enlarged button with its rounded border on every side, the plus icon, and the 'Add mechanic' label, with no extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8d858ef41997326a77edd4f65abfd08509def8907a59c05d248020777658f157",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e56"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'View' label above the complete dropdown with its chevron and 'The courtyard' value, with the right and bottom edges visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4efa4c90b03b95a5f712c9a27902d73b916e186fcd2d6b5b8ae0b4dfe4b906d8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Dropdown button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full dropdown button with its border, the 'The courtyard' text, and the chevron icon, with no neighbouring label included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e016027734d90df2069b31fcb1095457d90f8c4a52f283d311df037a136fe1f4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon text button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e63"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete yellow 'New view' button with its plus icon and label, with the rounded edges intact on all sides.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9a05f66eb2e966842517c5fdee6ad86e7fdac6c0b8859d30ad081bb25c1f94c2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon only button",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole square button with its rounded border and a single small sun-like icon, with no text or neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a003122ae92bf3c798b63ed29fbca967c0d80d8c05ebf325689eaa3eeebfb2fa",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Tab button",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e71"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the 'Preview' label centred on its light button background, with the button's rounded edges visible and nothing from other tabs.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1515a2329337c2b3c0c584ad9cfdfc1cd1b54cf1cdb2adaf221163d9ffb7fcfa",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows only the bold 'Mechanics' heading on its beige band, with the full text visible and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9acaaff6620c40022c4583e380789e976a56cac51abc096459e25912f4dc0ade",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Mechanic entry card",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e82"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full card: title input with movement tag, Remove button, description, Inputs and Events rows, with its border visible on all sides.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d76d360a415e14b2811c213bc448e0f9a406b17f101f35517bd1f6ca3f517a7a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e82"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete bordered card around the single mechanic's title, description, inputs and events, with its outer edges visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d76d360a415e14b2811c213bc448e0f9a406b17f101f35517bd1f6ca3f517a7a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text input",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e87",
+          "e94"
+        ],
+        "separate": true,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both text fields are shown whole: the title 'Movement and collision' and the description 'Move independently from the view. Collect the key before passing the door.' The gap between them is the allowed omitted content, and nothing beside them is extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a4721803fca396f26f63d676c72d852f4fd0bb5d462e908f0dc65607044cab62",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Tag chip",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e88"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full pill-shaped chip reading 'movement' is visible with its edges intact, and no other part is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c8ff9dbaf40bf2436041797523ea4abb2d6452c0c0bfb5c919ed7636b6ff9729",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Value list",
+        "image": "shared-10.png",
+        "elementIds": [
+          "e98"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the list container holding one intact 'x, y, choice' item. A single representative item is enough for a list that is not marked as a section, and no neighbouring content is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "228fd145033bfb3376393017e6dad9e9354579481e08578edceeed6d15397627",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Value list item",
+        "image": "shared-11.png",
+        "elementIds": [
+          "e99"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "A single intact 'x, y, choice' chip is shown, with its full rounded outline and text visible and no other elements included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dd5150d1d99987767860f5918b0aef9c73969fe02cb5bafb89add7319c44ee0f",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 21,
+    "layout": 2,
+    "main": 7,
+    "shared": 12,
+    "behaviors": 7,
+    "chargedAttempts": 8
+  },
+  "inputs": {
+    "manifest": "designs/pages/GameMechanicsPage.json",
+    "artboards": [
+      {
+        "name": "Game Views: desktop",
+        "path": "designs/game-mechanics-page/Desktop.html",
+        "blob": "83df0add28ce9d87985d76d4dcf2e36a8f4a6a9d"
+      },
+      {
+        "name": "Game Views: phone",
+        "path": "designs/game-mechanics-page/Phone.html",
+        "blob": "8ccaf8f91838be6e3e36b3f4a419c12cf52c6c25"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Game mechanics API client",
+          "description": "Reads the game's mechanics list and sends create, update and remove requests for the mechanics that apply across every view.",
+          "usedBy": [
+            "Game mechanics store",
+            "Mechanic edit actions"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Game mechanics store",
+          "description": "Holds the game's mechanics list with loading and last complete state, and applies changes returned by the API client.",
+          "usedBy": [
+            "Mechanics section",
+            "Mechanic list helper"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Game views selection store",
+          "description": "Lists the game's views, tracks the selected view from the view bar, and keeps the active game section (Preview, Checkpoints, Mechanics).",
+          "usedBy": [
+            "View bar",
+            "Game section navigation"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Mechanic list helper",
+          "description": "Pure helpers that order mechanics, split and join comma-separated inputs and events, and validate title and description before saving.",
+          "usedBy": [
+            "Mechanic edit actions",
+            "Mechanics section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Mechanic edit actions",
+          "description": "Add, edit and remove mechanic actions that validate input with the list helper and call the store to persist changes.",
+          "usedBy": [
+            "Add mechanic button",
+            "Mechanics section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Game views page loader",
+          "description": "Reads the game and project from the route, loads views and mechanics on entry, and provides the back-to-project target.",
+          "usedBy": [
+            "Game views page"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Page API context",
+          "description": "Retrieves the page-scoped API service through Svelte context so the mechanics API client shares the signed-in session.",
+          "usedBy": [
+            "Game mechanics API client",
+            "Game views page loader"
+          ],
+          "repoPath": "packages/hub/src/routes/browserContext.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Top bar",
+          "description": "Page top bar with a back link labeled \"← Back to project\" and the \"Game Views\" heading."
+        },
+        {
+          "name": "View bar",
+          "description": "Bar showing the current view (\"The courtyard\") with a view picker, a \"New view\" button, and a view settings icon button."
+        },
+        {
+          "name": "Game section navigation",
+          "description": "Navigation row with three tabs for the game sections: Preview, Checkpoints, and Mechanics."
+        },
+        {
+          "name": "Mechanics section",
+          "description": "Mechanics page content with the \"Mechanics\" heading, a note that the rules apply in every view and do not change checkpoints, and the list of mechanic cards."
+        },
+        {
+          "name": "Mechanic card",
+          "description": "Repeated card for one mechanic. Shows an editable title with a movement tag and a Remove button, an editable description, and read-only Inputs and Events lists."
+        },
+        {
+          "name": "Add mechanic button",
+          "description": "Button labeled \"Add mechanic\" with a plus icon that adds a new mechanic to the Mechanics section."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Label value pair",
+          "description": "A label span paired with a value element. In the View bar, the 'View' label is paired with the view dropdown button showing 'The courtyard'. In the Mechanic entry card, the 'Inputs' and 'Events' labels are each paired with a value list.",
+          "usedBy": [
+            "View bar",
+            "Mechanic entry card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Dropdown button",
+          "description": "A button that shows the currently selected view name, 'The courtyard', with a 16x16 icon, and works as the View bar's view picker. Full width of its label pair, 40 tall.",
+          "usedBy": [
+            "View bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Icon text button",
+          "description": "A button with a 16x16 icon and a text label. Instances read 'New view' and 'Add mechanic' (the add buttons) and 'Remove' (in the mechanic card).",
+          "usedBy": [
+            "Add mechanic button",
+            "View bar",
+            "Mechanic entry card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Icon only button",
+          "description": "A 40x40 button that shows only a 16x16 icon with no visible text. Its accessible label is 'View settings'.",
+          "usedBy": [
+            "View bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Tab button",
+          "description": "A text button for one game section, shown as 'Preview', 'Checkpoints' and 'Mechanics' in the Game section navigation. Each is 32 tall.",
+          "usedBy": [
+            "Game section navigation"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "An h2 heading that titles a page section. In the Mechanics section it reads 'Mechanics'.",
+          "usedBy": [
+            "Mechanics section"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Mechanic entry card",
+          "description": "A card built from the card frame that holds one mechanic. It shows a title text input with a movement tag, a description text input, an Inputs value row, an Events value row, and a Remove button.",
+          "usedBy": [
+            "Mechanics section"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "The bordered or filled box around a block of content. In the Mechanics section it wraps a single mechanic's title, description, inputs and events.",
+          "usedBy": [
+            "Mechanic entry card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Text input",
+          "description": "An editable text field (role textbox) that displays and accepts text. In the mechanic entry card it holds the title 'Movement and collision' and the description 'Move independently from the view. Collect the key before passing the door.'",
+          "usedBy": [
+            "Mechanic entry card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Tag chip",
+          "description": "A small labeled tag (span) reading 'movement', shown in the title area of the mechanic entry card.",
+          "usedBy": [
+            "Mechanic entry card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Value list",
+          "description": "A list (role list) that groups the values for a label, such as 'x, y, choice' under Inputs or 'key-collected, door-opened' under Events.",
+          "usedBy": [
+            "Mechanic entry card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Value list item",
+          "description": "One repeated entry (role listitem) inside a value list, showing a value text such as 'x, y, choice' or 'key-collected, door-opened'.",
+          "usedBy": [
+            "Value list"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "GameMechanicsPage",
+      "file": "artboard-0.png",
+      "sha256": "01bbd0ed22941a4edda92e609baf0332ccfa7e68e5098c012751ddacb15b715f",
+      "width": 1440,
+      "height": 680,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "6bcd9989af7ba3c823d2788c04b7c889c7a49ce96cc58dcc788037b7e6a36b32",
+      "width": 1440,
+      "height": 680,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-1.png",
+      "sha256": "375b22c94de10a570cb89796de8528b0951633d32e9ac703ded6fca9e4a1e0fa",
+      "width": 390,
+      "height": 69,
+      "x": 0,
+      "y": 1051
+    },
+    {
+      "name": "Top bar",
+      "file": "main-0.png",
+      "sha256": "6029ec7aad77830796afa2b48379a3d5c997501488246756ccb5898f8ae8790a",
+      "width": 1220,
+      "height": 73,
+      "x": 220,
+      "y": 0
+    },
+    {
+      "name": "View bar",
+      "file": "main-1.png",
+      "sha256": "7962d70c56d2b29ca09c6e40eb7e824e19ef5c87092eb58f891f31bf38933093",
+      "width": 1164,
+      "height": 99,
+      "x": 248,
+      "y": 88
+    },
+    {
+      "name": "Game section navigation",
+      "file": "main-2.png",
+      "sha256": "a3895c39da0c5247f9c24f565b07bd0bfcdb497d147cf3280957da4c8d720d1a",
+      "width": 308,
+      "height": 49,
+      "x": 248,
+      "y": 194
+    },
+    {
+      "name": "Mechanics section",
+      "file": "main-3.png",
+      "sha256": "525d7c2abbebf312979aabbe79c18015b94b36ea640a4cd24814e1552c500646",
+      "width": 1164,
+      "height": 335,
+      "x": 248,
+      "y": 250
+    },
+    {
+      "name": "Mechanic card",
+      "file": "main-4.png",
+      "sha256": "d76d360a415e14b2811c213bc448e0f9a406b17f101f35517bd1f6ca3f517a7a",
+      "width": 1164,
+      "height": 272,
+      "x": 248,
+      "y": 313
+    },
+    {
+      "name": "Add mechanic button",
+      "file": "main-5.png",
+      "sha256": "8d858ef41997326a77edd4f65abfd08509def8907a59c05d248020777658f157",
+      "width": 150,
+      "height": 47,
+      "x": 1262,
+      "y": 250
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-0.png",
+      "sha256": "4efa4c90b03b95a5f712c9a27902d73b916e186fcd2d6b5b8ae0b4dfe4b906d8",
+      "width": 368,
+      "height": 69,
+      "x": 265,
+      "y": 103
+    },
+    {
+      "name": "Dropdown button",
+      "file": "shared-1.png",
+      "sha256": "e016027734d90df2069b31fcb1095457d90f8c4a52f283d311df037a136fe1f4",
+      "width": 368,
+      "height": 47,
+      "x": 265,
+      "y": 125
+    },
+    {
+      "name": "Icon text button",
+      "file": "shared-2.png",
+      "sha256": "9a05f66eb2e966842517c5fdee6ad86e7fdac6c0b8859d30ad081bb25c1f94c2",
+      "width": 121,
+      "height": 47,
+      "x": 1224,
+      "y": 125
+    },
+    {
+      "name": "Icon only button",
+      "file": "shared-3.png",
+      "sha256": "a003122ae92bf3c798b63ed29fbca967c0d80d8c05ebf325689eaa3eeebfb2fa",
+      "width": 46,
+      "height": 47,
+      "x": 1349,
+      "y": 125
+    },
+    {
+      "name": "Tab button",
+      "file": "shared-4.png",
+      "sha256": "1515a2329337c2b3c0c584ad9cfdfc1cd1b54cf1cdb2adaf221163d9ffb7fcfa",
+      "width": 85,
+      "height": 37,
+      "x": 254,
+      "y": 200
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-5.png",
+      "sha256": "9acaaff6620c40022c4583e380789e976a56cac51abc096459e25912f4dc0ade",
+      "width": 509,
+      "height": 32,
+      "x": 248,
+      "y": 250
+    },
+    {
+      "name": "Mechanic entry card",
+      "file": "shared-6.png",
+      "sha256": "d76d360a415e14b2811c213bc448e0f9a406b17f101f35517bd1f6ca3f517a7a",
+      "width": 1164,
+      "height": 272,
+      "x": 248,
+      "y": 313
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-7.png",
+      "sha256": "d76d360a415e14b2811c213bc448e0f9a406b17f101f35517bd1f6ca3f517a7a",
+      "width": 1164,
+      "height": 272,
+      "x": 248,
+      "y": 313
+    },
+    {
+      "name": "Text input",
+      "file": "shared-8.png",
+      "sha256": "a4721803fca396f26f63d676c72d852f4fd0bb5d462e908f0dc65607044cab62",
+      "width": 1122,
+      "height": 146,
+      "x": 269,
+      "y": 355
+    },
+    {
+      "name": "Tag chip",
+      "file": "shared-9.png",
+      "sha256": "c8ff9dbaf40bf2436041797523ea4abb2d6452c0c0bfb5c919ed7636b6ff9729",
+      "width": 80,
+      "height": 31,
+      "x": 737,
+      "y": 363
+    },
+    {
+      "name": "Value list",
+      "file": "shared-10.png",
+      "sha256": "228fd145033bfb3376393017e6dad9e9354579481e08578edceeed6d15397627",
+      "width": 557,
+      "height": 35,
+      "x": 269,
+      "y": 531
+    },
+    {
+      "name": "Value list item",
+      "file": "shared-11.png",
+      "sha256": "dd5150d1d99987767860f5918b0aef9c73969fe02cb5bafb89add7319c44ee0f",
+      "width": 94,
+      "height": 35,
+      "x": 269,
+      "y": 531
+    }
+  ]
+}
