@@ -25,7 +25,8 @@
 				return inviteActions;
 			}
 		},
-		HubSettingsHomePage: { title: 'Settings', variant: 'page' }
+		HubSettingsHomePage: { title: 'Settings', variant: 'page' },
+		PrivateTakeoverDialog: { title: 'The agent needs you to enter a password', variant: 'takeover' }
 	};
 </script>
 
@@ -43,7 +44,7 @@
 		subtitle?: string;
 		actions?: Snippet;
 		leading?: Snippet;
-		variant?: 'panel' | 'dialog' | 'page' | 'title' | 'toolbar';
+		variant?: 'panel' | 'dialog' | 'page' | 'title' | 'toolbar' | 'takeover';
 	} = $props();
 </script>
 
@@ -146,7 +147,20 @@
 		font-weight: calc((var(--hx-style-weight-semibold) + var(--hx-style-weight-bold)) / 2);
 		line-height: normal;
 	}
+	.page-header[data-variant='takeover'] {
+		padding: var(--hx-space-24) var(--hx-space-24) 0;
+		border-bottom: 0;
+		background: var(--hx-color-surface);
+	}
+	.page-header[data-variant='takeover'] .page-header-title {
+		font-size: var(--hx-type-size-xl);
+		font-weight: calc((var(--hx-style-weight-semibold) + var(--hx-style-weight-bold)) / 2);
+		line-height: var(--hx-space-26);
+	}
 	@media (max-width: 600px) {
+		.page-header[data-variant='takeover'] {
+			padding: var(--hx-space-24) var(--hx-space-18) 0;
+		}
 		.page-header[data-variant='title'] .page-header-title {
 			font-size: var(--hx-type-size-xl);
 			font-weight: var(--hx-style-weight-bold);
