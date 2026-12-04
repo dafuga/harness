@@ -1,7 +1,10 @@
 // @harness-uid u_kw7hf3onif
-import { writeFile } from 'node:fs/promises';
+import { readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
+import type { RenderedItem } from './designCropCandidates.types';
+import { EvidenceTreeAdapter } from '../../../adapters/verification-evidence/EvidenceTreeAdapter';
+import { ExpectedCliError } from '../../../core/errors';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 export async function inspectPlanBoard<T>(
 	root: string,
@@ -49,7 +52,7 @@ export async function saveRenderedArtboard(
 	primary: {
 		html: string;
 		viewport: { width: number; height: number };
-		elements: unknown;
+		elements: RenderedItem[];
 		picture: { file: string };
 	}
 ) {
@@ -64,4 +67,44 @@ export async function saveRenderedArtboard(
 	await writeFile(join(run, 'artboard-0.html'), primary.html);
 	await writeFile(join(run, 'artboard-render.json'), JSON.stringify(meta, null, 2) + '\n');
 	await writeFile(join(run, 'elements.json'), JSON.stringify(primary.elements, null, 2) + '\n');
+}
+export const planWorkflow = [
+	{ step: 0, operation: 'Load approved design', executor: 'code' },
+	{ step: 1, operation: 'Infer non-visual needs', executor: 'model' },
+	{ step: 2, operation: 'Identify page sections', executor: 'model' },
+	{ step: 3, operation: 'Compare shared designs', executor: 'model' },
+	{
+		step: 4,
+		operation: 'Select design elements and crop their exact union',
+		executor: 'text model and code'
+	},
+	{ step: 5, operation: 'Render tables', executor: 'code' },
+	{
+		step: 6,
+		operation: 'Check picture content and final tables',
+		executor: 'code and vision model'
+	}
+];
+
+/** Publishes the generated plan directory onto refs/harness/build-plans/<commit>. */
+export async function publishRun(root: string, run: string, imageFolder: string) {
+	const store = new EvidenceTreeAdapter(root);
+	const source = await store.git.run(['rev-parse', 'HEAD']);
+	const names = await readdir(run);
+	const files = names.map((name) => ({
+		path: imageFolder + '/' + name,
+		content: { file: join(run, name) }
+	}));
+	const commit = await store.commit({
+		parents: [source],
+		files,
+		message: 'chore: publish command-generated design plan'
+	});
+	const ref = 'refs/harness/build-plans/' + commit;
+	if (!(await store.advance(ref, commit, undefined)))
+		throw new ExpectedCliError('Could not publish the generated plan evidence.');
+	await writeFile(
+		join(run, 'publication.json'),
+		JSON.stringify({ source, commit, ref, imageFolder }, null, 2) + '\n'
+	);
 }

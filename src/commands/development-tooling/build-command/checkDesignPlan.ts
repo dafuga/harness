@@ -6,6 +6,8 @@ import { ExpectedCliError } from '../../../core/errors';
 import { sharedCropFault } from './sharedPartCrop';
 import { partPictureFault } from './partPictureFault';
 import { duplicatePictureFault } from './duplicatePartPicture';
+import { layoutPlanFault } from './layoutPlanFault';
+import { modulePlanFault } from './modulePlanFault';
 import type { CheckInput, Visual } from './checkDesignPlan.types';
 import type { Elements } from './designCropCandidates.types';
 function stepOrder(plan: CheckInput) {
@@ -28,6 +30,21 @@ async function readBack(run: string, tableText: string, rows: string[]) {
 	)
 		throw new ExpectedCliError('Final table failed readback.');
 }
+function plannedRowFiles(plan: CheckInput) {
+	const layouts = plan.layout ?? [];
+	return [
+		...(plan.main[0] ? [plan.main[0].image] : []),
+		...layouts.map((l) => l.image),
+		...plan.main.slice(1).map((p) => p.image),
+		...plan.shared.map((p) => p.image)
+	];
+}
+function checkPlanPolicies(plan: CheckInput, visual: Visual[]) {
+	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
+		throw new ExpectedCliError('Invalid design library decision.');
+	const planFault = layoutPlanFault(plan, visual) ?? modulePlanFault(plan);
+	if (planFault) throw new ExpectedCliError(planFault);
+}
 export async function checkDesignPlan(
 	run: string,
 	plan: CheckInput,
@@ -36,15 +53,14 @@ export async function checkDesignPlan(
 ) {
 	stepOrder(plan);
 	const primary = plan.pictures[0];
-	const rows = [...plan.main, ...plan.shared].map((p) => p.image);
+	const rows = plannedRowFiles(plan);
 	if (!primary || rows.length !== plan.pictures.length || new Set(rows).size !== rows.length)
 		throw new ExpectedCliError('A visual row lacks a unique picture.');
-	await verifyPictures(run, plan.pictures, rows);
+	await verifyPictures(run, plan, rows);
 	if (visual.length !== rows.length || plan.pictures.some((p, i) => !verifiedCrop(visual[i], p)))
 		throw new ExpectedCliError('Missing or rejected crop content verdict.');
 	await checkPartCrops(run, plan, visual);
-	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
-		throw new ExpectedCliError('Invalid design library decision.');
+	checkPlanPolicies(plan, visual);
 	await readBack(run, tableText, rows);
 	const total = plan.generation.steps.reduce((sum, s) => sum + s.costUsd, 0);
 	if (total !== plan.generation.costUsd)
@@ -53,6 +69,7 @@ export async function checkDesignPlan(
 		passed: true,
 		visual,
 		pictures: rows.length,
+		layout: (plan.layout ?? []).length,
 		main: plan.main.length,
 		shared: plan.shared.length,
 		behaviors: plan.data.length,
@@ -69,7 +86,8 @@ async function checkPartCrops(run: string, plan: CheckInput, visual: Visual[]) {
 	const shared = new Set(plan.shared.map((p) => p.image));
 	const board = plan.pictures[0];
 	for (const [i, p] of plan.pictures.entries()) {
-		const { elementIds: ids = [], separate } = visual[i];
+		const { elementIds: ids = [], separate, backdrop } = visual[i];
+		if (backdrop) continue;
 		const part = { ...p, ids, separate };
 		const many = shared.has(p.file) ? sharedCropFault(part, board, elements) : undefined;
 		const fault = many ?? partPictureFault(elements, part, board);
@@ -78,17 +96,19 @@ async function checkPartCrops(run: string, plan: CheckInput, visual: Visual[]) {
 	const duplicate = duplicatePictureFault(plan);
 	if (duplicate) throw new ExpectedCliError(duplicate);
 }
-async function verifyPictures(run: string, pictures: CheckInput['pictures'], rows: string[]) {
-	const primary = pictures[0];
-	for (const p of pictures) {
+async function verifyPictures(run: string, plan: CheckInput, rows: string[]) {
+	const primary = plan.pictures[0];
+	const layoutBounds = new Map((plan.layout ?? []).map((l) => [l.image, l.viewport]));
+	for (const p of plan.pictures) {
 		const bytes = await readFile(join(run, p.file));
-		if (!validPicture(p, primary, bytes, rows))
+		const bounds = layoutBounds.get(p.file) ?? primary;
+		if (!validPicture(p, bounds, bytes, rows))
 			throw new ExpectedCliError('Invalid final crop ' + p.file);
 	}
 }
 function validPicture(
 	p: CheckInput['pictures'][number],
-	primary: CheckInput['pictures'][number],
+	bounds: { width: number; height: number },
 	bytes: Buffer,
 	rows: string[]
 ) {
@@ -96,8 +116,8 @@ function validPicture(
 		!rows.includes(p.file) ||
 		p.x < 0 ||
 		p.y < 0 ||
-		p.x + p.width > primary.width ||
-		p.y + p.height > primary.height ||
+		p.x + p.width > bounds.width ||
+		p.y + p.height > bounds.height ||
 		bytes.readUInt32BE(16) !== p.width ||
 		bytes.readUInt32BE(20) !== p.height ||
 		createHash('sha256').update(bytes).digest('hex') !== p.sha256
