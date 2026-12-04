@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-view-spec-dialog-flow",
+	"uid": "u_5suu4gt7uy",
 	"kind": "component",
 	"title": "HubViewSpecDialogFlow",
-	"responsibility": "Owns the HubViewSpecDialogFlow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows the spec's ordered flow as labeled steps joined by directional arrows.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -22,31 +23,35 @@
 		"symbols": ["HubViewSpecDialogFlow", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubViewSpecDialogFlow.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Heading displayed above the flow."
 			},
 			{
 				"name": "HubViewSpecDialogFlow.steps",
 				"type": "string[]",
-				"required": true
+				"required": true,
+				"description": "Step labels in display order."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubViewSpecDialogFlow",
-				"type": "markup"
+				"type": "markup",
+				"description": "A heading and one shared chip per step, with a decorative arrow between adjacent chips."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Heading and step labels used by the build tester for the approved Flow crop."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

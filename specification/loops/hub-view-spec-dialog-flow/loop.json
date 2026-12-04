@@ -2,7 +2,7 @@
 	"name": "hub-view-spec-dialog-flow",
 	"goal": "Admit the reviewed Hub View Spec dialog Flow section by passing the shared Styles and unit contract checks with its existing visual behavior.",
 	"createdAt": "2026-12-04T17:22:09.263Z",
-	"updatedAt": "2026-12-04T17:22:58.633Z",
+	"updatedAt": "2026-12-04T17:26:00.639Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T17:25:58.367Z",
+			"evidence": "Immutable failing test checkpoint 48a03c1317. The existing responsive Styles gate reported the Flow 600px threshold on the unrepaired component."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T17:26:00.639Z",
+			"evidence": "Document the existing 600px width in the Styles catalog, calculate the title line height from existing type tokens, and declare the Flow contract with a stable uid."
 		},
 		{
 			"id": "green",

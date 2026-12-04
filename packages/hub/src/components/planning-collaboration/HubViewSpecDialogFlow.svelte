@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_5suu4gt7uy -->
 <script module lang="ts">
 	export const example = {
 		title: 'Flow',
@@ -43,7 +44,7 @@
 		margin: 0 0 var(--hx-space-8);
 		font-size: var(--hx-type-size-sm);
 		font-weight: var(--hx-style-weight-semibold);
-		line-height: 21px;
+		line-height: var(--hx-style-leading-body-small);
 		color: var(--hx-color-text-dialog);
 		white-space: nowrap;
 	}
