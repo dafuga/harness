@@ -1,0 +1,146 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e38 text "← Back to project"
+- e38 link "← Back to project"
+- e40 text "Game Views"
+- e41 text "+ Add checkpoint"
+- e41 button "+ Add checkpoint"
+- e44 text "of 7 checkpoints complete"
+- e45 text "0"
+- e46 text "Select a checkpoint to edit it"
+- e49 button "Zoom in"
+- e52 button "Zoom out"
+- e55 button "Fit view"
+- e66 text "Title screen"
+- e67 text "saved 09:12"
+- e75 text "Tutorial: jump"
+- e76 text "saved 09:48"
+- e84 text "Level 1 start"
+- e85 text "saved 10:20"
+- e93 text "Collect the key"
+- e94 text "saved 11:05"
+- e103 text "Mid-level save"
+- e104 text "saved 12:31"
+- e112 text "Boss intro"
+- e113 text "saved 13:57"
+- e122 text "Level 1 complete"
+- e123 text "saved 14:20"
+- e125 text "Execution trace (0)"
+- e3 text "Harness Hub"
+- e5 text "Home"
+- e8 text "Tasks"
+- e13 text "Reminders"
+- e17 text "Agents"
+- e21 text "Projects"
+- e24 text "Scheduled"
+- e28 text "Plans"
+- e32 text "Settings"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "+ Add checkpoint" (e41): background var(--hx-color-primary)
+- button "+ Add checkpoint" (e41): background var(--hx-color-primary), filled yellow (hue 44)
+- one box (e42) around the 21 rows from text "of 7 checkpoints complete" (e44) to text "Execution trace (0)" (e125)
+- one box (e47) around the 17 rows from button "Zoom in" (e49) to text "saved 14:20" (e123)
+- one box (e60) around the 2 rows from text "Title screen" (e66) to text "saved 09:12" (e67)
+- one box (e69) around the 2 rows from text "Tutorial: jump" (e75) to text "saved 09:48" (e76)
+- one box (e78) around the 2 rows from text "Level 1 start" (e84) to text "saved 10:20" (e85)
+- one box (e87) around the 2 rows from text "Collect the key" (e93) to text "saved 11:05" (e94)
+- one box (e96) around the 2 rows from text "Mid-level save" (e103) to text "saved 12:31" (e104)
+- one box (e106) around the 2 rows from text "Boss intro" (e112) to text "saved 13:57" (e113)
+- one box (e115) around the 2 rows from text "Level 1 complete" (e122) to text "saved 14:20" (e123)
+- icon beside "Title screen saved 09:12 Tutorial: jump saved..." (e50): <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
+- icon beside "Title screen saved 09:12 Tutorial: jump saved..." (e53): <svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg>
+- icon beside "Title screen saved 09:12 Tutorial: jump saved..." (e56): <svg viewBox="0 0 16 16"><path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"/></svg>
+- icon beside "Title screen saved 09:12" (e61): <svg viewBox="0 0 110 56"><rect width="110" height="56"/><rect x="0" y="42" width="110" height="14"/><rect x="18" y="30" width="28" height="5" rx="1"/><rect x="58" y="30" width="8" height="12" rx="1"/></svg>
+- icon beside "Tutorial: jump saved 09:48" (e70): <svg viewBox="0 0 110 56"><rect width="110" height="56"/><rect x="0" y="42" width="110" height="14"/><rect x="50" y="22" width="24" height="5" rx="1"/><rect x="34" y="30" width="8" height="12" rx="1"/></svg>
+- icon beside "Level 1 start saved 10:20" (e79): <svg viewBox="0 0 110 56"><rect width="110" height="56"/><rect x="0" y="42" width="110" height="14"/><rect x="70" y="28" width="30" height="4" rx="1"/><rect x="22" y="30" width="8" height="12" rx="1"/></svg>
+- icon beside "Collect the key saved 11:05" (e88): <svg viewBox="0 0 110 56"><rect width="110" height="56"/><rect x="0" y="42" width="110" height="14"/><rect x="80" y="26" width="8" height="8" rx="4"/><rect x="50" y="30" width="8" height="12" rx="1"/></svg>
+- icon beside "Mid-level save saved 12:31" (e97): <svg viewBox="0 0 110 56"><rect width="110" height="56"/><rect x="0" y="42" width="110" height="14"/><rect x="12" y="28" width="20" height="4" rx="1"/><rect x="46" y="36" width="20" height="4" rx="1"/><rect x="72" y="30" width="8" height="12" rx="1"/></svg>
+- icon beside "Boss intro saved 13:57" (e107): <svg viewBox="0 0 110 56"><rect width="110" height="56"/><rect x="0" y="42" width="110" height="14"/><rect x="66" y="20" width="28" height="22" rx="4"/><rect x="24" y="30" width="8" height="12" rx="1"/></svg>
+- icon beside "Level 1 complete saved 14:20" (e116): <svg viewBox="0 0 110 56"><rect width="110" height="56"/><rect x="0" y="42" width="110" height="14"/><rect x="14" y="30" width="24" height="4" rx="1"/><rect x="78" y="20" width="12" height="22" rx="2"/><rect x="44" y="30" width="8" height="12" rx="1"/></svg>
+- icon beside "Execution trace (0) Execution trace (0)" (e126): <svg viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></svg>
+- icon beside "Home Home" (e6): <svg viewBox="0 0 16 16"><path d="M2.5 7.5L8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z"/></svg>
+- icon beside "Tasks Tasks" (e9): <svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="3" height="10" rx=".5"/><rect x="6.5" y="3" width="3" height="6" rx=".5"/><rect x="10.5" y="3" width="3" height="8" rx=".5"/></svg>
+- icon beside "Reminders Reminders" (e14): <svg viewBox="0 0 16 16"><path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z"/><path d="M6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg>
+- icon beside "Agents Agents" (e18): <svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 5V2.5M6 9h.01M10 9h.01"/></svg>
+- icon beside "Projects Projects" (e22): <svg viewBox="0 0 16 16"><path d="M2.5 4.5a1 1 0 0 1 1-1h2.7l1.3 1.5h5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
+- icon beside "Scheduled Scheduled" (e25): <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg>
+- icon beside "Plans Plans" (e29): <svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M6.5 9h4M6.5 11.5h4"/></svg>
+- icon beside "Settings Settings" (e33): <svg viewBox="0 0 16 16"><path d="M3 5h10M3 11h10"/><circle cx="6" cy="5" r="1.5"/><circle cx="10" cy="11" r="1.5"/></svg>
+- 22px text: "Game Views"
+- 15px text: "0"
+- 14px text: "of 7 checkpoints complete"
+- 13px text: "← Back to project", "+ Add checkpoint", "Select a checkpoint to edit it", "Execution trace (0)", "Harness Hub", "Home" and 7 more
+- 12.5px text: "Title screen", "Tutorial: jump", "Level 1 start", "Collect the key", "Mid-level save", "Boss intro" and 1 more
+- 11px text: "saved 09:12", "saved 09:48", "saved 10:20", "saved 11:05", "saved 12:31", "saved 13:57" and 1 more
+- button "Zoom in" (e49): its box is drawn 32x32px
+- button "Zoom out" (e52): its box is drawn 32x32px
+- button "Fit view" (e55): its box is drawn 32x32px
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- button "Zoom in" (e49): 32x32px, background rgb(242,245,250), border 1px solid rgb(212,218,227), radius 8px
+- button "Zoom out" (e52): 32x32px, background rgb(242,245,250), border 1px solid rgb(212,218,227), radius 8px
+- button "Fit view" (e55): 32x32px, background rgb(242,245,250), border 1px solid rgb(212,218,227), radius 8px
+- text "+ Add checkpoint" (e41): 141x34px, background rgb(243,195,59), border 1px solid rgb(226,194,98), radius 8px, padding 0px 14px 0px 14px, text rgb(13,26,38) 13px bold
+- text "Projects" (e21): 195x34px, background rgb(224,230,239), radius 8px, padding 8px 10px 8px 10px, text rgb(13,26,38) 13px bold
+- text "Execution trace (0)" (e125): 1122x29px, border-top 1px solid rgb(212,218,227), square corners, padding 10px 0px 0px 0px, text rgb(51,65,79) 13px bold
+- text "0" (e45): text rgb(13,26,38) 15px bold
+- text "saved 09:12" (e67): text rgb(90,102,116) 11px regular
+- text "saved 09:48" (e76): text rgb(90,102,116) 11px regular
+- text "saved 10:20" (e85): text rgb(90,102,116) 11px regular
+- and 23 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1100: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "← Back to project" (p1) at 16,22, 118x17px
+- text "Game Views" (p2) at 16,67, 148x30px
+- text "+ Add checkpoint" (p3) at 237,74, 121x17px
+- text "0" (p4) at 31,136, 9x17px
+- text "of 7 checkpoints complete" (p5) at 40,136, 175x17px
+- text "Select a checkpoint to edit it" (p6) at 31,160, 173x16px
+- text "Title screen" (p7) at 121,216, 84x18px
+- text "saved 09:12" (p8) at 121,237, 68x15px
+- text "Tutorial: jump" (p9) at 121,296, 98x18px
+- text "saved 09:48" (p10) at 121,317, 71x15px
+- text "Level 1 start" (p11) at 121,376, 86x18px
+- text "saved 10:20" (p12) at 121,397, 68x15px
+- text "Collect the key" (p13) at 121,456, 106x18px
+- text "saved 11:05" (p14) at 121,477, 66x15px
+- text "Mid-level save" (p15) at 121,536, 103x18px
+- text "saved 12:31" (p16) at 121,557, 66x15px
+- text "Boss intro" (p17) at 121,616, 72x18px
+- text "saved 13:57" (p18) at 121,637, 68x15px
+- text "Level 1 complete" (p19) at 121,696, 119x18px
+- text "saved 14:20" (p20) at 121,717, 68x15px
+- text "Execution trace (0)" (p21) at 44,960, 129x17px
+- button "← Back to project" (p1) at 16,8, 118x44px
+- button "+ Add checkpoint" (p3) at 221,60, 153x44px
+- button "Title screensaved 09:12" (p24) at 44,202, 302x64px
+- button "Tutorial: jumpsaved 09:48" (p25) at 44,282, 302x64px
+- button "Level 1 startsaved 10:20" (p26) at 44,362, 302x64px
+- button "Collect the keysaved 11:05" (p27) at 44,442, 302x64px
+- button "Mid-level savesaved 12:31" (p28) at 44,522, 302x64px
+- button "Boss introsaved 13:57" (p29) at 44,602, 302x64px
+- button "Level 1 completesaved 14:20" (p30) at 44,682, 302x64px
+- button "Zoom in" (p31) at 44,758, 44x44px
+- button "Zoom out" (p32) at 44,810, 44x44px
+- button "Fit view" (p33) at 44,862, 44x44px
+- button "Execution trace (0)" (p21) at 16,946, 358x44px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Harness Hub" (e3)
+- text "Home" (e5)
+- text "Tasks" (e8)
+- text "Reminders" (e13)
+- text "Agents" (e17)
+- text "Projects" (e21)
+- text "Scheduled" (e24)
+- text "Plans" (e28)
+- text "Settings" (e32)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Top bar: p1, p2, p3
+- Checkpoint progress summary: p4, p5, p6
+- Canvas zoom controls: p31, p32, p33
+- Checkpoint grid cards: p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20
+- Execution trace panel: p21
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
