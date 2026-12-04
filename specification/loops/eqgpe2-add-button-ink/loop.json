@@ -2,7 +2,7 @@
 	"name": "eqgpe2-add-button-ink",
 	"goal": "Use the approved dark label on the gold Tasks Add button in both Hub themes",
 	"createdAt": "2026-12-04T19:50:22.267Z",
-	"updatedAt": "2026-12-04T19:51:28.175Z",
+	"updatedAt": "2026-12-04T20:06:16.671Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -20,7 +20,9 @@
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T20:06:16.671Z",
+			"evidence": "The component-catalog test checked label, fill and phone omission. It now asserts the foreground in both themes."
 		},
 		{
 			"id": "red",
