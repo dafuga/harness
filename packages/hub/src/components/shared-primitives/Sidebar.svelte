@@ -47,6 +47,21 @@
 			],
 			settings: { label: 'Settings', href: '/settings' },
 			variant: 'vault-requests'
+		},
+		HubMembersPage: {
+			brand: 'Harness Hub',
+			items: [
+				{ label: 'Home', href: '/' },
+				{ label: 'Tasks', href: '/tracker-overview' },
+				{ label: 'Reminders', href: '/tracker-overview' },
+				{ label: 'Lists', href: '/projects' },
+				{ label: 'Agents', href: '/devices' },
+				{ label: 'Projects', href: '/projects', active: true },
+				{ label: 'Scheduled', href: '/tracker-overview' },
+				{ label: 'Plans', href: '/projects' }
+			],
+			settings: { label: 'Settings', href: '/settings' },
+			variant: 'hub-members-page'
 		}
 	} satisfies {
 		VaultRequestsPage: {
@@ -56,6 +71,12 @@
 			variant: SidebarVariant;
 		};
 		VaultRequestReviewDialog: {
+			brand: string;
+			items: SidebarItem[];
+			settings: SidebarItem;
+			variant: SidebarVariant;
+		};
+		HubMembersPage: {
 			brand: string;
 			items: SidebarItem[];
 			settings: SidebarItem;
@@ -86,6 +107,7 @@
 	);
 	const vault = $derived(variant === 'vault-requests');
 	const review = $derived(variant === 'vault-request-review-dialog');
+	const members = $derived(variant === 'hub-members-page');
 </script>
 
 <!-- Nav icons are fixed design markup chosen by nav position (0-6 in order, 7 for Settings). -->
@@ -244,6 +266,55 @@
 	{/if}
 {/snippet}
 
+<!-- The HubMembersPage design icons (16 grid), drawn for the `hub-members-page` variant only; index 7 is Plans, undefined is Settings. -->
+{#snippet membersNavIcon(index: number | undefined)}
+	{#if index === 0}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z" /></hx-svg
+		>
+	{:else if index === 1}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-path d="M3 4h10M3 8h10M3 12h6" /></hx-svg
+		>
+	{:else if index === 2}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-path d="M4 11V7a4 4 0 0 1 8 0v4l1 1H3z" /><hx-svg-path d="M6.5 13.5h3" /></hx-svg
+		>
+	{:else if index === 3}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-path d="M5 4h8M5 8h8M5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01" /></hx-svg
+		>
+	{:else if index === 4}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-circle cx="8" cy="6" r="3" /><hx-svg-path d="M3 14a5 5 0 0 1 10 0" /></hx-svg
+		>
+	{:else if index === 5}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-path
+				d="M2.5 4.5a1 1 0 0 1 1-1h3l1.5 1.5h4.5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"
+			/></hx-svg
+		>
+	{:else if index === 6}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-rect x="2.5" y="3.5" width="11" height="10" rx="1.5" /><hx-svg-path
+				d="M2.5 7h11"
+			/></hx-svg
+		>
+	{:else if index === 7}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-rect x="3.5" y="2.5" width="9" height="11" rx="1.5" /><hx-svg-path
+				d="M6 6h4M6 9h4"
+			/></hx-svg
+		>
+	{:else}
+		<hx-svg class="sidebar-icon" viewBox="0 0 16 16" aria-hidden="true"
+			><hx-svg-circle cx="8" cy="8" r="2.5" /><hx-svg-path
+				d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"
+			/></hx-svg
+		>
+	{/if}
+{/snippet}
+
 {#snippet navLink(item: SidebarItem, index: number | undefined)}
 	<hx-a
 		class={item.active ? 'sidebar-item sidebar-item-current' : 'sidebar-item'}
@@ -255,6 +326,8 @@
 			{@render vaultNavIcon(index)}
 		{:else if review}
 			{@render reviewNavIcon(index)}
+		{:else if members}
+			{@render membersNavIcon(index)}
 		{:else}
 			{@render navIcon(index)}
 		{/if}
@@ -266,7 +339,13 @@
 {/snippet}
 
 <hx-aside
-	class={vault ? 'sidebar sidebar-vault' : review ? 'sidebar sidebar-review' : 'sidebar'}
+	class={vault
+		? 'sidebar sidebar-vault'
+		: review
+			? 'sidebar sidebar-review'
+			: members
+				? 'sidebar sidebar-members'
+				: 'sidebar'}
 	data-harness-component="sidebar"
 >
 	<hx-div class="sidebar-brand">
@@ -277,6 +356,10 @@
 		{:else if review}
 			<hx-svg class="sidebar-logo" viewBox="0 0 12 12" aria-hidden="true"
 				><hx-svg-rect width="12" height="12" rx="4" /></hx-svg
+			>
+		{:else if members}
+			<hx-svg class="sidebar-logo" viewBox="0 0 18 18" aria-hidden="true"
+				><hx-svg-rect width="18" height="18" rx="5" /></hx-svg
 			>
 		{:else}
 			<hx-svg class="sidebar-logo" viewBox="0 0 14 14" aria-hidden="true"
@@ -482,11 +565,61 @@
 		height: 1240px;
 	}
 
+	/* The HubMembersPage variant: 232x640 with 24px/16px padding, 36px rows, 14px labels and a 15px bold brand. */
+	.sidebar-members {
+		flex: 0 0 232px;
+		width: 232px;
+		height: 640px;
+		padding: 24px 16px;
+		border-right: 1px solid var(--hx-color-border);
+	}
+	.sidebar-members .sidebar-brand {
+		gap: 10px;
+		height: auto;
+		margin-bottom: 28px;
+		padding: 0 10px;
+		font-size: 15px;
+		font-weight: 700;
+	}
+	.sidebar-members .sidebar-logo {
+		width: 18px;
+		height: 18px;
+		fill: var(--hx-color-primary-fill);
+	}
+	.sidebar-members .sidebar-nav {
+		gap: 4px;
+		margin-top: 0;
+	}
+	.sidebar-members .sidebar-item {
+		gap: 12px;
+		height: 36px;
+		padding: 0 10px;
+		font-size: 14px;
+		font-weight: 400;
+		color: var(--hx-color-text-supporting);
+	}
+	.sidebar-members .sidebar-item-current {
+		font-weight: 600;
+		color: var(--hx-color-text);
+	}
+	.sidebar-members .sidebar-icon {
+		color: var(--hx-color-text-supporting);
+	}
+	.sidebar-members .sidebar-item-current .sidebar-icon {
+		color: var(--hx-color-text);
+	}
+	.sidebar-members .sidebar-slot {
+		left: 232px;
+		width: 1208px;
+		height: 640px;
+	}
+
 	/* Phones use their own layout and the tab bar instead of this sidebar: the page takes the full width. */
 	@media (max-width: 600px) {
 		.sidebar,
 		.sidebar-vault,
-		.sidebar-review {
+		.sidebar-review,
+		.sidebar-members {
 			display: block;
 			width: 100%;
 			height: auto;
@@ -501,7 +634,8 @@
 		}
 		.sidebar-slot,
 		.sidebar-vault .sidebar-slot,
-		.sidebar-review .sidebar-slot {
+		.sidebar-review .sidebar-slot,
+		.sidebar-members .sidebar-slot {
 			position: static;
 			width: 100%;
 			height: auto;
