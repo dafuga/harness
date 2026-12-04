@@ -5,6 +5,11 @@ import type { ResourceQueueService } from '../../src/services/execution-runtimes
 
 export type CheckOutcome = Omit<CheckResult, 'batch'>;
 
+export interface CheckExecutionOptions {
+	signal: AbortSignal;
+	readOnly?: boolean;
+}
+
 export interface CheckSnapshot {
 	candidate: CandidateTree;
 	directory: string;

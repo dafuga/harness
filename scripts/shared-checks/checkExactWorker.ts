@@ -25,21 +25,7 @@ async function checkExactWorker(signal: AbortSignal): Promise<number> {
 	)
 		return 75;
 
-	checkGit(repo, [
-		'fetch',
-		'--quiet',
-		'--no-tags',
-		'--no-auto-gc',
-		'--no-write-fetch-head',
-		'origin',
-		commit
-	]);
-	if (
-		checkCommit(repo, commit) !== commit ||
-		checkGit(repo, ['merge-base', base, commit]) !== base ||
-		checkGit(repo, ['rev-parse', `${commit}^{tree}`]) !== tree
-	)
-		return 75;
+	if (!fetchExactCandidate(repo, base, commit, tree)) return 75;
 	const queue = new CheckQueue(sharedCheckHome);
 	try {
 		let passed = false;
@@ -48,7 +34,10 @@ async function checkExactWorker(signal: AbortSignal): Promise<number> {
 			const plan = await checkPlan(candidate, false);
 			signal.throwIfAborted();
 			if (exactPlanId(plan) !== planId) return;
-			const result = await executePlannedCandidate(queue, candidate, plan, signal, true);
+			const result = await executePlannedCandidate(queue, candidate, plan, {
+				signal,
+				readOnly: true
+			});
 			if (result.status !== 'passed') {
 				console.error(result.detail ?? 'The second worker could not pass this candidate.');
 				return;
@@ -62,6 +51,23 @@ async function checkExactWorker(signal: AbortSignal): Promise<number> {
 	} finally {
 		queue.close();
 	}
+}
+
+function fetchExactCandidate(repo: string, base: string, commit: string, tree: string): boolean {
+	checkGit(repo, [
+		'fetch',
+		'--quiet',
+		'--no-tags',
+		'--no-auto-gc',
+		'--no-write-fetch-head',
+		'origin',
+		commit
+	]);
+	return (
+		checkCommit(repo, commit) === commit &&
+		checkGit(repo, ['merge-base', base, commit]) === base &&
+		checkGit(repo, ['rev-parse', `${commit}^{tree}`]) === tree
+	);
 }
 
 if (import.meta.main) {

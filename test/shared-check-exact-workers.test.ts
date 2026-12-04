@@ -110,7 +110,9 @@ if (exactPlanId(plan) !== planId) process.exit(75);
 await Bun.write(${JSON.stringify(join(folder, 'peer-attempted'))}, commit);
 const queue = new CheckQueue(${JSON.stringify(join(folder, 'peer-queue'))});
 try {
-  const result = await executePlannedCandidate(queue, candidate, plan, new AbortController().signal, true);
+  const result = await executePlannedCandidate(queue, candidate, plan, {
+    signal: new AbortController().signal, readOnly: true
+  });
   console.log(exactReceiptPrefix + JSON.stringify({
     ...result, planId, workerHost: 'fixture-peer', tree: ${corrupt} ? 'wrong' : tree
   }));

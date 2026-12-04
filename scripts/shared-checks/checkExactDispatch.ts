@@ -17,8 +17,7 @@ export async function dispatchExactCheck(
 ): Promise<void> {
 	const first = batch[0];
 	if (!first) return;
-	const command = join(queue.home, 'exact-worker');
-	if (!existsSync(command)) return;
+	if (!existsSync(join(queue.home, 'exact-worker'))) return;
 	const cancelled = new AbortController();
 	const inspect = () => {
 		if (queue.interrupted(batch)) cancelled.abort();
@@ -28,7 +27,6 @@ export async function dispatchExactCheck(
 		inspect();
 		const result = await remoteOutcome(
 			queue,
-			command,
 			batch,
 			primary,
 			AbortSignal.any([signal, cancelled.signal])
@@ -46,7 +44,6 @@ export async function dispatchExactCheck(
 
 async function remoteOutcome(
 	queue: CheckQueue,
-	command: string,
 	batch: CheckRequest[],
 	primary: CheckRequest,
 	signal: AbortSignal
@@ -61,7 +58,7 @@ async function remoteOutcome(
 	const planId = exactPlanId(plan);
 	if (!planId) return;
 	const outcome = await runIsolated({
-		command,
+		command: join(queue.home, 'exact-worker'),
 		args: [base, commit, candidate.tree, planId],
 		cwd: queue.home,
 		env: process.env,

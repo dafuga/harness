@@ -8,7 +8,7 @@ import { runCheck } from './checkInvocation';
 import { withSharedCheckLease } from './checkLease';
 import { checkPlan, installCheckChromium, installCheckDependencies } from './checkPlanning';
 import type { CheckQueue } from './checkQueue';
-import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
+import type { CheckExecutionOptions, CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
 import { allowsE2e, checkNeedsHeavyLane } from './checkScheduling';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
@@ -29,7 +29,7 @@ export async function executeCandidate(
 ): Promise<CheckOutcome> {
 	const started = performance.now();
 	const plan = await loadCandidatePlan(queue, candidate, release, signal);
-	const result = await executePlannedCandidate(queue, candidate, plan, signal);
+	const result = await executePlannedCandidate(queue, candidate, plan, { signal });
 	return { ...result, elapsedMs: Math.round(performance.now() - started) };
 }
 
@@ -37,9 +37,9 @@ export async function executePlannedCandidate(
 	queue: CheckQueue,
 	candidate: CandidateTree,
 	plan: CheckPlan,
-	signal: AbortSignal,
-	readOnly = false
+	options: CheckExecutionOptions
 ): Promise<CheckOutcome> {
+	const { readOnly, signal } = options;
 	const finish = candidateOutcome(candidate, plan, performance.now());
 	if (plan.mode === 'invalid') return finish('failed', []);
 	const cache = new SharedCheckCache(queue, candidate, readOnly ? null : undefined);
@@ -47,13 +47,12 @@ export async function executePlannedCandidate(
 	if (readOnly) refreshSharedProof(cache, plan.checks, satisfied);
 
 	if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
-	if (plan.mode === 'unknown') {
+	if (plan.mode === 'unknown')
 		return finish(
 			'blocked',
 			[...satisfied.values()],
 			`${plan.reason} Include this candidate in the combined release check.`
 		);
-	}
 	if (!allowsE2e() && hasPendingBrowserWork(plan, satisfied)) {
 		return finish(
 			'blocked',

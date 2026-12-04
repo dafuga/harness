@@ -60,6 +60,7 @@
 			"executeCandidate",
 			"executePlannedCandidate",
 			"CheckOutcome",
+			"CheckExecutionOptions",
 			"CheckSnapshot",
 			"CandidateConflict",
 			"checkGit",
@@ -346,17 +347,10 @@
 				"description": "The selected ordered checks and setup for that candidate."
 			},
 			{
-				"name": "executePlannedCandidate.signal",
-				"type": "AbortSignal",
+				"name": "executePlannedCandidate.options",
+				"type": "CheckExecutionOptions",
 				"required": true,
-				"description": "Stops setup and running checks when the candidate is cancelled or the worker shuts down."
-			},
-			{
-				"name": "executePlannedCandidate.readOnly",
-				"type": "boolean",
-				"required": false,
-				"default": false,
-				"description": "Defaults to false. When true, reuses only this host’s cache and makes no Git proof writes or remote lease claims."
+				"description": "Supplies the cancellation signal. Set readOnly to reuse only the host cache and skip remote Git leases and proof writes. Defaults to ordinary execution with Git receipts enabled."
 			},
 			{
 				"name": "checkGit.repo",
@@ -1292,17 +1286,10 @@
 						"description": "The selected ordered checks and setup for that candidate."
 					},
 					{
-						"name": "executePlannedCandidate.signal",
-						"type": "AbortSignal",
+						"name": "executePlannedCandidate.options",
+						"type": "CheckExecutionOptions",
 						"required": true,
-						"description": "Stops setup and running checks when the candidate is cancelled or the worker shuts down."
-					},
-					{
-						"name": "executePlannedCandidate.readOnly",
-						"type": "boolean",
-						"required": false,
-						"default": false,
-						"description": "Defaults to false. When true, reuses only this host’s cache and makes no Git proof writes or remote lease claims."
+						"description": "Supplies the cancellation signal. Set readOnly to reuse only the host cache and skip remote Git leases and proof writes. Defaults to ordinary execution with Git receipts enabled."
 					}
 				],
 				"outputs": [

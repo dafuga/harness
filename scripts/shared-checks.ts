@@ -41,7 +41,6 @@ export async function runSharedChecks(
 	const queue = new CheckQueue(deps.home);
 	const abort = new AbortController();
 	const stop = () => abort.abort();
-	let stopWatching: (() => void) | undefined;
 	try {
 		if (values.cancel) {
 			const result = queue.cancel(checkRepository(process.cwd()), values.cancel);
@@ -51,8 +50,26 @@ export async function runSharedChecks(
 		}
 		process.on('SIGTERM', stop);
 		process.on('SIGINT', stop);
-		const request = values.serve ? undefined : submit(queue, values);
-		if (request) stopWatching = watchCheckClient(request.item, stop);
+		return await serveChecks(queue, values, deps, abort);
+	} catch (error) {
+		if (abort.signal.aborted) return 130;
+		throw error;
+	} finally {
+		process.off('SIGTERM', stop);
+		process.off('SIGINT', stop);
+		queue.close();
+	}
+}
+
+async function serveChecks(
+	queue: CheckQueue,
+	values: ReturnType<typeof checkArguments>,
+	deps: CheckCliDependencies,
+	abort: AbortController
+): Promise<number> {
+	const request = values.serve ? undefined : submit(queue, values);
+	const stopWatching = request && watchCheckClient(request.item, () => abort.abort());
+	try {
 		const { executeCandidate } = await import('./shared-checks/checkExecution');
 		if (getPriority() < 10) setPriority(10);
 		while (!abort.signal.aborted) {
@@ -71,14 +88,8 @@ export async function runSharedChecks(
 			await Bun.sleep(500);
 		}
 		return 130;
-	} catch (error) {
-		if (abort.signal.aborted) return 130;
-		throw error;
 	} finally {
 		stopWatching?.();
-		process.off('SIGTERM', stop);
-		process.off('SIGINT', stop);
-		queue.close();
 	}
 }
 
