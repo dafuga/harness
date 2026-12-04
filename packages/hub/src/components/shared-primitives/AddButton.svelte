@@ -25,13 +25,17 @@
 		border: 1px solid var(--hx-color-primary-fill);
 		border-radius: 6px;
 		background: var(--hx-color-primary-fill);
-		color: var(--hx-color-text);
+		color: var(--hx-color-primary-contrast);
 		font-family: var(--hx-font-family-body);
 		font-size: 14px;
 		font-weight: 600;
 		line-height: 1.5;
 		white-space: nowrap;
 		cursor: pointer;
+	}
+
+	:global(:root[data-theme='light']) .add-button {
+		color: var(--hx-color-text);
 	}
 
 	@media (max-width: 600px) {
