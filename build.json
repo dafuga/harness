@@ -3229,7 +3229,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.15914395,
+  "costUsd": 0.17058506,
   "inventoryMinutes": 0.02499773958333333,
   "taskBuild": {
     "plan": "output/build-plans/HubAgentsPage/run-dAaP4F",
@@ -3361,11 +3361,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.038177104166666684
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed af49a3d32397ef84a84498b142a90187b82ed77c",
+            "result": "pass",
+            "costUsd": 0.01144111,
+            "minutes": 1.1028876291666665
           }
         ],
         "module": "hub.component.shared-primitives-add-agent-button",
         "registered": "4b5ac5cbce79f825efb94f5b05bd970a6b7ef439",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "af49a3d32397ef84a84498b142a90187b82ed77c"
       },
       {
         "name": "Card frame",
