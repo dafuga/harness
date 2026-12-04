@@ -8,6 +8,9 @@
 		scheduleLabel: 'Schedule',
 		closeLabel: 'Close'
 	};
+	export const examples = {
+		HubNewReminderDialog: { title: '', variant: 'hubNewReminderDialog' }
+	};
 </script>
 
 <script lang="ts">
@@ -23,6 +26,7 @@
 		summary,
 		scheduleLabel,
 		closeLabel,
+		variant,
 		children
 	}: {
 		title: string;
@@ -31,8 +35,14 @@
 		summary?: string;
 		scheduleLabel?: string;
 		closeLabel?: string;
+		variant?: 'hubNewReminderDialog';
 		children?: Snippet;
 	} = $props();
+
+	// The New reminder dialog's title is page content, so the frame draws a header only when given one.
+	const hasHeader = $derived(
+		!variant || Boolean(title || subtitle || summary || actions || scheduleLabel || closeLabel)
+	);
 </script>
 
 {#snippet scheduledActions()}
@@ -40,12 +50,14 @@
 	{#if closeLabel}<CloseIconButton label={closeLabel} />{/if}
 {/snippet}
 
-<hx-section class="dialog-frame" data-harness-component="dialog-frame">
-	<PageHeader
-		{title}
-		subtitle={subtitle ?? summary}
-		actions={actions ?? (scheduleLabel || closeLabel ? scheduledActions : undefined)}
-	/>
+<hx-section class="dialog-frame" data-harness-component="dialog-frame" data-variant={variant}>
+	{#if hasHeader}
+		<PageHeader
+			{title}
+			subtitle={subtitle ?? summary}
+			actions={actions ?? (scheduleLabel || closeLabel ? scheduledActions : undefined)}
+		/>
+	{/if}
 	<hx-div class="dialog-frame-body">
 		{@render children?.()}
 	</hx-div>
@@ -78,6 +90,22 @@
 		overflow: auto;
 	}
 
+	.dialog-frame[data-variant='hubNewReminderDialog'] {
+		width: 480px;
+		height: 410px;
+		padding: var(--hx-space-28) var(--hx-space-28) var(--hx-space-24);
+		border: 1px solid var(--hx-color-surface-card-line);
+		border-radius: var(--hx-radius-large);
+	}
+
+	/* The design's body sits 12px inside the frame edge, so it reaches back over the padding. */
+	.dialog-frame[data-variant='hubNewReminderDialog'] .dialog-frame-body {
+		margin: calc(var(--hx-space-12) - 1px - var(--hx-space-28))
+			calc(var(--hx-space-12) - 1px - var(--hx-space-28))
+			calc(var(--hx-space-12) - 1px - var(--hx-space-24));
+		background: var(--hx-color-option);
+	}
+
 	@media (max-width: 600px) {
 		.dialog-frame {
 			width: 100%;
@@ -88,6 +116,19 @@
 
 		.dialog-frame-body {
 			flex: 1 1 auto;
+		}
+
+		.dialog-frame[data-variant='hubNewReminderDialog'] {
+			height: auto;
+			min-height: 100vh;
+			padding: var(--hx-space-20);
+			border: 0;
+			border-radius: 0;
+		}
+
+		.dialog-frame[data-variant='hubNewReminderDialog'] .dialog-frame-body {
+			margin: 0;
+			background: none;
 		}
 	}
 </style>
