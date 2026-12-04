@@ -2,7 +2,7 @@
 	"name": "mvex0j-portable-plan-routing",
 	"goal": "harness plan page succeeds with the bundled model ladder when a machine has no model-status.md; explicit operators retain their routing file.",
 	"createdAt": "2026-12-04T02:23:15.257Z",
-	"updatedAt": "2026-12-04T02:23:15.257Z",
+	"updatedAt": "2026-12-04T02:49:28.607Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,12 +13,16 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T02:49:27.541Z",
+			"evidence": "Claude Cloud exact published HubListsPage pilot at b239d6b52b exited 1 in 2.2s before any model attempt because /root/coding/model-status.md was absent. Use the bundled Haiku, Sonnet, Opus ladder when the legacy file is absent. Preserve an explicit override and report unreadable or malformed selected tables."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T02:49:28.607Z",
+			"evidence": "The existing approved-design planning test always injects HARNESS_MODEL_STATUS_FILE. Keep its explicit missing-file check and run its successful route with a clean fixture HOME and no injected table through the same fake Claude provider."
 		},
 		{
 			"id": "red",
