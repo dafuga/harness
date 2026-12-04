@@ -4,11 +4,11 @@
 	"artboards": [
 		{
 			"file": "Desktop.html",
-			"title": "ModelPickerDialog: desktop"
+			"title": "Model picker dialog: desktop"
 		},
 		{
 			"file": "Phone.html",
-			"title": "Model picker: phone"
+			"title": "Model picker dialog: phone"
 		}
 	]
 }
