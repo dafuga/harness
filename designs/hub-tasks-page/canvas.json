@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "Hub Tasks board",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Tasks Board desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Tasks Board phone"
+		}
+	]
+}
