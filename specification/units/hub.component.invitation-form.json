@@ -10,13 +10,14 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.select",
+			"hub.component.planning-collaboration-hub-invite-dialog-create-invitation-footer",
+			"hub.component.planning-collaboration-hub-invite-dialog-email-field",
+			"hub.component.planning-collaboration-hub-invite-dialog-role-selector",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-form",
 			"reports.component.shared-primitives-atoms-html-input",
 			"reports.component.shared-primitives-atoms-html-label",
-			"reports.component.shared-primitives-atoms-html-option",
 			"reports.component.shared-primitives-atoms-html-p"
 		]
 	},
@@ -28,7 +29,7 @@
 	},
 	"contract": {
 		"origin": "declared",
-		"primitives": ["reports.component.select"],
+		"primitives": [],
 		"inputs": [
 			{
 				"name": "InvitationForm.projectId",
@@ -52,17 +53,27 @@
 	},
 	"dependencies": [
 		{
+			"unit": "hub.component.planning-collaboration-hub-invite-dialog-create-invitation-footer",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.planning-collaboration-hub-invite-dialog-email-field",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.planning-collaboration-hub-invite-dialog-role-selector",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.browser-context",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "hub.function.browser-projects",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.select",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -88,11 +99,6 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-label",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-option",
 			"via": "import",
 			"origin": "derived"
 		},

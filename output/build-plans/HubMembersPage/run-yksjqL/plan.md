@@ -1,0 +1,35 @@
+Layout components
+| Part | ID | What it does | Used by | Decision | Existing match | Image |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sidebar | Sidebar | Shared sidebar navigation shell with a page-content slot. | HubMembersPage | reuse | packages/hub/src/components/shared-primitives/Sidebar.svelte | [View](./layout-0.png) |
+| Page header | PageHeader | Reuse the shared PageHeader for the project members title, passing the existing Invite action in its caller-owned actions slot. | HubMembersPage | reuse | packages/hub/src/components/shared-primitives/PageHeader.svelte | [View](./layout-page-header.png) |
+
+Main page components
+| Part | What it does | Used by | Image |
+| --- | --- | --- | --- |
+| Hub Members Page | The complete approved page. | — | [View](./artboard-0.png) |
+| Invite someone button | Reusable control in the PageHeader actions slot, labeled 'Invite someone' with a leading icon. It opens the invite dialog. Covers e43, its text, and its icon (e44). | HubMembersPage | [View](./main-0.png) |
+| Member row | Render every provided member using PersonListItem, preserving order and distinct data for each. The example shows the three approved rows with one pending status. PersonListItem owns Avatar and RoleAndStatusBadge; never draw those again here. | People list | [View](./main-2.png) |
+| People list | Compose the complete People card at e46. Use the existing SectionHeading and ProjectFilter for the top heading row and the existing Member row component for the ordered member data. Own the enclosing card border and clipping so the header corners are judged in their true context. Accept the scope href and the displayed heading, role and membership detail data as props. Preserve the desktop and phone references. | HubMembersPage | [View](./shared-3.png) |
+
+Shared components
+| Part | What it does | Used by | Decision | Design library match | Image |
+| --- | --- | --- | --- | --- | --- |
+| Primary action button | Button sized 160x40 showing a 16x16 icon and the visible text 'Invite someone'. | Invite someone button | new | — | [View](./shared-0.png) |
+| Project filter | Control showing the visible text 'All projects' (72x16) with a 16x16 icon, placed beside the People heading. | People list | keep | — | [View](./shared-1.png) |
+| Section heading | Heading reading 'People' at 56x24 that titles the member list. | People list | keep | — | [View](./shared-2.png) |
+| Person list item | One member row using the shared Avatar and RoleAndStatusBadge components. Take the display name, secondary line, and role or pending status as props. Match the approved desktop row at e52 and keep the details and role readable on phone. | Member row | new | — | [View](./shared-4.png) |
+| Avatar | 40x40 container holding a 24x24 icon, shown in each member row. | Person list item | new | — | [View](./shared-5.png) |
+| Role and status badge | Small labeled tag, 24 high, showing text such as Owner, Maintainer, Viewer, or Pending. | Person list item | new | — | [View](./shared-6.png) |
+
+Non-visual modules
+| Module | What it does | Used by | Repo path | Status |
+| --- | --- | --- | --- | --- |
+| Membership API client | Calls the project, membership and invitation endpoints for the signed-in browser to read the member list and send invitations. | Members store, Create-invite action | packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts | exists |
+| Membership server routes | Serves the signed-in browser's membership read and invitation calls for the Members page. | Membership API client | packages/hub/src/routes/browserProjects.ts | exists |
+| Members store | Holds the loaded members and pending invitations for the workspace, with loading and error state, and refreshes after an invite is sent. | Members list content, Member list grouping helper | NEW | new |
+| Project scope filter state | Holds the selected project scope for the member list, defaulting to all projects, and exposes setting and resetting it. | Members list content, Member list grouping helper | NEW | new |
+| Member list grouping helper | Pure helper that filters members by the selected project scope and orders them by role, placing pending invitations after active members. | Members list content | NEW | new |
+| Membership display formatter | Pure helper that turns membership dates into join and invite wording and maps roles and pending status to display labels. | Members list content | NEW | new |
+| Invite dialog open/close controller | Tracks whether the invite dialog is open and resets its state when it opens or closes from the Invite someone button. | Invite someone button, Create-invite action | NEW | new |
+| Create-invite action | Submits a new invitation through the membership API client and refreshes the members store on success or reports failure. | Invite dialog open/close controller | NEW | new |

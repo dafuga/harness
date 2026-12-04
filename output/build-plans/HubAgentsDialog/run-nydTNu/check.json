@@ -1,0 +1,309 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubAgentsDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full primary page: sidebar, top bar, and the complete Agents dialog with header, agent list, chat panel, action buttons, and input. Nothing is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6989b02bc8303239b9aa5cdb7732c50c552063d687a560e267fbb52f2b98d98f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e3.",
+      "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e191"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e191.",
+      "sha256": "c2847457798d90b20e99d08fd971ad929bc32e913da51df71aad505cafaeff50"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-2.png",
+      "elementIds": [
+        "e192"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e192.",
+      "sha256": "b800fb9188c7043832abd33b6921fdc116ded4a99f0fd8000e6a4d6412137ce1"
+    },
+    {
+      "name": "Agent list column",
+      "image": "main-0.png",
+      "elementIds": [
+        "e200"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole left column, from the NEEDS YOU 1 heading through the OFFLINE 1 group and Release bot card, with its rounded bottom edge visible. All four status groups and their cards are present.",
+      "model": "claude-haiku-5-5",
+      "sha256": "47b0fd9c3b103f6ba4c22f30420da63890a1570a9c8423cbcf34ef549baa1d82",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Agent card",
+      "image": "main-1.png",
+      "elementIds": [
+        "e203"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows one complete Chief of Staff card with its amber left border, name, Needs you badge, summary line, and meta line. The card edges are intact and no neighbouring card is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6584b5b9cf5b62d6ffd521bfcbfac00a11998b2ecb8427db019e4528e6ed6119",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Chief of Staff chat header",
+      "image": "main-2.png",
+      "elementIds": [
+        "e246"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full chat header: the Chief of Staff name, the primary Mac · Opus 5.5 line, and the Needs you badge, with its bottom border. Nothing beside the header is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "01309d0c23ecf908f4e1656839a115ed3398aaba99e21c1150eade56055c177c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Chief of Staff message thread",
+      "image": "main-3.png",
+      "elementIds": [
+        "e251"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows all four timestamped messages (22:04, 22:26, 22:27, 22:28) in the thread, with empty space below. The thin line at the top is a boundary within the allowed margin, not extra content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0a38c882ff7dbc3776e44f392d9da49213be56bf75596acc7234bd8751c67fce",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Needs-you decision actions",
+      "image": "main-4.png",
+      "elementIds": [
+        "e264"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows both action buttons, Approve Sat 09:00 and Not yet, with no other content beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f4ce68ac77a94ed3de56ba65ec3ef24e7486ddd4e2e91ab508b01fbd4b2ce0ed",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Message composer",
+      "image": "main-5.png",
+      "elementIds": [
+        "e267"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full composer bar: the Chief of Staff recipient chip, the Message Chief of Staff... input and the send icon button.",
+      "model": "claude-haiku-5-5",
+      "sha256": "53dea3244ecda1f60e2c6ef0484f0432c3067c381240584f694bfa97509a4eb2",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e256"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The crop shows the full rounded card with its tinted background and all of its text, with only a small margin around it. Nothing beside the card is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0a06c83d4bd9f6732462585fa8238fe6a13ef503a02c886e978f3c382a12c401",
+      "priorFailures": [
+        "extra: The bubble box is shown whole, but the crop also includes the 22:26 timestamp below it, which is a separate time label outside the card frame."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Agent status tile",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e203"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole Chief of Staff tile: name, Needs you badge, task line and the primary Mac meta line, with its edges intact.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6584b5b9cf5b62d6ffd521bfcbfac00a11998b2ecb8427db019e4528e6ed6119",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Group heading",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e202"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete NEEDS YOU 1 heading with no other content beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8eaba79b4c15e0a8fbf17b13bf876d970cd4facf704f8725f79c6ab8eaf2fae9",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status badge",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e206"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full pill with rounded ends and the single text 'Needs you', with no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6c3c5754307f6d9ec33e07d28fff4bebdeaa260f5fdbac6024ff8337b217c60f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Message bubble",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e255"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole bubble, its paragraph text and its 22:26 timestamp, with the bubble edges intact.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3c8e6767a3689206bfa9cd873d830a7d181bf59acc8b3ad4647f872c4b1ac1df",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Decision action button",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e265"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete 'Approve Sat 09:00' button with all rounded corners and edges intact.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a3e91dc903d71d4d063b82cb366d78f2d5315d9e146157db7ce8af1ea33d61bf",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Message text field",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e271"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The crop shows the whole text input with its placeholder 'Message Chief of Staff...' on a plain background, and nothing else is in it.",
+      "model": "claude-opus-5-5",
+      "sha256": "c6d5bcff0827eb03cf0b17876aa793bdf2dee1df9026c537f954b0340d1be8c1",
+      "priorFailures": [
+        "clipped: Crop shows only the placeholder text 'Message Chief of Staff...' and none of the input box or its border, so the named input is missing.",
+        "clipped: The crop shows only the placeholder text 'Message Chief of Staff...' and no input box, border, or background. A 544x40 field is much larger than this tight crop, so the field's visible bounds are missing.",
+        "extra: Crop shows the whole composer bar. Besides the text input with its placeholder, it includes the 'Chief of Staff' chip on the left and the arrow send button on the right, which are not part of the text field."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Recipient listbox",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e269"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full 'Chief of Staff' pill with both rounded ends visible and no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "92c0e37d05073be316e5dc5ed81d5c6b767b031fd735b741208d563437d44408",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Send icon button",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e272"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole brown rounded button with its white arrow icon centred inside, with no clipping or extra content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6e6d6cfb0ac2ccd1e8f6525292eb5e079a2bdcde5d7ec106c264d624fb6392ab",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Close icon button",
+      "image": "shared-9.png",
+      "elementIds": [
+        "e196"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole white rounded button with its border and the centred X icon, with no clipping or extra content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b894ce04bd10f6b7dd0ecb8c0e82a46a01066ad0d6b2ef821e143039675be57a",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 20,
+  "layout": 3,
+  "main": 7,
+  "shared": 10,
+  "behaviors": 9,
+  "chargedAttempts": 15
+}

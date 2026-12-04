@@ -1,0 +1,24 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Message text field",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e268"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "Crop shows the whole composer bar. Besides the text input with its placeholder, it includes the 'Chief of Staff' chip on the left and the arrow send button on the right, which are not part of the text field.",
+      "model": "claude-sonnet-5-5",
+      "sha256": "6a440d0522ec2dd6f5aa81d410e7b2eaaf76f6569ba915eb09cf1a22ee07fbb4",
+      "priorFailures": [
+        "clipped: Crop shows only the placeholder text 'Message Chief of Staff...' and none of the input box or its border, so the named input is missing.",
+        "clipped: The crop shows only the placeholder text 'Message Chief of Staff...' and no input box, border, or background. A 544x40 field is much larger than this tight crop, so the field's visible bounds are missing.",
+        "extra: Crop shows the whole composer bar. Besides the text input with its placeholder, it includes the 'Chief of Staff' chip on the left and the arrow send button on the right, which are not part of the text field."
+      ],
+      "retries": []
+    }
+  ]
+}

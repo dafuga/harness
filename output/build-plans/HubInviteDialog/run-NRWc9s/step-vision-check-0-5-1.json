@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Close icon button\",\"description\":\"Icon-only button with accessible label 'Close', 32x32, containing a 16x16 icon, placed in the dialog's top bar.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Email text input\",\"description\":\"Single-line text input, 472x48, below the 'Email' label with a required asterisk, used to enter the invitee's email address.\",\"contains\":[\"input\"],\"holdsWhole\":[\"input\"]},{\"name\":\"Role dropdown trigger\",\"description\":\"Button-styled dropdown trigger, 472x48, showing the currently selected role text 'Comment · read and leave comments' with a 16x16 icon, and controlling the role listbox.\",\"contains\":[\"span: Comment · read and leave comments\",\"svg\"],\"holdsWhole\":[\"button\"]},{\"name\":\"Role option list\",\"description\":\"Listbox, 472x136, holding the selectable role options Write, Comment and Read.\",\"contains\":[\"li: Write · read, comment and ask AI\",\"li: Comment · read and leave comments\",\"svg\",\"li: Read · browse only\"],\"holdsWhole\":[\"ul\"]},{\"name\":\"Role option row\",\"description\":\"Repeated option item, 464x40, showing a role name and its description text, such as 'Write · read, comment and ask AI', 'Comment · read and leave comments' and 'Read · browse only'. The Comment row also shows a 16x16 icon.\",\"contains\":[\"li: Comment · read and leave comments\",\"svg\"],\"holdsWhole\":[\"li\"]}]",
+    "images": [
+      "3a83f2a106ea0daf93314a8d0980769de72e61e96e87165cb5e755c43e12c8ec",
+      "a7337e28dfe2d842673c697d30ec639577736256086cfa4d9d01f8ddb0298a94",
+      "21e4611eced4f9fe743bbd8666f927392d68c9836ea1698c26a30e695e08837b",
+      "b8621a6c0e32acd484fc2d06a45e1df5c0b41f6a5813a79e679e90497d2cf9c3",
+      "23ce9063f161616583527cda10447cd6aedb69084e301488521817baa24968d5"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008688,
+    "minutes": 0.22006353124999986,
+    "usage": {
+      "input_tokens": 2908,
+      "output_tokens": 1156,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Close icon button",
+        "problem": "none",
+        "reason": "Shows the whole X icon centred on a plain background; the transparent 32x32 button has no other visible parts, so nothing is cut off."
+      },
+      {
+        "name": "Email text input",
+        "problem": "none",
+        "reason": "Shows the complete single-line input box with its rounded border on all sides and no label or other content beside it."
+      },
+      {
+        "name": "Role dropdown trigger",
+        "problem": "none",
+        "reason": "Shows the full trigger box with the 'Comment · read and leave comments' text and the chevron icon, with its border intact."
+      },
+      {
+        "name": "Role option list",
+        "problem": "none",
+        "reason": "Shows the whole listbox with its rounded border, holding the Write, Comment (with check) and Read options."
+      },
+      {
+        "name": "Role option row",
+        "problem": "none",
+        "reason": "Shows the single highlighted Comment row with its text and check icon, with no neighbouring rows included."
+      }
+    ]
+  },
+  "validation": "passed"
+}
