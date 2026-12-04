@@ -67,7 +67,7 @@
 			},
 			{
 				"name": "DialogFrame.variant",
-				"type": "'notification-settings'",
+				"type": "'notification-settings' | 'vault-approval'",
 				"required": false,
 				"default": "undefined (omitted)"
 			},
