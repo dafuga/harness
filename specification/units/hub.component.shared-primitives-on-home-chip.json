@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-on-home-chip",
+	"uid": "u_pezllv737n",
 	"kind": "component",
 	"title": "OnHomeChip",
-	"responsibility": "Owns the OnHomeChip Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Labels a list that is shown on Home.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,26 +16,34 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/OnHomeChip.svelte"],
-		"symbols": ["OnHomeChip", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/OnHomeChip.svelte"
+		],
+		"symbols": [
+			"OnHomeChip",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "OnHomeChip.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible text identifying that the list is shown on Home."
 			}
 		],
 		"outputs": [
 			{
 				"name": "OnHomeChip",
-				"type": "markup"
+				"type": "markup",
+				"description": "An inline label with a decorative home icon."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The chip with the label On Home."
 			}
 		],
 		"errors": [],

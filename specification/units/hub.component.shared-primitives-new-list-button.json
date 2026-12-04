@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-new-list-button",
+	"uid": "u_uv5hxyxdrw",
 	"kind": "component",
 	"title": "NewListButton",
-	"responsibility": "Owns the NewListButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the New list link with caller-supplied text and destination.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,31 +17,40 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/NewListButton.svelte"],
-		"symbols": ["NewListButton", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/NewListButton.svelte"
+		],
+		"symbols": [
+			"NewListButton",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "NewListButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible label and accessible name for the link."
 			},
 			{
 				"name": "NewListButton.href",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Destination opened when the link is activated."
 			}
 		],
 		"outputs": [
 			{
 				"name": "NewListButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "A link with its supplied label and a decorative plus icon."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "A New list link pointing to /lists/new."
 			}
 		],
 		"errors": [],

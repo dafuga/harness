@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_vqljfbiwas -->
 <script module lang="ts">
 	export const example = {
 		lists: 9,
