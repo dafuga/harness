@@ -7,14 +7,22 @@
 <script lang="ts">
 	let {
 		label,
-		onActivate
+		onActivate,
+		variant = 'primary'
 	}: {
 		label: string;
 		onActivate?: () => void;
+		variant?: 'primary' | 'secondary';
 	} = $props();
 </script>
 
-<hx-button type="button" class="decision-action-button" onclick={() => onActivate?.()}>
+<hx-button
+	type="button"
+	class={variant === 'secondary'
+		? 'decision-action-button decision-action-button-secondary'
+		: 'decision-action-button'}
+	onclick={() => onActivate?.()}
+>
 	<hx-span class="decision-action-button-label">{label}</hx-span>
 </hx-button>
 
@@ -43,6 +51,13 @@
 		white-space: nowrap;
 		-webkit-font-smoothing: antialiased;
 		cursor: pointer;
+	}
+
+	/* Secondary: the ask-toned neutral fill with the shared card edge; the primary shape is unchanged. */
+	.decision-action-button-secondary {
+		background: var(--hx-color-ask);
+		border-color: var(--hx-color-surface-card-line);
+		color: var(--hx-color-text);
 	}
 
 	.decision-action-button-label {
