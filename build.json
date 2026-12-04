@@ -3405,6 +3405,14 @@
             "result": "pass",
             "costUsd": 0.15639683000000001,
             "minutes": 7.393227072216667
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge d0885254f979a1f7ab921d232662777a7498b8d6a0d38a064646f3b740eff922: 9 rows seen",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 5.693333223462105e-8
           }
         ],
         "module": "hub.component.shared-primitives-form-field-list",
