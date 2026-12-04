@@ -7,13 +7,8 @@ import type {
 	NativeStartResult
 } from '../../src/models/accounts-access/HubAuth.types';
 import { ORIGIN, ada } from '../support/authFixture';
-import {
-	errorOf,
-	hubFixture,
-	nativeEnrollmentFixture,
-	type EnrollmentFixtureProof,
-	type HubFixture
-} from '../support/hubFixture';
+import { errorOf, hubFixture, nativeEnrollmentFixture } from '../support/hubFixture';
+import type { EnrollmentFixtureProof, HubFixture } from '../support/hubFixture.types';
 import type { HubBrowser } from '../support/hubBrowser';
 
 test('logout clears the cookie and invalidates the session on the server', async () => {

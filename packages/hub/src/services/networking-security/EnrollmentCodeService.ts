@@ -1,27 +1,15 @@
 // @harness-uid u_h2e64ogr4q
 import type {
 	EnrollmentCodeBinding,
-	EnrollmentCodeResult,
-	EnrollmentCodeStore
+	EnrollmentCodeResult
 } from '../../adapters/networking-security/EnrollmentCodeStoreAdapter.types';
 import { authSecrets } from '../../lib/verification-evidence/server/auth/authSecrets';
+import type { ConfirmEnrollmentCode, EnrollmentCodeOptions } from './EnrollmentCodeService.types';
 
 const requestLifetime = 10 * 60_000;
 const confirmationLifetime = 60_000;
 const codeRange = 1_000_000;
 const uniformLimit = Math.floor(2 ** 32 / codeRange) * codeRange;
-
-interface EnrollmentCodeOptions {
-	store: EnrollmentCodeStore;
-	/** Independent issuer secret, separate from Hub session and sync credentials. */
-	verifierSecret: string;
-	now?: () => number;
-}
-
-interface ConfirmEnrollmentCode extends EnrollmentCodeBinding {
-	code: string;
-	approverId: string;
-}
 
 /** Use only after the authority has authenticated the handoff or the approving device. */
 export class EnrollmentCodeService {

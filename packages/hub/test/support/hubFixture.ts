@@ -117,7 +117,4 @@ export async function nativeEnrollmentFixture(verifier: string) {
 	};
 }
 
-export type EnrollmentFixtureProof = Awaited<
-	ReturnType<Awaited<ReturnType<typeof nativeEnrollmentFixture>>['sign']>
->;
 export type { HubOptions, FakeDelivery, HubFixture } from './hubFixture.types';
