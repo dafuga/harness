@@ -110,7 +110,7 @@ async function waitForReply(path: string, signal: AbortSignal) {
 	for (;;) {
 		signal.throwIfAborted();
 		const text = await readFile(path, { encoding: 'utf8', signal }).catch(
-			(error: NodeJS.ErrnoException) => {
+			(error: { code?: string }) => {
 				if (error.code !== 'ENOENT') throw error;
 			}
 		);

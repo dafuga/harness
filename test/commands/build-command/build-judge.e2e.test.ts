@@ -18,6 +18,12 @@ let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
 const rows = `${realPlanFolder}/part-rows.json`;
 const env = () => ({ PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR });
 const libs = process.env.LD_LIBRARY_PATH;
+const customBrowserEnv = (root: string) => ({
+	...env(),
+	HOME: join(root, 'no-default-browser-cache'),
+	LD_LIBRARY_PATH: libs,
+	PLAYWRIGHT_BROWSERS_PATH: chromium.executablePath().split(/[/\\]chromium-\d+[/\\]/)[0]
+});
 
 describe('fixing the judge of a build', () => {
 	afterEach(() => workspace?.remove());
@@ -25,13 +31,7 @@ describe('fixing the judge of a build', () => {
 	test('rows are written by script, committed, hashed with the tester, and Chromium is started once', async () => {
 		workspace = await partTesterWorkspace();
 		const { root } = workspace;
-		const cache = chromium.executablePath().split(/[/\\]chromium-\d+[/\\]/)[0];
-		const judge = await fixBuildJudge(root, itemRowPlan(), {
-			...env(),
-			HOME: join(root, 'no-default-browser-cache'),
-			LD_LIBRARY_PATH: libs,
-			PLAYWRIGHT_BROWSERS_PATH: cache
-		});
+		const judge = await fixBuildJudge(root, itemRowPlan(), customBrowserEnv(root));
 		expect(judge).toEqual({
 			rows,
 			hash: await partTesterHash(root, rows),
