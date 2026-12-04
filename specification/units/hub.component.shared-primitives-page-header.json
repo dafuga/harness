@@ -4,13 +4,14 @@
 	"uid": "u_laftdpmrbz",
 	"kind": "component",
 	"title": "PageHeader",
-	"responsibility": "Owns the PageHeader Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a heading within its layout slot, with optional supporting text and caller-supplied controls.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-close-icon-button",
+			"hub.component.shared-primitives-page-header-toolbar",
 			"hub.component.shared-primitives-schedule-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h1",
@@ -30,44 +31,58 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PageHeader.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The primary visible heading."
 			},
 			{
 				"name": "PageHeader.subtitle",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "A second line of supporting text. Empty values omit the line."
 			},
 			{
 				"name": "PageHeader.actions",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "A Svelte snippet with the actions supplied by the caller."
+			},
+			{
+				"name": "PageHeader.leading",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Caller controls rendered before the title in the toolbar variant."
 			},
 			{
 				"name": "PageHeader.variant",
-				"type": "'panel' | 'dialog' | 'page'",
+				"type": "'panel' | 'dialog' | 'page' | 'title' | 'toolbar'",
 				"required": false,
-				"default": "panel"
+				"default": "panel",
+				"description": "Page, dialog, panel, title-only crop, or a toolbar with leading and trailing controls. Defaults to panel."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PageHeader",
-				"type": "markup"
+				"type": "markup",
+				"description": "The heading and any supplied subtitle and actions, fitted to the containing slot."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Default Scheduled panel fixture for a plan without a matching page example."
 			},
 			{
 				"name": "examples",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Page-specific test props for the Agents, Invite, Settings and Requests crops."
 			}
 		],
 		"errors": [],
@@ -104,6 +119,11 @@
 	"dependencies": [
 		{
 			"unit": "hub.component.shared-primitives-close-icon-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-toolbar",
 			"via": "import",
 			"origin": "derived"
 		},

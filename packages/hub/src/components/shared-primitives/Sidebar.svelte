@@ -196,8 +196,8 @@
 		font-variant-numeric: tabular-nums;
 	}
 	.sidebar-count-error {
-		background: var(--hx-color-error);
-		color: var(--hx-color-primary-contrast);
+		background: var(--hx-color-error-fill);
+		color: var(--hx-color-on-error);
 	}
 	.sidebar-count-primary {
 		background: var(--hx-color-primary-fill);

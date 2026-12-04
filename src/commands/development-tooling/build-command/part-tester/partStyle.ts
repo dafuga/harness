@@ -111,6 +111,8 @@ export function textStyle(root: Element, value: string): StyleFacts | undefined 
 	const holder = textHolder(root, value);
 	if (!holder) return undefined;
 	const words = tidy(holder.textContent);
+	const heading = holder.closest('h1,h2,h3,h4,h5,h6,[role=heading]');
+	if (holder === heading) return { ...boxFacts(holder), ...textFacts(holder) };
 	const around: Element[] = [];
 	for (
 		let el = holder.parentElement;
@@ -119,6 +121,7 @@ export function textStyle(root: Element, value: string): StyleFacts | undefined 
 	) {
 		if (tidy(el.textContent) !== words) break;
 		around.push(el);
+		if (el === heading) break;
 	}
 	return { ...firstBox([holder, ...around]), ...textFacts(holder) };
 }
