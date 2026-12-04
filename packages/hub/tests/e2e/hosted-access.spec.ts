@@ -90,14 +90,10 @@ test('an owner invites by a link and a code that are shown apart, and no email i
 	const dialog = page.getByRole('dialog', { name: 'Invite someone' });
 	await expect(dialog).toBeVisible();
 	await page.getByRole('textbox', { name: 'Email', exact: true }).fill('cara@example.invalid');
-	const roleButton = dialog.getByRole('button', {
-		name: 'Comment · read and leave comments',
-		exact: true
-	});
-	await roleButton.focus();
-	await page.keyboard.press('Enter');
-	await dialog.getByRole('option', { name: 'Read · browse only', exact: true }).focus();
-	await page.keyboard.press('Enter');
+	await dialog
+		.getByRole('button', { name: 'Comment · read and leave comments', exact: true })
+		.press('Enter');
+	await dialog.getByRole('option', { name: 'Read · browse only', exact: true }).press('Enter');
 	await expect(
 		dialog.getByRole('button', { name: 'Read · browse only', exact: true })
 	).toBeFocused();
