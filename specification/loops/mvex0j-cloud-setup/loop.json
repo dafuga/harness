@@ -1,0 +1,47 @@
+{
+	"name": "mvex0j-cloud-setup",
+	"goal": "Cloud image startup installs locked Bun dependencies and the browser shell pinned by the checkout.",
+	"createdAt": "2026-12-04T02:23:54.852Z",
+	"updatedAt": "2026-12-04T02:24:48.403Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-04T02:24:46.639Z",
+			"evidence": "One setup entry point for Claude and Codex environment startup: frozen Bun workspace install and only the lockfile-pinned headless Chromium shell."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-04T02:24:47.563Z",
+			"evidence": "Executable shell script runs from the checkout root and invokes the locked local Playwright CLI."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-04T02:24:48.403Z",
+			"evidence": "Same offline fake-Bun command fixture failed on main with the setup entry point absent, passed against this script, and verified exact command order and stop on failed dependency install. bash/sh syntax and Playwright dry-run passed; resolved Chromium headless shell revision 1243."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
