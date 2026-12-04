@@ -1,5 +1,6 @@
 import { allStatesSnapshot, NOW } from '../projectOverviewFixture';
 import { catalogHomeView, catalogTrackerHomeSource } from './hubHomeCatalogData';
+import { hubPersonalWorkspaceFixture } from './hubPersonalWorkspaceFixture';
 import { children, noop, text, example, picker } from './shared';
 import type { PreviewCases } from './shared';
 import {
@@ -26,6 +27,9 @@ const overview = allStatesSnapshot();
 if (overview.status !== 'ready') throw new Error('The catalog needs a ready overview fixture.');
 const card = overview.projects[0];
 export const reportCases: PreviewCases = {
+	'reports.component.projects-sessions-hub-home-hub-personal-workspace': {
+		...hubPersonalWorkspaceFixture
+	},
 	'desktop.component.development-tooling-tracker-work': {
 		source: catalogTrackerHomeSource,
 		mac: true
