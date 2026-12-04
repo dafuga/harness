@@ -3271,7 +3271,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.015608789999999999,
   "inventoryMinutes": 0.0507472007,
   "taskBuild": {
     "plan": "output/build-plans/HubAboutPage/run-XqhrQL",
@@ -3367,11 +3367,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.19225654653333318
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed db3bc36e7bbaf3a2dc8fd9ed310acf6afff5cd04",
+            "result": "pass",
+            "costUsd": 0.015608789999999999,
+            "minutes": 11.518195538883333
           }
         ],
         "module": "hub.component.shared-primitives-coming-soon-button",
         "registered": "505a7e7332cad95a5925271df316faf93020c54e",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "db3bc36e7bbaf3a2dc8fd9ed310acf6afff5cd04"
       },
       {
         "name": "Card frame",
