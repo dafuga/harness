@@ -9,13 +9,13 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-add-button",
+			"reports.component.shared-primitives-atoms-html-div"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/planning-collaboration/HubTasksNewTaskButton.svelte"],
-		"symbols": ["HubTasksNewTaskButton"]
+		"symbols": ["HubTasksNewTaskButton", "example"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -23,14 +23,17 @@
 			{
 				"name": "HubTasksNewTaskButton.label",
 				"type": "string",
-				"required": false,
-				"default": "HubTasksNewTaskButton"
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubTasksNewTaskButton",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +43,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-add-button",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		}
