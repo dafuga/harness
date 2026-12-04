@@ -1,0 +1,74 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-sort-option-button",
+	"uid": "u_fzpvjdsort",
+	"kind": "component",
+	"title": "SortOptionButton",
+	"responsibility": "Presents a Work Dialog sort option button with its selected state.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-button"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/SortOptionButton.svelte"],
+		"symbols": ["SortOptionButton", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "SortOptionButton.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible sort option label and accessible button name."
+			},
+			{
+				"name": "SortOptionButton.selected",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether the sort option button has pressed semantics."
+			}
+		],
+		"outputs": [
+			{
+				"name": "SortOptionButton",
+				"type": "markup",
+				"description": "A native sort option button whose aria-pressed value tracks selected."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Representative selected Soonest first option for the part tester."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/SortOptionButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/SortOptionButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
