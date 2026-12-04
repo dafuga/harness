@@ -137,8 +137,13 @@ export const outsideCorners =
 		return across > 0 && down > 0 && Math.hypot(across, down) > round - inset;
 	};
 
-/** The share of one corner outside an arc of that radius that shows one of the colours behind. */
-function shownBehind(picture: PartPicture, corner: number, radius: number, behind: Rgb[]) {
+/** The share of one corner outside an arc of that radius that shows a colour `behind` accepts. */
+function shownBehind(
+	picture: PartPicture,
+	corner: number,
+	radius: number,
+	behind: (colour: Rgb) => boolean
+) {
 	const { box, data, width } = picture;
 	const radii = [0, 1, 2, 3].map((at) => (at === corner ? radius : 0));
 	const cut = outsideCorners(box, radii, 0);
@@ -147,9 +152,8 @@ function shownBehind(picture: PartPicture, corner: number, radius: number, behin
 		for (let x = box.x; x < box.x + box.width; x++) {
 			if (!cut(x, y)) continue;
 			const at = (y * width + x) * 4;
-			const colour: Rgb = [data[at], data[at + 1], data[at + 2]];
 			outside++;
-			if (behind.some((back) => rgbGap(colour, back) <= cornerGap)) shown++;
+			if (behind([data[at], data[at + 1], data[at + 2]])) shown++;
 		}
 	return outside ? shown / outside : 0;
 }
@@ -159,18 +163,19 @@ function shownBehind(picture: PartPicture, corner: number, radius: number, behin
  * crop of a centred dialog does: top left, top right, bottom left, bottom right, 0 for a corner
  * that shows only the part. Any of the four may show what lies behind the part, and that may
  * differ from corner to corner. A corner something else reaches into, words of the page behind,
- * is cut like the others when most of it shows what one of them shows.
+ * is cut like the widest of the others when its very corner or most of it shows what one of
+ * them shows.
  */
 export function cornerWedges(picture: PartPicture, inside: Rgb, edge: Rgb): number[] {
 	const found = [0, 1, 2, 3].map((corner) => wedge(picture, corner, inside, edge));
 	const open = found.flatMap((corner) => (corner ? [corner] : []));
 	if (!open.length) return [0, 0, 0, 0];
-	const usual = open.map((corner) => corner.radius).sort((one, other) => one - other)[
-		Math.floor((open.length - 1) / 2)
-	];
-	const behind = open.map((corner) => corner.behind);
+	const widest = Math.max(...open.map((corner) => corner.radius));
+	const behind = (colour: Rgb) => open.some((corner) => rgbGap(colour, corner.behind) <= cornerGap);
 	return found.map((corner, at) => {
 		if (corner) return corner.radius;
-		return shownBehind(picture, at, usual, behind) >= coveredShare ? usual : 0;
+		const reached =
+			behind(cornerPixel(picture, at)) || shownBehind(picture, at, widest, behind) >= coveredShare;
+		return reached ? widest : 0;
 	});
 }
