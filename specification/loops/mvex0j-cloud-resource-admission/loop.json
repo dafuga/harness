@@ -2,7 +2,7 @@
 	"name": "mvex0j-cloud-resource-admission",
 	"goal": "Linux cloud jobs use CPU and memory telemetry when cgroup v2 is absent and reject unreadable telemetry immediately.",
 	"createdAt": "2026-12-04T02:18:17.955Z",
-	"updatedAt": "2026-12-04T02:19:01.067Z",
+	"updatedAt": "2026-12-04T02:21:36.326Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T02:21:31.016Z",
+			"evidence": "Committed regression 17e65ae710 failed with the old mandatory-v2 message and no fatal probe rejection."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T02:21:34.039Z",
+			"evidence": "f6dfdf162b uses proc-backed telemetry with no v2 hierarchy and fail-fast Linux probe diagnostics."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T02:21:36.326Z",
+			"evidence": "Unchanged committed regression command passed at f6dfdf162b, 6/6 across the two focused files."
 		},
 		{
 			"id": "siblings",
