@@ -10,7 +10,7 @@ import {
 	offerExactCheck,
 	readProtocolLine
 } from '../scripts/shared-checks/checkExactOffer';
-import { primaryBrowserCommand } from '../scripts/shared-checks/checkScheduling';
+import { allowsWorkerPlan } from '../scripts/shared-checks/checkScheduling';
 import { fixture, git, holdCheckWorker, submit } from './shared-checks.fixture';
 
 const scripts = new URL('../scripts/shared-checks/', import.meta.url);
@@ -167,15 +167,22 @@ test.each(['receipt', 'cancel'] as const)(
 	}
 );
 
-test('the primary worker caps direct Playwright and leaves unbounded wrappers on MB2', () => {
-	expect(
-		primaryBrowserCommand(['/bin/sh', '-c', 'CI=1 bun x playwright test flow.spec.ts'])
-	).toEqual(['/bin/sh', '-c', 'CI=1 bun x playwright test --workers=4 flow.spec.ts']);
+test('the primary worker admits focused unit checks and leaves E2Es on MB2', () => {
 	for (const command of [
+		'CI=1 bun x playwright test flow.spec.ts',
 		'bun run test:e2e',
-		'bun x playwright test --workers=8',
-		'bun x playwright test -j8',
-		'bun x playwright test a.spec.ts && bun x playwright test b.spec.ts'
-	])
-		expect(primaryBrowserCommand(['/bin/sh', '-c', command])).toBeUndefined();
+		'bun x --no-install vitest run test/cli.e2e.test.ts'
+	]) {
+		const check = { id: 'scenario', command: ['/bin/sh', '-c', command] };
+		expect(allowsWorkerPlan({ mode: 'focused', checks: [check] }, new Map(), true)).toBe(false);
+	}
+	const unit = {
+		id: 'unit',
+		command: ['bun', 'x', 'vitest', 'run', 'test/resource-scripts.test.ts']
+	};
+	const setup = { id: 'setup:browser', command: ['install-browser'], browser: true };
+	expect(allowsWorkerPlan({ mode: 'focused', checks: [unit] }, new Map(), true)).toBe(true);
+	expect(
+		allowsWorkerPlan({ mode: 'focused', checks: [unit], setup: [setup] }, new Map(), true)
+	).toBe(false);
 });
