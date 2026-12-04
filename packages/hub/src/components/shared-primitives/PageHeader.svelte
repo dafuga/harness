@@ -91,6 +91,12 @@
 			variant: 'plans-dialog',
 			primaryLabel: 'New plan',
 			closeLabel: 'Close'
+		},
+		HubViewSpecDialog: {
+			title: 'Spec review',
+			subtitle: 'Notes app · notification-service.md · PR 12',
+			variant: 'view-spec-dialog',
+			closeLabel: 'Close'
 		}
 	} satisfies Record<string, PageHeaderProps>;
 </script>
@@ -101,6 +107,7 @@
 	import PageHeaderDialogStyles from './PageHeaderDialogStyles.svelte';
 	import PageHeaderPageStyles from './PageHeaderPageStyles.svelte';
 	import PageHeaderPlansDialogStyles from './PageHeaderPlansDialogStyles.svelte';
+	import PageHeaderViewSpecStyles from './PageHeaderViewSpecStyles.svelte';
 	import PageHeaderDetailStyles from './PageHeaderDetailStyles.svelte';
 	import PageHeaderAnswerStyles from './PageHeaderAnswerStyles.svelte';
 	import PageHeaderMark from './PageHeaderMark.svelte';
@@ -151,6 +158,7 @@
 	<PageHeaderDialogStyles />
 	<PageHeaderPageStyles />
 	<PageHeaderPlansDialogStyles />
+	<PageHeaderViewSpecStyles />
 	<PageHeaderDetailStyles />
 	<PageHeaderAnswerStyles />
 	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
@@ -177,7 +185,7 @@
 			<hx-div class="page-header-actions">
 				{@render actions()}
 			</hx-div>
-		{:else if variant === 'plans-page' || variant === 'plans-dialog' || variant === 'agents-dialog'}
+		{:else if variant === 'plans-page' || variant === 'plans-dialog' || variant === 'agents-dialog' || variant === 'view-spec-dialog'}
 			<hx-div class="page-header-actions">
 				<PageHeaderActions {variant} {primaryLabel} {closeLabel} />
 			</hx-div>

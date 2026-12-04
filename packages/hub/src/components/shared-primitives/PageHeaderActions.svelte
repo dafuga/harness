@@ -145,4 +145,6 @@
 			<hx-svg-path d="M3 3l8 8M11 3l-8 8"></hx-svg-path>
 		</hx-svg>
 	</hx-button>
+{:else if variant === 'view-spec-dialog'}
+	<hx-button type="button" class="view-spec-close" aria-label={closeLabel}>×</hx-button>
 {/if}
