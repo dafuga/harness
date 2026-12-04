@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"HubAgentsPage\",\"description\":\"The entire primary page\",\"contains\":[\"span: Harness Hub\",\"svg\",\"span: Home\",\"span: Tasks\",\"span: 3\",\"span: Reminders\",\"span: 2\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"h1: Agents\",\"span: Laptop overloaded\"],\"holdsWhole\":[]},{\"name\":\"Agents page header\",\"description\":\"Top bar with the Agents title (h1) and a row of four attention chips: Laptop overloaded (with icon), 3 need you (with dot marker), 2 reminders due (with icon), and 1 login needed (with icon).\",\"contains\":[\"h1: Agents\",\"span: Laptop overloaded\",\"svg\",\"span: 3 need you\",\"span: 2 reminders due\",\"span: 1 login needed\"],\"holdsWhole\":[\"header\"],\"section\":true},{\"name\":\"Roster toolbar\",\"description\":\"Row above the agent list with the summary line '6 · 1 needs you · 3 working' on the left and an Add agent button on the right.\",\"contains\":[\"div: 6 · 1 needs you · 3 working\",\"button: Add agent\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Agent cards list\",\"description\":\"Repeated group of six agent cards, in order: Chief of Staff (Working, watching 9 sessions on Studio Mac), Atlas (Needs you, asking to approve the release candidate), Birch (Working, writing the onboarding on Laptop), Cedar (Working, fixing the sync error on Server), Delta (Idle, last active 2 h ago), and Research (Offline, laptop is asleep). Each card shows an initials avatar, the agent name, a status label, an activity line, and a full-width Open chat button.\",\"contains\":[\"span: CS\",\"span: Chief of Staff\",\"span: Working\",\"div: Watching 9 sessions · Studio Mac\",\"button: Open chat\",\"span: AT\",\"span: Atlas\",\"span: Needs you\",\"div: Asked: approve the release candidate?\",\"span: BI\",\"span: Birch\",\"div: Writing the onboarding · Laptop\",\"span: CE\",\"span: Cedar\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Roster footnote\",\"description\":\"Explanatory text below the agent cards stating the order (Chief of Staff first, then agents that need you, working, idle, offline) and describing the Open chat and Add agent actions.\",\"contains\":[\"p: Chief of Staff first, then agents that need you,\"],\"holdsWhole\":[\"p\"],\"section\":true}]",
+    "images": [
+      "06c9df5689a5c77dca6c38aa4d7f37e03729347e5bd6a971eaad6c1497bcfe24",
+      "bf2e389eb858d0b648a9cc9bf002a47d1bcc03e3d4f1016a6850e411f7750f5d",
+      "54b3c0c0558235315b6653b90d58a7ba11602130f940704638e5967f45698594",
+      "62fe321476378ca24c9fec87a8c069b588b223e49b23010177b19c36cbd8f70e",
+      "00ff8f9dc8406fd08cb3fe56bdb93bcfafd2de5bc0e4b0d697f1ce1346b58edd"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008904,
+    "minutes": 0.2981527937499998,
+    "usage": {
+      "input_tokens": 4334,
+      "output_tokens": 914,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubAgentsPage",
+        "problem": "none",
+        "reason": "The full-page crop shows the sidebar, header, toolbar, all six agent cards and the footnote, with nothing cut off."
+      },
+      {
+        "name": "Agents page header",
+        "problem": "none",
+        "reason": "The crop shows the Agents h1 and all four attention chips with their icons and dot marker, inside the complete header bar."
+      },
+      {
+        "name": "Roster toolbar",
+        "problem": "none",
+        "reason": "The crop shows the summary line '6 · 1 needs you · 3 working' on the left and the Add agent button on the right, with nothing extra."
+      },
+      {
+        "name": "Agent cards list",
+        "problem": "none",
+        "reason": "The crop shows all six agent cards in a 2x3 grid (Chief of Staff, Atlas, Birch, Cedar, Delta, Research), each with avatar, name, status, activity line and Open chat button."
+      },
+      {
+        "name": "Roster footnote",
+        "problem": "none",
+        "reason": "The crop shows the complete footnote paragraph, from its left border bar through the final word, and nothing beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

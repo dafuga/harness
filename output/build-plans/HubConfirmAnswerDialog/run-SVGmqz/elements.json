@@ -1,0 +1,308 @@
+[
+  {
+    "id": "e190",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "480x232",
+    "rect": {
+      "x": 480,
+      "y": 366,
+      "width": 480,
+      "height": 228
+    }
+  },
+  {
+    "id": "e191",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "480x56",
+    "rect": {
+      "x": 481,
+      "y": 367,
+      "width": 478,
+      "height": 57
+    }
+  },
+  {
+    "id": "e192",
+    "parent": "e191",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 505,
+      "y": 387,
+      "width": 32,
+      "height": 33
+    }
+  },
+  {
+    "id": "e193",
+    "parent": "e192",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 513,
+      "y": 395,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e196",
+    "parent": "e191",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Confirm answer",
+    "painted": false,
+    "trimmed": false,
+    "size": "128x24",
+    "rect": {
+      "x": 547,
+      "y": 392,
+      "width": 130,
+      "height": 23
+    }
+  },
+  {
+    "id": "e197",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "480x112",
+    "rect": {
+      "x": 481,
+      "y": 423,
+      "width": 478,
+      "height": 108
+    }
+  },
+  {
+    "id": "e198",
+    "parent": "e197",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "This is a decision. Answer ?",
+    "painted": false,
+    "trimmed": false,
+    "size": "432x24",
+    "rect": {
+      "x": 505,
+      "y": 435,
+      "width": 430,
+      "height": 22
+    }
+  },
+  {
+    "parent": "e198",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "This is a",
+    "trimmed": false,
+    "id": "t7",
+    "size": "56x16",
+    "rect": {
+      "x": 505,
+      "y": 437,
+      "width": 57,
+      "height": 18
+    }
+  },
+  {
+    "parent": "e198",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "decision. Answer",
+    "trimmed": false,
+    "id": "t8",
+    "size": "120x16",
+    "rect": {
+      "x": 662,
+      "y": 437,
+      "width": 118,
+      "height": 18
+    }
+  },
+  {
+    "parent": "e198",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "?",
+    "trimmed": false,
+    "id": "t9",
+    "size": "8x16",
+    "rect": {
+      "x": 869,
+      "y": 437,
+      "width": 8,
+      "height": 18
+    }
+  },
+  {
+    "id": "e199",
+    "parent": "e198",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "{decision kind}",
+    "painted": false,
+    "trimmed": false,
+    "size": "104x16",
+    "rect": {
+      "x": 561,
+      "y": 437,
+      "width": 101,
+      "height": 18
+    }
+  },
+  {
+    "id": "e200",
+    "parent": "e198",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "{option label}",
+    "painted": false,
+    "trimmed": false,
+    "size": "88x16",
+    "rect": {
+      "x": 779,
+      "y": 437,
+      "width": 91,
+      "height": 18
+    }
+  },
+  {
+    "id": "e201",
+    "parent": "e197",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "432x40",
+    "rect": {
+      "x": 505,
+      "y": 468,
+      "width": 430,
+      "height": 43
+    }
+  },
+  {
+    "id": "e202",
+    "parent": "e201",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 518,
+      "y": 481,
+      "width": 14,
+      "height": 15
+    }
+  },
+  {
+    "id": "e206",
+    "parent": "e201",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "{option effect}",
+    "painted": true,
+    "trimmed": false,
+    "size": "432x40",
+    "rect": {
+      "x": 505,
+      "y": 468,
+      "width": 430,
+      "height": 43
+    }
+  },
+  {
+    "id": "e207",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "480x64",
+    "rect": {
+      "x": 481,
+      "y": 530,
+      "width": 478,
+      "height": 63
+    }
+  },
+  {
+    "id": "e208",
+    "parent": "e207",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Cancel",
+    "painted": true,
+    "trimmed": false,
+    "size": "80x32",
+    "rect": {
+      "x": 713,
+      "y": 545,
+      "width": 79,
+      "height": 34
+    }
+  },
+  {
+    "id": "e209",
+    "parent": "e207",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Confirm answer",
+    "painted": true,
+    "trimmed": false,
+    "size": "136x32",
+    "rect": {
+      "x": 801,
+      "y": 545,
+      "width": 134,
+      "height": 34
+    }
+  }
+]

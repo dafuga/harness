@@ -1,0 +1,59 @@
+{
+  "components": [
+    {
+      "name": "Menu heading",
+      "description": "Level-2 heading reading \"Menu\", about 48x24, shown in the dialog's top bar.",
+      "usedBy": [
+        "HubAccountMenuDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "Icon-only button with the accessible label \"Close\", about 40x40, containing a 16x16 icon.",
+      "usedBy": [
+        "HubAccountMenuDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "User avatar",
+      "description": "Span about 48x48 holding a 24x24 icon, shown as the placeholder avatar for the signed-in account.",
+      "usedBy": [
+        "Account summary"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Menu link list",
+      "description": "Unordered list of navigation entries, about 400x280, with four rows: Projects, Devices, Settings, and Download.",
+      "usedBy": [
+        "Account navigation list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Menu link row",
+      "description": "Repeated list item, about 368x64, wrapping a link. Each row shows a 32x32 icon container with a 16x16 icon, a text label, and a 16x16 icon after the label. Instances: Projects, Devices, Settings, Download.",
+      "usedBy": [
+        "Menu link list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Sign out button",
+      "description": "Full-width button labelled \"Sign out\", about 352x48, with a 16x16 icon alongside the label.",
+      "usedBy": [
+        "Sign-out footer"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

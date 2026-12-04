@@ -1,0 +1,68 @@
+{
+  "components": [
+    {
+      "name": "Content card frame",
+      "description": "Rectangular 696x72 box that groups the account content, with the signed-in status line and the Sign out button inside it.",
+      "usedBy": [
+        "Signed-in account panel"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Signed-in account panel",
+      "description": "The Account card built from the content card frame, 696x72. It shows the signed-in user name, the Signed in with Google status, and the Sign out button.",
+      "usedBy": [
+        "Account card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Signed-in status badge",
+      "description": "Status line, 256x24, with the user name, an 8x8 dot, and the text Signed in with Google. The dot sits between the name and the status text.",
+      "usedBy": [
+        "Signed-in account panel"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Sign out button",
+      "description": "Button, 104x32, with a 16x16 icon and the text Sign out.",
+      "usedBy": [
+        "Signed-in account panel"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Destinations menu",
+      "description": "List container, 696x448, holding eight destination rows: seven links and one plain block for Design options.",
+      "usedBy": [
+        "Settings destinations list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Destination row",
+      "description": "Repeated row, 696x48 or 696x72, showing a label, an optional count caption, and a 16x16 icon. Rows link to Projects, Devices, Vault, Needs you inbox, Plans and schedule, Agent settings, and Download apps; Design options is a plain block.",
+      "usedBy": [
+        "Destinations menu"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label and value pair",
+      "description": "A label with a smaller count caption beneath it, such as Devices with 3 paired, Vault with 2 requests waiting, and Design options with 3 designs.",
+      "usedBy": [
+        "Destination row"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

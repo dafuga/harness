@@ -1,0 +1,89 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubThreads.ts: Convert shared threads and comments into desktop display records.\n- packages/hub/src/utils/browser-bridge/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/browser-bridge/commentEntries.ts: Converts shared comments, local pending drafts and newly submitted agent requests into display entries.\n- packages/hub/src/utils/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/networking-security/hubThreads.ts: Convert shared threads and comments into desktop display records.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/routes/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/development-tooling/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/lib/networking-security/hubPushBrowser.ts: Reads and changes this browser's own push support, subscription and confirmation.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/browser-bridge/browserArtifact.ts: Accept only supported, intact evidence media and explain refused content.\n- packages/hub/src/utils/browser-bridge/browserEvidenceReads.ts: Use the project permission guard for evidence and verified artifact requests.\n- packages/hub/src/utils/networking-security/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1EmailStores.ts: Provide email proof, send-rate and verified-address storage methods.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubEvidenceScope.ts: Bind authorized evidence reads to a project, branch and immutable notes/evidence revisions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewPolicy.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cookie.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubEvidenceFile.ts: Read one declared evidence file, verify its stored identity and content, and release memoized source bytes aft\n- packages/hub/src/utils/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cookie.\n- packages/hub/src/utils/development-tooling/hubSource.ts: Resolve repository refs into a cache identity and read regular artifacts with verified content bindings.\n- packages/hub/src/utils/git-source-history/hubHistory.ts: Read one page of source history and expose commit events with completeness metadata.\n- packages/hub/src/utils/networking-security/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/utils/networking-security/d1EmailStores.ts: Provide email proof, send-rate and verified-address storage methods.\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.\n- packages/hub/src/utils/verification-evidence/composeHubAuth.ts: Wire configured session, sign-in, email proof, native handoff and optional GitHub services.\n- packages/hub/src/utils/verification-evidence/hubEvidenceFile.ts: Read one declared evidence file, verify its stored identity and content, and release memoized source bytes aft\nApproved primary design for HubInviteDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne67|-|section|dialog|||520x480\ne68|e67|header||||520x64\ne69|e68|h2|||Invite someone|136x24\ne70|e68|button||Close||32x32\ne71|e70|svg||||16x16\ne73|e67|div||||520x328\ne74|e73|div||||472x64\ne75|e74|label|||Email|472x16\nt8|e75|text|||Email|32x16\ne76|e75|span|||*|8x16\ne77|e74|input||||472x48\ne78|e73|div||||472x208\ne79|e78|div|||Role|472x16\ne80|e78|button||||472x48\ne81|e80|span|||Comment · read and leave comments|472x48\ne82|e80|svg||||16x16\ne84|e78|ul|listbox|||472x136\ne85|e84|li|option||Write · read, comment and ask AI|464x40\ne86|e84|li|option||Comment · read and leave comments|464x40\nt19|e86|text|||Comment · read and leave comments|464x40\ne87|e86|svg||||16x16\ne89|e84|li|option||Read · browse only|464x40\ne90|e67|footer||||520x80\ne91|e90|button|||Create invitation|152x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Invite someone: phone sheet\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|section|dialog|||392x600\\ne2|e1|div||||40x8\\ne3|e1|header||||392x56\\ne4|e3|h2|||Invite someone|160x32\\ne5|e3|button||Close||48x48\\ne6|e5|svg||||24x24\\ne8|e1|div||||392x352\\ne9|e8|div||||352x80\\ne10|e9|label|||Email|352x16\\ne11|e9|input||||352x56\\ne12|e8|div||||352x240\\ne13|e12|span|||Role|352x16\\ne14|e12|div|combobox|||352x56\\ne15|e14|span|||Comment · read and leave comments|352x56\\ne16|e14|svg||||24x24\\ne18|e12|div|listbox|||352x160\\ne19|e18|div|option|||344x48\\ne20|e19|i||||16x16\\ne21|e19|span|||Write · read, comment and ask AI|296x24\\ne22|e18|div|option|||344x48\\ne23|e22|svg||||16x16\\ne25|e22|span|||Comment · read and leave comments|344x48\\ne26|e18|div|option|||344x48\\ne27|e26|i||||16x16\\ne28|e26|span|||Read · browse only|296x24\\ne29|e1|div||||392x96\\ne30|e29|button|||Create invitation|352x56\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0019953,
+    "minutes": 0.2968469361,
+    "usage": {
+      "input_tokens": 5703,
+      "output_tokens": 2850,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Invite form state controller",
+        "description": "Holds the invite form's email, selected role, field error and submitting state, and resets them when the dialog closes.",
+        "usedBy": [
+          "HubInviteDialog email input",
+          "HubInviteDialog role listbox",
+          "Create invitation button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Invite role and email rules helper",
+        "description": "Pure helper that defines the selectable invitation roles with their descriptions and checks that an email address is well formed.",
+        "usedBy": [
+          "Invite form state controller",
+          "HubInviteDialog role listbox"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Invitation API client",
+        "description": "Exposes the signed-in browser's create-invitation call for project membership.",
+        "usedBy": [
+          "Create-invitation action"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Create-invitation action",
+        "description": "Validates the form, submits the invitation for the selected project and role, reports success or failure, and closes the dialog on success.",
+        "usedBy": [
+          "Create invitation button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Invite dialog open and close controller",
+        "description": "Controls whether the invite dialog is open and clears form state when it is dismissed or after an invitation is created.",
+        "usedBy": [
+          "HubInviteDialog close button",
+          "HubInviteDialog open trigger"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Project services context",
+        "description": "Retrieves the page-scoped project service from Svelte context so the invite action can reach the signed-in project.",
+        "usedBy": [
+          "Create-invitation action"
+        ],
+        "repoPath": "packages/hub/src/utils/browserContext.ts",
+        "status": "exists"
+      }
+    ]
+  },
+  "validation": "passed"
+}

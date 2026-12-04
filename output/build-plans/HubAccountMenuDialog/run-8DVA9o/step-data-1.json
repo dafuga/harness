@@ -1,0 +1,78 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/D1AuthStoreAdapter.ts: Owns the D1AuthStoreAdapter integration boundary.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1EmailStores.ts: Provide email proof, send-rate and verified-address storage methods.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubDesignCanvasRead.ts: hub Design Canvas Read\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.ts: hub Design Canvases\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/[...path]/RelayManageAdapter.ts: Owns the RelayManageAdapter integration boundary.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/api/hub-home/homeDesignPolicy.ts: home Design Policy\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/routes/api/sync/syncAccount.ts: sync Account\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-catalog/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/routes/downloads/[asset]/+server.ts: Stream the single vetted Mac archive at /downloads/Harness-mac-arm64.zip from a dedicated private R2 binding.\n- packages/hub/src/utils/accounts-access/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/utils/browser-bridge/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/utils/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-designs/design.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, a\n- packages/hub/src/utils/verification-evidence/authConfig.ts: Validate supplied authentication settings and disable unavailable integrations without fallback credentials.\n- packages/hub/src/adapters/d1-auth-store-adapter/D1AuthStoreAdapter.ts: Owns the D1AuthStoreAdapter integration boundary.\n- packages/hub/src/adapters/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/adapters/GithubApiAdapter.ts: Owns the GithubApiAdapter integration boundary.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\nApproved primary design for HubAccountMenuDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne67|-|aside|dialog|||400x904\ne68|e67|header||||400x80\ne69|e68|h2|||Menu|48x24\ne70|e68|button||Close||40x40\ne71|e70|svg||||16x16\ne73|e67|div||||400x88\ne74|e73|span||||48x48\ne75|e74|svg||||24x24\ne78|e73|span|||Ada Example|96x24\ne79|e67|ul||||400x280\ne80|e79|li||||368x64\ne81|e80|a||||368x64\ne82|e81|span||||32x32\ne83|e82|svg||||16x16\ne85|e81|span|||Projects|368x64\ne86|e81|svg||||16x16\ne88|e79|li||||368x64\ne89|e88|a||||368x64\ne90|e89|span||||32x32\ne91|e90|svg||||16x16\ne94|e89|span|||Devices|368x64\ne95|e89|svg||||16x16\ne97|e79|li||||368x64\ne98|e97|a||||368x64\ne99|e98|span||||32x32\ne100|e99|svg||||16x16\ne103|e98|span|||Settings|368x64\ne104|e98|svg||||16x16\ne106|e79|li||||368x64\ne107|e106|a||||368x64\ne108|e107|span||||32x32\ne109|e108|svg||||16x16\ne111|e107|span|||Download|368x64\ne112|e107|svg||||16x16\ne114|e67|div||||400x96\ne115|e114|button|||Sign out|352x48\nt36|e115|text|||Sign out|352x48\ne116|e115|svg||||16x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Hub account menu: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|header||||392x72\\ne2|e1|h1|||Menu|56x24\\ne3|e1|button||Close||48x48\\ne4|e3|svg||||24x24\\ne6|-|main||||392x408\\ne7|e6|div||||360x72\\ne8|e7|div||||40x40\\ne9|e8|svg||||24x24\\ne12|e7|span|||Ada Example|104x16\\ne13|e6|ul||||360x296\\ne14|e13|li||||360x56\\ne15|e14|a||||360x56\\ne16|e15|svg||||24x24\\ne18|e15|span|||Projects|360x56\\ne19|e13|li||||360x56\\ne20|e19|a||||360x56\\ne21|e20|svg||||24x24\\ne24|e20|span|||Devices|360x56\\ne25|e13|li||||360x56\\ne26|e25|a||||360x56\\ne27|e26|svg||||24x24\\ne30|e26|span|||Settings|360x56\\ne31|e13|li||||360x56\\ne32|e31|a||||360x56\\ne33|e32|svg||||24x24\\ne35|e32|span|||Download|360x56\\ne36|e13|li||||360x56\\ne37|e36|button||||360x56\\ne38|e37|svg||||24x24\\ne40|e37|span|||Sign out|360x56\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0021181,
+    "minutes": 0.2672078284666667,
+    "usage": {
+      "input_tokens": 5821,
+      "output_tokens": 3072,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Account session store",
+        "description": "Holds the signed-in account's display name and avatar for the menu and exposes the current session that sign-out ends.",
+        "usedBy": [
+          "Account summary in the account menu",
+          "Sign-out action"
+        ],
+        "repoPath": "packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Sign-out action",
+        "description": "Ends the current browser session, clears account state from the session store, and returns the user to the signed-out view.",
+        "usedBy": [
+          "Sign out button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Account menu destinations helper",
+        "description": "Defines the Projects, Devices, Settings, and Download entries with their targets and marks the entry matching the current route as active.",
+        "usedBy": [
+          "Account menu navigation list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Account menu open/close controller",
+        "description": "Tracks whether the account menu is open and closes it from the close button, the Escape key, an outside click, or after a navigation choice.",
+        "usedBy": [
+          "Account menu dialog",
+          "Close button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Mac download endpoint",
+        "description": "Streams the vetted Mac archive that the Download menu entry links to.",
+        "usedBy": [
+          "Download menu entry"
+        ],
+        "repoPath": "packages/hub/src/routes/downloads/[asset]/+server.ts",
+        "status": "exists"
+      }
+    ]
+  },
+  "validation": "passed"
+}

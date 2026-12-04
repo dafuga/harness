@@ -1,0 +1,864 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubOtherAnswerDialog",
+    "designRevision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+    "approvalItem": "zf34yjmd9z",
+    "imageFolder": "output/build-plans/HubOtherAnswerDialog/run-ytqwoL",
+    "pictures": [
+      {
+        "name": "HubOtherAnswerDialog",
+        "file": "artboard-0.png",
+        "sha256": "508dbb190cd3e971da867fccd0b44521b3c44709eb909c0e107e5747e4216e53",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "cac9bf2e0497fbc3de7a397963d81227a687b94b899b98a440e52d4adced9884",
+        "width": 520,
+        "height": 960,
+        "x": 920,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "a088bafecb9936c89fc9d9aaab2c511ae2dbfe871e143c47a910af8497c61a19",
+        "width": 519,
+        "height": 71,
+        "x": 921,
+        "y": 0
+      },
+      {
+        "name": "Agent question",
+        "file": "main-0.png",
+        "sha256": "1edf0a13b047739cd063fda7511f7226a5973b9fb9278aeee5832c67439c3ec7",
+        "width": 479,
+        "height": 66,
+        "x": 941,
+        "y": 83
+      },
+      {
+        "name": "Answer input",
+        "file": "main-1.png",
+        "sha256": "4dd9ab165cb8899ce724ed0205f962ff4116affe6d2ce0e9126fcd013c79dd60",
+        "width": 479,
+        "height": 313,
+        "x": 941,
+        "y": 159
+      },
+      {
+        "name": "Dialog actions",
+        "file": "main-2.png",
+        "sha256": "d32dda778dd9a557944df18e1986aed38e884b810c14298733d4279c623ee153",
+        "width": 519,
+        "height": 77,
+        "x": 921,
+        "y": 883
+      },
+      {
+        "name": "Answer textarea",
+        "file": "shared-0.png",
+        "sha256": "8cc89adc7e044316a59e871538ceacc36dde5022a0d2b73b04cf2b6f98090d2e",
+        "width": 479,
+        "height": 288,
+        "x": 941,
+        "y": 184
+      },
+      {
+        "name": "Cancel button",
+        "file": "shared-1.png",
+        "sha256": "9e35e8bea25cd503bd43c84023386710a9334b6600a8fd9fdd3c7b5762f99774",
+        "width": 93,
+        "height": 48,
+        "x": 1193,
+        "y": 900
+      },
+      {
+        "name": "Send answer button",
+        "file": "shared-2.png",
+        "sha256": "f76abb96be95a3126360120529c5d3fc0d9d6c113a1c21c48654f0cfbb61d3d0",
+        "width": 133,
+        "height": 48,
+        "x": 1287,
+        "y": 900
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0018341,
+          "minutes": 0.9308051020833333,
+          "usage": {
+            "input_tokens": 5141,
+            "output_tokens": 2640,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007105,
+          "minutes": 1.3194729645833334,
+          "usage": {
+            "input_tokens": 2510,
+            "output_tokens": 919,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0017502,
+          "minutes": 1.3270552687499997,
+          "usage": {
+            "input_tokens": 2442,
+            "output_tokens": 3012,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005394,
+          "minutes": 1.1181322819500001,
+          "usage": {
+            "input_tokens": 2479,
+            "output_tokens": 583,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.00041620000000000003,
+          "minutes": 0.7583291687499993,
+          "usage": {
+            "input_tokens": 2437,
+            "output_tokens": 345,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.00128,
+          "minutes": 0.9472594763999999,
+          "usage": {
+            "input_tokens": 3845,
+            "output_tokens": 1791,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 6.401054262516666,
+      "costUsd": 0.0065304,
+      "artboard": "designs/hub-other-answer-dialog/Desktop.html",
+      "artboardBlob": "61a982a86859da319c629bcad9b9d9c33414e85a"
+    },
+    "main": [
+      {
+        "name": "HubOtherAnswerDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Agent question",
+        "description": "Question block at the top of the dialog body (e194 and its paragraph e195, 472x56) showing the agent's pending question text, \"The agent's question\".",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Answer input",
+        "description": "Answer field group (e196, 472x304) containing the \"Your answer\" label (e197) and a multi-line textarea (e198, placeholder \"Write your answer…\", 472x280) where the user types the reply.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Dialog actions",
+        "description": "Footer (e199, 520x72) with two buttons: a \"Cancel\" button (e200, 88x40) and a \"Send answer\" button (e201, 128x40).",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Answer textarea",
+        "description": "Multi-line text input for writing the answer. Shows the placeholder \"Write your answer…\" and is labeled \"Your answer\". Rough size 472x280.",
+        "usedBy": [
+          "Answer input"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Cancel button",
+        "description": "Button with the visible text \"Cancel\". Rough size 88x40.",
+        "usedBy": [
+          "Dialog actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Send answer button",
+        "description": "Button with the visible text \"Send answer\". Rough size 128x40.",
+        "usedBy": [
+          "Dialog actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Agent question source",
+        "description": "Provides the shared Hub Home reading so the dialog can read the agent's pending question.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home reading refresh",
+        "description": "Refreshes the signed-in Hub Home snapshot after an answer is sent so the ask disappears from the list.",
+        "usedBy": [
+          "Send answer action"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Answer send endpoint",
+        "description": "Posts the typed answer to the agent's chat on the Hub Home chat endpoint.",
+        "usedBy": [
+          "Send answer action"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-home/chat/+server.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Other answer dialog controller",
+        "description": "Owns the answer draft text, trimmed-empty validation, submitting state, and dialog open/close.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Send answer action",
+        "description": "Submits the trimmed answer to the chat endpoint, tracks pending and error state, refreshes the reading, and closes the dialog on success.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-other-answer-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e190",
+        "rect": {
+          "x": 920,
+          "y": 0,
+          "width": 520,
+          "height": 960
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-other-answer-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 920,
+          "y": 67,
+          "width": 520,
+          "height": 893
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubOtherAnswerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e191",
+        "rect": {
+          "x": 921,
+          "y": 0,
+          "width": 519,
+          "height": 67
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-other-answer-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubOtherAnswerDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full page is visible: sidebar, background, and the whole Other answer dialog with heading, question, label, textarea, and both buttons.",
+        "model": "claude-haiku-5-5",
+        "sha256": "508dbb190cd3e971da867fccd0b44521b3c44709eb909c0e107e5747e4216e53",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e190"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+        "sha256": "cac9bf2e0497fbc3de7a397963d81227a687b94b899b98a440e52d4adced9884"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e191"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e191.",
+        "sha256": "a088bafecb9936c89fc9d9aaab2c511ae2dbfe871e143c47a910af8497c61a19"
+      },
+      {
+        "name": "Agent question",
+        "image": "main-0.png",
+        "elementIds": [
+          "e194"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete beige question block with its border and the full text 'The agent's question', with no neighbouring elements.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1edf0a13b047739cd063fda7511f7226a5973b9fb9278aeee5832c67439c3ec7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Answer input",
+        "image": "main-1.png",
+        "elementIds": [
+          "e196"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the 'Your answer' label and the complete textarea with its border, placeholder, and resize handle, with no buttons or other parts.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4dd9ab165cb8899ce724ed0205f962ff4116affe6d2ce0e9126fcd013c79dd60",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Dialog actions",
+        "image": "main-2.png",
+        "elementIds": [
+          "e199"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the footer strip with both Cancel and Send answer buttons aligned right, full footer height and width, and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d32dda778dd9a557944df18e1986aed38e884b810c14298733d4279c623ee153",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Answer textarea",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e198"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole textarea with rounded border, 'Write your answer…' placeholder, and resize handle, with no label beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8cc89adc7e044316a59e871538ceacc36dde5022a0d2b73b04cf2b6f98090d2e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Cancel button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e200"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole outlined button with its rounded border on all sides and the visible text \"Cancel\"; nothing is cut off or extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9e35e8bea25cd503bd43c84023386710a9334b6600a8fd9fdd3c7b5762f99774",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Send answer button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e201"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole filled button with its rounded edges on all sides and the visible text \"Send answer\"; nothing is cut off or extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f76abb96be95a3126360120529c5d3fc0d9d6c113a1c21c48654f0cfbb61d3d0",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 10,
+    "layout": 3,
+    "main": 4,
+    "shared": 3,
+    "behaviors": 5,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubOtherAnswerDialog.json",
+    "artboards": [
+      {
+        "name": "Other answer dialog: desktop",
+        "path": "designs/hub-other-answer-dialog/Desktop.html",
+        "blob": "61a982a86859da319c629bcad9b9d9c33414e85a"
+      },
+      {
+        "name": "Other answer dialog: phone",
+        "path": "designs/hub-other-answer-dialog/Phone.html",
+        "blob": "ebb89e3bd8738409cdc0554061652e1a741cf0be"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Agent question source",
+          "description": "Provides the shared Hub Home reading so the dialog can read the agent's pending question.",
+          "usedBy": [
+            "HubOtherAnswerDialog"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Hub Home reading refresh",
+          "description": "Refreshes the signed-in Hub Home snapshot after an answer is sent so the ask disappears from the list.",
+          "usedBy": [
+            "Send answer action"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Answer send endpoint",
+          "description": "Posts the typed answer to the agent's chat on the Hub Home chat endpoint.",
+          "usedBy": [
+            "Send answer action"
+          ],
+          "repoPath": "packages/hub/src/routes/api/hub-home/chat/+server.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Other answer dialog controller",
+          "description": "Owns the answer draft text, trimmed-empty validation, submitting state, and dialog open/close.",
+          "usedBy": [
+            "HubOtherAnswerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Send answer action",
+          "description": "Submits the trimmed answer to the chat endpoint, tracks pending and error state, refreshes the reading, and closes the dialog on success.",
+          "usedBy": [
+            "HubOtherAnswerDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Agent question",
+          "description": "Question block at the top of the dialog body (e194 and its paragraph e195, 472x56) showing the agent's pending question text, \"The agent's question\"."
+        },
+        {
+          "name": "Answer input",
+          "description": "Answer field group (e196, 472x304) containing the \"Your answer\" label (e197) and a multi-line textarea (e198, placeholder \"Write your answer…\", 472x280) where the user types the reply."
+        },
+        {
+          "name": "Dialog actions",
+          "description": "Footer (e199, 520x72) with two buttons: a \"Cancel\" button (e200, 88x40) and a \"Send answer\" button (e201, 128x40)."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Answer textarea",
+          "description": "Multi-line text input for writing the answer. Shows the placeholder \"Write your answer…\" and is labeled \"Your answer\". Rough size 472x280.",
+          "usedBy": [
+            "Answer input"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Cancel button",
+          "description": "Button with the visible text \"Cancel\". Rough size 88x40.",
+          "usedBy": [
+            "Dialog actions"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Send answer button",
+          "description": "Button with the visible text \"Send answer\". Rough size 128x40.",
+          "usedBy": [
+            "Dialog actions"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubOtherAnswerDialog",
+      "file": "artboard-0.png",
+      "sha256": "508dbb190cd3e971da867fccd0b44521b3c44709eb909c0e107e5747e4216e53",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "cac9bf2e0497fbc3de7a397963d81227a687b94b899b98a440e52d4adced9884",
+      "width": 520,
+      "height": 960,
+      "x": 920,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "a088bafecb9936c89fc9d9aaab2c511ae2dbfe871e143c47a910af8497c61a19",
+      "width": 519,
+      "height": 71,
+      "x": 921,
+      "y": 0
+    },
+    {
+      "name": "Agent question",
+      "file": "main-0.png",
+      "sha256": "1edf0a13b047739cd063fda7511f7226a5973b9fb9278aeee5832c67439c3ec7",
+      "width": 479,
+      "height": 66,
+      "x": 941,
+      "y": 83
+    },
+    {
+      "name": "Answer input",
+      "file": "main-1.png",
+      "sha256": "4dd9ab165cb8899ce724ed0205f962ff4116affe6d2ce0e9126fcd013c79dd60",
+      "width": 479,
+      "height": 313,
+      "x": 941,
+      "y": 159
+    },
+    {
+      "name": "Dialog actions",
+      "file": "main-2.png",
+      "sha256": "d32dda778dd9a557944df18e1986aed38e884b810c14298733d4279c623ee153",
+      "width": 519,
+      "height": 77,
+      "x": 921,
+      "y": 883
+    },
+    {
+      "name": "Answer textarea",
+      "file": "shared-0.png",
+      "sha256": "8cc89adc7e044316a59e871538ceacc36dde5022a0d2b73b04cf2b6f98090d2e",
+      "width": 479,
+      "height": 288,
+      "x": 941,
+      "y": 184
+    },
+    {
+      "name": "Cancel button",
+      "file": "shared-1.png",
+      "sha256": "9e35e8bea25cd503bd43c84023386710a9334b6600a8fd9fdd3c7b5762f99774",
+      "width": 93,
+      "height": 48,
+      "x": 1193,
+      "y": 900
+    },
+    {
+      "name": "Send answer button",
+      "file": "shared-2.png",
+      "sha256": "f76abb96be95a3126360120529c5d3fc0d9d6c113a1c21c48654f0cfbb61d3d0",
+      "width": 133,
+      "height": 48,
+      "x": 1287,
+      "y": 900
+    }
+  ]
+}

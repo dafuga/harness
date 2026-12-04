@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Section heading\",\"description\":\"Heading text that titles a block. Shown as h3 for Notification service and Your decision, and as h4 for Flow, Delivery rules, Cost and Out of scope.\",\"contains\":[\"h4: Flow\"],\"holdsWhole\":[\"h4\"]},{\"name\":\"Flow step chip\",\"description\":\"Small labeled box, 104x40, with one step name each: Session, Queue, Sender, Phone. The four chips are linked by arrow icons inside the Flow diagram.\",\"contains\":[\"div: Session\"],\"holdsWhole\":[\"div\"],\"enlarged\":3},{\"name\":\"Rules table\",\"description\":\"Grid of text cells with four rows of three cells, separated by / markers. The first row reads Case, Behaviour, Retry. The following rows show values such as New question, One push per open question, 3 tries.\",\"contains\":[\"span: Case\",\"span: |\",\"span: Behaviour\",\"span: Retry\",\"span: New question\",\"span: One push per open question\",\"span: 3 tries\",\"span: Answered\",\"span: Pending push is cancelled\",\"span: None\",\"span: Phone offline\",\"span: Held by the platform for 24h\",\"span: Platform\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Exclusion list\",\"description\":\"Bulleted list (ul), 528x40, of two items: Email and SMS, and Quiet hours.\",\"contains\":[\"li: Email and SMS\",\"li: Quiet hours\"],\"holdsWhole\":[\"ul\"]},{\"name\":\"Exclusion list row\",\"description\":\"Single list item (li) inside the exclusion list, each 512x24, showing one excluded item such as Email and SMS or Quiet hours.\",\"contains\":[\"li: Email and SMS\"],\"holdsWhole\":[\"li\"]}]",
+    "images": [
+      "83fe1eed531deb36a03b9e6b4555a131c4bbd83edf199836c09bc72210b025e1",
+      "e4f3d43cd1303e72b0bfe217896366335fec9e5863452d8d9c1604aae592b34a",
+      "cb4607973199a9635553d6aeb01d71784b9c9d83bf29bc63e64a132cc9542304",
+      "760fdbd6492700f473fdd5120cae5a894934f663d8ae2a2bc6e4c847ee7eeda9",
+      "2c4c6b85228712cc723ed717847cdb23a71679354ee8a5d985e94279cb796b62"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008212,
+    "minutes": 0.56852396725,
+    "usage": {
+      "input_tokens": 3022,
+      "output_tokens": 1038,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Crop shows only the bold heading text 'Flow', which is the section heading itself with no neighbouring content."
+      },
+      {
+        "name": "Flow step chip",
+        "problem": "none",
+        "reason": "Crop shows the complete 'Session' chip with its rounded border and label, uncut and with no arrows or other diagram parts beside it."
+      },
+      {
+        "name": "Rules table",
+        "problem": "none",
+        "reason": "Crop shows the full grid: header row Case/Behaviour/Retry plus three data rows, all cells and the | separators visible."
+      },
+      {
+        "name": "Exclusion list",
+        "problem": "none",
+        "reason": "Crop shows the whole bulleted list with both items, Email and SMS and Quiet hours, and no clipped content."
+      },
+      {
+        "name": "Exclusion list row",
+        "problem": "none",
+        "reason": "Crop shows a single list item reading 'Email and SMS' in full, without neighbouring items or other parts."
+      }
+    ]
+  },
+  "validation": "passed"
+}

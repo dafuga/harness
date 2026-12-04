@@ -1,0 +1,58 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubOtherAnswerDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|section|dialog|||520x960\ne191|e190|header||||520x64\ne192|e191|h1|||Other answer|472x24\ne193|e190|div||||520x824\ne194|e193|div||||472x56\ne195|e194|p|||The agent's question|472x56\ne196|e193|div||||472x304\ne197|e196|label|||Your answer|472x16\ne198|e196|textarea||Write your answer…||472x280\ne199|e190|footer||||520x72\ne200|e199|button|||Cancel|88x40\ne201|e199|button|||Send answer|128x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Other answer dialog: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|section|dialog|||392x600\\ne2|e1|span||||40x8\\ne3|e1|header||||352x56\\ne4|e3|h2|||Other answer|352x24\\ne5|e1|div||||352x56\\ne6|e5|p|||The agent's question|352x56\\ne7|e1|div||||352x376\\ne8|e7|label|||Your answer|352x24\\ne9|e7|textarea||Write your answer…||352x352\\ne10|e1|div||||352x48\\ne11|e10|button|||Cancel|168x48\\ne12|e10|button|||Send answer|168x48\"}]\nPage sections [\"HubOtherAnswerDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Agent question\",\"Answer input\",\"Dialog actions\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0017502,
+    "minutes": 1.3270552687499997,
+    "usage": {
+      "input_tokens": 2442,
+      "output_tokens": 3012,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Answer textarea",
+        "description": "Multi-line text input for writing the answer. Shows the placeholder \"Write your answer…\" and is labeled \"Your answer\". Rough size 472x280.",
+        "usedBy": [
+          "Answer input"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Cancel button",
+        "description": "Button with the visible text \"Cancel\". Rough size 88x40.",
+        "usedBy": [
+          "Dialog actions"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Send answer button",
+        "description": "Button with the visible text \"Send answer\". Rough size 128x40.",
+        "usedBy": [
+          "Dialog actions"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,86 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Page title heading reading \"Agents\" at the top of the main area, shown as the h1 of the page header.",
+      "usedBy": [
+        "Agents page header"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Alert chip",
+      "description": "Small rounded status pill in the top bar with a short text label and a leading icon or dot: \"Laptop overloaded\", \"3 need you\", \"2 reminders due\", and \"1 login needed\".",
+      "usedBy": [
+        "Agents page header"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Compact text label showing an agent's state inside its card, such as \"Working\", \"Needs you\", \"Idle\", or \"Offline\".",
+      "usedBy": [
+        "Agent card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Rectangular box that wraps a group of agent content and separates it from the page background.",
+      "usedBy": [
+        "Agent card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Agent card",
+      "description": "Specific card built on the card frame for one agent. It shows a two-letter avatar, the agent name with a status badge, a meta line (such as the session watch or last-active text or an \"Asked:\" question), and a full-width Open chat button.",
+      "usedBy": [
+        "Agent cards list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Agent avatar",
+      "description": "Square tile showing the agent's two-letter initials, such as CS, AT, BI, CE, DE, and RE.",
+      "usedBy": [
+        "Agent card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Agent list",
+      "description": "Grouped container that holds the agent cards in a single block. Its repeated row is the Agent card component, one per agent.",
+      "usedBy": [
+        "Agent cards list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Add agent button",
+      "description": "Labeled button reading \"Add agent\" at the right of the roster toolbar.",
+      "usedBy": [
+        "Roster toolbar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Open chat button",
+      "description": "Full-width labeled button reading \"Open chat\" at the bottom of each agent card.",
+      "usedBy": [
+        "Agent card"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

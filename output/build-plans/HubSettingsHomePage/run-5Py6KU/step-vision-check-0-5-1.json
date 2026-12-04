@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Signed-in status badge\",\"description\":\"Status line, 256x24, with the user name, an 8x8 dot, and the text Signed in with Google. The dot sits between the name and the status text.\",\"contains\":[\"span: Daniel Fugere\",\"span: Signed in with Google\"],\"holdsWhole\":[\"div\"],\"enlarged\":3},{\"name\":\"Sign out button\",\"description\":\"Button, 104x32, with a 16x16 icon and the text Sign out.\",\"contains\":[\"button: Sign out\",\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Destinations menu\",\"description\":\"List container, 696x448, holding eight destination rows: seven links and one plain block for Design options.\",\"contains\":[\"span: Projects\",\"svg\",\"span: Devices\",\"span: 3 paired\",\"span: Vault\",\"span: 2 requests waiting\",\"span: Needs you inbox\",\"span: Plans and schedule\",\"span: Agent settings\",\"span: Design options\",\"span: 3 designs\",\"span: Download apps\"],\"holdsWhole\":[\"section\"]},{\"name\":\"Destination row\",\"description\":\"Repeated row, 696x48 or 696x72, showing a label, an optional count caption, and a 16x16 icon. Rows link to Projects, Devices, Vault, Needs you inbox, Plans and schedule, Agent settings, and Download apps; Design options is a plain block.\",\"contains\":[\"span: Devices\",\"span: 3 paired\",\"svg\"],\"holdsWhole\":[\"a\"]},{\"name\":\"Label and value pair\",\"description\":\"A label with a smaller count caption beneath it, such as Devices with 3 paired, Vault with 2 requests waiting, and Design options with 3 designs.\",\"contains\":[\"span: Devices\",\"span: 3 paired\"],\"holdsWhole\":[\"span\"],\"enlarged\":3}]",
+    "images": [
+      "b3d8ec206512034f8e2fc4122c6545fc4562bdd6b2895ca14d2f5089f8dffb80",
+      "17fd2e8f893711b03863c6958dc1b846193cfb8bd89222027981700dab23ccb2",
+      "0c94c3db61ae9bdf06538a6975d196666c732e9e7bd395d5c505a25fccc306d8",
+      "d9c3b729687064256f5c9e134b5049c9dde338775d907d3c8be27f9cdf0c05e8",
+      "c527ffffc5625002b6218d99f7393e74a435f0f225a1b9ae40f019d470cf75ab"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007784000000000001,
+    "minutes": 0.10058130416666682,
+    "usage": {
+      "input_tokens": 3489,
+      "output_tokens": 859,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Signed-in status badge",
+        "problem": "none",
+        "reason": "Shows the full name Daniel Fugere, the dot between name and status, and Signed in with Google, with no clipping or extra content."
+      },
+      {
+        "name": "Sign out button",
+        "problem": "none",
+        "reason": "Shows the whole button outline with the arrow icon and the Sign out label, fully inside the crop."
+      },
+      {
+        "name": "Destinations menu",
+        "problem": "none",
+        "reason": "Shows the full list container with all eight rows: seven links with chevrons and the plain Design options block, with no missing rows."
+      },
+      {
+        "name": "Destination row",
+        "problem": "none",
+        "reason": "Shows one complete Devices row with its label, 3 paired caption, and chevron icon, with only small margin around it."
+      },
+      {
+        "name": "Label and value pair",
+        "problem": "none",
+        "reason": "Shows the Devices label with the 3 paired caption beneath it and nothing else beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}
