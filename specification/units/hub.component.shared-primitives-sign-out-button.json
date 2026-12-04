@@ -26,6 +26,24 @@
 				"name": "SignOutButton.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "SignOutButton.variant",
+				"type": "'compact' | 'wide'",
+				"required": false,
+				"default": "compact"
+			},
+			{
+				"name": "SignOutButton.disabled",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "SignOutButton.onclick",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
