@@ -1,0 +1,59 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Box around one browser session's content, shown as an article container at roughly 1152x72. Three frames appear in the running browsers list, one per session.",
+      "usedBy": [
+        "Session card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Session card",
+      "description": "Specific card built from the card frame, one per running browser: openai.com sign-in, github.com/settings/tokens, and staging.buildflexity.com/admin. Shows the session's source or host link, a label value pair for the task or session, a label value pair for the start time, a status badge, and an Open viewer button.",
+      "usedBy": [
+        "Browser session list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Browser session list",
+      "description": "List of running browser sessions inside the running browsers section. Its repeated row is the session card, and three rows are visible.",
+      "usedBy": [
+        "Running browsers list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label value pair",
+      "description": "Small label text ('Task', 'Session for', 'Started') shown with its value text ('Rotate OpenAI key', 'Harness UI Work', 'BuildFlexity staging deploy', '23:41', '23:12', '22:58').",
+      "usedBy": [
+        "Session card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small pill holding a dot and status text: 'live' on the two running sessions and 'idle 6 min' on the idle session.",
+      "usedBy": [
+        "Session card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Labeled icon button",
+      "description": "Button with the text 'Open viewer' and a 16x16 icon at roughly 128x32. One appears at the bottom of each session card, three in total.",
+      "usedBy": [
+        "Open viewer button"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
