@@ -1,0 +1,168 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e202 text "NEEDS YOU 1"
+- e205 text "Chief of Staff"
+- e206 text "Needs you"
+- e207 text "Asks: approve the Nudge production window, S..."
+- e208 text "primary Mac · Opus 5.5 · 4m"
+- e210 text "WORKING 3"
+- e213 text "Grok Bot"
+- e214 text "Working"
+- e215 text "Running Nudge real-call tests on staging"
+- e216 text "the box · Sol 6.2 · 12m"
+- e219 text "Harness builder"
+- e220 text "Working"
+- e221 text "Hub home redesign mockups"
+- e222 text "M82 · Opus 5.5 · 38m"
+- e225 text "Tracker keeper"
+- e226 text "Working"
+- e227 text "Replaying spoke queues after the hub restart"
+- e228 text "the box · Terra 6.1 · 1h"
+- e230 text "IDLE 1"
+- e233 text "Research"
+- e234 text "Idle"
+- e235 text "Last: compared voice model latency"
+- e236 text "primary Mac · Sonnet 5.5 · 2h"
+- e238 text "OFFLINE 1"
+- e241 text "Release bot"
+- e242 text "Offline"
+- e243 text "Last seen yesterday 18:40"
+- e244 text "M82 · Haiku 5.5 · 1d"
+- e248 text "Chief of Staff"
+- e249 text "primary Mac · Opus 5.5"
+- e250 text "Needs you"
+- e253 text "Morning brief is out. One thing needs you before 09:00."
+- e254 text "22:04"
+- e256 text "Grok Bot finished the staging call tests: 6 of 6 passed. Approve the Nudge production window for Sat 09:00? Rollback is the previous deploy."
+- e257 text "22:26"
+- e259 text "What changed since the last production deploy?"
+- e260 text "22:27"
+- e262 text "Two commits: carrier-busy retry and a copy fix. Both have passing tests and staging call recordings."
+- e263 text "22:28"
+- e265 text "Approve Sat 09:00"
+- e265 button "Approve Sat 09:00"
+- e266 text "Not yet"
+- e266 button "Not yet"
+- e270 text "Chief of Staff"
+- e271 textbox "Message Chief of Staff..."
+- e272 button "Send"
+- e194 text "Agents"
+- e195 text "3 working · 6 agents on 3 computers"
+- e196 button "Close"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Working" (e214): background var(--hx-color-chip-run)
+- text "Working" (e220): background var(--hx-color-chip-run)
+- text "Working" (e226): background var(--hx-color-chip-run)
+- text "Grok Bot finished the staging call tests: 6 o..." (e256): background var(--hx-color-primary-soft)
+- text "Approve Sat 09:00" (e265): background var(--hx-color-primary)
+- button "Approve Sat 09:00" (e265): background var(--hx-color-primary), filled yellow (hue 42)
+- button "Send" (e272): background var(--hx-color-primary), filled yellow (hue 42)
+- one box (e191) around the 47 rows from text "Agents" (e194) to button "Send" (e272)
+- one box (e203) around the 4 rows from text "Chief of Staff" (e205) to text "primary Mac · Opus 5.5 · 4m" (e208)
+- one box (e268) around the 3 rows from text "Chief of Staff" (e270) to button "Send" (e272)
+- icon beside "Chief of Staff" (e273): <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+- icon beside "Agents 3 working · 6 agents on 3 computers" (e197): <svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+- 20px text: "Agents"
+- 16px text: "Chief of Staff"
+- 14px text: "Chief of Staff", "Grok Bot", "Harness builder", "Tracker keeper", "Research", "Release bot" and 4 more
+- 13px text: "Asks: approve the Nudge produ...", "Running Nudge real-call tests...", "Hub home redesign mockups", "Replaying spoke queues after ...", "Last: compared voice model la...", "Last seen yesterday 18:40" and 3 more
+- 12px text: "primary Mac · Opus 5.5 · 4m", "the box · Sol 6.2 · 12m", "M82 · Opus 5.5 · 38m", "the box · Terra 6.1 · 1h", "primary Mac · Sonnet 5.5 · 2h", "M82 · Haiku 5.5 · 1d" and 2 more
+- 11px text: "NEEDS YOU 1", "Needs you", "WORKING 3", "Working", "IDLE 1", "Idle" and 9 more
+- button "Send" (e272): its box is drawn 36x36px
+- button "Close" (e196): its box is drawn 32x32px
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "Idle" (e234): 38x21px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(51,65,79) 11px bold
+- button "Close" (e196): 32x32px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 8px
+- text "Offline" (e242): 55x21px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(51,65,79) 11px bold
+- button "Send" (e272): 36x36px, background rgb(117,82,0), radius 9px
+- text "Working" (e220): 63x21px, background rgb(212,238,226), radius pill, padding 3px 9px 3px 9px, text rgb(12,102,69) 11px bold
+- text "Working" (e226): 63x21px, background rgb(212,238,226), radius pill, padding 3px 9px 3px 9px, text rgb(12,102,69) 11px bold
+- text "Working" (e214): 63x21px, background rgb(212,238,226), radius pill, padding 3px 9px 3px 9px, text rgb(12,102,69) 11px bold
+- text "Needs you" (e206): 76x21px, background rgb(243,221,225), radius pill, padding 3px 9px 3px 9px, text rgb(42,26,32) 11px bold
+- text "Needs you" (e250): 76x21px, background rgb(243,221,225), radius pill, padding 3px 9px 3px 9px, text rgb(42,26,32) 11px bold
+- text "Chief of Staff" (e270): 101x27px, background rgb(241,238,222), border 1px solid rgb(201,196,172), radius pill, padding 5px 10px 5px 10px, text rgb(13,26,38) 12px bold
+- and 36 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text-muted) = #56606a (board #6f7683)
+- text: var(--hx-color-text) = #0d1a26
+- background: var(--hx-color-chip-need) = #f3dde1
+- text: var(--hx-color-chip-need-text) = #2a1a20
+- text: var(--hx-color-chip-grey-text) = #33414f
+- background: var(--hx-color-chip-run) = #d4eee2
+- text: var(--hx-color-success-ink) = #0c6645
+- background: var(--hx-color-chip-grey) = #e3e6eb
+- background: var(--hx-color-ask) = #f1eede (board #f2eedf)
+- border: var(--hx-color-option-line) = #c9c4ac (board #d9d5c4)
+- background: var(--hx-color-primary-soft) = #fcf2d4 (board #f1e9cf)
+- border: var(--hx-color-ask-line) = #cdc6a2 (board #d6c48a)
+- background: var(--hx-color-background) = #f2efe3 (board #eeeae0)
+- border #e2c262: no theme token has this value
+- background: var(--hx-gold) = #755200
+- border: var(--hx-gold) = #755200
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1700: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Agents" (p1) at 16,21, 73x26px
+- text "3 working · 6 agents on 3 computers" (p2) at 16,51, 237x17px
+- text "NEEDS YOU 1" (p3) at 16,86, 91x15px
+- text "Chief of Staff" (p4) at 31,126, 103x18px
+- text "Needs you" (p5) at 289,127, 62x15px
+- text "Asks: approve the Nudge production window, S..." (p6) at 31,152, 316x17px
+- text "primary Mac · Opus 5.5 · 4m" (p7) at 31,175, 160x15px
+- text "WORKING 3" (p8) at 16,220, 80x15px
+- text "Grok Bot" (p9) at 31,260, 68x18px
+- text "Working" (p10) at 302,261, 49x15px
+- text "Running Nudge real-call tests on staging" (p11) at 31,286, 263x17px
+- text "the box · Sol 6.2 · 12m" (p12) at 31,309, 125x15px
+- text "Harness builder" (p13) at 31,362, 123x18px
+- text "Hub home redesign mockups" (p15) at 31,388, 189x17px
+- text "M82 · Opus 5.5 · 38m" (p16) at 31,411, 123x15px
+- text "Tracker keeper" (p17) at 31,464, 116x18px
+- text "Replaying spoke queues after the hub restart" (p19) at 31,490, 290x17px
+- text "the box · Terra 6.1 · 1h" (p20) at 31,513, 124x15px
+- text "IDLE 1" (p21) at 16,558, 42x15px
+- text "Research" (p22) at 31,598, 72x18px
+- text "Idle" (p23) at 329,599, 22x15px
+- text "Last: compared voice model latency" (p24) at 31,624, 232x17px
+- text "primary Mac · Sonnet 5.5 · 2h" (p25) at 31,647, 166x15px
+- text "OFFLINE 1" (p26) at 16,692, 69x15px
+- text "Release bot" (p27) at 31,732, 91x18px
+- text "Offline" (p28) at 311,733, 40x15px
+- text "Last seen yesterday 18:40" (p29) at 31,758, 169x17px
+- text "M82 · Haiku 5.5 · 1d" (p30) at 31,781, 112x15px
+- text "primary Mac · Opus 5.5" (p32) at 16,868, 141x16px
+- text "Morning brief is out. One thing needs you bef..." (p34) at 44,924, 240x37px
+- text "22:04" (p35) at 35,978, 33x15px
+- text "Grok Bot finished the staging call tests: 6 o..." (p36) at 44,1042, 253x77px
+- text "22:26" (p37) at 35,1136, 33x15px
+- text "What changed since the last production deploy?" (p38) at 72,1187, 257x37px
+- text "22:27" (p39) at 338,1241, 32x15px
+- text "Two commits: carrier-busy retry and a copy fi..." (p40) at 44,1292, 245x57px
+- text "22:28" (p41) at 35,1366, 33x15px
+- text "Approve Sat 09:00" (p42) at 38,1539, 130x17px
+- text "Not yet" (p43) at 261,1539, 50x17px
+- text "Message Chief of Staff..." (p45) at 28,1630, 282x42px
+- button "Close" (p46) at 330,20, 44x44px
+- button "Chief of StaffNeeds you Asks: approve the Nud..." (p47) at 16,110, 358x94px
+- button "Grok BotWorking Running Nudge real-call tests..." (p48) at 16,244, 358x94px
+- button "Harness builderWorking Hub home redesign mock..." (p49) at 16,346, 358x94px
+- button "Tracker keeperWorking Replaying spoke queues ..." (p50) at 16,448, 358x94px
+- button "ResearchIdle Last: compared voice model laten..." (p51) at 16,582, 358x94px
+- button "Release botOffline Last seen yesterday 18:40 ..." (p52) at 16,716, 358x94px
+- button "Approve Sat 09:00" (p42) at 16,1526, 174x44px
+- button "Not yet" (p43) at 198,1526, 176x44px
+- listbox "Chief of Staff" (p55) at 27,1593, 336x28px
+- option "Chief of Staff" (p56) at 27,1593, 104x28px
+- textbox "Message Chief of Staff..." (p45) at 28,1630, 282x42px
+- button "Send" (p58) at 319,1629, 44x44px
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Agent list column: p3, p8, p9, p10, p11, p12, p13, p15, p16, p17, p19, p20, p21, p22, p23, p24, p25, p26, p27, p28, p29, p30
+- Chief of Staff chat header: p32
+- Chief of Staff message thread: p34, p35, p36, p37, p38, p39, p40, p41
+- Needs-you decision actions: p42, p43
+- Message composer: p45, p58
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

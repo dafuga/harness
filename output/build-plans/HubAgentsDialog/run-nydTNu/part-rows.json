@@ -1,0 +1,5866 @@
+{
+	"parts": [
+		{
+			"part": "HubAgentsDialog",
+			"rows": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 171,
+						"y": 136,
+						"width": 339,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "NEEDS YOU 1",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e205",
+					"box": {
+						"x": 183,
+						"y": 184,
+						"width": 90,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Chief of Staff",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 422,
+						"y": 182,
+						"width": 76,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 76,
+							"height": 21,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(42,26,32)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e207",
+					"box": {
+						"x": 183,
+						"y": 207,
+						"width": 315,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Asks: approve the Nudge production window, S...",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 183,
+						"y": 229,
+						"width": 315,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "primary Mac · Opus 5.5 · 4m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 171,
+						"y": 259,
+						"width": 339,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "WORKING 3",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 183,
+						"y": 307,
+						"width": 60,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Grok Bot",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e214",
+					"box": {
+						"x": 434,
+						"y": 305,
+						"width": 64,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run",
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 63,
+							"height": 21,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e215",
+					"box": {
+						"x": 183,
+						"y": 331,
+						"width": 315,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Running Nudge real-call tests on staging",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e216",
+					"box": {
+						"x": 183,
+						"y": 353,
+						"width": 315,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "the box · Sol 6.2 · 12m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e219",
+					"box": {
+						"x": 183,
+						"y": 396,
+						"width": 107,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Harness builder",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e220",
+					"box": {
+						"x": 434,
+						"y": 394,
+						"width": 64,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run",
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 63,
+							"height": 21,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e221",
+					"box": {
+						"x": 183,
+						"y": 419,
+						"width": 315,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Hub home redesign mockups",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e222",
+					"box": {
+						"x": 183,
+						"y": 441,
+						"width": 315,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "M82 · Opus 5.5 · 38m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e225",
+					"box": {
+						"x": 183,
+						"y": 484,
+						"width": 101,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Tracker keeper",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e226",
+					"box": {
+						"x": 434,
+						"y": 482,
+						"width": 64,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run",
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 63,
+							"height": 21,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e227",
+					"box": {
+						"x": 183,
+						"y": 507,
+						"width": 315,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Replaying spoke queues after the hub restart",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e228",
+					"box": {
+						"x": 183,
+						"y": 530,
+						"width": 315,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "the box · Terra 6.1 · 1h",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e230",
+					"box": {
+						"x": 171,
+						"y": 559,
+						"width": 339,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "IDLE 1",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e233",
+					"box": {
+						"x": 183,
+						"y": 608,
+						"width": 63,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Research",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e234",
+					"box": {
+						"x": 459,
+						"y": 606,
+						"width": 39,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Idle",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 38,
+							"height": 21,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e235",
+					"box": {
+						"x": 183,
+						"y": 631,
+						"width": 315,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Last: compared voice model latency",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e236",
+					"box": {
+						"x": 183,
+						"y": 653,
+						"width": 315,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "primary Mac · Sonnet 5.5 · 2h",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e238",
+					"box": {
+						"x": 171,
+						"y": 683,
+						"width": 339,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "OFFLINE 1",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e241",
+					"box": {
+						"x": 183,
+						"y": 731,
+						"width": 79,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Release bot",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e242",
+					"box": {
+						"x": 442,
+						"y": 729,
+						"width": 56,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "Offline",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 55,
+							"height": 21,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e243",
+					"box": {
+						"x": 183,
+						"y": 755,
+						"width": 315,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Last seen yesterday 18:40",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e244",
+					"box": {
+						"x": 183,
+						"y": 777,
+						"width": 315,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "M82 · Haiku 5.5 · 1d",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e248",
+					"box": {
+						"x": 545,
+						"y": 146,
+						"width": 132,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Chief of Staff",
+					"look": {
+						"struck": false,
+						"size": 16,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 16,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e249",
+					"box": {
+						"x": 545,
+						"y": 169,
+						"width": 132,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "primary Mac · Opus 5.5",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e250",
+					"box": {
+						"x": 1179,
+						"y": 155,
+						"width": 76,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 76,
+							"height": 21,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(42,26,32)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e253",
+					"box": {
+						"x": 545,
+						"y": 223,
+						"width": 389,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Morning brief is out. One thing needs you before 09:00.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 389,
+							"height": 45,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 12,
+							"padding": [
+								11,
+								14,
+								11,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e254",
+					"box": {
+						"x": 545,
+						"y": 273,
+						"width": 39,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "22:04",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e256",
+					"box": {
+						"x": 545,
+						"y": 300,
+						"width": 512,
+						"height": 67
+					},
+					"kind": "text",
+					"value": "Grok Bot finished the staging call tests: 6 of 6 passed. Approve the Nudge production window for Sat 09:00? Rollback is the previous deploy.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 511,
+							"height": 66,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 12,
+							"padding": [
+								11,
+								14,
+								11,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e257",
+					"box": {
+						"x": 545,
+						"y": 371,
+						"width": 39,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "22:26",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e259",
+					"box": {
+						"x": 913,
+						"y": 398,
+						"width": 342,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "What changed since the last production deploy?",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 341,
+							"height": 45,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(226,194,98)"
+							},
+							"radius": 12,
+							"padding": [
+								11,
+								14,
+								11,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e260",
+					"box": {
+						"x": 1217,
+						"y": 448,
+						"width": 38,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "22:27",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e262",
+					"box": {
+						"x": 545,
+						"y": 475,
+						"width": 512,
+						"height": 67
+					},
+					"kind": "text",
+					"value": "Two commits: carrier-busy retry and a copy fix. Both have passing tests and staging call recordings.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"width": 511,
+							"height": 66,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 12,
+							"padding": [
+								11,
+								14,
+								11,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e263",
+					"box": {
+						"x": 545,
+						"y": 546,
+						"width": 39,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "22:28",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e265",
+					"box": {
+						"x": 545,
+						"y": 762,
+						"width": 154,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Approve Sat 09:00",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 153,
+							"height": 36,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 9,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e265",
+					"box": {
+						"x": 545,
+						"y": 762,
+						"width": 154,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Approve Sat 09:00",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 153,
+							"height": 36
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e266",
+					"box": {
+						"x": 708,
+						"y": 762,
+						"width": 81,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Not yet",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 80,
+							"height": 36,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 9,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e266",
+					"box": {
+						"x": 708,
+						"y": 762,
+						"width": 81,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Not yet",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 80,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e270",
+					"box": {
+						"x": 552,
+						"y": 838,
+						"width": 101,
+						"height": 28
+					},
+					"kind": "text",
+					"value": "Chief of Staff",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 101,
+							"height": 27,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": "pill",
+							"padding": [
+								5,
+								10,
+								5,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e271",
+					"box": {
+						"x": 662,
+						"y": 834,
+						"width": 540,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Message Chief of Staff...",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e272",
+					"box": {
+						"x": 1212,
+						"y": 834,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Send",
+					"look": {
+						"border": "none",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 36,
+							"height": 36
+						},
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(117,82,0)",
+							"radius": 9
+						}
+					}
+				},
+				{
+					"id": "e194",
+					"box": {
+						"x": 185,
+						"y": 85,
+						"width": 67,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 20,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e195",
+					"box": {
+						"x": 265,
+						"y": 91,
+						"width": 222,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "3 working · 6 agents on 3 computers",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e196",
+					"box": {
+						"x": 1227,
+						"y": 81,
+						"width": 32,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						},
+						"style": {
+							"width": 32,
+							"height": 32,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e273",
+					"box": {
+						"x": 1222,
+						"y": 844,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						46,
+						11,
+						46,
+						22,
+						46,
+						33,
+						46,
+						44,
+						46,
+						55,
+						46,
+						66,
+						46,
+						78,
+						46,
+						89,
+						46,
+						100,
+						46,
+						69,
+						15,
+						77,
+						23,
+						84,
+						30,
+						92,
+						38,
+						100,
+						46,
+						93,
+						54,
+						85,
+						62,
+						77,
+						70,
+						69,
+						77,
+						61,
+						85
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><path d=\"M3 8h9M8.5 4.5L12 8l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+					"by": "Chief of Staff"
+				},
+				{
+					"id": "e197",
+					"box": {
+						"x": 1236,
+						"y": 90,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\"><path d=\"M4 4l8 8M12 4l-8 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
+					"by": "Agents 3 working · 6 agents on 3 computers"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e191",
+					"box": {
+						"x": 160,
+						"y": 64,
+						"width": 1120,
+						"height": 832
+					},
+					"rows": [
+						"e202",
+						"e205",
+						"e206",
+						"e207",
+						"e208",
+						"e210",
+						"e213",
+						"e214",
+						"e215",
+						"e216",
+						"e219",
+						"e220",
+						"e221",
+						"e222",
+						"e225",
+						"e226",
+						"e227",
+						"e228",
+						"e230",
+						"e233",
+						"e234",
+						"e235",
+						"e236",
+						"e238",
+						"e241",
+						"e242",
+						"e243",
+						"e244",
+						"e248",
+						"e249",
+						"e250",
+						"e253",
+						"e254",
+						"e256",
+						"e257",
+						"e259",
+						"e260",
+						"e262",
+						"e263",
+						"e265",
+						"e266",
+						"e270",
+						"e271",
+						"e272",
+						"e194",
+						"e195",
+						"e196"
+					]
+				},
+				{
+					"id": "e203",
+					"box": {
+						"x": 171,
+						"y": 171,
+						"width": 339,
+						"height": 87
+					},
+					"rows": [
+						"e205",
+						"e206",
+						"e207",
+						"e208"
+					]
+				},
+				{
+					"id": "e268",
+					"box": {
+						"x": 545,
+						"y": 827,
+						"width": 710,
+						"height": 50
+					},
+					"rows": [
+						"e270",
+						"e271",
+						"e272"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,221,225)",
+					"token": "--hx-color-chip-need"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(42,26,32)",
+					"token": "--hx-color-chip-need-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(212,238,226)",
+					"token": "--hx-color-chip-run"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,235)",
+					"token": "--hx-color-chip-grey"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(238,234,224)",
+					"token": "--hx-color-background",
+					"replacement": "rgb(242,239,227)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"design": "--hx-color-primary-line",
+					"nearest": {
+						"token": "--hx-color-primary-light",
+						"colour": "rgb(186,153,54)"
+					}
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				}
+			],
+			"region": {
+				"x": 160,
+				"y": 64,
+				"width": 1120,
+				"height": 832
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1700,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Agents",
+						"box": {
+							"x": 16,
+							"y": 21,
+							"width": 73,
+							"height": 26
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "3 working · 6 agents on 3 computers",
+						"box": {
+							"x": 16,
+							"y": 51,
+							"width": 237,
+							"height": 17
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "NEEDS YOU 1",
+						"box": {
+							"x": 16,
+							"y": 86,
+							"width": 91,
+							"height": 15
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Chief of Staff",
+						"box": {
+							"x": 31,
+							"y": 126,
+							"width": 103,
+							"height": 18
+						},
+						"times": 3
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Needs you",
+						"box": {
+							"x": 289,
+							"y": 127,
+							"width": 62,
+							"height": 15
+						},
+						"times": 2
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Asks: approve the Nudge production window, S...",
+						"box": {
+							"x": 31,
+							"y": 152,
+							"width": 316,
+							"height": 17
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "primary Mac · Opus 5.5 · 4m",
+						"box": {
+							"x": 31,
+							"y": 175,
+							"width": 160,
+							"height": 15
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "WORKING 3",
+						"box": {
+							"x": 16,
+							"y": 220,
+							"width": 80,
+							"height": 15
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Grok Bot",
+						"box": {
+							"x": 31,
+							"y": 260,
+							"width": 68,
+							"height": 18
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Working",
+						"box": {
+							"x": 302,
+							"y": 261,
+							"width": 49,
+							"height": 15
+						},
+						"times": 3
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Running Nudge real-call tests on staging",
+						"box": {
+							"x": 31,
+							"y": 286,
+							"width": 263,
+							"height": 17
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "the box · Sol 6.2 · 12m",
+						"box": {
+							"x": 31,
+							"y": 309,
+							"width": 125,
+							"height": 15
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "Harness builder",
+						"box": {
+							"x": 31,
+							"y": 362,
+							"width": 123,
+							"height": 18
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Hub home redesign mockups",
+						"box": {
+							"x": 31,
+							"y": 388,
+							"width": 189,
+							"height": 17
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "M82 · Opus 5.5 · 38m",
+						"box": {
+							"x": 31,
+							"y": 411,
+							"width": 123,
+							"height": 15
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Tracker keeper",
+						"box": {
+							"x": 31,
+							"y": 464,
+							"width": 116,
+							"height": 18
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "Replaying spoke queues after the hub restart",
+						"box": {
+							"x": 31,
+							"y": 490,
+							"width": 290,
+							"height": 17
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "the box · Terra 6.1 · 1h",
+						"box": {
+							"x": 31,
+							"y": 513,
+							"width": 124,
+							"height": 15
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "IDLE 1",
+						"box": {
+							"x": 16,
+							"y": 558,
+							"width": 42,
+							"height": 15
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Research",
+						"box": {
+							"x": 31,
+							"y": 598,
+							"width": 72,
+							"height": 18
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "Idle",
+						"box": {
+							"x": 329,
+							"y": 599,
+							"width": 22,
+							"height": 15
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Last: compared voice model latency",
+						"box": {
+							"x": 31,
+							"y": 624,
+							"width": 232,
+							"height": 17
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "primary Mac · Sonnet 5.5 · 2h",
+						"box": {
+							"x": 31,
+							"y": 647,
+							"width": 166,
+							"height": 15
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "OFFLINE 1",
+						"box": {
+							"x": 16,
+							"y": 692,
+							"width": 69,
+							"height": 15
+						}
+					},
+					{
+						"id": "p27",
+						"kind": "text",
+						"value": "Release bot",
+						"box": {
+							"x": 31,
+							"y": 732,
+							"width": 91,
+							"height": 18
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "Offline",
+						"box": {
+							"x": 311,
+							"y": 733,
+							"width": 40,
+							"height": 15
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "text",
+						"value": "Last seen yesterday 18:40",
+						"box": {
+							"x": 31,
+							"y": 758,
+							"width": 169,
+							"height": 17
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "text",
+						"value": "M82 · Haiku 5.5 · 1d",
+						"box": {
+							"x": 31,
+							"y": 781,
+							"width": 112,
+							"height": 15
+						}
+					},
+					{
+						"id": "p32",
+						"kind": "text",
+						"value": "primary Mac · Opus 5.5",
+						"box": {
+							"x": 16,
+							"y": 868,
+							"width": 141,
+							"height": 16
+						}
+					},
+					{
+						"id": "p34",
+						"kind": "text",
+						"value": "Morning brief is out. One thing needs you before 09:00.",
+						"box": {
+							"x": 44,
+							"y": 924,
+							"width": 240,
+							"height": 37
+						}
+					},
+					{
+						"id": "p35",
+						"kind": "text",
+						"value": "22:04",
+						"box": {
+							"x": 35,
+							"y": 978,
+							"width": 33,
+							"height": 15
+						}
+					},
+					{
+						"id": "p36",
+						"kind": "text",
+						"value": "Grok Bot finished the staging call tests: 6 of 6 passed. Approve the Nudge production window for Sat 09:00? Rollback is the previous deploy.",
+						"box": {
+							"x": 44,
+							"y": 1042,
+							"width": 253,
+							"height": 77
+						}
+					},
+					{
+						"id": "p37",
+						"kind": "text",
+						"value": "22:26",
+						"box": {
+							"x": 35,
+							"y": 1136,
+							"width": 33,
+							"height": 15
+						}
+					},
+					{
+						"id": "p38",
+						"kind": "text",
+						"value": "What changed since the last production deploy?",
+						"box": {
+							"x": 72,
+							"y": 1187,
+							"width": 257,
+							"height": 37
+						}
+					},
+					{
+						"id": "p39",
+						"kind": "text",
+						"value": "22:27",
+						"box": {
+							"x": 338,
+							"y": 1241,
+							"width": 32,
+							"height": 15
+						}
+					},
+					{
+						"id": "p40",
+						"kind": "text",
+						"value": "Two commits: carrier-busy retry and a copy fix. Both have passing tests and staging call recordings.",
+						"box": {
+							"x": 44,
+							"y": 1292,
+							"width": 245,
+							"height": 57
+						}
+					},
+					{
+						"id": "p41",
+						"kind": "text",
+						"value": "22:28",
+						"box": {
+							"x": 35,
+							"y": 1366,
+							"width": 33,
+							"height": 15
+						}
+					},
+					{
+						"id": "p42",
+						"kind": "text",
+						"value": "Approve Sat 09:00",
+						"box": {
+							"x": 38,
+							"y": 1539,
+							"width": 130,
+							"height": 17
+						}
+					},
+					{
+						"id": "p43",
+						"kind": "text",
+						"value": "Not yet",
+						"box": {
+							"x": 261,
+							"y": 1539,
+							"width": 50,
+							"height": 17
+						}
+					},
+					{
+						"id": "p45",
+						"kind": "text",
+						"value": "Message Chief of Staff...",
+						"box": {
+							"x": 28,
+							"y": 1630,
+							"width": 282,
+							"height": 42
+						}
+					},
+					{
+						"id": "p46",
+						"kind": "control",
+						"role": "button",
+						"value": "Close",
+						"box": {
+							"x": 330,
+							"y": 20,
+							"width": 44,
+							"height": 44
+						}
+					},
+					{
+						"id": "p47",
+						"kind": "control",
+						"role": "button",
+						"value": "Chief of StaffNeeds you Asks: approve the Nudge production window, S... primary Mac · Opus 5.5 · 4m",
+						"box": {
+							"x": 16,
+							"y": 110,
+							"width": 358,
+							"height": 94
+						}
+					},
+					{
+						"id": "p48",
+						"kind": "control",
+						"role": "button",
+						"value": "Grok BotWorking Running Nudge real-call tests on staging the box · Sol 6.2 · 12m",
+						"box": {
+							"x": 16,
+							"y": 244,
+							"width": 358,
+							"height": 94
+						}
+					},
+					{
+						"id": "p49",
+						"kind": "control",
+						"role": "button",
+						"value": "Harness builderWorking Hub home redesign mockups M82 · Opus 5.5 · 38m",
+						"box": {
+							"x": 16,
+							"y": 346,
+							"width": 358,
+							"height": 94
+						}
+					},
+					{
+						"id": "p50",
+						"kind": "control",
+						"role": "button",
+						"value": "Tracker keeperWorking Replaying spoke queues after the hub restart the box · Terra 6.1 · 1h",
+						"box": {
+							"x": 16,
+							"y": 448,
+							"width": 358,
+							"height": 94
+						}
+					},
+					{
+						"id": "p51",
+						"kind": "control",
+						"role": "button",
+						"value": "ResearchIdle Last: compared voice model latency primary Mac · Sonnet 5.5 · 2h",
+						"box": {
+							"x": 16,
+							"y": 582,
+							"width": 358,
+							"height": 94
+						}
+					},
+					{
+						"id": "p52",
+						"kind": "control",
+						"role": "button",
+						"value": "Release botOffline Last seen yesterday 18:40 M82 · Haiku 5.5 · 1d",
+						"box": {
+							"x": 16,
+							"y": 716,
+							"width": 358,
+							"height": 94
+						}
+					},
+					{
+						"id": "p42",
+						"kind": "control",
+						"role": "button",
+						"value": "Approve Sat 09:00",
+						"box": {
+							"x": 16,
+							"y": 1526,
+							"width": 174,
+							"height": 44
+						}
+					},
+					{
+						"id": "p43",
+						"kind": "control",
+						"role": "button",
+						"value": "Not yet",
+						"box": {
+							"x": 198,
+							"y": 1526,
+							"width": 176,
+							"height": 44
+						}
+					},
+					{
+						"id": "p55",
+						"kind": "control",
+						"role": "listbox",
+						"value": "Chief of Staff",
+						"box": {
+							"x": 27,
+							"y": 1593,
+							"width": 336,
+							"height": 28
+						}
+					},
+					{
+						"id": "p56",
+						"kind": "control",
+						"role": "option",
+						"value": "Chief of Staff",
+						"box": {
+							"x": 27,
+							"y": 1593,
+							"width": 104,
+							"height": 28
+						}
+					},
+					{
+						"id": "p45",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Message Chief of Staff...",
+						"box": {
+							"x": 28,
+							"y": 1630,
+							"width": 282,
+							"height": 42
+						}
+					},
+					{
+						"id": "p58",
+						"kind": "control",
+						"role": "button",
+						"value": "Send",
+						"box": {
+							"x": 319,
+							"y": 1629,
+							"width": 44,
+							"height": 44
+						}
+					}
+				],
+				"absent": [],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 343,
+							"y": 33,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							2,
+							0,
+							11,
+							9,
+							20,
+							17,
+							28,
+							26,
+							37,
+							35,
+							46,
+							43,
+							54,
+							52,
+							63,
+							61,
+							72,
+							70,
+							80,
+							78,
+							89,
+							87,
+							98,
+							96,
+							98,
+							4,
+							89,
+							13,
+							80,
+							22,
+							72,
+							30,
+							63,
+							39,
+							54,
+							48,
+							46,
+							57,
+							37,
+							65,
+							28,
+							74,
+							20,
+							83,
+							11,
+							91,
+							2,
+							100
+						],
+						"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\"><path d=\"M4.5 4.5l9 9M13.5 4.5l-9 9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+						"by": "Agents 3 working · 6 agents on 3 computers"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 331,
+							"y": 1641,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							0,
+							48,
+							10,
+							48,
+							20,
+							48,
+							30,
+							48,
+							40,
+							48,
+							50,
+							48,
+							60,
+							48,
+							70,
+							48,
+							80,
+							48,
+							90,
+							48,
+							65,
+							11,
+							72,
+							18,
+							79,
+							25,
+							86,
+							32,
+							93,
+							39,
+							100,
+							46,
+							96,
+							54,
+							89,
+							61,
+							82,
+							68,
+							75,
+							75,
+							68,
+							82,
+							61,
+							89
+						],
+						"mark": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M4 12h14M13 6l6 6-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+						"by": "Chief of Staff"
+					}
+				],
+				"shares": [
+					{
+						"part": "Agent list column",
+						"rows": [
+							"p3",
+							"p8",
+							"p9",
+							"p10",
+							"p11",
+							"p12",
+							"p13",
+							"p15",
+							"p16",
+							"p17",
+							"p19",
+							"p20",
+							"p21",
+							"p22",
+							"p23",
+							"p24",
+							"p25",
+							"p26",
+							"p27",
+							"p28",
+							"p29",
+							"p30"
+						]
+					},
+					{
+						"part": "Chief of Staff chat header",
+						"rows": [
+							"p32"
+						]
+					},
+					{
+						"part": "Chief of Staff message thread",
+						"rows": [
+							"p34",
+							"p35",
+							"p36",
+							"p37",
+							"p38",
+							"p39",
+							"p40",
+							"p41"
+						]
+					},
+					{
+						"part": "Needs-you decision actions",
+						"rows": [
+							"p42",
+							"p43"
+						]
+					},
+					{
+						"part": "Message composer",
+						"rows": [
+							"p45",
+							"p58"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Agent list column",
+			"box": {
+				"x": 161,
+				"y": 130,
+				"width": 360,
+				"height": 765
+			},
+			"rows": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 171,
+						"y": 136,
+						"width": 339,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "NEEDS YOU 1",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e205",
+					"box": {
+						"x": 183,
+						"y": 184,
+						"width": 90,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Chief of Staff",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 422,
+						"y": 182,
+						"width": 76,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 76,
+							"height": 21,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(42,26,32)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e207",
+					"box": {
+						"x": 183,
+						"y": 207,
+						"width": 315,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Asks: approve the Nudge production window, S...",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 183,
+						"y": 229,
+						"width": 315,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "primary Mac · Opus 5.5 · 4m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 171,
+						"y": 259,
+						"width": 339,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "WORKING 3",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 183,
+						"y": 307,
+						"width": 60,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Grok Bot",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e214",
+					"box": {
+						"x": 434,
+						"y": 305,
+						"width": 64,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run",
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 63,
+							"height": 21,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e215",
+					"box": {
+						"x": 183,
+						"y": 331,
+						"width": 315,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Running Nudge real-call tests on staging",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e216",
+					"box": {
+						"x": 183,
+						"y": 353,
+						"width": 315,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "the box · Sol 6.2 · 12m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e219",
+					"box": {
+						"x": 183,
+						"y": 396,
+						"width": 107,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Harness builder",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e220",
+					"box": {
+						"x": 434,
+						"y": 394,
+						"width": 64,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run",
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 63,
+							"height": 21,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e221",
+					"box": {
+						"x": 183,
+						"y": 419,
+						"width": 315,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Hub home redesign mockups",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e222",
+					"box": {
+						"x": 183,
+						"y": 441,
+						"width": 315,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "M82 · Opus 5.5 · 38m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e225",
+					"box": {
+						"x": 183,
+						"y": 484,
+						"width": 101,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Tracker keeper",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e226",
+					"box": {
+						"x": 434,
+						"y": 482,
+						"width": 64,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-run",
+							"--hx-color-chip-run"
+						],
+						"style": {
+							"width": 63,
+							"height": 21,
+							"background": "rgb(212,238,226)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e227",
+					"box": {
+						"x": 183,
+						"y": 507,
+						"width": 315,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Replaying spoke queues after the hub restart",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e228",
+					"box": {
+						"x": 183,
+						"y": 530,
+						"width": 315,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "the box · Terra 6.1 · 1h",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e230",
+					"box": {
+						"x": 171,
+						"y": 559,
+						"width": 339,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "IDLE 1",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e233",
+					"box": {
+						"x": 183,
+						"y": 608,
+						"width": 63,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Research",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e234",
+					"box": {
+						"x": 459,
+						"y": 606,
+						"width": 39,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Idle",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 38,
+							"height": 21,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e235",
+					"box": {
+						"x": 183,
+						"y": 631,
+						"width": 315,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Last: compared voice model latency",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e236",
+					"box": {
+						"x": 183,
+						"y": 653,
+						"width": 315,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "primary Mac · Sonnet 5.5 · 2h",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e238",
+					"box": {
+						"x": 171,
+						"y": 683,
+						"width": 339,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "OFFLINE 1",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e241",
+					"box": {
+						"x": 183,
+						"y": 731,
+						"width": 79,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Release bot",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e242",
+					"box": {
+						"x": 442,
+						"y": 729,
+						"width": 56,
+						"height": 23
+					},
+					"kind": "text",
+					"value": "Offline",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 55,
+							"height": 21,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e243",
+					"box": {
+						"x": 183,
+						"y": 755,
+						"width": 315,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Last seen yesterday 18:40",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e244",
+					"box": {
+						"x": 183,
+						"y": 777,
+						"width": 315,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "M82 · Haiku 5.5 · 1d",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Agent status tile",
+					"part": "Agent list column",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e203",
+					"box": {
+						"x": 171,
+						"y": 171,
+						"width": 339,
+						"height": 87
+					},
+					"rows": [
+						"e205",
+						"e206",
+						"e207",
+						"e208"
+					]
+				}
+			],
+			"style": {
+				"id": "e200",
+				"width": 360,
+				"height": 765,
+				"background": "rgb(242,239,227)",
+				"border": {
+					"right": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					6,
+					10,
+					10,
+					10
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,240,231)",
+					"token": "--hx-color-background",
+					"replacement": "rgb(242,239,227)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,221,225)",
+					"token": "--hx-color-chip-need"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(42,26,32)",
+					"token": "--hx-color-chip-need-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(212,238,226)",
+					"token": "--hx-color-chip-run"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,235)",
+					"token": "--hx-color-chip-grey"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1700,
+				"rows": [
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "NEEDS YOU 1",
+						"box": {
+							"x": 16,
+							"y": 86,
+							"width": 91,
+							"height": 15
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "WORKING 3",
+						"box": {
+							"x": 16,
+							"y": 220,
+							"width": 80,
+							"height": 15
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Grok Bot",
+						"box": {
+							"x": 31,
+							"y": 260,
+							"width": 68,
+							"height": 18
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Working",
+						"box": {
+							"x": 302,
+							"y": 261,
+							"width": 49,
+							"height": 15
+						},
+						"times": 3
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Running Nudge real-call tests on staging",
+						"box": {
+							"x": 31,
+							"y": 286,
+							"width": 263,
+							"height": 17
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "the box · Sol 6.2 · 12m",
+						"box": {
+							"x": 31,
+							"y": 309,
+							"width": 125,
+							"height": 15
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "Harness builder",
+						"box": {
+							"x": 31,
+							"y": 362,
+							"width": 123,
+							"height": 18
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Hub home redesign mockups",
+						"box": {
+							"x": 31,
+							"y": 388,
+							"width": 189,
+							"height": 17
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "M82 · Opus 5.5 · 38m",
+						"box": {
+							"x": 31,
+							"y": 411,
+							"width": 123,
+							"height": 15
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Tracker keeper",
+						"box": {
+							"x": 31,
+							"y": 464,
+							"width": 116,
+							"height": 18
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "Replaying spoke queues after the hub restart",
+						"box": {
+							"x": 31,
+							"y": 490,
+							"width": 290,
+							"height": 17
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "the box · Terra 6.1 · 1h",
+						"box": {
+							"x": 31,
+							"y": 513,
+							"width": 124,
+							"height": 15
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "IDLE 1",
+						"box": {
+							"x": 16,
+							"y": 558,
+							"width": 42,
+							"height": 15
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Research",
+						"box": {
+							"x": 31,
+							"y": 598,
+							"width": 72,
+							"height": 18
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "Idle",
+						"box": {
+							"x": 329,
+							"y": 599,
+							"width": 22,
+							"height": 15
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Last: compared voice model latency",
+						"box": {
+							"x": 31,
+							"y": 624,
+							"width": 232,
+							"height": 17
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "primary Mac · Sonnet 5.5 · 2h",
+						"box": {
+							"x": 31,
+							"y": 647,
+							"width": 166,
+							"height": 15
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "OFFLINE 1",
+						"box": {
+							"x": 16,
+							"y": 692,
+							"width": 69,
+							"height": 15
+						}
+					},
+					{
+						"id": "p27",
+						"kind": "text",
+						"value": "Release bot",
+						"box": {
+							"x": 31,
+							"y": 732,
+							"width": 91,
+							"height": 18
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "Offline",
+						"box": {
+							"x": 311,
+							"y": 733,
+							"width": 40,
+							"height": 15
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "text",
+						"value": "Last seen yesterday 18:40",
+						"box": {
+							"x": 31,
+							"y": 758,
+							"width": 169,
+							"height": 17
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "text",
+						"value": "M82 · Haiku 5.5 · 1d",
+						"box": {
+							"x": 31,
+							"y": 781,
+							"width": 112,
+							"height": 15
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Agent card",
+			"box": {
+				"x": 171,
+				"y": 171,
+				"width": 339,
+				"height": 87
+			},
+			"rows": [
+				{
+					"id": "e205",
+					"box": {
+						"x": 183,
+						"y": 184,
+						"width": 90,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Chief of Staff",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 422,
+						"y": 182,
+						"width": 76,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 76,
+							"height": 21,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(42,26,32)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e207",
+					"box": {
+						"x": 183,
+						"y": 207,
+						"width": 315,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Asks: approve the Nudge production window, S...",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 183,
+						"y": 229,
+						"width": 315,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "primary Mac · Opus 5.5 · 4m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Agent status tile",
+					"part": "Agent card",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e203",
+					"box": {
+						"x": 171,
+						"y": 171,
+						"width": 339,
+						"height": 87
+					},
+					"rows": [
+						"e205",
+						"e206",
+						"e207",
+						"e208"
+					]
+				}
+			],
+			"style": {
+				"id": "e203",
+				"width": 339,
+				"height": 86,
+				"background": "rgb(228,232,237)",
+				"radius": 10,
+				"padding": [
+					11,
+					12,
+					11,
+					12
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,221,225)",
+					"token": "--hx-color-chip-need"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(42,26,32)",
+					"token": "--hx-color-chip-need-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 1700,
+				"rows": [],
+				"absent": []
+			}
+		},
+		{
+			"part": "Chief of Staff chat header",
+			"box": {
+				"x": 521,
+				"y": 130,
+				"width": 758,
+				"height": 74
+			},
+			"rows": [
+				{
+					"id": "e248",
+					"box": {
+						"x": 545,
+						"y": 146,
+						"width": 132,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Chief of Staff",
+					"look": {
+						"struck": false,
+						"size": 16,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 16,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e249",
+					"box": {
+						"x": 545,
+						"y": 169,
+						"width": 132,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "primary Mac · Opus 5.5",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e250",
+					"box": {
+						"x": 1179,
+						"y": 155,
+						"width": 76,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 76,
+							"height": 21,
+							"background": "rgb(243,221,225)",
+							"radius": "pill",
+							"padding": [
+								3,
+								9,
+								3,
+								9
+							],
+							"colour": "rgb(42,26,32)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e246",
+				"width": 758,
+				"height": 74,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					16,
+					24,
+					16,
+					24
+				],
+				"background": "rgb(250,252,254)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,221,225)",
+					"token": "--hx-color-chip-need"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(42,26,32)",
+					"token": "--hx-color-chip-need-text"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 1700,
+				"rows": [
+					{
+						"id": "p32",
+						"kind": "text",
+						"value": "primary Mac · Opus 5.5",
+						"box": {
+							"x": 16,
+							"y": 868,
+							"width": 141,
+							"height": 16
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Chief of Staff message thread",
+			"box": {
+				"x": 521,
+				"y": 203,
+				"width": 758,
+				"height": 559
+			},
+			"rows": [
+				{
+					"id": "e253",
+					"box": {
+						"x": 545,
+						"y": 223,
+						"width": 389,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Morning brief is out. One thing needs you before 09:00.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 389,
+							"height": 45,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 12,
+							"padding": [
+								11,
+								14,
+								11,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e254",
+					"box": {
+						"x": 545,
+						"y": 273,
+						"width": 39,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "22:04",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e256",
+					"box": {
+						"x": 545,
+						"y": 300,
+						"width": 512,
+						"height": 67
+					},
+					"kind": "text",
+					"value": "Grok Bot finished the staging call tests: 6 of 6 passed. Approve the Nudge production window for Sat 09:00? Rollback is the previous deploy.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 511,
+							"height": 66,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 12,
+							"padding": [
+								11,
+								14,
+								11,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e257",
+					"box": {
+						"x": 545,
+						"y": 371,
+						"width": 39,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "22:26",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e259",
+					"box": {
+						"x": 913,
+						"y": 398,
+						"width": 342,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "What changed since the last production deploy?",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 341,
+							"height": 45,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(226,194,98)"
+							},
+							"radius": 12,
+							"padding": [
+								11,
+								14,
+								11,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e260",
+					"box": {
+						"x": 1217,
+						"y": 448,
+						"width": 38,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "22:27",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e262",
+					"box": {
+						"x": 545,
+						"y": 475,
+						"width": 512,
+						"height": 67
+					},
+					"kind": "text",
+					"value": "Two commits: carrier-busy retry and a copy fix. Both have passing tests and staging call recordings.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"width": 511,
+							"height": 66,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 12,
+							"padding": [
+								11,
+								14,
+								11,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e263",
+					"box": {
+						"x": 545,
+						"y": 546,
+						"width": 39,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "22:28",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(238,234,224)",
+					"token": "--hx-color-background",
+					"replacement": "rgb(242,239,227)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"design": "--hx-color-primary-line",
+					"nearest": {
+						"token": "--hx-color-primary-light",
+						"colour": "rgb(186,153,54)"
+					}
+				}
+			],
+			"picture": "main-3.png",
+			"phone": {
+				"width": 390,
+				"height": 1700,
+				"rows": [
+					{
+						"id": "p34",
+						"kind": "text",
+						"value": "Morning brief is out. One thing needs you before 09:00.",
+						"box": {
+							"x": 44,
+							"y": 924,
+							"width": 240,
+							"height": 37
+						}
+					},
+					{
+						"id": "p35",
+						"kind": "text",
+						"value": "22:04",
+						"box": {
+							"x": 35,
+							"y": 978,
+							"width": 33,
+							"height": 15
+						}
+					},
+					{
+						"id": "p36",
+						"kind": "text",
+						"value": "Grok Bot finished the staging call tests: 6 of 6 passed. Approve the Nudge production window for Sat 09:00? Rollback is the previous deploy.",
+						"box": {
+							"x": 44,
+							"y": 1042,
+							"width": 253,
+							"height": 77
+						}
+					},
+					{
+						"id": "p37",
+						"kind": "text",
+						"value": "22:26",
+						"box": {
+							"x": 35,
+							"y": 1136,
+							"width": 33,
+							"height": 15
+						}
+					},
+					{
+						"id": "p38",
+						"kind": "text",
+						"value": "What changed since the last production deploy?",
+						"box": {
+							"x": 72,
+							"y": 1187,
+							"width": 257,
+							"height": 37
+						}
+					},
+					{
+						"id": "p39",
+						"kind": "text",
+						"value": "22:27",
+						"box": {
+							"x": 338,
+							"y": 1241,
+							"width": 32,
+							"height": 15
+						}
+					},
+					{
+						"id": "p40",
+						"kind": "text",
+						"value": "Two commits: carrier-busy retry and a copy fix. Both have passing tests and staging call recordings.",
+						"box": {
+							"x": 44,
+							"y": 1292,
+							"width": 245,
+							"height": 57
+						}
+					},
+					{
+						"id": "p41",
+						"kind": "text",
+						"value": "22:28",
+						"box": {
+							"x": 35,
+							"y": 1366,
+							"width": 33,
+							"height": 15
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Needs-you decision actions",
+			"box": {
+				"x": 521,
+				"y": 762,
+				"width": 758,
+				"height": 50
+			},
+			"rows": [
+				{
+					"id": "e265",
+					"box": {
+						"x": 545,
+						"y": 762,
+						"width": 154,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Approve Sat 09:00",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 153,
+							"height": 36,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 9,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e265",
+					"box": {
+						"x": 545,
+						"y": 762,
+						"width": 154,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Approve Sat 09:00",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 153,
+							"height": 36
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e266",
+					"box": {
+						"x": 708,
+						"y": 762,
+						"width": 81,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Not yet",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 80,
+							"height": 36,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 9,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e266",
+					"box": {
+						"x": 708,
+						"y": 762,
+						"width": 81,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Not yet",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 80,
+							"height": 36
+						}
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e265",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 545,
+						"y": 762,
+						"width": 154,
+						"height": 36
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "main-4.png",
+			"phone": {
+				"width": 390,
+				"height": 1700,
+				"rows": [
+					{
+						"id": "p42",
+						"kind": "text",
+						"value": "Approve Sat 09:00",
+						"box": {
+							"x": 38,
+							"y": 1539,
+							"width": 130,
+							"height": 17
+						}
+					},
+					{
+						"id": "p43",
+						"kind": "text",
+						"value": "Not yet",
+						"box": {
+							"x": 261,
+							"y": 1539,
+							"width": 50,
+							"height": 17
+						}
+					},
+					{
+						"id": "p42",
+						"kind": "control",
+						"role": "button",
+						"value": "Approve Sat 09:00",
+						"box": {
+							"x": 16,
+							"y": 1526,
+							"width": 174,
+							"height": 44
+						}
+					},
+					{
+						"id": "p43",
+						"kind": "control",
+						"role": "button",
+						"value": "Not yet",
+						"box": {
+							"x": 198,
+							"y": 1526,
+							"width": 176,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Message composer",
+			"box": {
+				"x": 521,
+				"y": 812,
+				"width": 758,
+				"height": 83
+			},
+			"rows": [
+				{
+					"id": "e270",
+					"box": {
+						"x": 552,
+						"y": 838,
+						"width": 101,
+						"height": 28
+					},
+					"kind": "text",
+					"value": "Chief of Staff",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 101,
+							"height": 27,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": "pill",
+							"padding": [
+								5,
+								10,
+								5,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e271",
+					"box": {
+						"x": 662,
+						"y": 834,
+						"width": 540,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Message Chief of Staff...",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e272",
+					"box": {
+						"x": 1212,
+						"y": 834,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Send",
+					"look": {
+						"border": "none",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 36,
+							"height": 36
+						},
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(117,82,0)",
+							"radius": 9
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e273",
+					"box": {
+						"x": 1222,
+						"y": 844,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						46,
+						11,
+						46,
+						22,
+						46,
+						33,
+						46,
+						44,
+						46,
+						55,
+						46,
+						66,
+						46,
+						78,
+						46,
+						89,
+						46,
+						100,
+						46,
+						69,
+						15,
+						77,
+						23,
+						84,
+						30,
+						92,
+						38,
+						100,
+						46,
+						93,
+						54,
+						85,
+						62,
+						77,
+						70,
+						69,
+						77,
+						61,
+						85
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><path d=\"M3 8h9M8.5 4.5L12 8l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+					"by": "Chief of Staff"
+				}
+			],
+			"paints": [
+				{
+					"id": "e272",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 1212,
+						"y": 834,
+						"width": 36,
+						"height": 36
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e268",
+					"box": {
+						"x": 545,
+						"y": 827,
+						"width": 710,
+						"height": 50
+					},
+					"rows": [
+						"e270",
+						"e271",
+						"e272"
+					]
+				}
+			],
+			"style": {
+				"id": "e267",
+				"width": 758,
+				"height": 83,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					14,
+					24,
+					18,
+					24
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				}
+			],
+			"picture": "main-5.png",
+			"phone": {
+				"width": 390,
+				"height": 1700,
+				"rows": [
+					{
+						"id": "p45",
+						"kind": "text",
+						"value": "Message Chief of Staff...",
+						"box": {
+							"x": 28,
+							"y": 1630,
+							"width": 282,
+							"height": 42
+						}
+					},
+					{
+						"id": "p45",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Message Chief of Staff...",
+						"box": {
+							"x": 28,
+							"y": 1630,
+							"width": 282,
+							"height": 42
+						}
+					},
+					{
+						"id": "p58",
+						"kind": "control",
+						"role": "button",
+						"value": "Send",
+						"box": {
+							"x": 319,
+							"y": 1629,
+							"width": 44,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 160,
+				"y": 64,
+				"width": 1120,
+				"height": 832
+			},
+			"rows": [
+				{
+					"id": "e194",
+					"box": {
+						"x": 185,
+						"y": 85,
+						"width": 67,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 20,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e195",
+					"box": {
+						"x": 265,
+						"y": 91,
+						"width": 222,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "3 working · 6 agents on 3 computers",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e196",
+					"box": {
+						"x": 1227,
+						"y": 81,
+						"width": 32,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						},
+						"style": {
+							"width": 32,
+							"height": 32,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 160,
+					"y": 130,
+					"width": 1120,
+					"height": 766
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e197",
+					"box": {
+						"x": 1236,
+						"y": 90,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\"><path d=\"M4 4l8 8M12 4l-8 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
+					"by": "Agents 3 working · 6 agents on 3 computers"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e191",
+					"box": {
+						"x": 160,
+						"y": 64,
+						"width": 1120,
+						"height": 832
+					},
+					"rows": [
+						"e194",
+						"e195",
+						"e196"
+					]
+				}
+			],
+			"style": {
+				"id": "e191",
+				"width": 1120,
+				"height": 832,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 16
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 161,
+				"y": 65,
+				"width": 1118,
+				"height": 65
+			},
+			"rows": [
+				{
+					"id": "e194",
+					"box": {
+						"x": 185,
+						"y": 85,
+						"width": 67,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 20,
+							"fontWeight": 650
+						}
+					}
+				},
+				{
+					"id": "e195",
+					"box": {
+						"x": 265,
+						"y": 91,
+						"width": 222,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "3 working · 6 agents on 3 computers",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e196",
+					"box": {
+						"x": 1227,
+						"y": 81,
+						"width": 32,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						},
+						"style": {
+							"width": 32,
+							"height": 32,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"icons": [
+				{
+					"id": "e197",
+					"box": {
+						"x": 1236,
+						"y": 90,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\"><path d=\"M4 4l8 8M12 4l-8 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e192",
+				"width": 1118,
+				"height": 65,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					16,
+					20,
+					16,
+					24
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				}
+			],
+			"picture": "layout-2.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 545,
+				"y": 300,
+				"width": 512,
+				"height": 67
+			},
+			"rows": [
+				{
+					"id": "e256",
+					"box": {
+						"x": 545,
+						"y": 300,
+						"width": 512,
+						"height": 67
+					},
+					"kind": "text",
+					"value": "Grok Bot finished the staging call tests: 6 of 6 passed. Approve the Nudge production window for Sat 09:00? Rollback is the previous deploy.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"paint": [
+							"--hx-color-primary-soft"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e256",
+				"width": 511,
+				"height": 66,
+				"background": "rgb(252,242,212)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(205,198,162)"
+				},
+				"radius": 12,
+				"padding": [
+					11,
+					14,
+					11,
+					14
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 14,
+				"fontWeight": 400
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Agent status tile",
+			"box": {
+				"x": 171,
+				"y": 171,
+				"width": 339,
+				"height": 87
+			},
+			"rows": [],
+			"slots": [
+				{
+					"part": "Agent card, Agent list column",
+					"prop": "children",
+					"frame": true,
+					"box": {
+						"x": 171,
+						"y": 171,
+						"width": 339,
+						"height": 87
+					}
+				}
+			],
+			"style": {
+				"id": "e203",
+				"width": 339,
+				"height": 86,
+				"background": "rgb(228,232,237)",
+				"radius": 10,
+				"padding": [
+					11,
+					12,
+					11,
+					12
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Group heading",
+			"box": {
+				"x": 171,
+				"y": 136,
+				"width": 339,
+				"height": 34
+			},
+			"rows": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 171,
+						"y": 136,
+						"width": 339,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "NEEDS YOU 1",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e202",
+				"colour": "rgb(86,96,106)",
+				"fontSize": 11,
+				"fontWeight": 650
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Status badge",
+			"box": {
+				"x": 422,
+				"y": 182,
+				"width": 76,
+				"height": 22
+			},
+			"rows": [
+				{
+					"id": "e206",
+					"box": {
+						"x": 422,
+						"y": 182,
+						"width": 76,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e206",
+				"width": 76,
+				"height": 21,
+				"background": "rgb(243,221,225)",
+				"radius": "pill",
+				"padding": [
+					3,
+					9,
+					3,
+					9
+				],
+				"colour": "rgb(42,26,32)",
+				"fontSize": 11,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(243,221,225)",
+					"token": "--hx-color-chip-need"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(42,26,32)",
+					"token": "--hx-color-chip-need-text"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Message bubble",
+			"box": {
+				"x": 545,
+				"y": 300,
+				"width": 512,
+				"height": 85
+			},
+			"rows": [
+				{
+					"id": "e256",
+					"box": {
+						"x": 545,
+						"y": 300,
+						"width": 512,
+						"height": 67
+					},
+					"kind": "text",
+					"value": "Grok Bot finished the staging call tests: 6 of 6 passed. Approve the Nudge production window for Sat 09:00? Rollback is the previous deploy.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"paint": [
+							"--hx-color-primary-soft"
+						],
+						"style": {
+							"width": 511,
+							"height": 66,
+							"background": "rgb(252,242,212)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(205,198,162)"
+							},
+							"radius": 12,
+							"padding": [
+								11,
+								14,
+								11,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e257",
+					"box": {
+						"x": 545,
+						"y": 371,
+						"width": 39,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "22:26",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Decision action button",
+			"box": {
+				"x": 545,
+				"y": 762,
+				"width": 154,
+				"height": 36
+			},
+			"rows": [
+				{
+					"id": "e265",
+					"box": {
+						"x": 545,
+						"y": 762,
+						"width": 154,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "Approve Sat 09:00",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e265",
+					"box": {
+						"x": 545,
+						"y": 762,
+						"width": 154,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Approve Sat 09:00",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 153,
+							"height": 36
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e265",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 545,
+						"y": 762,
+						"width": 154,
+						"height": 36
+					}
+				}
+			],
+			"style": {
+				"id": "e265",
+				"width": 153,
+				"height": 36,
+				"background": "rgb(117,82,0)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(117,82,0)"
+				},
+				"radius": 9,
+				"padding": [
+					0,
+					16,
+					0,
+					16
+				],
+				"colour": "rgb(255,255,255)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Message text field",
+			"box": {
+				"x": 662,
+				"y": 834,
+				"width": 540,
+				"height": 36
+			},
+			"rows": [
+				{
+					"id": "e271",
+					"box": {
+						"x": 662,
+						"y": 834,
+						"width": 540,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "Message Chief of Staff...",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Recipient listbox",
+			"box": {
+				"x": 552,
+				"y": 838,
+				"width": 101,
+				"height": 28
+			},
+			"rows": [
+				{
+					"id": "e270",
+					"box": {
+						"x": 552,
+						"y": 838,
+						"width": 101,
+						"height": 28
+					},
+					"kind": "text",
+					"value": "Chief of Staff",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 101,
+							"height": 27,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": "pill",
+							"padding": [
+								5,
+								10,
+								5,
+								10
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-7.png"
+		},
+		{
+			"part": "Send icon button",
+			"box": {
+				"x": 1212,
+				"y": 834,
+				"width": 36,
+				"height": 36
+			},
+			"rows": [
+				{
+					"id": "e272",
+					"box": {
+						"x": 1212,
+						"y": 834,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Send",
+					"look": {
+						"border": "none",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 36,
+							"height": 36
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e273",
+					"box": {
+						"x": 1222,
+						"y": 844,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						46,
+						11,
+						46,
+						22,
+						46,
+						33,
+						46,
+						44,
+						46,
+						55,
+						46,
+						66,
+						46,
+						78,
+						46,
+						89,
+						46,
+						100,
+						46,
+						69,
+						15,
+						77,
+						23,
+						84,
+						30,
+						92,
+						38,
+						100,
+						46,
+						93,
+						54,
+						85,
+						62,
+						77,
+						70,
+						69,
+						77,
+						61,
+						85
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><path d=\"M3 8h9M8.5 4.5L12 8l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+				}
+			],
+			"paints": [
+				{
+					"id": "e272",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 1212,
+						"y": 834,
+						"width": 36,
+						"height": 36
+					}
+				}
+			],
+			"style": {
+				"id": "e272",
+				"width": 36,
+				"height": 36,
+				"background": "rgb(117,82,0)",
+				"radius": 9
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				}
+			],
+			"picture": "shared-8.png"
+		},
+		{
+			"part": "Close icon button",
+			"box": {
+				"x": 1227,
+				"y": 81,
+				"width": 32,
+				"height": 32
+			},
+			"rows": [
+				{
+					"id": "e196",
+					"box": {
+						"x": 1227,
+						"y": 81,
+						"width": 32,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e197",
+					"box": {
+						"x": 1236,
+						"y": 90,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\"><path d=\"M4 4l8 8M12 4l-8 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e196",
+				"width": 32,
+				"height": 32,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"picture": "shared-9.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Agent roster API",
+			"description": "Serves the signed-in account's agent roster across its linked computers, including each agent's state, computer, model, and latest activity.",
+			"usedBy": [
+				"Agent list column",
+				"Agent grouping and formatting helper"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Linked computer agent reads",
+			"description": "Reads agent views from each linked computer over the encrypted device connection. Must also cover offline computers so their agents appear with a last-seen time.",
+			"usedBy": [
+				"Agent roster API"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Shared Hub Home reading store",
+			"description": "Shares one reactive Hub Home reading, snapshot cache, and live updates across the dialog so the agent list and chat stay in step.",
+			"usedBy": [
+				"Agent list column",
+				"Chief of Staff chat panel"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Live agent status updates",
+			"description": "Pushes live changes to agent state and activity into the open roster and chat.",
+			"usedBy": [
+				"Shared Hub Home reading store"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Chief of Staff chat API",
+			"description": "Accepts a message to Chief of Staff and serves the chat thread for the chat panel.",
+			"usedBy": [
+				"Chief of Staff chat workflow"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Chief of Staff chat workflow",
+			"description": "Runs the send-and-load workflow behind the Chief of Staff chat, including composer submit and thread refresh.",
+			"usedBy": [
+				"Chief of Staff chat panel",
+				"Chief of Staff chat API"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Agent grouping and formatting helper",
+			"description": "Pure helper that groups agents into Needs you, Working, Idle, and Offline, orders them within each group, computes the header counts, and formats activity and last-seen times.",
+			"usedBy": [
+				"Agent list column",
+				"Agents dialog"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Needs-you decision action",
+			"description": "Submits the Approve or Not yet decision on Chief of Staff's pending ask and updates the needs-you state once the decision is recorded.",
+			"usedBy": [
+				"Chief of Staff chat panel"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Agents dialog controller",
+			"description": "Tracks dialog open and close, which agent the chat panel is showing, and the message draft held in the composer.",
+			"usedBy": [
+				"Agents dialog"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "18fed69cec4aedad07f4841347c88a926bc37a02",
+		"viewport": {
+			"width": 1440,
+			"height": 960
+		},
+		"elements": 274,
+		"scheme": "body-document-order"
+	},
+	"viewport": {
+		"width": 1440,
+		"height": 960
+	}
+}
