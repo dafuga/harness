@@ -6,10 +6,13 @@ import { hubAddButtonIsOmitted, hubAddButtonUnits } from './hubWorkCases';
 const showDoneSection = 'hub.component.planning-collaboration-hub-work-dialog-show-done-toggle';
 const workItemRow = 'hub.component.shared-primitives-work-item-row';
 const cardFrame = 'hub.component.shared-primitives-card-frame';
+const historyEntryRow = 'hub.component.shared-primitives-history-entry-row';
 
 const expectedText: Record<string, string[]> = {
 	[workItemRow]: ['Nudge real-call tests on staging', 'Nudge · Grok Bot · In progress'],
 	[cardFrame]: ['Child content'],
+	[historyEntryRow]: ['14:05', 'Check the importer on staging asked a question'],
+	'hub.component.shared-primitives-label-value-pair': ['14:05', 'You asked for this task in chat'],
 	'hub.component.shared-primitives-project-header-card': ['Harness', '8 open', '1 needs you']
 };
 const labels: Record<string, { text: string; token: string }> = {
@@ -38,6 +41,9 @@ export async function assertHubAdoptedParts({ component, unit, viewport }: Catal
 		await expect(component.getByText(text, { exact: true })).toBeVisible();
 	if (unit.id === cardFrame)
 		await assertHubFill(component.locator('.card-frame'), '--hx-color-surface');
+	if (unit.id === historyEntryRow) await expect(component.getByRole('listitem')).toHaveCount(3);
+	if (unit.id === 'hub.component.shared-primitives-section-heading')
+		await expect(component.getByRole('heading', { name: 'Your decision · 2' })).toBeVisible();
 	if (!hubAddButtonUnits.has(unit.id)) return;
 
 	const button = component.locator('[data-harness-component="add-button"]');
