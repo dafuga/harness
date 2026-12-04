@@ -11,6 +11,11 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('NewReminderButton shows its design', () => {
-	const { body } = render(NewReminderButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const { body } = render(NewReminderButton, { props: { label: 'New reminder' } });
+	expect(visibleText(body)).toBe('New reminder');
+});
+
+test('NewReminderButton shows the label it is given', () => {
+	const { body } = render(NewReminderButton, { props: { label: 'Add reminder' } });
+	expect(visibleText(body)).toBe('Add reminder');
 });
