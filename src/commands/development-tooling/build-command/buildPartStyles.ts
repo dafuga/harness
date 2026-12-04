@@ -35,9 +35,10 @@ function textOf({ colour, fontSize, fontWeight }: StyleFacts = {}): StyleFacts {
 	return colour === undefined ? {} : { colour, fontSize, fontWeight };
 }
 
-/** What a field draws beyond its box: its placeholder's colour and its ring. */
-function fieldOf({ placeholder, ring }: StyleFacts = {}): StyleFacts {
-	return { ...(placeholder ? { placeholder } : {}), ...(ring ? { ring } : {}) };
+/** What a field draws beyond its box: its placeholder's colour, its ring, a focused one's outline. */
+function fieldOf({ placeholder, ring, outline }: StyleFacts = {}): StyleFacts {
+	const drawn = { ...(placeholder ? { placeholder } : {}), ...(ring ? { ring } : {}) };
+	return { ...drawn, ...(outline ? { outline } : {}) };
 }
 
 const isHeading = ({ tag, role }: DesignElement) => /^h[1-6]$/.test(tag) || role === 'heading';

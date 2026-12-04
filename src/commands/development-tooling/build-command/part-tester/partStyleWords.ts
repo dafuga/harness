@@ -30,13 +30,18 @@ export const paddingWords = (padding?: number[]) =>
 	padding?.some(Boolean) ? `padding ${padding.map(px).join(' ')}` : 'no padding';
 
 /** Pure: a weight as the class a person tells apart: bold from 600, regular below. */
+/** The outline of a focused field, in words; one that was not read focused has none. */
+export const outlineWords = (outline?: string) =>
+	outline && outline !== 'none' ? `outline ${outline}` : 'no outline';
+
 export const ringWords = (ring?: StyleRing) =>
 	ring ? `ring ${px(ring.width)} ${ring.colour}` : 'no ring';
 
 /** What a field draws beyond its box, in words: its placeholder's colour and its ring. */
-const fieldWords = ({ placeholder, ring }: StyleFacts) => [
+const fieldWords = ({ placeholder, ring, outline }: StyleFacts) => [
 	placeholder && `placeholder ${placeholder}`,
-	ring && ringWords(ring)
+	ring && ringWords(ring),
+	outline && outlineWords(outline)
 ];
 
 export const weightWords = (weight: number) => (weight >= 600 ? 'bold' : 'regular');

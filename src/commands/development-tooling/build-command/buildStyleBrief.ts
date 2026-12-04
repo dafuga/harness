@@ -31,7 +31,7 @@ const focusBrief = (rows: PartRows) =>
 		.filter((row) => row.look?.focused)
 		.map(
 			(row) =>
-				`The design draws ${label(row)} with the focus in it: what it shows only while focused (a ring, another border) belongs under :focus, and the tester focuses the field before it reads and pictures it.`
+				`The design draws ${label(row)} with the focus in it: what it shows only while focused (a ring, another border) belongs under :focus, and the tester focuses the field before it reads and pictures it. The browser's own focus outline is read and pictured too: write \`outline: none\` on the focused field unless the style above names an outline.`
 		);
 
 export function styleBrief(rows: PartRows): string[] {

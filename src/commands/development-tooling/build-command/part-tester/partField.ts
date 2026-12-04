@@ -54,11 +54,28 @@ export function shadowRing(shadow: string): StyleRing | undefined {
 	return undefined;
 }
 
-/** What a field draws beyond its box: its placeholder's colour, and a ring around it. */
+/**
+ * The outline of a field that holds the focus: a browser draws its own around a focused field
+ * unless the page takes it away, so a focused field always says which it is.
+ */
+function focusOutline(el: Element): string | undefined {
+	if (document.activeElement !== el) return undefined;
+	const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(el);
+	if (outlineStyle === 'none' || !(parseFloat(outlineWidth) > 0)) return 'none';
+	const [red, green, blue] = parts(outlineColor).map(whole);
+	return `${outlineStyle} ${parseFloat(outlineWidth)}px rgb(${red},${green},${blue})`;
+}
+
+/** What a field draws beyond its box: its placeholder's colour, a ring, a focused one's outline. */
 export function fieldStyle(el: Element): StyleFacts {
 	if (!typed(el) && el.localName !== 'select') return {};
 	const [placeholder, ring] = [placeholderColour(el), shadowRing(getComputedStyle(el).boxShadow)];
-	return { ...(placeholder ? { placeholder } : {}), ...(ring ? { ring } : {}) };
+	const outline = focusOutline(el);
+	return {
+		...(placeholder ? { placeholder } : {}),
+		...(ring ? { ring } : {}),
+		...(outline ? { outline } : {})
+	};
 }
 
 /**

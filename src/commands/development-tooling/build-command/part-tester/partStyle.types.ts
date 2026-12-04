@@ -37,6 +37,8 @@ export interface StyleFacts {
 	placeholder?: string;
 	/** A field: the ring drawn around it. */
 	ring?: StyleRing;
+	/** A field that holds the focus: `none`, or the outline drawn around it (style, width, colour). */
+	outline?: string;
 }
 
 /**

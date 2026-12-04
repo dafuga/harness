@@ -3,7 +3,7 @@ import type { ContractRow, PartRows } from '../buildPartRows.types';
 import { rowLabel } from './partOrder';
 import type { StyleEdge, StyleFacts, StyleMiss } from './partStyle.types';
 import { borderSides, borderWords, paddingWords, radiusWords } from './partStyleWords';
-import { ringWords, weightWords } from './partStyleWords';
+import { outlineWords, ringWords, weightWords } from './partStyleWords';
 import type { RowFailure } from './partTester.types';
 import type { PageSight } from './partVisibility.types';
 
@@ -101,6 +101,17 @@ function placeholderMiss(design: StyleFacts, built: StyleFacts): StyleMiss | und
 	return [`placeholder colour ${wanted}`, seen];
 }
 
+/**
+ * A field the design draws focused: an outline where the design has one and none where it has
+ * none; a browser draws its own around a focused field unless the part takes it away. Its width
+ * and colour are a browser's and are not judged.
+ */
+function outlineMiss(design: StyleFacts, built: StyleFacts): StyleMiss | undefined {
+	if (!design.outline) return undefined;
+	const [wanted, drawn] = [outlineWords(design.outline), outlineWords(built.outline)];
+	return (wanted === 'no outline') === (drawn === 'no outline') ? undefined : [wanted, drawn];
+}
+
 function ringMiss(design: StyleFacts, built: StyleFacts): StyleMiss | undefined {
 	const [wanted, drawn] = [design.ring, built.ring];
 	if (!wanted) return undefined;
@@ -127,7 +138,11 @@ export function styleMisses(design: StyleFacts, built: StyleFacts, sized = true)
 		borderMiss(design, built),
 		...(both ? boxed.map((miss) => miss(design, built)) : [])
 	];
-	const field = [placeholderMiss(design, built), ringMiss(design, built)];
+	const field = [
+		placeholderMiss(design, built),
+		ringMiss(design, built),
+		outlineMiss(design, built)
+	];
 	const all = [...box, ...textMisses(design, built), ...field];
 	return all.filter((miss): miss is StyleMiss => Boolean(miss));
 }
