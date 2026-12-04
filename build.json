@@ -3358,6 +3358,14 @@
             "turns": 2,
             "result": "pass",
             "minutes": 10.05648577545
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge 3d4db2f775cb4b82478efee564398a12c59ff25c647e17adbaea134461a5a2ac: 1 rows seen; PASS, tolerated by eye review: 1 tier-1 row (Both pictures show the same \"Harness · Designs\" bold dark text on a cream background; any difference is slight width or letter-spacing from font rendering, which a person would not notice.)",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 3.907333341582368e-7
           }
         ],
         "module": "hub.component.shared-primitives-page-title-heading",
