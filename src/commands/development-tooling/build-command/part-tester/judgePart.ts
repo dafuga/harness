@@ -177,6 +177,15 @@ const missing = (rows: ContractRow[], sight: PageSight, viewport: string): RowFa
 				]
 	);
 
+/** Shared layout parts checked at this viewport: phone-only layouts on phone, desktop layouts on desktop. */
+const layoutsAt = (layouts: PartDraw['layouts'], viewport: Viewport, name: string) => {
+	if (name !== 'example' || !layouts?.length) return undefined;
+	const kept = layouts.filter((layout) =>
+		viewport.width <= 480 ? layout.phoneOnly : !layout.phoneOnly
+	);
+	return kept.length ? kept : undefined;
+};
+
 /**
  * One render in the browser: the part's markup inside the project's page, pictured. A part the
  * design crops is as wide as its crop there, except at the phone size; its example render at
@@ -201,9 +210,9 @@ function looker(
 		const loose = (rows.struck ?? []).map((text) => text.value);
 		const first = full && name === 'example';
 		const proof = draw.proof && first ? proofShot(draw.proof) : undefined;
-		const layouts = first ? draw.layouts : undefined;
+		const layouts = layoutsAt(draw.layouts, viewport, name);
 		const seen = { html: document, viewport, rows: rows.rows, values, shot, whole, loose };
-		const look = { ...seen, proof, layouts };
+		const look = { ...seen, proof, ...(layouts ? { layouts } : {}) };
 		const sight = await page.look(look);
 		if (draw.proof && proof) {
 			draw.proof.seen = sight.pictured;
