@@ -1,13 +1,19 @@
 import { expect, test } from 'vitest';
 import { SESSION_COOKIE } from '../../src/utils/authCookies';
-import { randomToken, sha256Url } from '../../src/utils/authSecrets';
+import { randomToken } from '../../src/utils/authSecrets';
 import type {
 	AccountDevice,
 	NativeAuthorization,
 	NativeStartResult
 } from '../../src/models/accounts-access/HubAuth.types';
 import { ORIGIN, ada } from '../support/authFixture';
-import { errorOf, hubFixture, type HubFixture } from '../support/hubFixture';
+import {
+	errorOf,
+	hubFixture,
+	nativeEnrollmentFixture,
+	type EnrollmentFixtureProof,
+	type HubFixture
+} from '../support/hubFixture';
 import type { HubBrowser } from '../support/hubBrowser';
 
 test('logout clears the cookie and invalidates the session on the server', async () => {
@@ -105,15 +111,20 @@ test('an internal failure is an opaque 500', async () => {
 	expect(response.status).toBe(500);
 });
 
-async function googleNativeAuthorization(hub: HubFixture, browser: HubBrowser) {
+async function googleNativeAuthorization(
+	hub: HubFixture,
+	browser: HubBrowser,
+	changeProof?: (proof: EnrollmentFixtureProof) => unknown
+) {
 	const start = '/api/auth/native/start';
 	const finish = '/api/auth/native/return';
 	const exchange = '/api/auth/native/exchange';
 	const verifier = randomToken();
+	const enrollment = await nativeEnrollmentFixture(verifier);
 	const proof = { nonce: randomToken(), resource: 'projects' };
 	const response = await browser.post(start, {
 		...proof,
-		challenge: await sha256Url(verifier),
+		challenge: enrollment.challenge,
 		callback: 49231,
 		deviceName: 'Office Mac'
 	});
@@ -132,13 +143,18 @@ async function googleNativeAuthorization(hub: HubFixture, browser: HubBrowser) {
 	const callbackCode = callback.searchParams.get('code');
 	expect(callbackCode).toMatch(/^[A-Za-z0-9_-]{43}$/);
 	expect(await errorOf(await browser.post(exchange, input))).toBe('400 handoff-invalid');
-	const redeemed = await browser.post(exchange, { ...input, callbackCode });
+	const binding = await enrollment.sign(flow.handoffId);
+	const body = { ...input, callbackCode, enrollment: changeProof ? changeProof(binding) : binding };
+	const redeemed = await browser.post(exchange, body);
+	if (changeProof) {
+		expect(await errorOf(redeemed)).toBe('400 handoff-invalid');
+		return '';
+	}
+	expect(redeemed.status).toBe(200);
 	const { authorization, actor } = (await redeemed.json()) as NativeAuthorization;
 	expect(actor).toEqual(ada);
 	expect(callback.href).not.toContain(authorization);
-	expect(await errorOf(await browser.post(exchange, { ...input, callbackCode }))).toBe(
-		'400 handoff-invalid'
-	);
+	expect(await errorOf(await browser.post(exchange, body))).toBe('400 handoff-invalid');
 	return authorization;
 }
 
@@ -148,7 +164,16 @@ test('Google sign-in lists the current browser and native device with account-sc
 	const other = hub.browser();
 	const devices = '/api/auth/native/devices';
 	const account = '/api/account/devices';
+	const rejected = await hubFixture();
 	const authorization = await googleNativeAuthorization(hub, browser);
+	await googleNativeAuthorization(rejected, rejected.browser(), ({ signature, ...proof }) => ({
+		...proof,
+		signature: (signature[0] === 'A' ? 'B' : 'A') + signature.slice(1)
+	}));
+	await googleNativeAuthorization(rejected, rejected.browser(), (proof) => ({
+		...proof,
+		kemPublic: proof.signingPublic
+	}));
 	await hub.signIn(other, { sub: 'another-google-subject' });
 	const bearer = { authorization: `Bearer ${authorization}` };
 	hub.advance(10 * 60 * 1000);

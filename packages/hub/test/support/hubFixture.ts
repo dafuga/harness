@@ -12,6 +12,9 @@ import { COLLABORATION_REPOSITORY, OWNER_INSTALLATION } from './githubFakeState'
 import { CLIENT_ID, START, googleFixture } from './googleFixture';
 import { HubBrowser } from './hubBrowser';
 import { memoryAuthStore } from './memoryAuthStore';
+import { sealedDevice } from '../../../remote/src/utils/networking-security/sealedDevice';
+import { toBase64Url } from '../../../remote/src/utils/networking-security/remoteBytes';
+import { randomToken, sha256Url } from '../../src/utils/authSecrets';
 
 /** A mailbox in memory. Nothing is sent anywhere. */
 function fakeDelivery(): FakeDelivery {
@@ -80,4 +83,41 @@ export async function errorOf(response: Response): Promise<string> {
 	return `${response.status} ${body.error}`;
 }
 
+export async function nativeEnrollmentFixture(verifier: string) {
+	const device = await sealedDevice();
+	const binding = {
+		requestId: randomToken(16),
+		deviceId: device.deviceId,
+		signingPublic: toBase64Url(device.signingPublic),
+		kemPublic: toBase64Url(device.kemPublic)
+	};
+	const challenge = await sha256Url(
+		JSON.stringify([
+			'harness/enrollment/handoff/v1',
+			verifier,
+			binding.requestId,
+			binding.deviceId,
+			binding.signingPublic,
+			binding.kemPublic
+		])
+	);
+	return {
+		challenge,
+		async sign(handoffId: string) {
+			const transcript = new TextEncoder().encode(
+				JSON.stringify(['harness/enrollment/proof/v1', handoffId, challenge])
+			);
+			const signature = await crypto.subtle.sign(
+				{ name: 'ECDSA', hash: 'SHA-256' },
+				device.signing.privateKey,
+				transcript
+			);
+			return { ...binding, signature: toBase64Url(new Uint8Array(signature)) };
+		}
+	};
+}
+
+export type EnrollmentFixtureProof = Awaited<
+	ReturnType<Awaited<ReturnType<typeof nativeEnrollmentFixture>>['sign']>
+>;
 export type { HubOptions, FakeDelivery, HubFixture } from './hubFixture.types';
