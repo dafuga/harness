@@ -1,0 +1,12 @@
+{
+  "name": "vault-gold-line-2803",
+  "page": "VaultRequestReviewDialog",
+  "target": "packages/hub/src/routes/(accounts-access)/vault/requests/review/+page.svelte",
+  "parts": [
+    "Approve button"
+  ],
+  "budgetUsd": 0.6,
+  "concurrency": 3,
+  "goal": "Build only the named new leaves with synthetic fixture data and the canonical theme tokens. Reuse shared components, never wire the page or change contracts.",
+  "owner": "853qcyy2dx"
+}
