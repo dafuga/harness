@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubTasksPage",
+  "decision": "approved",
+  "approvalItem": "6vbknxx5y0",
+  "revision": "9ccabdc96095a336e6f907972d31b7f13e05aefa",
+  "artboards": [
+    {
+      "name": "Tasks Board desktop",
+      "path": "designs/hub-tasks-page/Desktop.html",
+      "blob": "264b1f180b35347a7a67d8aeb24e59d27730d2d1"
+    },
+    {
+      "name": "Tasks Board phone",
+      "path": "designs/hub-tasks-page/Phone.html",
+      "blob": "6263f24ca5b6b7124f3eac95a66b8e36f8b1dea7"
+    }
+  ],
+  "library": []
+}

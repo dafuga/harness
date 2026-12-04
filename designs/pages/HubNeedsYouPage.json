@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubNeedsYouPage",
+  "decision": "approved",
+  "approvalItem": "2qzfjexghy",
+  "revision": "9ccabdc96095a336e6f907972d31b7f13e05aefa",
+  "artboards": [
+    {
+      "name": "Needs You project lanes desktop",
+      "path": "designs/hub-needs-you-page/Desktop.html",
+      "blob": "18936b7c9223835f222bd942af0b154d4247fed6"
+    },
+    {
+      "name": "Needs You project lanes phone",
+      "path": "designs/hub-needs-you-page/Phone.html",
+      "blob": "e08ba83ec7ea5076f66b9ebcf3bb95392b5bb74a"
+    }
+  ],
+  "library": []
+}
