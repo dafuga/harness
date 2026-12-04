@@ -75,7 +75,8 @@ describe('the sign-in a reviewer process is given', () => {
 			SSH_AUTH_SOCK: '/s',
 			SHELL: '/bin/zsh'
 		};
-		const given = checkEnvironment({ ...nameless, ...secret, HARNESS_BUILD_MOCK_EYE: 'real' });
+		const session = { ...nameless, TMPDIR: '/tmp', ...secret, HARNESS_BUILD_MOCK_EYE: 'real' };
+		const given = checkEnvironment(session);
 		expect(Object.keys(given).sort()).toEqual(
 			['HARNESS_BUILD_MOCK_EYE', 'HOME', 'LOGNAME', 'PATH', 'TMPDIR', 'USER'].sort()
 		);
