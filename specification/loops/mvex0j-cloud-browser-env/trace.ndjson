@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-04T09:23:32.742Z","name":"mvex0j-cloud-browser-env","goal":"Build tester preflight and module task checks use the pinned Chromium cache on cloud hosts.","template":"bug-fix","templateLineage":["bug-fix"]}

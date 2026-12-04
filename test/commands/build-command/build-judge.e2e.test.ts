@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
+import { chromium } from 'playwright';
 import { afterEach, describe, expect, test } from 'vitest';
 import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
 import type { BuildRows } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
@@ -24,7 +25,13 @@ describe('fixing the judge of a build', () => {
 	test('rows are written by script, committed, hashed with the tester, and Chromium is started once', async () => {
 		workspace = await partTesterWorkspace();
 		const { root } = workspace;
-		const judge = await fixBuildJudge(root, itemRowPlan(), { ...env(), LD_LIBRARY_PATH: libs });
+		const cache = chromium.executablePath().split(/[/\\]chromium-\d+[/\\]/)[0];
+		const judge = await fixBuildJudge(root, itemRowPlan(), {
+			...env(),
+			HOME: join(root, 'no-default-browser-cache'),
+			LD_LIBRARY_PATH: libs,
+			PLAYWRIGHT_BROWSERS_PATH: cache
+		});
 		expect(judge).toEqual({
 			rows,
 			hash: await partTesterHash(root, rows),
