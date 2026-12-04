@@ -1,7 +1,14 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script module lang="ts">
-	export const example = {
+	export type LoopStep = {
+		label: string;
+		status: string;
+		tone: 'info' | 'failure' | 'complete' | 'proof';
+		highlighted: boolean;
+	};
+
+	export const example: { steps: LoopStep[] } = {
 		steps: [
 			{ label: 'Spec: customers can check out', status: 'spec', tone: 'info', highlighted: false },
 			{ label: 'Failing test recorded first', status: 'red', tone: 'failure', highlighted: false },
@@ -19,16 +26,7 @@
 <script lang="ts">
 	import LoopStepRow from './LoopStepRow.svelte';
 
-	let {
-		steps
-	}: {
-		steps: {
-			label: string;
-			status: string;
-			tone: 'info' | 'failure' | 'complete' | 'proof';
-			highlighted: boolean;
-		}[];
-	} = $props();
+	let { steps }: { steps: LoopStep[] } = $props();
 </script>
 
 <hx-ul class="loop-step-list" data-harness-component="loop-step-list">
