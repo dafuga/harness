@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignBox } from '../buildPartRows.types';
 import { gap, lab, palette, rgbGap, tones } from './pictureColour';
+import { tightRadius } from './pictureCorners';
 import { backgroundColour, lineGap, outsideColour, pictureFrame } from './pictureFrame';
 import type { PartPicture, PictureFacts, PictureFrame, Rgb } from './partPicture.types';
 
@@ -10,9 +11,11 @@ export const contentGap = 10;
 const listed = { most: 8, share: 0.01 };
 
 /** The part of the box that holds content: inside its border line and its round corners. */
-function contentZone({ box }: PartPicture, frame: PictureFrame) {
+function contentZone(picture: PartPicture, background: Rgb, frame: PictureFrame) {
+	const { box } = picture;
 	const edge = frame.sides.length ? 4 : 1;
-	const round = frame.radius ?? 0;
+	const ringed = frame.sides.length === 4 ? frame.colour : undefined;
+	const round = frame.radius ?? (ringed ? tightRadius(picture, background, ringed) : 0);
 	const [left, top] = [box.x + edge, box.y + edge];
 	const [right, bottom] = [box.x + box.width - edge, box.y + box.height - edge];
 	// Outside the arc of a round corner the picture shows what lies around the part.
@@ -35,7 +38,7 @@ export function pictureContent(
 	frame: PictureFrame
 ): { content?: DesignBox; ink: number } {
 	const { data, width, box } = picture;
-	const zone = contentZone(picture, frame);
+	const zone = contentZone(picture, background, frame);
 	const [back, known] = [lab(background), new Map<number, number>()];
 	let [sum, x0, y0, x1, y1] = [0, Infinity, Infinity, -1, -1];
 	for (let y = zone.top; y < zone.bottom; y++)
