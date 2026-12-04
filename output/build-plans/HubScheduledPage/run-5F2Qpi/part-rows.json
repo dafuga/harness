@@ -2948,6 +2948,60 @@
 						"by": "Paused"
 					}
 				],
+				"ground": {
+					"width": 390,
+					"height": 1100,
+					"background": [
+						242,
+						239,
+						227
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								242,
+								245,
+								250
+							],
+							"share": 0.476
+						},
+						{
+							"rgb": [
+								242,
+								239,
+								227
+							],
+							"share": 0.406
+						},
+						{
+							"rgb": [
+								243,
+								195,
+								59
+							],
+							"share": 0.035
+						},
+						{
+							"rgb": [
+								212,
+								218,
+								227
+							],
+							"share": 0.026
+						}
+					],
+					"frame": {
+						"sides": []
+					},
+					"content": {
+						"x": 16,
+						"y": 8,
+						"width": 358,
+						"height": 982
+					},
+					"ink": 43564.7
+				},
 				"shares": [
 					{
 						"part": "Top bar title",
