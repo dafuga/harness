@@ -2,6 +2,20 @@
 	"schemaVersion": 1,
 	"components": [
 		{
+			"component": "AddDesignButton",
+			"target": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+				"packages/hub/test/components/shared-primitives/add-design-button.test.ts"
+			],
+			"owner": "HubDesignsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "2fee7c9888f651e10d54ff5c3c825752aa28da75",
+			"receipt": "3d4db2f775cb4b82478efee564398a12c59ff25c647e17adbaea134461a5a2ac",
+			"at": "2026-12-04T19:14:58.576Z"
+		},
+		{
 			"component": "CardFrame",
 			"target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
 			"files": [
