@@ -22,7 +22,8 @@
 		| 'plan-detail'
 		| 'computer-detail'
 		| 'new-project-dialog'
-		| 'confirm-answer-dialog';
+		| 'confirm-answer-dialog'
+		| 'other-answer-dialog';
 
 	export const example = {
 		title: 'Scheduled tasks',
@@ -100,7 +101,8 @@
 				return newProjectActions;
 			}
 		},
-		HubConfirmAnswerDialog: { title: 'Confirm answer', variant: 'confirm-answer-dialog' }
+		HubConfirmAnswerDialog: { title: 'Confirm answer', variant: 'confirm-answer-dialog' },
+		HubOtherAnswerDialog: { title: 'Other answer', variant: 'other-answer-dialog' }
 	} satisfies Record<
 		string,
 		{
@@ -248,7 +250,7 @@
 			</hx-div>
 		{/if}
 		<hx-div class="page-header-copy">
-			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail'}
+			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail' || variant === 'other-answer-dialog'}
 				<hx-h1 class="page-header-title">{title}</hx-h1>
 			{:else}
 				<hx-h2 class="page-header-title">{title}</hx-h2>
@@ -478,6 +480,31 @@
 		line-height: 1.3;
 		letter-spacing: var(--hx-style-tracking-normal);
 		white-space: nowrap;
+	}
+	.page-header[data-variant='other-answer-dialog'] {
+		align-items: flex-start;
+		padding: var(--hx-space-22) var(--hx-space-24) var(--hx-space-18) var(--hx-space-24);
+		border-bottom: var(--hx-border-thin) solid var(--hx-color-option-line);
+		border-radius: 0;
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text-dialog);
+	}
+	.page-header[data-variant='other-answer-dialog'] .page-header-title {
+		margin: 0;
+		font-size: var(--hx-type-size-xl);
+		font-weight: 650;
+		line-height: var(--hx-space-26);
+		letter-spacing: normal;
+		white-space: nowrap;
+	}
+	@media (max-width: 600px) {
+		.page-header[data-variant='other-answer-dialog'] {
+			padding: var(--hx-space-16) var(--hx-space-20) var(--hx-space-12);
+			border-bottom: 0;
+		}
+		.page-header[data-variant='other-answer-dialog'] .page-header-title {
+			font-weight: var(--hx-style-weight-bold);
+		}
 	}
 	.page-header[data-variant='takeover'] {
 		padding: var(--hx-space-24) var(--hx-space-24) 0;
