@@ -70,6 +70,8 @@ export interface PartReport {
 }
 
 export interface PartJudgeInput {
+	/** The page whose crop is being judged. */
+	pageName?: string;
 	/** The repository the part was built in. */
 	repo: string;
 	kind: BuildPartKind;
@@ -121,6 +123,7 @@ export interface PartRenderer {
 	/** The part's component, with the example props it exports from its module script. */
 	part(target: string): Promise<{
 		example?: PartProps;
+		examples?: Record<string, PartProps>;
 		html(props: PartProps): RenderedPart;
 	}>;
 	/** Markup as a snippet prop, to stand in for a part another part is passed. */

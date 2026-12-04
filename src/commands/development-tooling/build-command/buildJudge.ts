@@ -110,7 +110,7 @@ export async function fixBuildJudge(
 		main.filter((part) => !pages.includes(part))
 	);
 	// A built part is pictured in a page of the size the plan measured the design at.
-	const fixed = { ...phoned, viewport: await readDesignViewport(root, plan) };
+	const fixed = { ...phoned, pageName: plan.name, viewport: await readDesignViewport(root, plan) };
 	const rows = `${plan.folder}/part-rows.json`;
 	await writeFile(join(root, rows), JSON.stringify(fixed, null, '\t') + '\n');
 	// The same facts in the words of a brief: a brief too long for the task queue names its file.
