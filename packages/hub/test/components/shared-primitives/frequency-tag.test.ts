@@ -10,7 +10,10 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('FrequencyTag shows its design', () => {
-	const { body } = render(FrequencyTag, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('FrequencyTag shows its label', () => {
+	const daily = render(FrequencyTag, { props: { label: 'Daily' } });
+	expect(visibleText(daily.body)).toBe('Daily');
+
+	const oneOff = render(FrequencyTag, { props: { label: 'One-off' } });
+	expect(visibleText(oneOff.body)).toBe('One-off');
 });
