@@ -3229,7 +3229,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.15914395,
   "inventoryMinutes": 0.02499773958333333,
   "taskBuild": {
     "plan": "output/build-plans/HubAgentsPage/run-dAaP4F",
@@ -3316,11 +3316,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.04035470625000004
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Declared task check failed after 4 rounds.",
+            "result": "fail",
+            "costUsd": 0.15914395,
+            "cause": "code",
+            "minutes": 6.659170197916667
           }
         ],
         "module": "hub.component.shared-primitives-status-badge",
         "registered": "4b5ac5cbce79f825efb94f5b05bd970a6b7ef439",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "ea01841be37c6e14f655ef8415094e6c09bf0aba"
       },
       {
         "name": "Add agent button",
