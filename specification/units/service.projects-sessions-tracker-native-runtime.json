@@ -299,6 +299,7 @@
 			"adapterComments",
 			"adapterWrite",
 			"trackerHostCapacityHold",
+			"chooseTrackerHost",
 			"trackerHostAdmission",
 			"trackerHostSessionCap",
 			"freeHostSessionSlots",
@@ -1451,6 +1452,24 @@
 				"required": true
 			},
 			{
+				"name": "chooseTrackerHost.routeFor",
+				"type": "TrackerHostRoute",
+				"required": true,
+				"description": "Resolves an approved local route for the item."
+			},
+			{
+				"name": "chooseTrackerHost.node",
+				"type": "string",
+				"required": true,
+				"description": "Canonical name of the host evaluating placement."
+			},
+			{
+				"name": "chooseTrackerHost.reservedItem",
+				"type": "string",
+				"required": false,
+				"description": "Full Tracker item ID from the NUC configuration when admission is reserved."
+			},
+			{
 				"name": "trackerHostAdmission.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1458,7 +1477,8 @@
 			{
 				"name": "trackerHostAdmission.config",
 				"type": "TrackerHostLaunchConfig",
-				"required": true
+				"required": true,
+				"description": "Approved launcher routes, resource limits and optional exclusive NUC item."
 			},
 			{
 				"name": "trackerHostAdmission.adapter",
@@ -1695,7 +1715,8 @@
 			{
 				"name": "trackerHostLaunch.config",
 				"type": "TrackerHostLaunchConfig",
-				"required": true
+				"required": true,
+				"description": "Approved launcher routes, launch backend, resource limits and optional exclusive NUC item."
 			},
 			{
 				"name": "trackerHostLaunch.effects",
@@ -3352,8 +3373,14 @@
 				"type": "unknown"
 			},
 			{
+				"name": "chooseTrackerHost",
+				"type": "TrackerDispatchPolicy['chooseHost']",
+				"description": "Host selector that reports the local route or explains why it is unavailable, including the NUC reservation in due previews."
+			},
+			{
 				"name": "trackerHostAdmission",
-				"type": "TrackerDispatchPolicy['admit']"
+				"type": "TrackerDispatchPolicy['admit']",
+				"description": "Admission callback that returns a reservation, route, provider or capacity hold, or null when the launch can proceed."
 			},
 			{
 				"name": "formatTrackerHostBrief",
@@ -5504,6 +5531,38 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "chooseTrackerHost",
+				"inputs": [
+					{
+						"name": "chooseTrackerHost.routeFor",
+						"type": "TrackerHostRoute",
+						"required": true,
+						"description": "Resolves an approved local route for the item."
+					},
+					{
+						"name": "chooseTrackerHost.node",
+						"type": "string",
+						"required": true,
+						"description": "Canonical name of the host evaluating placement."
+					},
+					{
+						"name": "chooseTrackerHost.reservedItem",
+						"type": "string",
+						"required": false,
+						"description": "Full Tracker item ID from the NUC configuration when admission is reserved."
+					}
+				],
+				"outputs": [
+					{
+						"name": "chooseTrackerHost",
+						"type": "TrackerDispatchPolicy['chooseHost']",
+						"description": "Host selector that reports the local route or explains why it is unavailable, including the NUC reservation in due previews."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "trackerHostAdmission",
 				"inputs": [
 					{
@@ -5514,7 +5573,8 @@
 					{
 						"name": "trackerHostAdmission.config",
 						"type": "TrackerHostLaunchConfig",
-						"required": true
+						"required": true,
+						"description": "Approved launcher routes, resource limits and optional exclusive NUC item."
 					},
 					{
 						"name": "trackerHostAdmission.adapter",
@@ -5540,7 +5600,8 @@
 				"outputs": [
 					{
 						"name": "trackerHostAdmission",
-						"type": "TrackerDispatchPolicy['admit']"
+						"type": "TrackerDispatchPolicy['admit']",
+						"description": "Admission callback that returns a reservation, route, provider or capacity hold, or null when the launch can proceed."
 					}
 				],
 				"errors": [],
@@ -5967,7 +6028,8 @@
 					{
 						"name": "trackerHostLaunch.config",
 						"type": "TrackerHostLaunchConfig",
-						"required": true
+						"required": true,
+						"description": "Approved launcher routes, launch backend, resource limits and optional exclusive NUC item."
 					},
 					{
 						"name": "trackerHostLaunch.effects",
@@ -9284,6 +9346,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-machine",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-machine-service-tracker-launch-placement",
 			"via": "import",
 			"origin": "derived"
 		},

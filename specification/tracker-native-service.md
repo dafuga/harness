@@ -960,6 +960,11 @@ supervise`, and install starts it at once. The supervisor holds one lock per
 - **Run limits.** `launch.maxRetries` (default 1), `defaultEtaMinutes` (120),
   `stallMinutes` (45) and `maxRunMinutes` (480) override the dispatcher on that
   host. Closing finished sessions has no setting here.
+- **Exclusive NUC reservation.** The top-level `reservedItem` is the full
+  ten-character Tracker item ID. It requires an active launcher on `dcnuc3`.
+  The NUC's due preview reports the reservation for other items, and its
+  admission check keeps their launch requests queued. Running sessions continue.
+  Remove the key and restart Tracker to restore ordinary admission.
 - **Routing.** The optional top-level `routing` object sets `ladder` (effort and
   price for the built-in `haiku`, `terra` or `sol` model IDs),
   `learning.minSamples` (3), `learning.upBelow` (0.5) and `claudeOnlyUntil`.

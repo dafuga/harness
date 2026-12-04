@@ -96,13 +96,14 @@ export function seedTask(runtime: TrackerNativeRuntimeService, now: number, item
 	runtime.store.appendLocal({
 		itemId,
 		fields: {
-			title: 'Synthetic recovery task',
+			title: 'macOS-only: Synthetic recovery task',
 			notes: 'Resume the synthetic task.',
 			'note+': 'stopped: reboot; resume from: checkpoint commit',
 			status: 'open',
 			kind: 'task',
 			model: 'gpt-6.1-terra:high',
 			project: 'Harness',
+			computer: runtime.store.node,
 			due: new Date(now + 120 * minute).toISOString()
 		}
 	});

@@ -14,7 +14,7 @@ import { measureWorkload } from '../../support/measureWorkload';
 import { seedCompletedRetainedRun } from '../../support/trackerManagedProcessFixture';
 import { retainedTrackerTmuxFixture } from '../../support/trackerObservedRunFixture';
 
-const node = 'daniel-primary-mbp';
+const node = 'dcnuc3';
 // 23:00 in Lisbon: launches and idle-work queueing run through the night.
 const now = Date.parse('2026-11-25T23:00:00Z');
 
@@ -98,6 +98,7 @@ function writeConfig(
 	dueDisk?: { freePct: number; freeGB: number },
 	withTmux = false
 ) {
+	const launchNode = dueDisk ? 'daniel-primary-mbp' : node;
 	const driver = join(root, 'driver');
 	const syncSecretFile = join(root, 'secret');
 	const tmux = join(root, 'tmux-fixture');
@@ -112,7 +113,7 @@ function writeConfig(
 		config,
 		JSON.stringify({
 			version: 1,
-			node,
+			node: launchNode,
 			role: 'hub',
 			apiPort: 49282,
 			syncPort: 49283,
@@ -127,7 +128,7 @@ function writeConfig(
 				launch: {
 					driver,
 					// Seven running legacy runs and one new one fill the cap. Leftover panes add nothing.
-					maxConcurrent: 8,
+					maxConcurrent: 20,
 					repositories: { Harness: { repo: root, platform: 'linux' } }
 				}
 			}
@@ -181,15 +182,15 @@ async function proveAdapterDueDisk(root: string) {
 		runtime.store.appendLocal({
 			itemId,
 			fields: {
-				title: 'Synthetic adapter work',
+				title: 'macOS-only: Synthetic adapter work',
 				status: 'open',
 				kind: 'task',
 				project: 'Harness',
 				auto: 'due-token',
-				computer: node,
-				launch_target: node,
+				computer: config.node,
+				launch_target: config.node,
 				launch_source: 'due',
-				adapter_due_owner: node,
+				adapter_due_owner: config.node,
 				due: new Date(now - 60_000).toISOString()
 			}
 		});

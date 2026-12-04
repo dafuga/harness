@@ -30,9 +30,8 @@ const shortages: [string, string, Partial<TrackerResourceScenario>, RegExp][] = 
 	['unreadable volume', primary, { unreadableVolume: true }, /could not be checked/],
 	['overload', 'fixture-linux', { load: [1, 15.1] }, /overloaded \(5-min load 15\.10/],
 	['low RAM share', 'fixture-linux', { freePercent: 9 }, /overloaded \(RAM available 9%/],
-	['busy shared box', 'grok-box', { load: [1, 10.1] }, /shared box is busy/],
-	['box RAM share', 'grok-box', { freePercent: 14 }, /shared box is busy \(RAM available 14%/],
-	['box inodes', 'grok-box', { freeInodes: 99_999 }, /only 99999 inodes free/]
+	['NUC CPU capacity', 'dcnuc3', { cores: 8, load: [1, 8] }, /NUC CPU at capacity/],
+	['NUC RAM share', 'dcnuc3', { freePercent: 9 }, /overloaded \(RAM available 9%/]
 ];
 
 test.each(shortages)(
@@ -43,7 +42,7 @@ test.each(shortages)(
 				const fixture = trackerResourceHost(root, node);
 				try {
 					Object.assign(fixture.host, shortage);
-					fixture.queue('res0000001', 'Harbor');
+					fixture.queue('res0000001', node === 'dcnuc3' ? 'Harness' : 'Harbor');
 					await fixture.tick();
 					expect(fixture.running()).toEqual([]);
 					expect(fixture.waiting()).toMatch(reason);
@@ -70,7 +69,13 @@ test('reads this computer when the managed launcher runs sessions on it', () =>
 				const runtime = new TrackerNativeRuntimeService(database, trackerNodeRuntime(loaded));
 				runtime.store.appendLocal({
 					itemId: 'real000001',
-					fields: { title: 'Synthetic work', status: 'open', kind: 'task', project: 'Harness' }
+					fields: {
+						title: 'macOS-only: Check the native launcher',
+						status: 'open',
+						kind: 'task',
+						project: 'Harness',
+						computer: primary
+					}
 				});
 				expect((await managedTrackerItemRequest(runtime, 'real000001', 'launch')).ok).toBe(true);
 				await runtime.scheduler!.tick(new AbortController().signal);
@@ -116,11 +121,11 @@ test.each([mb2, primary])(
 				try {
 					fixture.host.load = [23, 23];
 					for (let index = 1; index <= 20; index++) {
-						fixture.queue(`work${String(index).padStart(6, '0')}`, 'Harness');
+						fixture.queue(`work${String(index).padStart(6, '0')}`, 'Other');
 						await fixture.tick();
 						expect(fixture.running()).toHaveLength(index);
 					}
-					fixture.queue('work000021', 'Harness');
+					fixture.queue('work000021', 'Other');
 					await fixture.tick();
 					expect(fixture.waiting()).toContain('at session capacity');
 					fixture.database.exec("UPDATE runs SET state = 'finished' WHERE id = 1");
@@ -147,7 +152,7 @@ test('considers Harbor first on MB2 only', () =>
 			await withTempDir('hnt-first-', async (root) => {
 				const fixture = trackerResourceHost(root, node);
 				try {
-					fixture.queue('aother0001', 'Harness');
+					fixture.queue('aother0001', 'Other');
 					fixture.queue('zharbor001', 'Harbor');
 					await fixture.tick();
 					expect(fixture.running()).toEqual([expected]);

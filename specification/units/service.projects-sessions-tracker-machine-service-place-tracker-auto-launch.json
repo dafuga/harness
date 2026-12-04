@@ -65,6 +65,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "service.agents-providers-tracker-dispatcher",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-local-api",
 			"via": "import",
 			"origin": "derived"

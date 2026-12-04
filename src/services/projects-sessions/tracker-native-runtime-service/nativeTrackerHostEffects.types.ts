@@ -32,6 +32,7 @@ export interface TrackerHostEffects {
 
 export type TrackerHostLaunchConfig = TrackerHostResourceLimits & {
 	maxConcurrent?: number;
+	reservedItem?: string;
 	/** Optional explicit non-Harbor session ceiling on MB2. */
 	nonHarborSessionLimit?: number;
 	legacyRunDirectory?: string;

@@ -8,7 +8,12 @@ import type {
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { trackerHostCapacityHold } from './trackerHostAdmission';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
-import { trackerLaunchPlacement } from '../tracker-machine-service/trackerLaunchPlacement';
+import {
+	trackerHarnessLaunchHost,
+	trackerLaunchHostAllowed,
+	trackerLaunchPlacement
+} from '../tracker-machine-service/trackerLaunchPlacement';
+import { trackerFleetNodes } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { assignTrackerLaunches } from '../tracker-machine-service/assignTrackerLaunches';
 import { placeTrackerAutoLaunch } from '../tracker-machine-service/placeTrackerAutoLaunch';
 import type { TrackerFleetView } from '../tracker-machine-service/trackerLaunchPlacement.types';
@@ -87,23 +92,49 @@ export function chooseTrackerFleetHost(
 	policy: TrackerDispatchPolicy,
 	view: TrackerFleetView
 ): TrackerDispatchPolicy['chooseHost'] {
-	return (item, scope) => {
-		const choice = policy.chooseHost(item, scope);
-		const preferred = scope.requestedNode;
-		if (!preferred || !portableMacPreference(item, scope.source, preferred)) return choice;
-		const held =
-			preferred === policy.node
-				? localPlacementHold(item, scope.source, policy)
-				: view.machines.peerStartHold(preferred);
-		if (!held) return choice;
-		const alternate = trackerLaunchPlacement(item, {
-			...view,
-			samples: () => view.samples().filter((raw) => eligibleMac(raw, view, preferred))
-		});
-		return alternate
-			? { node: alternate.node, why: `${preferred} held (${held}); placed on ${alternate.node}` }
-			: { node: preferred === policy.node ? null : choice.node, why: held };
-	};
+	return (item, scope) =>
+		enforcedFleetHost(item, scope, policy, view) ??
+		choosePreferredMacHost(item, scope, policy, view);
+}
+
+function enforcedFleetHost(
+	item: TrackerDispatchItem,
+	scope: Parameters<TrackerDispatchPolicy['chooseHost']>[1],
+	policy: TrackerDispatchPolicy,
+	view: TrackerFleetView
+) {
+	if (!trackerFleetNodes.includes(policy.node)) return undefined;
+	const fixed = trackerHarnessLaunchHost(item);
+	if (fixed)
+		return fixed === policy.node
+			? policy.chooseHost(item, { ...scope, requestedNode: fixed })
+			: { node: fixed, why: 'Harness fleet placement' };
+	if (trackerLaunchHostAllowed(item, scope.requestedNode ?? policy.node)) return undefined;
+	const alternate = trackerLaunchPlacement(item, view);
+	return alternate ?? { node: null, why: 'waiting for an eligible Mac' };
+}
+
+function choosePreferredMacHost(
+	item: TrackerDispatchItem,
+	scope: Parameters<TrackerDispatchPolicy['chooseHost']>[1],
+	policy: TrackerDispatchPolicy,
+	view: TrackerFleetView
+) {
+	const choice = policy.chooseHost(item, scope);
+	const preferred = scope.requestedNode;
+	if (!preferred || !portableMacPreference(item, scope.source, preferred)) return choice;
+	const held =
+		preferred === policy.node
+			? localPlacementHold(item, scope.source, policy)
+			: view.machines.peerStartHold(preferred);
+	if (!held) return choice;
+	const alternate = trackerLaunchPlacement(item, {
+		...view,
+		samples: () => view.samples().filter((raw) => eligibleMac(raw, view, preferred))
+	});
+	return alternate
+		? { node: alternate.node, why: `${preferred} held (${held}); placed on ${alternate.node}` }
+		: { node: preferred === policy.node ? null : choice.node, why: held };
 }
 
 function portableMacPreference(

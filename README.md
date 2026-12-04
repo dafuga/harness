@@ -179,6 +179,22 @@ then prints the steps to swap it in, including moving the old identity's backups
 
 ### Task types and model routing
 
+| Tracker launch                                                                   | Default computer                                                                                 | At capacity                                                                                          |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| Harness project or agent, including Haiku and Sonnet module and contract workers | `dcnuc3`                                                                                         | Queue on the NUC, with up to eight sessions and live CPU and RAM checks on the 8-thread, 62 GiB host |
+| Harness step requiring macOS or iOS hardware                                     | Explicit `--computer mac` or `--computer mb2` on an item titled `macOS-only: …` or `iOS-only: …` | Queue on that Mac                                                                                    |
+| Other projects                                                                   | Primary Mac or MB2, using an approved project route                                              | Queue until an eligible Mac fits                                                                     |
+
+Use the explicit native-only route for Mac or iPhone app builds, `devicectl`
+installs, and browser or vault checks that require a Mac. Portable browser tests
+and ordinary Harness module work use the NUC.
+
+To reserve the NUC for one item, set `reservedItem` to its full Tracker ID in
+the NUC's node configuration and restart its Tracker service. Other NUC launch
+requests wait, and running sessions continue. Remove the setting and restart
+Tracker to release the queue. The reserved item still needs capacity and an
+approved route.
+
 Every task has a type: `coordinator`, `design`, `deploy`, `computer-use`,
 `module-job`, `simple`, `default` or `hard`. Set it with `tracker add --kind
 <type>` or `tracker update <id> --kind <type>`; `--kind auto` goes back to the

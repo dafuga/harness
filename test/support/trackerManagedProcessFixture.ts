@@ -139,7 +139,7 @@ export function managedForegroundConfig(
 	const config = {
 		version: 1,
 		autolaunch: { enabled: true },
-		node: 'daniel-primary-mbp',
+		node: platform === 'linux' ? 'dcnuc3' : 'daniel-primary-mbp',
 		role: 'hub',
 		apiPort: 49281,
 		syncPort: 49282,

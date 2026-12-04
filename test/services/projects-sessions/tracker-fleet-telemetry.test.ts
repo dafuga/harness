@@ -166,7 +166,7 @@ test('a peer that stops reporting loses its due-start grant and alerts Chief of 
 	}
 });
 
-test('--computer auto picks the computer whose launcher maps the project', async () => {
+test('launch requests honor fleet eligibility and approved repository routes', async () => {
 	const nodes = fleet({
 		planLaunch: (fields) => ({
 			...fields,
@@ -176,25 +176,23 @@ test('--computer auto picks the computer whose launcher maps the project', async
 	});
 	try {
 		await nodes.tick();
-		const add = async (title: string, ...extra: string[]) =>
-			(await call(nodes.hub, ['add', title, '--auto', '--force', ...extra])).data;
 		const busy = fleetReport(nodes, peerNode, ['harbor']);
 		busy.resources.load = [23, 23, 5];
 		await exchangeFleetReport(nodes, busy);
-		const harbor = ['--agent', 'harbor'];
-		expect(await add('Fix auto launch', ...harbor, '--computer', 'auto')).toMatchObject({
-			computer: peerNode
-		});
-		expect(
-			await add('Fix unmapped launch', '--agent', 'unmapped', '--computer', 'auto')
-		).toMatchObject({ computer: 'auto' });
-		expect(await add('Fix unnamed launch', ...harbor)).toMatchObject({ computer: peerNode });
-		expect(await add('Fix explicit launch', ...harbor, '--computer', hubNode)).toMatchObject({
-			computer: hubNode
-		});
-		expect(
-			await add('Open Chrome to inspect a page', ...harbor, '--computer', 'auto')
-		).toMatchObject({ computer: hubNode });
+		for (const [title, agent, computer, target] of [
+			['Fix auto launch', 'harbor', 'auto', peerNode],
+			['Fix unmapped launch', 'unmapped', 'auto', 'auto'],
+			['Fix unnamed launch', 'harbor', '', peerNode],
+			['Fix explicit launch', 'harbor', hubNode, hubNode],
+			['Open Chrome to inspect a page', 'harbor', 'auto', hubNode],
+			['Run Playwright tests', 'harness', 'mac', 'dcnuc3'],
+			['iOS-only: Install with devicectl', 'harness', peerNode, peerNode],
+			['Update Harbor wording', 'harbor', 'dcnuc3', peerNode]
+		]) {
+			const targetArgs = computer ? ['--computer', computer] : [];
+			const args = ['add', title, '--auto', '--force', '--agent', agent, ...targetArgs];
+			expect((await call(nodes.hub, args)).data).toMatchObject({ computer: target });
+		}
 	} finally {
 		nodes.close();
 	}
