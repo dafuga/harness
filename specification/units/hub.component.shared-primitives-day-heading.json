@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-day-heading",
+	"uid": "u_aercsr6zy6",
 	"kind": "component",
 	"title": "DayHeading",
-	"responsibility": "Owns the DayHeading Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Labels a group of scheduled tasks with its day.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,22 +16,25 @@
 		"symbols": ["DayHeading", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "DayHeading.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Day label displayed above the scheduled tasks."
 			}
 		],
 		"outputs": [
 			{
 				"name": "DayHeading",
-				"type": "markup"
+				"type": "markup",
+				"description": "A level-three heading with the supplied label shown in uppercase."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Shows TODAY as a schedule group heading."
 			}
 		],
 		"errors": [],

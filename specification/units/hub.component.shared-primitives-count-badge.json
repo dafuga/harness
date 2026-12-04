@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-count-badge",
+	"uid": "u_aovn62ekzv",
 	"kind": "component",
 	"title": "CountBadge",
-	"responsibility": "Owns the CountBadge Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the scheduled task count inside a filter option.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,22 +16,25 @@
 		"symbols": ["CountBadge", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "CountBadge.count",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "The number displayed beside the filter label."
 			}
 		],
 		"outputs": [
 			{
 				"name": "CountBadge",
-				"type": "markup"
+				"type": "markup",
+				"description": "An inline numeric badge using the primary text treatment on a transparent background."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Shows the count 6."
 			}
 		],
 		"errors": [],
