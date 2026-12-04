@@ -38,6 +38,12 @@
 				"type": "string",
 				"required": false,
 				"default": "undefined (omitted)"
+			},
+			{
+				"name": "PageHeaderActions.label",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [

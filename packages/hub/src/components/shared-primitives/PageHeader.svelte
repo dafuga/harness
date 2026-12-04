@@ -67,7 +67,24 @@
 			get actions() {
 				return planDetailActions;
 			}
-		}
+		},
+		HubComputerDetailDialog: {
+			title: '{computer name}',
+			status: '{status}',
+			variant: 'computer-detail',
+			get actions() {
+				return computerDetailActions;
+			}
+		},
+		HubNewProjectDialog: {
+			title: 'New project',
+			variant: 'new-project-dialog',
+			get actions() {
+				return newProjectActions;
+			}
+		},
+		HubConfirmAnswerDialog: { title: 'Confirm answer', variant: 'confirm-answer-dialog' },
+		HubOtherAnswerDialog: { title: 'Other answer', variant: 'other-answer-dialog' }
 	} satisfies Record<string, PageHeaderProps>;
 </script>
 
@@ -76,6 +93,9 @@
 	import PageHeaderBaseStyles from './PageHeaderBaseStyles.svelte';
 	import PageHeaderDialogStyles from './PageHeaderDialogStyles.svelte';
 	import PageHeaderPageStyles from './PageHeaderPageStyles.svelte';
+	import PageHeaderDetailStyles from './PageHeaderDetailStyles.svelte';
+	import PageHeaderAnswerStyles from './PageHeaderAnswerStyles.svelte';
+	import PageHeaderMark from './PageHeaderMark.svelte';
 
 	let {
 		title,
@@ -84,7 +104,8 @@
 		leading,
 		variant = 'panel',
 		closeLabel,
-		primaryLabel
+		primaryLabel,
+		status
 	}: PageHeaderProps = $props();
 </script>
 
@@ -98,54 +119,21 @@
 {/snippet}
 
 {#snippet reviewActions()}
-	<hx-button type="button" class="review-close" aria-label="Close">
-		<hx-svg
-			width="16"
-			height="16"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			aria-hidden="true"
-		>
-			<hx-svg-path d="M6 6l12 12M18 6L6 18"></hx-svg-path>
-		</hx-svg>
-	</hx-button>
+	<PageHeaderActions variant="vault-approval" label="Close" />
 {/snippet}
 
 {#snippet planDetailActions()}
-	<hx-button type="button" class="plan-detail-close" aria-label="Close">
-		<hx-svg
-			width="14"
-			height="14"
-			viewBox="0 0 14 14"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="1.8"
-			stroke-linecap="round"
-			aria-hidden="true"
-		>
-			<hx-svg-path d="M2 2l10 10M12 2L2 12"></hx-svg-path>
-		</hx-svg>
-	</hx-button>
+	<PageHeaderActions variant="plan-detail" label="Close" />
+{/snippet}
+
+{#snippet computerDetailActions()}{/snippet}
+
+{#snippet newProjectActions()}
+	<PageHeaderActions variant="new-project-dialog" closeLabel="Close" />
 {/snippet}
 
 {#snippet viewerActions()}
-	<hx-button type="button" class="docked-close" aria-label="Close">
-		<hx-svg
-			width="14"
-			height="14"
-			viewBox="0 0 14 14"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			aria-hidden="true"
-		>
-			<hx-svg-path d="M2 2l10 10M12 2L2 12"></hx-svg-path>
-		</hx-svg>
-	</hx-button>
+	<PageHeaderActions variant="docked" label="Close" />
 {/snippet}
 
 {#if variant === 'toolbar'}
@@ -154,32 +142,26 @@
 	<PageHeaderBaseStyles />
 	<PageHeaderDialogStyles />
 	<PageHeaderPageStyles />
+	<PageHeaderDetailStyles />
+	<PageHeaderAnswerStyles />
 	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
-		{#if variant === 'notification-settings'}
-			<hx-div class="page-header-mark" aria-hidden="true">
-				<hx-svg
-					width="16"
-					height="16"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				>
-					<hx-svg-path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></hx-svg-path>
-					<hx-svg-path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></hx-svg-path>
-				</hx-svg>
-			</hx-div>
-		{/if}
+		<PageHeaderMark {variant} />
 		<hx-div class="page-header-copy">
-			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading' || variant === 'plan-detail'}
+			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail' || variant === 'other-answer-dialog'}
 				<hx-h1 class="page-header-title">{title}</hx-h1>
 			{:else}
 				<hx-h2 class="page-header-title">{title}</hx-h2>
 			{/if}
 			{#if subtitle}
 				<hx-p class="page-header-subtitle">{subtitle}</hx-p>
+			{/if}
+			{#if status}
+				<hx-span class="page-header-status">
+					<hx-svg viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+						<hx-svg-circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="2" />
+					</hx-svg>
+					{status}
+				</hx-span>
 			{/if}
 		</hx-div>
 		{#if actions}

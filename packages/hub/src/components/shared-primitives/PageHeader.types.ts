@@ -13,11 +13,16 @@ export type PageHeaderVariant =
 	| 'heading'
 	| 'agents-dialog'
 	| 'plans-page'
-	| 'plan-detail';
+	| 'plan-detail'
+	| 'computer-detail'
+	| 'new-project-dialog'
+	| 'confirm-answer-dialog'
+	| 'other-answer-dialog';
 
 export interface PageHeaderProps {
 	title: string;
 	subtitle?: string;
+	status?: string;
 	actions?: Snippet;
 	leading?: Snippet;
 	variant?: PageHeaderVariant;

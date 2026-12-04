@@ -12,18 +12,21 @@
 		"uses": [
 			"hub.component.shared-primitives-close-icon-button",
 			"hub.component.shared-primitives-page-header-actions",
+			"hub.component.shared-primitives-page-header-answer-styles",
 			"hub.component.shared-primitives-page-header-base-styles",
+			"hub.component.shared-primitives-page-header-detail-styles",
 			"hub.component.shared-primitives-page-header-dialog-styles",
+			"hub.component.shared-primitives-page-header-mark",
 			"hub.component.shared-primitives-page-header-page-styles",
 			"hub.component.shared-primitives-page-header-toolbar",
 			"hub.component.shared-primitives-schedule-button",
-			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h1",
 			"reports.component.shared-primitives-atoms-html-h2",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section",
-			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-circle",
 			"reports.component.shared-primitives-atoms-svg-svg"
 		]
 	},
@@ -40,6 +43,8 @@
 			"PageHeader.inviteActions",
 			"PageHeader.reviewActions",
 			"PageHeader.planDetailActions",
+			"PageHeader.computerDetailActions",
+			"PageHeader.newProjectActions",
 			"PageHeader.viewerActions",
 			"PageHeaderVariant",
 			"PageHeaderProps"
@@ -125,6 +130,30 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "PageHeader.computerDetailActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.computerDetailActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.newProjectActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.newProjectActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "PageHeader.viewerActions",
 				"inputs": [],
 				"outputs": [
@@ -150,12 +179,27 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.component.shared-primitives-page-header-answer-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.component.shared-primitives-page-header-base-styles",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.component.shared-primitives-page-header-detail-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.component.shared-primitives-page-header-dialog-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-mark",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -171,11 +215,6 @@
 		},
 		{
 			"unit": "hub.component.shared-primitives-schedule-button",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-button",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -205,7 +244,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-circle",
 			"via": "import",
 			"origin": "derived"
 		},
