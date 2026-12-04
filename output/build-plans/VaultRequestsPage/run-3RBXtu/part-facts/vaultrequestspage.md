@@ -35,24 +35,24 @@ Look, read from the approved design by script and judged by the shared tester:
 - one box (e51) around the 5 rows from text "Brokers" (e53) to text "Online, checked 40s ago" (e61)
 - one box (e64) around the 10 rows from text "Pending requests" (e66) to text "95s" (e81)
 - one box (e82) around the 2 rows from text "Latest login · Atlas-Mac" (e84) to text "Latest login: github.com via Atlas-Mac, 2 min..." (e85)
-- icon beside "Online, checked 12s ago Online, checked 12s ago" (e57) and 1 more like it: <svg viewBox="0 0 6 6"><circle cx="3" cy="3" r="3"/></svg>
-- icon beside "Home Home Tasks Tasks Reminders Reminders Age..." (e4): <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></svg>
-- icon beside "Home Home" (e8): <svg viewBox="0 0 16 16"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z"/></svg>
-- icon beside "Tasks Tasks" (e11): <svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="3" height="10" rx=".6"/><rect x="6.5" y="3" width="3" height="10" rx=".6"/><path d="M11.2 3.4l2.3.6-1.9 9.2-2.3-.6z"/></svg>
-- icon beside "Reminders Reminders" (e16): <svg viewBox="0 0 16 16"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.3H3z"/><path d="M6.5 13.5h3"/></svg>
-- icon beside "Agents Agents" (e20): <svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 5V3"/><path d="M6 9h.01M10 9h.01"/></svg>
-- icon beside "Projects Projects" (e25): <svg viewBox="0 0 16 16"><path d="M2.5 4.5a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
-- icon beside "Scheduled Scheduled" (e28): <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5"/></svg>
-- icon beside "Plans Plans" (e32): <svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M6.5 9h3M6.5 11.5h3"/></svg>
-- icon beside "Settings Settings" (e37): <svg viewBox="0 0 16 16"><path d="M3 5h10M3 11h10"/><circle cx="6" cy="5" r="1.5"/><circle cx="10" cy="11" r="1.5"/></svg>
-- icon beside "Done Requests" (e47): <svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.5v3h-3"/></svg>
+- icon beside "Online, checked 12s ago Online, checked 12s ago" (e57) and 1 more like it: <svg viewBox="0 0 6 6"><circle cx="3" cy="3" r="3"/></svg>; 6x6px; colour var(--hx-color-success-ink) = #0c6645
+- icon beside "Home Home Tasks Tasks Reminders Reminders Age..." (e4): <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></svg>; 10x10px; colour var(--hx-color-primary-fill) = #f3c33b
+- icon beside "Home Home" (e8): <svg viewBox="0 0 16 16"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Tasks Tasks" (e11): <svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="3" height="10" rx=".6"/><rect x="6.5" y="3" width="3" height="10" rx=".6"/><path d="M11.2 3.4l2.3.6-1.9 9.2-2.3-.6z"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Reminders Reminders" (e16): <svg viewBox="0 0 16 16"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1.3H3z"/><path d="M6.5 13.5h3"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Agents Agents" (e20): <svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 5V3"/><path d="M6 9h.01M10 9h.01"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Projects Projects" (e25): <svg viewBox="0 0 16 16"><path d="M2.5 4.5a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Scheduled Scheduled" (e28): <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Plans Plans" (e32): <svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M6.5 9h3M6.5 11.5h3"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Settings Settings" (e37): <svg viewBox="0 0 16 16"><path d="M3 5h10M3 11h10"/><circle cx="6" cy="5" r="1.5"/><circle cx="10" cy="11" r="1.5"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Done Requests" (e47): <svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.5v3h-3"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
 - 16px text: "Requests"
 - 13px text: "Brokers", "Atlas-Mac", "dcnuc3", "Pending requests", "Sign in to github.com", "Open AWS console" and 11 more
 - 12px text: "42s", "180s", "95s", "Latest login: github.com via ..."
 - 11px text: "Online, checked 12s ago", "Online, checked 40s ago", "Atlas-Mac, tracker item TRK-2...", "dcnuc3, approval only", "Waiting for confirmation"
 - button "Refresh requests" (e46): its box is drawn 32x32px
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
 - button "Refresh requests" (e46): 32x32px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 8px
@@ -76,6 +76,9 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - text: var(--hx-color-chip-grey-text) = #33414f
 - background: var(--hx-color-surface) = #f2f5fa
 - border: var(--hx-color-surface-card-line) = #cfd6e0 (board #d4dae3)
+- icon: var(--hx-color-success-ink) = #0c6645
+- icon: var(--hx-color-primary-fill) = #f3c33b
+- icon: var(--hx-color-chip-grey-text) = #33414f
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x700: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
 - text "Done" (p1) at 16,19, 40x18px

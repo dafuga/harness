@@ -781,6 +781,11 @@
 						50
 					],
 					"mark": "<svg viewBox=\"0 0 6 6\"><circle cx=\"3\" cy=\"3\" r=\"3\"/></svg>",
+					"colour": "rgb(12,102,69)",
+					"size": {
+						"width": 6,
+						"height": 6
+					},
 					"by": "Online, checked 12s ago Online, checked 12s ago"
 				},
 				{
@@ -894,6 +899,11 @@
 						50
 					],
 					"mark": "<svg viewBox=\"0 0 6 6\"><circle cx=\"3\" cy=\"3\" r=\"3\"/></svg>",
+					"colour": "rgb(12,102,69)",
+					"size": {
+						"width": 6,
+						"height": 6
+					},
 					"by": "Online, checked 40s ago Online, checked 40s ago"
 				},
 				{
@@ -1007,6 +1017,11 @@
 						50
 					],
 					"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"5\"/></svg>",
+					"colour": "rgb(243,195,59)",
+					"size": {
+						"width": 10,
+						"height": 10
+					},
 					"by": "Home Home Tasks Tasks Reminders Reminders Age..."
 				},
 				{
@@ -1110,6 +1125,11 @@
 						41
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Home Home"
 				},
 				{
@@ -1277,6 +1297,11 @@
 						7
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3\" width=\"3\" height=\"10\" rx=\".6\"/><rect x=\"6.5\" y=\"3\" width=\"3\" height=\"10\" rx=\".6\"/><path d=\"M11.2 3.4l2.3.6-1.9 9.2-2.3-.6z\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Tasks Tasks"
 				},
 				{
@@ -1368,6 +1393,11 @@
 						100
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 11V7a4 4 0 0 1 8 0v4l1 1.3H3z\"/><path d=\"M6.5 13.5h3\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Reminders Reminders"
 				},
 				{
@@ -1457,6 +1487,11 @@
 						60
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"3\" y=\"5\" width=\"10\" height=\"8\" rx=\"2\"/><path d=\"M8 5V3\"/><path d=\"M6 9h.01M10 9h.01\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Agents Agents"
 				},
 				{
@@ -1546,6 +1581,11 @@
 						18
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 4.5a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Projects Projects"
 				},
 				{
@@ -1671,6 +1711,11 @@
 						18
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><path d=\"M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Scheduled Scheduled"
 				},
 				{
@@ -1772,6 +1817,11 @@
 						82
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 2.5h5l3 3v8H4z\"/><path d=\"M6.5 9h3M6.5 11.5h3\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Plans Plans"
 				},
 				{
@@ -1863,6 +1913,11 @@
 						80
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 5h10M3 11h10\"/><circle cx=\"6\" cy=\"5\" r=\"1.5\"/><circle cx=\"10\" cy=\"11\" r=\"1.5\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Settings Settings"
 				},
 				{
@@ -1948,6 +2003,11 @@
 						28
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M13 8a5 5 0 1 1-1.5-3.5\"/><path d=\"M13 2.5v3h-3\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Done Requests"
 				}
 			],
@@ -2041,6 +2101,21 @@
 					"colour": "rgb(212,218,227)",
 					"token": "--hx-color-surface-card-line",
 					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
 				}
 			],
 			"region": {
@@ -2759,6 +2834,11 @@
 						50
 					],
 					"mark": "<svg viewBox=\"0 0 6 6\"><circle cx=\"3\" cy=\"3\" r=\"3\"/></svg>",
+					"colour": "rgb(12,102,69)",
+					"size": {
+						"width": 6,
+						"height": 6
+					},
 					"by": "Online, checked 12s ago Online, checked 12s ago"
 				},
 				{
@@ -2872,6 +2952,11 @@
 						50
 					],
 					"mark": "<svg viewBox=\"0 0 6 6\"><circle cx=\"3\" cy=\"3\" r=\"3\"/></svg>",
+					"colour": "rgb(12,102,69)",
+					"size": {
+						"width": 6,
+						"height": 6
+					},
 					"by": "Online, checked 40s ago Online, checked 40s ago"
 				}
 			],
@@ -2930,6 +3015,11 @@
 				},
 				{
 					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "icon",
 					"colour": "rgb(12,102,69)",
 					"token": "--hx-color-success-ink"
 				}
@@ -3869,7 +3959,12 @@
 						100,
 						50
 					],
-					"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"5\"/></svg>"
+					"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"5\"/></svg>",
+					"colour": "rgb(243,195,59)",
+					"size": {
+						"width": 10,
+						"height": 10
+					}
 				},
 				{
 					"id": "e8",
@@ -3972,6 +4067,11 @@
 						41
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Home Home"
 				},
 				{
@@ -4139,6 +4239,11 @@
 						7
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3\" width=\"3\" height=\"10\" rx=\".6\"/><rect x=\"6.5\" y=\"3\" width=\"3\" height=\"10\" rx=\".6\"/><path d=\"M11.2 3.4l2.3.6-1.9 9.2-2.3-.6z\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Tasks Tasks"
 				},
 				{
@@ -4230,6 +4335,11 @@
 						100
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 11V7a4 4 0 0 1 8 0v4l1 1.3H3z\"/><path d=\"M6.5 13.5h3\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Reminders Reminders"
 				},
 				{
@@ -4319,6 +4429,11 @@
 						60
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"3\" y=\"5\" width=\"10\" height=\"8\" rx=\"2\"/><path d=\"M8 5V3\"/><path d=\"M6 9h.01M10 9h.01\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Agents Agents"
 				},
 				{
@@ -4408,6 +4523,11 @@
 						18
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 4.5a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Projects Projects"
 				},
 				{
@@ -4533,6 +4653,11 @@
 						18
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><path d=\"M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Scheduled Scheduled"
 				},
 				{
@@ -4634,6 +4759,11 @@
 						82
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 2.5h5l3 3v8H4z\"/><path d=\"M6.5 9h3M6.5 11.5h3\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Plans Plans"
 				},
 				{
@@ -4725,6 +4855,11 @@
 						80
 					],
 					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 5h10M3 11h10\"/><circle cx=\"6\" cy=\"5\" r=\"1.5\"/><circle cx=\"10\" cy=\"11\" r=\"1.5\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					},
 					"by": "Settings Settings"
 				}
 			],
@@ -4761,6 +4896,16 @@
 				},
 				{
 					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "icon",
 					"colour": "rgb(51,65,79)",
 					"token": "--hx-color-chip-grey-text"
 				}
@@ -4972,7 +5117,12 @@
 						69,
 						28
 					],
-					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M13 8a5 5 0 1 1-1.5-3.5\"/><path d=\"M13 2.5v3h-3\"/></svg>"
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M13 8a5 5 0 1 1-1.5-3.5\"/><path d=\"M13 2.5v3h-3\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					}
 				}
 			],
 			"style": {
@@ -5015,6 +5165,11 @@
 					"use": "text",
 					"colour": "rgb(13,26,38)",
 					"token": "--hx-color-text"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
 				}
 			],
 			"picture": "layout-1.png"
@@ -5292,6 +5447,11 @@
 						50
 					],
 					"mark": "<svg viewBox=\"0 0 6 6\"><circle cx=\"3\" cy=\"3\" r=\"3\"/></svg>",
+					"colour": "rgb(12,102,69)",
+					"size": {
+						"width": 6,
+						"height": 6
+					},
 					"by": "Online, checked 12s ago Online, checked 12s ago"
 				},
 				{
@@ -5405,6 +5565,11 @@
 						50
 					],
 					"mark": "<svg viewBox=\"0 0 6 6\"><circle cx=\"3\" cy=\"3\" r=\"3\"/></svg>",
+					"colour": "rgb(12,102,69)",
+					"size": {
+						"width": 6,
+						"height": 6
+					},
 					"by": "Online, checked 40s ago Online, checked 40s ago"
 				}
 			],
@@ -5422,6 +5587,11 @@
 				},
 				{
 					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "icon",
 					"colour": "rgb(12,102,69)",
 					"token": "--hx-color-success-ink"
 				}
@@ -5605,6 +5775,11 @@
 						50
 					],
 					"mark": "<svg viewBox=\"0 0 6 6\"><circle cx=\"3\" cy=\"3\" r=\"3\"/></svg>",
+					"colour": "rgb(12,102,69)",
+					"size": {
+						"width": 6,
+						"height": 6
+					},
 					"by": "Online, checked 12s ago Online, checked 12s ago"
 				}
 			],
@@ -5652,6 +5827,11 @@
 				},
 				{
 					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "icon",
 					"colour": "rgb(12,102,69)",
 					"token": "--hx-color-success-ink"
 				}
@@ -5834,7 +6014,12 @@
 						100,
 						50
 					],
-					"mark": "<svg viewBox=\"0 0 6 6\"><circle cx=\"3\" cy=\"3\" r=\"3\"/></svg>"
+					"mark": "<svg viewBox=\"0 0 6 6\"><circle cx=\"3\" cy=\"3\" r=\"3\"/></svg>",
+					"colour": "rgb(12,102,69)",
+					"size": {
+						"width": 6,
+						"height": 6
+					}
 				}
 			],
 			"colours": [
@@ -5851,6 +6036,11 @@
 				},
 				{
 					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "icon",
 					"colour": "rgb(12,102,69)",
 					"token": "--hx-color-success-ink"
 				}
@@ -5997,7 +6187,12 @@
 						100,
 						50
 					],
-					"mark": "<svg viewBox=\"0 0 6 6\"><circle cx=\"3\" cy=\"3\" r=\"3\"/></svg>"
+					"mark": "<svg viewBox=\"0 0 6 6\"><circle cx=\"3\" cy=\"3\" r=\"3\"/></svg>",
+					"colour": "rgb(12,102,69)",
+					"size": {
+						"width": 6,
+						"height": 6
+					}
 				}
 			],
 			"style": {
@@ -6025,6 +6220,11 @@
 				},
 				{
 					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "icon",
 					"colour": "rgb(12,102,69)",
 					"token": "--hx-color-success-ink"
 				}
@@ -6563,7 +6763,12 @@
 						69,
 						28
 					],
-					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M13 8a5 5 0 1 1-1.5-3.5\"/><path d=\"M13 2.5v3h-3\"/></svg>"
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M13 8a5 5 0 1 1-1.5-3.5\"/><path d=\"M13 2.5v3h-3\"/></svg>",
+					"colour": "rgb(51,65,79)",
+					"size": {
+						"width": 16,
+						"height": 16
+					}
 				}
 			],
 			"style": {
@@ -6589,6 +6794,11 @@
 					"colour": "rgb(212,218,227)",
 					"token": "--hx-color-surface-card-line",
 					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
 				}
 			],
 			"picture": "shared-8.png"
