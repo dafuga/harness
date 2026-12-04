@@ -2,6 +2,7 @@
 import type { DesignCall } from './structuredDesignCall.types';
 // Structured call and measured usage parsing from cej0t1, commit 1deeff9a1. The caller supplies the design route.
 import { z } from 'zod';
+import { HostSessionAdapter } from '../HostSessionAdapter';
 import { taskProcess } from './taskProcess';
 const tokenCount = z.number().int().nonnegative();
 const claudeEvent = z.object({
@@ -44,6 +45,8 @@ export function matchesModel(reported: string | undefined, expected: string): bo
  * starts when the model does, so a busy host delays a call without ending it.
  */
 export async function structuredDesignCall(cwd: string, request: DesignCall) {
+	const host = HostSessionAdapter.configured();
+	if (host) return host.structured(cwd, request);
 	const model = request.model;
 	const asked = performance.now();
 	let limit: AbortSignal | undefined;

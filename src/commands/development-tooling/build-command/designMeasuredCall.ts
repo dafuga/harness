@@ -49,7 +49,11 @@ export async function measuredCall(
 			limitMs: callMs(),
 			onAdmitted: (queuedMs) => (call.queuedMinutes = queuedMs / 60000)
 		});
-		Object.assign(call, { costUsd: result.costUsd, usage: result.usage });
+		Object.assign(call, {
+			model: result.model ?? selected.model,
+			costUsd: result.costUsd,
+			usage: result.usage
+		});
 		data = result.data;
 	} catch (error) {
 		call.outcome = call.queuedMinutes === undefined ? 'not started' : 'call failed';

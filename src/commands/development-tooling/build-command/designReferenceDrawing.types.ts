@@ -77,6 +77,7 @@ export interface DrawSession {
 
 /** What a design call returns that a drawing reads. */
 export interface DesignAnswer {
+	model?: string;
 	costUsd: number;
 	data: unknown;
 	usage?: unknown;
