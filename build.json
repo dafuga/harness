@@ -3249,7 +3249,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "registering-target",
+  "status": "build-blocked",
   "costUsd": 0,
   "inventoryMinutes": 0.02106555,
   "taskBuild": {
@@ -3443,6 +3443,9 @@
       }
     ],
     "reserveUsd": 0.25,
-    "featureAdded": true
+    "featureAdded": true,
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/e9af268849bc40614285592846d5e114cc69aa5aa32ed03392c127f8e3feacd4/batch9-other-build/.cache/harness/part-tester/HubOtherAnswerDialog/run-ytqwoL/sheet.png"
+    }
   }
 }
