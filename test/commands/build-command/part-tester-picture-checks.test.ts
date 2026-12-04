@@ -10,6 +10,7 @@ import {
 	contentFailures,
 	sizeFailures
 } from '../../../src/commands/development-tooling/build-command/part-tester/partPictureShape';
+import { pictureDifference } from '../../../src/commands/development-tooling/build-command/part-tester/pictureDifference';
 import type {
 	PictureFacts,
 	PictureMeasure
@@ -158,5 +159,38 @@ describe('the content and the whole picture in the picture proof', () => {
 		const dark = built({ background: tones.dark, ink: 400 });
 		const told = pictureFailures(measure(dark), 'shared-2.png', '1440x960');
 		expect(told.map((failure) => failure.expected.slice(0, 10))).toEqual(['background']);
+	});
+
+	test('horizontal LCD subpixel fringes on grey text do not register as colour difference, while real colour changes still fail', () => {
+		const bg: [number, number, number] = [250, 252, 254];
+		const canvas = (stripe: [number, number, number][]) => {
+			const [width, height] = [11, 5];
+			const data = new Uint8Array(width * height * 4);
+			for (let y = 0; y < height; y++)
+				for (let x = 0; x < width; x++) {
+					const rgb = x >= 4 && x <= 6 ? stripe[x - 4] : bg;
+					data.set([...rgb, 255], (y * width + x) * 4);
+				}
+			return { width, height, data, box: { x: 0, y: 0, width, height } };
+		};
+		const rgbLcd = canvas([
+			[244, 222, 188],
+			[86, 96, 106],
+			[173, 221, 249]
+		]);
+		const shiftedLcd = canvas([
+			[250, 242, 219],
+			[86, 96, 106],
+			[120, 180, 255]
+		]);
+		const redStem = canvas([
+			[220, 90, 90],
+			[180, 20, 20],
+			[220, 90, 90]
+		]);
+		expect(pictureDifference(rgbLcd, shiftedLcd, { design: bg, built: bg }).difference).toBe(0);
+		expect(pictureDifference(rgbLcd, redStem, { design: bg, built: bg }).difference).toBeGreaterThan(
+			0.5
+		);
 	});
 });
