@@ -1,0 +1,833 @@
+{
+	"schemaVersion": 1,
+	"record": "e9d86961d64438f7ff31d600d1c0ffcc14a548783173a3ad06ef52aa9aba3b85",
+	"source": {
+		"commit": "5e812360c2f2240595c7ef206701f664ae2bb041",
+		"tree": "9dd16cb2a45888fbfd948f20d3a7bfbdca72042c"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "7b4ca409e150a6d839b1ea6e0e147808328db468653fef7aff400fb71f76513b",
+			"bytes": 431236,
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-desktop.png",
+			"sha256": "c9e444013d7e4449df3025a7adfa748c0d0c62261e72307e02f2b0cf621f03e1",
+			"bytes": 77668,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-profile.json",
+			"sha256": "d25e597956ad792433aca1fe44580118393c7846c3f3311369bf796cb0037560",
+			"bytes": 764,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-tablet.png",
+			"sha256": "4076465e7521462e674070b185ca4efda2dd08cbbce135c18ce23bdcda5ff5f6",
+			"bytes": 76057,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-mobile.png",
+			"sha256": "d60b42ec6cedf7a3c918d6ab769a1bd756d3daae94f92fd700ce2672c1da21f0",
+			"bytes": 83800,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-unindexed-desktop.png",
+			"sha256": "c889f3e86b745a5f6a2794d8bf490a86acf1c8f8bc481e1859afe52c8dba2806",
+			"bytes": 82815,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-unindexed-profile.json",
+			"sha256": "c96a043e820b053539262cc55638c845792bfdac2687b5cb34dc759611076c56",
+			"bytes": 786,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-unindexed-tablet.png",
+			"sha256": "802a47387808dd6aa6bbc5768a83900de128e402ba0ffbb5434653db031650d1",
+			"bytes": 75534,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-unindexed-mobile.png",
+			"sha256": "06585623adf802ec6cc612d0610c3f3a7d2e046329a52dc350cb34c32436c5f4",
+			"bytes": 87681,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-gap-desktop.png",
+			"sha256": "88b365c202be39d015a2875307fe72ce466c28146a875888ab726fff7e2dbf09",
+			"bytes": 86530,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-gap-profile.json",
+			"sha256": "a523fdfac340a0ac3fe934504e1aaeddc2bb00a27734c28551a8df602704743b",
+			"bytes": 773,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-gap-tablet.png",
+			"sha256": "01f5024f3473fd5cc46e18968d3690a424cbefa28b2e983dd611aabf86f59421",
+			"bytes": 83982,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-gap-mobile.png",
+			"sha256": "af36c7ef056927c9fa2dff596ee3cc6debed082f206d517c9fa13f02712a8f10",
+			"bytes": 90388,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-search-desktop.png",
+			"sha256": "26fd83c7a41aae99844e33cc04c7eefc701fc11b413f234bbc87c12d0950d499",
+			"bytes": 38983,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-search-profile.json",
+			"sha256": "67d9f435b8b94447d89cc930350b3bb0d5e542eff59983f6f00b5ea2a257ba69",
+			"bytes": 771,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-search-tablet.png",
+			"sha256": "f667e2f830085930f1b46d8e213751a4b9182b89c8406bbad2e69ddb0d8fb2e3",
+			"bytes": 38851,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-search-mobile.png",
+			"sha256": "cd3002bb816d74b4a90136ecd04cc81a91850554bacb1acb378f7c57d4134502",
+			"bytes": 37864,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-no-matches-desktop.png",
+			"sha256": "fc9e00f980daf51169fc81cb063ccf110928ca66e1c5ead0be18f3555a2dc622",
+			"bytes": 33465,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-no-matches-profile.json",
+			"sha256": "30b266ff625913e4c4b1206e1e80faf4ee2d309abf0e9f3232882fff6e6106fa",
+			"bytes": 787,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-no-matches-tablet.png",
+			"sha256": "c78b3c21a87d761759b7d0103735926a30a2c9be8948ceed3092d837a531f65f",
+			"bytes": 35119,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-no-matches-mobile.png",
+			"sha256": "cd4613300ba706b3c3f0b940eb6d0e83d8380c5b9b1b949c8b06d5bf53ce9791",
+			"bytes": 34066,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-filter-open-desktop.png",
+			"sha256": "0a43cf50663f01a0318e3c7c6741eab372643fcc016f96c6c8ee57486cf9c67f",
+			"bytes": 14770,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-filter-open-profile.json",
+			"sha256": "3cf38b951f5be916eea60fe40ab9b415dffc06b410f2b9fbcae9e0979baeeb52",
+			"bytes": 789,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-filter-open-tablet.png",
+			"sha256": "8ba026b9f31bde22a321737789ad56947222ecb8ae41c04afc6307fececffd82",
+			"bytes": 13944,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-filter-open-mobile.png",
+			"sha256": "1b8ae96fc75133ec3094ff28a2901bd041a68d0a80898bee3588480dfbce3576",
+			"bytes": 13539,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-configured-mobile.png",
+			"sha256": "bddd4b159138ddaf57cda60b233655028d3ad1b0d3b70e795b107062c26e6ca9",
+			"bytes": 55056,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-configured-desktop.png",
+			"sha256": "e613306a122b203e196922b3187f38b0acb95da2aa22932c3337e0c047cdc6aa",
+			"bytes": 51858,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-configured-profile.json",
+			"sha256": "6642a6b967e365305e0654d531e6230dcc4c6a5f793435218764536eae371a8d",
+			"bytes": 801,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-configured-tablet.png",
+			"sha256": "864fb7d47f69f5684cda40514bdfc985c5cd928745a2b07cd2c1f563587d9c79",
+			"bytes": 50002,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-setup-required-mobile.png",
+			"sha256": "a338adcb7d7e5adf0f3e93156af28f81a13b098e0956ab5ab6a29f4b34440499",
+			"bytes": 39073,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-setup-required-desktop.png",
+			"sha256": "36ad04fd435b9787bd41cb3d05633ccb4d407da3c3879543ea1a0495926fe8df",
+			"bytes": 40169,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-setup-required-profile.json",
+			"sha256": "2b33cd2194bacc3f1c0532a2a47f4d65f8675a39f69847e772009ba52df06da7",
+			"bytes": 810,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-setup-required-tablet.png",
+			"sha256": "27912680ce6294ba4a0c7ea538c17da57d5ad9feae3e115d646f472ef0414cfb",
+			"bytes": 40104,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-not-configured-mobile.png",
+			"sha256": "8215202cf0b06a7ac19316dcedcd941d48d04474e59f22302899a5d4c16cab0d",
+			"bytes": 39313,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-not-configured-desktop.png",
+			"sha256": "a9f4c64e615ea8806b63a0873f735c96be13bde2acde5d7d0587b30ff61ecf33",
+			"bytes": 41811,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-not-configured-profile.json",
+			"sha256": "b15aa23f3620f1eecce7123458563a83b8822c03edc9d9c1fa24655c7dc83999",
+			"bytes": 810,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-not-configured-tablet.png",
+			"sha256": "94001c5615650c72be5026758b9acb58a90f883b1e0ba46b72bf13ab442def79",
+			"bytes": 40723,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-not-recorded-mobile.png",
+			"sha256": "066d02c2a8856b917d8eb46fa2d4992f8ce42c254e563a06863270715b134db2",
+			"bytes": 87828,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-not-recorded-desktop.png",
+			"sha256": "b6857a36bc79a4228ce9f5fb1035ec44670e568fbe5edf466e3b5cbf4d80ab3e",
+			"bytes": 82947,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-not-recorded-profile.json",
+			"sha256": "92a55c091c3c4e454c361383c05c9b6f729dd7cd0bf6541e24cccdfe249af9ae",
+			"bytes": 805,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-not-recorded-tablet.png",
+			"sha256": "391520e73dca353cc69799ba34732e829459b5d6cb66b1615601cad711d99e34",
+			"bytes": 75669,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-detail-web-tablet.png",
+			"sha256": "dc8f41c95cd2f235612b220645fac791c82d7333ddb56385ac62ff32749eef00",
+			"bytes": 76320,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-detail-web-mobile.png",
+			"sha256": "076fe52aeb7341e1c55af95e86a2a4b94cd9b711326b5d7121669bb2e3533a90",
+			"bytes": 74553,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-detail-web-desktop.png",
+			"sha256": "dfdf761b4002a819c5943383d3b4d058257f5dc95d3107faa31d04ce4077405d",
+			"bytes": 75085,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-detail-web-profile.json",
+			"sha256": "130728f30a86c6692be1ed1ded2e5233b833655971dbdde591ce63e2eadff21b",
+			"bytes": 787,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-search-focused-tablet.png",
+			"sha256": "afd8cfbb3dd664bf5648e6237214c25e7ae61410916c6b6a28029182a96d8880",
+			"bytes": 76116,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-search-focused-mobile.png",
+			"sha256": "07212c73e31913a12ca355da5a698f1a696ba2a226e69a632051e1b936396c82",
+			"bytes": 83861,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-search-focused-desktop.png",
+			"sha256": "c6a1c7230f33e72610db0128f62b0151c13f6286f64762719285e14628d710f4",
+			"bytes": 77729,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-search-focused-profile.json",
+			"sha256": "eee17426ff9933fde78b735e08f11127f54a1947d1d81a9bcffabd6e06ee9351",
+			"bytes": 796,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-card-focused-tablet.png",
+			"sha256": "bf36dffdfd6b19c842aceba460087fdd7a5079b7670937517c4cdaa786b559d8",
+			"bytes": 77105,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-card-focused-mobile.png",
+			"sha256": "d2e2d51a0614ce7c3dd108b883db4c911a205f48700ec91e868dace077224b37",
+			"bytes": 84689,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-card-focused-desktop.png",
+			"sha256": "bb924a51edfe02f871927ff59d5fd185d3eb64d29eafd12fa509620a7b216d54",
+			"bytes": 78852,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-card-focused-profile.json",
+			"sha256": "5775610a03bf41e511d06dc6d2f6bce5e508ec7ccc538b4a6c8edd1af72972be",
+			"bytes": 791,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-card-hovered-tablet.png",
+			"sha256": "8dec1056467b78b4249dc4ff4323c26f3f12372b206bdc2c26e652011d27c66a",
+			"bytes": 76542,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-card-hovered-mobile.png",
+			"sha256": "7d4d64aced6dde2c05a4cef531878aaea9660b0e32334afbb690466fb8b38803",
+			"bytes": 83887,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-card-hovered-desktop.png",
+			"sha256": "9d1e44cd3daa9e47ecbec7d753081a659a7c42ab26d9662c86a700fa61ad6cb3",
+			"bytes": 78332,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-card-hovered-profile.json",
+			"sha256": "97eca71b019882f4ec7a5ac599918449156992eadf583a3ad361c44f713995b8",
+			"bytes": 791,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-filter-active-open-desktop.png",
+			"sha256": "12ca7925ed5e3e146db2d5e88543a72aaf5dc3e35acac498c9063dc5df5e4454",
+			"bytes": 14118,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-filter-active-open-profile.json",
+			"sha256": "72c35e22b1d5febd183e70318daa6a8ac7d72baadcbe38aa78176dbdcdc3e0a8",
+			"bytes": 802,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-filter-active-open-tablet.png",
+			"sha256": "b13730498d6242bf6dbc666c103d747f3793a0df5e64357c38cb984f24a608a4",
+			"bytes": 14010,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-filter-active-open-mobile.png",
+			"sha256": "e25cb9b9dee2cd4db328a0e78641f37c05d1a3824a2b6c7f7c1f3888ee307b19",
+			"bytes": 13705,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-options-open-desktop.png",
+			"sha256": "fbe56cdd3530d838f034463dc22ebee917a1e694b9a907a160f05079b46ecbbe",
+			"bytes": 23409,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-options-open-profile.json",
+			"sha256": "65debd6afa095a3959a0734bdb8ecc1a90604de89ca62150ce05f1a86595d886",
+			"bytes": 804,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-options-open-tablet.png",
+			"sha256": "cea1192e19e30b25b2d9e4bfc3b1bbd2d379f042e7daae488fc5d912323db002",
+			"bytes": 24406,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-status-options-open-mobile.png",
+			"sha256": "6e3700fee3a2a26ac2c8f2dd7e89f8350ec7f0b3f785f92b7d3f3b28541f4b74",
+			"bytes": 22377,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-hovered-desktop.png",
+			"sha256": "9d1e44cd3daa9e47ecbec7d753081a659a7c42ab26d9662c86a700fa61ad6cb3",
+			"bytes": 78332,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-hovered-profile.json",
+			"sha256": "d9b054d0de4cae81541e41f1615e5ea0e09bf854ec2d81df1e9b26fb10e41ea2",
+			"bytes": 781,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-hovered-tablet.png",
+			"sha256": "8dec1056467b78b4249dc4ff4323c26f3f12372b206bdc2c26e652011d27c66a",
+			"bytes": 76542,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-hovered-mobile.png",
+			"sha256": "7d4d64aced6dde2c05a4cef531878aaea9660b0e32334afbb690466fb8b38803",
+			"bytes": 83887,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-picker-open-desktop.png",
+			"sha256": "fbe56cdd3530d838f034463dc22ebee917a1e694b9a907a160f05079b46ecbbe",
+			"bytes": 23409,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-picker-open-profile.json",
+			"sha256": "69075df7492d137449181ee21bbaa0d0721840feb02a2a3862ec4aea3e0fab79",
+			"bytes": 789,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-picker-open-tablet.png",
+			"sha256": "cea1192e19e30b25b2d9e4bfc3b1bbd2d379f042e7daae488fc5d912323db002",
+			"bytes": 24406,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/component-catalog-previews/previews/reports-component-explorer-ui-explorer-platforms-picker-open-mobile.png",
+			"sha256": "6e3700fee3a2a26ac2c8f2dd7e89f8350ec7f0b3f785f92b7d3f3b28541f4b74",
+			"bytes": 22377,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-list-desktop.png",
+			"sha256": "dd5d5437f7a3cf68fcaa3ffaa959572c30a093ae1b8d6945a56ac4d7a5437cd2",
+			"bytes": 98980,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-list-desktop-measurements.json",
+			"sha256": "8a1dbfe0cedced0b5a1c6912ef8d61c63cf0927a6d067f329522d50c6b8761c7",
+			"bytes": 6716,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-list-tablet.png",
+			"sha256": "6899cd73d621740324db58abad2c9d959f4c4afb60b9b9ef647a435e6a6166c3",
+			"bytes": 98830,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-list-tablet-measurements.json",
+			"sha256": "864e838a8c57c2181ac02a87ed49b044878467e1f6b8deb983d7f9de92a378b4",
+			"bytes": 6716,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-list-mobile.png",
+			"sha256": "37f09be83c612cc03baa4256e6cc86c5f5a80a1ab8c040e730a65f38f4ab98ad",
+			"bytes": 100302,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-list-mobile-measurements.json",
+			"sha256": "5d3617ab5374f42579bfb2a5c8d4194391871d1d1c792778688cd48e4d397899",
+			"bytes": 6846,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-status-filter-desktop.png",
+			"sha256": "8ebe40959de16f3cbae6b226ac4fa75481abc73c3ecb3d4354cef16d1c69ea3f",
+			"bytes": 101623,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-status-filter-desktop-measurements.json",
+			"sha256": "7fe4bab36e136fb012a36e1678f53546902acae2f0f8d3eebfc386f9757e6a02",
+			"bytes": 7046,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-status-filter-tablet.png",
+			"sha256": "cea898bd180127219904695c49e635aff7f3b759e8fe1183ca1aa29c701c0a31",
+			"bytes": 84971,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-status-filter-tablet-measurements.json",
+			"sha256": "ccf846fe569aa4e67f675401f1fded8bb80e8b7d563c21c0cd32f90bf0b20154",
+			"bytes": 7016,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-status-filter-mobile.png",
+			"sha256": "097e33ef029f509982a1202344c1974ae814431670cf944a61f8f3a478a3ba51",
+			"bytes": 67387,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-status-filter-mobile-measurements.json",
+			"sha256": "c4ea1dea6c4e128bb3052f7f5a117be5c77da3c8df7299d1e6b19a1a9b51d699",
+			"bytes": 7026,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-invalid-catalog-desktop.png",
+			"sha256": "dff1a73bb3dbd8833a6a671130f706920124525016ed452ae9cfb476d9f83564",
+			"bytes": 102134,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-invalid-catalog-desktop-measurements.json",
+			"sha256": "e5de6b96f39c40df399b2b53ebd6457b06b3f0c52506467b07f59a6cecd9364e",
+			"bytes": 7086,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-invalid-catalog-tablet.png",
+			"sha256": "88ff2faca1f9154ae74aab4d584d6dfd9df73442c00bef9c56b8a47e9bae0fd3",
+			"bytes": 107352,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-invalid-catalog-tablet-measurements.json",
+			"sha256": "f905dcbf6d07f91cd043b10c6c9b098b0f6a04a8cd11b87cdec61306583c95b4",
+			"bytes": 7066,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-invalid-catalog-mobile.png",
+			"sha256": "050b5518bc13ebf93a20c462843c7917d4c3eaaf6d33a698029204bb6aa56e9b",
+			"bytes": 110803,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-invalid-catalog-mobile-measurements.json",
+			"sha256": "d7a301790bb44f2557e3e51aba9c041d2f7e53ca6f08308f4957ff8df53ad0d3",
+			"bytes": 7066,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-recovered-desktop.png",
+			"sha256": "c1133f9c3e4c9b4162fa920b16dca18fa6c08b859a29d3fb7671c0122a02dbec",
+			"bytes": 97445,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-recovered-desktop-measurements.json",
+			"sha256": "c65d83e040c85277b84ba2a3284c20c051869c238d79a8c7fc4feae31e164a1f",
+			"bytes": 6966,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-recovered-tablet.png",
+			"sha256": "0211c02f84225f3d301fc283631f850cb1970f609e3bd4db46bb57c118b501d6",
+			"bytes": 100258,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-recovered-tablet-measurements.json",
+			"sha256": "75eaa79305458e52a2579d75035afae380b4d229745b491d97adb9aa8f7ffef9",
+			"bytes": 6946,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-recovered-mobile.png",
+			"sha256": "2e7417740edf4c2ef3c7d4487de43f6728a7d2e2cace1ae5b8d949ee5d9e4d26",
+			"bytes": 101777,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-recovered-mobile-measurements.json",
+			"sha256": "03009e70756bb41fecb45995045f9622fc16ef1fd9fd95d7199a7fd976146641",
+			"bytes": 6946,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-search-no-results-desktop.png",
+			"sha256": "1414ba1ef16572350b3cc489420e302b58262ad3c3776eb54ce5a4cc8d7170af",
+			"bytes": 61786,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-search-no-results-desktop-measurements.json",
+			"sha256": "9ded33d76122d504b26fbc1638e18b94b4696cbfd2700997d0761f86c12d7b5a",
+			"bytes": 7116,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-search-no-results-tablet.png",
+			"sha256": "21b7c5ae812d7f715771269e5b88a034ecdf8331932471c47c1eabcec431bd92",
+			"bytes": 56965,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-search-no-results-tablet-measurements.json",
+			"sha256": "c82359353b58860f441a2116a3c1317a609770edda2ef17c6ff2b08f05364866",
+			"bytes": 7096,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-search-no-results-mobile.png",
+			"sha256": "d767e9ca12fad253247635fd436174628192c84515b83395a340f70fac0d946b",
+			"bytes": 51023,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-search-no-results-mobile-measurements.json",
+			"sha256": "41114f6c04def49725db5057bd8335d81ef65271e145a676f1670f3b7153d9f2",
+			"bytes": 7096,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-filter-no-results-desktop.png",
+			"sha256": "5eedbdb2a5f03a96296be2b5dea0128551925bf41d8d0d0d5fa93710fd38a0c5",
+			"bytes": 60515,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-filter-no-results-desktop-measurements.json",
+			"sha256": "54535139383158eb96901d6e3d73f404f944b2fbfc457abdb5272712e160fc78",
+			"bytes": 7116,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-filter-no-results-tablet.png",
+			"sha256": "039ac840f540b659860b22722c79d060e6ba31b52fd25ffb62f943a0f889f790",
+			"bytes": 55747,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-filter-no-results-tablet-measurements.json",
+			"sha256": "60b211fa65bb06ce8648e3a886d778677b3048ec2c86eda67fd5ea134540e1a1",
+			"bytes": 7106,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-filter-no-results-mobile.png",
+			"sha256": "a756079977572e688e972ceb2506e55966571ae37b1cd55dcdaf277630d9a52d",
+			"bytes": 50081,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/explorer-platforms/platforms/platforms-filter-no-results-mobile-measurements.json",
+			"sha256": "129f4d73057dffcd82e37b4145f6797175d1b6f34ac10c587c686aa1f4340cc7",
+			"bytes": 7106,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/platform-interaction-video-pilot/record-video-pilot/metrics-platform-card-hover-desktop.json",
+			"sha256": "3b9b1b9c6e39bd03caff1430d9e27bd0c153e6c0b141ed54ffdb3edd56d4c816",
+			"bytes": 778,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/platform-interaction-video-pilot/record-video-pilot/metrics-platform-card-hover-tablet.json",
+			"sha256": "73298c36bfaf5f8034c6b6cb9cb1a78f83e5a39d0ba8d4c3609adae06e851e71",
+			"bytes": 779,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/platform-interaction-video-pilot/record-video-pilot/metrics-platform-card-hover-mobile.json",
+			"sha256": "b514b0bc89f34511c5751c368b3d17e94a713b1a0ba21e498dc426980c4cd84e",
+			"bytes": 778,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/platform-interaction-video-pilot/record-video-pilot/metrics-platform-native-picker-desktop.json",
+			"sha256": "5383fb700aa51886dbfd3790501f4b33cd2ca82718cbe4199f4acff51ff90467",
+			"bytes": 785,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/platform-interaction-video-pilot/record-video-pilot/metrics-platform-native-picker-tablet.json",
+			"sha256": "5789e23a73b8aba3ba56c2d52c652fa5b8bf25132be0c5bc07fbca0c92d4a2f0",
+			"bytes": 785,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/5e812360c2f2240595c7ef206701f664ae2bb041/platform-interaction-video-pilot/record-video-pilot/metrics-platform-native-picker-mobile.json",
+			"sha256": "b6246aaf504b20a3ddf1b2430e18718c78031e4ad9ef91a7578801678c312fed",
+			"bytes": 785,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "logs/explorer-platforms-platforms.log",
+			"sha256": "53043877860f83b07bb640ce25cb704009090f2323650c3fd5a811492171a4a0",
+			"bytes": 56689,
+			"storage": "git"
+		},
+		{
+			"path": "logs/platform-interaction-video-pilot-record-video-pilot.log",
+			"sha256": "820396a39e87b983a863a595cc5d7d3904bb86ef7b1800493bba20e01bf2f74a",
+			"bytes": 330,
+			"storage": "git"
+		},
+		{
+			"path": "logs/component-catalog-previews-previews.log",
+			"sha256": "95bcc4576b9937c1b5730912966aae60fa90753952915585a06dd5f71a5e5bbe",
+			"bytes": 8129,
+			"storage": "git"
+		}
+	]
+}
