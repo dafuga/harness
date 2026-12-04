@@ -102,6 +102,8 @@ export interface PartJudgeInput {
 	 * `none` the reason the build fixed no picture for the part.
 	 */
 	picture?: { crop: string; must: boolean; none?: string };
+	/** A component reused as it is: the fixed rows of the parts above it that are judged in full. */
+	reused?: PartRows[];
 }
 
 export type PartProps = Record<string, unknown>;
