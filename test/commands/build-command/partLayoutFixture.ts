@@ -61,6 +61,7 @@ export const tabArtboard = board(
 const shellPart = (name: string, file: string) => [name, `shared-primitives/${file}`, 'layout'];
 export const proofSideShell = shellPart('Proof side shell', 'ProofSideShell.svelte');
 export const proofFrame = shellPart('Proof frame', 'ProofFrame.svelte');
+export const proofHeader = shellPart('Proof header', 'ProofHeader.svelte');
 export const proofTabBar = shellPart('Proof tab bar', 'ProofTabBar.svelte');
 /** The same bar as today's plans have it: on the phone artboard, with no slot. */
 export const proofPlainTabBar = shellPart('Proof plain tab bar', 'ProofTabBar.svelte');
@@ -74,8 +75,9 @@ async function cut(root: string, [html, tag]: string[], size: typeof view, room:
 		await page.setViewportSize(size);
 		const elements = await renderedCropBoxes(page);
 		const box = elements.find((element) => element.tag === tag)!.rect;
-		const at = { x: box.x - room[0], y: box.y - room[1] };
-		const clip = { ...at, width: box.width + room[0], height: box.height + room[1] };
+		const [left, top, right = 0, bottom = 0] = room;
+		const at = { x: box.x - left, y: box.y - top };
+		const clip = { ...at, width: box.width + left + right, height: box.height + top + bottom };
 		return { elements, box, at, crop: await page.screenshot({ clip }) };
 	});
 }
@@ -95,6 +97,7 @@ const linkOf = (seen: Awaited<ReturnType<typeof cut>>, name: string) => [
  */
 async function slotParts(root: string, side: Awaited<ReturnType<typeof cut>>['box']) {
 	const frame = await cut(root, [frameArtboard, 'section'], view, [4, 0]);
+	const header = await cut(root, [frameArtboard, 'header'], view, [0, 0, 0, 4]);
 	const bar = await cut(root, [tabArtboard, 'nav'], phone, [0, 4]);
 	const derived = { from: 'derived' };
 	const slot = (name: string, [x, y, width, height]: number[]) => ({
@@ -113,11 +116,17 @@ async function slotParts(root: string, side: Awaited<ReturnType<typeof cut>>['bo
 			...{ picture: 'proof-frame.png', ...slot('dialog-body', [401, 60, 399, 540]) },
 			board: { html: 'artboard-2.html', viewport: view }
 		},
+		{
+			...{ part: proofHeader[0], box: header.box, rows: [textOf(header, 'Scheduled')] },
+			picture: 'proof-header.png',
+			board: { html: 'artboard-2.html', viewport: view }
+		},
 		{ ...tabBar, part: proofTabBar[0], ...slot('page-content', [0, 0, 390, 544]) },
 		{ ...tabBar, part: proofPlainTabBar[0] }
 	];
 	const crops = [
 		{ file: 'proof-frame.png', ...frame.at, bytes: frame.crop },
+		{ file: 'proof-header.png', ...header.at, bytes: header.crop },
 		{ file: 'proof-tabbar.png', ...bar.at, bytes: bar.crop }
 	];
 	return { parts, crops };
