@@ -1,0 +1,69 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Import summary\",\"description\":\"Import heading and the read-only Broker, Source, Entries and Time left rows.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Services\",\"description\":\"Services heading with the read-only service name row.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Request actions\",\"description\":\"Primary and destructive decision controls. The mock fixture simulates both actions.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Detail section heading\",\"description\":\"The Import and Services headings that title their read-only groups.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Detail group frame\",\"description\":\"The bordered surface around a group of label and value rows.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Detail label and value row\",\"description\":\"A read-only label paired with the broker, source, entry count, time left or service name.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Face ID import button\",\"description\":\"Primary action labelled Import with Face ID. Select a shared primary button for implementation; testing records a mock choice only.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Deny button\",\"description\":\"Destructive Deny action. Select a shared destructive button for implementation; testing records a mock choice only.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne3|-|section||||520x800\ne4|e3|div||||520x72\ne5|e4|h1|||Password import request|224x24\ne6|e4|button||Close||32x32\ne7|e6|svg||||16x16\ne9|e3|div||||520x464\ne10|e9|div||||472x200\ne11|e10|h2|||Import|472x16\ne12|e10|div||||472x176\ne13|e12|div||||472x48\ne14|e13|span|||Broker|48x16\ne15|e13|span|||Studio Mac|80x16\ne16|e12|div||||472x48\ne17|e16|span|||Source|48x16\ne18|e16|span|||Grok Bot|64x16\ne19|e12|div||||472x48\ne20|e19|span|||Entries|48x16\ne21|e19|span|||1|8x16\ne22|e12|div||||472x40\ne23|e22|span|||Time left|56x16\ne24|e22|span|||42s|24x16\ne25|e9|div||||472x72\ne26|e25|h2|||Services|472x16\ne27|e25|div||||472x48\ne28|e27|div||||472x48\ne29|e28|span|||Service name|88x16\ne30|e28|span|||example.com|96x16\ne31|e9|div||||472x104\ne32|e31|button|||Import with Face ID|472x48\ne33|e31|button|||Deny|472x48",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "Codex outer subscription session",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.3520761187999999
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Import summary",
+        "ids": [
+          "e10"
+        ]
+      },
+      {
+        "name": "Services",
+        "ids": [
+          "e25"
+        ]
+      },
+      {
+        "name": "Request actions",
+        "ids": [
+          "e31"
+        ]
+      },
+      {
+        "name": "Detail section heading",
+        "ids": [
+          "e11"
+        ]
+      },
+      {
+        "name": "Detail group frame",
+        "ids": [
+          "e12"
+        ]
+      },
+      {
+        "name": "Detail label and value row",
+        "ids": [
+          "e13"
+        ]
+      },
+      {
+        "name": "Face ID import button",
+        "ids": [
+          "e32"
+        ]
+      },
+      {
+        "name": "Deny button",
+        "ids": [
+          "e33"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

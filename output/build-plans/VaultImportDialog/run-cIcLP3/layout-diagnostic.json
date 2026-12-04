@@ -1,0 +1,159 @@
+{
+  "revision": "3d71a605622755b385380191585e42c52c68ab42",
+  "layoutSources": [
+    {
+      "id": "DialogFrame",
+      "layoutRole": "dialog-frame",
+      "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+    },
+    {
+      "id": "PageHeader",
+      "layoutRole": "page-header",
+      "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+    },
+    {
+      "id": "PhoneTabBar",
+      "layoutRole": "phone-tab-bar",
+      "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+      "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+    },
+    {
+      "id": "Sidebar",
+      "layoutRole": "sidebar",
+      "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+    }
+  ],
+  "layouts": [
+    {
+      "path": "designs/vault-import-dialog/Desktop.html",
+      "blob": "57f8dce9adca03b64192d78c479c5f99983dbd99",
+      "viewport": {
+        "width": 1440,
+        "height": 800
+      },
+      "detected": [
+        {
+          "id": "DialogFrame",
+          "name": "Dialog frame",
+          "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+          "layoutRole": "dialog-frame",
+          "elementId": "e3",
+          "rect": {
+            "x": 920,
+            "y": 0,
+            "width": 520,
+            "height": 800
+          },
+          "viewport": {
+            "width": 1440,
+            "height": 800
+          },
+          "artboard": "Vault import: desktop",
+          "artboardIndex": 0,
+          "backdrop": false,
+          "slot": {
+            "name": "dialog-body",
+            "x": 920,
+            "y": 69,
+            "width": 520,
+            "height": 731
+          }
+        },
+        {
+          "id": "PageHeader",
+          "name": "Page header",
+          "description": "Shared header strip with title and actions.",
+          "layoutRole": "page-header",
+          "elementId": "e4",
+          "rect": {
+            "x": 921,
+            "y": 0,
+            "width": 519,
+            "height": 69
+          },
+          "viewport": {
+            "width": 1440,
+            "height": 800
+          },
+          "artboard": "Vault import: desktop",
+          "artboardIndex": 0,
+          "backdrop": false,
+          "slot": null
+        }
+      ],
+      "markup": {
+        "titleParent": "<div class=\"bar\" data-harness-landmark=\"dialog-header\">",
+        "titleGrandparent": "<section class=\"drawer\" data-harness-landmark=\"dialog\">",
+        "semanticDialogCount": 0,
+        "navigationCount": 0
+      }
+    },
+    {
+      "path": "designs/vault-import-dialog/Phone.html",
+      "blob": "a61b3826106e975267ef8035fe6617cc4e27a41d",
+      "viewport": {
+        "width": 390,
+        "height": 720
+      },
+      "detected": [
+        {
+          "id": "DialogFrame",
+          "name": "Dialog frame",
+          "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+          "layoutRole": "dialog-frame",
+          "elementId": "e1",
+          "rect": {
+            "x": 0,
+            "y": 40,
+            "width": 390,
+            "height": 680
+          },
+          "viewport": {
+            "width": 390,
+            "height": 720
+          },
+          "artboard": "VaultImportDialog: phone",
+          "artboardIndex": 1,
+          "backdrop": false,
+          "slot": {
+            "name": "dialog-body",
+            "x": 0,
+            "y": 110,
+            "width": 390,
+            "height": 610
+          }
+        },
+        {
+          "id": "PageHeader",
+          "name": "Page header",
+          "description": "Shared header strip with title and actions.",
+          "layoutRole": "page-header",
+          "elementId": "e3",
+          "rect": {
+            "x": 17,
+            "y": 54,
+            "width": 356,
+            "height": 56
+          },
+          "viewport": {
+            "width": 390,
+            "height": 720
+          },
+          "artboard": "VaultImportDialog: phone",
+          "artboardIndex": 1,
+          "backdrop": false,
+          "slot": null
+        }
+      ],
+      "markup": {
+        "titleParent": "<div class=\"bar\" data-harness-landmark=\"dialog-header\">",
+        "titleGrandparent": "<div class=\"sheet\" data-harness-landmark=\"dialog\">",
+        "semanticDialogCount": 0,
+        "navigationCount": 0
+      }
+    }
+  ]
+}

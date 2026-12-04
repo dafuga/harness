@@ -1,0 +1,170 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "VaultImportDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole approved desktop viewport shows the complete right-hand dialog and surrounding background.",
+      "model": "Codex outer subscription session",
+      "sha256": "85fe50326adeb1bb3cce0ef962cc78a7170757ab11efca22bae9b8d2b4671b9b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e3.",
+      "sha256": "f7d4d1af50470523b4345325dda2d0c5acd0f8f75881b88809e3677e3269f37c"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e4"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e4.",
+      "sha256": "a55e70b9ebebca08198187f481a9d0d308437570b7d4930a69258ca5818abce7"
+    },
+    {
+      "name": "Import summary",
+      "image": "main-0.png",
+      "elementIds": [
+        "e10"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The Import heading and all four full rows are visible.",
+      "model": "Codex outer subscription session",
+      "sha256": "e386e8a4b9e8ca9416fb62a2d60607e7c911c41a44934f0dfe22c4ba24f104ce",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Services",
+      "image": "main-1.png",
+      "elementIds": [
+        "e25"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The Services heading and the complete service row are visible.",
+      "model": "Codex outer subscription session",
+      "sha256": "33e9fd8fa7a661ad5ed085e84f49e14a3d706652adcbd33f6b9322563d287ea2",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Request actions",
+      "image": "main-2.png",
+      "elementIds": [
+        "e31"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Both full buttons and their labels are visible.",
+      "model": "Codex outer subscription session",
+      "sha256": "d92d5ef832505687a0ca7ceed2954c0024453f5586059439f5a0c48c90ee80d1",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Detail section heading",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e11"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The intact Import heading is visible without the detail rows.",
+      "model": "Codex outer subscription session",
+      "sha256": "4d92bf58cd5156837b26efe113e524f60dead2ae582ace7e98655d8b93518f6c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Detail group frame",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e12"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full bordered four-row summary group is visible.",
+      "model": "Codex outer subscription session",
+      "sha256": "69cc84187ac24b49f3660a4481a17f5bd3db80f63ec7433ca9cc03b9b342b535",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Detail label and value row",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e13"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The complete Broker and Studio Mac row is visible.",
+      "model": "Codex outer subscription session",
+      "sha256": "9d9456ca0cc988c93694a7167e7a1ccb6b99e13b7d2a5d69a4bff06b31f8b232",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Face ID import button",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e32"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full primary button and label are visible.",
+      "model": "Codex outer subscription session",
+      "sha256": "6d4ffc68525c67eb5297e01b9aece2fea2a48c1d2c8aa21409574923c1aa3a74",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Deny button",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e33"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full outlined Deny button and label are visible.",
+      "model": "Codex outer subscription session",
+      "sha256": "17eefc0dbea59f6158f8fae961f6470cba72643dbef3ec59cd8b4ec6e4a3804c",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 11,
+  "layout": 2,
+  "main": 4,
+  "shared": 5,
+  "behaviors": 4,
+  "chargedAttempts": 6
+}
