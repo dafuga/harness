@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
 import type { BuildRows } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
+import { picturePalette } from '../../../src/commands/development-tooling/build-command/part-tester/partPicturePalette';
 import { planLookArtboard } from './partLookFixture';
 import { partTesterWorkspace, realPlanFolder } from './partTesterFixture';
 import { chipSheet, themeWithTokens, themeWithout } from './partTokenFixture';
@@ -61,18 +62,14 @@ describe('the theme token of each colour a part draws', () => {
 		expect(card).toContain('- text: var(--hx-color-text) = #0d1a26');
 	}, 120_000);
 
-	test('a colour no theme token has stops the build before any part work', async () => {
-		// A worker may not write a literal colour: without a token of the value no part can match.
+	test('a colour with no nearby token of its role stops the build before any part work', async () => {
+		// The fill and text may use nearby tokens. The border still needs an approved replacement.
 		const token = '--hx-[\\w-]+ = #[0-9a-f]{6}';
 		const missing = (use: string, value: string, name: string) =>
 			`${use} ${value} \\(the design draws it with ${name}; the nearest theme token is ${token}\\)`;
 		const refusal = new RegExp(
-			"^The design of HubListDetailPage draws 3 colours no token of the app's light theme has: " +
-				[
-					missing('background', '#f6e7b4', '--hx-color-primary-soft'),
-					missing('border', '#e2c262', '--hx-color-primary-line'),
-					missing('text', '#6b4a00', '--hx-color-primary-ink')
-				].join(', ') +
+			"^The design of HubListDetailPage draws 1 colour no token of the app's light theme has: " +
+				missing('border', '#e2c262', '--hx-color-primary-line') +
 				'\\. A worker may not write a literal colour, so no part can match them and no part work was started\\. ' +
 				'Give theme tokens these values, or draw the design in theme values, then build again\\.$'
 		);
@@ -132,7 +129,45 @@ describe('mapping nearby colours to shared roles', () => {
 			'--hx-color-added'
 		]);
 		expect(fixed.parts[0].rows[0].look?.style?.colour).toBe('rgb(27,90,153)');
-		expect(input.parts[0].rows[0].look.style.colour).toBe('rgb(72,117,164)');
+		expect(rows[0].look.style.colour).toBe('rgb(72,117,164)');
+	});
+
+	test('a real plan names a nearby token and preserves the approved board value', async () => {
+		const theme = themeWithTokens.replace(
+			'#f6e7b4; --hx-color-primary-soft: #f6e7b4',
+			'#f6e7b9; --hx-color-primary-soft: #f2e5b4'
+		);
+		expect((await fix(theme))?.rows).toBe(rows);
+		const facts = readFileSync(
+			join(workspace.root, realPlanFolder, 'part-facts/schedule-chip.md'),
+			'utf8'
+		);
+		expect(facts).toContain('- background: var(--hx-color-primary-soft) = #f2e5b4 (board #f6e7b4)');
+	}, 120_000);
+
+	test('the comparison substitutes approved pixels inside the box and preserves the original crop', () => {
+		const source = [72, 117, 164, 255];
+		const target = [27, 90, 153, 255];
+		const other = [72, 115, 164, 255];
+		const picture = {
+			width: 3,
+			height: 1,
+			box: { x: 1, y: 0, width: 2, height: 1 },
+			data: Uint8Array.from([...source, ...source, ...other])
+		};
+		const mapping = {
+			use: 'text' as const,
+			colour: 'rgb(72,117,164)',
+			token: '--hx-color-info-ink',
+			replacement: 'rgb(27,90,153)'
+		};
+		expect(picturePalette(picture, [mapping]).data).toEqual(
+			Uint8Array.from([...source, ...target, ...other])
+		);
+		expect(picture.data).toEqual(Uint8Array.from([...source, ...source, ...other]));
+		expect(
+			picturePalette(picture, [mapping, { use: 'border', colour: mapping.colour }]).data
+		).toEqual(picture.data);
 	});
 
 	test('a nearby token of another role and a distant token of the same role are refused', () => {
