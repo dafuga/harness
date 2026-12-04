@@ -11,6 +11,9 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('MilestoneItem shows its design', () => {
-	const { body } = render(MilestoneItem, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const done = render(MilestoneItem, { props: { text: 'Agree the five sections — Done' } });
+	expect(visibleText(done.body)).toBe('Agree the five sections — Done');
+
+	const notDone = render(MilestoneItem, { props: { text: 'Mockups at four widths — Not done' } });
+	expect(visibleText(notDone.body)).toBe('Mockups at four widths — Not done');
 });
