@@ -3271,7 +3271,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.016067389999999997,
   "inventoryMinutes": 0.15518082361666666,
   "taskBuild": {
     "plan": "output/build-plans/HubNewProjectDialog/run-b3zjIg",
@@ -3399,11 +3399,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.06033275416666668
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 2766a9b429769004e25b5b4871f4cb5974131855",
+            "result": "pass",
+            "costUsd": 0.016067389999999997,
+            "minutes": 9.583616679166665
           }
         ],
         "module": "hub.component.shared-primitives-text-input",
         "registered": "0b17c570ba2f14471805485e2f9f13f6f739a3e8",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "2766a9b429769004e25b5b4871f4cb5974131855"
       },
       {
         "name": "Primary action button",
