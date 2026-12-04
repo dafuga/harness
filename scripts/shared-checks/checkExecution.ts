@@ -12,6 +12,7 @@ import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
 import { allowsE2e, checkNeedsHeavyLane } from './checkScheduling';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
+import { pinnedToolchain } from '../build-kernel/pinnedToolchain';
 import type {
 	CandidateTree,
 	CheckObservation,
@@ -51,12 +52,12 @@ export async function executeCandidate(
 	return await withSharedCheckLease(candidate, cache.remote, signal, async (leaseSignal) => {
 		refreshSharedProof(cache, plan.checks, satisfied);
 		if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
-		const { failed, observed } = await runCandidateChecks(
+		const { status, detail, observed } = await runCandidateChecks(
 			{ queue, candidate, plan, cache },
 			satisfied,
 			leaseSignal
 		);
-		return finish(failed ? 'failed' : 'passed', observed, failed ?? plan.reason);
+		return finish(status, observed, detail ?? plan.reason);
 	});
 }
 
@@ -92,23 +93,37 @@ async function runCandidateChecks(
 	const observed: CheckObservation[] = [];
 	const resources = new ResourceQueueService();
 	try {
-		const failed = await withMacHeavyTestLane(
+		const outcome = await withMacHeavyTestLane(
 			{ enabled: checkNeedsHeavyLane(plan), signal },
 			async (env, beforeStart) => {
 				await beforeStart();
-				return await inCheckWorktree(candidate, queue.home, (directory) =>
-					runPlan(
+				return await inCheckWorktree(candidate, queue.home, async (directory) => {
+					const blocked = rustPreflight(directory, env);
+					if (blocked) return { status: 'blocked' as const, detail: blocked };
+					const failed = await runPlan(
 						{ plan, satisfied },
 						{ candidate, directory, queue, signal, env, resources, beforeStart },
 						cache,
 						observed
-					)
-				);
+					);
+					return { status: failed ? ('failed' as const) : ('passed' as const), detail: failed };
+				});
 			}
 		);
-		return { failed, observed };
+		return { ...outcome, observed };
 	} finally {
 		resources.close();
+	}
+}
+
+function rustPreflight(directory: string, env: CheckSnapshot['env']): string | undefined {
+	if (!existsSync(join(directory, 'rust-toolchain.toml'))) return;
+	try {
+		pinnedToolchain('cargo', { cwd: directory, env });
+		pinnedToolchain('rustc', { cwd: directory, env });
+	} catch (error) {
+		if (!(error instanceof Error)) throw error;
+		return error.message;
 	}
 }
 

@@ -2,7 +2,7 @@
 	"name": "ktnmtm-shared-check-workers",
 	"goal": "Check independent exact requests in parallel, fail fast on missing toolchains, and retire verified orphan clients.",
 	"createdAt": "2026-12-04T17:23:26.490Z",
-	"updatedAt": "2026-12-04T17:24:03.139Z",
+	"updatedAt": "2026-12-04T17:24:57.750Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -20,7 +20,9 @@
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T17:24:57.750Z",
+			"evidence": "test/shared-checks.test.ts covers election, bisection, cancellation and reuse. Extend the shared fixture to expose overlapping exact workers, missing Rust before setup, and orphan client ownership."
 		},
 		{
 			"id": "red",
