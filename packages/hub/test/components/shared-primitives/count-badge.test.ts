@@ -10,7 +10,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('CountBadge shows its design', () => {
-	const { body } = render(CountBadge, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('CountBadge shows a zero count as its visible text', () => {
+	const { body } = render(CountBadge, { props: { count: 0 } });
+	expect(visibleText(body)).toBe('0');
+});
+
+test('CountBadge shows a multi-digit count as its visible text', () => {
+	const { body } = render(CountBadge, { props: { count: 12 } });
+	expect(visibleText(body)).toBe('12');
 });
