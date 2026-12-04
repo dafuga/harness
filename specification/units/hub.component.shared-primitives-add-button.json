@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-add-button",
 	"kind": "component",
 	"title": "AddButton",
-	"responsibility": "Owns the AddButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the desktop New task button with a caller-supplied label.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,22 +15,25 @@
 		"symbols": ["AddButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "AddButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Text displayed on the button and used as its accessible name."
 			}
 		],
 		"outputs": [
 			{
 				"name": "AddButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "A native button hidden at widths of 600 pixels or less."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The approved New task button label."
 			}
 		],
 		"errors": [],

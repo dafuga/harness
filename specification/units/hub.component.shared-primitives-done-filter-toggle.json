@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-done-filter-toggle",
 	"kind": "component",
 	"title": "DoneFilterToggle",
-	"responsibility": "Owns the DoneFilterToggle Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the label for the Work dialog’s Show done filter.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,22 +15,25 @@
 		"symbols": ["DoneFilterToggle", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "DoneFilterToggle.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Text displayed inside the filter label."
 			}
 		],
 		"outputs": [
 			{
 				"name": "DoneFilterToggle",
-				"type": "markup"
+				"type": "markup",
+				"description": "A styled text span for the filter label."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The Show done label used in the approved Work dialog."
 			}
 		],
 		"errors": [],

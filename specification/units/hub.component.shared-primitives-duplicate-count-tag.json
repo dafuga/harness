@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-duplicate-count-tag",
 	"kind": "component",
 	"title": "DuplicateCountTag",
-	"responsibility": "Owns the DuplicateCountTag Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the duplicate-merge summary on a Blockers row.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,22 +15,25 @@
 		"symbols": ["DuplicateCountTag", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "DuplicateCountTag.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Formatted count of duplicates merged into the blocker."
 			}
 		],
 		"outputs": [
 			{
 				"name": "DuplicateCountTag",
-				"type": "markup"
+				"type": "markup",
+				"description": "An inline tag containing the supplied merge summary."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The approved example for two merged duplicates."
 			}
 		],
 		"errors": [],

@@ -3,8 +3,8 @@
 	"id": "hub.component.shared-primitives-due-time-badge",
 	"kind": "component",
 	"title": "DueTimeBadge",
-	"responsibility": "Owns the DueTimeBadge Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays caller-formatted due time in a Work dialog badge.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,22 +15,25 @@
 		"symbols": ["DueTimeBadge", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "DueTimeBadge.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Formatted due time, such as in 25m."
 			}
 		],
 		"outputs": [
 			{
 				"name": "DueTimeBadge",
-				"type": "markup"
+				"type": "markup",
+				"description": "An inline badge containing the supplied due time."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The 25-minute due time used in the approved Work dialog."
 			}
 		],
 		"errors": [],
