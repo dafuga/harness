@@ -1,0 +1,229 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e60 text "Plans"
+- e62 text "All"
+- e62 button "All"
+- e63 text "2"
+- e64 text "Draft"
+- e64 button "Draft"
+- e65 text "0"
+- e66 text "Waiting for approval"
+- e66 button "Waiting for approval"
+- e67 text "1"
+- e68 text "Approved"
+- e68 button "Approved"
+- e69 text "1"
+- e70 text "In progress"
+- e70 button "In progress"
+- e71 text "0"
+- e72 text "Done"
+- e72 button "Done"
+- e73 text "0"
+- e78 text "Hub Plans page build"
+- e78 button "Hub Plans page build"
+- e79 text "Waiting for approval"
+- e81 text "Harness"
+- e84 text "updated 3 Dec, 09:14"
+- e88 text "0/6"
+- e90 text "Plan list with status filters"
+- e93 text "Plan detail side panel"
+- e96 text "Approve and start buttons"
+- e99 text "Show 6 steps"
+- e99 button "Show 6 steps"
+- e105 text "Vault import flow"
+- e105 button "Vault import flow"
+- e106 text "Approved"
+- e108 text "BuildFlexity"
+- e111 text "updated 2 Dec, 18:20"
+- e112 text "starts 22:00"
+- e119 text "0/3"
+- e121 text "Choose the Vault export file"
+- e124 text "Map fields to login records"
+- e127 text "Show the duplicate check result"
+- e132 text "Scheduled"
+- e135 text "Today"
+- e136 button "Morning brief weekdays"
+- e139 text "07:30"
+- e140 text "Morning brief weekdays"
+- e142 text "daniel-primary-mbp"
+- e146 text "Repeats"
+- e153 text "Tomorrow"
+- e154 button "Nightly release check"
+- e157 text "02:00"
+- e158 text "Nightly release check"
+- e160 text "dcnuc3"
+- e164 text "Repeats"
+- e171 text "Mon 7 Dec"
+- e172 button "Weekly backup verify"
+- e175 text "08:00"
+- e176 text "Weekly backup verify"
+- e178 text "dcnuc3"
+- e182 text "Repeats"
+- e190 text "Work in progress"
+- e191 text "2"
+- e192 text "Soonest to finish first"
+- e201 text "Harness UI Work - drawing missing screens"
+- e203 text "Harness"
+- e206 text "dcnuc3"
+- e210 text "Opus"
+- e214 text "42 min"
+- e223 text "Lists build - part 3 of 7"
+- e225 text "Harness"
+- e228 text "dcnuc3"
+- e232 text "18 min"
+- e6 text "Harness Hub"
+- e10 text "Home"
+- e10 link "Home"
+- e14 text "Tasks"
+- e14 link "Tasks"
+- e19 text "Reminders"
+- e19 link "Reminders"
+- e24 text "Lists"
+- e24 link "Lists"
+- e28 text "Agents"
+- e28 link "Agents"
+- e33 text "Projects"
+- e33 link "Projects"
+- e37 text "Scheduled"
+- e37 link "Scheduled"
+- e42 text "Plans"
+- e42 link "Plans"
+- e48 text "Settings"
+- e48 link "Settings"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "All" (e62): background var(--hx-color-primary-soft)
+- button "All" (e62): background var(--hx-color-primary-soft)
+- text "Waiting for approval" (e79): background var(--hx-color-warning-soft)
+- text "Approved" (e106): background var(--hx-color-success-soft)
+- text "Repeats" (e146): background var(--hx-color-info-soft)
+- text "Repeats" (e164): background var(--hx-color-info-soft)
+- text "Repeats" (e182): background var(--hx-color-info-soft)
+- text "2" (e191): background var(--hx-color-primary-wash)
+- one box (e58) around the 31 rows from text "Plans" (e60) to text "Show the duplicate check result" (e127)
+- one box (e62) around the 2 rows from text "All" (e62) to text "2" (e63)
+- one box (e64) around the 2 rows from text "Draft" (e64) to text "0" (e65)
+- one box (e66) around the 2 rows from text "Waiting for approval" (e66) to text "1" (e67)
+- one box (e68) around the 2 rows from text "Approved" (e68) to text "1" (e69)
+- one box (e70) around the 2 rows from text "In progress" (e70) to text "0" (e71)
+- one box (e72) around the 2 rows from text "Done" (e72) to text "0" (e73)
+- one box (e75) around the 9 rows from text "Hub Plans page build" (e78) to button "Show 6 steps" (e99)
+- one box (e102) around the 9 rows from text "Vault import flow" (e105) to text "Show the duplicate check result" (e127)
+- one box (e130) around the 19 rows from text "Scheduled" (e132) to text "Repeats" (e182)
+- one box (e136) around the 5 rows from button "Morning brief weekdays" (e136) to text "Repeats" (e146)
+- one box (e154) around the 5 rows from button "Nightly release check" (e154) to text "Repeats" (e164)
+- one box (e172) around the 5 rows from button "Weekly backup verify" (e172) to text "Repeats" (e182)
+- one box (e188) around the 12 rows from text "Work in progress" (e190) to text "18 min" (e232)
+- icon beside "Harness Harness" (e82) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M2.5 4.5a1 1 0 0 1 1-1h2.6l1.4 1.6h5a1 1 0 0 1 1 1v5.4a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
+- icon beside "Plan list with status filters Plan list with ..." (e91) and 5 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/></svg>
+- icon beside "Show 6 steps Show 6 steps" (e100): <svg viewBox="0 0 16 16"><path d="M3.5 6 8 10.5 12.5 6"/></svg>
+- icon beside "starts 22:00 starts 22:00" (e113) and 2 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.3l2.1 1.3"/></svg>
+- icon beside "daniel-primary-mbp daniel-primary-mbp" (e143) and 4 more like it: <svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="8" rx="1.3"/><path d="M6 13.5h4M8 11v2.5"/></svg>
+- icon beside "Repeats Repeats" (e147) and 2 more like it: <svg viewBox="0 0 16 16"><path d="M3 7V6.2A2.2 2.2 0 0 1 5.2 4H13M13 9v.8a2.2 2.2 0 0 1-2.2 2.2H3"/><path d="M11 2.5 13 4l-2 1.5M5 14.5 3 13l2-1.5"/></svg>
+- icon beside "07:30 Morning brief weekdays daniel-primary-m..." (e150) and 2 more like it: <svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+- icon beside "Soonest to finish first Soonest to finish first" (e193): <svg viewBox="0 0 16 16"><path d="M4.5 2.5v11M2.8 11.8l1.7 1.7 1.7-1.7M11.5 13.5v-11M9.8 4.2l1.7-1.7 1.7 1.7"/></svg>
+- icon beside "Harness UI Work - drawing missing screens Har..." (e197) and 1 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 5.5 5.5"/></svg>
+- icon beside "Opus Opus" (e211) and 1 more like it: <svg viewBox="0 0 16 16"><rect x="4.5" y="4.5" width="7" height="7" rx="1.5"/><path d="M6.5 2.5v2M9.5 2.5v2M6.5 11.5v2M9.5 11.5v2M2.5 6.5h2M2.5 9.5h2M11.5 6.5h2M11.5 9.5h2"/></svg>
+- icon beside "Harness Hub" (e4): <svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" rx="4"/></svg>
+- icon beside "Home Home" (e11): <svg viewBox="0 0 16 16"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5h-3V10H6v3.5H3a.5.5 0 0 1-.5-.5z"/></svg>
+- icon beside "Tasks Tasks" (e15): <svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.3 8.2 7.1 10l3.7-3.8"/></svg>
+- icon beside "Reminders Reminders" (e20): <svg viewBox="0 0 16 16"><path d="M4 11.2V7.4a4 4 0 0 1 8 0v3.8l1 1.3H3z"/><path d="M6.6 14h2.8"/></svg>
+- icon beside "Lists Lists" (e25): <svg viewBox="0 0 16 16"><path d="M2.5 4h1.2M2.5 8h1.2M2.5 12h1.2M6 4h7.5M6 8h7.5M6 12h7.5"/></svg>
+- icon beside "Scheduled Scheduled" (e38): <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.7h11M5.5 2v2.4M10.5 2v2.4"/></svg>
+- icon beside "Plans Plans" (e43): <svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M6.5 8.5h3M6.5 11h3"/></svg>
+- icon beside "Settings Settings" (e49): <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 2.5v1.7M8 11.8v1.7M2.5 8h1.7M11.8 8h1.7M4.2 4.2l1.2 1.2M10.6 10.6l1.2 1.2M4.2 11.8l1.2-1.2M10.6 5.4l1.2-1.2"/></svg>
+- 16px text: "Plans", "Scheduled", "Work in progress"
+- 15px text: "Hub Plans page build", "Vault import flow", "Harness Hub"
+- 14px text: "Morning brief weekdays", "Nightly release check", "Weekly backup verify", "Harness UI Work - drawing mis...", "Lists build - part 3 of 7", "Home" and 8 more
+- 13px text: "All", "2", "Draft", "0", "Waiting for approval", "1" and 20 more
+- 12px text: "Waiting for approval", "Harness", "updated 3 Dec, 09:14", "0/6", "Show 6 steps", "Approved" and 17 more
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "2" (e191): 22x20px, background rgb(253,247,227), radius pill, padding 0px 7px 0px 7px, text rgb(107,74,0) 12px bold
+- text "Approved" (e106): 77x22px, background rgb(218,247,237), border 1px solid rgb(167,204,193), radius pill, padding 0px 9px 0px 9px, text rgb(12,102,69) 12px bold
+- text "Harness" (e81): 83x22px, background rgb(242,239,227), border 1px solid rgb(210,214,220), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Harness" (e203): 83x22px, background rgb(242,239,227), border 1px solid rgb(210,214,220), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Harness" (e225): 83x22px, background rgb(242,239,227), border 1px solid rgb(210,214,220), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "All" (e62): 62x30px, background rgb(252,242,212), border 1px solid rgb(190,184,161), radius pill, padding 0px 12px 0px 12px, text rgb(13,26,38) 13px bold
+- text "Repeats" (e146): 85x22px, background rgb(232,243,255), border 1px solid rgb(182,200,219), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px bold
+- text "Repeats" (e164): 85x22px, background rgb(232,243,255), border 1px solid rgb(182,200,219), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px bold
+- text "Repeats" (e182): 85x22px, background rgb(232,243,255), border 1px solid rgb(182,200,219), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px bold
+- text "BuildFlexity" (e108): 102x22px, background rgb(242,239,227), border 1px solid rgb(210,214,220), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- and 62 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x2000: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Home" (p1) at 42,19, 42x18px
+- text "Plans and schedule" (p2) at 16,54, 212x28px
+- text "Plans" (p3) at 16,115, 45x20px
+- text "All" (p4) at 31,161, 17x17px
+- text "2" (p5) at 64,161, 8x15px
+- text "Draft" (p6) at 112,161, 35x17px
+- text "0" (p7) at 163,161, 8x15px
+- text "Waiting for approval" (p8) at 31,213, 135x17px
+- text "1" (p9) at 182,213, 8x15px
+- text "Approved" (p10) at 230,213, 66x17px
+- text "In progress" (p12) at 31,265, 76x17px
+- text "Done" (p14) at 171,265, 35x17px
+- text "Hub Plans page build" (p16) at 31,335, 163x18px
+- text "Harness" (p17) at 57,372, 48x15px
+- text "updated 3 Dec, 09:14" (p18) at 122,372, 122x15px
+- text "0/6" (p20) at 339,437, 20x15px
+- text "Plan list with status filters" (p21) at 57,475, 165x17px
+- text "Plan detail side panel" (p22) at 57,515, 137x17px
+- text "Approve and start buttons" (p23) at 57,556, 169x17px
+- text "Show 6 steps" (p24) at 139,604, 90x17px
+- text "Vault import flow" (p25) at 31,689, 132x18px
+- text "BuildFlexity" (p26) at 57,726, 67x15px
+- text "updated 2 Dec, 18:20" (p27) at 141,726, 122x15px
+- text "starts 22:00" (p29) at 159,758, 71x15px
+- text "0/3" (p30) at 339,790, 20x15px
+- text "Choose the Vault export file" (p31) at 57,829, 179x17px
+- text "Map fields to login records" (p32) at 57,869, 172x17px
+- text "Show the duplicate check result" (p33) at 57,909, 206x17px
+- text "Scheduled" (p34) at 16,982, 87x20px
+- text "Today" (p35) at 16,1016, 39x16px
+- text "07:30" (p36) at 31,1055, 44x18px
+- text "Morning brief weekdays" (p37) at 93,1054, 171x18px
+- text "daniel-primary-mbp" (p38) at 119,1083, 116x15px
+- text "Repeats" (p39) at 120,1113, 48x15px
+- text "Tomorrow" (p40) at 16,1162, 65x16px
+- text "02:00" (p41) at 31,1201, 44x18px
+- text "Nightly release check" (p42) at 93,1200, 154x18px
+- text "dcnuc3" (p43) at 119,1229, 43x15px
+- text "Mon 7 Dec" (p45) at 16,1277, 67x16px
+- text "08:00" (p46) at 31,1317, 44x18px
+- text "Weekly backup verify" (p47) at 93,1316, 153x18px
+- text "Work in progress" (p50) at 16,1395, 138x20px
+- text "Soonest to finish first" (p52) at 36,1429, 129x16px
+- text "Harness UI Work - drawing missing screens" (p53) at 31,1471, 192x38px
+- text "Opus" (p56) at 234,1522, 30x15px
+- text "42 min" (p57) at 309,1473, 50x18px
+- text "Lists build - part 3 of 7" (p58) at 31,1582, 162x18px
+- text "18 min" (p61) at 309,1584, 50x18px
+- button "Home" (p1) at 16,6, 78x44px
+- button "All2" (p63) at 16,148, 73x44px
+- button "Draft0" (p64) at 97,148, 91x44px
+- button "Waiting for approval1" (p65) at 16,200, 191x44px
+- button "Approved1" (p66) at 215,200, 122x44px
+- button "In progress0" (p67) at 16,252, 132x44px
+- button "Done0" (p68) at 156,252, 91x44px
+- button "Hub Plans page build" (p16) at 31,323, 302x44px
+- button "Show 6 steps" (p24) at 31,590, 328x44px
+- button "Vault import flow" (p25) at 31,676, 302x44px
+- button "Morning brief weekdays" (p37) at 16,1041, 358x106px
+- button "Nightly release check" (p42) at 16,1187, 358x75px
+- button "Weekly backup verify" (p47) at 16,1303, 358x75px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Harness Hub" (e6)
+- text "Tasks" (e14)
+- text "Reminders" (e19)
+- text "Agents" (e28)
+- text "Projects" (e33)
+- text "Settings" (e48)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Plans section: p3
+- Scheduled section: p34, p35, p36, p37, p38, p39, p40, p41, p42, p45, p46, p47
+- Work in progress section: p50, p52, p53, p56, p57, p58, p61
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
