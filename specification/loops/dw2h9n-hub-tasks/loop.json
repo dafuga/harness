@@ -1,0 +1,43 @@
+{
+	"name": "dw2h9n-hub-tasks",
+	"goal": "Deliver the approved Tasks Board through the existing Hub Tasks entry point, reuse registered parts, and prove desktop, tablet and phone states before the integration handoff.",
+	"createdAt": "2026-12-04T22:53:40.303Z",
+	"updatedAt": "2026-12-04T22:55:11.295Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-04T22:55:11.295Z",
+			"evidence": "Tracker design approval 6vbknxx5y0; approved artboard manifest and reviewed plan e324bce0be; Tasks entry, data, interactions and fixture acceptance in packages/hub/specification/features/planned/hub-homepage.md."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "pending"
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

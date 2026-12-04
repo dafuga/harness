@@ -58,6 +58,22 @@ Home follows the OS color scheme and uses the approved design in
   their Mac and sign in with the same Google account. The existing refresh shows fresh data
   when it arrives. An account without owner access receives no owner data or linking prompt.
 
+### Hub Tasks Board
+
+The existing Tasks entry opens the approved Board for work tasks. The desktop and phone
+artboards are saved in `designs/pages/HubTasksPage.json` under approval `6vbknxx5y0`.
+
+- Desktop shows To do, In progress, Blocked and Done side by side. Phone shows one lane
+  at a time with a tab for each lane. Blocked includes tasks waiting on a dependency
+  and questions waiting for an answer, with the appropriate action on each.
+- Project filters and search update the visible tasks and lane counts together. A Show
+  more control reveals the remaining tasks in its lane without changing the filter.
+- The overview, computer health, quota and Agents dock use the authorized Home snapshot.
+  Task details, answers, creation and agent conversations retain their existing entry points.
+- Verify the Tasks entry, lane counts, filtering, search and expansion using the existing
+  linked-computer browser fixture at desktop, tablet and phone widths. The synthetic
+  fixture costs zero and exercises the normal entry without a provider call.
+
 ### Last good Home reading (web and macOS)
 
 After the app verifies the signed-in account, Home restores its display snapshot from
