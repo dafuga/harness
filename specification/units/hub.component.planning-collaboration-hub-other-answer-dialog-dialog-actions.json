@@ -9,30 +9,55 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-text-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-footer"
 		]
 	},
 	"owns": {
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubOtherAnswerDialogDialogActions.svelte"
 		],
-		"symbols": ["HubOtherAnswerDialogDialogActions"]
+		"symbols": ["HubOtherAnswerDialogDialogActions", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubOtherAnswerDialogDialogActions.label",
+				"name": "HubOtherAnswerDialogDialogActions.cancelLabel",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubOtherAnswerDialogDialogActions.sendLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubOtherAnswerDialogDialogActions.empty",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "HubOtherAnswerDialogDialogActions.busy",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "HubOtherAnswerDialogDialogActions.oncancel",
+				"type": "(event: MouseEvent) => void",
 				"required": false,
-				"default": "HubOtherAnswerDialogDialogActions"
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubOtherAnswerDialogDialogActions",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,12 +67,17 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-text-button",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-footer",
 			"via": "import",
 			"origin": "derived"
 		}
