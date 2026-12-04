@@ -215,5 +215,14 @@
 			font-size: var(--hx-type-size-xs);
 			line-height: var(--hx-style-leading-compact);
 		}
+
+		.work-list--needs :global(.status-badge) {
+			height: auto;
+			padding: var(--hx-space-3) var(--hx-space-9);
+			border-radius: var(--hx-radius-pill);
+			font-size: var(--hx-type-size-xs);
+			font-weight: var(--hx-style-weight-semibold);
+			line-height: var(--hx-style-leading-snug);
+		}
 	}
 </style>
