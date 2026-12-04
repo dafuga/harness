@@ -13,6 +13,7 @@ import { partReportLines } from './partReport';
 import { scaffoldFailures } from './partScaffold';
 import { partSightScript } from './partSightScript';
 import { partTesterHash } from './partTesterHash';
+import { partTextMode } from './pictureTextMode';
 import { lookReason } from './partUnread';
 import { partTesterProject } from './partTesterProject';
 import type { CheckFlags, PartJudgeInput } from './partTester.types';
@@ -102,7 +103,7 @@ async function selftest(libs?: string) {
 async function judged(input: PartJudgeInput, libs?: string) {
 	const renderer = await openPartRenderer(input.repo, partTesterProject(input.target, input.repo));
 	try {
-		const page = await openPartPage(await partSightScript(), libs);
+		const page = await openPartPage(await partSightScript(), libs, await partTextMode(input));
 		try {
 			return await judgePart(input, { renderer, page });
 		} finally {
