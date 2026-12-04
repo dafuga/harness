@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { HostSessionAdapter } from '../../../adapters/agents-providers/HostSessionAdapter';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { ModuleTaskService } from '../../../services/agents-providers/ModuleTaskService';
@@ -59,7 +60,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		handoff: async (input) => handOff(root, service, input),
 		work: async (worker, module, files, checkRounds) => {
 			const options = { allowTaskChecks: true, checkRounds };
-			const workers = new ModuleTaskWorkerService(root, mockTaskRunner(files), tracker, options);
+			const workers = new ModuleTaskWorkerService(root, mockTaskRunner(files) ?? HostSessionAdapter.configured(), tracker, options);
 			const limit = partLimit();
 			const outcome = await workers.once(worker, [module], limit.signal).finally(limit.clear);
 			return workerOutcome(outcome, limit);
