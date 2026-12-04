@@ -1,0 +1,205 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "GameSettingsPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full screenshot shows the sidebar, the 'Game Views' header with 'Back to project', the card grid, and the View settings dialog with title, dimension and art direction fields. Nothing of the page is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c967c28664978119b15c4a9e57edff910442a7f3941b1348d010950787ffcba1",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e99"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e99.",
+      "sha256": "5c4b380994aa05110278542d3e9b5061e7f5ce3ffdfba12cd7614c11cadf707e"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e100"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e100.",
+      "sha256": "74af6421233162d903598d5f4d61b38794eb3280e22aaa6e9fd63e19026388aa"
+    },
+    {
+      "name": "View title field",
+      "image": "main-0.png",
+      "elementIds": [
+        "e106"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the 'View title' label and the single-line field with 'The courtyard'. The field is complete with only small margin.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6cec3cf7044b5cf13a6abd0a22af7fe418bbaf7340d3e4428d047f1327648a56",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Dimension selector",
+      "image": "main-1.png",
+      "elementIds": [
+        "e109"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the 'Dimension' label, the '2D' value and the chevron icon inside the selector box. Complete.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ee7c82f5835e8d928ec9fec9a025c1d06dca971f1d1c1d45fd8679591f6a9ed2",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Art direction field",
+      "image": "main-2.png",
+      "elementIds": [
+        "e115"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the 'Art direction' label and the full multi-line text box with the two-line description. Complete.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a722c3cf76e7d8cd879a23187b0afd21acf6d039e68f28f0694993a879744262",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "View settings heading",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e101"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Enlarged crop shows only the 'View settings' heading text, fully visible with no other content beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ecd259417a08fa32170edf2dc554491e3afeaccf141c64191cde8cca26f6a3b3",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Close icon button",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e102"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full rounded button outline with the X icon centred inside, with margin on all sides. Nothing is cut off and no neighbouring content appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4b06163cf128e2112e1fd3eca069d02c4ec7fffeefd3d7705592267bb9d0fb9f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Settings list",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e106",
+        "e109",
+        "e115"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows all three fields, View title, Dimension (2D with chevron) and Art direction with its multi-line text, each with its border intact. Nothing extra appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7df513565bff052a21569c9fb89753ae510ec5d77f0d22641b642eb446860d06",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Settings row",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e109"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The crop shows the full row: the field label 'Dimension' above its dropdown control reading '2D' with the chevron icon. Nothing from neighbouring rows is included, and the control is not cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ee7c82f5835e8d928ec9fec9a025c1d06dca971f1d1c1d45fd8679591f6a9ed2",
+      "priorFailures": [
+        "unrelated: Settings row has the same picture as Label and value pair: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Label and value pair",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e107",
+        "e108"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the View title label paired with its value 'The courtyard' in full. Nothing is clipped and no other field is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6cec3cf7044b5cf13a6abd0a22af7fe418bbaf7340d3e4428d047f1327648a56",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Text input",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e108"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete input box with its border and the single line 'The courtyard'. No label or neighbouring control is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4b722ad05d089a4cb89e444be253125bdea1c1a9a0e2968be5930af3e51ab048",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Select dropdown",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e111"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full combobox box with its border and rounded corners, the '2D' value, and the chevron icon. Nothing beside the control is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "66d1f031f560ab4e55e629fa4d2732de4ccbfebe8391c06a9dfdc9b25430b6f5",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 13,
+  "layout": 2,
+  "main": 4,
+  "shared": 7,
+  "behaviors": 5,
+  "chargedAttempts": 10
+}
