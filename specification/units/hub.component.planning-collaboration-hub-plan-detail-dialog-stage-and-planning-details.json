@@ -9,18 +9,13 @@
 	"status": "active",
 	"composition": {
 		"level": "organism",
-		"uses": [
-			"reports.component.shared-primitives-atoms-html-p"
-		]
+		"uses": ["reports.component.shared-primitives-atoms-html-p"]
 	},
 	"owns": {
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubPlanDetailDialogStageAndPlanningDetails.svelte"
 		],
-		"symbols": [
-			"HubPlanDetailDialogStageAndPlanningDetails",
-			"example"
-		]
+		"symbols": ["HubPlanDetailDialogStageAndPlanningDetails", "example"]
 	},
 	"contract": {
 		"origin": "declared",
