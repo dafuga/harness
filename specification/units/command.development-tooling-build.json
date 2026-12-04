@@ -33,6 +33,7 @@
 			"src/commands/development-tooling/build-command/buildLaunchRetry.ts",
 			"src/commands/development-tooling/build-command/buildLookBrief.ts",
 			"src/commands/development-tooling/build-command/buildOutput.ts",
+			"src/commands/development-tooling/build-command/buildOwnRows.ts",
 			"src/commands/development-tooling/build-command/buildPartFacts.ts",
 			"src/commands/development-tooling/build-command/buildPartLooks.ts",
 			"src/commands/development-tooling/build-command/buildPartRows.ts",
@@ -145,6 +146,7 @@
 			"src/commands/development-tooling/build-command/part-tester/partLook.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partLookChecks.ts",
 			"src/commands/development-tooling/build-command/part-tester/partOrder.ts",
+			"src/commands/development-tooling/build-command/part-tester/partOwnRows.ts",
 			"src/commands/development-tooling/build-command/part-tester/partOwnText.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPage.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPhone.ts",
@@ -228,6 +230,9 @@
 			"relaunched",
 			"lookBrief",
 			"table",
+			"reusedAsIs",
+			"composersOf",
+			"reusedArgv",
 			"briefFactsLimit",
 			"rowsList",
 			"partFacts",
@@ -578,6 +583,12 @@
 			"rowLabel",
 			"placedRows",
 			"orderFailures",
+			"reusedSaid",
+			"leftSaid",
+			"pageExample",
+			"askedReused",
+			"ownRows",
+			"ownRowNotes",
 			"ownTexts",
 			"ownTextSeen",
 			"showsNoText",
@@ -1132,6 +1143,36 @@
 				"type": "string[][]",
 				"required": true,
 				"description": "Ordered string cells for the table."
+			},
+			{
+				"name": "reusedAsIs.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "One part of the build."
+			},
+			{
+				"name": "composersOf.build",
+				"type": "Pick<TaskBuild, 'parts'>",
+				"required": true,
+				"description": "The build: every part with the parts it composes."
+			},
+			{
+				"name": "composersOf.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The part whose composing parts are asked for."
+			},
+			{
+				"name": "reusedArgv.build",
+				"type": "Pick<TaskBuild, 'parts'>",
+				"required": true,
+				"description": "The build: every part with the parts it composes."
+			},
+			{
+				"name": "reusedArgv.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The part being checked."
 			},
 			{
 				"name": "rowsList.rows",
@@ -4152,6 +4193,54 @@
 				"description": "Viewport label used in the failure text."
 			},
 			{
+				"name": "pageExample.part",
+				"type": "{ example?: PartProps; examples?: Record<string, PartProps> }",
+				"required": true,
+				"description": "The example props a component exports."
+			},
+			{
+				"name": "pageExample.pageName",
+				"type": "string",
+				"required": false,
+				"description": "The page whose crop is judged."
+			},
+			{
+				"name": "askedReused.names",
+				"type": "string | undefined",
+				"required": true,
+				"description": "The --reused value: a JSON list of part names, or undefined without the flag."
+			},
+			{
+				"name": "askedReused.fixed",
+				"type": "BuildRows",
+				"required": true,
+				"description": "The rows the build fixed for every part."
+			},
+			{
+				"name": "askedReused.own",
+				"type": "string",
+				"required": true,
+				"description": "The plan name of the part being judged."
+			},
+			{
+				"name": "ownRows.input",
+				"type": "PartJudgeInput",
+				"required": true,
+				"description": "The part to judge, with the rows of the parts that compose a reused component."
+			},
+			{
+				"name": "ownRows.examples",
+				"type": "Record<string, PartProps>",
+				"required": false,
+				"description": "The examples the component exports by page name."
+			},
+			{
+				"name": "ownRowNotes.report",
+				"type": "Pick<PartReport, 'notes'>",
+				"required": true,
+				"description": "A part's tester report."
+			},
+			{
 				"name": "ownTexts.sight",
 				"type": "PageSight",
 				"required": true,
@@ -5855,6 +5944,78 @@
 						"name": "table",
 						"type": "unknown",
 						"description": "Render the supplied rows into a width-limited plain text table."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reusedAsIs",
+				"inputs": [
+					{
+						"name": "reusedAsIs.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "One part of the build."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reusedAsIs",
+						"type": "boolean",
+						"description": "True for a part the build takes from the shared component list as it is: judged before any task and never written here."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "composersOf",
+				"inputs": [
+					{
+						"name": "composersOf.build",
+						"type": "Pick<TaskBuild, 'parts'>",
+						"required": true,
+						"description": "The build: every part with the parts it composes."
+					},
+					{
+						"name": "composersOf.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The part whose composing parts are asked for."
+					}
+				],
+				"outputs": [
+					{
+						"name": "composersOf",
+						"type": "string[]",
+						"description": "Plan names of the parts that compose it, directly or through other parts, and that this build makes and judges in full, nearest first."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reusedArgv",
+				"inputs": [
+					{
+						"name": "reusedArgv.build",
+						"type": "Pick<TaskBuild, 'parts'>",
+						"required": true,
+						"description": "The build: every part with the parts it composes."
+					},
+					{
+						"name": "reusedArgv.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The part being checked."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reusedArgv",
+						"type": "string[]",
+						"description": "For a component reused as it is: --reused and the JSON list of the parts above it that are judged in full, so the tester judges it on its own rows. Empty for any other part."
 					}
 				],
 				"errors": [],
@@ -12361,6 +12522,110 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "pageExample",
+				"inputs": [
+					{
+						"name": "pageExample.part",
+						"type": "{ example?: PartProps; examples?: Record<string, PartProps> }",
+						"required": true,
+						"description": "The example props a component exports."
+					},
+					{
+						"name": "pageExample.pageName",
+						"type": "string",
+						"required": false,
+						"description": "The page whose crop is judged."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageExample",
+						"type": "PartProps | undefined",
+						"description": "The example the component exports for this page, else its default example."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "askedReused",
+				"inputs": [
+					{
+						"name": "askedReused.names",
+						"type": "string | undefined",
+						"required": true,
+						"description": "The --reused value: a JSON list of part names, or undefined without the flag."
+					},
+					{
+						"name": "askedReused.fixed",
+						"type": "BuildRows",
+						"required": true,
+						"description": "The rows the build fixed for every part."
+					},
+					{
+						"name": "askedReused.own",
+						"type": "string",
+						"required": true,
+						"description": "The plan name of the part being judged."
+					}
+				],
+				"outputs": [
+					{
+						"name": "askedReused",
+						"type": "PartRows[] | undefined",
+						"description": "The fixed rows of the named parts in the order given, without the part itself; undefined when the part is not one reused as it is."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "ownRows",
+				"inputs": [
+					{
+						"name": "ownRows.input",
+						"type": "PartJudgeInput",
+						"required": true,
+						"description": "The part to judge, with the rows of the parts that compose a reused component."
+					},
+					{
+						"name": "ownRows.examples",
+						"type": "Record<string, PartProps>",
+						"required": false,
+						"description": "The examples the component exports by page name."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownRows",
+						"type": "{ input: PartJudgeInput; notes: string[] }",
+						"description": "For a reused component without an example of this page whose every content row is held by a fully judged part above it: the input with only its own rows (the style of its crop root without size, no content rows, no picture) and notes naming what was judged and what was left to which parts. Otherwise the input unchanged, with a note when a reused component is judged in full because some row is held by no such part."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "ownRowNotes",
+				"inputs": [
+					{
+						"name": "ownRowNotes.report",
+						"type": "Pick<PartReport, 'notes'>",
+						"required": true,
+						"description": "A part's tester report."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownRowNotes",
+						"type": "string[]",
+						"description": "The notes that say what a reused component was judged on and what was left to the part that composes it; none for any other part."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "ownTexts",
 				"inputs": [
 					{
@@ -12421,7 +12686,7 @@
 					{
 						"name": "showsNoText",
 						"type": "unknown",
-						"description": "True for a part cropped at an element whose crop holds no text row and that is not a frame."
+						"description": "True for a part cropped at an element whose crop holds no text row and that is neither a frame nor a reused component judged on its own rows."
 					}
 				],
 				"errors": [],
