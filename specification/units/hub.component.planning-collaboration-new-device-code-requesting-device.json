@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-new-device-code-requesting-device",
+	"uid": "u_2fi4ppwqzg",
 	"kind": "component",
 	"title": "NewDeviceCodeRequestingDevice",
-	"responsibility": "Owns the NewDeviceCodeRequestingDevice Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays a caller-supplied label and name for the requesting device.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -20,27 +21,31 @@
 		"symbols": ["NewDeviceCodeRequestingDevice", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "NewDeviceCodeRequestingDevice.deviceLabel",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Label identifying the device field."
 			},
 			{
 				"name": "NewDeviceCodeRequestingDevice.deviceName",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Display name supplied by the caller."
 			}
 		],
 		"outputs": [
 			{
 				"name": "NewDeviceCodeRequestingDevice",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders the shared label and value pair in a desktop row or a stacked phone layout."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "{ deviceLabel: string; deviceName: string }",
+				"description": "Synthetic display values for the component preview."
 			}
 		],
 		"errors": [],

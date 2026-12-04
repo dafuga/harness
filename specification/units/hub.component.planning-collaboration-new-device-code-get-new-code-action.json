@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-new-device-code-get-new-code-action",
+	"uid": "u_362padz2fm",
 	"kind": "component",
 	"title": "NewDeviceCodeGetNewCodeAction",
-	"responsibility": "Owns the NewDeviceCodeGetNewCodeAction Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays a refresh button and forwards activation to the caller while idle.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -20,22 +21,39 @@
 		"symbols": ["NewDeviceCodeGetNewCodeAction", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "NewDeviceCodeGetNewCodeAction.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible label for the refresh action."
+			},
+			{
+				"name": "NewDeviceCodeGetNewCodeAction.busy",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Disables the button and marks it busy while the caller refreshes. Defaults to false."
+			},
+			{
+				"name": "NewDeviceCodeGetNewCodeAction.onRequestNewCode",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Called when the enabled button is activated."
 			}
 		],
 		"outputs": [
 			{
 				"name": "NewDeviceCodeGetNewCodeAction",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders a native refresh button using the shared TextButton."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "{ label: string }",
+				"description": "Synthetic display values for the component preview."
 			}
 		],
 		"errors": [],
