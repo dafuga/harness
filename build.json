@@ -3249,7 +3249,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0.0720628,
   "inventoryMinutes": 0.032552165966666664,
   "taskBuild": {
@@ -3625,6 +3625,9 @@
           "props": "{ label, onclick }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/e5e87df0f6048d521365c01c222c4e4c70f514e8f8bdef160adb423fbc7067b9/batch9-answers-r2805/.cache/harness/part-tester/HubConfirmAnswerDialog/run-SVGmqz/sheet.png"
     }
   }
 }
