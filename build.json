@@ -3483,9 +3483,11 @@
           "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
           "owner": "xsfsb8",
           "branch": "share/xsfsb8-status-badge-metadata",
-          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+          "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Icon tile",
@@ -3528,7 +3530,8 @@
           "mark": "new-shared",
           "component": "CanvasListRow",
           "target": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
-          "owner": "HubDesignsPage"
+          "owner": "HubDesignsPage",
+          "state": "build"
         },
         "stages": []
       },
@@ -3550,7 +3553,8 @@
           "mark": "new-shared",
           "component": "ItemList",
           "target": "packages/hub/src/components/shared-primitives/ItemList.svelte",
-          "owner": "HubDesignsPage"
+          "owner": "HubDesignsPage",
+          "state": "build"
         },
         "stages": []
       },
