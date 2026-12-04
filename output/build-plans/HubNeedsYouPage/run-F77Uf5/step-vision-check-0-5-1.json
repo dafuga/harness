@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Board toolbar\",\"description\":\"Row above the board with the project and open-task summary, the task search field, and the New task button.\",\"contains\":[\"span: 3 projects · 17 open tasks\",\"div: Search tasks\",\"svg\",\"button: New task\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Board lanes\",\"description\":\"Column header row for the To do, In progress, Blocked, and Done lanes, each with a task count; the Blocked lane also shows a needs-you count.\",\"contains\":[\"h2: To do\",\"span: 7\",\"h2: In progress\",\"span: 5\",\"h2: Blocked\",\"span: 3 need you\",\"h2: Done\",\"span: 14 this week\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Project sections\",\"description\":\"Three stacked project groups (Harness, Notes app, Shop site). Each has a header with open-task and needs-you counts, followed by its task cards with status, session, computer, and waiting or PR details.\",\"contains\":[\"b: Harness\",\"span: 8 open\",\"span: 1 needs you\",\"span: Queued #1\",\"span: Show the design canvas on iPhone\",\"span: Sol 6.2\",\"span: MacBook 2\",\"span: Queued #2\",\"span: Search across task notes\",\"span: Opus 5.5\",\"span: Primary Mac\",\"span: Weekly quota report by project\",\"span: Not scheduled\",\"span: ETA 19:40\"],\"holdsWhole\":[\"section\",\"section\",\"section\"],\"section\":true},{\"name\":\"Agents status button\",\"description\":\"Floating bar at the bottom showing three agent avatars (HC, NC, ST) and the prompt '3 have questions'.\",\"contains\":[\"button: Agents\",\"span: HC\",\"span: NC\",\"span: ST\",\"span: 3 have questions\"],\"holdsWhole\":[\"button\"],\"section\":true,\"enlarged\":2},{\"name\":\"Card frame\",\"description\":\"Generic bordered or filled box that wraps grouped content. It forms the Computers summary and Quota summary boxes and is the base of the stat tiles, computer cards, quota cards and project header cards.\",\"contains\":[\"span: Primary Mac\",\"span: Healthy\",\"span: 4 sessions · 62% load\"],\"holdsWhole\":[\"div\"],\"enlarged\":3}]",
+    "images": [
+      "0e5cbf2c0c26650eba43b536575c89c32f7b9839f64f29980514808d5dd213aa",
+      "473c87b8d5aa4b70f90fd88ca1e4baa9cea44a4d38ec9f9413678a1569fb2350",
+      "a233697cb5fff7b2126b14ffdb11cc53951ceb78d269a090ea9d1678b2b82615",
+      "8452d9470e9897f14dd63150a9c7cc7c7d83bec8e5c4c7add6d132863d201d44",
+      "5f0d2e38ef5e066f0ea03ae800f82a9cd2ffafd6f3e8868d6f4f18102e7bc312"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.002339,
+    "minutes": 0.3291900041666663,
+    "usage": {
+      "input_tokens": 4105,
+      "output_tokens": 3857,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Board toolbar",
+        "problem": "none",
+        "reason": "Shows the project and open-task summary, the Search tasks field, and the New task button, with the whole toolbar row visible and no neighbouring content."
+      },
+      {
+        "name": "Board lanes",
+        "problem": "none",
+        "reason": "Shows all four lane headers (To do 7, In progress 5, Blocked 5 with 3 need you, Done 14 this week) with their counts and nothing outside the lane row."
+      },
+      {
+        "name": "Project sections",
+        "problem": "none",
+        "reason": "Shows all three project groups (Harness, Notes app, Shop site) with their headers, counts, and task cards, complete to the bottom edge of the section."
+      },
+      {
+        "name": "Agents status button",
+        "problem": "none",
+        "reason": "Shows the whole floating pill, including the HC, NC, and ST avatars, the Agents label, and the 3 have questions prompt, with its outline inside the crop."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Shows a complete computer card body: Primary Mac, Healthy, the full load bar, and 4 sessions · 62% load, with nothing cut off inside the card."
+      }
+    ]
+  },
+  "validation": "passed"
+}

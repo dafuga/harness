@@ -1,0 +1,1918 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubTasksPage",
+    "designRevision": "9ccabdc96095a336e6f907972d31b7f13e05aefa",
+    "approvalItem": "6vbknxx5y0",
+    "imageFolder": "output/build-plans/HubTasksPage/run-1zzhon",
+    "pictures": [
+      {
+        "name": "HubTasksPage",
+        "file": "artboard-0.png",
+        "sha256": "a38bfe45cb520bf6539ac30de639cf9076caa6a2f8ef8eb96db33b5f4e7981ff",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Overview counts",
+        "file": "main-0.png",
+        "sha256": "b28dbba5616e64eadce0d0b9d9a3cb51a719fa2b5aae55050c9e0cacd6b76b27",
+        "width": 396,
+        "height": 116,
+        "x": 28,
+        "y": 12
+      },
+      {
+        "name": "Computers panel",
+        "file": "main-1.png",
+        "sha256": "75626da4324b3a9be9f0a3fa882f2b537ee3ac6e389a30bc943c11c8eac26653",
+        "width": 612,
+        "height": 116,
+        "x": 428,
+        "y": 12
+      },
+      {
+        "name": "Quota panel",
+        "file": "main-2.png",
+        "sha256": "9bc5c09eb8f1aaefb5846c08b02986f11f1be14336167eba0d4c1f743ce47e3e",
+        "width": 368,
+        "height": 116,
+        "x": 1044,
+        "y": 12
+      },
+      {
+        "name": "Project filter chips",
+        "file": "main-3.png",
+        "sha256": "9d049ad3ee5aa60aa4ccc49883da1064ffd912512a2bb84b3c28c121831b8e28",
+        "width": 472,
+        "height": 40,
+        "x": 28,
+        "y": 138
+      },
+      {
+        "name": "Task search",
+        "file": "main-4.png",
+        "sha256": "a3405b8e57d449d2da038cb3e29cb191783658388fc27538d3bc3382cc7af75c",
+        "width": 229,
+        "height": 44,
+        "x": 1073,
+        "y": 136
+      },
+      {
+        "name": "New task button",
+        "file": "main-5.png",
+        "sha256": "5df3192cb5aad05b0c5cb7787ea4aebd682a50a08386b9089bbc19a2806cc553",
+        "width": 111,
+        "height": 44,
+        "x": 1301,
+        "y": 136
+      },
+      {
+        "name": "Task board columns",
+        "file": "main-6.png",
+        "sha256": "1de0e3254e82c6caf17fc8511d517551637d136b410e4845622ff737f5ef0d08",
+        "width": 1368,
+        "height": 568,
+        "x": 36,
+        "y": 196
+      },
+      {
+        "name": "Show more controls",
+        "file": "main-7.png",
+        "sha256": "5d8c6119f65f5214848fdbfc7e667256108c443861568b7a07162b5ec3113c45",
+        "width": 1368,
+        "height": 40,
+        "x": 36,
+        "y": 724
+      },
+      {
+        "name": "Live status line",
+        "file": "main-8.png",
+        "sha256": "2f6987d4dd45cf4b8dd43456c2bcff6b0edea5b631b7a743eaec4f257eb6a1e4",
+        "width": 224,
+        "height": 28,
+        "x": 28,
+        "y": 792
+      },
+      {
+        "name": "Agents dock",
+        "file": "main-9.png",
+        "sha256": "89e038b5a096c7cebbfe4931313c49ea53a72fc8644635508095071b92af81b5",
+        "width": 355,
+        "height": 56,
+        "x": 1057,
+        "y": 776
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "75626da4324b3a9be9f0a3fa882f2b537ee3ac6e389a30bc943c11c8eac26653",
+        "width": 612,
+        "height": 116,
+        "x": 428,
+        "y": 12
+      },
+      {
+        "name": "Count tile",
+        "file": "shared-1.png",
+        "sha256": "048d8bea4860059fbd3296ace9ca163584f4f3626d296d4bdb307b1a947b9b1b",
+        "width": 196,
+        "height": 116,
+        "x": 28,
+        "y": 12
+      },
+      {
+        "name": "Computers card",
+        "file": "shared-2.png",
+        "sha256": "75626da4324b3a9be9f0a3fa882f2b537ee3ac6e389a30bc943c11c8eac26653",
+        "width": 612,
+        "height": 116,
+        "x": 428,
+        "y": 12
+      },
+      {
+        "name": "Quota card",
+        "file": "shared-3.png",
+        "sha256": "9bc5c09eb8f1aaefb5846c08b02986f11f1be14336167eba0d4c1f743ce47e3e",
+        "width": 368,
+        "height": 116,
+        "x": 1044,
+        "y": 12
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-4.png",
+        "sha256": "91c4b77cf9020dafdbacfeb5937538d73957e72974aa4b810a1abce450fbbee5",
+        "width": 47,
+        "height": 24,
+        "x": 60,
+        "y": 204
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-5.png",
+        "sha256": "f3211e7a155b713c3b835044e4eb19f9e74bfbfcb5f17c05924ac246f8918fda",
+        "width": 162,
+        "height": 60,
+        "x": 45,
+        "y": 27
+      },
+      {
+        "name": "Tag chip",
+        "file": "shared-6.png",
+        "sha256": "44aa004f8b73fbf4771a5560d15f6b1854e1d4184eb563460f828fbffc4e8860",
+        "width": 61,
+        "height": 28,
+        "x": 569,
+        "y": 51
+      },
+      {
+        "name": "Usage meter",
+        "file": "shared-7.png",
+        "sha256": "aa117792112ad8317651f7c0d7abd74e24727c26689964ad51fdd9d6355d8ec8",
+        "width": 185,
+        "height": 14,
+        "x": 445,
+        "y": 77
+      },
+      {
+        "name": "Filter pill",
+        "file": "shared-8.png",
+        "sha256": "b6d7a5d75538fd5df196707e822b29b09e8cf5972f93f9dc728404cd40480672",
+        "width": 142,
+        "height": 40,
+        "x": 28,
+        "y": 138
+      },
+      {
+        "name": "Search input",
+        "file": "shared-9.png",
+        "sha256": "a3405b8e57d449d2da038cb3e29cb191783658388fc27538d3bc3382cc7af75c",
+        "width": 229,
+        "height": 44,
+        "x": 1073,
+        "y": 136
+      },
+      {
+        "name": "Add button",
+        "file": "shared-10.png",
+        "sha256": "5df3192cb5aad05b0c5cb7787ea4aebd682a50a08386b9089bbc19a2806cc553",
+        "width": 111,
+        "height": 44,
+        "x": 1301,
+        "y": 136
+      },
+      {
+        "name": "Show more button",
+        "file": "shared-11.png",
+        "sha256": "c680fa3999770b351ddb9533ae364c87fd02267e136645b9757c47ffd1cde74c",
+        "width": 327,
+        "height": 40,
+        "x": 36,
+        "y": 724
+      },
+      {
+        "name": "Task list",
+        "file": "shared-12.png",
+        "sha256": "850937336d5b39d7647fbf010253a0abde9d3c0a2903bd678b754fe5dff0104f",
+        "width": 327,
+        "height": 490,
+        "x": 36,
+        "y": 236
+      },
+      {
+        "name": "Task item",
+        "file": "shared-13.png",
+        "sha256": "86852aaf272e7b1396850785bd6a8e910868cb0ad0cd494bd167102569463997",
+        "width": 327,
+        "height": 98,
+        "x": 36,
+        "y": 236
+      },
+      {
+        "name": "Agent launcher button",
+        "file": "shared-14.png",
+        "sha256": "89e038b5a096c7cebbfe4931313c49ea53a72fc8644635508095071b92af81b5",
+        "width": 355,
+        "height": 56,
+        "x": 1057,
+        "y": 776
+      },
+      {
+        "name": "Initials avatar",
+        "file": "shared-15.png",
+        "sha256": "bcb8e7b69b3e47e09888765b1b988f41662e43e77c31f86a4d1a52b96d840466",
+        "width": 36,
+        "height": 36,
+        "x": 1068,
+        "y": 786
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0038986999999999997,
+          "minutes": 0.42129239250000006,
+          "usage": {
+            "input_tokens": 11652,
+            "output_tokens": 5467,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0026111,
+          "minutes": 0.2524321585166667,
+          "usage": {
+            "input_tokens": 9561,
+            "output_tokens": 3310,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0069181,
+          "minutes": 0.9034753183,
+          "usage": {
+            "input_tokens": 9021,
+            "output_tokens": 12032,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.003631,
+          "minutes": 0.3928403781000001,
+          "usage": {
+            "input_tokens": 9180,
+            "output_tokens": 5426,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011288000000000001,
+          "minutes": 0.13190131323333334,
+          "usage": {
+            "input_tokens": 4433,
+            "output_tokens": 1371,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011147,
+          "minutes": 0.1552906624666665,
+          "usage": {
+            "input_tokens": 3177,
+            "output_tokens": 1594,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012535,
+          "minutes": 0.1691717852166667,
+          "usage": {
+            "input_tokens": 3935,
+            "output_tokens": 1720,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0022318,
+          "minutes": 0.3066868079333331,
+          "usage": {
+            "input_tokens": 3673,
+            "output_tokens": 3729,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-20",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012055,
+          "minutes": 0.15109883241666636,
+          "usage": {
+            "input_tokens": 3430,
+            "output_tokens": 1725,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-25",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010863000000000001,
+          "minutes": 0.15362788315000023,
+          "usage": {
+            "input_tokens": 2503,
+            "output_tokens": 1672,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0025705,
+          "minutes": 0.33802778303333325,
+          "usage": {
+            "input_tokens": 7255,
+            "output_tokens": 3690,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009458000000000001,
+          "minutes": 0.14023197253333297,
+          "usage": {
+            "input_tokens": 3403,
+            "output_tokens": 1211,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 3.5160772873999995,
+      "costUsd": 0.028595799999999998,
+      "artboard": "designs/hub-tasks-page/Desktop.html",
+      "artboardBlob": "264b1f180b35347a7a67d8aeb24e59d27730d2d1"
+    },
+    "main": [
+      {
+        "name": "HubTasksPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Overview counts",
+        "description": "Strip of two stat buttons near the top: Sessions running (7, with 4 Claude and 3 Codex) and Needs you (3, with oldest waiting 2h 14m).",
+        "usedBy": [
+          "HubTasksPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Computers panel",
+        "description": "Panel titled Computers listing three linked machines: Primary Mac (Healthy, 4 sessions, 62% load), MacBook 2 (High load, 3 sessions, 91% load), and Box (Offline, last seen 16:40).",
+        "usedBy": [
+          "HubTasksPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Quota panel",
+        "description": "Panel titled Quota showing remaining usage per provider: Claude 5 hour window (64% left, resets 21:10) and Codex weekly window (22% left, resets Mon).",
+        "usedBy": [
+          "HubTasksPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Project filter chips",
+        "description": "Row of project filter buttons: All projects (17), Harness (8), Notes app (5), and Shop site (4). Each chip shows its task count.",
+        "usedBy": [
+          "HubTasksPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Task search",
+        "description": "Search field with the placeholder text Search tasks and a search icon, placed in the filter row.",
+        "usedBy": [
+          "HubTasksPage"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "New task button",
+        "description": "Primary button labeled New task in the filter row, used to start a new task.",
+        "usedBy": [
+          "HubTasksPage"
+        ],
+        "image": "main-5.png"
+      },
+      {
+        "name": "Task board columns",
+        "description": "Four side-by-side task columns with headings and counts: To do (7), In progress (5), Blocked (5), and Done (14 this week). Each column holds task cards with project, status, and metadata. Blocked cards show waiting durations and Answer buttons. Done cards show merged PR labels.",
+        "usedBy": [
+          "HubTasksPage"
+        ],
+        "image": "main-6.png"
+      },
+      {
+        "name": "Show more controls",
+        "description": "Buttons at the bottom of columns that reveal more cards: Show 3 more in To do and Show 9 more from this week in Done.",
+        "usedBy": [
+          "HubTasksPage"
+        ],
+        "image": "main-7.png"
+      },
+      {
+        "name": "Live status line",
+        "description": "Status text at the bottom of the page reading Live · updated 12 seconds ago, with a small live indicator dot.",
+        "usedBy": [
+          "HubTasksPage"
+        ],
+        "image": "main-8.png"
+      },
+      {
+        "name": "Agents dock",
+        "description": "Floating dock at the bottom of the page labeled Agents, with three avatar initials (HC, NC, ST), a 3 have questions badge, and a chevron to open the question list.",
+        "usedBy": [
+          "HubTasksPage"
+        ],
+        "image": "main-9.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "Bordered or filled box that groups related content. Shown as the outer box around the two count tiles, the Computers entries, and the Quota entries.",
+        "usedBy": [
+          "Count tile",
+          "Computers card",
+          "Quota card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Count tile",
+        "description": "Button-role card in the Overview row. Shows a label line (for example Sessions running or Needs you), a count value (7 or 3), and a caption line below (4 Claude · 3 Codex, or Oldest waiting 2h 14m).",
+        "usedBy": [
+          "Overview counts"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Computers card",
+        "description": "Card built on the card frame. Holds the Computers heading and two device entries. Each entry shows a device name (Primary Mac, MacBook 2), a status tag (Healthy, High load), a usage meter, and a session line with a load percentage.",
+        "usedBy": [
+          "Computers panel"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Quota card",
+        "description": "Card built on the card frame. Holds the Quota heading and two quota entries, one for Claude (5 hour window) and one for Codex (weekly). Each entry shows a provider and window label, a usage meter, a left-with-reset caption, and a percentage value.",
+        "usedBy": [
+          "Quota panel"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "Heading text at the top of a panel or column. Shown as the Computers and Quota panel titles and as the four task column headings (To do, In progress, Blocked, Done). Some headings have a count beside the title.",
+        "usedBy": [
+          "Computers panel",
+          "Quota panel",
+          "Task board columns"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Label value pair",
+        "description": "A short text label paired with a value text, such as a count or a percentage. Shown as the label and count inside each count tile and as the provider label and percentage in each quota entry.",
+        "usedBy": [
+          "Count tile",
+          "Quota card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Tag chip",
+        "description": "Short labeled item with a fixed height of about 24px. Carries a status word (Healthy, High load, Offline, Needs you, Merged) or an identifier (Primary Mac, MacBook 2, Sol 6.2, Queued #1, PR #452, 3 need you).",
+        "usedBy": [
+          "Computers panel",
+          "Task item"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Usage meter",
+        "description": "Thin bar with a track and a fill element inside it. Shown beneath each device load line and beside each quota entry. The percentage or load text next to it is separate text and is not part of the meter.",
+        "usedBy": [
+          "Computers card",
+          "Quota card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Filter pill",
+        "description": "Button labeled with a project name (All projects, Harness, Notes app, Shop site) with a count shown beside the name. Lets the user filter the task board by project.",
+        "usedBy": [
+          "Project filter chips"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Search input",
+        "description": "Search field showing the Search tasks text and a 16px icon inside a box about 40px tall. Sits on the search row.",
+        "usedBy": [
+          "Task search"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      },
+      {
+        "name": "Add button",
+        "description": "Button labeled New task at the right edge of the toolbar row. Starts a new task.",
+        "usedBy": [
+          "New task button"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-10.png"
+      },
+      {
+        "name": "Show more button",
+        "description": "Full-width button under a task list labeled Show 3 more (To do) or Show 9 more from this week (Done). Reveals more task items in its column.",
+        "usedBy": [
+          "Show more controls",
+          "Task board columns"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-11.png"
+      },
+      {
+        "name": "Task list",
+        "description": "Unordered list of task items inside each board column. Each column holds one list of stacked task items.",
+        "usedBy": [
+          "Task board columns"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-12.png"
+      },
+      {
+        "name": "Task item",
+        "description": "Repeated list row. Full-width button inside a list item. Shows a top line with a project name and a time or status text, a title line (for example Show the design canvas on iPhone), and a bottom line of tags such as a model name or device name. Some items also show a Needs you status tag and an answer action. Heights vary across items.",
+        "usedBy": [
+          "Task list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-13.png"
+      },
+      {
+        "name": "Agent launcher button",
+        "description": "Full-width button labeled Agents, 3 have questions. Shows the Agents text, a group of three initials avatars, a 3 have questions text, and a 16px trailing icon.",
+        "usedBy": [
+          "Agents dock"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-14.png"
+      },
+      {
+        "name": "Initials avatar",
+        "description": "32px square avatar showing two-letter initials (HC, NC, ST). Three of them form a group inside the agent launcher button.",
+        "usedBy": [
+          "Agent launcher button"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-15.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Hub Home live reading",
+        "description": "Starts and refreshes the signed-in Hub Home reading, keeps the last complete snapshot, and drives the live updated-ago status.",
+        "usedBy": [
+          "Overview counts strip",
+          "Live status line",
+          "Agents dock question count"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home snapshot client",
+        "description": "Reads the authenticated Hub Home projection and exposes sessions running, needs-you asks, quota and computer data only when the account has access.",
+        "usedBy": [
+          "Overview counts strip",
+          "Quota panel",
+          "Computers panel"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home shared context",
+        "description": "Provides and retrieves the reactive Svelte context that shares one Hub Home reading and snapshot cache across the page's panels.",
+        "usedBy": [
+          "Overview counts strip",
+          "Computers panel",
+          "Task board columns",
+          "Agents dock"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Linked computers reads",
+        "description": "Reads the linked computers and their load, health and last-seen state for the computers panel.",
+        "usedBy": [
+          "Computers panel"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Needs-you navigation",
+        "description": "Takes a clicked needs-you ask to its session chat, or to the needs-you list when opened from the dock.",
+        "usedBy": [
+          "Blocked column Answer buttons",
+          "Agents dock question list"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Status line wording",
+        "description": "Words the live-update line, the waiting and since durations on task cards, and the last-seen text for computers.",
+        "usedBy": [
+          "Live status line",
+          "Blocked column cards",
+          "Computers panel"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Task board grouping and filter helper",
+        "description": "Pure helper that groups tasks into To do, In progress, Blocked and Done, applies the project chip and search filters, computes column and project counts, and limits visible cards per column.",
+        "usedBy": [
+          "Task board columns",
+          "Project filter chips",
+          "Search field",
+          "Show more controls"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Tasks board store and API",
+        "description": "Reactive client for the personal workspace task endpoint that loads task cards and persists the selected project scope.",
+        "usedBy": [
+          "Task board columns",
+          "Project filter chips",
+          "Search field"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Create task action",
+        "description": "Mutation action that creates a new task from the New task button and adds it to the To do column.",
+        "usedBy": [
+          "New task button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": []
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubTasksPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full page is visible with header stats, computers, quota, filter chips, all four columns, and the live footer. Merged and PR #447 are design-clipped text, not a crop fault.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a38bfe45cb520bf6539ac30de639cf9076caa6a2f8ef8eb96db33b5f4e7981ff",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Overview counts",
+        "image": "main-0.png",
+        "elementIds": [
+          "e3",
+          "e7"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows exactly the two stat buttons, Sessions running (7, 4 Claude · 3 Codex) and Needs you (3, Oldest waiting 2h 14m), with their borders intact and no neighbouring parts.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b28dbba5616e64eadce0d0b9d9a3cb51a719fa2b5aae55050c9e0cacd6b76b27",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Computers panel",
+        "image": "main-1.png",
+        "elementIds": [
+          "e11"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Whole Computers panel is shown with its heading, Primary Mac, MacBook 2, and Box rows (Offline, Last seen 16:40), and the card's bottom border is visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "75626da4324b3a9be9f0a3fa882f2b537ee3ac6e389a30bc943c11c8eac26653",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Quota panel",
+        "image": "main-2.png",
+        "elementIds": [
+          "e41"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Whole Quota panel is shown with its heading, Claude 5 hour and Codex weekly windows, both progress bars, and their captions, with the card border intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9bc5c09eb8f1aaefb5846c08b02986f11f1be14336167eba0d4c1f743ce47e3e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project filter chips",
+        "image": "main-3.png",
+        "elementIds": [
+          "e61",
+          "e63",
+          "e65",
+          "e67"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "All four filter chips are fully visible (All projects 17, Harness 8, Notes app 5, Shop site 4) with no other content beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9d049ad3ee5aa60aa4ccc49883da1064ffd912512a2bb84b3c28c121831b8e28",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Task search",
+        "image": "main-4.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full search field with the placeholder Search tasks and the search icon, with no other parts beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a3405b8e57d449d2da038cb3e29cb191783658388fc27538d3bc3382cc7af75c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "New task button",
+        "image": "main-5.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete yellow New task button with its label and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5df3192cb5aad05b0c5cb7787ea4aebd682a50a08386b9089bbc19a2806cc553",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Task board columns",
+        "image": "main-6.png",
+        "elementIds": [
+          "e77",
+          "e80",
+          "e116",
+          "e119",
+          "e166",
+          "e172",
+          "e228",
+          "e231"
+        ],
+        "separate": true,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "All four columns (To do 7, In progress 5, Blocked 5, Done 14 this week) are visible with their cards. The cut-off Done card at the bottom is clipped by the design, and the 3 need you chip sits inside the Blocked column, so it is part of the section.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1de0e3254e82c6caf17fc8511d517551637d136b410e4845622ff737f5ef0d08",
+        "priorFailures": [
+          "extra: Crop shows all four columns, but it also includes the Show 3 more and Show 9 more from this week buttons at the bottom, which belong to the separate Show more controls part."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Show more controls",
+        "image": "main-7.png",
+        "elementIds": [
+          "e114",
+          "e287"
+        ],
+        "separate": true,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows both Show 3 more and Show 9 more from this week buttons whole, with the gap between them as allowed.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5d8c6119f65f5214848fdbfc7e667256108c443861568b7a07162b5ec3113c45",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Live status line",
+        "image": "main-8.png",
+        "elementIds": [
+          "e288"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full status text Live · updated 12 seconds ago with its live indicator dot, uncut.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2f6987d4dd45cf4b8dd43456c2bcff6b0edea5b631b7a743eaec4f257eb6a1e4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Agents dock",
+        "image": "main-9.png",
+        "elementIds": [
+          "e290"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full pill with its rounded edges, the HC/NC/ST avatars, the Agents button label, and the 3 have questions badge. Nothing is cut off by the crop. No chevron is drawn, but that is a design gap, not a crop fault.",
+        "model": "claude-haiku-5-5",
+        "sha256": "89e038b5a096c7cebbfe4931313c49ea53a72fc8644635508095071b92af81b5",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e11"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one intact bordered box around the Computers entries. That is a representative instance of a card frame, which suffices because the row is not marked as a section.",
+        "model": "claude-haiku-5-5",
+        "sha256": "75626da4324b3a9be9f0a3fa882f2b537ee3ac6e389a30bc943c11c8eac26653",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Count tile",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop holds the whole tile with its border: the Sessions running label, the 7 value, and the 4 Claude · 3 Codex caption. Nothing extra is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "048d8bea4860059fbd3296ace9ca163584f4f3626d296d4bdb307b1a947b9b1b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Computers card",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e11"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop holds the whole Computers card: the heading, Primary Mac (Healthy), MacBook 2 (High load), and Box (Offline), each with its meter and session or last-seen line. Nothing beside the card is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "75626da4324b3a9be9f0a3fa882f2b537ee3ac6e389a30bc943c11c8eac26653",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Quota card",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e41"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop holds the whole Quota card: the heading, the Claude 5 hour and Codex weekly entries, their meters, and their left-with-reset captions with percentages. Nothing beside the card is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9bc5c09eb8f1aaefb5846c08b02986f11f1be14336167eba0d4c1f743ce47e3e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-4.png",
+        "elementIds": [
+          "t81"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop holds only the To do heading text, fully visible with margin. Its count 7 is outside the crop, as the part requires.",
+        "model": "claude-haiku-5-5",
+        "sha256": "91c4b77cf9020dafdbacfeb5937538d73957e72974aa4b810a1abce450fbbee5",
+        "priorFailures": [
+          "extra: The crop shows the 'To do' heading plus the separate count span '7' beside it. The count is not part of the heading, so it is extra."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e4",
+          "e5"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full label 'SESSIONS RUNNING' and its value '7' with nothing cut off and no extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f3211e7a155b713c3b835044e4eb19f9e74bfbfcb5f17c05924ac246f8918fda",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Tag chip",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e19"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole 'Healthy' status word with no clipping, and it contains only that label.",
+        "model": "claude-haiku-5-5",
+        "sha256": "44aa004f8b73fbf4771a5560d15f6b1854e1d4184eb563460f828fbffc4e8860",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Usage meter",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e20",
+          "e21"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete track with rounded ends and the blue fill inside it, with no percentage or caption beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "aa117792112ad8317651f7c0d7abd74e24727c26689964ad51fdd9d6355d8ec8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter pill",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e61"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole pill with its border on both ends. The count 17 is part of the pill as the description draws it, so it is not extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b6d7a5d75538fd5df196707e822b29b09e8cf5972f93f9dc728404cd40480672",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Search input",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole search box with the magnifier icon and the Search tasks text, with margin on all sides.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a3405b8e57d449d2da038cb3e29cb191783658388fc27538d3bc3382cc7af75c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Add button",
+        "image": "shared-10.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete yellow New task button with its full rounded edges and label.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5df3192cb5aad05b0c5cb7787ea4aebd682a50a08386b9089bbc19a2806cc553",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Show more button",
+        "image": "shared-11.png",
+        "elementIds": [
+          "e114"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the centered Show 3 more label across the full width, with no clipping. The button has no visible fill, so its extent is the label area plus surrounding margin.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c680fa3999770b351ddb9533ae364c87fd02267e136645b9757c47ffd1cde74c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Task list",
+        "image": "shared-12.png",
+        "elementIds": [
+          "e80"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full stack of task cards from the top edge to the bottom edge of the last card, with no clipped items and no column header beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "850937336d5b39d7647fbf010253a0abde9d3c0a2903bd678b754fe5dff0104f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Task item",
+        "image": "shared-13.png",
+        "elementIds": [
+          "e82"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows one complete task card with its border, top line (Harness, Queued #1), title, and tag line (Sol 6.2, MacBook 2) fully inside the frame.",
+        "model": "claude-haiku-5-5",
+        "sha256": "86852aaf272e7b1396850785bd6a8e910868cb0ad0cd494bd167102569463997",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Agent launcher button",
+        "image": "shared-14.png",
+        "elementIds": [
+          "e290"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both rounded ends of the button are visible, and the three avatars, the Agents label and the 3 have questions chip all sit inside the crop. The 16px trailing icon is not visible, but nothing of the button is cut off at the crop edge.",
+        "model": "claude-haiku-5-5",
+        "sha256": "89e038b5a096c7cebbfe4931313c49ea53a72fc8644635508095071b92af81b5",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Initials avatar",
+        "image": "shared-15.png",
+        "elementIds": [
+          "e292"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full circular avatar with its border and the HC initials is inside the crop, with a small margin around it. No neighbouring avatar or label is shown beyond faint edge noise.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bcb8e7b69b3e47e09888765b1b988f41662e43e77c31f86a4d1a52b96d840466",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 27,
+    "layout": 0,
+    "main": 11,
+    "shared": 16,
+    "behaviors": 9,
+    "chargedAttempts": 12
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubTasksPage.json",
+    "artboards": [
+      {
+        "name": "Tasks Board desktop",
+        "path": "designs/hub-tasks-page/Desktop.html",
+        "blob": "264b1f180b35347a7a67d8aeb24e59d27730d2d1"
+      },
+      {
+        "name": "Tasks Board phone",
+        "path": "designs/hub-tasks-page/Phone.html",
+        "blob": "6263f24ca5b6b7124f3eac95a66b8e36f8b1dea7"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Hub Home live reading",
+          "description": "Starts and refreshes the signed-in Hub Home reading, keeps the last complete snapshot, and drives the live updated-ago status.",
+          "usedBy": [
+            "Overview counts strip",
+            "Live status line",
+            "Agents dock question count"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Hub Home snapshot client",
+          "description": "Reads the authenticated Hub Home projection and exposes sessions running, needs-you asks, quota and computer data only when the account has access.",
+          "usedBy": [
+            "Overview counts strip",
+            "Quota panel",
+            "Computers panel"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Hub Home shared context",
+          "description": "Provides and retrieves the reactive Svelte context that shares one Hub Home reading and snapshot cache across the page's panels.",
+          "usedBy": [
+            "Overview counts strip",
+            "Computers panel",
+            "Task board columns",
+            "Agents dock"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Linked computers reads",
+          "description": "Reads the linked computers and their load, health and last-seen state for the computers panel.",
+          "usedBy": [
+            "Computers panel"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Needs-you navigation",
+          "description": "Takes a clicked needs-you ask to its session chat, or to the needs-you list when opened from the dock.",
+          "usedBy": [
+            "Blocked column Answer buttons",
+            "Agents dock question list"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Status line wording",
+          "description": "Words the live-update line, the waiting and since durations on task cards, and the last-seen text for computers.",
+          "usedBy": [
+            "Live status line",
+            "Blocked column cards",
+            "Computers panel"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Task board grouping and filter helper",
+          "description": "Pure helper that groups tasks into To do, In progress, Blocked and Done, applies the project chip and search filters, computes column and project counts, and limits visible cards per column.",
+          "usedBy": [
+            "Task board columns",
+            "Project filter chips",
+            "Search field",
+            "Show more controls"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Tasks board store and API",
+          "description": "Reactive client for the personal workspace task endpoint that loads task cards and persists the selected project scope.",
+          "usedBy": [
+            "Task board columns",
+            "Project filter chips",
+            "Search field"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Create task action",
+          "description": "Mutation action that creates a new task from the New task button and adds it to the To do column.",
+          "usedBy": [
+            "New task button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Overview counts",
+          "description": "Strip of two stat buttons near the top: Sessions running (7, with 4 Claude and 3 Codex) and Needs you (3, with oldest waiting 2h 14m)."
+        },
+        {
+          "name": "Computers panel",
+          "description": "Panel titled Computers listing three linked machines: Primary Mac (Healthy, 4 sessions, 62% load), MacBook 2 (High load, 3 sessions, 91% load), and Box (Offline, last seen 16:40)."
+        },
+        {
+          "name": "Quota panel",
+          "description": "Panel titled Quota showing remaining usage per provider: Claude 5 hour window (64% left, resets 21:10) and Codex weekly window (22% left, resets Mon)."
+        },
+        {
+          "name": "Project filter chips",
+          "description": "Row of project filter buttons: All projects (17), Harness (8), Notes app (5), and Shop site (4). Each chip shows its task count."
+        },
+        {
+          "name": "Task search",
+          "description": "Search field with the placeholder text Search tasks and a search icon, placed in the filter row."
+        },
+        {
+          "name": "New task button",
+          "description": "Primary button labeled New task in the filter row, used to start a new task."
+        },
+        {
+          "name": "Task board columns",
+          "description": "Four side-by-side task columns with headings and counts: To do (7), In progress (5), Blocked (5), and Done (14 this week). Each column holds task cards with project, status, and metadata. Blocked cards show waiting durations and Answer buttons. Done cards show merged PR labels."
+        },
+        {
+          "name": "Show more controls",
+          "description": "Buttons at the bottom of columns that reveal more cards: Show 3 more in To do and Show 9 more from this week in Done."
+        },
+        {
+          "name": "Live status line",
+          "description": "Status text at the bottom of the page reading Live · updated 12 seconds ago, with a small live indicator dot."
+        },
+        {
+          "name": "Agents dock",
+          "description": "Floating dock at the bottom of the page labeled Agents, with three avatar initials (HC, NC, ST), a 3 have questions badge, and a chevron to open the question list."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "Bordered or filled box that groups related content. Shown as the outer box around the two count tiles, the Computers entries, and the Quota entries.",
+          "usedBy": [
+            "Count tile",
+            "Computers card",
+            "Quota card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Count tile",
+          "description": "Button-role card in the Overview row. Shows a label line (for example Sessions running or Needs you), a count value (7 or 3), and a caption line below (4 Claude · 3 Codex, or Oldest waiting 2h 14m).",
+          "usedBy": [
+            "Overview counts"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Computers card",
+          "description": "Card built on the card frame. Holds the Computers heading and two device entries. Each entry shows a device name (Primary Mac, MacBook 2), a status tag (Healthy, High load), a usage meter, and a session line with a load percentage.",
+          "usedBy": [
+            "Computers panel"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Quota card",
+          "description": "Card built on the card frame. Holds the Quota heading and two quota entries, one for Claude (5 hour window) and one for Codex (weekly). Each entry shows a provider and window label, a usage meter, a left-with-reset caption, and a percentage value.",
+          "usedBy": [
+            "Quota panel"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "Heading text at the top of a panel or column. Shown as the Computers and Quota panel titles and as the four task column headings (To do, In progress, Blocked, Done). Some headings have a count beside the title.",
+          "usedBy": [
+            "Computers panel",
+            "Quota panel",
+            "Task board columns"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label value pair",
+          "description": "A short text label paired with a value text, such as a count or a percentage. Shown as the label and count inside each count tile and as the provider label and percentage in each quota entry.",
+          "usedBy": [
+            "Count tile",
+            "Quota card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Tag chip",
+          "description": "Short labeled item with a fixed height of about 24px. Carries a status word (Healthy, High load, Offline, Needs you, Merged) or an identifier (Primary Mac, MacBook 2, Sol 6.2, Queued #1, PR #452, 3 need you).",
+          "usedBy": [
+            "Computers panel",
+            "Task item"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Usage meter",
+          "description": "Thin bar with a track and a fill element inside it. Shown beneath each device load line and beside each quota entry. The percentage or load text next to it is separate text and is not part of the meter.",
+          "usedBy": [
+            "Computers card",
+            "Quota card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter pill",
+          "description": "Button labeled with a project name (All projects, Harness, Notes app, Shop site) with a count shown beside the name. Lets the user filter the task board by project.",
+          "usedBy": [
+            "Project filter chips"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Search input",
+          "description": "Search field showing the Search tasks text and a 16px icon inside a box about 40px tall. Sits on the search row.",
+          "usedBy": [
+            "Task search"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Add button",
+          "description": "Button labeled New task at the right edge of the toolbar row. Starts a new task.",
+          "usedBy": [
+            "New task button"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Show more button",
+          "description": "Full-width button under a task list labeled Show 3 more (To do) or Show 9 more from this week (Done). Reveals more task items in its column.",
+          "usedBy": [
+            "Show more controls",
+            "Task board columns"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Task list",
+          "description": "Unordered list of task items inside each board column. Each column holds one list of stacked task items.",
+          "usedBy": [
+            "Task board columns"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Task item",
+          "description": "Repeated list row. Full-width button inside a list item. Shows a top line with a project name and a time or status text, a title line (for example Show the design canvas on iPhone), and a bottom line of tags such as a model name or device name. Some items also show a Needs you status tag and an answer action. Heights vary across items.",
+          "usedBy": [
+            "Task list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Agent launcher button",
+          "description": "Full-width button labeled Agents, 3 have questions. Shows the Agents text, a group of three initials avatars, a 3 have questions text, and a 16px trailing icon.",
+          "usedBy": [
+            "Agents dock"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Initials avatar",
+          "description": "32px square avatar showing two-letter initials (HC, NC, ST). Three of them form a group inside the agent launcher button.",
+          "usedBy": [
+            "Agent launcher button"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubTasksPage",
+      "file": "artboard-0.png",
+      "sha256": "a38bfe45cb520bf6539ac30de639cf9076caa6a2f8ef8eb96db33b5f4e7981ff",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Overview counts",
+      "file": "main-0.png",
+      "sha256": "b28dbba5616e64eadce0d0b9d9a3cb51a719fa2b5aae55050c9e0cacd6b76b27",
+      "width": 396,
+      "height": 116,
+      "x": 28,
+      "y": 12
+    },
+    {
+      "name": "Computers panel",
+      "file": "main-1.png",
+      "sha256": "75626da4324b3a9be9f0a3fa882f2b537ee3ac6e389a30bc943c11c8eac26653",
+      "width": 612,
+      "height": 116,
+      "x": 428,
+      "y": 12
+    },
+    {
+      "name": "Quota panel",
+      "file": "main-2.png",
+      "sha256": "9bc5c09eb8f1aaefb5846c08b02986f11f1be14336167eba0d4c1f743ce47e3e",
+      "width": 368,
+      "height": 116,
+      "x": 1044,
+      "y": 12
+    },
+    {
+      "name": "Project filter chips",
+      "file": "main-3.png",
+      "sha256": "9d049ad3ee5aa60aa4ccc49883da1064ffd912512a2bb84b3c28c121831b8e28",
+      "width": 472,
+      "height": 40,
+      "x": 28,
+      "y": 138
+    },
+    {
+      "name": "Task search",
+      "file": "main-4.png",
+      "sha256": "a3405b8e57d449d2da038cb3e29cb191783658388fc27538d3bc3382cc7af75c",
+      "width": 229,
+      "height": 44,
+      "x": 1073,
+      "y": 136
+    },
+    {
+      "name": "New task button",
+      "file": "main-5.png",
+      "sha256": "5df3192cb5aad05b0c5cb7787ea4aebd682a50a08386b9089bbc19a2806cc553",
+      "width": 111,
+      "height": 44,
+      "x": 1301,
+      "y": 136
+    },
+    {
+      "name": "Task board columns",
+      "file": "main-6.png",
+      "sha256": "1de0e3254e82c6caf17fc8511d517551637d136b410e4845622ff737f5ef0d08",
+      "width": 1368,
+      "height": 568,
+      "x": 36,
+      "y": 196
+    },
+    {
+      "name": "Show more controls",
+      "file": "main-7.png",
+      "sha256": "5d8c6119f65f5214848fdbfc7e667256108c443861568b7a07162b5ec3113c45",
+      "width": 1368,
+      "height": 40,
+      "x": 36,
+      "y": 724
+    },
+    {
+      "name": "Live status line",
+      "file": "main-8.png",
+      "sha256": "2f6987d4dd45cf4b8dd43456c2bcff6b0edea5b631b7a743eaec4f257eb6a1e4",
+      "width": 224,
+      "height": 28,
+      "x": 28,
+      "y": 792
+    },
+    {
+      "name": "Agents dock",
+      "file": "main-9.png",
+      "sha256": "89e038b5a096c7cebbfe4931313c49ea53a72fc8644635508095071b92af81b5",
+      "width": 355,
+      "height": 56,
+      "x": 1057,
+      "y": 776
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "75626da4324b3a9be9f0a3fa882f2b537ee3ac6e389a30bc943c11c8eac26653",
+      "width": 612,
+      "height": 116,
+      "x": 428,
+      "y": 12
+    },
+    {
+      "name": "Count tile",
+      "file": "shared-1.png",
+      "sha256": "048d8bea4860059fbd3296ace9ca163584f4f3626d296d4bdb307b1a947b9b1b",
+      "width": 196,
+      "height": 116,
+      "x": 28,
+      "y": 12
+    },
+    {
+      "name": "Computers card",
+      "file": "shared-2.png",
+      "sha256": "75626da4324b3a9be9f0a3fa882f2b537ee3ac6e389a30bc943c11c8eac26653",
+      "width": 612,
+      "height": 116,
+      "x": 428,
+      "y": 12
+    },
+    {
+      "name": "Quota card",
+      "file": "shared-3.png",
+      "sha256": "9bc5c09eb8f1aaefb5846c08b02986f11f1be14336167eba0d4c1f743ce47e3e",
+      "width": 368,
+      "height": 116,
+      "x": 1044,
+      "y": 12
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-4.png",
+      "sha256": "91c4b77cf9020dafdbacfeb5937538d73957e72974aa4b810a1abce450fbbee5",
+      "width": 47,
+      "height": 24,
+      "x": 60,
+      "y": 204
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-5.png",
+      "sha256": "f3211e7a155b713c3b835044e4eb19f9e74bfbfcb5f17c05924ac246f8918fda",
+      "width": 162,
+      "height": 60,
+      "x": 45,
+      "y": 27
+    },
+    {
+      "name": "Tag chip",
+      "file": "shared-6.png",
+      "sha256": "44aa004f8b73fbf4771a5560d15f6b1854e1d4184eb563460f828fbffc4e8860",
+      "width": 61,
+      "height": 28,
+      "x": 569,
+      "y": 51
+    },
+    {
+      "name": "Usage meter",
+      "file": "shared-7.png",
+      "sha256": "aa117792112ad8317651f7c0d7abd74e24727c26689964ad51fdd9d6355d8ec8",
+      "width": 185,
+      "height": 14,
+      "x": 445,
+      "y": 77
+    },
+    {
+      "name": "Filter pill",
+      "file": "shared-8.png",
+      "sha256": "b6d7a5d75538fd5df196707e822b29b09e8cf5972f93f9dc728404cd40480672",
+      "width": 142,
+      "height": 40,
+      "x": 28,
+      "y": 138
+    },
+    {
+      "name": "Search input",
+      "file": "shared-9.png",
+      "sha256": "a3405b8e57d449d2da038cb3e29cb191783658388fc27538d3bc3382cc7af75c",
+      "width": 229,
+      "height": 44,
+      "x": 1073,
+      "y": 136
+    },
+    {
+      "name": "Add button",
+      "file": "shared-10.png",
+      "sha256": "5df3192cb5aad05b0c5cb7787ea4aebd682a50a08386b9089bbc19a2806cc553",
+      "width": 111,
+      "height": 44,
+      "x": 1301,
+      "y": 136
+    },
+    {
+      "name": "Show more button",
+      "file": "shared-11.png",
+      "sha256": "c680fa3999770b351ddb9533ae364c87fd02267e136645b9757c47ffd1cde74c",
+      "width": 327,
+      "height": 40,
+      "x": 36,
+      "y": 724
+    },
+    {
+      "name": "Task list",
+      "file": "shared-12.png",
+      "sha256": "850937336d5b39d7647fbf010253a0abde9d3c0a2903bd678b754fe5dff0104f",
+      "width": 327,
+      "height": 490,
+      "x": 36,
+      "y": 236
+    },
+    {
+      "name": "Task item",
+      "file": "shared-13.png",
+      "sha256": "86852aaf272e7b1396850785bd6a8e910868cb0ad0cd494bd167102569463997",
+      "width": 327,
+      "height": 98,
+      "x": 36,
+      "y": 236
+    },
+    {
+      "name": "Agent launcher button",
+      "file": "shared-14.png",
+      "sha256": "89e038b5a096c7cebbfe4931313c49ea53a72fc8644635508095071b92af81b5",
+      "width": 355,
+      "height": 56,
+      "x": 1057,
+      "y": 776
+    },
+    {
+      "name": "Initials avatar",
+      "file": "shared-15.png",
+      "sha256": "bcb8e7b69b3e47e09888765b1b988f41662e43e77c31f86a4d1a52b96d840466",
+      "width": 36,
+      "height": 36,
+      "x": 1068,
+      "y": 786
+    }
+  ]
+}

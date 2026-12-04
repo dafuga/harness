@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Agents dock\",\"description\":\"Floating dock at the bottom of the page labeled Agents, with three avatar initials (HC, NC, ST), a 3 have questions badge, and a chevron to open the question list.\",\"contains\":[\"button: Agents\",\"span: HC\",\"span: NC\",\"span: ST\",\"span: 3 have questions\"],\"holdsWhole\":[\"button\"],\"section\":true,\"enlarged\":2},{\"name\":\"Card frame\",\"description\":\"Bordered or filled box that groups related content. Shown as the outer box around the two count tiles, the Computers entries, and the Quota entries.\",\"contains\":[\"span: Computers\",\"span: Primary Mac\",\"span: Healthy\",\"span: 4 sessions · 62% load\",\"span: MacBook 2\",\"span: High load\",\"span: 3 sessions · 91% load\",\"span: Box\",\"span: Offline\",\"span: Last seen 16:40\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Count tile\",\"description\":\"Button-role card in the Overview row. Shows a label line (for example Sessions running or Needs you), a count value (7 or 3), and a caption line below (4 Claude · 3 Codex, or Oldest waiting 2h 14m).\",\"contains\":[\"span: Sessions running\",\"span: 7\",\"span: 4 Claude · 3 Codex\"],\"holdsWhole\":[\"button\"],\"enlarged\":2},{\"name\":\"Computers card\",\"description\":\"Card built on the card frame. Holds the Computers heading and two device entries. Each entry shows a device name (Primary Mac, MacBook 2), a status tag (Healthy, High load), a usage meter, and a session line with a load percentage.\",\"contains\":[\"span: Computers\",\"span: Primary Mac\",\"span: Healthy\",\"span: 4 sessions · 62% load\",\"span: MacBook 2\",\"span: High load\",\"span: 3 sessions · 91% load\",\"span: Box\",\"span: Offline\",\"span: Last seen 16:40\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Quota card\",\"description\":\"Card built on the card frame. Holds the Quota heading and two quota entries, one for Claude (5 hour window) and one for Codex (weekly). Each entry shows a provider and window label, a usage meter, a left-with-reset caption, and a percentage value.\",\"contains\":[\"span: Quota\",\"span: Claude\",\"span: 5 hour\",\"span: left · resets 21:10\",\"span: 64%\",\"span: Codex\",\"span: weekly\",\"span: left · resets Mon\",\"span: 22%\"],\"holdsWhole\":[\"div\"],\"enlarged\":2}]",
+    "images": [
+      "8452d9470e9897f14dd63150a9c7cc7c7d83bec8e5c4c7add6d132863d201d44",
+      "15abd37c8a536113aff28d11eec0401836698ef5390a6c08e0d8d6720dda364e",
+      "d973678215dbf178db468bc91887f9fada8d7118f094f48d3d352da3e5fa801f",
+      "15abd37c8a536113aff28d11eec0401836698ef5390a6c08e0d8d6720dda364e",
+      "00a96cf4fc0c0788852b048a7d8af06b655b174f8a3306a52efd6395e9180d63"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0022318,
+    "minutes": 0.3066868079333331,
+    "usage": {
+      "input_tokens": 3673,
+      "output_tokens": 3729,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Agents dock",
+        "problem": "none",
+        "reason": "The crop shows the full pill with its rounded edges, the HC/NC/ST avatars, the Agents button label, and the 3 have questions badge. Nothing is cut off by the crop. No chevron is drawn, but that is a design gap, not a crop fault."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows one intact bordered box around the Computers entries. That is a representative instance of a card frame, which suffices because the row is not marked as a section."
+      },
+      {
+        "name": "Count tile",
+        "problem": "none",
+        "reason": "The crop holds the whole tile with its border: the Sessions running label, the 7 value, and the 4 Claude · 3 Codex caption. Nothing extra is shown."
+      },
+      {
+        "name": "Computers card",
+        "problem": "none",
+        "reason": "The crop holds the whole Computers card: the heading, Primary Mac (Healthy), MacBook 2 (High load), and Box (Offline), each with its meter and session or last-seen line. Nothing beside the card is shown."
+      },
+      {
+        "name": "Quota card",
+        "problem": "none",
+        "reason": "The crop holds the whole Quota card: the heading, the Claude 5 hour and Codex weekly entries, their meters, and their left-with-reset captions with percentages. Nothing beside the card is shown."
+      }
+    ]
+  },
+  "validation": "passed"
+}

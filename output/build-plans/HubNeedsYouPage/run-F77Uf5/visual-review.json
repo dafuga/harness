@@ -1,0 +1,395 @@
+[
+  {
+    "name": "HubNeedsYouPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full page: the overview tiles, search and New task controls, the three project columns with their cards, the Live footer and the Agents chip.",
+    "model": "claude-haiku-5-5",
+    "sha256": "795ac32692658366d47e14c0baeef386bf80eefe7c62c5e691bd4f27c39ab961",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Overview strip",
+    "image": "main-0.png",
+    "elementIds": [
+      "e3",
+      "e7"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Both named tiles are fully shown, Sessions running (7, 4 Claude · 3 Codex) and Needs you (3, Oldest waiting 2h 14m), with their borders intact. The Computers and Quota tiles beside them are not named in the description, so they are not missing.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b28dbba5616e64eadce0d0b9d9a3cb51a719fa2b5aae55050c9e0cacd6b76b27",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Computers summary",
+    "image": "main-1.png",
+    "elementIds": [
+      "e11"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The card is whole: the Computers heading, Primary Mac (Healthy, 4 sessions · 62% load), MacBook 2 (High load, 3 sessions · 91% load), Box (Offline, Last seen 16:40), and the card border.",
+    "model": "claude-haiku-5-5",
+    "sha256": "75626da4324b3a9be9f0a3fa882f2b537ee3ac6e389a30bc943c11c8eac26653",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Quota summary",
+    "image": "main-2.png",
+    "elementIds": [
+      "e41"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole card is visible: the Quota heading, the Claude 5 hour and Codex weekly rows with their bars, the 64% and 22% left lines with reset times, and the card border.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9bc5c09eb8f1aaefb5846c08b02986f11f1be14336167eba0d4c1f743ce47e3e",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Live status line",
+    "image": "main-3.png",
+    "elementIds": [
+      "e335"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The live dot and the full text 'Live · updated 12 seconds ago' are visible with no cut-off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2f6987d4dd45cf4b8dd43456c2bcff6b0edea5b631b7a743eaec4f257eb6a1e4",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Board toolbar",
+    "image": "main-4.png",
+    "elementIds": [
+      "e60"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the project and open-task summary, the Search tasks field, and the New task button, with the whole toolbar row visible and no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1b76e24b794eb2003e6bdf1c7d17abdc843ac5626c780455664c20193f2027f1",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Board lanes",
+    "image": "main-5.png",
+    "elementIds": [
+      "e69"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows all four lane headers (To do 7, In progress 5, Blocked 5 with 3 need you, Done 14 this week) with their counts and nothing outside the lane row.",
+    "model": "claude-haiku-5-5",
+    "sha256": "db57d60f2f1554fe0f3dd347a86338623cda7df64e57e3d5a16483eaeee81ef4",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Project sections",
+    "image": "main-6.png",
+    "elementIds": [
+      "e86",
+      "e202",
+      "e268"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows all three project groups (Harness, Notes app, Shop site) with their headers, counts, and task cards, complete to the bottom edge of the section.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f87cd1de95815f9d863d44cf5d514ae8b682c24449619213d61641c8bb596718",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Agents status button",
+    "image": "main-7.png",
+    "elementIds": [
+      "e337"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole floating pill, including the HC, NC, and ST avatars, the Agents label, and the 3 have questions prompt, with its outline inside the crop.",
+    "model": "claude-haiku-5-5",
+    "sha256": "89e038b5a096c7cebbfe4931313c49ea53a72fc8644635508095071b92af81b5",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e14"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows a complete computer card body: Primary Mac, Healthy, the full load bar, and 4 sessions · 62% load, with nothing cut off inside the card.",
+    "model": "claude-haiku-5-5",
+    "sha256": "54a70475b1776bb1fb7499133a9a0e69cf525a539dd4c5982cbc1919f0790109",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Stat tile",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the full card frame with its label SESSIONS RUNNING, the large 7, and the 4 Claude · 3 Codex caption, with only a small margin.",
+    "model": "claude-haiku-5-5",
+    "sha256": "048d8bea4860059fbd3296ace9ca163584f4f3626d296d4bdb307b1a947b9b1b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Label value pair",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e4",
+      "e5"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the label SESSIONS RUNNING together with its value 7, with no neighbouring card content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f3211e7a155b713c3b835044e4eb19f9e74bfbfcb5f17c05924ac246f8918fda",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Computer card",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e14"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the whole card body: Primary Mac, the Healthy badge, the usage meter, and the 4 sessions · 62% load caption, all within the crop.",
+    "model": "claude-haiku-5-5",
+    "sha256": "54a70475b1776bb1fb7499133a9a0e69cf525a539dd4c5982cbc1919f0790109",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Quota card",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e44"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the full quota card contents: Claude with 5 hour, the usage meter, and the 64% left · resets 21:10 caption.",
+    "model": "claude-haiku-5-5",
+    "sha256": "da32d956db10238096a5bc82c4fcabbd189b17303b123466383dd2c1f2fa6589",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Usage meter",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e20",
+      "e21"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the complete thin bar with its filled portion inside the full-width track and rounded ends, with no count or caption beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "aa117792112ad8317651f7c0d7abd74e24727c26689964ad51fdd9d6355d8ec8",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e19"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole Healthy span at 5x with a small margin. No pill edge is visible, but the span is held whole and the text is not cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "44aa004f8b73fbf4771a5560d15f6b1854e1d4184eb563460f828fbffc4e8860",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Search field",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e63"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full bordered input shows its rounded frame, search icon and the text Search tasks, with a small margin around it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a3405b8e57d449d2da038cb3e29cb191783658388fc27538d3bc3382cc7af75c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "New task button",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e67"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole yellow button is visible with its rounded corners and the full label New task.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5df3192cb5aad05b0c5cb7787ea4aebd682a50a08386b9089bbc19a2806cc553",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Lane heading",
+    "image": "shared-9.png",
+    "elementIds": [
+      "e71"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the status dot, the To do heading and the count 7. The description names the dot and count as parts of this heading, so they are not extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "db9fda34981adf7f90d5d9cfedce4ad7b3adac66cf197b3320c25ee8dbc0ac53",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Project header card",
+    "image": "shared-10.png",
+    "elementIds": [
+      "e87"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The card body shows the Harness name, the 8 open count and the 1 needs you badge, all fully visible with space around them. Nothing beside the card is shown.",
+    "model": "claude-haiku-5-5",
+    "sha256": "169746aee5a341c4eeec6ff3fd1a9ca72782dfebe0a804365647fa7938f167ae",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Task list",
+    "image": "shared-11.png",
+    "elementIds": [
+      "e92"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows all three task rows (Queued #1, Queued #2, and the unscheduled weekly quota row) with their contents, and the list is not cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2522b6fdc286b02ae109600f7e4c2e81a5c4caf342fec3e534ad0aa3711022d7",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Task row",
+    "image": "shared-12.png",
+    "elementIds": [
+      "e94"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows one complete Queued #1 button with its border, queue label, title, and both tag chips.",
+    "model": "claude-haiku-5-5",
+    "sha256": "99278565327e2e6d6e55219960819c1509687f66b29e88b1905cfac73895bd3e",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Attention badge",
+    "image": "shared-13.png",
+    "elementIds": [
+      "e90"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the full pill with its leading diamond icon and the text '1 needs you'.",
+    "model": "claude-haiku-5-5",
+    "sha256": "3b563bf119f5240746c65539385a58bc6cd573ca5a0c09594c52752cd7be4a3f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Tag chip",
+    "image": "shared-14.png",
+    "elementIds": [
+      "e100"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the complete Sol 6.2 pill with its full rounded background and text.",
+    "model": "claude-haiku-5-5",
+    "sha256": "34c1f20ed10945e0a0e7ceac715da92847a907f465f00d16339decdbd0f5e0ef",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Answer action",
+    "image": "shared-15.png",
+    "elementIds": [
+      "e158"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the complete Answer button with its border and label.",
+    "model": "claude-haiku-5-5",
+    "sha256": "97ff7a025f4fd4b9ac83e47892b2e7c8bd58e2a2155337a922619c928e9c2e1f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Agent summary button",
+    "image": "shared-16.png",
+    "elementIds": [
+      "e337"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole pill-shaped button with its rounded left and right edges and small margin. It holds the Agents label, the HC, NC and ST avatars, and the 3 have questions caption, all of which the description names as parts of the button.",
+    "model": "claude-haiku-5-5",
+    "sha256": "89e038b5a096c7cebbfe4931313c49ea53a72fc8644635508095071b92af81b5",
+    "priorFailures": [],
+    "retries": []
+  }
+]

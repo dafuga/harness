@@ -1,0 +1,169 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Generic bordered or filled box that wraps grouped content. It forms the Computers summary and Quota summary boxes and is the base of the stat tiles, computer cards, quota cards and project header cards.",
+      "usedBy": [
+        "Computers summary",
+        "Quota summary",
+        "Stat tile",
+        "Computer card",
+        "Quota card",
+        "Project header card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Stat tile",
+      "description": "Button-sized card, about 192 by 112, with a small label such as Sessions running or Needs you, a large number such as 7 or 3, and a caption such as 4 Claude · 3 Codex or Oldest waiting 2h 14m. Built from the card frame.",
+      "usedBy": [
+        "Overview strip"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label value pair",
+      "description": "Label text shown together with a value text, such as Sessions running with 7 in a stat tile, and the 64% or 22% value with its left · resets caption in a quota card.",
+      "usedBy": [
+        "Stat tile",
+        "Quota card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Computer card",
+      "description": "Card of about 176 by 56 for one computer. Shows the computer name (Primary Mac, MacBook 2, Box), a status badge, a usage meter, and a caption such as 4 sessions · 62% load. Built from the card frame.",
+      "usedBy": [
+        "Computers summary"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Quota card",
+      "description": "Card of about 152 by 56 for one quota window. Shows a service and window label (Claude with 5 hour, Codex with weekly), a usage meter, a percentage value and a left · resets caption. Built from the card frame.",
+      "usedBy": [
+        "Quota summary"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Usage meter",
+      "description": "Thin bar about 8px tall with a fill inside a track, spanning the full width of a computer card or quota card. The count or caption beside it is separate text and not part of the meter.",
+      "usedBy": [
+        "Computer card",
+        "Quota card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small pill about 24px tall with short status text such as Healthy, Offline, High load, Merged, Waiting on App Store review or Waiting on: Offline drafts sync. Some show a small status dot before the text.",
+      "usedBy": [
+        "Computer card",
+        "Task row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Search field",
+      "description": "Text input style box, about 224 by 40, showing the text Search tasks with a search icon. Sits in the board toolbar.",
+      "usedBy": [
+        "Board toolbar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "New task button",
+      "description": "Button about 104 by 40 labeled New task, shown in the board toolbar.",
+      "usedBy": [
+        "Board toolbar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Lane heading",
+      "description": "Heading about 288 wide for each board lane, reading To do, In progress, Blocked or Done, with a small status dot and a count. Blocked adds an attention badge and Done adds a tag chip reading 14 this week.",
+      "usedBy": [
+        "Board lanes"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project header card",
+      "description": "Card of about 152 by 88 at the top of each project block. Shows the project name (Harness, Notes app, Shop site), an open-task count such as 8 open, and an attention badge such as 1 needs you. Built from the card frame.",
+      "usedBy": [
+        "Project sections"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Task list",
+      "description": "Unordered list of task rows, placed under a project header card. Each project block holds several of these lists.",
+      "usedBy": [
+        "Project sections"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Task row",
+      "description": "Button-style row about 288 wide and 72 to 112 tall for one task. Shows the task title, a time or queue text such as Queued #1, ETA 19:40, since Thu or 16:05, tag chips, a status badge or attention badge, and for waiting questions an Answer action after the question text. Repeated inside each task list.",
+      "usedBy": [
+        "Task list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Attention badge",
+      "description": "Pill about 24px tall with a 16px leading icon and text such as Needs you, 3 need you or 1 needs you. Appears in lane headings, project header cards and task rows.",
+      "usedBy": [
+        "Lane heading",
+        "Project header card",
+        "Task row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Tag chip",
+      "description": "Neutral pill about 24px tall naming a model or machine, such as Sol 6.2, Opus 5.5, Fable 5.2, Terra 6.1, Sonnet 5.5, MacBook 2 or Primary Mac. Also shows the 14 this week count in the Done heading.",
+      "usedBy": [
+        "Task row",
+        "Lane heading"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Answer action",
+      "description": "Small action about 72 by 32 labeled Answer, shown in waiting task rows after the question text such as Which layout should it open with?",
+      "usedBy": [
+        "Task row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Agent summary button",
+      "description": "Button about 344 by 48 labeled Agents. Shows a group of three 32px initials avatars (HC, NC, ST) and a caption 3 have questions with an icon.",
+      "usedBy": [
+        "Agents status button"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
