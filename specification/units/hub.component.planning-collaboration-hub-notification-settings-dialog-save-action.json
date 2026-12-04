@@ -9,7 +9,7 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"hub.component.shared-primitives-save-button",
+			"hub.component.shared-primitives-text-button",
 			"reports.component.shared-primitives-atoms-html-div"
 		]
 	},
@@ -26,6 +26,18 @@
 				"name": "HubNotificationSettingsDialogSaveAction.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "HubNotificationSettingsDialogSaveAction.disabled",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "HubNotificationSettingsDialogSaveAction.busy",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			}
 		],
 		"outputs": [
@@ -45,7 +57,7 @@
 	},
 	"dependencies": [
 		{
-			"unit": "hub.component.shared-primitives-save-button",
+			"unit": "hub.component.shared-primitives-text-button",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -1,9 +1,9 @@
 {
 	"schemaVersion": 1,
-	"id": "hub.component.shared-primitives-save-button",
+	"id": "hub.component.shared-primitives-text-button",
 	"kind": "component",
-	"title": "SaveButton",
-	"responsibility": "Owns the SaveButton Svelte component.",
+	"title": "TextButton",
+	"responsibility": "Owns the TextButton Svelte component.",
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"composition": {
@@ -11,21 +11,21 @@
 		"uses": ["reports.component.shared-primitives-atoms-html-button"]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/SaveButton.svelte"],
-		"symbols": ["SaveButton", "example"]
+		"source": ["packages/hub/src/components/shared-primitives/TextButton.svelte"],
+		"symbols": ["TextButton", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "SaveButton.label",
+				"name": "TextButton.label",
 				"type": "string",
 				"required": true
 			}
 		],
 		"outputs": [
 			{
-				"name": "SaveButton",
+				"name": "TextButton",
 				"type": "markup"
 			},
 			{
@@ -47,11 +47,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "packages/hub/src/components/shared-primitives/SaveButton.svelte",
+		"entry": "packages/hub/src/components/shared-primitives/TextButton.svelte",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "packages/hub/src/components/shared-primitives/SaveButton.svelte"
+				"entry": "packages/hub/src/components/shared-primitives/TextButton.svelte"
 			}
 		]
 	},
