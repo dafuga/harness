@@ -10,7 +10,10 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('StatusDotLabel shows its design', () => {
-	const { body } = render(StatusDotLabel, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('StatusDotLabel shows the status word it is given', () => {
+	const blocked = render(StatusDotLabel, { props: { text: 'Blocked' } });
+	expect(visibleText(blocked.body)).toBe('Blocked');
+
+	const inProgress = render(StatusDotLabel, { props: { text: 'In progress' } });
+	expect(visibleText(inProgress.body)).toBe('In progress');
 });
