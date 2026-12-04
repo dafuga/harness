@@ -3228,7 +3228,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0.36523469,
   "inventoryMinutes": 0.02499773958333333,
   "taskBuild": {
@@ -3754,6 +3754,9 @@
           "props": "{ title, summary, scheduleLabel, closeLabel }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/private/tmp/xy6k6y-palette.UwXpLM/.cache/harness/part-tester/HubAgentsPage/run-dAaP4F/sheet.png"
     }
   }
 }
