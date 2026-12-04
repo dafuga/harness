@@ -3399,9 +3399,11 @@
           "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
           "owner": "xy6k6y",
           "branch": "build/s7weq1-status-chip-handoff",
-          "commit": "d3ad9d43fe47eee7c6998a8e59687bcc64c89195"
+          "commit": "d3ad9d43fe47eee7c6998a8e59687bcc64c89195",
+          "state": "reuse"
         },
-        "stages": []
+        "stages": [],
+        "existing": {}
       },
       {
         "name": "Group heading",
