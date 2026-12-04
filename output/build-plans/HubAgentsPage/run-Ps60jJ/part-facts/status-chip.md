@@ -3,10 +3,10 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 
 Look, read from the approved design by script and judged by the shared tester:
 - text "Laptop overloaded" (e51): background var(--hx-color-primary-soft)
-- icon (e52): <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></svg>
+- icon (e52): <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></svg>; 13x13px; colour var(--hx-color-text) = #0d1a26
 - 12px text: "Laptop overloaded"
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
 - this part (e51): 156x34px, background rgb(252,242,212), border 1px solid rgb(250,222,179), radius pill, padding 0px 13px 0px 13px, text rgb(13,26,38) 12px regular
@@ -16,3 +16,4 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-color-primary-soft) = #fcf2d4
 - border: var(--hx-color-warning-line) = #fadeb3 (board #fae4a7)
 - text: var(--hx-color-text) = #0d1a26
+- icon: var(--hx-color-text) = #0d1a26
