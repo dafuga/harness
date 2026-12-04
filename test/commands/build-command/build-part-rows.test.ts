@@ -30,7 +30,9 @@ describe('part rows of the real HubListDetailPage plan, read by script', () => {
 
 	test('a frame several parts compose leaves the crop content to the part it was cropped at', () => {
 		expect(rows('Card frame')).toEqual([]);
-		expect(texts('Progress card')).toContain('5 of 12');
+		// The figure and the word a <small> draws after it are one line: '5 of 12 done'.
+		expect(texts('Progress card')).toContain('5 of 12 done');
+		expect(texts('Progress card')).not.toContain('5 of 12');
 		expect(texts('Page title')).toEqual(texts('Page header'));
 		expect(texts('Count badge')).toEqual(['7']);
 	});
@@ -50,7 +52,8 @@ describe('part rows of the real HubListDetailPage plan, read by script', () => {
 	});
 
 	test('a text is one row: not repeated for its text node, and a lone glyph is an icon', () => {
-		expect(texts('Page header')).toEqual(['Groceries', 'Lists /']);
+		// The heading holds its breadcrumb link: a person reads both on its line.
+		expect(texts('Page header')).toEqual(['Lists / Groceries', 'Lists /']);
 		expect(texts('Remove agent button')).toEqual([]);
 		expect(controls('Remove agent button')).toEqual(['button Remove Family']);
 	});

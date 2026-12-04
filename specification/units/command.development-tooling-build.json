@@ -50,6 +50,7 @@
 			"src/commands/development-tooling/build-command/buildRetry.types.ts",
 			"src/commands/development-tooling/build-command/buildReuse.ts",
 			"src/commands/development-tooling/build-command/buildReuse.types.ts",
+			"src/commands/development-tooling/build-command/buildRowText.ts",
 			"src/commands/development-tooling/build-command/buildScaffoldBrief.ts",
 			"src/commands/development-tooling/build-command/buildShapeBrief.ts",
 			"src/commands/development-tooling/build-command/buildSlotBrief.ts",
@@ -79,12 +80,15 @@
 			"src/commands/development-tooling/build-command/componentRegistryBuild.ts",
 			"src/commands/development-tooling/build-command/componentRegistryConfig.ts",
 			"src/commands/development-tooling/build-command/componentRegistryGit.ts",
+			"src/commands/development-tooling/build-command/componentRegistryImports.ts",
 			"src/commands/development-tooling/build-command/componentRegistryLive.ts",
+			"src/commands/development-tooling/build-command/componentRegistryNeeds.ts",
 			"src/commands/development-tooling/build-command/componentRegistryPlan.ts",
 			"src/commands/development-tooling/build-command/componentRegistryPublish.ts",
 			"src/commands/development-tooling/build-command/componentRegistryRead.ts",
 			"src/commands/development-tooling/build-command/componentRegistryRun.ts",
 			"src/commands/development-tooling/build-command/componentRegistryTable.ts",
+			"src/commands/development-tooling/build-command/componentRegistryTip.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.types.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.ts",
@@ -242,6 +246,9 @@
 			"withLooks",
 			"withDesignLooks",
 			"buildPartRows",
+			"ReadText",
+			"readBefore",
+			"readTexts",
 			"DesignBox",
 			"DesignElement",
 			"PartRoots",
@@ -426,6 +433,13 @@
 			"registryIdentity",
 			"sharedTip",
 			"publishComponent",
+			"importSpecifiers",
+			"importCandidates",
+			"SharedFiles",
+			"PublishNeeds",
+			"pinOf",
+			"unitManifest",
+			"publishNeeds",
 			"refRows",
 			"viewRegistry",
 			"listedTaskBuild",
@@ -462,6 +476,8 @@
 			"PhoneDesign",
 			"phoneClaim",
 			"phoneOwners",
+			"phoneHolds",
+			"phoneShows",
 			"sectionShare",
 			"pageShares",
 			"inspectPlanBoard",
@@ -702,6 +718,8 @@
 			"openPartRenderer",
 			"propLeaves",
 			"swapProps",
+			"lineOwnTexts",
+			"fixedContent",
 			"workerTestArgv",
 			"declaredProps",
 			"previewBuild",
@@ -1277,6 +1295,30 @@
 				"type": "PartRowsInput",
 				"required": true,
 				"description": "Plan parts, their crop root elements, the design tree and the plan's data rows."
+			},
+			{
+				"name": "readBefore.one",
+				"type": "DesignBox",
+				"required": true,
+				"description": "One box of the design tree."
+			},
+			{
+				"name": "readBefore.other",
+				"type": "DesignBox",
+				"required": true,
+				"description": "Another box of the same tree."
+			},
+			{
+				"name": "readBefore.line",
+				"type": "number",
+				"required": true,
+				"description": "The height of one line of text there: the lowest of the boxes being ordered."
+			},
+			{
+				"name": "readTexts.elements",
+				"type": "DesignElement[]",
+				"required": true,
+				"description": "The plan's design tree: elements, and the runs of their own text as rows with tag text."
 			},
 			{
 				"name": "scaffoldTier.kind",
@@ -2516,6 +2558,78 @@
 				"description": "Test hook called after a lost push race."
 			},
 			{
+				"name": "importSpecifiers.text",
+				"type": "string",
+				"required": true,
+				"description": "Text of a source file: a component, a module or a style sheet."
+			},
+			{
+				"name": "importCandidates.from",
+				"type": "string",
+				"required": true,
+				"description": "The importing file, from the repository root."
+			},
+			{
+				"name": "importCandidates.specifier",
+				"type": "string",
+				"required": true,
+				"description": "The import as written."
+			},
+			{
+				"name": "importCandidates.aliases",
+				"type": "Record<string, string>",
+				"required": true,
+				"description": "Aliases of the importer's package, as its svelte.config.js declares them."
+			},
+			{
+				"name": "pinOf.row",
+				"type": "RegistryEntry",
+				"required": true,
+				"description": "An entry of the list."
+			},
+			{
+				"name": "unitManifest.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git in the checkout."
+			},
+			{
+				"name": "unitManifest.commit",
+				"type": "string",
+				"required": true,
+				"description": "Commit to read."
+			},
+			{
+				"name": "unitManifest.target",
+				"type": "string",
+				"required": true,
+				"description": "A component's file, from the repository root."
+			},
+			{
+				"name": "publishNeeds.git",
+				"type": "GitAdapter",
+				"required": true,
+				"description": "Git in the checkout."
+			},
+			{
+				"name": "publishNeeds.config",
+				"type": "RegistryConfig",
+				"required": true,
+				"description": "List settings."
+			},
+			{
+				"name": "publishNeeds.pass",
+				"type": "{ entry: RegistryEntry; source: string }",
+				"required": true,
+				"description": "The EXISTING entry and the commit that holds the passed files."
+			},
+			{
+				"name": "publishNeeds.tip",
+				"type": "string",
+				"required": true,
+				"description": "Commit the shared branch is at."
+			},
+			{
 				"name": "refRows.git",
 				"type": "GitAdapter",
 				"required": true,
@@ -2835,6 +2949,30 @@
 				"type": "ContractRow[]",
 				"required": true,
 				"description": "The phone artboard's rows."
+			},
+			{
+				"name": "phoneHolds.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "Rows of the phone artboard, in the order read."
+			},
+			{
+				"name": "phoneHolds.value",
+				"type": "string",
+				"required": true,
+				"description": "A desktop text."
+			},
+			{
+				"name": "phoneShows.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "Rows of the phone artboard, in the order read."
+			},
+			{
+				"name": "phoneShows.row",
+				"type": "ContractRow",
+				"required": true,
+				"description": "A desktop row, with the runs of its own text when it is a line with elements drawn in it."
 			},
 			{
 				"name": "sectionShare.part",
@@ -4769,6 +4907,42 @@
 				"description": "Example values the example render showed."
 			},
 			{
+				"name": "lineOwnTexts.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "A part's fixed rows."
+			},
+			{
+				"name": "fixedContent.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "A part's fixed rows."
+			},
+			{
+				"name": "fixedContent.own",
+				"type": "{ id: string; value: string }[]",
+				"required": true,
+				"description": "The own texts of its lines, as lineOwnTexts gives them."
+			},
+			{
+				"name": "fixedContent.from",
+				"type": "number",
+				"required": true,
+				"description": "How many loose values were looked for before those own texts."
+			},
+			{
+				"name": "fixedContent.after",
+				"type": "PageSight",
+				"required": true,
+				"description": "What the swap render shows."
+			},
+			{
+				"name": "fixedContent.viewport",
+				"type": "string",
+				"required": true,
+				"description": "The size of that render, as width x height."
+			},
+			{
 				"name": "workerTestArgv.test",
 				"type": "string",
 				"required": true,
@@ -6232,6 +6406,58 @@
 						"name": "buildPartRows",
 						"type": "BuildRows",
 						"description": "Contract rows for every part: visible texts and named controls under its crop roots, data rows attached by cited element id, slots and frames."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readBefore",
+				"inputs": [
+					{
+						"name": "readBefore.one",
+						"type": "DesignBox",
+						"required": true,
+						"description": "One box of the design tree."
+					},
+					{
+						"name": "readBefore.other",
+						"type": "DesignBox",
+						"required": true,
+						"description": "Another box of the same tree."
+					},
+					{
+						"name": "readBefore.line",
+						"type": "number",
+						"required": true,
+						"description": "The height of one line of text there: the lowest of the boxes being ordered."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readBefore",
+						"type": "boolean | undefined",
+						"description": "True when the first box is read before the other, false when after, undefined when the boxes give no order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readTexts",
+				"inputs": [
+					{
+						"name": "readTexts.elements",
+						"type": "DesignElement[]",
+						"required": true,
+						"description": "The plan's design tree: elements, and the runs of their own text as rows with tag text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTexts",
+						"type": "Map<string, ReadText>",
+						"description": "By element id, the line a person reads at each element with elements drawn in its lines, and the runs of its own text; no entry where its own text is all of it or the order is not sure."
 					}
 				],
 				"errors": [],
@@ -8356,7 +8582,7 @@
 					{
 						"name": "flipPassed",
 						"type": "unknown",
-						"description": "Resolves when each component this page planned and built is written to the list as EXISTING with its pin."
+						"description": "Resolves when each component this page planned and built is written to the list as EXISTING with its pin; one the list refuses, such as one that imports a file the shared branch would lack, keeps the one-line reason on its part and in a tracker note."
 					}
 				],
 				"errors": [],
@@ -8848,8 +9074,150 @@
 				"outputs": [
 					{
 						"name": "publishComponent",
-						"type": "Promise<{ published: boolean; commit?: string; tries: number }>",
-						"description": "Whether the component's own files and its entry were pushed to the shared branch, the commit, and the tries used; never forced."
+						"type": "Promise<{ published: boolean; commit?: string; tries: number; reason?: string }>",
+						"description": "Whether the component's own files with its unit manifest, the imported components the shared branch lacked and its entry were pushed, the commit of its own files, and the tries used; never forced. With a reason, an import was neither on the shared branch nor EXISTING in the list and nothing was pushed."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "importSpecifiers",
+				"inputs": [
+					{
+						"name": "importSpecifiers.text",
+						"type": "string",
+						"required": true,
+						"description": "Text of a source file: a component, a module or a style sheet."
+					}
+				],
+				"outputs": [
+					{
+						"name": "importSpecifiers",
+						"type": "string[]",
+						"description": "Every module the file imports or re-exports from, once each and as written, without a ?query: static and dynamic imports and a style's @import; none from a comment."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "importCandidates",
+				"inputs": [
+					{
+						"name": "importCandidates.from",
+						"type": "string",
+						"required": true,
+						"description": "The importing file, from the repository root."
+					},
+					{
+						"name": "importCandidates.specifier",
+						"type": "string",
+						"required": true,
+						"description": "The import as written."
+					},
+					{
+						"name": "importCandidates.aliases",
+						"type": "Record<string, string>",
+						"required": true,
+						"description": "Aliases of the importer's package, as its svelte.config.js declares them."
+					}
+				],
+				"outputs": [
+					{
+						"name": "importCandidates",
+						"type": "string[]",
+						"description": "The repository files the import may name, the path as written first, then with each ending an import may leave out; empty for a package or a framework module."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "pinOf",
+				"inputs": [
+					{
+						"name": "pinOf.row",
+						"type": "RegistryEntry",
+						"required": true,
+						"description": "An entry of the list."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pinOf",
+						"type": "string",
+						"description": "The entry's pin as a person reads it: branch@short commit."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "unitManifest",
+				"inputs": [
+					{
+						"name": "unitManifest.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git in the checkout."
+					},
+					{
+						"name": "unitManifest.commit",
+						"type": "string",
+						"required": true,
+						"description": "Commit to read."
+					},
+					{
+						"name": "unitManifest.target",
+						"type": "string",
+						"required": true,
+						"description": "A component's file, from the repository root."
+					}
+				],
+				"outputs": [
+					{
+						"name": "unitManifest",
+						"type": "Promise<string | undefined>",
+						"description": "Path of the one unit manifest whose owned sources hold the file at that commit; undefined when no unit owns it there."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "publishNeeds",
+				"inputs": [
+					{
+						"name": "publishNeeds.git",
+						"type": "GitAdapter",
+						"required": true,
+						"description": "Git in the checkout."
+					},
+					{
+						"name": "publishNeeds.config",
+						"type": "RegistryConfig",
+						"required": true,
+						"description": "List settings."
+					},
+					{
+						"name": "publishNeeds.pass",
+						"type": "{ entry: RegistryEntry; source: string }",
+						"required": true,
+						"description": "The EXISTING entry and the commit that holds the passed files."
+					},
+					{
+						"name": "publishNeeds.tip",
+						"type": "string",
+						"required": true,
+						"description": "Commit the shared branch is at."
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishNeeds",
+						"type": "Promise<PublishNeeds>",
+						"description": "The component's own files with its unit manifest, and the imported components the shared branch lacks, each from its pin and the deepest first; or the one-line reason not to publish when an import is neither on the shared branch nor an EXISTING component whose pin can be fetched."
 					}
 				],
 				"errors": [],
@@ -9517,6 +9885,58 @@
 						"name": "phoneOwners",
 						"type": "unknown",
 						"description": "For each phone row, the names of the sections that own it; empty when unrelated sections claim it alike."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneHolds",
+				"inputs": [
+					{
+						"name": "phoneHolds.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "Rows of the phone artboard, in the order read."
+					},
+					{
+						"name": "phoneHolds.value",
+						"type": "string",
+						"required": true,
+						"description": "A desktop text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneHolds",
+						"type": "boolean",
+						"description": "True when one phone row holds the text, or its words stand in the phone texts one after another."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneShows",
+				"inputs": [
+					{
+						"name": "phoneShows.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "Rows of the phone artboard, in the order read."
+					},
+					{
+						"name": "phoneShows.row",
+						"type": "ContractRow",
+						"required": true,
+						"description": "A desktop row, with the runs of its own text when it is a line with elements drawn in it."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneShows",
+						"type": "boolean",
+						"description": "True when the phone rows hold the row, or every run of its own text."
 					}
 				],
 				"errors": [],
@@ -13805,6 +14225,70 @@
 						"name": "swapProps",
 						"type": "unknown",
 						"description": "The props with each shown text and number replaced by its own marker, and the list of markers."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "lineOwnTexts",
+				"inputs": [
+					{
+						"name": "lineOwnTexts.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "A part's fixed rows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "lineOwnTexts",
+						"type": "{ id: string; value: string }[]",
+						"description": "The own text of each text row that also holds the text of elements drawn in its line, once an element."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "fixedContent",
+				"inputs": [
+					{
+						"name": "fixedContent.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "A part's fixed rows."
+					},
+					{
+						"name": "fixedContent.own",
+						"type": "{ id: string; value: string }[]",
+						"required": true,
+						"description": "The own texts of its lines, as lineOwnTexts gives them."
+					},
+					{
+						"name": "fixedContent.from",
+						"type": "number",
+						"required": true,
+						"description": "How many loose values were looked for before those own texts."
+					},
+					{
+						"name": "fixedContent.after",
+						"type": "PageSight",
+						"required": true,
+						"description": "What the swap render shows."
+					},
+					{
+						"name": "fixedContent.viewport",
+						"type": "string",
+						"required": true,
+						"description": "The size of that render, as width x height."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fixedContent",
+						"type": "RowFailure[]",
+						"description": "A swap failure for each row still shown, and for the own text still shown of a line that is gone."
 					}
 				],
 				"errors": [],

@@ -3,7 +3,7 @@ import type { ShellFields } from './buildLayoutRows.types';
 import type { ReadRows } from './buildLookGate.types';
 import type { PlanPart } from './buildTask.types';
 import type { PartIcon } from './part-tester/partIcon.types';
-import type { PictureFacts } from './part-tester/partPicture.types';
+import type { InnerContent, PictureFacts } from './part-tester/partPicture.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
 import type { ColourToken, RootStyle, StyleFacts } from './part-tester/partStyle.types';
 import type { DesignBox, DesignElement, PartRoots } from './designElement.types';
@@ -18,6 +18,11 @@ export interface ContractRow {
 	role?: string;
 	/** The example value the design shows: the text, or the control's accessible name. */
 	value: string;
+	/**
+	 * A text that holds the text of elements drawn in its lines: the runs of the element's own
+	 * text between them, as the design tree lists them.
+	 */
+	runs?: string[];
 	/** Where the design draws it on the desktop artboard. */
 	box: DesignBox;
 	/** Names of the plan's data rows that cite this element. */
@@ -170,6 +175,8 @@ export interface PartRows extends PartFields, PartLookFacts, ShellFields {
 	colours?: ColourToken[];
 	/** Why the build fixed no design picture for the part: unproven, it never passes. */
 	unpictured?: string;
+	/** Where the crop draws the content of the part's one painted box; none when it has none. */
+	inner?: InnerContent;
 	/** A part without a box, the page: the box of the design element that holds all its rows. */
 	region?: DesignBox;
 	/**
