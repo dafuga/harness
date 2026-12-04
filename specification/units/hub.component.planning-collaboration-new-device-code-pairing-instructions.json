@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-new-device-code-pairing-instructions",
+	"uid": "u_ieiek35ozv",
 	"kind": "component",
 	"title": "NewDeviceCodePairingInstructions",
-	"responsibility": "Owns the NewDeviceCodePairingInstructions Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows instructions for entering a pairing code on a device the user already uses.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -20,22 +21,25 @@
 		"symbols": ["NewDeviceCodePairingInstructions", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "NewDeviceCodePairingInstructions.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Caller-supplied instructions displayed beneath the pairing controls."
 			}
 		],
 		"outputs": [
 			{
 				"name": "NewDeviceCodePairingInstructions",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders the instructions as a paragraph that wraps at phone widths."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "{ text: string }",
+				"description": "Synthetic instructions for the component preview."
 			}
 		],
 		"errors": [],

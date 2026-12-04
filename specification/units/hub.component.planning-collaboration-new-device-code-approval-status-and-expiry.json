@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-new-device-code-approval-status-and-expiry",
+	"uid": "u_flxy4ebao6",
 	"kind": "component",
 	"title": "NewDeviceCodeApprovalStatusAndExpiry",
-	"responsibility": "Owns the NewDeviceCodeApprovalStatusAndExpiry Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the caller-supplied device approval status and code expiry text beside a decorative waiting indicator.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -23,27 +24,31 @@
 		"symbols": ["NewDeviceCodeApprovalStatusAndExpiry", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "NewDeviceCodeApprovalStatusAndExpiry.statusText",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Status message shown beside the waiting indicator."
 			},
 			{
 				"name": "NewDeviceCodeApprovalStatusAndExpiry.countdownText",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Formatted expiry message supplied by the caller."
 			}
 		],
 		"outputs": [
 			{
 				"name": "NewDeviceCodeApprovalStatusAndExpiry",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders the status and expiry side by side at desktop width and stacked at phone width."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "{ statusText: string; countdownText: string }",
+				"description": "Synthetic status and expiry text for the component preview."
 			}
 		],
 		"errors": [],
