@@ -371,7 +371,7 @@
 		height: var(--hx-space-32);
 		border: var(--hx-border-thin) solid var(--hx-color-ask-line);
 		border-radius: var(--hx-radius-small);
-		background: var(--hx-color-ask);
+		background: var(--hx-color-primary-soft);
 		color: var(--hx-color-ask-head);
 	}
 	.page-header[data-variant='notification-settings'] .page-header-title {
