@@ -62,6 +62,8 @@ const shellPart = (name: string, file: string) => [name, `shared-primitives/${fi
 export const proofSideShell = shellPart('Proof side shell', 'ProofSideShell.svelte');
 export const proofFrame = shellPart('Proof frame', 'ProofFrame.svelte');
 export const proofTabBar = shellPart('Proof tab bar', 'ProofTabBar.svelte');
+/** The same bar as today's plans have it: on the phone artboard, with no slot. */
+export const proofPlainTabBar = shellPart('Proof plain tab bar', 'ProofTabBar.svelte');
 export const frameProps = { title: 'Scheduled' };
 export const tabProps = { tabs: ['Home', 'Tasks'].map((label) => ({ label, href: `#${label}` })) };
 const phone = { width: 390, height: 600 };
@@ -98,17 +100,21 @@ async function slotParts(root: string, side: Awaited<ReturnType<typeof cut>>['bo
 	const slot = (name: string, [x, y, width, height]: number[]) => ({
 		shell: { name, box: { x, y, width, height }, ...derived }
 	});
+	// Each part of another artboard names the render its crop was cut from, as the build fixes it.
+	const tabBar = {
+		...{ box: bar.box, view: phone, picture: 'proof-tabbar.png' },
+		rows: ['Home', 'Tasks'].flatMap((name) => linkOf(bar, name)),
+		board: { html: 'artboard-1.html', viewport: phone }
+	};
 	const parts = [
 		{ part: proofSideShell[0], box: side, ...slot('page-content', [200, 0, 600, 600]) },
 		{
 			...{ part: proofFrame[0], box: frame.box, rows: [textOf(frame, 'Scheduled')] },
-			...{ picture: 'proof-frame.png', ...slot('dialog-body', [401, 60, 399, 540]) }
+			...{ picture: 'proof-frame.png', ...slot('dialog-body', [401, 60, 399, 540]) },
+			board: { html: 'artboard-2.html', viewport: view }
 		},
-		{
-			...{ part: proofTabBar[0], box: bar.box, view: phone },
-			rows: ['Home', 'Tasks'].flatMap((name) => linkOf(bar, name)),
-			...{ picture: 'proof-tabbar.png', ...slot('page-content', [0, 0, 390, 544]) }
-		}
+		{ ...tabBar, part: proofTabBar[0], ...slot('page-content', [0, 0, 390, 544]) },
+		{ ...tabBar, part: proofPlainTabBar[0] }
 	];
 	const crops = [
 		{ file: 'proof-frame.png', ...frame.at, bytes: frame.crop },
@@ -150,6 +156,11 @@ export async function planProofShell(root: string) {
 	const fixed = { parts, page: [], viewport: view, read: readProof };
 	writeFileSync(join(plan, 'proof-sidebar.png'), seen.crop);
 	for (const crop of slotted.crops) writeFileSync(join(plan, crop.file), crop.bytes);
+	// The plan's saved render is the desktop artboard; the phone's and the dialog's lie beside it.
+	const boards = [shellArtboard, tabArtboard, frameArtboard];
+	boards.forEach((html, index) => writeFileSync(join(plan, `artboard-${index}.html`), html));
+	const render = { html: 'artboard-0.html', viewport: view };
+	writeFileSync(join(plan, 'artboard-render.json'), JSON.stringify(render));
 	const crops = slotted.crops.map(({ file, x, y }) => ({ file, x, y }));
 	writeFileSync(
 		join(plan, 'run.json'),
