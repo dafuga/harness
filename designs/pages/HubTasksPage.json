@@ -2,18 +2,18 @@
   "version": 1,
   "page": "HubTasksPage",
   "decision": "approved",
-  "approvalItem": "ex5yh1g1nn",
-  "revision": "a24558144ced33ecf69feeb7d387a1e35fa164f7",
+  "approvalItem": "6vbknxx5y0",
+  "revision": "9ccabdc96095a336e6f907972d31b7f13e05aefa",
   "artboards": [
     {
-      "name": "Tasks: desktop",
-      "path": "designs/hub-drawn-pages/TasksDesktop.html",
-      "blob": "167ca06cb5bf596f349345ba32fc587d28f54b34"
+      "name": "Tasks Board desktop",
+      "path": "designs/hub-tasks-page/Desktop.html",
+      "blob": "264b1f180b35347a7a67d8aeb24e59d27730d2d1"
     },
     {
-      "name": "Tasks: phone",
-      "path": "designs/hub-drawn-pages/TasksPhone.html",
-      "blob": "3ec5fc71f7bc334eabaf3c5b516687440fc7286c"
+      "name": "Tasks Board phone",
+      "path": "designs/hub-tasks-page/Phone.html",
+      "blob": "6263f24ca5b6b7124f3eac95a66b8e36f8b1dea7"
     }
   ],
   "library": []
