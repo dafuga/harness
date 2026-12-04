@@ -9,8 +9,8 @@ import { taskWrites } from './taskClaim';
 import { formatTaskWrites } from './formatTaskWrites';
 import { runTaskCheck } from './taskCheck';
 
-/** The first check plus at most three repair turns. */
-const maxCheckRounds = 4;
+/** One check per attempt: the part loop already gives the single allowed Haiku retry. */
+const maxCheckRounds = 1;
 
 /** Continue the completed provider session after a failed check, within the same attempt. */
 export async function taskCheckLoop(

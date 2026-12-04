@@ -56,7 +56,9 @@ async function runWavesWithRequeue(run: TaskRun, scope: BuildPart[], waves: Buil
 			if (ready.length && !(await buildWave(run, ready, label))) return;
 		}
 		if (run.stopped || scope.every(built)) return;
-		const children = await requeueBlamedChildren(run, scope, requeued);
+		const children = process.env.HARNESS_BUILD_NO_REQUEUE
+			? []
+			: await requeueBlamedChildren(run, scope, requeued);
 		if (!children.length) return;
 		const names = children.map((child) => child.name).join(', ');
 		await note(run, `[build:${run.receipt.item}] requeued ${names} after page tester failed`);
