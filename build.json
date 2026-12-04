@@ -3326,7 +3326,8 @@
         "module": "hub.component.shared-primitives-social-sign-in-button",
         "registered": "11af310e114c09a30facee41f98f792010aadbc0",
         "scaffold": "atomic",
-        "checkpoint": "4575b9cf186995fc958c44d3f6b1ce1e928e1822"
+        "checkpoint": "4575b9cf186995fc958c44d3f6b1ce1e928e1822",
+        "landed": "a0d02630304b7f857c11b762ddadc93e2184a404"
       },
       {
         "name": "Harness logo",
@@ -3398,7 +3399,8 @@
         "module": "hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text",
         "registered": "11af310e114c09a30facee41f98f792010aadbc0",
         "scaffold": "atomic",
-        "checkpoint": "700214a41990c5c0e10d4adc880867366a8e05ac"
+        "checkpoint": "700214a41990c5c0e10d4adc880867366a8e05ac",
+        "landed": "a0d02630304b7f857c11b762ddadc93e2184a404"
       },
       {
         "name": "HubSignInPage",
