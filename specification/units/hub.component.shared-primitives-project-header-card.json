@@ -1,0 +1,100 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-project-header-card",
+	"uid": "u_otd5px67ye",
+	"kind": "component",
+	"title": "ProjectHeaderCard",
+	"responsibility": "Summarizes a project’s open tasks and attention count in the Needs You view.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-attention-badge",
+			"hub.component.shared-primitives-card-frame",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/ProjectHeaderCard.svelte"],
+		"symbols": ["ProjectHeaderCard", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ProjectHeaderCard.name",
+				"type": "string",
+				"required": true,
+				"description": "Name of the project shown at the top of the card."
+			},
+			{
+				"name": "ProjectHeaderCard.openText",
+				"type": "string",
+				"required": true,
+				"description": "Caller-formatted summary of the project's open tasks."
+			},
+			{
+				"name": "ProjectHeaderCard.attentionText",
+				"type": "string",
+				"required": true,
+				"description": "Caller-formatted attention summary displayed in the badge."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ProjectHeaderCard",
+				"type": "markup",
+				"description": "A project name and open-task count followed by the shared attention badge."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The Harness project summary from the approved Needs You design."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-attention-badge",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-card-frame",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/ProjectHeaderCard.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/ProjectHeaderCard.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

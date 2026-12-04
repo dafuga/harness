@@ -1,0 +1,82 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-history-entry-row",
+	"uid": "u_rtfs3skx4o",
+	"kind": "component",
+	"title": "HistoryEntryRow",
+	"responsibility": "Displays Task Detail history as timestamped events in the caller’s order.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-label-value-pair",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/HistoryEntryRow.svelte"],
+		"symbols": ["HistoryEntryRow", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HistoryEntryRow.entries",
+				"type": "{ time: string; text: string }[]",
+				"required": true,
+				"description": "History entries containing the display timestamp and event description."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HistoryEntryRow",
+				"type": "markup",
+				"description": "A list of history entries, each rendered with the shared label and value pair."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Three timestamped events from the approved Task Detail design."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-label-value-pair",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/HistoryEntryRow.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/HistoryEntryRow.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

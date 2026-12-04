@@ -1,0 +1,68 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-duplicate-count-tag",
+	"uid": "u_2jd2po6xe5",
+	"kind": "component",
+	"title": "DuplicateCountTag",
+	"responsibility": "Displays the duplicate-merge summary on a Blockers row.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-span"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/DuplicateCountTag.svelte"],
+		"symbols": ["DuplicateCountTag", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "DuplicateCountTag.text",
+				"type": "string",
+				"required": true,
+				"description": "Formatted count of duplicates merged into the blocker."
+			}
+		],
+		"outputs": [
+			{
+				"name": "DuplicateCountTag",
+				"type": "markup",
+				"description": "An inline tag containing the supplied merge summary."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The approved example for two merged duplicates."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/DuplicateCountTag.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/DuplicateCountTag.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

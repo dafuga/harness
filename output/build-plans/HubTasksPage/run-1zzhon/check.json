@@ -1,0 +1,432 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubTasksPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full page is visible with header stats, computers, quota, filter chips, all four columns, and the live footer. Merged and PR #447 are design-clipped text, not a crop fault.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a38bfe45cb520bf6539ac30de639cf9076caa6a2f8ef8eb96db33b5f4e7981ff",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Overview counts",
+      "image": "main-0.png",
+      "elementIds": [
+        "e3",
+        "e7"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows exactly the two stat buttons, Sessions running (7, 4 Claude · 3 Codex) and Needs you (3, Oldest waiting 2h 14m), with their borders intact and no neighbouring parts.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b28dbba5616e64eadce0d0b9d9a3cb51a719fa2b5aae55050c9e0cacd6b76b27",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Computers panel",
+      "image": "main-1.png",
+      "elementIds": [
+        "e11"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Whole Computers panel is shown with its heading, Primary Mac, MacBook 2, and Box rows (Offline, Last seen 16:40), and the card's bottom border is visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "75626da4324b3a9be9f0a3fa882f2b537ee3ac6e389a30bc943c11c8eac26653",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Quota panel",
+      "image": "main-2.png",
+      "elementIds": [
+        "e41"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Whole Quota panel is shown with its heading, Claude 5 hour and Codex weekly windows, both progress bars, and their captions, with the card border intact.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9bc5c09eb8f1aaefb5846c08b02986f11f1be14336167eba0d4c1f743ce47e3e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project filter chips",
+      "image": "main-3.png",
+      "elementIds": [
+        "e61",
+        "e63",
+        "e65",
+        "e67"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "All four filter chips are fully visible (All projects 17, Harness 8, Notes app 5, Shop site 4) with no other content beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9d049ad3ee5aa60aa4ccc49883da1064ffd912512a2bb84b3c28c121831b8e28",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Task search",
+      "image": "main-4.png",
+      "elementIds": [
+        "e70"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full search field with the placeholder Search tasks and the search icon, with no other parts beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a3405b8e57d449d2da038cb3e29cb191783658388fc27538d3bc3382cc7af75c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "New task button",
+      "image": "main-5.png",
+      "elementIds": [
+        "e74"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete yellow New task button with its label and nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5df3192cb5aad05b0c5cb7787ea4aebd682a50a08386b9089bbc19a2806cc553",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Task board columns",
+      "image": "main-6.png",
+      "elementIds": [
+        "e77",
+        "e80",
+        "e116",
+        "e119",
+        "e166",
+        "e172",
+        "e228",
+        "e231"
+      ],
+      "separate": true,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "All four columns (To do 7, In progress 5, Blocked 5, Done 14 this week) are visible with their cards. The cut-off Done card at the bottom is clipped by the design, and the 3 need you chip sits inside the Blocked column, so it is part of the section.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1de0e3254e82c6caf17fc8511d517551637d136b410e4845622ff737f5ef0d08",
+      "priorFailures": [
+        "extra: Crop shows all four columns, but it also includes the Show 3 more and Show 9 more from this week buttons at the bottom, which belong to the separate Show more controls part."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Show more controls",
+      "image": "main-7.png",
+      "elementIds": [
+        "e114",
+        "e287"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows both Show 3 more and Show 9 more from this week buttons whole, with the gap between them as allowed.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5d8c6119f65f5214848fdbfc7e667256108c443861568b7a07162b5ec3113c45",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Live status line",
+      "image": "main-8.png",
+      "elementIds": [
+        "e288"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full status text Live · updated 12 seconds ago with its live indicator dot, uncut.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2f6987d4dd45cf4b8dd43456c2bcff6b0edea5b631b7a743eaec4f257eb6a1e4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Agents dock",
+      "image": "main-9.png",
+      "elementIds": [
+        "e290"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full pill with its rounded edges, the HC/NC/ST avatars, the Agents button label, and the 3 have questions badge. Nothing is cut off by the crop. No chevron is drawn, but that is a design gap, not a crop fault.",
+      "model": "claude-haiku-5-5",
+      "sha256": "89e038b5a096c7cebbfe4931313c49ea53a72fc8644635508095071b92af81b5",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e11"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows one intact bordered box around the Computers entries. That is a representative instance of a card frame, which suffices because the row is not marked as a section.",
+      "model": "claude-haiku-5-5",
+      "sha256": "75626da4324b3a9be9f0a3fa882f2b537ee3ac6e389a30bc943c11c8eac26653",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Count tile",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop holds the whole tile with its border: the Sessions running label, the 7 value, and the 4 Claude · 3 Codex caption. Nothing extra is shown.",
+      "model": "claude-haiku-5-5",
+      "sha256": "048d8bea4860059fbd3296ace9ca163584f4f3626d296d4bdb307b1a947b9b1b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Computers card",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e11"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop holds the whole Computers card: the heading, Primary Mac (Healthy), MacBook 2 (High load), and Box (Offline), each with its meter and session or last-seen line. Nothing beside the card is shown.",
+      "model": "claude-haiku-5-5",
+      "sha256": "75626da4324b3a9be9f0a3fa882f2b537ee3ac6e389a30bc943c11c8eac26653",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Quota card",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e41"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop holds the whole Quota card: the heading, the Claude 5 hour and Codex weekly entries, their meters, and their left-with-reset captions with percentages. Nothing beside the card is shown.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9bc5c09eb8f1aaefb5846c08b02986f11f1be14336167eba0d4c1f743ce47e3e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-4.png",
+      "elementIds": [
+        "t81"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The crop holds only the To do heading text, fully visible with margin. Its count 7 is outside the crop, as the part requires.",
+      "model": "claude-haiku-5-5",
+      "sha256": "91c4b77cf9020dafdbacfeb5937538d73957e72974aa4b810a1abce450fbbee5",
+      "priorFailures": [
+        "extra: The crop shows the 'To do' heading plus the separate count span '7' beside it. The count is not part of the heading, so it is extra."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Label value pair",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e4",
+        "e5"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full label 'SESSIONS RUNNING' and its value '7' with nothing cut off and no extra content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f3211e7a155b713c3b835044e4eb19f9e74bfbfcb5f17c05924ac246f8918fda",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Tag chip",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e19"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole 'Healthy' status word with no clipping, and it contains only that label.",
+      "model": "claude-haiku-5-5",
+      "sha256": "44aa004f8b73fbf4771a5560d15f6b1854e1d4184eb563460f828fbffc4e8860",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Usage meter",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e20",
+        "e21"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete track with rounded ends and the blue fill inside it, with no percentage or caption beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "aa117792112ad8317651f7c0d7abd74e24727c26689964ad51fdd9d6355d8ec8",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Filter pill",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e61"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole pill with its border on both ends. The count 17 is part of the pill as the description draws it, so it is not extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b6d7a5d75538fd5df196707e822b29b09e8cf5972f93f9dc728404cd40480672",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Search input",
+      "image": "shared-9.png",
+      "elementIds": [
+        "e70"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole search box with the magnifier icon and the Search tasks text, with margin on all sides.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a3405b8e57d449d2da038cb3e29cb191783658388fc27538d3bc3382cc7af75c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Add button",
+      "image": "shared-10.png",
+      "elementIds": [
+        "e74"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete yellow New task button with its full rounded edges and label.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5df3192cb5aad05b0c5cb7787ea4aebd682a50a08386b9089bbc19a2806cc553",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Show more button",
+      "image": "shared-11.png",
+      "elementIds": [
+        "e114"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the centered Show 3 more label across the full width, with no clipping. The button has no visible fill, so its extent is the label area plus surrounding margin.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c680fa3999770b351ddb9533ae364c87fd02267e136645b9757c47ffd1cde74c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Task list",
+      "image": "shared-12.png",
+      "elementIds": [
+        "e80"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full stack of task cards from the top edge to the bottom edge of the last card, with no clipped items and no column header beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "850937336d5b39d7647fbf010253a0abde9d3c0a2903bd678b754fe5dff0104f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Task item",
+      "image": "shared-13.png",
+      "elementIds": [
+        "e82"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows one complete task card with its border, top line (Harness, Queued #1), title, and tag line (Sol 6.2, MacBook 2) fully inside the frame.",
+      "model": "claude-haiku-5-5",
+      "sha256": "86852aaf272e7b1396850785bd6a8e910868cb0ad0cd494bd167102569463997",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Agent launcher button",
+      "image": "shared-14.png",
+      "elementIds": [
+        "e290"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Both rounded ends of the button are visible, and the three avatars, the Agents label and the 3 have questions chip all sit inside the crop. The 16px trailing icon is not visible, but nothing of the button is cut off at the crop edge.",
+      "model": "claude-haiku-5-5",
+      "sha256": "89e038b5a096c7cebbfe4931313c49ea53a72fc8644635508095071b92af81b5",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Initials avatar",
+      "image": "shared-15.png",
+      "elementIds": [
+        "e292"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full circular avatar with its border and the HC initials is inside the crop, with a small margin around it. No neighbouring avatar or label is shown beyond faint edge noise.",
+      "model": "claude-haiku-5-5",
+      "sha256": "bcb8e7b69b3e47e09888765b1b988f41662e43e77c31f86a4d1a52b96d840466",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 27,
+  "layout": 0,
+  "main": 11,
+  "shared": 16,
+  "behaviors": 9,
+  "chargedAttempts": 12
+}

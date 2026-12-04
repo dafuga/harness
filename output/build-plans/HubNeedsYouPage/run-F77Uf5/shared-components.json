@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "page": "HubNeedsYouPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubNeedsYouPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Overview strip",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Computers summary",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Quota summary",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Live status line",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Board toolbar",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Board lanes",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Project sections",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Agents status button",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Stat tile",
+      "component": "StatTile",
+      "target": "packages/hub/src/components/shared-primitives/StatTile.svelte",
+      "owner": "HubNeedsYouPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Label value pair",
+      "component": "LabelValuePair",
+      "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Computer card",
+      "component": "ComputerCard",
+      "target": "packages/hub/src/components/shared-primitives/ComputerCard.svelte",
+      "owner": "HubNeedsYouPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Quota card",
+      "component": "QuotaCard",
+      "target": "packages/hub/src/components/shared-primitives/QuotaCard.svelte",
+      "owner": "HubTasksPage",
+      "mark": "reuse-planned"
+    },
+    {
+      "part": "Usage meter",
+      "component": "UsageMeter",
+      "target": "packages/hub/src/components/shared-primitives/UsageMeter.svelte",
+      "owner": "HubTasksPage",
+      "mark": "reuse-planned"
+    },
+    {
+      "part": "Status badge",
+      "component": "StatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+      "owner": "xsfsb8",
+      "mark": "reuse-existing",
+      "branch": "share/xsfsb8-status-badge-metadata",
+      "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+    },
+    {
+      "part": "Search field",
+      "component": "SearchField",
+      "target": "packages/hub/src/components/shared-primitives/SearchField.svelte",
+      "owner": "HubNeedsYouPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "New task button",
+      "component": "NewTaskButton",
+      "target": "packages/hub/src/components/shared-primitives/NewTaskButton.svelte",
+      "owner": "HubNeedsYouPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Lane heading",
+      "component": "LaneHeading",
+      "target": "packages/hub/src/components/shared-primitives/LaneHeading.svelte",
+      "owner": "HubNeedsYouPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Project header card",
+      "component": "ProjectHeaderCard",
+      "target": "packages/hub/src/components/shared-primitives/ProjectHeaderCard.svelte",
+      "owner": "HubNeedsYouPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Task list",
+      "component": "TaskList",
+      "target": "packages/hub/src/components/shared-primitives/TaskList.svelte",
+      "owner": "HubTasksPage",
+      "mark": "reuse-planned"
+    },
+    {
+      "part": "Task row",
+      "component": "TaskRow",
+      "target": "packages/hub/src/components/shared-primitives/TaskRow.svelte",
+      "owner": "HubNeedsYouPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Attention badge",
+      "component": "AttentionBadge",
+      "target": "packages/hub/src/components/shared-primitives/AttentionBadge.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Tag chip",
+      "component": "TagChip",
+      "target": "packages/hub/src/components/shared-primitives/TagChip.svelte",
+      "owner": "GameMechanicsPage",
+      "mark": "reuse-planned"
+    },
+    {
+      "part": "Answer action",
+      "component": "AnswerAction",
+      "target": "packages/hub/src/components/shared-primitives/AnswerAction.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Agent summary button",
+      "component": "AgentSummaryButton",
+      "target": "packages/hub/src/components/shared-primitives/AgentSummaryButton.svelte",
+      "owner": "HubNeedsYouPage",
+      "mark": "new-shared"
+    }
+  ]
+}

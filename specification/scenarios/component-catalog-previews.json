@@ -119,6 +119,11 @@
 		"hub.component.native-approval",
 		"hub.component.planning-collaboration-designs-header",
 		"hub.component.planning-collaboration-hosted-designs",
+		"hub.component.planning-collaboration-hub-blockers-blocker-type-filter",
+		"hub.component.planning-collaboration-hub-blockers-page-header",
+		"hub.component.planning-collaboration-hub-task-detail-task-header",
+		"hub.component.planning-collaboration-hub-tasks-new-task-button",
+		"hub.component.planning-collaboration-hub-work-dialog-show-done-toggle",
 		"hub.component.project-create",
 		"hub.component.project-list",
 		"hub.component.projects-sessions-delivered-features",
@@ -161,6 +166,31 @@
 		"hub.component.public-site-home-hero",
 		"hub.component.public-site-home-page",
 		"hub.component.public-site-home-steps",
+		"hub.component.shared-primitives-add-button",
+		"hub.component.shared-primitives-answer-action",
+		"hub.component.shared-primitives-attention-badge",
+		"hub.component.shared-primitives-card-frame",
+		"hub.component.shared-primitives-close-icon-button",
+		"hub.component.shared-primitives-dialog-frame",
+		"hub.component.shared-primitives-done-filter-toggle",
+		"hub.component.shared-primitives-due-time-badge",
+		"hub.component.shared-primitives-duplicate-count-tag",
+		"hub.component.shared-primitives-filter-option-button",
+		"hub.component.shared-primitives-filter-pill",
+		"hub.component.shared-primitives-history-entry-row",
+		"hub.component.shared-primitives-initials-avatar",
+		"hub.component.shared-primitives-label-value-pair",
+		"hub.component.shared-primitives-page-header",
+		"hub.component.shared-primitives-page-header-toolbar",
+		"hub.component.shared-primitives-phone-tab-bar",
+		"hub.component.shared-primitives-project-header-card",
+		"hub.component.shared-primitives-row-list",
+		"hub.component.shared-primitives-schedule-button",
+		"hub.component.shared-primitives-search-input",
+		"hub.component.shared-primitives-section-heading",
+		"hub.component.shared-primitives-sidebar",
+		"hub.component.shared-primitives-status-chip",
+		"hub.component.shared-primitives-work-item-row",
 		"hub.page.accounts-access-devices",
 		"hub.page.invite-project-id-invitation-id",
 		"hub.page.native-handoff-id",
@@ -2271,6 +2301,36 @@
 			"units": ["hub.component.planning-collaboration-hosted-designs"]
 		},
 		{
+			"id": "hub-component-planning-collaboration-hub-blockers-blocker-type-filter",
+			"title": "HubBlockersBlockerTypeFilter",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-blockers-blocker-type-filter"]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-blockers-page-header",
+			"title": "HubBlockersPageHeader",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-blockers-page-header"]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-task-detail-task-header",
+			"title": "HubTaskDetailTaskHeader",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-task-detail-task-header"]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-tasks-new-task-button",
+			"title": "HubTasksNewTaskButton",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-tasks-new-task-button"]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-work-dialog-show-done-toggle",
+			"title": "HubWorkDialogShowDoneToggle",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-work-dialog-show-done-toggle"]
+		},
+		{
 			"id": "hub-component-project-create",
 			"title": "Project create",
 			"coverage": "required",
@@ -2521,6 +2581,156 @@
 			"title": "HomeSteps",
 			"coverage": "required",
 			"units": ["hub.component.public-site-home-steps"]
+		},
+		{
+			"id": "hub-component-shared-primitives-add-button",
+			"title": "AddButton",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-add-button"]
+		},
+		{
+			"id": "hub-component-shared-primitives-answer-action",
+			"title": "AnswerAction",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-answer-action"]
+		},
+		{
+			"id": "hub-component-shared-primitives-attention-badge",
+			"title": "AttentionBadge",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-attention-badge"]
+		},
+		{
+			"id": "hub-component-shared-primitives-card-frame",
+			"title": "CardFrame",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-card-frame"]
+		},
+		{
+			"id": "hub-component-shared-primitives-close-icon-button",
+			"title": "CloseIconButton",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-close-icon-button"]
+		},
+		{
+			"id": "hub-component-shared-primitives-dialog-frame",
+			"title": "DialogFrame",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-dialog-frame"]
+		},
+		{
+			"id": "hub-component-shared-primitives-done-filter-toggle",
+			"title": "DoneFilterToggle",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-done-filter-toggle"]
+		},
+		{
+			"id": "hub-component-shared-primitives-due-time-badge",
+			"title": "DueTimeBadge",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-due-time-badge"]
+		},
+		{
+			"id": "hub-component-shared-primitives-duplicate-count-tag",
+			"title": "DuplicateCountTag",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-duplicate-count-tag"]
+		},
+		{
+			"id": "hub-component-shared-primitives-filter-option-button",
+			"title": "FilterOptionButton",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-filter-option-button"]
+		},
+		{
+			"id": "hub-component-shared-primitives-filter-pill",
+			"title": "FilterPill",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-filter-pill"]
+		},
+		{
+			"id": "hub-component-shared-primitives-history-entry-row",
+			"title": "HistoryEntryRow",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-history-entry-row"]
+		},
+		{
+			"id": "hub-component-shared-primitives-initials-avatar",
+			"title": "InitialsAvatar",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-initials-avatar"]
+		},
+		{
+			"id": "hub-component-shared-primitives-label-value-pair",
+			"title": "LabelValuePair",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-label-value-pair"]
+		},
+		{
+			"id": "hub-component-shared-primitives-page-header",
+			"title": "PageHeader",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-page-header"]
+		},
+		{
+			"id": "hub-component-shared-primitives-page-header-toolbar",
+			"title": "PageHeaderToolbar",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-page-header-toolbar"]
+		},
+		{
+			"id": "hub-component-shared-primitives-phone-tab-bar",
+			"title": "PhoneTabBar",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-phone-tab-bar"]
+		},
+		{
+			"id": "hub-component-shared-primitives-project-header-card",
+			"title": "ProjectHeaderCard",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-project-header-card"]
+		},
+		{
+			"id": "hub-component-shared-primitives-row-list",
+			"title": "RowList",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-row-list"]
+		},
+		{
+			"id": "hub-component-shared-primitives-schedule-button",
+			"title": "ScheduleButton",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-schedule-button"]
+		},
+		{
+			"id": "hub-component-shared-primitives-search-input",
+			"title": "SearchInput",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-search-input"]
+		},
+		{
+			"id": "hub-component-shared-primitives-section-heading",
+			"title": "SectionHeading",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-section-heading"]
+		},
+		{
+			"id": "hub-component-shared-primitives-sidebar",
+			"title": "Sidebar",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-sidebar"]
+		},
+		{
+			"id": "hub-component-shared-primitives-status-chip",
+			"title": "StatusChip",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-status-chip"]
+		},
+		{
+			"id": "hub-component-shared-primitives-work-item-row",
+			"title": "WorkItemRow",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-work-item-row"]
 		},
 		{
 			"id": "hub-page-accounts-access-devices",
@@ -9513,6 +9723,11 @@
 				"hub-component-native-approval",
 				"hub-component-planning-collaboration-designs-header",
 				"hub-component-planning-collaboration-hosted-designs",
+				"hub-component-planning-collaboration-hub-blockers-blocker-type-filter",
+				"hub-component-planning-collaboration-hub-blockers-page-header",
+				"hub-component-planning-collaboration-hub-task-detail-task-header",
+				"hub-component-planning-collaboration-hub-tasks-new-task-button",
+				"hub-component-planning-collaboration-hub-work-dialog-show-done-toggle",
 				"hub-component-project-create",
 				"hub-component-project-list",
 				"hub-component-projects-sessions-delivered-features",
@@ -9555,6 +9770,31 @@
 				"hub-component-public-site-home-hero",
 				"hub-component-public-site-home-page",
 				"hub-component-public-site-home-steps",
+				"hub-component-shared-primitives-add-button",
+				"hub-component-shared-primitives-answer-action",
+				"hub-component-shared-primitives-attention-badge",
+				"hub-component-shared-primitives-card-frame",
+				"hub-component-shared-primitives-close-icon-button",
+				"hub-component-shared-primitives-dialog-frame",
+				"hub-component-shared-primitives-done-filter-toggle",
+				"hub-component-shared-primitives-due-time-badge",
+				"hub-component-shared-primitives-duplicate-count-tag",
+				"hub-component-shared-primitives-filter-option-button",
+				"hub-component-shared-primitives-filter-pill",
+				"hub-component-shared-primitives-history-entry-row",
+				"hub-component-shared-primitives-initials-avatar",
+				"hub-component-shared-primitives-label-value-pair",
+				"hub-component-shared-primitives-page-header",
+				"hub-component-shared-primitives-page-header-toolbar",
+				"hub-component-shared-primitives-phone-tab-bar",
+				"hub-component-shared-primitives-project-header-card",
+				"hub-component-shared-primitives-row-list",
+				"hub-component-shared-primitives-schedule-button",
+				"hub-component-shared-primitives-search-input",
+				"hub-component-shared-primitives-section-heading",
+				"hub-component-shared-primitives-sidebar",
+				"hub-component-shared-primitives-status-chip",
+				"hub-component-shared-primitives-work-item-row",
 				"hub-page-accounts-access-devices",
 				"hub-page-invite-project-id-invitation-id",
 				"hub-page-native-handoff-id",

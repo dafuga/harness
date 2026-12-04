@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "page": "HubTaskDetailPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubTaskDetailPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Task header",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Open ask card",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Ask option",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Status badge",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Subsessions list",
+      "mark": "page-specific"
+    },
+    {
+      "part": "History list",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Status chip",
+      "component": "StatusChip",
+      "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/s7weq1-status-chip-handoff",
+      "commit": "d3ad9d43fe47eee7c6998a8e59687bcc64c89195"
+    },
+    {
+      "part": "Recommended tag",
+      "component": "RecommendedTag",
+      "target": "packages/hub/src/components/shared-primitives/RecommendedTag.svelte",
+      "owner": "HubTaskDetailPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Section heading",
+      "component": "SectionHeading",
+      "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Question card",
+      "component": "QuestionCard",
+      "target": "packages/hub/src/components/shared-primitives/QuestionCard.svelte",
+      "owner": "HubTaskDetailPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Answer choice button",
+      "component": "AnswerChoiceButton",
+      "target": "packages/hub/src/components/shared-primitives/AnswerChoiceButton.svelte",
+      "owner": "HubTaskDetailPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Row list",
+      "component": "RowList",
+      "target": "packages/hub/src/components/shared-primitives/RowList.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Subsession row",
+      "component": "SubsessionRow",
+      "target": "packages/hub/src/components/shared-primitives/SubsessionRow.svelte",
+      "owner": "HubTaskDetailPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "History entry row",
+      "component": "HistoryEntryRow",
+      "target": "packages/hub/src/components/shared-primitives/HistoryEntryRow.svelte",
+      "owner": "HubTaskDetailPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Label value pair",
+      "component": "LabelValuePair",
+      "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    }
+  ]
+}

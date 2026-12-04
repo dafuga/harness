@@ -1,0 +1,39 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Task board columns",
+      "image": "main-6.png",
+      "elementIds": [
+        "e75"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "Crop shows all four columns, but it also includes the Show 3 more and Show 9 more from this week buttons at the bottom, which belong to the separate Show more controls part.",
+      "model": "claude-haiku-5-5",
+      "sha256": "265a90d17c6c3ae428713e62fe771d501636a1efd3340086b9abf2a0ecd8c4df",
+      "priorFailures": [
+        "extra: Crop shows all four columns, but it also includes the Show 3 more and Show 9 more from this week buttons at the bottom, which belong to the separate Show more controls part."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e77"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "The crop shows the 'To do' heading plus the separate count span '7' beside it. The count is not part of the heading, so it is extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "29124f9d646944877441b578997b439d4468c8d1b963bb6bf13e6e8171e669c3",
+      "priorFailures": [
+        "extra: The crop shows the 'To do' heading plus the separate count span '7' beside it. The count is not part of the heading, so it is extra."
+      ],
+      "retries": []
+    }
+  ]
+}

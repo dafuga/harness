@@ -1,0 +1,84 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-work-dialog-show-done-toggle",
+	"uid": "u_jmbc373weu",
+	"kind": "component",
+	"title": "HubWorkDialogShowDoneToggle",
+	"responsibility": "Presents the Work dialog’s Show done label in a native button at desktop and phone widths.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-done-filter-toggle",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubWorkDialogShowDoneToggle.svelte"
+		],
+		"symbols": ["HubWorkDialogShowDoneToggle", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubWorkDialogShowDoneToggle.text",
+				"type": "string",
+				"required": true,
+				"description": "Visible filter label and its accessible button name."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubWorkDialogShowDoneToggle",
+				"type": "markup",
+				"description": "A native button that contains the styled filter label."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The Show done label used in the approved Work dialog."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-done-filter-toggle",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubWorkDialogShowDoneToggle.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubWorkDialogShowDoneToggle.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

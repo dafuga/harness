@@ -1,0 +1,87 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\n- packages/hub/src/repositories/projects-sessions/SessionRepository.ts: Owns the SessionRepository persistence boundary.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/HubEvidenceService.ts: Owns the HubEvidenceService service workflow.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/HubProjectionService.ts: Owns the HubProjectionService service workflow.\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewPolicy.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/services/networking-security/linkedHomeChat.ts: Owns the linkedHomeChat service workflow.\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/controllers/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/utils/browser-bridge/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/utils/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, a\n- packages/hub/src/lib/networking-security/hubLiveUpdates.ts: Owns the hubLiveUpdates library module.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubArtifactCommit.ts: Report a creation commit only when bounded artifact history shows one complete introduction.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntityContract.ts: Prefer the plan contract, otherwise hash the registered unit contract.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts: Check PNG structure and bounded decompressed scanlines before exposing dimensions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPngChunks.ts: Validate PNG headers, chunk checksums and ordering and collect compressed image data.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSize.ts: Summarize the sizes recorded in the source tree without reading file content.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\nApproved primary design for HubWorkDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|Work in progress||680x712\ne191|e190|div||||680x72\ne192|e191|div||||176x40\ne193|e192|h1|||Work in progress|176x24\ne194|e192|div|||12 tasks across 6 projects|176x16\ne195|e191|button||×||32x32\ne196|e195|svg||||16x16\ne198|e190|div||||680x48\ne199|e198|div||||200x32\ne200|e199|button|||Soonest first|104x24\ne201|e199|button|||By project|88x24\ne202|e198|span|||Show done|104x32\ne203|e190|div||||640x576\ne204|e203|div||||640x48\ne205|e204|div||||288x32\ne206|e205|div|||Approve the Nudge production window|288x16\ne207|e205|div|||Nudge · Chief of Staff · Needs you|288x16\ne208|e204|span|||overdue 20m|104x16\ne209|e203|div||||640x56\ne210|e209|div||||232x32\ne211|e210|div|||Nudge real-call tests on staging|232x16\ne212|e210|div|||Nudge · Grok Bot · In progress|232x16\ne213|e209|span|||in 25m|64x16\ne214|e203|div||||640x56\ne215|e214|div||||280x32\ne216|e215|div|||Replay spoke queues after hub restart|280x16\ne217|e215|div|||Tracker · Tracker keeper · In progress|280x16\ne218|e214|span|||in 1h|48x16\ne219|e203|div||||640x56\ne220|e219|div||||216x32\ne221|e220|div|||Hub home redesign mockups|216x16\ne222|e220|div|||Harness · Harness builder · In progress|216x16\ne223|e219|span|||in 6h|48x16\ne224|e203|div||||640x56\ne225|e224|div||||232x32\ne226|e225|div|||Morning brief template refresh|232x16\ne227|e225|div|||Chief of Staff · Chief of Staff · In progress|232x16\ne228|e224|span|||tomorrow 07:00|120x16\ne229|e203|div||||640x56\ne230|e229|div||||184x32\ne231|e230|div|||Tunnel health check|184x16\ne232|e230|div|||Grok box · Grok Bot · In progress|184x16\ne233|e229|span|||tomorrow|80x16\ne234|e203|div||||640x56\ne235|e234|div||||240x32\ne236|e235|div|||Signed desktop release pipeline|240x16\ne237|e235|div|||Harness · Release bot · Blocked|240x16\ne238|e234|span|||Mon|48x16\ne239|e203|div||||640x56\ne240|e239|div||||176x32\ne241|e240|div|||Pricing FAQ copy review|176x16\ne242|e240|div|||Website · Research · In progress|176x16\ne243|e239|span|||Mon|48x16\ne244|e203|div||||640x56\ne245|e244|div||||168x32\ne246|e245|div|||Carrier busy retry|168x16\ne247|e245|div|||Nudge · Grok Bot · In progress|168x16\ne248|e244|span|||Tue|40x16\ne249|e203|div||||640x56\ne250|e249|div||||200x32\ne251|e250|div|||Tracker check command|200x16\ne252|e250|div|||Tracker · Tracker keeper · In progress|200x16\ne253|e249|span|||Wed|48x16\ne254|e203|div||||640x56\ne255|e254|div||||216x32\ne256|e255|div|||iOS paired overview checks|216x16\ne257|e255|div|||Harness · Harness builder · In progress|216x16\ne258|e254|span|||Thu|40x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Work in progress: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x1040\\ne2|e1|div||||40x8\\ne3|e1|div||||360x48\\ne4|e3|div||||192x40\\ne5|e4|h1|||Work in progress|192x24\\ne6|e4|div|||12 tasks across 6 projects|192x16\\ne7|e3|button||×||48x48\\ne8|e7|svg||||16x16\\ne10|e1|div||||360x56\\ne11|e10|button|||Soonest first|176x48\\ne12|e10|button|||By project|168x48\\ne13|e1|button|||Show done|136x48\\nt12|e13|text|||Show done|136x48\\ne14|e13|svg||||16x16\\ne16|e1|div||||360x800\\ne17|e16|div||||360x80\\ne18|e17|div||||216x56\\ne19|e18|div|||Approve the Nudge production window|216x40\\ne20|e18|div|||Nudge · Chief of Staff · Needs you|216x16\\ne21|e17|span|||overdue 20m|112x24\\ne22|e16|div||||360x64\\ne23|e22|div||||256x40\\ne24|e23|div|||Nudge real-call tests on staging|256x24\\ne25|e23|div|||Nudge · Grok Bot · In progress|256x16\\ne26|e22|span|||in 25m|64x24\\ne27|e16|div||||360x80\\ne28|e27|div||||264x56\\ne29|e28|div|||Replay spoke queues after hub restart|264x40\\ne30|e28|div|||Tracker · Tracker keeper · In progress|264x16\\ne31|e27|span|||in 1h|56x24\\ne32|e16|div||||360x64\\ne33|e32|div||||264x40\\ne34|e33|div|||Hub home redesign mockups|264x16\\ne35|e33|div|||Harness · Harness builder · In progress|264x16\\ne36|e32|span|||in 6h|56x24\\ne37|e16|div||||360x96\\ne38|e37|div||||192x72\\ne39|e38|div|||Morning brief template refresh|192x40\\ne40|e38|div|||Chief of Staff · Chief of Staff · In progress|192x32\\ne41|e37|span|||tomorrow 07:00|128x24\\ne42|e16|div||||360x56\\ne43|e42|div||||232x40\\ne44|e43|div|||Tunnel health check|232x16\\ne45|e43|div|||Grok box · Grok Bot · In progress|232x16\\ne46|e42|span|||tomorrow|88x24\\ne47|e16|div||||360x64\\ne48|e47|div||||272x40\\ne49|e48|div|||Signed desktop release pipeline|272x24\\ne50|e48|div|||Harness · Release bot · Blocked|272x16\\ne51|e47|span|||Mon|48x24\\ne52|e16|div||||360x64\\ne53|e52|div||||272x40\\ne54|e53|div|||Pricing FAQ copy review|272x16\\ne55|e53|div|||Website · Research · In progress|272x16\\ne56|e52|span|||Mon|48x24\\ne57|e16|div||||360x64\\ne58|e57|div||||280x40\\ne59|e58|div|||Carrier busy retry|280x16\\ne60|e58|div|||Nudge · Grok Bot · In progress|280x16\\ne61|e57|span|||Tue|48x24\\ne62|e16|div||||360x56\\ne63|e62|div||||272x40\\ne64|e63|div|||Tracker check command|272x16\\ne65|e63|div|||Tracker · Tracker keeper · In progress|272x16\\ne66|e62|span|||Wed|48x24\\ne67|e16|div||||360x64\\ne68|e67|div||||272x40\\ne69|e68|div|||iOS paired overview checks|272x24\\ne70|e68|div|||Harness · Harness builder · In progress|272x16\\ne71|e67|span|||Thu|48x24\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0028557,
+    "minutes": 0.34641804966666667,
+    "usage": {
+      "input_tokens": 7572,
+      "output_tokens": 4197,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Work-in-progress tasks store / API",
+        "description": "Loads the signed-in account's in-progress tasks across projects, keeps the last complete list, and exposes the task and project totals.",
+        "usedBy": [
+          "HubWorkDialog task list",
+          "HubWorkDialog header task count"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Task sort and project grouping helper",
+        "description": "Pure functions that order tasks soonest first or group them under their project.",
+        "usedBy": [
+          "HubWorkDialog task list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Day-bucket grouping helper",
+        "description": "Pure function that splits soonest-first tasks into overdue, today, tomorrow and weekday sections.",
+        "usedBy": [
+          "HubWorkDialog day sections"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Task due and meta formatter",
+        "description": "Pure functions that format relative and clock due labels and split each row's project, owner and status line.",
+        "usedBy": [
+          "HubWorkDialog task rows"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Show-done and sort view state",
+        "description": "Holds the chosen sort mode and the show-done toggle, and applies them to the task list.",
+        "usedBy": [
+          "HubWorkDialog sort controls",
+          "HubWorkDialog show-done toggle"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Work dialog open/close controller",
+        "description": "Opens and closes the work-in-progress dialog from its trigger and its close control.",
+        "usedBy": [
+          "HubWorkDialog close control"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

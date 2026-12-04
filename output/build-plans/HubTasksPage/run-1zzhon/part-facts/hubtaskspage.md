@@ -1,0 +1,379 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e4 text "Sessions running"
+- e5 text "7"
+- e6 text "4 Claude · 3 Codex"
+- e8 text "Needs you"
+- e9 text "3"
+- e10 text "Oldest waiting 2h 14m"
+- e12 text "Computers"
+- e18 text "Primary Mac"
+- e19 text "Healthy"
+- e22 text "4 sessions · 62% load"
+- e27 text "MacBook 2"
+- e28 text "High load"
+- e31 text "3 sessions · 91% load"
+- e36 text "Box"
+- e37 text "Offline"
+- e40 text "Last seen 16:40"
+- e42 text "Quota"
+- e46 text "Claude"
+- e47 text "5 hour"
+- e50 text "left · resets 21:10"
+- e51 text "64%"
+- e54 text "Codex"
+- e55 text "weekly"
+- e58 text "left · resets Mon"
+- e59 text "22%"
+- e61 text "All projects"
+- e61 button "All projects"
+- e62 text "17"
+- e63 text "Harness"
+- e63 button "Harness"
+- e64 text "8"
+- e65 text "Notes app"
+- e65 button "Notes app"
+- e66 text "5"
+- e67 text "Shop site"
+- e67 button "Shop site"
+- e68 text "4"
+- e70 text "Search tasks"
+- e74 text "New task"
+- e74 button "New task"
+- e77 text "To do"
+- e79 text "7"
+- e84 text "Harness"
+- e85 text "Queued #1"
+- e86 text "Show the design canvas on iPhone"
+- e88 text "Sol 6.2"
+- e89 text "MacBook 2"
+- e93 text "Harness"
+- e94 text "Queued #2"
+- e95 text "Search across task notes"
+- e97 text "Opus 5.5"
+- e98 text "Primary Mac"
+- e102 text "Notes app"
+- e103 text "Due today 18:00"
+- e104 text "Offline drafts sync when the phone reconnects"
+- e106 text "Fable 5.2"
+- e110 text "Shop site"
+- e111 text "Gift card balance on the checkout page"
+- e113 text "Not scheduled"
+- e116 text "In progress"
+- e118 text "5"
+- e123 text "Harness"
+- e124 text "ETA 19:40"
+- e125 text "Board view as the Hub home page"
+- e127 text "Fable 5.2"
+- e128 text "Primary Mac"
+- e132 text "Harness"
+- e133 text "ETA 20:15"
+- e134 text "Realtime inbox on iPhone"
+- e136 text "Sol 6.2"
+- e137 text "MacBook 2"
+- e141 text "Notes app"
+- e142 text "ETA 18:50"
+- e143 text "Notification service: delivery retries"
+- e145 text "Opus 5.5"
+- e146 text "Primary Mac"
+- e150 text "Shop site"
+- e151 text "ETA 19:05"
+- e152 text "Checkout tests in mock mode"
+- e154 text "Terra 6.1"
+- e155 text "MacBook 2"
+- e159 text "Harness"
+- e160 text "ETA 18:30"
+- e161 text "Release check for the weekly release"
+- e163 text "Sonnet 5.5"
+- e164 text "Primary Mac"
+- e166 text "Blocked"
+- e168 text "5"
+- e170 text "3 need you"
+- e176 text "Harness"
+- e177 text "waiting 2h 14m"
+- e179 text "Needs you"
+- e181 text "Design canvas viewer"
+- e183 text "Which layout should it open with?"
+- e184 text "Answer"
+- e188 text "Notes app"
+- e189 text "waiting 46m"
+- e191 text "Needs you"
+- e193 text "Notification service build"
+- e195 text "Approve the spec before building?"
+- e196 text "Answer"
+- e200 text "Shop site"
+- e201 text "waiting 12m"
+- e203 text "Needs you"
+- e205 text "Live checkout tests"
+- e207 text "Spend up to $5 on live tests today?"
+- e208 text "Answer"
+- e212 text "Harness"
+- e213 text "since Thu"
+- e214 text "iPhone app update 1.8"
+- e217 text "Waiting on App Store review"
+- e221 text "Notes app"
+- e222 text "since 14:20"
+- e223 text "Import from the old notes export"
+- e226 text "Waiting on: Offline drafts sync"
+- e228 text "Done"
+- e230 text "14 this week"
+- e235 text "Harness"
+- e236 text "16:05"
+- e237 text "Header quota pills show Claude and Codex"
+- e241 text "Merged"
+- e242 text "PR #452"
+- e246 text "Shop site"
+- e247 text "14:32"
+- e248 text "Order confirmation email"
+- e252 text "Merged"
+- e253 text "PR #88"
+- e257 text "Harness"
+- e258 text "13:10"
+- e259 text "Share device rows between Hub and Mac"
+- e263 text "Merged"
+- e264 text "PR #472"
+- e268 text "Notes app"
+- e269 text "11:47"
+- e270 text "Dark mode for the editor"
+- e274 text "Merged"
+- e275 text "PR #131"
+- e279 text "Harness"
+- e280 text "Yesterday"
+- e281 text "Digest delivery proof"
+- e285 text "Merged"
+- e286 text "PR #447"
+- e114 text "Show 3 more"
+- e114 button "Show 3 more"
+- e287 text "Show 9 more from this week"
+- e287 button "Show 9 more from this week"
+- e288 text "Live · updated 12 seconds ago"
+- e290 text "Agents"
+- e290 button "Agents, 3 have questions"
+- e292 text "HC"
+- e293 text "NC"
+- e294 text "ST"
+- e295 text "3 have questions"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "All projects" (e61): background var(--hx-color-primary-soft)
+- button "All projects" (e61): background var(--hx-color-primary-soft)
+- text "New task" (e74): background var(--hx-color-primary-fill)
+- button "New task" (e74): background var(--hx-color-primary-fill), filled yellow (hue 44)
+- text "3 need you" (e170): background var(--hx-color-primary-soft)
+- text "Needs you" (e179): background var(--hx-color-primary-soft)
+- text "Needs you" (e191): background var(--hx-color-primary-soft)
+- text "Needs you" (e203): background var(--hx-color-primary-soft)
+- text "3 have questions" (e295): background var(--hx-color-primary-soft)
+- one box (e3) around the 3 rows from text "Sessions running" (e4) to text "4 Claude · 3 Codex" (e6)
+- one box (e7) around the 3 rows from text "Needs you" (e8) to text "Oldest waiting 2h 14m" (e10)
+- one box (e11) around the 10 rows from text "Computers" (e12) to text "Last seen 16:40" (e40)
+- one box (e41) around the 9 rows from text "Quota" (e42) to text "22%" (e59)
+- one box (e61) around the 2 rows from text "All projects" (e61) to text "17" (e62)
+- one box (e63) around the 2 rows from text "Harness" (e63) to text "8" (e64)
+- one box (e65) around the 2 rows from text "Notes app" (e65) to text "5" (e66)
+- one box (e67) around the 2 rows from text "Shop site" (e67) to text "4" (e68)
+- one box (e82) around the 5 rows from text "Harness" (e84) to text "MacBook 2" (e89)
+- one box (e91) around the 5 rows from text "Harness" (e93) to text "Primary Mac" (e98)
+- one box (e100) around the 4 rows from text "Notes app" (e102) to text "Fable 5.2" (e106)
+- one box (e108) around the 3 rows from text "Shop site" (e110) to text "Not scheduled" (e113)
+- one box (e121) around the 5 rows from text "Harness" (e123) to text "Primary Mac" (e128)
+- one box (e130) around the 5 rows from text "Harness" (e132) to text "MacBook 2" (e137)
+- one box (e139) around the 5 rows from text "Notes app" (e141) to text "Primary Mac" (e146)
+- one box (e148) around the 5 rows from text "Shop site" (e150) to text "MacBook 2" (e155)
+- one box (e157) around the 5 rows from text "Harness" (e159) to text "Primary Mac" (e164)
+- one box (e174) around the 6 rows from text "Harness" (e176) to text "Answer" (e184)
+- one box (e186) around the 6 rows from text "Notes app" (e188) to text "Answer" (e196)
+- one box (e198) around the 6 rows from text "Shop site" (e200) to text "Answer" (e208)
+- one box (e210) around the 4 rows from text "Harness" (e212) to text "Waiting on App Store review" (e217)
+- one box (e219) around the 4 rows from text "Notes app" (e221) to text "Waiting on: Offline drafts sync" (e226)
+- one box (e233) around the 5 rows from text "Harness" (e235) to text "PR #452" (e242)
+- one box (e244) around the 5 rows from text "Shop site" (e246) to text "PR #88" (e253)
+- one box (e255) around the 5 rows from text "Harness" (e257) to text "PR #472" (e264)
+- one box (e266) around the 5 rows from text "Notes app" (e268) to text "PR #131" (e275)
+- one box (e277) around the 5 rows from text "Harness" (e279) to text "PR #447" (e286)
+- one box (e290) around the 5 rows from text "Agents" (e290) to text "3 have questions" (e295)
+- icon beside "Search tasks Search tasks" (e71): <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>; 14x14px; colour var(--hx-color-text-muted) = #56606a
+- 30px text: "7", "3"
+- 14px text: "Primary Mac", "MacBook 2", "Box", "Claude", "5 hour", "Codex" and 22 more
+- 13px text: "4 Claude · 3 Codex", "Oldest waiting 2h 14m", "All projects", "17", "Harness", "8" and 24 more
+- 12px text: "Healthy", "4 sessions · 62% load", "High load", "3 sessions · 91% load", "Offline", "Last seen 16:40" and 72 more
+- 11px text: "Sessions running", "Needs you", "Computers", "Quota"
+- 10px text: "HC", "NC", "ST"
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "HC" (e292): 28x28px, background rgb(228,232,237), border 2px solid rgb(110,97,47), radius pill, text rgb(13,26,38) 10px bold
+- text "NC" (e293): 28x28px, background rgb(228,232,237), border 2px solid rgb(110,97,47), radius pill, text rgb(13,26,38) 10px bold
+- text "ST" (e294): 28x28px, background rgb(228,232,237), border 2px solid rgb(110,97,47), radius pill, text rgb(13,26,38) 10px bold
+- text "Sol 6.2" (e88): 57x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Sol 6.2" (e136): 57x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Terra 6.1" (e154): 69x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Opus 5.5" (e97): 70x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Opus 5.5" (e145): 70x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Fable 5.2" (e106): 70x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Fable 5.2" (e127): 70x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- and 135 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text-muted) = #56606a
+- text: var(--hx-color-text) = #0d1a26
+- text: var(--hx-color-accent) = #6e612f
+- text: var(--hx-color-success-ink) = #0c6645 (board #228065)
+- text: var(--hx-color-warning-fill) = #f3ad41
+- text: var(--hx-color-error) = #ad434b
+- background: var(--hx-color-primary-soft) = #fcf2d4
+- border: var(--hx-color-primary-fill) = #f3c33b
+- border: var(--hx-color-border-strong) = #b2b8bf
+- background: var(--hx-color-surface) = #f2f5fa
+- background: var(--hx-color-primary-fill) = #f3c33b
+- background: var(--hx-color-surface-raised) = #e4e8ed
+- text: var(--hx-color-text-supporting) = #3b4650
+- border: var(--hx-color-accent) = #6e612f
+- text: var(--hx-color-info-ink) = #1b5a99 (board #4875a4)
+- icon: var(--hx-color-text-muted) = #56606a
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "7" (p1) at 29,21, 14x24px
+- text "Sessions" (p2) at 29,48, 48x13px
+- text "3" (p3) at 119,21, 14x24px
+- text "Need you" (p4) at 119,48, 52x13px
+- text "64%" (p5) at 208,21, 47x24px
+- text "Claude left" (p6) at 208,48, 60x13px
+- text "22%" (p7) at 297,21, 47x24px
+- text "Codex left" (p8) at 297,48, 56x13px
+- text "Primary Mac" (p9) at 43,89, 76x14px
+- text "62% load" (p10) at 43,105, 56x14px
+- text "MacBook 2" (p11) at 165,89, 73x14px
+- text "91% load" (p12) at 165,105, 56x14px
+- text "Box" (p13) at 287,89, 25x14px
+- text "Offline" (p14) at 287,105, 39x14px
+- text "All projects" (p15) at 29,152, 83x15px
+- text "17" (p16) at 120,152, 17x15px
+- text "Harness" (p17) at 171,152, 52x15px
+- text "8" (p18) at 231,152, 9x15px
+- text "Notes app" (p19) at 274,152, 66x15px
+- text "5" (p20) at 348,152, 8x15px
+- text "To do" (p22) at 47,225, 31x14px
+- text "In progress" (p24) at 112,225, 77x14px
+- text "Blocked" (p26) at 216,225, 47x14px
+- text "14" (p27) at 317,204, 22x19px
+- text "Done" (p28) at 312,225, 32x14px
+- text "ETA 19:40" (p30) at 300,275, 61x14px
+- text "Board view as the Hub home page" (p31) at 29,297, 242x16px
+- text "Fable 5.2" (p32) at 37,323, 54x14px
+- text "ETA 20:15" (p35) at 300,373, 61x14px
+- text "Realtime inbox on iPhone" (p36) at 29,395, 178x16px
+- text "Sol 6.2" (p37) at 37,421, 41x14px
+- text "ETA 18:50" (p40) at 300,471, 61x14px
+- text "Notification service: delivery retries" (p41) at 29,493, 250x16px
+- text "Opus 5.5" (p42) at 37,519, 54x14px
+- text "Shop site" (p44) at 29,569, 63x14px
+- text "ETA 19:05" (p45) at 300,569, 61x14px
+- text "Checkout tests in mock mode" (p46) at 29,591, 208x16px
+- text "Terra 6.1" (p47) at 37,617, 53x14px
+- text "ETA 18:30" (p50) at 300,667, 61x14px
+- text "Release check for the weekly release" (p51) at 29,689, 260x7px
+- text "HC" (p52) at 33,737, 16x11px
+- text "NC" (p53) at 65,737, 16x11px
+- text "ST" (p54) at 98,737, 14x11px
+- text "Agents" (p55) at 129,734, 55x16px
+- text "3 have questions" (p56) at 219,735, 116x14px
+- button "7Sessions" (p57) at 17,13, 89x60px
+- button "3Need you" (p58) at 106,13, 89x60px
+- button "64%Claude left" (p59) at 195,13, 89x60px
+- button "22%Codex left" (p60) at 284,13, 89x60px
+- button "All projects17" (p61) at 16,142, 134x36px
+- button "Harness8" (p62) at 158,142, 95x36px
+- button "Notes app5" (p63) at 261,142, 108x36px
+- button "Shop site4" (p64) at 377,142, 13x36px
+- tablist "7To do 5In progress 5Blocked 14Done" (p65) at 16,194, 358x56px
+- tab "7To do" (p66) at 20,198, 85x48px
+- tab "5In progress" (p67) at 109,198, 84x48px
+- tab "5Blocked" (p68) at 197,198, 85x48px
+- tab "14Done" (p69) at 286,198, 84x48px
+- button "HarnessETA 19:40Board view as the Hub home pa..." (p70) at 16,262, 358x90px
+- button "HarnessETA 20:15Realtime inbox on iPhoneSol 6..." (p71) at 16,360, 358x90px
+- button "Notes appETA 18:50Notification service: deliv..." (p72) at 16,458, 358x90px
+- button "Shop siteETA 19:05Checkout tests in mock mode..." (p73) at 16,556, 358x90px
+- button "HarnessETA 18:30Release check for the weekly ..." (p74) at 16,654, 358x42px
+- button "Agents, 3 have questions" (p75) at 16,718, 358x48px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Sessions running" (e4)
+- text "4 Claude · 3 Codex" (e6)
+- text "Needs you" (e8)
+- text "Oldest waiting 2h 14m" (e10)
+- text "Computers" (e12)
+- text "Healthy" (e19)
+- text "4 sessions · 62% load" (e22)
+- text "High load" (e28)
+- text "3 sessions · 91% load" (e31)
+- text "Last seen 16:40" (e40)
+- text "Quota" (e42)
+- text "5 hour" (e47)
+- text "left · resets 21:10" (e50)
+- text "left · resets Mon" (e58)
+- text "Search tasks" (e70)
+- text "New task" (e74)
+- text "Queued #1" (e85)
+- text "Show the design canvas on iPhone" (e86)
+- text "Queued #2" (e94)
+- text "Search across task notes" (e95)
+- text "Due today 18:00" (e103)
+- text "Offline drafts sync when the phone reconnects" (e104)
+- text "Gift card balance on the checkout page" (e111)
+- text "Not scheduled" (e113)
+- text "3 need you" (e170)
+- text "waiting 2h 14m" (e177)
+- text "Needs you" (e179)
+- text "Design canvas viewer" (e181)
+- text "Which layout should it open with?" (e183)
+- text "Answer" (e184)
+- text "waiting 46m" (e189)
+- text "Needs you" (e191)
+- text "Notification service build" (e193)
+- text "Approve the spec before building?" (e195)
+- text "Answer" (e196)
+- text "waiting 12m" (e201)
+- text "Needs you" (e203)
+- text "Live checkout tests" (e205)
+- text "Spend up to $5 on live tests today?" (e207)
+- text "Answer" (e208)
+- text "since Thu" (e213)
+- text "iPhone app update 1.8" (e214)
+- text "Waiting on App Store review" (e217)
+- text "since 14:20" (e222)
+- text "Import from the old notes export" (e223)
+- text "Waiting on: Offline drafts sync" (e226)
+- text "14 this week" (e230)
+- text "16:05" (e236)
+- text "Header quota pills show Claude and Codex" (e237)
+- text "Merged" (e241)
+- text "PR #452" (e242)
+- text "14:32" (e247)
+- text "Order confirmation email" (e248)
+- text "Merged" (e252)
+- text "PR #88" (e253)
+- text "13:10" (e258)
+- text "Share device rows between Hub and Mac" (e259)
+- text "Merged" (e263)
+- text "PR #472" (e264)
+- text "11:47" (e269)
+- text "Dark mode for the editor" (e270)
+- text "Merged" (e274)
+- text "PR #131" (e275)
+- text "Yesterday" (e280)
+- text "Digest delivery proof" (e281)
+- text "Merged" (e285)
+- text "PR #447" (e286)
+- text "Show 3 more" (e114)
+- text "Show 9 more from this week" (e287)
+- text "Live · updated 12 seconds ago" (e288)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Overview counts: p3
+- Computers panel: p10, p12, p13, p14
+- Quota panel: p5, p7
+- Project filter chips: p15, p16, p18
+- Task board columns: p4, p22, p24, p26, p28, p30, p31, p32, p35, p36, p37, p40, p41, p42, p45, p46, p47, p50, p51
+- Agents dock: p52, p53, p54, p55, p56, p75
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

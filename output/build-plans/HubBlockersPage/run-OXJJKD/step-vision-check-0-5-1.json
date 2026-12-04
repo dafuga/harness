@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Blocker group card\",\"description\":\"A specific card built from the card frame, holding a group heading and its blocker list. Six appear under Blocker type groups: Your decision · 2, Payment / cost · 1, Credential / access · 1, Waiting on another item · 2, External person · 1, Technical · 1.\",\"contains\":[\"h2: Your decision · 2\",\"span: Approve the notification service spec\",\"p: Notes Coder · Needs you · 46m\",\"span: Choose the canvas opening layout\",\"p: Harness Coder · Needs you · 2h\"],\"holdsWhole\":[\"section\"]},{\"name\":\"Section heading\",\"description\":\"Heading text at the top of a blocker group card, such as 'Your decision · 2' or 'Technical · 1'.\",\"contains\":[\"h2: Your decision · 2\"],\"holdsWhole\":[\"h2\"]},{\"name\":\"Blocker list\",\"description\":\"Set of blocker rows shown beneath a group's section heading inside its group card.\",\"contains\":[\"span: Approve the notification service spec\",\"p: Notes Coder · Needs you · 46m\",\"span: Choose the canvas opening layout\",\"p: Harness Coder · Needs you · 2h\"],\"holdsWhole\":[\"div\",\"div\"]},{\"name\":\"Blocker row\",\"description\":\"One repeated blocker entry. Its title line shows the blocker text, and its meta line shows owner, state, and age, such as 'Notes Coder · Needs you · 46m'.\",\"contains\":[\"span: Approve the notification service spec\",\"p: Notes Coder · Needs you · 46m\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Duplicate count tag\",\"description\":\"Small text label on a blocker title line reading '2 duplicates merged' or '3 duplicates merged'.\",\"contains\":[\"span: 2 duplicates merged\"],\"holdsWhole\":[\"span\"],\"enlarged\":5}]",
+    "images": [
+      "1d5871c88de357d5df008845c50a5ad8b89f3c914fde02154c8ead30118af50c",
+      "e6b5d245c63d4d0ee4ede1bac15b9b4c1bd832e0a81c6f370a62d174942d4e76",
+      "b726d47ece8ca1ca90fb2bc2ed7afc87bc9ba0b40eb7881edd44444edf0f49a7",
+      "f50a49bb8ab1e330b3ec0657687466fdf1beb9397aeb859f287b755a05de3b19",
+      "21ea7d30fd7656b67b4b0391b5e7577d5d8458a0de6eecb9b17b173115ae4209"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008273,
+    "minutes": 0.10887300863333342,
+    "usage": {
+      "input_tokens": 3388,
+      "output_tokens": 977,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Blocker group card",
+        "problem": "none",
+        "reason": "The crop shows the full card frame with its heading 'Your decision · 2' and both blocker rows with their meta lines, with no missing or extra parts."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The crop shows only the 'Your decision · 2' heading inside the card background, with no blocker rows or other neighbouring content."
+      },
+      {
+        "name": "Blocker list",
+        "problem": "none",
+        "reason": "The crop shows both blocker rows beneath the group heading, each with its title and meta line, and does not include the heading."
+      },
+      {
+        "name": "Blocker row",
+        "problem": "none",
+        "reason": "The crop shows one complete blocker entry, with the title 'Approve the notification service spec' and meta line 'Notes Coder · Needs you · 46m'."
+      },
+      {
+        "name": "Duplicate count tag",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete '2 duplicates merged' pill with its border and text, and no surrounding title or other content."
+      }
+    ]
+  },
+  "validation": "passed"
+}

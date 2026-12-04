@@ -1,0 +1,288 @@
+[
+  {
+    "name": "HubTaskDetailPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop is the full page screenshot, showing the sidebar, task list, and the open task panel with all listed text and controls.",
+    "model": "claude-haiku-5-5",
+    "sha256": "dcf3db9796177e018ea321e79bf1590273bd41d721594ccd4a855c7efdb613c7",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e1"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e1.",
+    "sha256": "34ca3bbac054f12b0357db607713c61f951ade69bf7a97710c9fcd18500bc994"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e74"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e74.",
+    "sha256": "c4158c8f74c4d4bfae2d398c918bcf0797a4b27aeb66814c7753c242611716bf"
+  },
+  {
+    "name": "Task header",
+    "image": "main-0.png",
+    "elementIds": [
+      "e75"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the status line with the Needs you badge, the h1 title, and the trailing close icon, all of which the description names; nothing extra appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d72349e8f848f49c5caefb5f26fcd75b99b497922d0b1005bec8355ecb5cef4e",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Open ask card",
+    "image": "main-1.png",
+    "elementIds": [
+      "e82",
+      "e96"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the highlighted card with the asked-by line, question, all three options, and the note below the card, which the description includes as part of the card.",
+    "model": "claude-haiku-5-5",
+    "sha256": "45fc4b453c789f6ab6c4f4e69ec7cb1e7b5c3c353c34d012e7e8f44e6b7a9938",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Ask option",
+    "image": "main-2.png",
+    "elementIds": [
+      "e90"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one intact option card, \"Stop the import\", with its bold label and description and its full border; it is an intact representative instance.",
+    "model": "claude-haiku-5-5",
+    "sha256": "cfdffd6ce3f5fac608e2944c835159f59e19b1255f717ea376997b539d48bfc6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "main-3.png",
+    "elementIds": [
+      "e77"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete \"Needs you\" pill with both rounded ends visible and no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "dfdb1b18dc1fba59a3b5b25d7da35ecbc2cbb44334e993bfa930d89697c3faaf",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Subsessions list",
+    "image": "main-4.png",
+    "elementIds": [
+      "e97",
+      "e98"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the heading and all four stacked subsession rows with titles, meta lines and status badges, with no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "10662dea5d2b09a906cf5d7d1e0c8eda5cd73a96f15fe0ded12cb334e5e0470f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "History list",
+    "image": "main-5.png",
+    "elementIds": [
+      "e115",
+      "e116"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the History heading and the entries it holds. Fewer entries than the description's six is how the design draws it, not a clipping fault.",
+    "model": "claude-haiku-5-5",
+    "sha256": "de1d6650fa5a560dc9e47e4f539fc225b5c60ea7669e153fd4665423dabbf645",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status chip",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e77"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the complete pill with its full background and the text Needs you, with no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "dfdb1b18dc1fba59a3b5b25d7da35ecbc2cbb44334e993bfa930d89697c3faaf",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Recommended tag",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e88"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the complete Recommended label with its full background and no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "096c30d699716aa5ee875699e3fd3aa9f9ef99842353d35fd8221660ba3c12da",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e97"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole Subsessions heading line at design size, with no clipping and no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b9e125ccd11f0531db42564eb05cfcf3ca7c52c77b526addf03222afc5200f3f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e82"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full bordered card, including the asked-by caption, question, all three answer choices, and the card edges.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9a8cb512fe90a0a76e90c6741b1d80b8dbed4eea81628e64c2199630190d88f0",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Question card",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e82"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop frames the asked-by caption, question text, and all answer choices with the card border intact on every side.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9a8cb512fe90a0a76e90c6741b1d80b8dbed4eea81628e64c2199630190d88f0",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Answer choice button",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e90"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the complete Stop the import option box with its bold title, description line, and border.",
+    "model": "claude-haiku-5-5",
+    "sha256": "cfdffd6ce3f5fac608e2944c835159f59e19b1255f717ea376997b539d48bfc6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Row list",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e98"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole subsessions block with all four rows and the container border, with nothing cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b2a2c8dbc686227c5547a8fc36d72ed20281e2260a21ae0a77940ea767755469",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Subsession row",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e99"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one complete row with its title, time and machine caption, and Needs you chip, with no extra content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a56f27ea9248d6a404fe49dcb9ee13cbc01a620b870c493015e700ff9a9dde4b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "History entry row",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e116"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "The crop shows all three history entries (14:05, 14:07, 14:39), each with a timestamp and an event sentence, and nothing else.",
+    "model": "claude-sonnet-5-5",
+    "sha256": "b15c2707e857c1b84841a8da03c95591fdd36bdad964ae4c6e6c49952d9bef39",
+    "priorFailures": [
+      "unrelated: History entry row has the same picture as Label value pair: pick a container showing multiple items instead of a single item.",
+      "unrelated: History entry row has the same picture as Label value pair: pick a container showing multiple items instead of a single item."
+    ],
+    "retries": []
+  },
+  {
+    "name": "Label value pair",
+    "image": "shared-9.png",
+    "elementIds": [
+      "e117",
+      "e118"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the timestamp label 14:05 paired with the event text 'You asked for this task in chat', with both spans complete and no other content included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "0fa32a8cec0e96c5f4155e9edb9f894bbfe919985ba77859615e98c481f84fd4",
+    "priorFailures": [],
+    "retries": []
+  }
+]

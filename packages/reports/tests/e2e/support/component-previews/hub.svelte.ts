@@ -1,6 +1,7 @@
 import { catalogHome, catalogPush, isHubHomePreview } from './hubHomeCatalogData';
 import { designPreviewPage, hubDesignCases } from './designCanvasPreviews';
 import { children, done, stamp } from './shared';
+import { hubWorkCases } from './hubWorkCases';
 import type { PreviewCases } from './shared';
 import { desktopData } from './sealedData';
 import { workspacePath } from '../../../../../desktop/src/utils/projects-sessions/workspaceRoute';
@@ -104,7 +105,8 @@ function hubCases(): PreviewCases {
 			ios: null
 		},
 		'hub.component.public-site-home-features': {},
-		'hub.component.public-site-home-steps': {}
+		'hub.component.public-site-home-steps': {},
+		...hubWorkCases()
 	};
 }
 
