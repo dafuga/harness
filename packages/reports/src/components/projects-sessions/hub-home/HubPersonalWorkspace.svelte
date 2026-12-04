@@ -57,15 +57,23 @@
 	);
 	const chatAgent = $derived(agents.find((agent) => agent.id === state.chatAgentId) ?? null);
 	const chatDrafts = $derived(
-		(personal?.drafts ?? []).filter((draft) => draft.agentId === state.chatAgentId).map(toOutgoingDraft)
+		(personal?.drafts ?? [])
+			.filter((draft) => draft.agentId === state.chatAgentId)
+			.map(toOutgoingDraft)
 	);
-	const chatMessages = $derived(
-		(personal?.messages ?? []).filter((msg) => msg.agentId === state.chatAgentId)
-	);
+	const chatMessages = $derived.by(() => {
+		const agentId = state.chatAgentId;
+		const messages = personal?.messages?.filter((message) => message.agentId === agentId) ?? [];
+		if (messages.length || agentId !== 'cos') return messages;
+		const chief = view.agents?.find((agent) => agent.id === agentId);
+		return (chief?.messages ?? []).map((message) => ({ ...message, agentId }));
+	});
 	const selectedDetail = $derived(
 		state.detailAgentId ? buildAgentDetail(state.detailAgentId, view, personal) : null
 	);
-	const homeReplyPair = $derived(replyPairs.find((pair) => pair.task.id === state.homeReplyId) ?? null);
+	const homeReplyPair = $derived(
+		replyPairs.find((pair) => pair.task.id === state.homeReplyId) ?? null
+	);
 
 	export function showWorkTasks(): void {
 		if (scope === 'personal') state.scope = 'both';
