@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-04T09:56:43.409Z","name":"sbk6ze-scheduled-row-states","goal":"Carry paused and one-off row states through the Scheduled task list.","template":"bug-fix","templateLineage":["bug-fix"]}

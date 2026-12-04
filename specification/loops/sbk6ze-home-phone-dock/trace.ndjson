@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-04T10:00:22.340Z","name":"sbk6ze-home-phone-dock","goal":"Reject a shared phone tab bar rendered above its designed bottom edge.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-04T10:28:37.411Z","loop":"sbk6ze-home-phone-dock","step":"spec","evidence":"At 390×844 the original phone bar ended at y749 instead of y844."}
+{"event":"step.completed","timestamp":"2026-12-04T10:29:11.666Z","loop":"sbk6ze-home-phone-dock","step":"coverage","evidence":"The phone-only layout case checked stray copies and viewport selection, with no assertion on the layout bottom."}
