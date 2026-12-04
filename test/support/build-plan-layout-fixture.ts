@@ -16,6 +16,18 @@ span.badge{display:inline-block;padding:4px 10px;border-radius:12px;background:#
 <main class="content"><section class="summary"><h2>Needs you</h2><p>Review open items</p></section></main>
 </body></html>`;
 
+export const homePhoneHtml = `<!doctype html><html><head><meta name="artboard-size" content="390x844"><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{width:390px;height:844px;position:relative;background:#f8f7f3}
+header.topbar{height:56px;background:#fff;border-bottom:1px solid #ddd;padding:16px}
+main.content{padding:16px}
+nav.tabbar{position:absolute;left:0;top:763px;width:390px;height:81px;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;align-items:center}
+</style></head><body>
+<header class="topbar"><h1>Home</h1></header>
+<main class="content"><p>Summary</p></main>
+<nav class="tabbar"><a href="#home">Home</a><a href="#tasks">Tasks</a><a href="#lists">Lists</a><a href="#more">More</a></nav>
+</body></html>`;
+
 export const dialogHtml = `<!doctype html><html><head><meta name="artboard-size" content="1440x900"><style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{width:1440px;height:900px;position:relative;background:#f8f7f3}
@@ -51,7 +63,7 @@ if (prompt.startsWith('Step 1.')) {
 } else if (prompt.startsWith('Step 3.')) {
   output = { components: [isDialog
     ? { name: 'Task row', description: 'One scheduled task row.', usedBy: ['Task list'], decision: 'new', library: '' }
-    : { name: 'Status badge', description: 'Small status badge.', usedBy: ['Top bar'], decision: 'new', library: '' }
+    : { name: 'Status badge', description: 'Small status badge.', usedBy: ['HubHomePage'], decision: 'new', library: '' }
   ] };
 } else if (prompt.startsWith('Select rendered elements')) {
   const lines = prompt.split('\\n');
@@ -76,6 +88,7 @@ export async function seedLayoutPages(root: string, git: (...args: string[]) => 
 	const dir = join(root, 'designs/layout-demo');
 	await mkdir(dir, { recursive: true });
 	await writeFile(join(dir, 'HomeDesktop.html'), homeHtml);
+	await writeFile(join(dir, 'HomePhone.html'), homePhoneHtml);
 	await writeFile(join(dir, 'DialogDesktop.html'), dialogHtml);
 	await writeFile(
 		join(dir, 'canvas.json'),
@@ -84,6 +97,7 @@ export async function seedLayoutPages(root: string, git: (...args: string[]) => 
 			title: 'Layout demo',
 			artboards: [
 				{ file: 'HomeDesktop.html', title: 'Home desktop' },
+				{ file: 'HomePhone.html', title: 'Home phone' },
 				{ file: 'DialogDesktop.html', title: 'Dialog desktop' }
 			]
 		})
@@ -93,13 +107,28 @@ export async function seedLayoutPages(root: string, git: (...args: string[]) => 
 	const rev = git('rev-parse', 'HEAD');
 	await writeManifest(root, rev, {
 		page: 'HubHomePage',
-		path: 'designs/layout-demo/HomeDesktop.html',
-		blob: git('rev-parse', 'HEAD:designs/layout-demo/HomeDesktop.html')
+		artboards: [
+			{
+				name: 'HubHomePage',
+				path: 'designs/layout-demo/HomeDesktop.html',
+				blob: git('rev-parse', 'HEAD:designs/layout-demo/HomeDesktop.html')
+			},
+			{
+				name: 'HubHomePage phone',
+				path: 'designs/layout-demo/HomePhone.html',
+				blob: git('rev-parse', 'HEAD:designs/layout-demo/HomePhone.html')
+			}
+		]
 	});
 	await writeManifest(root, rev, {
 		page: 'HubDialogPage',
-		path: 'designs/layout-demo/DialogDesktop.html',
-		blob: git('rev-parse', 'HEAD:designs/layout-demo/DialogDesktop.html')
+		artboards: [
+			{
+				name: 'HubDialogPage',
+				path: 'designs/layout-demo/DialogDesktop.html',
+				blob: git('rev-parse', 'HEAD:designs/layout-demo/DialogDesktop.html')
+			}
+		]
 	});
 	git('add', 'designs/pages');
 	git('commit', '-qm', 'approved page manifests');
@@ -109,7 +138,7 @@ export async function seedLayoutPages(root: string, git: (...args: string[]) => 
 async function writeManifest(
 	root: string,
 	revision: string,
-	art: { page: string; path: string; blob: string }
+	art: { page: string; artboards: { name: string; path: string; blob: string }[] }
 ) {
 	await mkdir(join(root, 'designs/pages'), { recursive: true });
 	await writeFile(
@@ -121,7 +150,7 @@ async function writeManifest(
 				decision: 'approved',
 				approvalItem: 'fixture',
 				revision,
-				artboards: [{ name: art.page, path: art.path, blob: art.blob }],
+				artboards: art.artboards,
 				library: []
 			},
 			null,

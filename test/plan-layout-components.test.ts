@@ -15,11 +15,16 @@ type LayoutEntry = {
 	designMatch: string | null;
 	source?: string | null;
 	backdrop?: boolean;
+	rect?: { x: number; y: number; width: number; height: number };
+	viewport?: { width: number; height: number };
+	artboard?: string;
+	artboardIndex?: number;
+	slot?: { name: string; x: number; y: number; width: number; height: number } | null;
 	image: string;
 };
 
 test(
-	'plan detects shared layout components and reuses the same layout ids across pages',
+	'plan drops top-bar, records layout slots and PhoneTabBar, and reuses layout ids across pages',
 	() =>
 		withTempRepo(async ({ root, git }) => {
 			const env = await seedLayoutPages(root, git);
@@ -27,25 +32,43 @@ test(
 				(await runHarness(['plan', 'page', 'HubHomePage', '--json'], root, true, env)).stdout
 			);
 			const homeLayouts: LayoutEntry[] = home.layout ?? [];
+			expect(homeLayouts.some((l) => l.layoutRole === 'top-bar')).toBe(false);
 			expect(homeLayouts.map((l) => [l.id, l.layoutRole, l.kind, l.decision])).toEqual([
 				['Sidebar', 'sidebar', 'layout', 'new'],
-				['TopBar', 'top-bar', 'layout', 'new']
+				['PhoneTabBar', 'phone-tab-bar', 'layout', 'new']
 			]);
+			const sidebar = homeLayouts.find((l) => l.layoutRole === 'sidebar')!;
+			expect(sidebar.slot).toEqual({
+				name: 'page-content',
+				x: 220,
+				y: 0,
+				width: 1220,
+				height: 900
+			});
+			const sidebarPic = home.pictures.find((p: { file: string }) => p.file === sidebar.image);
+			expect(sidebarPic).toMatchObject({ x: 0, y: 0, width: 1440, height: 900 });
+			const phoneTab = homeLayouts.find((l) => l.layoutRole === 'phone-tab-bar')!;
+			expect(phoneTab).toMatchObject({
+				id: 'PhoneTabBar',
+				layoutRole: 'phone-tab-bar',
+				rect: { x: 0, y: 763, width: 390, height: 81 },
+				viewport: { width: 390, height: 844 },
+				artboardIndex: 1,
+				slot: null
+			});
 			const dialog = JSON.parse(
 				(await runHarness(['plan', 'page', 'HubDialogPage', '--json'], root, true, env)).stdout
 			);
 			const dialogLayouts: LayoutEntry[] = dialog.layout ?? [];
+			expect(dialogLayouts.some((l) => l.layoutRole === 'top-bar')).toBe(false);
 			expect(dialogLayouts.map((l) => [l.id, l.layoutRole, l.decision, l.designMatch])).toEqual([
 				['Sidebar', 'sidebar', 'reuse', 'HubHomePage/Sidebar'],
-				['TopBar', 'top-bar', 'reuse', 'HubHomePage/TopBar'],
 				['DialogFrame', 'dialog-frame', 'new', null],
 				['PageHeader', 'page-header', 'new', null]
 			]);
-			// Same layout ids on both pages.
-			const byRole = (list: LayoutEntry[], role: string) =>
-				list.find((l) => l.layoutRole === role)?.id;
-			expect(byRole(dialogLayouts, 'sidebar')).toBe(byRole(homeLayouts, 'sidebar'));
-			expect(byRole(dialogLayouts, 'top-bar')).toBe(byRole(homeLayouts, 'top-bar'));
+			const dialogFrame = dialogLayouts.find((l) => l.layoutRole === 'dialog-frame')!;
+			expect(dialogFrame.slot).toMatchObject({ name: 'dialog-body', x: 920, y: 68, width: 520 });
+			expect(dialogLayouts.find((l) => l.layoutRole === 'page-header')?.slot).toBeNull();
 		}),
 	90000
 );
@@ -84,15 +107,13 @@ test(
 			const runDir = join(root, home.imageFolder);
 			const tableText = (await readFile(join(runDir, 'plan.txt'), 'utf8')).trimEnd();
 			const visual = JSON.parse(await readFile(join(runDir, 'visual-review.json'), 'utf8'));
-			// Redrawing TopBar as a main section must fail.
 			const redrawnMain = {
 				...home,
-				main: [home.main[0], { ...home.main[1], name: 'Top bar' }]
+				main: [home.main[0], { ...home.main[1], name: 'Sidebar' }]
 			};
 			await expect(checkDesignPlan(runDir, redrawnMain, tableText, visual)).rejects.toThrow(
 				/redraws layout/i
 			);
-			// Redrawing Sidebar as a shared component must fail.
 			const redrawnShared = {
 				...home,
 				shared: [{ ...home.shared[0], name: 'Sidebar nav' }]
@@ -100,7 +121,6 @@ test(
 			await expect(checkDesignPlan(runDir, redrawnShared, tableText, visual)).rejects.toThrow(
 				/redraws layout/i
 			);
-			// Creating a new Sidebar when one already exists must fail.
 			const existingLayouts = [
 				{ id: 'Sidebar', layoutRole: 'sidebar' as const, match: 'OtherPage/Sidebar', source: null }
 			];

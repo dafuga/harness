@@ -43,7 +43,7 @@ if (prompt.startsWith('Step 1.')) {
 } else if (prompt.startsWith('Step 2.')) {
   output = { sections: [{ name: 'Summary card', description: 'Needs you summary card.' }] };
 } else if (prompt.startsWith('Step 3.')) {
-  output = { components: [{ name: 'Status badge', description: 'Small status badge.', usedBy: ['Top bar'], decision: 'new', library: '' }] };
+  output = { components: [{ name: 'Status badge', description: 'Small status badge.', usedBy: ['HubHomePage'], decision: 'new', library: '' }] };
 } else if (prompt.startsWith('Select rendered elements')) {
   const lines = prompt.split('\\n');
   const rows = JSON.parse(lines.find((s) => s.startsWith('Parts: ')).slice(7));
