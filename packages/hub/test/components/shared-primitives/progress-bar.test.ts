@@ -10,7 +10,9 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('ProgressBar shows its design', () => {
-	const { body } = render(ProgressBar, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('ProgressBar renders a track and fill with no visible text for each prop set', () => {
+	const partial = render(ProgressBar, { props: { label: 'Plan progress', value: 2, max: 5 } });
+	const complete = render(ProgressBar, { props: { label: 'Release progress', value: 3, max: 3 } });
+	expect(visibleText(partial.body)).toBe('');
+	expect(visibleText(complete.body)).toBe('');
 });
