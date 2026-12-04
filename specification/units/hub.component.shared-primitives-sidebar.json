@@ -26,7 +26,15 @@
 			"packages/hub/src/components/shared-primitives/Sidebar.svelte",
 			"packages/hub/src/components/shared-primitives/Sidebar.types.ts"
 		],
-		"symbols": ["Sidebar", "example", "Sidebar.navIcon", "Sidebar.navLink", "SidebarItem"]
+		"symbols": [
+			"Sidebar",
+			"example",
+			"examples",
+			"Sidebar.navIcon",
+			"Sidebar.vaultNavIcon",
+			"Sidebar.navLink",
+			"SidebarItem"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -48,6 +56,13 @@
 				"type": "SidebarItem | string",
 				"required": true,
 				"description": "The settings link. A string supplies the label for the default settings destination."
+			},
+			{
+				"name": "Sidebar.variant",
+				"type": "SidebarVariant",
+				"required": false,
+				"default": "default",
+				"description": "Selects the Vault Requests layout and icons. Defaults to the standard Hub navigation."
 			},
 			{
 				"name": "Sidebar.children",
@@ -86,6 +101,24 @@
 				"outputs": [
 					{
 						"name": "Sidebar.navIcon",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "Sidebar.vaultNavIcon",
+				"inputs": [
+					{
+						"name": "Sidebar.vaultNavIcon.index",
+						"type": "number | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "Sidebar.vaultNavIcon",
 						"type": "markup"
 					}
 				],
