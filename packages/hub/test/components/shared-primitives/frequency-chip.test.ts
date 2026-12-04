@@ -10,7 +10,9 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('FrequencyChip shows its design', () => {
-	const { body } = render(FrequencyChip, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('FrequencyChip shows its recurrence label with and without the leading icon', () => {
+	const daily = render(FrequencyChip, { props: { label: 'Daily', leadingIcon: true } });
+	const oneOff = render(FrequencyChip, { props: { label: 'One-off', leadingIcon: false } });
+	expect(visibleText(daily.body)).toBe('Daily');
+	expect(visibleText(oneOff.body)).toBe('One-off');
 });
