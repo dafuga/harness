@@ -95,7 +95,7 @@ describe('what a worker is told of the style the shared tester judges', () => {
 			'The tester reads the s'
 		]);
 		expect(brief).toContain('- text "Row e2" (e2): text rgb(0,0,0) 14px regular');
-		expect(brief).toContain('whose value equals each colour; never write a literal colour.');
+		expect(brief).toContain('specified for each colour; never write a literal colour.');
 		const many = Array.from({ length: 30 }, (_, at) => row(`e${at + 2}`, text));
 		const [long] = styleBrief({ part: 'Page', rows: many });
 		expect(long.split('\n')).toHaveLength(13);
