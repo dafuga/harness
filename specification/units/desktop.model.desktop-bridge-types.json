@@ -39,6 +39,7 @@
 			"channels",
 			"runEventChannel",
 			"cacheEventChannel",
+			"HomePersonalSource",
 			"CreatedEntity",
 			"RunPhase",
 			"RunEvent",

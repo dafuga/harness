@@ -2,7 +2,10 @@
 import type { CapacitorAccountAdapterConfig } from './CapacitorAccountAdapter.types';
 import { browserBridge } from '../../../../adapters/explorer-ui/browser-project-adapter/browserBridge';
 import type { BrowserApi, Query } from '../../../../models/development-tooling/BrowserApi.types';
-import type { DesktopBridge } from '../../../../models/development-tooling/DesktopBridge.types';
+import type {
+	DesktopBridge,
+	HomePersonalSource
+} from '../../../../models/development-tooling/DesktopBridge.types';
 import type {
 	AccountNativeCall,
 	AccountNativeReply,
@@ -31,7 +34,6 @@ import {
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 import { homeOutgoingPath } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
-import type { HomePersonalSource } from '../../../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 const changed = 'The account on this phone changed. Reload and try again.';
 const notMade = 'This request is not made from this phone.';
 const overviewPath = '/api/tracker-overview';
@@ -91,7 +93,10 @@ async function listAccountProjects(shared: DesktopBridge): Promise<DesktopProjec
 		throw cause;
 	}
 }
-function jsonRoute<R, W>(send: (call: AccountNativeCall) => Promise<AccountNativeReply>, path: string) {
+function jsonRoute<R, W>(
+	send: (call: AccountNativeCall) => Promise<AccountNativeReply>,
+	path: string
+) {
 	return {
 		read: async (): Promise<R> => json<R>(await send({ method: 'GET', path })),
 		write: async (body: unknown): Promise<W> => json<W>(await send({ method: 'POST', path, body }))
@@ -180,23 +185,18 @@ export class CapacitorAccountAdapter {
 		return status;
 	}
 
-	/** The page forgets the account before the plugin ends it, so nothing more is listed for it. */
 	private disconnect(): Promise<NativeHostedStatus> {
 		this.ended();
 		return this.account(() => this.config.plugin.disconnect());
 	}
-
 	private ended(): void {
 		this.generation++;
 		this.known = { configured: this.known?.configured ?? true, state: 'signed-out' };
 		this.denied();
 	}
-
 	private denied(projectId = everyProject): void {
 		this.listeners.forEach((listener) => listener({ projectId, status: 'denied' }));
 	}
-
-	/** One call through the plugin. A refusal of the Hub is an error with its status, as in a browser. */
 	private async send(call: AccountNativeCall): Promise<AccountNativeReply> {
 		const asked = this.generation;
 		let reply: AccountNativeReply;

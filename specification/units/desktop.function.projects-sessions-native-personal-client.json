@@ -80,17 +80,7 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"unit": "desktop.function.projects-sessions-native-personal-actions",
 			"via": "import",
 			"origin": "derived"
 		}

@@ -116,12 +116,14 @@ export class NativeAuthService {
 		return readAskDesign(this.options, id, () => this.generation === generation);
 	}
 	outgoingDrafts(input: Record<string, unknown>): Promise<unknown> {
-		const generation = this.generation;
-		return accountJsonRoute(this.options, homeOutgoingPath, input, () => this.generation === generation);
+		return this.jsonRoute(homeOutgoingPath, input);
 	}
 	homePersonal(input: Record<string, unknown>): Promise<unknown> {
+		return this.jsonRoute(personalPath, input);
+	}
+	private jsonRoute(path: string, input: Record<string, unknown>): Promise<unknown> {
 		const generation = this.generation;
-		return accountJsonRoute(this.options, personalPath, input, () => this.generation === generation);
+		return accountJsonRoute(this.options, path, input, () => this.generation === generation);
 	}
 
 	private serial(action: () => Promise<NativeHostedStatus>): Promise<NativeHostedStatus> {

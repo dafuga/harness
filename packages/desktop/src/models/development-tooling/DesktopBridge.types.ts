@@ -203,3 +203,4 @@ export {
 	runEventChannel,
 	cacheEventChannel
 } from './DesktopBridgeValues';
+export type { HomePersonalSource };

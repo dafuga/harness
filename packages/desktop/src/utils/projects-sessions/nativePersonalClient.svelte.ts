@@ -1,16 +1,12 @@
 // @harness-uid u_xwts3rioql
-// @harness-uid u_natpers01c
-import type { HubScope } from '../../../../reports/src/lib/projects-sessions/hub-home/hubScope.types';
 import {
 	readStoredScope,
-	writeStoredScope
-} from '../../../../reports/src/lib/projects-sessions/hub-home/hubScope';
-import type { HomeOutgoingSource } from '../../../../reports/src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
-import type {
-	HomePersonalSource,
-	PersonalWorkspaceActions,
-	PersonalWorkspaceSnapshot
-} from '../../../../reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
+	writeStoredScope,
+	type HomeOutgoingSource,
+	type HomePersonalSource,
+	type PersonalWorkspaceActions,
+	type PersonalWorkspaceSnapshot
+} from './nativePersonalActions';
 
 function isSnapshot(value: unknown): value is PersonalWorkspaceSnapshot {
 	return Boolean(
@@ -61,7 +57,7 @@ function buildDraftWriters(outgoing: () => HomeOutgoingSource | undefined, sync:
 function buildNativePersonalActions(deps: {
 	canWrite: () => boolean;
 	write: (payload: Record<string, unknown>) => Promise<void>;
-	onScope: (scope: HubScope) => void;
+	onScope: (scope: PersonalWorkspaceSnapshot['scope']) => void;
 	outgoing: () => HomeOutgoingSource | undefined;
 	sync: () => void;
 }): PersonalWorkspaceActions {
@@ -126,7 +122,7 @@ export function nativePersonalClient(
 		get snapshot(): PersonalWorkspaceSnapshot | null {
 			return snapshot;
 		},
-		get scope(): HubScope {
+		get scope(): PersonalWorkspaceSnapshot['scope'] {
 			return snapshot?.scope ?? readStoredScope(storage, 'owner');
 		},
 		load: () => call((source) => source.read()),

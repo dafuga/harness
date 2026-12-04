@@ -1,8 +1,23 @@
 // @harness-uid u_dkuminnb45
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { writeStoredScope } from '$reports/lib/projects-sessions/hub-home/hubScope';
+import {
+	readStoredScope,
+	writeStoredScope
+} from '$reports/lib/projects-sessions/hub-home/hubScope';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
-import type { PersonalWorkspaceActions } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
+import type {
+	HomePersonalSource,
+	PersonalWorkspaceActions,
+	PersonalWorkspaceSnapshot
+} from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
+
+export { readStoredScope, writeStoredScope };
+export type {
+	HomeOutgoingSource,
+	HomePersonalSource,
+	PersonalWorkspaceActions,
+	PersonalWorkspaceSnapshot
+};
 
 /** Reads the integer pending-request badge count from the native Vault plugin, if present. */
 export async function readVaultPendingCount(): Promise<number> {
