@@ -57,8 +57,39 @@ test('runs the mock Antigravity executable in a managed tmux attempt and seals i
 			'--prompt-interactive'
 		]);
 		expect(result.args[6]).toContain('Your tracker item is gemini0001.');
+		await expectPartnerModelStarted(launcher, input, proof, signal);
 		await expectUnavailableModelRejected(launcher, input, signal);
 	}));
+
+async function expectPartnerModelStarted(
+	launcher: TrackerHostLaunchPort,
+	input: TrackerHostStartRequest,
+	proof: string,
+	signal: AbortSignal
+) {
+	const key = JSON.stringify([input.itemId, 'mock-gemini', 2]);
+	const partner = {
+		...input,
+		runId: 2,
+		key,
+		selection: {
+			provider: 'gemini',
+			model: 'antigravity-claude-sonnet-5-5',
+			intelligence: 'low'
+		} as const
+	};
+	await expect(launcher.start(partner, signal)).resolves.toMatchObject({ status: 'started' });
+	await expect(launcher.inspect({ node: input.node, keys: [key] }, signal)).resolves.toMatchObject([
+		{ key, state: 'exited', exitCode: 0 }
+	]);
+	const result = JSON.parse(readFileSync(proof, 'utf8'));
+	expect(result.args.slice(1, 5)).toEqual([
+		'--model',
+		'claude-sonnet-5-5-low',
+		'--settings',
+		'{"useG1Credits":false,"modelProvider":""}'
+	]);
+}
 
 async function expectUnavailableModelRejected(
 	launcher: TrackerHostLaunchPort,
@@ -67,13 +98,13 @@ async function expectUnavailableModelRejected(
 ) {
 	const unavailable = {
 		...input,
-		runId: 2,
-		key: JSON.stringify([input.itemId, 'mock-gemini', 2]),
+		runId: 3,
+		key: JSON.stringify([input.itemId, 'mock-gemini', 3]),
 		selection: { provider: 'gemini', model: 'gemini-4-carbon', intelligence: 'high' } as const
 	};
 	await expect(launcher.start(unavailable, signal)).resolves.toMatchObject({
 		status: 'rejected',
-		detail: expect.stringContaining('requested Gemini model is unavailable')
+		detail: expect.stringContaining('requested model is unavailable')
 	});
 	await expect(
 		launcher.inspect({ node: input.node, keys: [unavailable.key] }, signal)
@@ -82,7 +113,7 @@ async function expectUnavailableModelRejected(
 
 function mockProgram(proof: string) {
 	return `const { writeFileSync } = require('node:fs');
-if (process.argv[2] === 'models') { process.stdout.write('gemini-4-hydrogen-low Gemini 4 Hydrogen (Low)\\n'); process.exit(0); }
+if (process.argv[2] === 'models') { process.stdout.write('gemini-4-hydrogen-low Gemini 4 Hydrogen (Low)\\nclaude-sonnet-5-5-low Claude Sonnet 5.5 (Low)\\n'); process.exit(0); }
 writeFileSync(${JSON.stringify(proof)}, JSON.stringify({
   itemId: process.env.TRACKER_ITEM_ID, runId: process.env.TRACKER_RUN_ID, cwd: process.cwd(),
   args: process.argv.slice(2), inheritedSecret: Boolean(process.env.FIXTURE_SECRET)

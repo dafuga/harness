@@ -23,6 +23,16 @@ export function liveQuotaSources(): QuotaSource[] {
 					now,
 					Math.min(...relevant.map(({ left }) => left))
 				).catch(() => {});
+				if (provider === 'gemini') {
+					const weekly = limits.find(({ id }) => id === 'weekly-claude-gpt');
+					const session = limits.find(({ id }) => id === 'session-claude-gpt');
+					if (weekly && session)
+						await publishQuotaPressure(
+							'antigravity-claude-gpt',
+							now,
+							Math.min(weekly.left, session.left)
+						).catch(() => {});
+				}
 				if (provider === 'codex') {
 					const worst = [...limits].sort((a, b) => a.left - b.left)[0];
 					await publishCodexRateLimits(now, {

@@ -46,12 +46,12 @@ for (const width of [1440, 768, 390])
 			'99.99'
 		);
 		await expect(card.locator('.hh-q-short')).toContainText('99.98%');
-		for (const window of ['Weekly', '5-hour'])
-			await expect(
-				card.getByRole('meter', { name: `${window} · Claude and GPT remaining` })
-			).toHaveAttribute('aria-valuenow', '100');
 		await card.scrollIntoViewIfNeeded();
 		await capture(page, `quota-dialog-gemini-${width}`);
+		for (const window of ['Weekly', '5-hour'])
+			await expect(
+				card.getByRole('meter', { name: `${window} · Antigravity Claude and GPT remaining` })
+			).toHaveAttribute('aria-valuenow', '100');
 	});
 
 for (const width of [1440, 390])

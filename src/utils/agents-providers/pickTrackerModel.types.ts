@@ -7,7 +7,15 @@ import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 
 export type TrackerModelHistory = Partial<Record<string, { ok: number; fail: number }>>;
 
+export interface TrackerAllowanceOrder {
+	partner: boolean;
+	codex: boolean;
+	claude: boolean;
+	gemini: boolean;
+}
+
 export interface TrackerModelSelectionOptions {
+	allowanceOrder?: TrackerAllowanceOrder;
 	cfg?: TrackerLadderConfig;
 	history?: TrackerModelHistory;
 	/** Epoch milliseconds that select the routing table; defaults to the current time. */
@@ -68,6 +76,7 @@ export interface PinContext {
 }
 
 export type SelectionContext = PinContext & {
+	allowanceOrder?: TrackerAllowanceOrder;
 	kind: TrackerTaskKind;
 	size: TrackerTaskSize;
 	preferred?: string;

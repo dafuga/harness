@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import type { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
 import type { TrackerProvider } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
+import { isAntigravityClaude } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import { attemptKey } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
@@ -9,10 +10,23 @@ import { trackerWatchdogSessionName } from '../WatchdogPaneService';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { isCodexRateLimitExhausted, watchCodexRateLimits } from './trackerCodexRateLimits';
-import { trackerQuotaRemaining } from './trackerQuotaReading';
+import {
+	antigravityClaudePool,
+	trackerAntigravityRemaining,
+	trackerQuotaRemaining
+} from './trackerQuotaReading';
 import type { TrackerHostSession } from './trackerHostLaunch.types';
 
 export const trackerProviders = ['codex', 'claude', 'gemini'] as const;
+export const trackerQuotaPools = [...trackerProviders, antigravityClaudePool] as const;
+type TrackerQuotaPool = (typeof trackerQuotaPools)[number];
+
+export function trackerRunQuotaPool<Cli extends string>(
+	cli: Cli,
+	model?: string | null
+): Cli | typeof antigravityClaudePool {
+	return cli === 'gemini' && isAntigravityClaude(model) ? antigravityClaudePool : cli;
+}
 
 // A notice counts only behind the CLI's own glyph, so quoted text in a transcript is ignored.
 const notices: Record<TrackerProvider, RegExp> = {
@@ -53,7 +67,8 @@ export function configuredTrackerProviderHold(
 ) {
 	if ((store.getMeta(codexPauseKey) ?? '') !== codexPausedUntil)
 		store.writeMeta({ [codexPauseKey]: codexPausedUntil });
-	return (cli: string) => trackerProviderHold(store, cli, now());
+	return (cli: string, model?: string) =>
+		trackerProviderHold(store, trackerRunQuotaPool(cli, model), now());
 }
 
 export function trackerCodexPause(store: TrackerPersistenceService, now: number) {
@@ -71,11 +86,25 @@ export function trackerProviderHold(
 	if (trackerQuotaHold(store, cli)) return `${cli} quota exhausted on ${store.node}`;
 	if (cli === 'codex' && isCodexRateLimitExhausted(store, now))
 		return `codex quota exhausted on ${store.node}`;
-	if (cli === 'gemini' && trackerQuotaRemaining(cli, now) === 0)
-		return `gemini quota exhausted on ${store.node}`;
+	if (cli === 'claude' && trackerQuotaRemaining(cli, now) === 0)
+		return `claude quota exhausted on ${store.node}`;
+	if (cli === 'gemini' || cli === antigravityClaudePool)
+		return antigravityQuotaHold(store, cli, now);
 	const pause = trackerCodexPause(store, now);
 	return cli === 'codex' && pause.codex_paused
 		? `Codex paused until ${pause.codex_paused_until}`
+		: null;
+}
+
+function antigravityQuotaHold(
+	store: TrackerPersistenceService,
+	pool: 'gemini' | typeof antigravityClaudePool,
+	now: number
+) {
+	const left = trackerAntigravityRemaining(store, pool, now);
+	if (left === 0) return `${pool} quota exhausted on ${store.node}`;
+	return left === null && pool === antigravityClaudePool
+		? `Antigravity Claude and GPT quota is unknown on ${store.node}`
 		: null;
 }
 
@@ -125,7 +154,8 @@ export function observeTrackerQuota(
 		if (!cli) continue;
 		const pane = panes.find(({ name, runnerSocket }) => runnerSocket && name === run.tmux);
 		const notice = pane?.screen && trackerQuotaNotice(pane.screen, cli);
-		if (notice) recordExhaustion(store, { run, cli, notice, now });
+		if (notice)
+			recordExhaustion(store, { run, cli: trackerRunQuotaPool(cli, run.model), notice, now });
 	}
 }
 
@@ -149,7 +179,8 @@ export function observeTrackerExitQuota(
 		const run = geminiRuns.get(key);
 		if (!run || state !== 'exited' || !diagnostic) continue;
 		const notice = trackerQuotaNotice(diagnostic, 'gemini');
-		if (notice) recordExhaustion(store, { run, cli: 'gemini', notice, now });
+		if (notice)
+			recordExhaustion(store, { run, cli: trackerRunQuotaPool('gemini', run.model), notice, now });
 	}
 }
 
@@ -160,7 +191,7 @@ function recordExhaustion(
 		cli,
 		notice,
 		now
-	}: { run: TrackerRunReceipt; cli: TrackerProvider; notice: string; now: number }
+	}: { run: TrackerRunReceipt; cli: TrackerQuotaPool; notice: string; now: number }
 ) {
 	// Remember each run's notice, even during a hold, so clearing is not undone by old screen text.
 	const evidenceKey = `autolaunch_quota_evidence_${cli}:${run.id}`;

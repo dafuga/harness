@@ -123,7 +123,7 @@ export interface TrackerDispatchPolicy {
 		rung: TrackerLaunchRung | null
 	): string | null;
 	/** Why this computer may not start the provider now. */
-	providerHold?(cli: string): string | null;
+	providerHold?(cli: string, model?: string): string | null;
 	pickModel(item: TrackerDispatchItem, target?: string): TrackerLaunchPick | { error: string };
 	/** The item's task type, recorded on each run for analytics. */
 	taskType?(item: TrackerDispatchItem): string;

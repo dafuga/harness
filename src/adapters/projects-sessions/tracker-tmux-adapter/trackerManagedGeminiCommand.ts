@@ -1,5 +1,6 @@
 // @harness-uid u_gfe5ygxpac
 import { homedir } from 'node:os';
+import { isAntigravityClaude } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
 import type { TrackerHostStartRequest } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import type {
@@ -17,13 +18,14 @@ export function trackerGeminiCommand(
 		selection: { model, intelligence }
 	} = request;
 	if (!native.agy || native.egress?.items.includes(itemId)) return undefined;
+	const agyModel = isAntigravityClaude(model) ? model.slice('antigravity-'.length) : model;
 	return {
 		home: homedir(),
 		argv: [
 			native.agy,
 			'--dangerously-skip-permissions',
 			'--model',
-			`${model}-${intelligence || 'medium'}`,
+			`${agyModel}-${intelligence || 'medium'}`,
 			'--settings',
 			JSON.stringify({ useG1Credits: false, modelProvider: '' }),
 			'--prompt-interactive',

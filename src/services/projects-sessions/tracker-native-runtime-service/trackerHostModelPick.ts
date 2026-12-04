@@ -21,13 +21,16 @@ import type { TrackerHostLaunchConfig } from './nativeTrackerHostEffects.types';
 import { trackerRetryEvidence } from './trackerItemModelEvidence';
 import { isCodexRateLimitExhausted } from './trackerCodexRateLimits';
 import {
+	hostGeminiOptions,
+	trackerAllowanceOrder,
 	trackerClaudePreferredSince,
 	trackerClaudePreferredUntil,
 	trackerGeminiPreferredUntil
 } from './trackerProviderPreference';
 import { trackerTaskTable } from './trackerTaskTable';
-import { trackerProviderHold } from './trackerProviderHolds';
-import { trackerQuotaRemaining } from './trackerQuotaReading';
+import { isAntigravityClaude } from '../../../utils/agents-providers/parseTrackerModelSpec';
+import type { TrackerHostRoute } from './trackerHostLaunch.types';
+import { trackerRouteBackend } from './trackerHostLaunchPort';
 
 /**
  * Model selection and run limits for one host. Unset limits keep the dispatcher's defaults.
@@ -39,8 +42,14 @@ export function trackerHostModelPolicy(
 	{
 		ladderConfig,
 		now,
-		platform = process.platform
-	}: { ladderConfig?: TrackerLadderConfig; now?: () => number; platform?: typeof process.platform }
+		platform = process.platform,
+		routeFor
+	}: {
+		ladderConfig?: TrackerLadderConfig;
+		now?: () => number;
+		platform?: typeof process.platform;
+		routeFor?: TrackerHostRoute;
+	}
 ) {
 	const history = new TrackerRunReadRepository(store.database, store.node);
 	const items = new TrackerItemReadRepository(store.database, now);
@@ -56,7 +65,7 @@ export function trackerHostModelPolicy(
 		const saved = history.list({ itemId: item.id });
 		const notes = items.getStored(item.id).notes_log;
 		return {
-			...selection(target ?? item.launch?.target ?? ''),
+			...selection(target ?? item.launch?.target ?? '', item, routeFor),
 			evidence: trackerRetryEvidence(saved, notes, failing)
 		};
 	};
@@ -93,75 +102,39 @@ function hostSelection(
 	const gemini =
 		'managed' in config && config.managed.native?.agy && routing?.gemini?.enabled !== false;
 	// Read the policy again for each choice so waiting launches follow the current settings.
-	return (target: string): TrackerModelSelectionOptions => {
+	return (
+		target: string,
+		item: TrackerDispatchItem,
+		routeFor?: TrackerHostRoute
+	): TrackerModelSelectionOptions => {
 		const at = now();
 		const table = trackerTaskTable(store, routing?.modelStatusFile, at);
 		const local = canonicalNode(target, {}) === store.node;
-		const geminiPlacement =
-			gemini && local
-				? localGeminiPlacement(store, table?.defaultGemini, { now: at, platform })
-				: undefined;
-		const fallback =
-			local && !geminiPlacement && !!table?.defaultGemini && claudeFallbackAvailable(store, at);
 		return {
-			cfg: {
-				autolaunch: { ...routing, gemini: { ...routing?.gemini, enabled: !!geminiPlacement } }
-			},
-			now: at,
-			geminiPlacement,
-			geminiClaudeFallback: fallback,
-			claudePreferredUntil: trackerClaudePreferredUntil(store, at),
-			geminiPreferredUntil: trackerGeminiPreferredUntil(store, at),
-			geminiPreferredFallback: hostGeminiUnavailable(store, {
-				local,
+			allowanceOrder:
+				table?.defaultAntigravity && (!target || local)
+					? trackerAllowanceOrder(
+							store,
+							at,
+							nativeAntigravityRoute(config, item, { enabled: Boolean(gemini), routeFor })
+						)
+					: undefined,
+			...hostGeminiOptions(store, {
 				configured: Boolean(gemini),
-				now: at,
+				local,
+				defaultGemini: table?.defaultGemini,
+				routing,
+				at,
 				platform
 			}),
+			now: at,
+			claudePreferredUntil: trackerClaudePreferredUntil(store, at),
+			geminiPreferredUntil: trackerGeminiPreferredUntil(store, at),
 			codexExhausted: isCodexRateLimitExhausted(store, at),
 			claudePreferredSince: trackerClaudePreferredSince(store, at),
 			taskTable: table
 		};
 	};
-}
-
-function hostGeminiUnavailable(
-	store: TrackerPersistenceService,
-	{
-		local,
-		configured,
-		now,
-		platform
-	}: { local: boolean; configured: boolean; now: number; platform: typeof process.platform }
-) {
-	if (!local) return false;
-	return (
-		!configured ||
-		Boolean(trackerProviderHold(store, 'gemini', now)) ||
-		(platform === 'darwin' && trackerQuotaRemaining('gemini', now) === null)
-	);
-}
-
-function claudeFallbackAvailable(store: TrackerPersistenceService, at: number) {
-	return !!trackerProviderHold(store, 'codex', at) && !trackerProviderHold(store, 'claude', at);
-}
-
-/** Due work can transfer before claim. Only the receiving host knows its CLI and usage. */
-function localGeminiPlacement(
-	store: TrackerPersistenceService,
-	defaultGemini: 'neon' | undefined,
-	{ now, platform }: { now: number; platform: typeof process.platform }
-) {
-	if (trackerProviderHold(store, 'gemini', now)) return undefined;
-	if (defaultGemini) {
-		// Only the Mac app publishes a reading. Elsewhere the launch preflight and quota hold decide.
-		const unread = platform === 'darwin' && trackerQuotaRemaining('gemini', now) === null;
-		return unread ? undefined : 'neon';
-	}
-	const low = (provider: 'claude' | 'codex') =>
-		Boolean(trackerProviderHold(store, provider, now)) ||
-		(trackerQuotaRemaining(provider, now) ?? 100) < 25;
-	return low('claude') && low('codex') ? 'overflow' : 'simple';
 }
 
 function redirectHostPick(
@@ -170,8 +143,44 @@ function redirectHostPick(
 	options: TrackerModelSelectionOptions
 ) {
 	const redirected = redirectTrackerRung(item, rung, options);
-	if (redirected || item.model || item.launch?.source === 'recovery') return redirected;
+	if (redirected || item.model) return redirected;
+	if (options.allowanceOrder) {
+		if (!shouldReplaceAllowancePick(item, rung, options.allowanceOrder)) return null;
+		const picked = pickTrackerModel(item, options);
+		return picked.rung.model === rung.model ? null : picked;
+	}
+	return legacyGeminiRedirect(item, rung, options);
+}
+
+function legacyGeminiRedirect(
+	item: TrackerDispatchItem,
+	rung: TrackerEarlierChoice,
+	options: TrackerModelSelectionOptions
+) {
+	if (item.launch?.source === 'recovery') return null;
 	if (!options.geminiPlacement && rung.cli !== 'gemini') return null;
 	const localPick = pickTrackerModel(item, options);
 	return localPick.rung.cli === rung.cli ? null : localPick;
+}
+
+function nativeAntigravityRoute(
+	config: TrackerHostLaunchConfig,
+	item: TrackerDispatchItem,
+	{ enabled, routeFor }: { enabled: boolean; routeFor?: TrackerHostRoute }
+) {
+	if (!enabled || !('managed' in config) || config.managed.native?.egress?.items.includes(item.id))
+		return false;
+	if (!routeFor) return true;
+	const route = routeFor(item);
+	return Boolean(route && trackerRouteBackend(route) === 'native');
+}
+
+function shouldReplaceAllowancePick(
+	item: TrackerDispatchItem,
+	rung: TrackerEarlierChoice,
+	{ partner, gemini, codex, claude }: NonNullable<TrackerModelSelectionOptions['allowanceOrder']>
+) {
+	if (item.launch?.source === 'due') return true;
+	if (rung.cli === 'gemini') return !(isAntigravityClaude(rung.model) ? partner : gemini);
+	return rung.cli === 'codex' ? !codex : !claude;
 }
