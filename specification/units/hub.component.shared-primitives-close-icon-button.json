@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-close-icon-button",
+	"uid": "u_s4w3nhqgwb",
 	"kind": "component",
 	"title": "CloseIconButton",
 	"responsibility": "Owns the CloseIconButton Svelte component.",

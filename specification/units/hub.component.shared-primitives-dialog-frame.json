@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-dialog-frame",
+	"uid": "u_qluzdorfdk",
 	"kind": "component",
 	"title": "DialogFrame",
 	"responsibility": "Owns the DialogFrame Svelte component.",
@@ -9,14 +10,16 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"hub.component.shared-primitives-close-icon-button",
 			"hub.component.shared-primitives-page-header",
+			"hub.component.shared-primitives-schedule-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/DialogFrame.svelte"],
-		"symbols": ["DialogFrame", "example"]
+		"symbols": ["DialogFrame", "example", "DialogFrame.scheduledActions"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -27,19 +30,34 @@
 				"required": true
 			},
 			{
+				"name": "DialogFrame.subtitle",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "DialogFrame.actions",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
 				"name": "DialogFrame.summary",
 				"type": "string",
-				"required": true
+				"required": false,
+				"default": "undefined (omitted)"
 			},
 			{
 				"name": "DialogFrame.scheduleLabel",
 				"type": "string",
-				"required": true
+				"required": false,
+				"default": "undefined (omitted)"
 			},
 			{
 				"name": "DialogFrame.closeLabel",
 				"type": "string",
-				"required": true
+				"required": false,
+				"default": "undefined (omitted)"
 			},
 			{
 				"name": "DialogFrame.children",
@@ -61,11 +79,35 @@
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": []
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "DialogFrame.scheduledActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "DialogFrame.scheduledActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
 	},
 	"dependencies": [
 		{
+			"unit": "hub.component.shared-primitives-close-icon-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.component.shared-primitives-page-header",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-schedule-button",
 			"via": "import",
 			"origin": "derived"
 		},

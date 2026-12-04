@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-schedule-button",
+	"uid": "u_geep662i2j",
 	"kind": "component",
 	"title": "ScheduleButton",
 	"responsibility": "Owns the ScheduleButton Svelte component.",

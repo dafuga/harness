@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-page-header",
+	"uid": "u_laftdpmrbz",
 	"kind": "component",
 	"title": "PageHeader",
 	"responsibility": "Owns the PageHeader Svelte component.",
@@ -12,15 +13,15 @@
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section",
-			"reports.component.shared-primitives-atoms-html-span",
 			"reports.component.shared-primitives-atoms-svg-path",
 			"reports.component.shared-primitives-atoms-svg-svg"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/PageHeader.svelte"],
-		"symbols": ["PageHeader", "example"]
+		"symbols": ["PageHeader", "example", "PageHeader.exampleActions"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -31,19 +32,16 @@
 				"required": true
 			},
 			{
-				"name": "PageHeader.summary",
+				"name": "PageHeader.subtitle",
 				"type": "string",
-				"required": true
+				"required": false,
+				"default": "undefined (omitted)"
 			},
 			{
-				"name": "PageHeader.scheduleLabel",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "PageHeader.closeLabel",
-				"type": "string",
-				"required": true
+				"name": "PageHeader.actions",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -59,7 +57,21 @@
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": []
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "PageHeader.exampleActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.exampleActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
 	},
 	"dependencies": [
 		{
@@ -78,12 +90,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-p",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"unit": "reports.component.shared-primitives-atoms-html-section",
 			"via": "import",
 			"origin": "derived"
 		},
