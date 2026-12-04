@@ -2,6 +2,7 @@ import { mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { z } from 'zod';
 import { HostSessionAdapter } from '../../../src/adapters/agents-providers/HostSessionAdapter';
 
 const sample = {
@@ -32,13 +33,15 @@ async function answer(queue: string, value: unknown) {
 test('exchanges a structured model request with images and removes private message files', async () => {
 	const queue = await mkdtemp(join(tmpdir(), 'harness-host-session-'));
 	try {
-		const schema = { type: 'string' };
 		const bytes = Buffer.from([0xff, 0xd8]);
-		const result = new HostSessionAdapter(queue).exchange(
-			{ ...sample, kind: 'structured', schema },
-			AbortSignal.timeout(2000),
-			[bytes]
-		);
+		const result = new HostSessionAdapter(queue).structured(sample.cwd, {
+			model: sample.model,
+			effort: sample.intelligence,
+			prompt: sample.prompt,
+			schema: z.string(),
+			limitMs: 2000,
+			images: [bytes]
+		});
 		await requestIn(queue);
 		const [step] = await readdir(queue);
 		const attachment = join(queue, step, 'image-0.jpg');
@@ -47,7 +50,7 @@ test('exchanges a structured model request with images and removes private messa
 			...sample,
 			version: 1,
 			kind: 'structured',
-			schema,
+			schema: { $schema: 'http://json-schema.org/draft-07/schema#', type: 'string' },
 			images: [attachment]
 		});
 		expect(await readFile(attachment)).toEqual(bytes);

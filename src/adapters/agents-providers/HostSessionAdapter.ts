@@ -8,7 +8,7 @@ import type {
 	TaskRunInput,
 	TaskRunner
 } from '../../repositories/agents-providers/ModuleTaskRepository.types';
-import type { HostSessionRequest } from './HostSessionAdapter.types';
+import type { HostSessionRequest, HostStructuredRequest } from './HostSessionAdapter.types';
 
 const reply = z.discriminatedUnion('status', [
 	z.strictObject({
@@ -26,6 +26,24 @@ export class HostSessionAdapter implements TaskRunner {
 	static configured() {
 		const queue = process.env.HARNESS_HOST_SESSION_QUEUE;
 		return queue ? new HostSessionAdapter(queue) : undefined;
+	}
+
+	async structured(cwd: string, request: HostStructuredRequest) {
+		const timeout = AbortSignal.timeout(request.limitMs ?? 360_000);
+		const signal = request.signal ? AbortSignal.any([request.signal, timeout]) : timeout;
+		const answer = await this.exchange(
+			{
+				kind: 'structured',
+				cwd,
+				model: request.model,
+				intelligence: request.effort,
+				prompt: request.prompt,
+				schema: z.toJSONSchema(request.schema, { io: 'input', target: 'draft-07' })
+			},
+			signal,
+			request.images
+		);
+		return { model: answer.model, data: answer.data, costUsd: 0, usage: undefined };
 	}
 
 	async exchange(request: HostSessionRequest, signal: AbortSignal, attachments: Buffer[] = []) {
