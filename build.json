@@ -3270,7 +3270,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.0507472007,
   "taskBuild": {
@@ -3317,7 +3317,10 @@
         "task": "build-2vg2xqt0rc-text-link",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-text-link",
+        "registered": "505a7e7332cad95a5925271df316faf93020c54e",
+        "scaffold": "atomic"
       },
       {
         "name": "Link list",
@@ -3347,7 +3350,10 @@
         "task": "build-2vg2xqt0rc-coming-soon-button",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-coming-soon-button",
+        "registered": "505a7e7332cad95a5925271df316faf93020c54e",
+        "scaffold": "atomic"
       },
       {
         "name": "Card frame",
@@ -3634,6 +3640,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
