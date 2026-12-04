@@ -50,6 +50,7 @@
 			"src/commands/development-tooling/build-command/buildRetry.types.ts",
 			"src/commands/development-tooling/build-command/buildReuse.ts",
 			"src/commands/development-tooling/build-command/buildReuse.types.ts",
+			"src/commands/development-tooling/build-command/buildRowText.ts",
 			"src/commands/development-tooling/build-command/buildScaffoldBrief.ts",
 			"src/commands/development-tooling/build-command/buildShapeBrief.ts",
 			"src/commands/development-tooling/build-command/buildSlotBrief.ts",
@@ -242,6 +243,9 @@
 			"withLooks",
 			"withDesignLooks",
 			"buildPartRows",
+			"ReadText",
+			"readBefore",
+			"readTexts",
 			"DesignBox",
 			"DesignElement",
 			"PartRoots",
@@ -462,6 +466,8 @@
 			"PhoneDesign",
 			"phoneClaim",
 			"phoneOwners",
+			"phoneHolds",
+			"phoneShows",
 			"sectionShare",
 			"pageShares",
 			"inspectPlanBoard",
@@ -702,6 +708,8 @@
 			"openPartRenderer",
 			"propLeaves",
 			"swapProps",
+			"lineOwnTexts",
+			"fixedContent",
 			"workerTestArgv",
 			"declaredProps",
 			"previewBuild",
@@ -1277,6 +1285,30 @@
 				"type": "PartRowsInput",
 				"required": true,
 				"description": "Plan parts, their crop root elements, the design tree and the plan's data rows."
+			},
+			{
+				"name": "readBefore.one",
+				"type": "DesignBox",
+				"required": true,
+				"description": "One box of the design tree."
+			},
+			{
+				"name": "readBefore.other",
+				"type": "DesignBox",
+				"required": true,
+				"description": "Another box of the same tree."
+			},
+			{
+				"name": "readBefore.line",
+				"type": "number",
+				"required": true,
+				"description": "The height of one line of text there: the lowest of the boxes being ordered."
+			},
+			{
+				"name": "readTexts.elements",
+				"type": "DesignElement[]",
+				"required": true,
+				"description": "The plan's design tree: elements, and the runs of their own text as rows with tag text."
 			},
 			{
 				"name": "scaffoldTier.kind",
@@ -2835,6 +2867,30 @@
 				"type": "ContractRow[]",
 				"required": true,
 				"description": "The phone artboard's rows."
+			},
+			{
+				"name": "phoneHolds.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "Rows of the phone artboard, in the order read."
+			},
+			{
+				"name": "phoneHolds.value",
+				"type": "string",
+				"required": true,
+				"description": "A desktop text."
+			},
+			{
+				"name": "phoneShows.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "Rows of the phone artboard, in the order read."
+			},
+			{
+				"name": "phoneShows.row",
+				"type": "ContractRow",
+				"required": true,
+				"description": "A desktop row, with the runs of its own text when it is a line with elements drawn in it."
 			},
 			{
 				"name": "sectionShare.part",
@@ -4769,6 +4825,42 @@
 				"description": "Example values the example render showed."
 			},
 			{
+				"name": "lineOwnTexts.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "A part's fixed rows."
+			},
+			{
+				"name": "fixedContent.rows",
+				"type": "ContractRow[]",
+				"required": true,
+				"description": "A part's fixed rows."
+			},
+			{
+				"name": "fixedContent.own",
+				"type": "{ id: string; value: string }[]",
+				"required": true,
+				"description": "The own texts of its lines, as lineOwnTexts gives them."
+			},
+			{
+				"name": "fixedContent.from",
+				"type": "number",
+				"required": true,
+				"description": "How many loose values were looked for before those own texts."
+			},
+			{
+				"name": "fixedContent.after",
+				"type": "PageSight",
+				"required": true,
+				"description": "What the swap render shows."
+			},
+			{
+				"name": "fixedContent.viewport",
+				"type": "string",
+				"required": true,
+				"description": "The size of that render, as width x height."
+			},
+			{
 				"name": "workerTestArgv.test",
 				"type": "string",
 				"required": true,
@@ -6232,6 +6324,58 @@
 						"name": "buildPartRows",
 						"type": "BuildRows",
 						"description": "Contract rows for every part: visible texts and named controls under its crop roots, data rows attached by cited element id, slots and frames."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readBefore",
+				"inputs": [
+					{
+						"name": "readBefore.one",
+						"type": "DesignBox",
+						"required": true,
+						"description": "One box of the design tree."
+					},
+					{
+						"name": "readBefore.other",
+						"type": "DesignBox",
+						"required": true,
+						"description": "Another box of the same tree."
+					},
+					{
+						"name": "readBefore.line",
+						"type": "number",
+						"required": true,
+						"description": "The height of one line of text there: the lowest of the boxes being ordered."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readBefore",
+						"type": "boolean | undefined",
+						"description": "True when the first box is read before the other, false when after, undefined when the boxes give no order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readTexts",
+				"inputs": [
+					{
+						"name": "readTexts.elements",
+						"type": "DesignElement[]",
+						"required": true,
+						"description": "The plan's design tree: elements, and the runs of their own text as rows with tag text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTexts",
+						"type": "Map<string, ReadText>",
+						"description": "By element id, the line a person reads at each element with elements drawn in its lines, and the runs of its own text; no entry where its own text is all of it or the order is not sure."
 					}
 				],
 				"errors": [],
@@ -9517,6 +9661,58 @@
 						"name": "phoneOwners",
 						"type": "unknown",
 						"description": "For each phone row, the names of the sections that own it; empty when unrelated sections claim it alike."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneHolds",
+				"inputs": [
+					{
+						"name": "phoneHolds.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "Rows of the phone artboard, in the order read."
+					},
+					{
+						"name": "phoneHolds.value",
+						"type": "string",
+						"required": true,
+						"description": "A desktop text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneHolds",
+						"type": "boolean",
+						"description": "True when one phone row holds the text, or its words stand in the phone texts one after another."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "phoneShows",
+				"inputs": [
+					{
+						"name": "phoneShows.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "Rows of the phone artboard, in the order read."
+					},
+					{
+						"name": "phoneShows.row",
+						"type": "ContractRow",
+						"required": true,
+						"description": "A desktop row, with the runs of its own text when it is a line with elements drawn in it."
+					}
+				],
+				"outputs": [
+					{
+						"name": "phoneShows",
+						"type": "boolean",
+						"description": "True when the phone rows hold the row, or every run of its own text."
 					}
 				],
 				"errors": [],
@@ -13805,6 +14001,70 @@
 						"name": "swapProps",
 						"type": "unknown",
 						"description": "The props with each shown text and number replaced by its own marker, and the list of markers."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "lineOwnTexts",
+				"inputs": [
+					{
+						"name": "lineOwnTexts.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "A part's fixed rows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "lineOwnTexts",
+						"type": "{ id: string; value: string }[]",
+						"description": "The own text of each text row that also holds the text of elements drawn in its line, once an element."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "fixedContent",
+				"inputs": [
+					{
+						"name": "fixedContent.rows",
+						"type": "ContractRow[]",
+						"required": true,
+						"description": "A part's fixed rows."
+					},
+					{
+						"name": "fixedContent.own",
+						"type": "{ id: string; value: string }[]",
+						"required": true,
+						"description": "The own texts of its lines, as lineOwnTexts gives them."
+					},
+					{
+						"name": "fixedContent.from",
+						"type": "number",
+						"required": true,
+						"description": "How many loose values were looked for before those own texts."
+					},
+					{
+						"name": "fixedContent.after",
+						"type": "PageSight",
+						"required": true,
+						"description": "What the swap render shows."
+					},
+					{
+						"name": "fixedContent.viewport",
+						"type": "string",
+						"required": true,
+						"description": "The size of that render, as width x height."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fixedContent",
+						"type": "RowFailure[]",
+						"description": "A swap failure for each row still shown, and for the own text still shown of a line that is gone."
 					}
 				],
 				"errors": [],

@@ -26,7 +26,7 @@ import type {
 	Viewport
 } from './partTester.types';
 import type { Edges, PageSight } from './partVisibility.types';
-import { fixedContent, ownTexts, propLeaves, swapProps } from './swapProps';
+import { fixedContent, lineOwnTexts, propLeaves, swapProps } from './swapProps';
 
 /** The size a part is rendered at when the build fixed none: plans older than the design size. */
 const wide: Viewport = { width: 1440, height: 900 };
@@ -137,7 +137,7 @@ async function swapFailures(
 	const leaves = propLeaves(example).filter((_, index) => shown.values[index]);
 	const swap = swapProps(example, new Set(leaves.map((leaf) => leaf.path)));
 	const markers = swap.markers.map((row) => row.marker);
-	const own = ownTexts(rows);
+	const own = lineOwnTexts(rows);
 	const after = await look(swap.props, desktop, 'swap', [
 		...markers,
 		...own.map((text) => text.value)

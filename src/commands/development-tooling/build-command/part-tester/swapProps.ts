@@ -50,7 +50,7 @@ export function swapProps(example: unknown, shown: Set<string>) {
  * count still comes from a prop. Wording that elements stand inside ("This is a ... decision.")
  * is never shown as one text, and so is not held.
  */
-export function ownTexts(rows: ContractRow[]): { id: string; value: string }[] {
+export function lineOwnTexts(rows: ContractRow[]): { id: string; value: string }[] {
 	const held = new Set<string>();
 	return rows.flatMap(({ id, kind, runs }) => {
 		const value = tidy((runs ?? []).join(' '));
