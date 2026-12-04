@@ -1778,6 +1778,68 @@
 						"by": "Command details"
 					}
 				],
+				"ground": {
+					"width": 390,
+					"height": 1200,
+					"background": [
+						242,
+						239,
+						227
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								242,
+								245,
+								250
+							],
+							"share": 0.561
+						},
+						{
+							"rgb": [
+								242,
+								239,
+								227
+							],
+							"share": 0.341
+						},
+						{
+							"rgb": [
+								243,
+								195,
+								59
+							],
+							"share": 0.036
+						},
+						{
+							"rgb": [
+								212,
+								218,
+								227
+							],
+							"share": 0.021
+						},
+						{
+							"rgb": [
+								13,
+								26,
+								38
+							],
+							"share": 0.011
+						}
+					],
+					"frame": {
+						"sides": []
+					},
+					"content": {
+						"x": 16,
+						"y": 8,
+						"width": 358,
+						"height": 1107
+					},
+					"ink": 47214.2
+				},
 				"shares": [
 					{
 						"part": "Request details",
