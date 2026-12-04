@@ -103,6 +103,20 @@
 			"at": "2026-12-04T21:26:10.719Z"
 		},
 		{
+			"component": "DetailsList",
+			"target": "packages/hub/src/components/shared-primitives/DetailsList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/DetailsList.svelte",
+				"packages/hub/test/components/shared-primitives/details-list.test.ts"
+			],
+			"owner": "NewDeviceAccessDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "d8fe4aa561adbe78c79a099850ba4c06bee15b23",
+			"receipt": "722a129d6c6111fd30ac91d3673a6ec55215aa06032ea5ac69cd6b102e38ef4d",
+			"at": "2026-12-04T21:27:57.011Z"
+		},
+		{
 			"component": "DialogFrame",
 			"target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
 			"files": [
