@@ -1,0 +1,69 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.component.shared-primitives-plan-title-button",
+	"kind": "component",
+	"title": "PlanTitleButton",
+	"responsibility": "Owns the PlanTitleButton Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": ["packages/desktop/src/components/shared-primitives/PlanTitleButton.svelte"],
+		"symbols": ["PlanTitleButton"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "PlanTitleButton.label",
+				"type": "string",
+				"required": false,
+				"default": "PlanTitleButton"
+			}
+		],
+		"outputs": [
+			{
+				"name": "PlanTitleButton",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/components/shared-primitives/PlanTitleButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/components/shared-primitives/PlanTitleButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
