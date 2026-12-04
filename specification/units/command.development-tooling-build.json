@@ -86,6 +86,7 @@
 			"src/commands/development-tooling/build-command/componentRegistryPlan.ts",
 			"src/commands/development-tooling/build-command/componentRegistryPublish.ts",
 			"src/commands/development-tooling/build-command/componentRegistryRead.ts",
+			"src/commands/development-tooling/build-command/componentRegistryRelease.ts",
 			"src/commands/development-tooling/build-command/componentRegistryRun.ts",
 			"src/commands/development-tooling/build-command/componentRegistryTable.ts",
 			"src/commands/development-tooling/build-command/componentRegistryTip.ts",
@@ -2392,13 +2393,13 @@
 				"type": "string",
 				"required": false,
 				"default": "list",
-				"description": "list, add or take."
+				"description": "list, add, take or release."
 			},
 			{
 				"name": "sharedList.file",
 				"type": "string | undefined",
 				"required": true,
-				"description": "Component file for add and take."
+				"description": "Component file for add, take and release."
 			},
 			{
 				"name": "sharedList.options",
@@ -8745,13 +8746,13 @@
 						"type": "string",
 						"required": false,
 						"default": "list",
-						"description": "list, add or take."
+						"description": "list, add, take or release."
 					},
 					{
 						"name": "sharedList.file",
 						"type": "string | undefined",
 						"required": true,
-						"description": "Component file for add and take."
+						"description": "Component file for add, take and release."
 					},
 					{
 						"name": "sharedList.options",
@@ -8764,14 +8765,14 @@
 					{
 						"name": "sharedList",
 						"type": "unknown",
-						"description": "The list as a table or JSON; add lists a component a commit already holds, take hands a planned or failed one to another page."
+						"description": "The list as a table or JSON; add lists a component a commit already holds and gives back its page's empty reservation of an alias name, take hands a planned or failed one to another page, release gives the owning page's reservation back."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "add without a file or a commit that holds it, take of a component that is not planned, or a project that names no list."
+						"description": "add without a file or a commit that holds it, add under an alias another page reserved or that holds a commit, take of a component that is not planned, release of another page's reservation or of an existing component, or a project that names no list."
 					}
 				],
 				"errorStatus": "declared"
