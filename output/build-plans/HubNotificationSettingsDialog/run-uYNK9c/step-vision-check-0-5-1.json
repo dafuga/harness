@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Turn off on this device action\",\"description\":\"Text-style action button (e225) with a trailing icon, placed in the dialog footer. Turns browser notifications off for this device only and keeps the device's push subscription in step.\",\"contains\":[\"span: Turn off on this device\",\"svg\"],\"holdsWhole\":[\"span\"],\"section\":true,\"enlarged\":3},{\"name\":\"Save action\",\"description\":\"Primary Save button (e232) in the dialog footer, next to the turn-off action. Saves the quiet-hours window from the draft.\",\"contains\":[\"span: Save\"],\"holdsWhole\":[\"span\"],\"section\":true,\"enlarged\":3},{\"name\":\"Card frame\",\"description\":\"Generic bordered or filled box that wraps grouped content. Visible as the 464-wide box around the quiet hours settings and the 464-wide delivery status box.\",\"contains\":[\"div: Quiet hours (Lisbon time)\",\"svg\",\"label: From\",\"span: *\",\"div: 22:00\",\"label: Until\",\"div: 07:00\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Quiet hours card\",\"description\":\"Card built from the card frame (464x128 box). Holds the quiet hours settings list, which contains the toggle row and the time range row.\",\"contains\":[\"div: Quiet hours (Lisbon time)\",\"svg\",\"label: From\",\"span: *\",\"div: 22:00\",\"label: Until\",\"div: 07:00\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Delivery status card\",\"description\":\"Card built from the card frame (464x64 box with role status). Shows a leading 16x16 icon and the last delivery status text line.\",\"contains\":[\"svg\",\"span: Last delivery status line (wording comes from la\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "b871110d9eca11e53777403c41bbbe83735ab98839bdfb6e66880d38c3ef98b5",
+      "1437b3f28095c12e4741f9ac25ce42fb512490813a3349f55e4a6bce514e117d",
+      "cc722c2f9bb0b06ec092dc2643440c0938818531752d5c599b694eb21d7d79f6",
+      "cc722c2f9bb0b06ec092dc2643440c0938818531752d5c599b694eb21d7d79f6",
+      "2d71b2b4fd91ab85c05cfbce78da8993a6d6fb50932812239ac807b944bbae9f"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0011058,
+    "minutes": 0.6590550229166668,
+    "usage": {
+      "input_tokens": 3083,
+      "output_tokens": 1595,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Turn off on this device action",
+        "problem": "none",
+        "reason": "The crop shows the whole bordered button with its icon and the full 'Turn off on this device' span, with no cut-off text. The icon is on the leading side, but the layout word in the description is not grounds for rejection."
+      },
+      {
+        "name": "Save action",
+        "problem": "none",
+        "reason": "The crop shows the complete primary Save button with its 'Save' label fully inside the rounded edges."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows one complete bordered box holding the quiet hours settings, with all four edges visible and its contents inside. The generic frame need not also show the delivery status box."
+      },
+      {
+        "name": "Quiet hours card",
+        "problem": "none",
+        "reason": "The crop shows the whole quiet hours card: the checkbox heading, the From and Until labels, both time fields and the card border. Nothing belonging to the card is cut off."
+      },
+      {
+        "name": "Delivery status card",
+        "problem": "none",
+        "reason": "The crop shows the complete status box with its leading icon and the full status text line inside the rounded border. No part of the card is missing."
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubNotificationSettingsDialog\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"h1: Notifications\",\"p: One notification covers every open decision. It \",\"div: Quiet hours (Lisbon time)\",\"label: From\",\"span: *\",\"div: 22:00\",\"label: Until\",\"div: 07:00\",\"span: Last delivery status line (wording comes from la\",\"span: Turn off on this device\",\"span: Save\"],\"holdsWhole\":[]},{\"name\":\"Intro description\",\"description\":\"Explanatory paragraph at the top of the dialog body (e198) stating that one notification covers every open decision, is sent when a new one appears, and repeats every 15 minutes while any stays open.\",\"contains\":[\"p: One notification covers every open decision. It \"],\"holdsWhole\":[\"p\"],\"section\":true},{\"name\":\"Quiet hours\",\"description\":\"Quiet hours group (e199). Contains the labeled checkbox toggle 'Quiet hours (Lisbon time)' (e200, e201) and the From/Until time window (e204). Uses the quiet hours draft and save controller for its draft state.\",\"contains\":[\"div: Quiet hours (Lisbon time)\",\"svg\",\"label: From\",\"span: *\",\"div: 22:00\",\"label: Until\",\"div: 07:00\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Quiet hours time field\",\"description\":\"Reusable time-entry control used twice in the quiet hours window: the From field (e205, showing 22:00) and the Until field (e212, showing 07:00). Each shows a required-marked label, a formatted time value, and a trailing chevron icon.\",\"contains\":[\"label: From\",\"span: *\",\"div: 22:00\",\"svg\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":2},{\"name\":\"Last delivery status\",\"description\":\"Status line (e219, role status) below the quiet hours window showing the outcome of the most recent delivery. Wording comes from the delivery status wording helper.\",\"contains\":[\"svg\",\"span: Last delivery status line (wording comes from la\"],\"holdsWhole\":[\"div\"],\"section\":true}]",
+    "images": [
+      "7480c8231a4ce39ca9786626d2a733a1c0aa0df5df7215243df03f2198d9aa96",
+      "81b25b82c86c07e632eda32299d22574deb1a5640b718da1d9250d96c4e1a4ed",
+      "cc722c2f9bb0b06ec092dc2643440c0938818531752d5c599b694eb21d7d79f6",
+      "cb845c77f22024e2d6afe4a9b3f59371392427a1822135aa4309bfa1b2fd89b6",
+      "2d71b2b4fd91ab85c05cfbce78da8993a6d6fb50932812239ac807b944bbae9f"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0011312,
+    "minutes": 0.7068621937499998,
+    "usage": {
+      "input_tokens": 3882,
+      "output_tokens": 1486,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubNotificationSettingsDialog",
+        "problem": "none",
+        "reason": "The crop is the full screenshot showing the sidebar, dashboard, and the notifications dialog with heading, intro, quiet hours group, status line, and footer buttons. Nothing of the page is cut off."
+      },
+      {
+        "name": "Intro description",
+        "problem": "none",
+        "reason": "The crop shows the complete two-line paragraph, from 'One notification covers' to 'while any stays open.' with nothing cut off or extra."
+      },
+      {
+        "name": "Quiet hours",
+        "problem": "none",
+        "reason": "The crop shows the whole group: the bordered card, the checked 'Quiet hours (Lisbon time)' checkbox, and both From and Until time fields."
+      },
+      {
+        "name": "Quiet hours time field",
+        "problem": "none",
+        "reason": "The crop shows the complete From field: required-marked label, the 22:00 value, and the trailing clock icon inside the bordered input, with only a small margin."
+      },
+      {
+        "name": "Last delivery status",
+        "problem": "none",
+        "reason": "The crop shows the full status line with its leading send icon and the complete wording inside the shaded box."
+      }
+    ]
+  },
+  "validation": "passed"
+}

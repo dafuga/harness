@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Quiet hours settings list\",\"description\":\"List of label and control rows inside the quiet hours card: a checkbox toggle row followed by a time range row.\",\"contains\":[\"div: Quiet hours (Lisbon time)\",\"svg\",\"label: From\",\"span: *\",\"div: 22:00\",\"label: Until\",\"div: 07:00\"],\"holdsWhole\":[\"div\",\"div\"]},{\"name\":\"Settings row\",\"description\":\"Repeated label and control row in the quiet hours settings list. The toggle row shows the 'Quiet hours (Lisbon time)' label with a checkbox. The time range row shows the From and Until label value pairs.\",\"contains\":[\"div: Quiet hours (Lisbon time)\",\"svg\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Quiet hours toggle\",\"description\":\"Checkbox-role control (16x16 box with check icon) placed beside the 'Quiet hours (Lisbon time)' text label.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Label value pair\",\"description\":\"Field label followed by its value box. Shows 'From' or 'Until' with a required asterisk, then the time value box (208x64 unit).\",\"contains\":[\"label: From\",\"span: *\",\"div: 22:00\",\"svg\"],\"holdsWhole\":[\"div\"],\"enlarged\":2},{\"name\":\"Time input\",\"description\":\"Box (208x40) showing a time value, 22:00 for From and 07:00 for Until, with a trailing 16x16 icon. Shown as a plain box with no textbox role in the primary design.\",\"contains\":[\"div: 22:00\",\"svg\"],\"holdsWhole\":[\"div\"],\"enlarged\":3}]",
+    "images": [
+      "ed57710e046ba186c51c27cf27f294ef4eb1c4d912330d299051850037e03a3f",
+      "65d344ab8255c84329e065839aa92910054957c138a4234616d4b5f17e41d09a",
+      "312763faed32c191365912a4d45023b992248fd0ab3e26e45eef4a9a7db194f1",
+      "cb845c77f22024e2d6afe4a9b3f59371392427a1822135aa4309bfa1b2fd89b6",
+      "ec8799b8a12108883cbb6c0652c95b33e2319557ef1411bf462097b1bfdbdb72"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008565,
+    "minutes": 0.5577179888833333,
+    "usage": {
+      "input_tokens": 3055,
+      "output_tokens": 1102,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Quiet hours settings list",
+        "problem": "none",
+        "reason": "Shows the checkbox toggle row with its label and the From/Until time range row with both value boxes, all within the crop."
+      },
+      {
+        "name": "Settings row",
+        "problem": "none",
+        "reason": "Shows the single toggle row: the checkbox and the 'Quiet hours (Lisbon time)' label, with nothing beside it."
+      },
+      {
+        "name": "Quiet hours toggle",
+        "problem": "none",
+        "reason": "Shows the whole checkbox with its check icon at magnified size, with a small margin around the box."
+      },
+      {
+        "name": "Label value pair",
+        "problem": "none",
+        "reason": "Shows the From label with its asterisk, the 22:00 value box with its clock icon, and the full rounded box border."
+      },
+      {
+        "name": "Time input",
+        "problem": "none",
+        "reason": "Shows the full 22:00 value box with its trailing clock icon and all four borders visible."
+      }
+    ]
+  },
+  "validation": "passed"
+}
