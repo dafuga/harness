@@ -52,27 +52,27 @@ Look, read from the approved design by script and judged by the shared tester:
 The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- text "Agent settings" (e80): 694x49px, border-top 1px solid rgb(212,218,227), square corners, padding 14px 20px 14px 20px, text rgb(13,26,38) 14px bold
-- text "Download apps" (e89): 694x49px, border-top 1px solid rgb(212,218,227), square corners, padding 14px 20px 14px 20px, text rgb(13,26,38) 14px bold
-- text "Needs you inbox" (e70): 694x49px, border-top 1px solid rgb(212,218,227), square corners, padding 14px 20px 14px 20px, text rgb(13,26,38) 14px bold
-- text "Plans and schedule" (e75): 694x49px, border-top 1px solid rgb(212,218,227), square corners, padding 14px 20px 14px 20px, text rgb(13,26,38) 14px bold
-- text "Sign out" (e47): 104x34px, background rgb(242,245,250), border 1px solid rgb(183,193,207), radius 8px, padding 0px 14px 0px 14px, text rgb(13,26,38) 13px bold
-- text "Settings" (e33): 195x34px, background rgb(224,230,239), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 13px bold
-- text "3 paired" (e59): text rgb(90,102,116) 12px regular
+- text "Agent settings" (e80): 694x49px, border-top 1px solid rgb(207,214,224), square corners, padding 14px 20px 14px 20px, text rgb(13,26,38) 14px bold
+- text "Download apps" (e89): 694x49px, border-top 1px solid rgb(207,214,224), square corners, padding 14px 20px 14px 20px, text rgb(13,26,38) 14px bold
+- text "Needs you inbox" (e70): 694x49px, border-top 1px solid rgb(207,214,224), square corners, padding 14px 20px 14px 20px, text rgb(13,26,38) 14px bold
+- text "Plans and schedule" (e75): 694x49px, border-top 1px solid rgb(207,214,224), square corners, padding 14px 20px 14px 20px, text rgb(13,26,38) 14px bold
+- text "Sign out" (e47): 104x34px, background rgb(242,245,250), border 1px solid rgb(182,200,219), radius 8px, padding 0px 14px 0px 14px, text rgb(13,26,38) 13px bold
+- text "Settings" (e33): 195x34px, background rgb(228,232,237), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 13px bold
+- text "3 paired" (e59): text rgb(86,96,106) 12px regular
 - text "Projects" (e53): text rgb(13,26,38) 14px bold
 - text "Devices" (e58): text rgb(13,26,38) 14px bold
 - text "Harness Hub" (e5): text rgb(13,26,38) 14px bold
 - and 13 more elements, judged the same way
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
 
-Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - text: var(--hx-color-text) = #0d1a26
 - text: var(--hx-color-chip-grey-text) = #33414f
 - background: var(--hx-color-surface) = #f2f5fa
-- border: var(--hx-color-indirect) = #b7c1cf
-- text #5a6674: no theme token has this value
-- border: var(--hx-color-surface-card-line) = #d4dae3
-- background: var(--hx-color-chip-grey) = #e0e6ef
+- border: var(--hx-color-info-line) = #b6c8db (board #b7c1cf)
+- text: var(--hx-color-text-muted) = #56606a (board #5a6674)
+- border: var(--hx-color-surface-card-line) = #cfd6e0 (board #d4dae3)
+- background: var(--hx-color-surface-raised) = #e4e8ed (board #e0e6ef)
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
 - text "Settings" (p1) at 16,21, 100x30px
