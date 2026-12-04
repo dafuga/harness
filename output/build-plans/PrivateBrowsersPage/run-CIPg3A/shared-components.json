@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "page": "PrivateBrowsersPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "PrivateBrowsersPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Page title",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Running browsers list",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Open viewer button",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Running count summary",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Phone tab bar",
+      "component": "PhoneTabBar",
+      "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "c718a229af6eb659bcae35087878f5a3a560d500"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Session card",
+      "component": "SessionCard",
+      "target": "packages/hub/src/components/shared-primitives/SessionCard.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "build/vsg883-r2772",
+      "commit": "7e64b97514f873d3f62d413af854177ebaf378da"
+    },
+    {
+      "part": "Browser session list",
+      "component": "BrowserSessionList",
+      "target": "packages/hub/src/components/shared-primitives/BrowserSessionList.svelte",
+      "owner": "PrivateBrowsersPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Label value pair",
+      "component": "LabelValuePair",
+      "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Status badge",
+      "component": "StatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+      "owner": "xsfsb8",
+      "mark": "reuse-existing",
+      "branch": "share/xsfsb8-status-badge-metadata",
+      "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+    },
+    {
+      "part": "Labeled icon button",
+      "component": "LabeledIconButton",
+      "target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "build/vsg883-r2772",
+      "commit": "101b3d165f77437464e3fa77176554a5b129cfb4"
+    }
+  ]
+}

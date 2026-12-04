@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "page": "PrivateTakeoverDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "PrivateTakeoverDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Request summary",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Privacy note",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Decision actions",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "e3c543c8a25957e744b0f86d64839595eeb411db"
+    },
+    {
+      "part": "Section heading",
+      "component": "SectionHeading",
+      "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Request card",
+      "component": "RequestCard",
+      "target": "packages/hub/src/components/shared-primitives/RequestCard.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Not now button",
+      "component": "NotNowButton",
+      "target": "packages/hub/src/components/shared-primitives/NotNowButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Touch ID button",
+      "component": "TouchIDButton",
+      "target": "packages/hub/src/components/shared-primitives/TouchIDButton.svelte",
+      "owner": "PrivateTakeoverDialog",
+      "mark": "new-shared"
+    }
+  ]
+}

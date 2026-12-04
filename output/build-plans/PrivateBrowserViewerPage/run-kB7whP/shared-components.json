@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "page": "PrivateBrowserViewerPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "PrivateBrowserViewerPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Browser toolbar",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Remote login card",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Session status footer",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Sign-in card",
+      "component": "SignInCard",
+      "target": "packages/hub/src/components/shared-primitives/SignInCard.svelte",
+      "owner": "PrivateBrowserViewerPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Label value pair",
+      "component": "LabelValuePair",
+      "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Address text input",
+      "component": "TextInput",
+      "target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
+      "owner": "s7weq1",
+      "mark": "reuse-existing",
+      "branch": "share/s7weq1-textinput-sizing",
+      "commit": "bafa3407f8d009c6f10f61de2d72548a60726063"
+    },
+    {
+      "part": "Icon-only toolbar button",
+      "component": "IconOnlyToolbarButton",
+      "target": "packages/hub/src/components/shared-primitives/IconOnlyToolbarButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Text toolbar button",
+      "component": "TextToolbarButton",
+      "target": "packages/hub/src/components/shared-primitives/TextToolbarButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Continue button",
+      "component": "TextButton",
+      "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
+      "owner": "s7weq1",
+      "mark": "reuse-existing",
+      "branch": "share/s7weq1-textbutton-variants",
+      "commit": "7c39484d5706267c2addd7b9de3aa071d0428863"
+    }
+  ]
+}
