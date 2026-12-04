@@ -1,0 +1,1385 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "ProjectGatePage",
+    "designRevision": "247c0cdd38e48ab648b5e9a1141d644d5b0c7793",
+    "approvalItem": "7cr1qc2h41",
+    "imageFolder": "output/build-plans/ProjectGatePage/run-xXH3xN",
+    "pictures": [
+      {
+        "name": "ProjectGatePage",
+        "file": "artboard-0.png",
+        "sha256": "3cab09c5a927c8b412f60f1015f4fe287e2f84d9b6adb9e5b4f752d1890dd555",
+        "width": 1440,
+        "height": 640,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "95e82f4df4b5304e685c2426cc0a4ec9c7d583506da3324038fbd4a32bae239d",
+        "width": 1440,
+        "height": 640,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Intro header",
+        "file": "main-0.png",
+        "sha256": "03562c961c598d937094ae4d85e53e06ffd291e16f337777b1f658ef67a04575",
+        "width": 1164,
+        "height": 113,
+        "x": 248,
+        "y": 0
+      },
+      {
+        "name": "Recent projects heading",
+        "file": "main-1.png",
+        "sha256": "b6c332b9c7a9aec7839d4b161dedd13a77823a09b44626fab190685846f9ac4a",
+        "width": 804,
+        "height": 33,
+        "x": 248,
+        "y": 108
+      },
+      {
+        "name": "Project cards",
+        "file": "main-2.png",
+        "sha256": "fe52206128ff1dc6aaaa507488ab6603537a16870ee86a199480d3ca1c29abc7",
+        "width": 804,
+        "height": 399,
+        "x": 248,
+        "y": 144
+      },
+      {
+        "name": "Linked devices section",
+        "file": "main-3.png",
+        "sha256": "c137b51387f125e7f5ba34f405941553468ee7547e5cf78af75173791073a021",
+        "width": 348,
+        "height": 185,
+        "x": 1064,
+        "y": 144
+      },
+      {
+        "name": "Connect shared projects bar",
+        "file": "main-4.png",
+        "sha256": "07c14b6ecfeffc7a4547b56c978ca4aed988fafda46b506634fb60aef59d26e7",
+        "width": 1164,
+        "height": 37,
+        "x": 248,
+        "y": 554
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "37cf41d9ac4f52277dd84ce7f3796163daafc0237427fd77ff7f2081d556ea06",
+        "width": 355,
+        "height": 39,
+        "x": 248,
+        "y": 28
+      },
+      {
+        "name": "Labeled action button",
+        "file": "shared-1.png",
+        "sha256": "4f08ceecb3691355a537d0e2b752c0a6317fd6e10f13f7d6c6892dcfafc32aa8",
+        "width": 150,
+        "height": 45,
+        "x": 1117,
+        "y": 38
+      },
+      {
+        "name": "Text button",
+        "file": "shared-2.png",
+        "sha256": "8f12f6c0f0279b01a2b0b87da48bb6d18abb3b78fe7e3a921314e707721f22b1",
+        "width": 111,
+        "height": 27,
+        "x": 941,
+        "y": 111
+      },
+      {
+        "name": "Project list",
+        "file": "shared-3.png",
+        "sha256": "0236f8ccb5bcba3242a215f78f9990c943f2c6b523a8f680dae41b431d76749c",
+        "width": 195,
+        "height": 399,
+        "x": 248,
+        "y": 144
+      },
+      {
+        "name": "Project list item",
+        "file": "shared-4.png",
+        "sha256": "fe52206128ff1dc6aaaa507488ab6603537a16870ee86a199480d3ca1c29abc7",
+        "width": 804,
+        "height": 399,
+        "x": 248,
+        "y": 144
+      },
+      {
+        "name": "Project tile",
+        "file": "shared-5.png",
+        "sha256": "b183d1350db53604f8c7d72c9e703af78518b49d4c87dc2a19786b5997edfced",
+        "width": 195,
+        "height": 196,
+        "x": 248,
+        "y": 144
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-6.png",
+        "sha256": "b183d1350db53604f8c7d72c9e703af78518b49d4c87dc2a19786b5997edfced",
+        "width": 195,
+        "height": 196,
+        "x": 248,
+        "y": 144
+      },
+      {
+        "name": "Letter avatar",
+        "file": "shared-7.png",
+        "sha256": "66e0c14839eb2cf9caf68e66e9ea34032a8aea0a9ac3956b82e4ac48cccc0a7b",
+        "width": 44,
+        "height": 45,
+        "x": 265,
+        "y": 161
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-8.png",
+        "sha256": "c507877fa38940f79d9432755fa4d3e1493b42365dbaea34befab74e4dd0af05",
+        "width": 161,
+        "height": 25,
+        "x": 874,
+        "y": 236
+      },
+      {
+        "name": "Clone button",
+        "file": "shared-9.png",
+        "sha256": "3bb48493329ab2f22d1d4646cd90a7bf278bbade7d5af0e33011a935ccba3003",
+        "width": 67,
+        "height": 37,
+        "x": 968,
+        "y": 161
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0032399,
+          "minutes": 2.0800513618,
+          "usage": {
+            "input_tokens": 7939,
+            "output_tokens": 4892,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0015688999999999998,
+          "minutes": 1.8522404881833334,
+          "usage": {
+            "input_tokens": 5094,
+            "output_tokens": 2119,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0051048,
+          "minutes": 2.368336329166667,
+          "usage": {
+            "input_tokens": 5203,
+            "output_tokens": 9169,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0033287000000000004,
+          "minutes": 0.7595208208333333,
+          "usage": {
+            "input_tokens": 4812,
+            "output_tokens": 5695,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005731,
+          "minutes": 0.7306605763833329,
+          "usage": {
+            "input_tokens": 2296,
+            "output_tokens": 687,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009656,
+          "minutes": 0.8199132722333335,
+          "usage": {
+            "input_tokens": 4401,
+            "output_tokens": 1051,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0014435,
+          "minutes": 0.9280558986166667,
+          "usage": {
+            "input_tokens": 3480,
+            "output_tokens": 2191,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008868000000000001,
+          "minutes": 0.9444236625,
+          "usage": {
+            "input_tokens": 2938,
+            "output_tokens": 1186,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0020894,
+          "minutes": 1.4434994590333343,
+          "usage": {
+            "input_tokens": 3799,
+            "output_tokens": 3419,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008873,
+          "minutes": 1.1248715382000005,
+          "usage": {
+            "input_tokens": 2778,
+            "output_tokens": 1219,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.010888,
+          "minutes": 0.2560135388833335,
+          "usage": {
+            "input_tokens": 3704,
+            "output_tokens": 348,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-2-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.006529999999999999,
+          "minutes": 0.3409260124999991,
+          "usage": {
+            "input_tokens": 2260,
+            "output_tokens": 201,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 13.648512958333335,
+      "costUsd": 0.037506000000000005,
+      "artboard": "designs/project-gate-session-tiles/Desktop.html",
+      "artboardBlob": "17bd9adead4f6f34130f43eb19a09ba9ad5d56ff"
+    },
+    "main": [
+      {
+        "name": "ProjectGatePage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Intro header",
+        "description": "Top bar of the page with the Harness title and icon, the tagline \"Understand your project. Design what comes next.\", and two primary actions: Open project (with icon) and New project (with icon).",
+        "usedBy": [
+          "ProjectGatePage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Recent projects heading",
+        "description": "Heading row above the project list with the \"Recent projects\" title and a \"Project Overview\" button.",
+        "usedBy": [
+          "ProjectGatePage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Project cards",
+        "description": "Repeated group of five project cards in the recent projects list. Each card shows a letter avatar, project name, path or device status (On this device or Not on this device), opened time or \"No sessions\", and session count. Cards A and B show session counts with an icon, cards C and E show an on-device or not-on-device status, and cards D and E show a Clone button when the project is not on this device.",
+        "usedBy": [
+          "ProjectGatePage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Linked devices section",
+        "description": "Section listing linked devices, with an icon, the sentence \"Open Harness on your iPhone or the web and sign in with the same Google account.\", a \"Linked devices\" button, and the \"Personal account\" label.",
+        "usedBy": [
+          "ProjectGatePage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Connect shared projects bar",
+        "description": "Footer action bar at the bottom of the main area with a \"Connect shared projects\" button.",
+        "usedBy": [
+          "ProjectGatePage"
+        ],
+        "image": "main-4.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Heading text element that titles a section. Shown as the page title 'Harness' in the intro header and as 'Recent projects' above the project cards.",
+        "usedBy": [
+          "Intro header",
+          "Recent projects heading"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Labeled action button",
+        "description": "Button with a text label and a small leading icon. Shown as 'Open project' and 'New project' in the intro header.",
+        "usedBy": [
+          "Intro header"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Text button",
+        "description": "Button with a text label and no icon. Shown as 'Project Overview' beside the recent projects heading, 'Linked devices' in the linked devices section, and 'Connect shared projects' in the connect bar.",
+        "usedBy": [
+          "Recent projects heading",
+          "Linked devices section",
+          "Connect shared projects bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Project list",
+        "description": "Unordered list container that holds the recent project entries, five in the approved design.",
+        "usedBy": [
+          "Project cards"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Project list item",
+        "description": "Single repeated entry in the project list. Each one holds one project tile.",
+        "usedBy": [
+          "Project list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Project tile",
+        "description": "Tappable card-like button, about 184 by 192, that shows a letter avatar, the project name, a folder path or opened time, and a session count or 'No sessions' line. Tiles on devices without the project also show a status badge and a Clone button.",
+        "usedBy": [
+          "Project list item"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Bordered or filled box that wraps grouped content. Visible as the surface around the contents of each project tile.",
+        "usedBy": [
+          "Project tile"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Letter avatar",
+        "description": "Square tile, about 40 by 40, that shows a single capital letter such as A, B, C, D, or E to identify a project.",
+        "usedBy": [
+          "Project tile"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small text status label with a status role. Shown as 'Not on this device' on the Dune and Ember tiles.",
+        "usedBy": [
+          "Project tile"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Clone button",
+        "description": "Small labeled button, about 56 by 32, that reads 'Clone'. Shown on the Dune and Ember tiles, which are not on this device.",
+        "usedBy": [
+          "Project tile"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Recent projects store",
+        "description": "Holds the signed-in account's recent project list with opened times, session counts and whether each project is on this device, and keeps it in step with the personal workspace endpoint.",
+        "usedBy": [
+          "ProjectGatePage recent projects list",
+          "Open project action",
+          "Clone project action"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Project API client",
+        "description": "Calls the signed-in browser's project endpoints for listing, opening, creating and cloning projects, and for connecting shared projects through GitHub.",
+        "usedBy": [
+          "Recent projects store",
+          "Open, create and clone project actions",
+          "Connect shared projects action"
+        ],
+        "repoPath": "packages/hub/src/utils/projects-sessions/browserProjects.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Project list formatting helper",
+        "description": "Pure helper that sorts recent projects by last opened, groups them by device location, and derives the opened-time, session-count and on-device or not-on-device text for each card.",
+        "usedBy": [
+          "Recent projects list",
+          "Project card"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Open, create and clone project actions",
+        "description": "Mutation actions that open an existing project, create a new one, or clone a project that is not on this device, then refresh the recent projects list.",
+        "usedBy": [
+          "Open project button",
+          "New project button",
+          "Clone buttons on project cards"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Linked devices reader",
+        "description": "Reads the signed-in account's linked computers and their Home state so the Linked devices section can show the current device list.",
+        "usedBy": [
+          "Linked devices section",
+          "Linked devices button"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Page dialog open/close controller",
+        "description": "Tracks which page dialog is open (New project, Linked devices, Connect shared projects) and opens or closes it from the matching button.",
+        "usedBy": [
+          "New project button",
+          "Linked devices button",
+          "Connect shared projects button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Page service context",
+        "description": "Provides and retrieves the page-scoped API and project services through Svelte context so the page's controls share one set of services.",
+        "usedBy": [
+          "ProjectGatePage"
+        ],
+        "repoPath": "packages/hub/src/utils/browserContext.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "ProjectGatePage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 640
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 640
+        },
+        "artboard": "designs/project-gate-session-tiles/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 640
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "ProjectGatePage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full page is shown, including the sidebar, header, recent projects, linked devices card, and Connect shared projects button, with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3cab09c5a927c8b412f60f1015f4fe287e2f84d9b6adb9e5b4f752d1890dd555",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "95e82f4df4b5304e685c2426cc0a4ec9c7d583506da3324038fbd4a32bae239d"
+      },
+      {
+        "name": "Intro header",
+        "image": "main-0.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Harness title with its icon, the tagline, and both the Open project and New project buttons, with no extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "03562c961c598d937094ae4d85e53e06ffd291e16f337777b1f658ef67a04575",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Recent projects heading",
+        "image": "main-1.png",
+        "elementIds": [
+          "e67"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Recent projects heading and the Project Overview button, which are the heading row's own contents.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b6c332b9c7a9aec7839d4b161dedd13a77823a09b44626fab190685846f9ac4a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project cards",
+        "image": "main-2.png",
+        "elementIds": [
+          "e71",
+          "e81",
+          "e92",
+          "e102",
+          "e111"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "All five cards A through E are shown in full, including the Clone buttons on D and E, and nothing beside them is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "fe52206128ff1dc6aaaa507488ab6603537a16870ee86a199480d3ca1c29abc7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Linked devices section",
+        "image": "main-3.png",
+        "elementIds": [
+          "e120"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full card is shown with the icon, the sentence, the Linked devices button, and the Personal account label, with its border intact on all sides.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c137b51387f125e7f5ba34f405941553468ee7547e5cf78af75173791073a021",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Connect shared projects bar",
+        "image": "main-4.png",
+        "elementIds": [
+          "e129"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full-width beige footer bar with the 'Connect shared projects' button fully visible and no other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "07c14b6ecfeffc7a4547b56c978ca4aed988fafda46b506634fb60aef59d26e7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete 'Harness' heading with its leading yellow svg icon, which the command lists as part of the heading, and nothing else.",
+        "model": "claude-haiku-5-5",
+        "sha256": "37cf41d9ac4f52277dd84ce7f3796163daafc0237427fd77ff7f2081d556ea06",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Labeled action button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e59"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole 'Open project' button with its rounded edges and folder icon, with no clipping or extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4f08ceecb3691355a537d0e2b752c0a6317fd6e10f13f7d6c6892dcfafc32aa8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e69"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete 'Project Overview' text and its underline with margin on all sides, and no neighbouring elements.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8f12f6c0f0279b01a2b0b87da48bb6d18abb3b78fe7e3a921314e707721f22b1",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project list",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e71",
+          "e111"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows the whole list container with both project entries (Atlas and Ember) fully drawn and nothing from outside the list.",
+        "model": "claude-sonnet-5-5",
+        "sha256": "0236f8ccb5bcba3242a215f78f9990c943f2c6b523a8f680dae41b431d76749c",
+        "priorFailures": [
+          "unrelated: Project list has the same picture as Project list item: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Project list item",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows the full list of five entries (Atlas, Birch, Cedar, Dune, Ember) with each tile's border, badge, name, status and Clone button intact. Each repeated entry is the same part, so nothing else is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "fe52206128ff1dc6aaaa507488ab6603537a16870ee86a199480d3ca1c29abc7",
+        "priorFailures": [
+          "unrelated: Project list item has the same picture as Project tile: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Project tile",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e72"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole card-like tile: avatar, project name, folder path, opened time, and the session count, with no part cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b183d1350db53604f8c7d72c9e703af78518b49d4c87dc2a19786b5997edfced",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e72"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows the complete Atlas card, with all four borders and rounded corners visible inside a small margin. Its contents (badge, name, path, opened time, sessions) belong to the card, and nothing beside it is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b183d1350db53604f8c7d72c9e703af78518b49d4c87dc2a19786b5997edfced",
+        "priorFailures": [
+          "unrelated: Card frame has the same picture as Project list item: each part must picture its own element."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Letter avatar",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The square tile with the single capital letter A is fully visible at its rounded corners, with no clipping.",
+        "model": "claude-haiku-5-5",
+        "sha256": "66e0c14839eb2cf9caf68e66e9ea34032a8aea0a9ac3956b82e4ac48cccc0a7b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e109"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full text label 'Not on this device' is visible with its edges inside the crop, and it contains no other part.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c507877fa38940f79d9432755fa4d3e1493b42365dbaea34befab74e4dd0af05",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Clone button",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e106"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full rounded outline and the 'Clone' label are visible, with no cut-off edges and no other content beside the button.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3bb48493329ab2f22d1d4646cd90a7bf278bbade7d5af0e33011a935ccba3003",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 17,
+    "layout": 1,
+    "main": 6,
+    "shared": 10,
+    "behaviors": 7,
+    "chargedAttempts": 12
+  },
+  "inputs": {
+    "manifest": "designs/pages/ProjectGatePage.json",
+    "artboards": [
+      {
+        "name": "Project gate with session counts: desktop",
+        "path": "designs/project-gate-session-tiles/Desktop.html",
+        "blob": "17bd9adead4f6f34130f43eb19a09ba9ad5d56ff"
+      },
+      {
+        "name": "Project gate with session counts: phone",
+        "path": "designs/project-gate-session-tiles/Phone.html",
+        "blob": "8d499c229ffe29ea55dc714024777860caa1fdfa"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Recent projects store",
+          "description": "Holds the signed-in account's recent project list with opened times, session counts and whether each project is on this device, and keeps it in step with the personal workspace endpoint.",
+          "usedBy": [
+            "ProjectGatePage recent projects list",
+            "Open project action",
+            "Clone project action"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Project API client",
+          "description": "Calls the signed-in browser's project endpoints for listing, opening, creating and cloning projects, and for connecting shared projects through GitHub.",
+          "usedBy": [
+            "Recent projects store",
+            "Open, create and clone project actions",
+            "Connect shared projects action"
+          ],
+          "repoPath": "packages/hub/src/utils/projects-sessions/browserProjects.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Project list formatting helper",
+          "description": "Pure helper that sorts recent projects by last opened, groups them by device location, and derives the opened-time, session-count and on-device or not-on-device text for each card.",
+          "usedBy": [
+            "Recent projects list",
+            "Project card"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Open, create and clone project actions",
+          "description": "Mutation actions that open an existing project, create a new one, or clone a project that is not on this device, then refresh the recent projects list.",
+          "usedBy": [
+            "Open project button",
+            "New project button",
+            "Clone buttons on project cards"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Linked devices reader",
+          "description": "Reads the signed-in account's linked computers and their Home state so the Linked devices section can show the current device list.",
+          "usedBy": [
+            "Linked devices section",
+            "Linked devices button"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Page dialog open/close controller",
+          "description": "Tracks which page dialog is open (New project, Linked devices, Connect shared projects) and opens or closes it from the matching button.",
+          "usedBy": [
+            "New project button",
+            "Linked devices button",
+            "Connect shared projects button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Page service context",
+          "description": "Provides and retrieves the page-scoped API and project services through Svelte context so the page's controls share one set of services.",
+          "usedBy": [
+            "ProjectGatePage"
+          ],
+          "repoPath": "packages/hub/src/utils/browserContext.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Intro header",
+          "description": "Top bar of the page with the Harness title and icon, the tagline \"Understand your project. Design what comes next.\", and two primary actions: Open project (with icon) and New project (with icon)."
+        },
+        {
+          "name": "Recent projects heading",
+          "description": "Heading row above the project list with the \"Recent projects\" title and a \"Project Overview\" button."
+        },
+        {
+          "name": "Project cards",
+          "description": "Repeated group of five project cards in the recent projects list. Each card shows a letter avatar, project name, path or device status (On this device or Not on this device), opened time or \"No sessions\", and session count. Cards A and B show session counts with an icon, cards C and E show an on-device or not-on-device status, and cards D and E show a Clone button when the project is not on this device."
+        },
+        {
+          "name": "Linked devices section",
+          "description": "Section listing linked devices, with an icon, the sentence \"Open Harness on your iPhone or the web and sign in with the same Google account.\", a \"Linked devices\" button, and the \"Personal account\" label."
+        },
+        {
+          "name": "Connect shared projects bar",
+          "description": "Footer action bar at the bottom of the main area with a \"Connect shared projects\" button."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Heading text element that titles a section. Shown as the page title 'Harness' in the intro header and as 'Recent projects' above the project cards.",
+          "usedBy": [
+            "Intro header",
+            "Recent projects heading"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Labeled action button",
+          "description": "Button with a text label and a small leading icon. Shown as 'Open project' and 'New project' in the intro header.",
+          "usedBy": [
+            "Intro header"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Text button",
+          "description": "Button with a text label and no icon. Shown as 'Project Overview' beside the recent projects heading, 'Linked devices' in the linked devices section, and 'Connect shared projects' in the connect bar.",
+          "usedBy": [
+            "Recent projects heading",
+            "Linked devices section",
+            "Connect shared projects bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Project list",
+          "description": "Unordered list container that holds the recent project entries, five in the approved design.",
+          "usedBy": [
+            "Project cards"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Project list item",
+          "description": "Single repeated entry in the project list. Each one holds one project tile.",
+          "usedBy": [
+            "Project list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Project tile",
+          "description": "Tappable card-like button, about 184 by 192, that shows a letter avatar, the project name, a folder path or opened time, and a session count or 'No sessions' line. Tiles on devices without the project also show a status badge and a Clone button.",
+          "usedBy": [
+            "Project list item"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Bordered or filled box that wraps grouped content. Visible as the surface around the contents of each project tile.",
+          "usedBy": [
+            "Project tile"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Letter avatar",
+          "description": "Square tile, about 40 by 40, that shows a single capital letter such as A, B, C, D, or E to identify a project.",
+          "usedBy": [
+            "Project tile"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small text status label with a status role. Shown as 'Not on this device' on the Dune and Ember tiles.",
+          "usedBy": [
+            "Project tile"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Clone button",
+          "description": "Small labeled button, about 56 by 32, that reads 'Clone'. Shown on the Dune and Ember tiles, which are not on this device.",
+          "usedBy": [
+            "Project tile"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "ProjectGatePage",
+      "file": "artboard-0.png",
+      "sha256": "3cab09c5a927c8b412f60f1015f4fe287e2f84d9b6adb9e5b4f752d1890dd555",
+      "width": 1440,
+      "height": 640,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "95e82f4df4b5304e685c2426cc0a4ec9c7d583506da3324038fbd4a32bae239d",
+      "width": 1440,
+      "height": 640,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Intro header",
+      "file": "main-0.png",
+      "sha256": "03562c961c598d937094ae4d85e53e06ffd291e16f337777b1f658ef67a04575",
+      "width": 1164,
+      "height": 113,
+      "x": 248,
+      "y": 0
+    },
+    {
+      "name": "Recent projects heading",
+      "file": "main-1.png",
+      "sha256": "b6c332b9c7a9aec7839d4b161dedd13a77823a09b44626fab190685846f9ac4a",
+      "width": 804,
+      "height": 33,
+      "x": 248,
+      "y": 108
+    },
+    {
+      "name": "Project cards",
+      "file": "main-2.png",
+      "sha256": "fe52206128ff1dc6aaaa507488ab6603537a16870ee86a199480d3ca1c29abc7",
+      "width": 804,
+      "height": 399,
+      "x": 248,
+      "y": 144
+    },
+    {
+      "name": "Linked devices section",
+      "file": "main-3.png",
+      "sha256": "c137b51387f125e7f5ba34f405941553468ee7547e5cf78af75173791073a021",
+      "width": 348,
+      "height": 185,
+      "x": 1064,
+      "y": 144
+    },
+    {
+      "name": "Connect shared projects bar",
+      "file": "main-4.png",
+      "sha256": "07c14b6ecfeffc7a4547b56c978ca4aed988fafda46b506634fb60aef59d26e7",
+      "width": 1164,
+      "height": 37,
+      "x": 248,
+      "y": 554
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "37cf41d9ac4f52277dd84ce7f3796163daafc0237427fd77ff7f2081d556ea06",
+      "width": 355,
+      "height": 39,
+      "x": 248,
+      "y": 28
+    },
+    {
+      "name": "Labeled action button",
+      "file": "shared-1.png",
+      "sha256": "4f08ceecb3691355a537d0e2b752c0a6317fd6e10f13f7d6c6892dcfafc32aa8",
+      "width": 150,
+      "height": 45,
+      "x": 1117,
+      "y": 38
+    },
+    {
+      "name": "Text button",
+      "file": "shared-2.png",
+      "sha256": "8f12f6c0f0279b01a2b0b87da48bb6d18abb3b78fe7e3a921314e707721f22b1",
+      "width": 111,
+      "height": 27,
+      "x": 941,
+      "y": 111
+    },
+    {
+      "name": "Project list",
+      "file": "shared-3.png",
+      "sha256": "0236f8ccb5bcba3242a215f78f9990c943f2c6b523a8f680dae41b431d76749c",
+      "width": 195,
+      "height": 399,
+      "x": 248,
+      "y": 144
+    },
+    {
+      "name": "Project list item",
+      "file": "shared-4.png",
+      "sha256": "fe52206128ff1dc6aaaa507488ab6603537a16870ee86a199480d3ca1c29abc7",
+      "width": 804,
+      "height": 399,
+      "x": 248,
+      "y": 144
+    },
+    {
+      "name": "Project tile",
+      "file": "shared-5.png",
+      "sha256": "b183d1350db53604f8c7d72c9e703af78518b49d4c87dc2a19786b5997edfced",
+      "width": 195,
+      "height": 196,
+      "x": 248,
+      "y": 144
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-6.png",
+      "sha256": "b183d1350db53604f8c7d72c9e703af78518b49d4c87dc2a19786b5997edfced",
+      "width": 195,
+      "height": 196,
+      "x": 248,
+      "y": 144
+    },
+    {
+      "name": "Letter avatar",
+      "file": "shared-7.png",
+      "sha256": "66e0c14839eb2cf9caf68e66e9ea34032a8aea0a9ac3956b82e4ac48cccc0a7b",
+      "width": 44,
+      "height": 45,
+      "x": 265,
+      "y": 161
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-8.png",
+      "sha256": "c507877fa38940f79d9432755fa4d3e1493b42365dbaea34befab74e4dd0af05",
+      "width": 161,
+      "height": 25,
+      "x": 874,
+      "y": 236
+    },
+    {
+      "name": "Clone button",
+      "file": "shared-9.png",
+      "sha256": "3bb48493329ab2f22d1d4646cd90a7bf278bbade7d5af0e33011a935ccba3003",
+      "width": 67,
+      "height": 37,
+      "x": 968,
+      "y": 161
+    }
+  ]
+}

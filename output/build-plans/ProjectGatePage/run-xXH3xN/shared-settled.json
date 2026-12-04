@@ -1,0 +1,98 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Heading text element that titles a section. Shown as the page title 'Harness' in the intro header and as 'Recent projects' above the project cards.",
+      "usedBy": [
+        "Intro header",
+        "Recent projects heading"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Labeled action button",
+      "description": "Button with a text label and a small leading icon. Shown as 'Open project' and 'New project' in the intro header.",
+      "usedBy": [
+        "Intro header"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Text button",
+      "description": "Button with a text label and no icon. Shown as 'Project Overview' beside the recent projects heading, 'Linked devices' in the linked devices section, and 'Connect shared projects' in the connect bar.",
+      "usedBy": [
+        "Recent projects heading",
+        "Linked devices section",
+        "Connect shared projects bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project list",
+      "description": "Unordered list container that holds the recent project entries, five in the approved design.",
+      "usedBy": [
+        "Project cards"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project list item",
+      "description": "Single repeated entry in the project list. Each one holds one project tile.",
+      "usedBy": [
+        "Project list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project tile",
+      "description": "Tappable card-like button, about 184 by 192, that shows a letter avatar, the project name, a folder path or opened time, and a session count or 'No sessions' line. Tiles on devices without the project also show a status badge and a Clone button.",
+      "usedBy": [
+        "Project list item"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Bordered or filled box that wraps grouped content. Visible as the surface around the contents of each project tile.",
+      "usedBy": [
+        "Project tile"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Letter avatar",
+      "description": "Square tile, about 40 by 40, that shows a single capital letter such as A, B, C, D, or E to identify a project.",
+      "usedBy": [
+        "Project tile"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small text status label with a status role. Shown as 'Not on this device' on the Dune and Ember tiles.",
+      "usedBy": [
+        "Project tile"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Clone button",
+      "description": "Small labeled button, about 56 by 32, that reads 'Clone'. Shown on the Dune and Ember tiles, which are not on this device.",
+      "usedBy": [
+        "Project tile"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

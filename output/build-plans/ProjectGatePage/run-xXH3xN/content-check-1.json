@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Project list",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e70"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Project list has the same picture as Project list item: pick a container showing multiple items instead of a single item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "fe52206128ff1dc6aaaa507488ab6603537a16870ee86a199480d3ca1c29abc7",
+      "priorFailures": [
+        "unrelated: Project list has the same picture as Project list item: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    }
+  ]
+}

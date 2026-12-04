@@ -1,0 +1,124 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for ProjectGatePage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||224x640\ne3|e2|div||||192x24\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x24\ne7|e2|nav||||192x328\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x24\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne17|e12|span|||Tasks|40x24\ne18|e12|span|||3|24x24\ne19|e7|div||||192x40\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|72x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x40\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|48x24\ne30|e7|div||||192x40\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|192x40\ne34|e7|div||||192x40\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|72x24\ne39|e7|div||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|40x24\ne44|e2|div||||192x40\ne45|e44|div||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|56x24\ne51|e1|main||||1224x640\ne52|e51|header||||1160x112\ne53|e52|div||||344x56\ne54|e53|h1|||Harness|344x32\nt37|e54|text|||Harness|104x32\ne55|e54|svg||||24x24\ne57|e53|p|||Understand your project. Design what comes next.|344x24\ne58|e52|div||||288x40\ne59|e58|button|||Open project|144x40\nt42|e59|text|||Open project|144x40\ne60|e59|svg||||16x16\ne62|e58|button|||New project|136x40\nt45|e62|text|||New project|136x40\ne63|e62|svg||||16x16\ne65|e51|div||||1160x424\ne66|e65|section||||800x424\ne67|e66|div||||800x24\ne68|e67|h2|||Recent projects|120x24\ne69|e67|button|||Project Overview|104x16\ne70|e66|ul||||800x392\ne71|e70|li||||184x192\ne72|e71|button||||184x192\ne73|e72|span||||152x40\ne74|e73|span|||A|40x40\ne75|e72|span||||152x64\ne76|e75|span|||Atlas|152x24\ne77|e75|span|||~/projects/atlas|152x16\ne78|e75|span|||opened 23:40|152x16\ne79|e72|span|||3 sessions|152x16\nt62|e79|text|||3 sessions|64x16\ne80|e79|i||||8x8\ne81|e70|li||||184x192\ne82|e81|button||||184x192\ne83|e82|span||||152x40\ne84|e83|span|||B|40x40\ne85|e82|span||||152x64\ne86|e85|span|||Birch|152x24\ne87|e85|span|||On this device|152x16\nt71|e87|text|||On this device|80x16\ne88|e87|i||||8x8\ne89|e85|span|||opened yesterday|152x16\ne90|e82|span|||1 session|152x16\nt75|e90|text|||1 session|56x16\ne91|e90|i||||8x8\ne92|e70|li||||184x192\ne93|e92|button||||184x192\ne94|e93|span||||152x40\ne95|e94|span|||C|40x40\ne96|e93|span||||152x64\ne97|e96|span|||Cedar|152x24\ne98|e96|span|||On this device|152x16\nt84|e98|text|||On this device|80x16\ne99|e98|i||||8x8\ne100|e96|span|||opened 1 Dec|152x16\ne101|e93|span|||No sessions|152x16\ne102|e70|li||||184x192\ne103|e102|div||||184x192\ne104|e103|span||||152x40\ne105|e104|span|||D|40x40\ne106|e104|button|||Clone|56x32\ne107|e103|span||||152x40\ne108|e107|span|||Dune|152x24\ne109|e107|span|status||Not on this device|152x16\ne110|e103|span|||No sessions|152x16\ne111|e70|li||||184x192\ne112|e111|div||||184x192\ne113|e112|span||||152x40\ne114|e113|span|||E|40x40\ne115|e113|button|||Clone|56x32\ne116|e112|span||||152x40\ne117|e116|span|||Ember|152x24\ne118|e116|span|status||Not on this device|152x16\ne119|e112|span|||No sessions|152x16\ne120|e65|section||Linked devices||344x176\ne121|e120|div||||40x40\ne122|e121|svg||||16x16\ne125|e120|p|||Open Harness on your iPhone or the web and sign in with the same Google account.|304x40\ne126|e120|div||||304x40\ne127|e126|button|||Linked devices|128x40\ne128|e126|span|||Personal account|104x16\ne129|e51|div||||1160x32\ne130|e129|button|||Connect shared projects|176x32\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Project gate with session counts: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x960\\ne2|e1|header||||360x64\\ne3|e2|div||||360x32\\ne4|e3|svg||||32x32\\ne9|e3|h1|||Harness|104x32\\ne10|e2|p|||Understand your project. Design what comes next.|360x24\\ne11|e1|div||||360x56\\ne12|e11|button|||Open project|176x56\\nt8|e12|text|||Open project|176x56\\ne13|e12|svg||||24x24\\ne15|e11|button|||New project|176x56\\nt11|e15|text|||New project|176x56\\ne16|e15|svg||||24x24\\ne18|e1|section||||360x584\\ne19|e18|div||||360x48\\ne20|e19|h2|||Recent projects|128x24\\ne21|e19|button|||Project Overview|128x48\\ne22|e18|ul||||360x544\\ne23|e22|li||||176x176\\ne24|e23|button||||176x176\\ne25|e24|span||||144x48\\ne26|e25|span|||A|32x32\\ne27|e24|span||||144x56\\ne28|e27|span|||Atlas|144x24\\ne29|e27|span|||~/projects/atlas|144x16\\ne30|e27|span|||opened 23:40|144x16\\ne31|e24|span|||3 sessions|144x16\\nt27|e31|text|||3 sessions|64x16\\ne32|e31|i||||8x8\\ne33|e22|li||||176x176\\ne34|e33|button||||176x176\\ne35|e34|span||||144x48\\ne36|e35|span|||B|32x32\\ne37|e34|span||||144x56\\ne38|e37|span|||Birch|144x24\\ne39|e37|span|||On this device|144x16\\nt36|e39|text|||On this device|80x16\\ne40|e39|i||||8x8\\ne41|e37|span|||opened yesterday|144x16\\ne42|e34|span|||1 session|144x16\\nt40|e42|text|||1 session|56x16\\ne43|e42|i||||8x8\\ne44|e22|li||||176x176\\ne45|e44|button||||176x176\\ne46|e45|span||||144x48\\ne47|e46|span|||C|32x32\\ne48|e45|span||||144x56\\ne49|e48|span|||Cedar|144x24\\ne50|e48|span|||On this device|144x16\\nt49|e50|text|||On this device|80x16\\ne51|e50|i||||8x8\\ne52|e48|span|||opened 1 Dec|144x16\\ne53|e45|span|||No sessions|144x16\\ne54|e22|li||||176x176\\ne55|e54|div||||176x176\\ne56|e55|span||||144x48\\ne57|e56|span|||D|32x32\\ne58|e56|button|||Clone|72x48\\ne59|e55|span||||144x40\\ne60|e59|span|||Dune|144x24\\ne61|e59|span|status||Not on this device|144x16\\ne62|e55|span|||No sessions|144x16\\ne63|e22|li||||176x176\\ne64|e63|div||||176x176\\ne65|e64|span||||144x48\\ne66|e65|span|||E|32x32\\ne67|e65|button|||Clone|72x48\\ne68|e64|span||||144x40\\ne69|e68|span|||Ember|144x24\\ne70|e68|span|status||Not on this device|144x16\\ne71|e64|span|||No sessions|144x16\\ne72|e1|section||Linked devices||360x112\\ne73|e72|p|||Open Harness on your iPhone or the web and sign in with the same Google account.|328x48\\ne74|e72|div||||328x48\\ne75|e74|button|||Linked devices|144x48\\nt75|e75|text|||Linked devices|104x16\\ne76|e75|svg||||24x24\\ne79|e74|span|||Personal account|104x16\\ne80|e1|div||||360x48\\ne81|e80|button|||Connect shared projects|200x48\"}]\nPage sections [\"ProjectGatePage\",\"Sidebar\",\"Intro header\",\"Recent projects heading\",\"Project cards\",\"Linked devices section\",\"Connect shared projects bar\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0051048,
+    "minutes": 2.368336329166667,
+    "usage": {
+      "input_tokens": 5203,
+      "output_tokens": 9169,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Section heading",
+        "description": "Heading text element that titles a section. Shown as the page title 'Harness' in the intro header and as 'Recent projects' above the project cards.",
+        "usedBy": [
+          "Intro header",
+          "Recent projects heading"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Labeled action button",
+        "description": "Button with a text label and a small leading icon. Shown as 'Open project' and 'New project' in the intro header.",
+        "usedBy": [
+          "Intro header"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Text button",
+        "description": "Button with a text label and no icon. Shown as 'Project Overview' beside the recent projects heading, 'Linked devices' in the linked devices section, and 'Connect shared projects' in the connect bar.",
+        "usedBy": [
+          "Recent projects heading",
+          "Linked devices section",
+          "Connect shared projects bar"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Project list",
+        "description": "Unordered list container that holds the recent project entries, five in the approved design.",
+        "usedBy": [
+          "Project cards"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Project list item",
+        "description": "Single repeated entry in the project list. Each one holds one project tile.",
+        "usedBy": [
+          "Project list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Project tile",
+        "description": "Tappable card-like button, about 184 by 192, that shows a letter avatar, the project name, a folder path or opened time, and a session count or 'No sessions' line. Tiles on devices without the project also show a status badge and a Clone button.",
+        "usedBy": [
+          "Project list item"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Card frame",
+        "description": "Bordered or filled box that wraps grouped content. Visible as the surface around the contents of each project tile.",
+        "usedBy": [
+          "Project tile"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Letter avatar",
+        "description": "Square tile, about 40 by 40, that shows a single capital letter such as A, B, C, D, or E to identify a project.",
+        "usedBy": [
+          "Project tile"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Status badge",
+        "description": "Small text status label with a status role. Shown as 'Not on this device' on the Dune and Ember tiles.",
+        "usedBy": [
+          "Project tile"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Clone button",
+        "description": "Small labeled button, about 56 by 32, that reads 'Clone'. Shown on the Dune and Ember tiles, which are not on this device.",
+        "usedBy": [
+          "Project tile"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

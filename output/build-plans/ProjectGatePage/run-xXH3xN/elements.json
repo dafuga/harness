@@ -1,0 +1,1957 @@
+[
+  {
+    "id": "e1",
+    "parent": "-",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1440x640",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 640
+    }
+  },
+  {
+    "id": "e2",
+    "parent": "e1",
+    "tag": "aside",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "224x640",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 220,
+      "height": 640
+    }
+  },
+  {
+    "id": "e3",
+    "parent": "e2",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x24",
+    "rect": {
+      "x": 12,
+      "y": 18,
+      "width": 195,
+      "height": 24
+    }
+  },
+  {
+    "id": "e4",
+    "parent": "e3",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 24,
+      "y": 23,
+      "width": 14,
+      "height": 14
+    }
+  },
+  {
+    "id": "e6",
+    "parent": "e3",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Harness Hub",
+    "painted": false,
+    "trimmed": false,
+    "size": "96x24",
+    "rect": {
+      "x": 52,
+      "y": 19,
+      "width": 93,
+      "height": 22
+    }
+  },
+  {
+    "id": "e7",
+    "parent": "e2",
+    "tag": "nav",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x328",
+    "rect": {
+      "x": 12,
+      "y": 62,
+      "width": 195,
+      "height": 325
+    }
+  },
+  {
+    "id": "e8",
+    "parent": "e7",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 62,
+      "width": 195,
+      "height": 37
+    }
+  },
+  {
+    "id": "e9",
+    "parent": "e8",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 25,
+      "y": 72,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e11",
+    "parent": "e8",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Home",
+    "painted": false,
+    "trimmed": false,
+    "size": "40x24",
+    "rect": {
+      "x": 55,
+      "y": 70,
+      "width": 39,
+      "height": 21
+    }
+  },
+  {
+    "id": "e12",
+    "parent": "e7",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 110,
+      "width": 195,
+      "height": 37
+    }
+  },
+  {
+    "id": "e13",
+    "parent": "e12",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 25,
+      "y": 120,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e17",
+    "parent": "e12",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Tasks",
+    "painted": false,
+    "trimmed": false,
+    "size": "40x24",
+    "rect": {
+      "x": 55,
+      "y": 118,
+      "width": 38,
+      "height": 21
+    }
+  },
+  {
+    "id": "e18",
+    "parent": "e12",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "3",
+    "painted": true,
+    "trimmed": false,
+    "size": "24x24",
+    "rect": {
+      "x": 175,
+      "y": 118,
+      "width": 20,
+      "height": 21
+    }
+  },
+  {
+    "id": "e19",
+    "parent": "e7",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 158,
+      "width": 195,
+      "height": 37
+    }
+  },
+  {
+    "id": "e20",
+    "parent": "e19",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 25,
+      "y": 168,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e23",
+    "parent": "e19",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Reminders",
+    "painted": false,
+    "trimmed": false,
+    "size": "72x24",
+    "rect": {
+      "x": 55,
+      "y": 166,
+      "width": 71,
+      "height": 21
+    }
+  },
+  {
+    "id": "e24",
+    "parent": "e19",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "2",
+    "painted": true,
+    "trimmed": false,
+    "size": "24x24",
+    "rect": {
+      "x": 175,
+      "y": 166,
+      "width": 20,
+      "height": 21
+    }
+  },
+  {
+    "id": "e25",
+    "parent": "e7",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 206,
+      "width": 195,
+      "height": 37
+    }
+  },
+  {
+    "id": "e26",
+    "parent": "e25",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 25,
+      "y": 216,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e29",
+    "parent": "e25",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Agents",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x24",
+    "rect": {
+      "x": 55,
+      "y": 214,
+      "width": 47,
+      "height": 21
+    }
+  },
+  {
+    "id": "e30",
+    "parent": "e7",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 254,
+      "width": 195,
+      "height": 37
+    }
+  },
+  {
+    "id": "e31",
+    "parent": "e30",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 25,
+      "y": 264,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e33",
+    "parent": "e30",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Projects",
+    "painted": true,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 254,
+      "width": 195,
+      "height": 37
+    }
+  },
+  {
+    "id": "e34",
+    "parent": "e7",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 302,
+      "width": 195,
+      "height": 37
+    }
+  },
+  {
+    "id": "e35",
+    "parent": "e34",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 25,
+      "y": 312,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e38",
+    "parent": "e34",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Scheduled",
+    "painted": false,
+    "trimmed": false,
+    "size": "72x24",
+    "rect": {
+      "x": 55,
+      "y": 310,
+      "width": 71,
+      "height": 21
+    }
+  },
+  {
+    "id": "e39",
+    "parent": "e7",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 350,
+      "width": 195,
+      "height": 37
+    }
+  },
+  {
+    "id": "e40",
+    "parent": "e39",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 25,
+      "y": 360,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e43",
+    "parent": "e39",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Plans",
+    "painted": false,
+    "trimmed": false,
+    "size": "40x24",
+    "rect": {
+      "x": 55,
+      "y": 358,
+      "width": 36,
+      "height": 21
+    }
+  },
+  {
+    "id": "e44",
+    "parent": "e2",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 583,
+      "width": 195,
+      "height": 37
+    }
+  },
+  {
+    "id": "e45",
+    "parent": "e44",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 583,
+      "width": 195,
+      "height": 37
+    }
+  },
+  {
+    "id": "e46",
+    "parent": "e45",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 25,
+      "y": 593,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e50",
+    "parent": "e45",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Settings",
+    "painted": false,
+    "trimmed": false,
+    "size": "56x24",
+    "rect": {
+      "x": 55,
+      "y": 591,
+      "width": 55,
+      "height": 21
+    }
+  },
+  {
+    "id": "e51",
+    "parent": "e1",
+    "tag": "main",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1224x640",
+    "rect": {
+      "x": 220,
+      "y": 0,
+      "width": 1220,
+      "height": 640
+    }
+  },
+  {
+    "id": "e52",
+    "parent": "e51",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1160x112",
+    "rect": {
+      "x": 252,
+      "y": 0,
+      "width": 1156,
+      "height": 113
+    }
+  },
+  {
+    "id": "e53",
+    "parent": "e52",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "344x56",
+    "rect": {
+      "x": 252,
+      "y": 32,
+      "width": 347,
+      "height": 57
+    }
+  },
+  {
+    "id": "e54",
+    "parent": "e53",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Harness",
+    "painted": false,
+    "trimmed": false,
+    "size": "344x32",
+    "rect": {
+      "x": 252,
+      "y": 32,
+      "width": 347,
+      "height": 32
+    }
+  },
+  {
+    "parent": "e54",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Harness",
+    "trimmed": false,
+    "id": "t37",
+    "size": "104x32",
+    "rect": {
+      "x": 284,
+      "y": 32,
+      "width": 100,
+      "height": 30
+    }
+  },
+  {
+    "id": "e55",
+    "parent": "e54",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "24x24",
+    "rect": {
+      "x": 252,
+      "y": 36,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "id": "e57",
+    "parent": "e53",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Understand your project. Design what comes next.",
+    "painted": false,
+    "trimmed": false,
+    "size": "344x24",
+    "rect": {
+      "x": 252,
+      "y": 67,
+      "width": 347,
+      "height": 22
+    }
+  },
+  {
+    "id": "e58",
+    "parent": "e52",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "288x40",
+    "rect": {
+      "x": 1121,
+      "y": 42,
+      "width": 287,
+      "height": 37
+    }
+  },
+  {
+    "id": "e59",
+    "parent": "e58",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Open project",
+    "painted": true,
+    "trimmed": false,
+    "size": "144x40",
+    "rect": {
+      "x": 1121,
+      "y": 42,
+      "width": 142,
+      "height": 37
+    }
+  },
+  {
+    "parent": "e59",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Open project",
+    "trimmed": false,
+    "id": "t42",
+    "size": "144x40",
+    "rect": {
+      "x": 1121,
+      "y": 42,
+      "width": 142,
+      "height": 37
+    }
+  },
+  {
+    "id": "e60",
+    "parent": "e59",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1136,
+      "y": 52,
+      "width": 17,
+      "height": 17
+    }
+  },
+  {
+    "id": "e62",
+    "parent": "e58",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "New project",
+    "painted": true,
+    "trimmed": false,
+    "size": "136x40",
+    "rect": {
+      "x": 1272,
+      "y": 42,
+      "width": 136,
+      "height": 37
+    }
+  },
+  {
+    "parent": "e62",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "New project",
+    "trimmed": false,
+    "id": "t45",
+    "size": "136x40",
+    "rect": {
+      "x": 1272,
+      "y": 42,
+      "width": 136,
+      "height": 37
+    }
+  },
+  {
+    "id": "e63",
+    "parent": "e62",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1287,
+      "y": 52,
+      "width": 17,
+      "height": 17
+    }
+  },
+  {
+    "id": "e65",
+    "parent": "e51",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1160x424",
+    "rect": {
+      "x": 252,
+      "y": 112,
+      "width": 1156,
+      "height": 427
+    }
+  },
+  {
+    "id": "e66",
+    "parent": "e65",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "800x424",
+    "rect": {
+      "x": 252,
+      "y": 112,
+      "width": 796,
+      "height": 427
+    }
+  },
+  {
+    "id": "e67",
+    "parent": "e66",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "800x24",
+    "rect": {
+      "x": 252,
+      "y": 112,
+      "width": 796,
+      "height": 25
+    }
+  },
+  {
+    "id": "e68",
+    "parent": "e67",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Recent projects",
+    "painted": false,
+    "trimmed": false,
+    "size": "120x24",
+    "rect": {
+      "x": 252,
+      "y": 113,
+      "width": 116,
+      "height": 22
+    }
+  },
+  {
+    "id": "e69",
+    "parent": "e67",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Project Overview",
+    "painted": false,
+    "trimmed": false,
+    "size": "104x16",
+    "rect": {
+      "x": 945,
+      "y": 115,
+      "width": 103,
+      "height": 19
+    }
+  },
+  {
+    "id": "e70",
+    "parent": "e66",
+    "tag": "ul",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "800x392",
+    "rect": {
+      "x": 252,
+      "y": 148,
+      "width": 796,
+      "height": 391
+    }
+  },
+  {
+    "id": "e71",
+    "parent": "e70",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "184x192",
+    "rect": {
+      "x": 252,
+      "y": 148,
+      "width": 187,
+      "height": 188
+    }
+  },
+  {
+    "id": "e72",
+    "parent": "e71",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "184x192",
+    "rect": {
+      "x": 252,
+      "y": 148,
+      "width": 187,
+      "height": 188
+    }
+  },
+  {
+    "id": "e73",
+    "parent": "e72",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 269,
+      "y": 165,
+      "width": 153,
+      "height": 37
+    }
+  },
+  {
+    "id": "e74",
+    "parent": "e73",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "A",
+    "painted": true,
+    "trimmed": false,
+    "size": "40x40",
+    "rect": {
+      "x": 269,
+      "y": 165,
+      "width": 36,
+      "height": 37
+    }
+  },
+  {
+    "id": "e75",
+    "parent": "e72",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x64",
+    "rect": {
+      "x": 269,
+      "y": 215,
+      "width": 153,
+      "height": 63
+    }
+  },
+  {
+    "id": "e76",
+    "parent": "e75",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Atlas",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x24",
+    "rect": {
+      "x": 269,
+      "y": 215,
+      "width": 153,
+      "height": 21
+    }
+  },
+  {
+    "id": "e77",
+    "parent": "e75",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "~/projects/atlas",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 269,
+      "y": 239,
+      "width": 153,
+      "height": 18
+    }
+  },
+  {
+    "id": "e78",
+    "parent": "e75",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "opened 23:40",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 269,
+      "y": 260,
+      "width": 153,
+      "height": 18
+    }
+  },
+  {
+    "id": "e79",
+    "parent": "e72",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "3 sessions",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 269,
+      "y": 301,
+      "width": 153,
+      "height": 18
+    }
+  },
+  {
+    "parent": "e79",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "3 sessions",
+    "trimmed": false,
+    "id": "t62",
+    "size": "64x16",
+    "rect": {
+      "x": 288,
+      "y": 302,
+      "width": 63,
+      "height": 16
+    }
+  },
+  {
+    "id": "e80",
+    "parent": "e79",
+    "tag": "i",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "8x8",
+    "rect": {
+      "x": 272,
+      "y": 306,
+      "width": 7,
+      "height": 8
+    }
+  },
+  {
+    "id": "e81",
+    "parent": "e70",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "184x192",
+    "rect": {
+      "x": 455,
+      "y": 148,
+      "width": 187,
+      "height": 188
+    }
+  },
+  {
+    "id": "e82",
+    "parent": "e81",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "184x192",
+    "rect": {
+      "x": 455,
+      "y": 148,
+      "width": 187,
+      "height": 188
+    }
+  },
+  {
+    "id": "e83",
+    "parent": "e82",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 472,
+      "y": 165,
+      "width": 153,
+      "height": 37
+    }
+  },
+  {
+    "id": "e84",
+    "parent": "e83",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "B",
+    "painted": true,
+    "trimmed": false,
+    "size": "40x40",
+    "rect": {
+      "x": 472,
+      "y": 165,
+      "width": 36,
+      "height": 37
+    }
+  },
+  {
+    "id": "e85",
+    "parent": "e82",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x64",
+    "rect": {
+      "x": 472,
+      "y": 215,
+      "width": 153,
+      "height": 63
+    }
+  },
+  {
+    "id": "e86",
+    "parent": "e85",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Birch",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x24",
+    "rect": {
+      "x": 472,
+      "y": 215,
+      "width": 153,
+      "height": 21
+    }
+  },
+  {
+    "id": "e87",
+    "parent": "e85",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "On this device",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 472,
+      "y": 239,
+      "width": 153,
+      "height": 18
+    }
+  },
+  {
+    "parent": "e87",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "On this device",
+    "trimmed": false,
+    "id": "t71",
+    "size": "80x16",
+    "rect": {
+      "x": 487,
+      "y": 240,
+      "width": 83,
+      "height": 16
+    }
+  },
+  {
+    "id": "e88",
+    "parent": "e87",
+    "tag": "i",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "8x8",
+    "rect": {
+      "x": 472,
+      "y": 244,
+      "width": 7,
+      "height": 8
+    }
+  },
+  {
+    "id": "e89",
+    "parent": "e85",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "opened yesterday",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 472,
+      "y": 260,
+      "width": 153,
+      "height": 18
+    }
+  },
+  {
+    "id": "e90",
+    "parent": "e82",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "1 session",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 472,
+      "y": 301,
+      "width": 153,
+      "height": 18
+    }
+  },
+  {
+    "parent": "e90",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "1 session",
+    "trimmed": false,
+    "id": "t75",
+    "size": "56x16",
+    "rect": {
+      "x": 491,
+      "y": 302,
+      "width": 56,
+      "height": 16
+    }
+  },
+  {
+    "id": "e91",
+    "parent": "e90",
+    "tag": "i",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "8x8",
+    "rect": {
+      "x": 475,
+      "y": 306,
+      "width": 7,
+      "height": 8
+    }
+  },
+  {
+    "id": "e92",
+    "parent": "e70",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "184x192",
+    "rect": {
+      "x": 658,
+      "y": 148,
+      "width": 187,
+      "height": 188
+    }
+  },
+  {
+    "id": "e93",
+    "parent": "e92",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "184x192",
+    "rect": {
+      "x": 658,
+      "y": 148,
+      "width": 187,
+      "height": 188
+    }
+  },
+  {
+    "id": "e94",
+    "parent": "e93",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 675,
+      "y": 165,
+      "width": 153,
+      "height": 37
+    }
+  },
+  {
+    "id": "e95",
+    "parent": "e94",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "C",
+    "painted": true,
+    "trimmed": false,
+    "size": "40x40",
+    "rect": {
+      "x": 675,
+      "y": 165,
+      "width": 36,
+      "height": 37
+    }
+  },
+  {
+    "id": "e96",
+    "parent": "e93",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x64",
+    "rect": {
+      "x": 675,
+      "y": 215,
+      "width": 153,
+      "height": 63
+    }
+  },
+  {
+    "id": "e97",
+    "parent": "e96",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Cedar",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x24",
+    "rect": {
+      "x": 675,
+      "y": 215,
+      "width": 153,
+      "height": 21
+    }
+  },
+  {
+    "id": "e98",
+    "parent": "e96",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "On this device",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 675,
+      "y": 239,
+      "width": 153,
+      "height": 18
+    }
+  },
+  {
+    "parent": "e98",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "On this device",
+    "trimmed": false,
+    "id": "t84",
+    "size": "80x16",
+    "rect": {
+      "x": 690,
+      "y": 240,
+      "width": 83,
+      "height": 16
+    }
+  },
+  {
+    "id": "e99",
+    "parent": "e98",
+    "tag": "i",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "8x8",
+    "rect": {
+      "x": 675,
+      "y": 244,
+      "width": 7,
+      "height": 8
+    }
+  },
+  {
+    "id": "e100",
+    "parent": "e96",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "opened 1 Dec",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 675,
+      "y": 260,
+      "width": 153,
+      "height": 18
+    }
+  },
+  {
+    "id": "e101",
+    "parent": "e93",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "No sessions",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 675,
+      "y": 301,
+      "width": 153,
+      "height": 18
+    }
+  },
+  {
+    "id": "e102",
+    "parent": "e70",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "184x192",
+    "rect": {
+      "x": 861,
+      "y": 148,
+      "width": 187,
+      "height": 188
+    }
+  },
+  {
+    "id": "e103",
+    "parent": "e102",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "184x192",
+    "rect": {
+      "x": 861,
+      "y": 148,
+      "width": 187,
+      "height": 188
+    }
+  },
+  {
+    "id": "e104",
+    "parent": "e103",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 878,
+      "y": 165,
+      "width": 153,
+      "height": 37
+    }
+  },
+  {
+    "id": "e105",
+    "parent": "e104",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "D",
+    "painted": true,
+    "trimmed": false,
+    "size": "40x40",
+    "rect": {
+      "x": 878,
+      "y": 165,
+      "width": 36,
+      "height": 37
+    }
+  },
+  {
+    "id": "e106",
+    "parent": "e104",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Clone",
+    "painted": true,
+    "trimmed": false,
+    "size": "56x32",
+    "rect": {
+      "x": 972,
+      "y": 165,
+      "width": 59,
+      "height": 29
+    }
+  },
+  {
+    "id": "e107",
+    "parent": "e103",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 878,
+      "y": 215,
+      "width": 153,
+      "height": 42
+    }
+  },
+  {
+    "id": "e108",
+    "parent": "e107",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Dune",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x24",
+    "rect": {
+      "x": 878,
+      "y": 215,
+      "width": 153,
+      "height": 21
+    }
+  },
+  {
+    "id": "e109",
+    "parent": "e107",
+    "tag": "span",
+    "role": "status",
+    "label": "",
+    "text": "Not on this device",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 878,
+      "y": 239,
+      "width": 153,
+      "height": 18
+    }
+  },
+  {
+    "id": "e110",
+    "parent": "e103",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "No sessions",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 878,
+      "y": 301,
+      "width": 153,
+      "height": 18
+    }
+  },
+  {
+    "id": "e111",
+    "parent": "e70",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "184x192",
+    "rect": {
+      "x": 252,
+      "y": 351,
+      "width": 187,
+      "height": 188
+    }
+  },
+  {
+    "id": "e112",
+    "parent": "e111",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "184x192",
+    "rect": {
+      "x": 252,
+      "y": 351,
+      "width": 187,
+      "height": 188
+    }
+  },
+  {
+    "id": "e113",
+    "parent": "e112",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 269,
+      "y": 368,
+      "width": 153,
+      "height": 37
+    }
+  },
+  {
+    "id": "e114",
+    "parent": "e113",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "E",
+    "painted": true,
+    "trimmed": false,
+    "size": "40x40",
+    "rect": {
+      "x": 269,
+      "y": 368,
+      "width": 36,
+      "height": 37
+    }
+  },
+  {
+    "id": "e115",
+    "parent": "e113",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Clone",
+    "painted": true,
+    "trimmed": false,
+    "size": "56x32",
+    "rect": {
+      "x": 363,
+      "y": 368,
+      "width": 59,
+      "height": 29
+    }
+  },
+  {
+    "id": "e116",
+    "parent": "e112",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 269,
+      "y": 418,
+      "width": 153,
+      "height": 42
+    }
+  },
+  {
+    "id": "e117",
+    "parent": "e116",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Ember",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x24",
+    "rect": {
+      "x": 269,
+      "y": 418,
+      "width": 153,
+      "height": 21
+    }
+  },
+  {
+    "id": "e118",
+    "parent": "e116",
+    "tag": "span",
+    "role": "status",
+    "label": "",
+    "text": "Not on this device",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 269,
+      "y": 442,
+      "width": 153,
+      "height": 18
+    }
+  },
+  {
+    "id": "e119",
+    "parent": "e112",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "No sessions",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 269,
+      "y": 504,
+      "width": 153,
+      "height": 18
+    }
+  },
+  {
+    "id": "e120",
+    "parent": "e65",
+    "tag": "section",
+    "role": "",
+    "label": "Linked devices",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "344x176",
+    "rect": {
+      "x": 1068,
+      "y": 148,
+      "width": 340,
+      "height": 177
+    }
+  },
+  {
+    "id": "e121",
+    "parent": "e120",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "40x40",
+    "rect": {
+      "x": 1087,
+      "y": 167,
+      "width": 36,
+      "height": 37
+    }
+  },
+  {
+    "id": "e122",
+    "parent": "e121",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1096,
+      "y": 176,
+      "width": 18,
+      "height": 19
+    }
+  },
+  {
+    "id": "e125",
+    "parent": "e120",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Open Harness on your iPhone or the web and sign in with the same Google account.",
+    "painted": false,
+    "trimmed": false,
+    "size": "304x40",
+    "rect": {
+      "x": 1087,
+      "y": 215,
+      "width": 302,
+      "height": 43
+    }
+  },
+  {
+    "id": "e126",
+    "parent": "e120",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "304x40",
+    "rect": {
+      "x": 1087,
+      "y": 269,
+      "width": 302,
+      "height": 37
+    }
+  },
+  {
+    "id": "e127",
+    "parent": "e126",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Linked devices",
+    "painted": true,
+    "trimmed": false,
+    "size": "128x40",
+    "rect": {
+      "x": 1087,
+      "y": 269,
+      "width": 129,
+      "height": 37
+    }
+  },
+  {
+    "id": "e128",
+    "parent": "e126",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Personal account",
+    "painted": false,
+    "trimmed": false,
+    "size": "104x16",
+    "rect": {
+      "x": 1284,
+      "y": 278,
+      "width": 105,
+      "height": 19
+    }
+  },
+  {
+    "id": "e129",
+    "parent": "e51",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1160x32",
+    "rect": {
+      "x": 252,
+      "y": 558,
+      "width": 1156,
+      "height": 29
+    }
+  },
+  {
+    "id": "e130",
+    "parent": "e129",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Connect shared projects",
+    "painted": true,
+    "trimmed": false,
+    "size": "176x32",
+    "rect": {
+      "x": 252,
+      "y": 558,
+      "width": 178,
+      "height": 29
+    }
+  }
+]

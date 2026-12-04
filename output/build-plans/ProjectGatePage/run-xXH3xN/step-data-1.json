@@ -1,0 +1,104 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/utils/browser-bridge/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\n- packages/hub/src/repositories/projects-sessions/SessionRepository.ts: Owns the SessionRepository persistence boundary.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/utils/accounts-access/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconnects as the same devi\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewPolicy.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/development-tooling/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/controllers/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubAttachedRecord.ts: Validate the original record and its manifest identity and file declarations before projecting it.\nApproved primary design for ProjectGatePage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||224x640\ne3|e2|div||||192x24\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x24\ne7|e2|nav||||192x328\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x24\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne17|e12|span|||Tasks|40x24\ne18|e12|span|||3|24x24\ne19|e7|div||||192x40\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|72x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x40\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|48x24\ne30|e7|div||||192x40\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|192x40\ne34|e7|div||||192x40\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|72x24\ne39|e7|div||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|40x24\ne44|e2|div||||192x40\ne45|e44|div||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|56x24\ne51|e1|main||||1224x640\ne52|e51|header||||1160x112\ne53|e52|div||||344x56\ne54|e53|h1|||Harness|344x32\nt37|e54|text|||Harness|104x32\ne55|e54|svg||||24x24\ne57|e53|p|||Understand your project. Design what comes next.|344x24\ne58|e52|div||||288x40\ne59|e58|button|||Open project|144x40\nt42|e59|text|||Open project|144x40\ne60|e59|svg||||16x16\ne62|e58|button|||New project|136x40\nt45|e62|text|||New project|136x40\ne63|e62|svg||||16x16\ne65|e51|div||||1160x424\ne66|e65|section||||800x424\ne67|e66|div||||800x24\ne68|e67|h2|||Recent projects|120x24\ne69|e67|button|||Project Overview|104x16\ne70|e66|ul||||800x392\ne71|e70|li||||184x192\ne72|e71|button||||184x192\ne73|e72|span||||152x40\ne74|e73|span|||A|40x40\ne75|e72|span||||152x64\ne76|e75|span|||Atlas|152x24\ne77|e75|span|||~/projects/atlas|152x16\ne78|e75|span|||opened 23:40|152x16\ne79|e72|span|||3 sessions|152x16\nt62|e79|text|||3 sessions|64x16\ne80|e79|i||||8x8\ne81|e70|li||||184x192\ne82|e81|button||||184x192\ne83|e82|span||||152x40\ne84|e83|span|||B|40x40\ne85|e82|span||||152x64\ne86|e85|span|||Birch|152x24\ne87|e85|span|||On this device|152x16\nt71|e87|text|||On this device|80x16\ne88|e87|i||||8x8\ne89|e85|span|||opened yesterday|152x16\ne90|e82|span|||1 session|152x16\nt75|e90|text|||1 session|56x16\ne91|e90|i||||8x8\ne92|e70|li||||184x192\ne93|e92|button||||184x192\ne94|e93|span||||152x40\ne95|e94|span|||C|40x40\ne96|e93|span||||152x64\ne97|e96|span|||Cedar|152x24\ne98|e96|span|||On this device|152x16\nt84|e98|text|||On this device|80x16\ne99|e98|i||||8x8\ne100|e96|span|||opened 1 Dec|152x16\ne101|e93|span|||No sessions|152x16\ne102|e70|li||||184x192\ne103|e102|div||||184x192\ne104|e103|span||||152x40\ne105|e104|span|||D|40x40\ne106|e104|button|||Clone|56x32\ne107|e103|span||||152x40\ne108|e107|span|||Dune|152x24\ne109|e107|span|status||Not on this device|152x16\ne110|e103|span|||No sessions|152x16\ne111|e70|li||||184x192\ne112|e111|div||||184x192\ne113|e112|span||||152x40\ne114|e113|span|||E|40x40\ne115|e113|button|||Clone|56x32\ne116|e112|span||||152x40\ne117|e116|span|||Ember|152x24\ne118|e116|span|status||Not on this device|152x16\ne119|e112|span|||No sessions|152x16\ne120|e65|section||Linked devices||344x176\ne121|e120|div||||40x40\ne122|e121|svg||||16x16\ne125|e120|p|||Open Harness on your iPhone or the web and sign in with the same Google account.|304x40\ne126|e120|div||||304x40\ne127|e126|button|||Linked devices|128x40\ne128|e126|span|||Personal account|104x16\ne129|e51|div||||1160x32\ne130|e129|button|||Connect shared projects|176x32\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Project gate with session counts: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x960\\ne2|e1|header||||360x64\\ne3|e2|div||||360x32\\ne4|e3|svg||||32x32\\ne9|e3|h1|||Harness|104x32\\ne10|e2|p|||Understand your project. Design what comes next.|360x24\\ne11|e1|div||||360x56\\ne12|e11|button|||Open project|176x56\\nt8|e12|text|||Open project|176x56\\ne13|e12|svg||||24x24\\ne15|e11|button|||New project|176x56\\nt11|e15|text|||New project|176x56\\ne16|e15|svg||||24x24\\ne18|e1|section||||360x584\\ne19|e18|div||||360x48\\ne20|e19|h2|||Recent projects|128x24\\ne21|e19|button|||Project Overview|128x48\\ne22|e18|ul||||360x544\\ne23|e22|li||||176x176\\ne24|e23|button||||176x176\\ne25|e24|span||||144x48\\ne26|e25|span|||A|32x32\\ne27|e24|span||||144x56\\ne28|e27|span|||Atlas|144x24\\ne29|e27|span|||~/projects/atlas|144x16\\ne30|e27|span|||opened 23:40|144x16\\ne31|e24|span|||3 sessions|144x16\\nt27|e31|text|||3 sessions|64x16\\ne32|e31|i||||8x8\\ne33|e22|li||||176x176\\ne34|e33|button||||176x176\\ne35|e34|span||||144x48\\ne36|e35|span|||B|32x32\\ne37|e34|span||||144x56\\ne38|e37|span|||Birch|144x24\\ne39|e37|span|||On this device|144x16\\nt36|e39|text|||On this device|80x16\\ne40|e39|i||||8x8\\ne41|e37|span|||opened yesterday|144x16\\ne42|e34|span|||1 session|144x16\\nt40|e42|text|||1 session|56x16\\ne43|e42|i||||8x8\\ne44|e22|li||||176x176\\ne45|e44|button||||176x176\\ne46|e45|span||||144x48\\ne47|e46|span|||C|32x32\\ne48|e45|span||||144x56\\ne49|e48|span|||Cedar|144x24\\ne50|e48|span|||On this device|144x16\\nt49|e50|text|||On this device|80x16\\ne51|e50|i||||8x8\\ne52|e48|span|||opened 1 Dec|144x16\\ne53|e45|span|||No sessions|144x16\\ne54|e22|li||||176x176\\ne55|e54|div||||176x176\\ne56|e55|span||||144x48\\ne57|e56|span|||D|32x32\\ne58|e56|button|||Clone|72x48\\ne59|e55|span||||144x40\\ne60|e59|span|||Dune|144x24\\ne61|e59|span|status||Not on this device|144x16\\ne62|e55|span|||No sessions|144x16\\ne63|e22|li||||176x176\\ne64|e63|div||||176x176\\ne65|e64|span||||144x48\\ne66|e65|span|||E|32x32\\ne67|e65|button|||Clone|72x48\\ne68|e64|span||||144x40\\ne69|e68|span|||Ember|144x24\\ne70|e68|span|status||Not on this device|144x16\\ne71|e64|span|||No sessions|144x16\\ne72|e1|section||Linked devices||360x112\\ne73|e72|p|||Open Harness on your iPhone or the web and sign in with the same Google account.|328x48\\ne74|e72|div||||328x48\\ne75|e74|button|||Linked devices|144x48\\nt75|e75|text|||Linked devices|104x16\\ne76|e75|svg||||24x24\\ne79|e74|span|||Personal account|104x16\\ne80|e1|div||||360x48\\ne81|e80|button|||Connect shared projects|200x48\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0032399,
+    "minutes": 2.0800513618,
+    "usage": {
+      "input_tokens": 7939,
+      "output_tokens": 4892,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Recent projects store",
+        "description": "Holds the signed-in account's recent project list with opened times, session counts and whether each project is on this device, and keeps it in step with the personal workspace endpoint.",
+        "usedBy": [
+          "ProjectGatePage recent projects list",
+          "Open project action",
+          "Clone project action"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Project API client",
+        "description": "Calls the signed-in browser's project endpoints for listing, opening, creating and cloning projects, and for connecting shared projects through GitHub.",
+        "usedBy": [
+          "Recent projects store",
+          "Open, create and clone project actions",
+          "Connect shared projects action"
+        ],
+        "repoPath": "packages/hub/src/utils/projects-sessions/browserProjects.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Project list formatting helper",
+        "description": "Pure helper that sorts recent projects by last opened, groups them by device location, and derives the opened-time, session-count and on-device or not-on-device text for each card.",
+        "usedBy": [
+          "Recent projects list",
+          "Project card"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Open, create and clone project actions",
+        "description": "Mutation actions that open an existing project, create a new one, or clone a project that is not on this device, then refresh the recent projects list.",
+        "usedBy": [
+          "Open project button",
+          "New project button",
+          "Clone buttons on project cards"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Linked devices reader",
+        "description": "Reads the signed-in account's linked computers and their Home state so the Linked devices section can show the current device list.",
+        "usedBy": [
+          "Linked devices section",
+          "Linked devices button"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Page dialog open/close controller",
+        "description": "Tracks which page dialog is open (New project, Linked devices, Connect shared projects) and opens or closes it from the matching button.",
+        "usedBy": [
+          "New project button",
+          "Linked devices button",
+          "Connect shared projects button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Page service context",
+        "description": "Provides and retrieves the page-scoped API and project services through Svelte context so the page's controls share one set of services.",
+        "usedBy": [
+          "ProjectGatePage"
+        ],
+        "repoPath": "packages/hub/src/utils/browserContext.ts",
+        "status": "exists"
+      }
+    ]
+  },
+  "validation": "passed"
+}

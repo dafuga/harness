@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"ProjectGatePage\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"span: Harness Hub\",\"span: Home\",\"span: Tasks\",\"span: 3\",\"span: Reminders\",\"span: 2\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"h1: Harness\",\"p: Understand your project. Design what comes next.\"],\"holdsWhole\":[]},{\"name\":\"Intro header\",\"description\":\"Top bar of the page with the Harness title and icon, the tagline \\\"Understand your project. Design what comes next.\\\", and two primary actions: Open project (with icon) and New project (with icon).\",\"contains\":[\"h1: Harness\",\"svg\",\"p: Understand your project. Design what comes next.\",\"button: Open project\",\"button: New project\"],\"holdsWhole\":[\"header\"],\"section\":true},{\"name\":\"Recent projects heading\",\"description\":\"Heading row above the project list with the \\\"Recent projects\\\" title and a \\\"Project Overview\\\" button.\",\"contains\":[\"h2: Recent projects\",\"button: Project Overview\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Project cards\",\"description\":\"Repeated group of five project cards in the recent projects list. Each card shows a letter avatar, project name, path or device status (On this device or Not on this device), opened time or \\\"No sessions\\\", and session count. Cards A and B show session counts with an icon, cards C and E show an on-device or not-on-device status, and cards D and E show a Clone button when the project is not on this device.\",\"contains\":[\"span: A\",\"span: Atlas\",\"span: ~/projects/atlas\",\"span: opened 23:40\",\"span: 3 sessions\",\"span: B\",\"span: Birch\",\"span: On this device\",\"span: opened yesterday\",\"span: 1 session\",\"span: C\",\"span: Cedar\",\"span: opened 1 Dec\",\"span: No sessions\"],\"holdsWhole\":[\"li\",\"li\",\"li\",\"li\",\"li\"],\"section\":true},{\"name\":\"Linked devices section\",\"description\":\"Section listing linked devices, with an icon, the sentence \\\"Open Harness on your iPhone or the web and sign in with the same Google account.\\\", a \\\"Linked devices\\\" button, and the \\\"Personal account\\\" label.\",\"contains\":[\"svg\",\"p: Open Harness on your iPhone or the web and sign \",\"button: Linked devices\",\"span: Personal account\"],\"holdsWhole\":[\"section\"],\"section\":true}]",
+    "images": [
+      "fe49ed0d65b567bc82fc99ec90e3ca46f0d1778e22a7d7d6176ac1a7d69169cf",
+      "11edb664e3d13a9cfdd5e46815ab747825de2aa36c23c48a94baa599284a335f",
+      "63aa8f440b190f53caa8bdf55bfa468caa95a16a84d17bccf78174bb6c082acd",
+      "5a09dc39d071a4c62d9c7cabb08eb7b07cb608600490a6969b7eeb99d619cbb7",
+      "0bc0ec200077de66ff0baca7e5ae37091a92f43b93c0666c0bac5cbd291b3386"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0009656,
+    "minutes": 0.8199132722333335,
+    "usage": {
+      "input_tokens": 4401,
+      "output_tokens": 1051,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "ProjectGatePage",
+        "problem": "none",
+        "reason": "The full page is shown, including the sidebar, header, recent projects, linked devices card, and Connect shared projects button, with nothing cut off."
+      },
+      {
+        "name": "Intro header",
+        "problem": "none",
+        "reason": "The crop shows the Harness title with its icon, the tagline, and both the Open project and New project buttons, with no extra content."
+      },
+      {
+        "name": "Recent projects heading",
+        "problem": "none",
+        "reason": "The crop shows the Recent projects heading and the Project Overview button, which are the heading row's own contents."
+      },
+      {
+        "name": "Project cards",
+        "problem": "none",
+        "reason": "All five cards A through E are shown in full, including the Clone buttons on D and E, and nothing beside them is included."
+      },
+      {
+        "name": "Linked devices section",
+        "problem": "none",
+        "reason": "The full card is shown with the icon, the sentence, the Linked devices button, and the Personal account label, with its border intact on all sides."
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Project list item\",\"description\":\"Single repeated entry in the project list. Each one holds one project tile.\",\"priorIds\":[\"e71\"],\"failed\":[\"unrelated: Project list item has the same picture as Project tile: pick a container showing multiple items instead of a single item.\"]},{\"name\":\"Card frame\",\"description\":\"Bordered or filled box that wraps grouped content. Visible as the surface around the contents of each project tile.\",\"priorIds\":[\"e72\"],\"failed\":[\"unrelated: Card frame has the same picture as Project list item: each part must picture its own element.\"]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||224x640\ne3|e2|div||||192x24\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x24\ne7|e2|nav||||192x328\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x24\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne17|e12|span|||Tasks|40x24\ne18|e12|span|||3|24x24\ne19|e7|div||||192x40\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|72x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x40\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|48x24\ne30|e7|div||||192x40\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|192x40\ne34|e7|div||||192x40\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|72x24\ne39|e7|div||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|40x24\ne44|e2|div||||192x40\ne45|e44|div||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|56x24\ne51|e1|main||||1224x640\ne52|e51|header||||1160x112\ne53|e52|div||||344x56\ne54|e53|h1|||Harness|344x32\nt37|e54|text|||Harness|104x32\ne55|e54|svg||||24x24\ne57|e53|p|||Understand your project. Design what comes next.|344x24\ne58|e52|div||||288x40\ne59|e58|button|||Open project|144x40\nt42|e59|text|||Open project|144x40\ne60|e59|svg||||16x16\ne62|e58|button|||New project|136x40\nt45|e62|text|||New project|136x40\ne63|e62|svg||||16x16\ne65|e51|div||||1160x424\ne66|e65|section||||800x424\ne67|e66|div||||800x24\ne68|e67|h2|||Recent projects|120x24\ne69|e67|button|||Project Overview|104x16\ne70|e66|ul||||800x392\ne71|e70|li||||184x192\ne72|e71|button||||184x192\ne73|e72|span||||152x40\ne74|e73|span|||A|40x40\ne75|e72|span||||152x64\ne76|e75|span|||Atlas|152x24\ne77|e75|span|||~/projects/atlas|152x16\ne78|e75|span|||opened 23:40|152x16\ne79|e72|span|||3 sessions|152x16\nt62|e79|text|||3 sessions|64x16\ne80|e79|i||||8x8\ne81|e70|li||||184x192\ne82|e81|button||||184x192\ne83|e82|span||||152x40\ne84|e83|span|||B|40x40\ne85|e82|span||||152x64\ne86|e85|span|||Birch|152x24\ne87|e85|span|||On this device|152x16\nt71|e87|text|||On this device|80x16\ne88|e87|i||||8x8\ne89|e85|span|||opened yesterday|152x16\ne90|e82|span|||1 session|152x16\nt75|e90|text|||1 session|56x16\ne91|e90|i||||8x8\ne92|e70|li||||184x192\ne93|e92|button||||184x192\ne94|e93|span||||152x40\ne95|e94|span|||C|40x40\ne96|e93|span||||152x64\ne97|e96|span|||Cedar|152x24\ne98|e96|span|||On this device|152x16\nt84|e98|text|||On this device|80x16\ne99|e98|i||||8x8\ne100|e96|span|||opened 1 Dec|152x16\ne101|e93|span|||No sessions|152x16\ne102|e70|li||||184x192\ne103|e102|div||||184x192\ne104|e103|span||||152x40\ne105|e104|span|||D|40x40\ne106|e104|button|||Clone|56x32\ne107|e103|span||||152x40\ne108|e107|span|||Dune|152x24\ne109|e107|span|status||Not on this device|152x16\ne110|e103|span|||No sessions|152x16\ne111|e70|li||||184x192\ne112|e111|div||||184x192\ne113|e112|span||||152x40\ne114|e113|span|||E|40x40\ne115|e113|button|||Clone|56x32\ne116|e112|span||||152x40\ne117|e116|span|||Ember|152x24\ne118|e116|span|status||Not on this device|152x16\ne119|e112|span|||No sessions|152x16\ne120|e65|section||Linked devices||344x176\ne121|e120|div||||40x40\ne122|e121|svg||||16x16\ne125|e120|p|||Open Harness on your iPhone or the web and sign in with the same Google account.|304x40\ne126|e120|div||||304x40\ne127|e126|button|||Linked devices|128x40\ne128|e126|span|||Personal account|104x16\ne129|e51|div||||1160x32\ne130|e129|button|||Connect shared projects|176x32",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0020894,
+    "minutes": 1.4434994590333343,
+    "usage": {
+      "input_tokens": 3799,
+      "output_tokens": 3419,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Project list item",
+        "ids": [
+          "e70"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e72"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}
