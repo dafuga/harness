@@ -4,7 +4,8 @@
    draw, so a built part matches its design by exact value. Primary, warning and tertiary stay
    readable as app text and rings; their bright shades from the boards are -fill tokens that carry
    dark text. Soft fills, lines, hover and selected are translucent (eight digit hex) and take the
-   tone of the paper under them. */
+   tone of the paper under them. primary-line-strong is the solid gold line (#e2c262) that some
+   boards draw under the primary-line name; in dark it is the primary-line. */
 :root[data-theme='light'] {
 	color-scheme: light;
 	--hx-color-primary: #755200;
@@ -12,6 +13,7 @@
 	--hx-color-primary-fill: #f3c33b;
 	--hx-color-primary-soft: #f3c33b38;
 	--hx-color-primary-line: #6e612f73;
+	--hx-color-primary-line-strong: #e2c262;
 	--hx-color-primary-ink: #6b4a00;
 	--hx-color-primary-tint: #f3c33b57;
 	--hx-color-primary-wash: #f3c33b24;

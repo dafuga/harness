@@ -5,7 +5,7 @@
 export const appStyleColorRolesConfig = [
 	{
 		name: 'Primary',
-		use: 'the main action of a view, the current selection and checked controls. In light the base stays readable as app text and rings and carries -contrast text; -fill holds the bright board yellow that carries dark text, and -ink or accent writes primary text on paper. A quieter action is a -soft fill with a -line border and -ink text; chip-rec marks a recommended choice.',
+		use: 'the main action of a view, the current selection and checked controls. In light the base stays readable as app text and rings and carries -contrast text; -fill holds the bright board yellow that carries dark text, and -ink or accent writes primary text on paper. A quieter action is a -soft fill with a -line border and -ink text; -line-strong is the solid gold line the boards draw around a primary button, and stays the see-through -line in dark; chip-rec marks a recommended choice.',
 		where:
 			'Primary actions, the current navigation item and tab, checked switches, focused fields, the brand mark, selected map nodes and Desktop focus rings.',
 		base: '--hx-color-primary',
@@ -13,6 +13,7 @@ export const appStyleColorRolesConfig = [
 			'--hx-color-primary-fill',
 			'--hx-color-primary-soft',
 			'--hx-color-primary-line',
+			'--hx-color-primary-line-strong',
 			'--hx-color-primary-ink',
 			'--hx-color-primary-tint',
 			'--hx-color-primary-wash',
