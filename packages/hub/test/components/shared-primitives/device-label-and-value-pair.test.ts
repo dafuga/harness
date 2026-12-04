@@ -10,7 +10,16 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('DeviceLabelAndValuePair shows its design', () => {
-	const { body } = render(DeviceLabelAndValuePair, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('DeviceLabelAndValuePair shows the design label and device value', () => {
+	const { body } = render(DeviceLabelAndValuePair, {
+		props: { label: 'This device', value: 'harbor-mbp-2 (MacBook Pro, macOS)' }
+	});
+	expect(visibleText(body)).toBe('This device harbor-mbp-2 (MacBook Pro, macOS)');
+});
+
+test('DeviceLabelAndValuePair shows other label and value props', () => {
+	const { body } = render(DeviceLabelAndValuePair, {
+		props: { label: 'Requesting device', value: 'studio-mac (Mac mini, macOS)' }
+	});
+	expect(visibleText(body)).toBe('Requesting device studio-mac (Mac mini, macOS)');
 });
