@@ -18,6 +18,11 @@ export interface ContractRow {
 	role?: string;
 	/** The example value the design shows: the text, or the control's accessible name. */
 	value: string;
+	/**
+	 * A text that holds the text of elements drawn in its lines: the runs of the element's own
+	 * text between them, as the design tree lists them.
+	 */
+	runs?: string[];
 	/** Where the design draws it on the desktop artboard. */
 	box: DesignBox;
 	/** Names of the plan's data rows that cite this element. */
