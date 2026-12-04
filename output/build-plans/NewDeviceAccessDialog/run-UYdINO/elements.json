@@ -1,0 +1,410 @@
+[
+  {
+    "id": "e190",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "600x448",
+    "rect": {
+      "x": 420,
+      "y": 258,
+      "width": 600,
+      "height": 444
+    }
+  },
+  {
+    "id": "e191",
+    "parent": "e190",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "552x24",
+    "rect": {
+      "x": 445,
+      "y": 283,
+      "width": 550,
+      "height": 27
+    }
+  },
+  {
+    "id": "e192",
+    "parent": "e191",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Give this new device access?",
+    "painted": false,
+    "trimmed": false,
+    "size": "552x24",
+    "rect": {
+      "x": 445,
+      "y": 283,
+      "width": 550,
+      "height": 27
+    }
+  },
+  {
+    "id": "e193",
+    "parent": "e190",
+    "tag": "dl",
+    "role": "",
+    "label": "Account and device details",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "552x168",
+    "rect": {
+      "x": 445,
+      "y": 327,
+      "width": 550,
+      "height": 170
+    }
+  },
+  {
+    "id": "e194",
+    "parent": "e193",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x40",
+    "rect": {
+      "x": 462,
+      "y": 332,
+      "width": 516,
+      "height": 40
+    }
+  },
+  {
+    "id": "e195",
+    "parent": "e194",
+    "tag": "dt",
+    "role": "",
+    "label": "",
+    "text": "Account",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 462,
+      "y": 343,
+      "width": 50,
+      "height": 17
+    }
+  },
+  {
+    "id": "e196",
+    "parent": "e194",
+    "tag": "dd",
+    "role": "",
+    "label": "",
+    "text": "Personal account",
+    "painted": false,
+    "trimmed": false,
+    "size": "120x16",
+    "rect": {
+      "x": 862,
+      "y": 343,
+      "width": 116,
+      "height": 18
+    }
+  },
+  {
+    "id": "e197",
+    "parent": "e193",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x40",
+    "rect": {
+      "x": 462,
+      "y": 371,
+      "width": 516,
+      "height": 41
+    }
+  },
+  {
+    "id": "e198",
+    "parent": "e197",
+    "tag": "dt",
+    "role": "",
+    "label": "",
+    "text": "Name it gave itself",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 462,
+      "y": 383,
+      "width": 113,
+      "height": 17
+    }
+  },
+  {
+    "id": "e199",
+    "parent": "e197",
+    "tag": "dd",
+    "role": "",
+    "label": "",
+    "text": "harbor-mbp-2",
+    "painted": false,
+    "trimmed": false,
+    "size": "96x16",
+    "rect": {
+      "x": 882,
+      "y": 383,
+      "width": 96,
+      "height": 18
+    }
+  },
+  {
+    "id": "e200",
+    "parent": "e193",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x40",
+    "rect": {
+      "x": 462,
+      "y": 411,
+      "width": 516,
+      "height": 41
+    }
+  },
+  {
+    "id": "e201",
+    "parent": "e200",
+    "tag": "dt",
+    "role": "",
+    "label": "",
+    "text": "Platform",
+    "painted": false,
+    "trimmed": false,
+    "size": "56x16",
+    "rect": {
+      "x": 462,
+      "y": 423,
+      "width": 52,
+      "height": 17
+    }
+  },
+  {
+    "id": "e202",
+    "parent": "e200",
+    "tag": "dd",
+    "role": "",
+    "label": "",
+    "text": "macOS 26.1, MacBook Pro",
+    "painted": false,
+    "trimmed": false,
+    "size": "176x16",
+    "rect": {
+      "x": 802,
+      "y": 423,
+      "width": 176,
+      "height": 18
+    }
+  },
+  {
+    "id": "e203",
+    "parent": "e193",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x40",
+    "rect": {
+      "x": 462,
+      "y": 451,
+      "width": 516,
+      "height": 41
+    }
+  },
+  {
+    "id": "e204",
+    "parent": "e203",
+    "tag": "dt",
+    "role": "",
+    "label": "",
+    "text": "Requested",
+    "painted": false,
+    "trimmed": false,
+    "size": "64x16",
+    "rect": {
+      "x": 462,
+      "y": 463,
+      "width": 65,
+      "height": 17
+    }
+  },
+  {
+    "id": "e205",
+    "parent": "e203",
+    "tag": "dd",
+    "role": "",
+    "label": "",
+    "text": "23:58 from Lisbon, PT",
+    "painted": false,
+    "trimmed": false,
+    "size": "152x16",
+    "rect": {
+      "x": 828,
+      "y": 463,
+      "width": 150,
+      "height": 18
+    }
+  },
+  {
+    "id": "e206",
+    "parent": "e190",
+    "tag": "section",
+    "role": "",
+    "label": "Code",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "552x104",
+    "rect": {
+      "x": 445,
+      "y": 514,
+      "width": 550,
+      "height": 105
+    }
+  },
+  {
+    "id": "e207",
+    "parent": "e206",
+    "tag": "input",
+    "role": "",
+    "label": "Type the code shown on the new device Type the code shown on the new device",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x48",
+    "rect": {
+      "x": 462,
+      "y": 529,
+      "width": 516,
+      "height": 47
+    }
+  },
+  {
+    "id": "e208",
+    "parent": "e206",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Only approve if you just signed in on that device.",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x16",
+    "rect": {
+      "x": 462,
+      "y": 585,
+      "width": 516,
+      "height": 19
+    }
+  },
+  {
+    "id": "e209",
+    "parent": "e190",
+    "tag": "div",
+    "role": "group",
+    "label": "Footer buttons",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "552x40",
+    "rect": {
+      "x": 445,
+      "y": 638,
+      "width": 550,
+      "height": 41
+    }
+  },
+  {
+    "id": "e210",
+    "parent": "e209",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Deny",
+    "painted": true,
+    "trimmed": false,
+    "size": "72x40",
+    "rect": {
+      "x": 709,
+      "y": 638,
+      "width": 69,
+      "height": 41
+    }
+  },
+  {
+    "id": "e211",
+    "parent": "e209",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "208x40",
+    "rect": {
+      "x": 785,
+      "y": 638,
+      "width": 210,
+      "height": 41
+    }
+  },
+  {
+    "id": "e212",
+    "parent": "e211",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 802,
+      "y": 649,
+      "width": 19,
+      "height": 19
+    }
+  },
+  {
+    "id": "e218",
+    "parent": "e211",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Confirm with Touch ID",
+    "painted": true,
+    "trimmed": false,
+    "size": "208x40",
+    "rect": {
+      "x": 785,
+      "y": 638,
+      "width": 210,
+      "height": 41
+    }
+  }
+]
