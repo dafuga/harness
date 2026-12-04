@@ -1,0 +1,245 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubAgentsPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full-page crop shows the sidebar, header, toolbar, all six agent cards and the footnote, with nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "beedc7af94d2d020bc55baaf18eb8e0612b0138da07c341c3493bbdeae84dd8a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e1"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e1.",
+      "sha256": "a3dd83c7804580335af3934eab70e88699b5fb8391030c5546210e8916e69df2"
+    },
+    {
+      "name": "Phone tab bar",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e60"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e60.",
+      "sha256": "9cd6a97532a2dc295ebed952a01592b81f47d302dc3b835002a1ea235848fc01"
+    },
+    {
+      "name": "Agents page header",
+      "image": "main-0.png",
+      "elementIds": [
+        "e48"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the Agents h1 and all four attention chips with their icons and dot marker, inside the complete header bar.",
+      "model": "claude-haiku-5-5",
+      "sha256": "80fb09040bfe519678e7b627456a733099e93d846d693b975f9c8fe79edd8333",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Roster toolbar",
+      "image": "main-1.png",
+      "elementIds": [
+        "e66"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the summary line '6 · 1 needs you · 3 working' on the left and the Add agent button on the right, with nothing extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "79613cf9999eabc10b07d1887bbece94ab7b72cd74f3f5d879aca439f2dad9b6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Agent cards list",
+      "image": "main-2.png",
+      "elementIds": [
+        "e69"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows all six agent cards in a 2x3 grid (Chief of Staff, Atlas, Birch, Cedar, Delta, Research), each with avatar, name, status, activity line and Open chat button.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6a6f8b603d40f28130eadb4dc57d5ca6f5ca2d77cbf0f568cd248ac7b89c6fb7",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Roster footnote",
+      "image": "main-3.png",
+      "elementIds": [
+        "e124"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete footnote paragraph, from its left border bar through the final word, and nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "96497904669d721f29b62546c873e45a4a462816d196be77fd9e422f92a0e036",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e49"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole \"Agents\" h1 heading and nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8e0d895b88c256e11b8e609ea558f94dfe3c47aed973ab84427476047a4b4ba3",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Alert chip",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e51"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete \"Laptop overloaded\" pill with its leading monitor icon and no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b5cf3b1413bbd2840f7125e7cee83b65ab894435b029b707827eeabd3f8f2532",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status badge",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e76"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete \"Working\" pill with its leading dot and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "dde14bdb72fb25cd0753802a9c66a50d850f06935fafbfa7b516e69b090e0e9d",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e70"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full rounded card border around the avatar, name, badge, meta line and Open chat button, which are its own contents.",
+      "model": "claude-haiku-5-5",
+      "sha256": "280e596a56786dfed6a044b418454c443ba2c65a9f8eb3e7174e339b5b703e34",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Agent card",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e70"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full agent card with avatar, name, status badge, meta line and full-width Open chat button, with no content outside the card.",
+      "model": "claude-haiku-5-5",
+      "sha256": "280e596a56786dfed6a044b418454c443ba2c65a9f8eb3e7174e339b5b703e34",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Agent avatar",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e72"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows one complete circular tile with the initials CS, with no part cut off. The description says square, but the drawn shape is a circle, which is not a crop fault.",
+      "model": "claude-haiku-5-5",
+      "sha256": "846bb98b9440d9977fec2bb2c7266458f4faa0dfc120c9c5323c848a55b6c587",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Agent list",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e69"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full grid of six agent cards (CS, AT, BI, CE, DE, RE) inside the grouped container, with margin on every edge and nothing cut off. It has no neighbouring headings or other parts.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6a6f8b603d40f28130eadb4dc57d5ca6f5ca2d77cbf0f568cd248ac7b89c6fb7",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Add agent button",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e68"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete rounded button with its border and the label 'Add agent', with no part cut off and no neighbouring toolbar content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4143aae8cf764d7f2129644eb4a65ba1c69953757177a538e3b5e56322e35234",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Open chat button",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e78"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full-width rounded button with its border and the label 'Open chat' completely visible, with no part cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e32cf572e2e528131fc4a62e5936d0116847c79a6a45959b8820714972cfac4b",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 16,
+  "layout": 2,
+  "main": 5,
+  "shared": 9,
+  "behaviors": 8,
+  "chargedAttempts": 7
+}

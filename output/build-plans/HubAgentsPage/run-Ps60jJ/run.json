@@ -1,0 +1,1241 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubAgentsPage",
+    "designRevision": "a24558144ced33ecf69feeb7d387a1e35fa164f7",
+    "approvalItem": "ex5yh1g1nn",
+    "imageFolder": "output/build-plans/HubAgentsPage/run-Ps60jJ",
+    "pictures": [
+      {
+        "name": "HubAgentsPage",
+        "file": "artboard-0.png",
+        "sha256": "beedc7af94d2d020bc55baaf18eb8e0612b0138da07c341c3493bbdeae84dd8a",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "a3dd83c7804580335af3934eab70e88699b5fb8391030c5546210e8916e69df2",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-1.png",
+        "sha256": "9cd6a97532a2dc295ebed952a01592b81f47d302dc3b835002a1ea235848fc01",
+        "width": 390,
+        "height": 81,
+        "x": 0,
+        "y": 763
+      },
+      {
+        "name": "Agents page header",
+        "file": "main-0.png",
+        "sha256": "80fb09040bfe519678e7b627456a733099e93d846d693b975f9c8fe79edd8333",
+        "width": 1220,
+        "height": 67,
+        "x": 220,
+        "y": 0
+      },
+      {
+        "name": "Roster toolbar",
+        "file": "main-1.png",
+        "sha256": "79613cf9999eabc10b07d1887bbece94ab7b72cd74f3f5d879aca439f2dad9b6",
+        "width": 1164,
+        "height": 50,
+        "x": 248,
+        "y": 85
+      },
+      {
+        "name": "Agent cards list",
+        "file": "main-2.png",
+        "sha256": "6a6f8b603d40f28130eadb4dc57d5ca6f5ca2d77cbf0f568cd248ac7b89c6fb7",
+        "width": 1164,
+        "height": 280,
+        "x": 248,
+        "y": 152
+      },
+      {
+        "name": "Roster footnote",
+        "file": "main-3.png",
+        "sha256": "96497904669d721f29b62546c873e45a4a462816d196be77fd9e422f92a0e036",
+        "width": 1164,
+        "height": 24,
+        "x": 248,
+        "y": 448
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "8e0d895b88c256e11b8e609ea558f94dfe3c47aed973ab84427476047a4b4ba3",
+        "width": 66,
+        "height": 29,
+        "x": 248,
+        "y": 16
+      },
+      {
+        "name": "Alert chip",
+        "file": "shared-1.png",
+        "sha256": "b5cf3b1413bbd2840f7125e7cee83b65ab894435b029b707827eeabd3f8f2532",
+        "width": 165,
+        "height": 42,
+        "x": 845,
+        "y": 10
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-2.png",
+        "sha256": "dde14bdb72fb25cd0753802a9c66a50d850f06935fafbfa7b516e69b090e0e9d",
+        "width": 77,
+        "height": 25,
+        "x": 405,
+        "y": 169
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-3.png",
+        "sha256": "280e596a56786dfed6a044b418454c443ba2c65a9f8eb3e7174e339b5b703e34",
+        "width": 384,
+        "height": 138,
+        "x": 248,
+        "y": 152
+      },
+      {
+        "name": "Agent card",
+        "file": "shared-4.png",
+        "sha256": "280e596a56786dfed6a044b418454c443ba2c65a9f8eb3e7174e339b5b703e34",
+        "width": 384,
+        "height": 138,
+        "x": 248,
+        "y": 152
+      },
+      {
+        "name": "Agent avatar",
+        "file": "shared-5.png",
+        "sha256": "846bb98b9440d9977fec2bb2c7266458f4faa0dfc120c9c5323c848a55b6c587",
+        "width": 44,
+        "height": 45,
+        "x": 265,
+        "y": 169
+      },
+      {
+        "name": "Agent list",
+        "file": "shared-6.png",
+        "sha256": "6a6f8b603d40f28130eadb4dc57d5ca6f5ca2d77cbf0f568cd248ac7b89c6fb7",
+        "width": 1164,
+        "height": 280,
+        "x": 248,
+        "y": 152
+      },
+      {
+        "name": "Add agent button",
+        "file": "shared-7.png",
+        "sha256": "4143aae8cf764d7f2129644eb4a65ba1c69953757177a538e3b5e56322e35234",
+        "width": 107,
+        "height": 50,
+        "x": 1305,
+        "y": 85
+      },
+      {
+        "name": "Open chat button",
+        "file": "shared-8.png",
+        "sha256": "e32cf572e2e528131fc4a62e5936d0116847c79a6a45959b8820714972cfac4b",
+        "width": 350,
+        "height": 50,
+        "x": 265,
+        "y": 223
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0030025,
+          "minutes": 0.34350305070000003,
+          "usage": {
+            "input_tokens": 7750,
+            "output_tokens": 4455,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0020701,
+          "minutes": 0.24992416458333336,
+          "usage": {
+            "input_tokens": 5071,
+            "output_tokens": 3126,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0041345999999999996,
+          "minutes": 0.5376118111166668,
+          "usage": {
+            "input_tokens": 5086,
+            "output_tokens": 7252,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0014712,
+          "minutes": 0.6182053958333332,
+          "usage": {
+            "input_tokens": 4697,
+            "output_tokens": 2003,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007187000000000001,
+          "minutes": 0.28560315208333314,
+          "usage": {
+            "input_tokens": 3162,
+            "output_tokens": 805,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008904,
+          "minutes": 0.2981527937499998,
+          "usage": {
+            "input_tokens": 4334,
+            "output_tokens": 914,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007503,
+          "minutes": 0.3025194479166666,
+          "usage": {
+            "input_tokens": 3188,
+            "output_tokens": 863,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 2.6355198159833333,
+      "costUsd": 0.0130378,
+      "artboard": "designs/hub-drawn-pages/AgentsDesktop.html",
+      "artboardBlob": "ad8407d5d12c7099b08e23307ca2c4eab1124e13"
+    },
+    "main": [
+      {
+        "name": "HubAgentsPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Agents page header",
+        "description": "Top bar with the Agents title (h1) and a row of four attention chips: Laptop overloaded (with icon), 3 need you (with dot marker), 2 reminders due (with icon), and 1 login needed (with icon).",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Roster toolbar",
+        "description": "Row above the agent list with the summary line '6 · 1 needs you · 3 working' on the left and an Add agent button on the right.",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Agent cards list",
+        "description": "Repeated group of six agent cards, in order: Chief of Staff (Working, watching 9 sessions on Studio Mac), Atlas (Needs you, asking to approve the release candidate), Birch (Working, writing the onboarding on Laptop), Cedar (Working, fixing the sync error on Server), Delta (Idle, last active 2 h ago), and Research (Offline, laptop is asleep). Each card shows an initials avatar, the agent name, a status label, an activity line, and a full-width Open chat button.",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Roster footnote",
+        "description": "Explanatory text below the agent cards stating the order (Chief of Staff first, then agents that need you, working, idle, offline) and describing the Open chat and Add agent actions.",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "image": "main-3.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Page title heading reading \"Agents\" at the top of the main area, shown as the h1 of the page header.",
+        "usedBy": [
+          "Agents page header"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Alert chip",
+        "description": "Small rounded status pill in the top bar with a short text label and a leading icon or dot: \"Laptop overloaded\", \"3 need you\", \"2 reminders due\", and \"1 login needed\".",
+        "usedBy": [
+          "Agents page header"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Compact text label showing an agent's state inside its card, such as \"Working\", \"Needs you\", \"Idle\", or \"Offline\".",
+        "usedBy": [
+          "Agent card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Rectangular box that wraps a group of agent content and separates it from the page background.",
+        "usedBy": [
+          "Agent card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Agent card",
+        "description": "Specific card built on the card frame for one agent. It shows a two-letter avatar, the agent name with a status badge, a meta line (such as the session watch or last-active text or an \"Asked:\" question), and a full-width Open chat button.",
+        "usedBy": [
+          "Agent cards list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Agent avatar",
+        "description": "Square tile showing the agent's two-letter initials, such as CS, AT, BI, CE, DE, and RE.",
+        "usedBy": [
+          "Agent card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Agent list",
+        "description": "Grouped container that holds the agent cards in a single block. Its repeated row is the Agent card component, one per agent.",
+        "usedBy": [
+          "Agent cards list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Add agent button",
+        "description": "Labeled button reading \"Add agent\" at the right of the roster toolbar.",
+        "usedBy": [
+          "Roster toolbar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Open chat button",
+        "description": "Full-width labeled button reading \"Open chat\" at the bottom of each agent card.",
+        "usedBy": [
+          "Agent card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Agent roster endpoint",
+        "description": "Serves the signed-in account's agent list, including each agent's status, current activity, and last-active details.",
+        "usedBy": [
+          "Agents page roster section",
+          "Agent cards list"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-home/agents/+server.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home reading store",
+        "description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot for the agents roster and header counts.",
+        "usedBy": [
+          "Agents page data load",
+          "Header attention counts"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home shared source",
+        "description": "Provides the shared Hub Home reading and snapshot cache to the Agents page through Svelte context.",
+        "usedBy": [
+          "Agents page context provider",
+          "Agent cards list"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Live agent status updates",
+        "description": "Pushes agent status and activity changes into the roster so working, needs-you, and offline states stay current.",
+        "usedBy": [
+          "Agent cards list",
+          "Agents page roster section"
+        ],
+        "repoPath": "packages/hub/src/lib/networking-security/hubLiveUpdates.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Agent grouping and summary helper",
+        "description": "Pure helper that orders agents (Chief of Staff first, then needs you, working, idle, offline) and builds the summary counts line.",
+        "usedBy": [
+          "Agent cards list",
+          "Agents page summary line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Needs-you link target",
+        "description": "Resolves a needs-you chip or agent alert to the matching ask's chat or the needs-you list.",
+        "usedBy": [
+          "Header attention chips",
+          "Agent card needs-you alert"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Agent chat dock state",
+        "description": "Tracks which agent chat is open in the bottom-right chat dock and opens it from an agent card's Open chat button.",
+        "usedBy": [
+          "Open chat action on agent cards"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-home/homeChatStore.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Add agent action",
+        "description": "Creates a new agent for the account from the Add agent button and refreshes the roster when it succeeds.",
+        "usedBy": [
+          "Add agent button in roster toolbar"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e1",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-drawn-pages/AgentsDesktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 900
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e60",
+        "rect": {
+          "x": 0,
+          "y": 763,
+          "width": 390,
+          "height": 81
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "artboard": "designs/hub-drawn-pages/AgentsPhone.html",
+        "artboardIndex": 1,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubAgentsPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full-page crop shows the sidebar, header, toolbar, all six agent cards and the footnote, with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "beedc7af94d2d020bc55baaf18eb8e0612b0138da07c341c3493bbdeae84dd8a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e1"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e1.",
+        "sha256": "a3dd83c7804580335af3934eab70e88699b5fb8391030c5546210e8916e69df2"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e60"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e60.",
+        "sha256": "9cd6a97532a2dc295ebed952a01592b81f47d302dc3b835002a1ea235848fc01"
+      },
+      {
+        "name": "Agents page header",
+        "image": "main-0.png",
+        "elementIds": [
+          "e48"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Agents h1 and all four attention chips with their icons and dot marker, inside the complete header bar.",
+        "model": "claude-haiku-5-5",
+        "sha256": "80fb09040bfe519678e7b627456a733099e93d846d693b975f9c8fe79edd8333",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Roster toolbar",
+        "image": "main-1.png",
+        "elementIds": [
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the summary line '6 · 1 needs you · 3 working' on the left and the Add agent button on the right, with nothing extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "79613cf9999eabc10b07d1887bbece94ab7b72cd74f3f5d879aca439f2dad9b6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Agent cards list",
+        "image": "main-2.png",
+        "elementIds": [
+          "e69"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all six agent cards in a 2x3 grid (Chief of Staff, Atlas, Birch, Cedar, Delta, Research), each with avatar, name, status, activity line and Open chat button.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6a6f8b603d40f28130eadb4dc57d5ca6f5ca2d77cbf0f568cd248ac7b89c6fb7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Roster footnote",
+        "image": "main-3.png",
+        "elementIds": [
+          "e124"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete footnote paragraph, from its left border bar through the final word, and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "96497904669d721f29b62546c873e45a4a462816d196be77fd9e422f92a0e036",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e49"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole \"Agents\" h1 heading and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8e0d895b88c256e11b8e609ea558f94dfe3c47aed973ab84427476047a4b4ba3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Alert chip",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e51"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete \"Laptop overloaded\" pill with its leading monitor icon and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b5cf3b1413bbd2840f7125e7cee83b65ab894435b029b707827eeabd3f8f2532",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e76"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete \"Working\" pill with its leading dot and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dde14bdb72fb25cd0753802a9c66a50d850f06935fafbfa7b516e69b090e0e9d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full rounded card border around the avatar, name, badge, meta line and Open chat button, which are its own contents.",
+        "model": "claude-haiku-5-5",
+        "sha256": "280e596a56786dfed6a044b418454c443ba2c65a9f8eb3e7174e339b5b703e34",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Agent card",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full agent card with avatar, name, status badge, meta line and full-width Open chat button, with no content outside the card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "280e596a56786dfed6a044b418454c443ba2c65a9f8eb3e7174e339b5b703e34",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Agent avatar",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e72"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete circular tile with the initials CS, with no part cut off. The description says square, but the drawn shape is a circle, which is not a crop fault.",
+        "model": "claude-haiku-5-5",
+        "sha256": "846bb98b9440d9977fec2bb2c7266458f4faa0dfc120c9c5323c848a55b6c587",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Agent list",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e69"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full grid of six agent cards (CS, AT, BI, CE, DE, RE) inside the grouped container, with margin on every edge and nothing cut off. It has no neighbouring headings or other parts.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6a6f8b603d40f28130eadb4dc57d5ca6f5ca2d77cbf0f568cd248ac7b89c6fb7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Add agent button",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e68"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete rounded button with its border and the label 'Add agent', with no part cut off and no neighbouring toolbar content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4143aae8cf764d7f2129644eb4a65ba1c69953757177a538e3b5e56322e35234",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Open chat button",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e78"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full-width rounded button with its border and the label 'Open chat' completely visible, with no part cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e32cf572e2e528131fc4a62e5936d0116847c79a6a45959b8820714972cfac4b",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 16,
+    "layout": 2,
+    "main": 5,
+    "shared": 9,
+    "behaviors": 8,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubAgentsPage.json",
+    "artboards": [
+      {
+        "name": "Agents: desktop",
+        "path": "designs/hub-drawn-pages/AgentsDesktop.html",
+        "blob": "ad8407d5d12c7099b08e23307ca2c4eab1124e13"
+      },
+      {
+        "name": "Agents: phone",
+        "path": "designs/hub-drawn-pages/AgentsPhone.html",
+        "blob": "09c186bb95848218b0e6dea0ee21c13f3e938f0d"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Agent roster endpoint",
+          "description": "Serves the signed-in account's agent list, including each agent's status, current activity, and last-active details.",
+          "usedBy": [
+            "Agents page roster section",
+            "Agent cards list"
+          ],
+          "repoPath": "packages/hub/src/routes/api/hub-home/agents/+server.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Hub Home reading store",
+          "description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot for the agents roster and header counts.",
+          "usedBy": [
+            "Agents page data load",
+            "Header attention counts"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Hub Home shared source",
+          "description": "Provides the shared Hub Home reading and snapshot cache to the Agents page through Svelte context.",
+          "usedBy": [
+            "Agents page context provider",
+            "Agent cards list"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Live agent status updates",
+          "description": "Pushes agent status and activity changes into the roster so working, needs-you, and offline states stay current.",
+          "usedBy": [
+            "Agent cards list",
+            "Agents page roster section"
+          ],
+          "repoPath": "packages/hub/src/lib/networking-security/hubLiveUpdates.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Agent grouping and summary helper",
+          "description": "Pure helper that orders agents (Chief of Staff first, then needs you, working, idle, offline) and builds the summary counts line.",
+          "usedBy": [
+            "Agent cards list",
+            "Agents page summary line"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Needs-you link target",
+          "description": "Resolves a needs-you chip or agent alert to the matching ask's chat or the needs-you list.",
+          "usedBy": [
+            "Header attention chips",
+            "Agent card needs-you alert"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Agent chat dock state",
+          "description": "Tracks which agent chat is open in the bottom-right chat dock and opens it from an agent card's Open chat button.",
+          "usedBy": [
+            "Open chat action on agent cards"
+          ],
+          "repoPath": "packages/hub/src/routes/api/hub-home/homeChatStore.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Add agent action",
+          "description": "Creates a new agent for the account from the Add agent button and refreshes the roster when it succeeds.",
+          "usedBy": [
+            "Add agent button in roster toolbar"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Agents page header",
+          "description": "Top bar with the Agents title (h1) and a row of four attention chips: Laptop overloaded (with icon), 3 need you (with dot marker), 2 reminders due (with icon), and 1 login needed (with icon)."
+        },
+        {
+          "name": "Roster toolbar",
+          "description": "Row above the agent list with the summary line '6 · 1 needs you · 3 working' on the left and an Add agent button on the right."
+        },
+        {
+          "name": "Agent cards list",
+          "description": "Repeated group of six agent cards, in order: Chief of Staff (Working, watching 9 sessions on Studio Mac), Atlas (Needs you, asking to approve the release candidate), Birch (Working, writing the onboarding on Laptop), Cedar (Working, fixing the sync error on Server), Delta (Idle, last active 2 h ago), and Research (Offline, laptop is asleep). Each card shows an initials avatar, the agent name, a status label, an activity line, and a full-width Open chat button."
+        },
+        {
+          "name": "Roster footnote",
+          "description": "Explanatory text below the agent cards stating the order (Chief of Staff first, then agents that need you, working, idle, offline) and describing the Open chat and Add agent actions."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Page title heading reading \"Agents\" at the top of the main area, shown as the h1 of the page header.",
+          "usedBy": [
+            "Agents page header"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Alert chip",
+          "description": "Small rounded status pill in the top bar with a short text label and a leading icon or dot: \"Laptop overloaded\", \"3 need you\", \"2 reminders due\", and \"1 login needed\".",
+          "usedBy": [
+            "Agents page header"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Compact text label showing an agent's state inside its card, such as \"Working\", \"Needs you\", \"Idle\", or \"Offline\".",
+          "usedBy": [
+            "Agent card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Rectangular box that wraps a group of agent content and separates it from the page background.",
+          "usedBy": [
+            "Agent card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Agent card",
+          "description": "Specific card built on the card frame for one agent. It shows a two-letter avatar, the agent name with a status badge, a meta line (such as the session watch or last-active text or an \"Asked:\" question), and a full-width Open chat button.",
+          "usedBy": [
+            "Agent cards list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Agent avatar",
+          "description": "Square tile showing the agent's two-letter initials, such as CS, AT, BI, CE, DE, and RE.",
+          "usedBy": [
+            "Agent card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Agent list",
+          "description": "Grouped container that holds the agent cards in a single block. Its repeated row is the Agent card component, one per agent.",
+          "usedBy": [
+            "Agent cards list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Add agent button",
+          "description": "Labeled button reading \"Add agent\" at the right of the roster toolbar.",
+          "usedBy": [
+            "Roster toolbar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Open chat button",
+          "description": "Full-width labeled button reading \"Open chat\" at the bottom of each agent card.",
+          "usedBy": [
+            "Agent card"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubAgentsPage",
+      "file": "artboard-0.png",
+      "sha256": "beedc7af94d2d020bc55baaf18eb8e0612b0138da07c341c3493bbdeae84dd8a",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "a3dd83c7804580335af3934eab70e88699b5fb8391030c5546210e8916e69df2",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-1.png",
+      "sha256": "9cd6a97532a2dc295ebed952a01592b81f47d302dc3b835002a1ea235848fc01",
+      "width": 390,
+      "height": 81,
+      "x": 0,
+      "y": 763
+    },
+    {
+      "name": "Agents page header",
+      "file": "main-0.png",
+      "sha256": "80fb09040bfe519678e7b627456a733099e93d846d693b975f9c8fe79edd8333",
+      "width": 1220,
+      "height": 67,
+      "x": 220,
+      "y": 0
+    },
+    {
+      "name": "Roster toolbar",
+      "file": "main-1.png",
+      "sha256": "79613cf9999eabc10b07d1887bbece94ab7b72cd74f3f5d879aca439f2dad9b6",
+      "width": 1164,
+      "height": 50,
+      "x": 248,
+      "y": 85
+    },
+    {
+      "name": "Agent cards list",
+      "file": "main-2.png",
+      "sha256": "6a6f8b603d40f28130eadb4dc57d5ca6f5ca2d77cbf0f568cd248ac7b89c6fb7",
+      "width": 1164,
+      "height": 280,
+      "x": 248,
+      "y": 152
+    },
+    {
+      "name": "Roster footnote",
+      "file": "main-3.png",
+      "sha256": "96497904669d721f29b62546c873e45a4a462816d196be77fd9e422f92a0e036",
+      "width": 1164,
+      "height": 24,
+      "x": 248,
+      "y": 448
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "8e0d895b88c256e11b8e609ea558f94dfe3c47aed973ab84427476047a4b4ba3",
+      "width": 66,
+      "height": 29,
+      "x": 248,
+      "y": 16
+    },
+    {
+      "name": "Alert chip",
+      "file": "shared-1.png",
+      "sha256": "b5cf3b1413bbd2840f7125e7cee83b65ab894435b029b707827eeabd3f8f2532",
+      "width": 165,
+      "height": 42,
+      "x": 845,
+      "y": 10
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-2.png",
+      "sha256": "dde14bdb72fb25cd0753802a9c66a50d850f06935fafbfa7b516e69b090e0e9d",
+      "width": 77,
+      "height": 25,
+      "x": 405,
+      "y": 169
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-3.png",
+      "sha256": "280e596a56786dfed6a044b418454c443ba2c65a9f8eb3e7174e339b5b703e34",
+      "width": 384,
+      "height": 138,
+      "x": 248,
+      "y": 152
+    },
+    {
+      "name": "Agent card",
+      "file": "shared-4.png",
+      "sha256": "280e596a56786dfed6a044b418454c443ba2c65a9f8eb3e7174e339b5b703e34",
+      "width": 384,
+      "height": 138,
+      "x": 248,
+      "y": 152
+    },
+    {
+      "name": "Agent avatar",
+      "file": "shared-5.png",
+      "sha256": "846bb98b9440d9977fec2bb2c7266458f4faa0dfc120c9c5323c848a55b6c587",
+      "width": 44,
+      "height": 45,
+      "x": 265,
+      "y": 169
+    },
+    {
+      "name": "Agent list",
+      "file": "shared-6.png",
+      "sha256": "6a6f8b603d40f28130eadb4dc57d5ca6f5ca2d77cbf0f568cd248ac7b89c6fb7",
+      "width": 1164,
+      "height": 280,
+      "x": 248,
+      "y": 152
+    },
+    {
+      "name": "Add agent button",
+      "file": "shared-7.png",
+      "sha256": "4143aae8cf764d7f2129644eb4a65ba1c69953757177a538e3b5e56322e35234",
+      "width": 107,
+      "height": 50,
+      "x": 1305,
+      "y": 85
+    },
+    {
+      "name": "Open chat button",
+      "file": "shared-8.png",
+      "sha256": "e32cf572e2e528131fc4a62e5936d0116847c79a6a45959b8820714972cfac4b",
+      "width": 350,
+      "height": 50,
+      "x": 265,
+      "y": 223
+    }
+  ]
+}

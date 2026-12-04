@@ -1,0 +1,56 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Agent avatar\",\"description\":\"Square tile showing the agent's two-letter initials, such as CS, AT, BI, CE, DE, and RE.\",\"contains\":[\"span: CS\"],\"holdsWhole\":[\"span\"],\"enlarged\":3},{\"name\":\"Agent list\",\"description\":\"Grouped container that holds the agent cards in a single block. Its repeated row is the Agent card component, one per agent.\",\"contains\":[\"span: CS\",\"span: Chief of Staff\",\"span: Working\",\"div: Watching 9 sessions · Studio Mac\",\"button: Open chat\",\"span: AT\",\"span: Atlas\",\"span: Needs you\",\"div: Asked: approve the release candidate?\",\"span: BI\",\"span: Birch\",\"div: Writing the onboarding · Laptop\",\"span: CE\",\"span: Cedar\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Add agent button\",\"description\":\"Labeled button reading \\\"Add agent\\\" at the right of the roster toolbar.\",\"contains\":[\"button: Add agent\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"Open chat button\",\"description\":\"Full-width labeled button reading \\\"Open chat\\\" at the bottom of each agent card.\",\"contains\":[\"button: Open chat\"],\"holdsWhole\":[\"button\"],\"enlarged\":2}]",
+    "images": [
+      "649e26f09a8e81e2b6165d62f32d574ead183986f088e5ed5ce71ccd1c041c54",
+      "62fe321476378ca24c9fec87a8c069b588b223e49b23010177b19c36cbd8f70e",
+      "0a633df5922b23599fe970d0bf7479095801838276f30358137b7909147ec570",
+      "df068482e403c234a4525d141489b330195b745ccd5089ca693dec139db317d6"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007503,
+    "minutes": 0.3025194479166666,
+    "usage": {
+      "input_tokens": 3188,
+      "output_tokens": 863,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Agent avatar",
+        "problem": "none",
+        "reason": "The crop shows one complete circular tile with the initials CS, with no part cut off. The description says square, but the drawn shape is a circle, which is not a crop fault."
+      },
+      {
+        "name": "Agent list",
+        "problem": "none",
+        "reason": "The crop shows the full grid of six agent cards (CS, AT, BI, CE, DE, RE) inside the grouped container, with margin on every edge and nothing cut off. It has no neighbouring headings or other parts."
+      },
+      {
+        "name": "Add agent button",
+        "problem": "none",
+        "reason": "The crop shows the complete rounded button with its border and the label 'Add agent', with no part cut off and no neighbouring toolbar content."
+      },
+      {
+        "name": "Open chat button",
+        "problem": "none",
+        "reason": "The crop shows the full-width rounded button with its border and the label 'Open chat' completely visible, with no part cut off."
+      }
+    ]
+  },
+  "validation": "passed"
+}
