@@ -19,7 +19,8 @@
 		| 'heading'
 		| 'agents-dialog'
 		| 'plans-page'
-		| 'plan-detail';
+		| 'plan-detail'
+		| 'computer-detail';
 
 	export const example = {
 		title: 'Scheduled tasks',
@@ -81,12 +82,21 @@
 			get actions() {
 				return planDetailActions;
 			}
+		},
+		HubComputerDetailDialog: {
+			title: '{computer name}',
+			status: '{status}',
+			variant: 'computer-detail',
+			get actions() {
+				return computerDetailActions;
+			}
 		}
 	} satisfies Record<
 		string,
 		{
 			title: string;
 			subtitle?: string;
+			status?: string;
 			variant?: PageHeaderVariant;
 			actions?: Snippet;
 			primaryLabel?: string;
@@ -105,10 +115,12 @@
 		leading,
 		variant = 'panel',
 		closeLabel,
-		primaryLabel
+		primaryLabel,
+		status
 	}: {
 		title: string;
 		subtitle?: string;
+		status?: string;
 		actions?: Snippet;
 		leading?: Snippet;
 		variant?: PageHeaderVariant;
@@ -156,6 +168,8 @@
 	</button>
 {/snippet}
 
+{#snippet computerDetailActions()}{/snippet}
+
 {#snippet viewerActions()}
 	<button type="button" class="docked-close" aria-label="Close">
 		<svg
@@ -193,13 +207,21 @@
 			</hx-div>
 		{/if}
 		<hx-div class="page-header-copy">
-			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading' || variant === 'plan-detail'}
+			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail'}
 				<hx-h1 class="page-header-title">{title}</hx-h1>
 			{:else}
 				<hx-h2 class="page-header-title">{title}</hx-h2>
 			{/if}
 			{#if subtitle}
 				<hx-p class="page-header-subtitle">{subtitle}</hx-p>
+			{/if}
+			{#if status}
+				<span class="page-header-status">
+					<svg viewBox="0 0 10 10" aria-hidden="true" focusable="false"
+						><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="2" /></svg
+					>
+					{status}
+				</span>
 			{/if}
 		</hx-div>
 		{#if actions}
@@ -775,7 +797,63 @@
 		height: var(--hx-space-14);
 		color: var(--hx-color-text-dialog);
 	}
+	.page-header[data-variant='computer-detail'] {
+		align-items: flex-start;
+		padding: var(--hx-space-22) var(--hx-space-26) var(--hx-space-16);
+		border-top: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+		border-bottom: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text-dialog);
+	}
+	.page-header[data-variant='computer-detail'] .page-header-copy {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--hx-space-8);
+	}
+	.page-header[data-variant='computer-detail'] .page-header-title {
+		margin: 0;
+		font-size: var(--hx-type-size-xl);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: var(--hx-style-leading-copy);
+		letter-spacing: var(--hx-style-tracking-normal);
+		white-space: nowrap;
+	}
+	.page-header[data-variant='computer-detail'] .page-header-status {
+		box-sizing: border-box;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--hx-space-8);
+		padding: var(--hx-space-3) var(--hx-space-10);
+		border-radius: var(--hx-radius-pill);
+		background: var(--hx-color-chip-grey);
+		color: var(--hx-color-text-paused);
+		font-size: var(--hx-type-size-xs);
+		font-weight: var(--hx-style-weight-semibold);
+		line-height: var(--hx-style-leading-copy);
+		letter-spacing: var(--hx-style-tracking-normal);
+		white-space: nowrap;
+	}
+	.page-header[data-variant='computer-detail'] .page-header-status svg {
+		display: block;
+		flex: none;
+		width: var(--hx-space-10);
+		height: var(--hx-space-10);
+	}
 	@media (max-width: 600px) {
+		.page-header[data-variant='computer-detail'] .page-header-copy {
+			gap: var(--hx-space-4);
+		}
+		.page-header[data-variant='computer-detail'] .page-header-title {
+			font-size: var(--hx-type-size-lg);
+			line-height: var(--hx-style-leading-compact);
+			white-space: normal;
+		}
+		.page-header[data-variant='computer-detail'] .page-header-status {
+			gap: var(--hx-space-6);
+			min-height: var(--hx-space-24);
+			padding: var(--hx-space-2) var(--hx-space-10);
+		}
 		.page-header[data-variant='plan-detail'] {
 			padding: var(--hx-space-10) var(--hx-space-16) var(--hx-space-16);
 		}
