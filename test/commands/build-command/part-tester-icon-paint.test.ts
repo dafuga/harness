@@ -11,22 +11,22 @@ const wanted = {
 	...{ colour: seen.gold, size: side(18), tile: { id: 'e12', ...tile } }
 };
 
-describe('a built icon against the colour, size and tile of its design', () => {
-	const menu = { part: 'Menu link row', rows: [], icons: [wanted] };
-	const built = (more: object = {}) => ({
-		...{ edges: [0, 0, 18, 18], points: folder, colour: seen.gold, size: side(18), tile },
-		...more
-	});
-	const judged = (icons: object[], against: object = menu) =>
-		lookFailures(
-			against as never,
-			{ rows: [], values: [], built: null, texts: [], icons } as never,
-			'1440x900'
-		).map(({ row, check, expected, seen: said }) => [row, check, expected, said]);
-	const fail = (expected: string, said: string) => [
-		['e13', 'look', `the icon (e13) ${expected}, as the design has it`, said]
-	];
+const menu = { part: 'Menu link row', rows: [], icons: [wanted] };
+const built = (more: object = {}) => ({
+	...{ edges: [0, 0, 18, 18], points: folder, colour: seen.gold, size: side(18), tile },
+	...more
+});
+const judged = (icons: object[], against: object = menu) =>
+	lookFailures(
+		against as never,
+		{ rows: [], values: [], built: null, texts: [], icons } as never,
+		'1440x900'
+	).map(({ row, check, expected, seen: said }) => [row, check, expected, said]);
+const fail = (expected: string, said: string) => [
+	['e13', 'look', `the icon (e13) ${expected}, as the design has it`, said]
+];
 
+describe('a built icon against the colour, size and tile of its design', () => {
 	test('the same colour, size and tile pass, and so does what a person cannot tell apart', () => {
 		expect(judged([built()])).toEqual([]);
 		// Parts that pass today: an icon 2 to 4px off its size, and two dark inks of one theme.
@@ -67,11 +67,10 @@ describe('a built icon against the colour, size and tile of its design', () => {
 		);
 	});
 
-	test('a contract written before icons had these facts fails no part on them', () => {
+	test('a contract from before these facts, and an icon read without them, fail no part', () => {
 		const older = { ...menu, icons: [{ id: 'e13', points: folder, mark: marks.folder }] };
 		const bare = built({ colour: seen.ink, size: side(14), tile: undefined });
 		expect(judged([bare], older)).toEqual([]);
-		// And a built icon the tester read no paint for is not held against a tile.
 		expect(judged([{ edges: [0, 0, 18, 18], points: folder }])).toEqual([]);
 	});
 });
