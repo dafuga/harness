@@ -34,7 +34,7 @@
 </script>
 
 <hx-ul class="menu-link-list" data-harness-component="menu-link-list">
-	{#each rows as row}
+	{#each rows as row, index (index)}
 		<hx-li class="menu-link-list-item">
 			<MenuLinkRow label={row.label} href={row.href} icon={row.icon} />
 		</hx-li>
