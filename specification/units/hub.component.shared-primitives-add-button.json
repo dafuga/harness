@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-add-button",
+	"uid": "u_kjdworaygm",
 	"kind": "component",
 	"title": "AddButton",
 	"responsibility": "Displays the desktop New task button with a caller-supplied label.",

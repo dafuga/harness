@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-due-time-badge",
+	"uid": "u_mkps2fnvb7",
 	"kind": "component",
 	"title": "DueTimeBadge",
 	"responsibility": "Displays caller-formatted due time in a Work dialog badge.",

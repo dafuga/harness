@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-work-item-row",
+	"uid": "u_2rkypvs644",
 	"kind": "component",
 	"title": "WorkItemRow",
 	"responsibility": "Presents a Work dialog task’s title, metadata and due badge in one row.",

@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-project-header-card",
+	"uid": "u_otd5px67ye",
 	"kind": "component",
 	"title": "ProjectHeaderCard",
 	"responsibility": "Summarizes a project’s open tasks and attention count in the Needs You view.",

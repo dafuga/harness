@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-work-dialog-show-done-toggle",
+	"uid": "u_jmbc373weu",
 	"kind": "component",
 	"title": "HubWorkDialogShowDoneToggle",
 	"responsibility": "Presents the Work dialog’s Show done label in a native button at desktop and phone widths.",
