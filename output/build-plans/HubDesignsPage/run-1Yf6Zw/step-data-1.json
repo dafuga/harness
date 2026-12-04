@@ -1,0 +1,87 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts: Check PNG structure and bounded decompressed scanlines before exposing dimensions.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubAttachedRecord.ts: Validate the original record and its manifest identity and file declarations before projecting it.\n- packages/hub/src/utils/browser-bridge/browserEvidenceReads.ts: Use the project permission guard for evidence and verified artifact requests.\n- packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/verification-evidence/hubAttachedRecord.ts: Validate the original record and its manifest identity and file declarations before projecting it.\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\n- packages/hub/src/repositories/projects-sessions/SessionRepository.ts: Owns the SessionRepository persistence boundary.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.ts: hub Design Canvases\n- packages/hub/src/routes/api/hub-home/agents/+server.ts: Owns the /api/hub-home/agents HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/homeDesignPolicy.ts: home Design Policy\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewPolicy.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/routes/tracker-overview/overviewClient.ts: Owns the /tracker-overview route page.\n- packages/hub/src/utils/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/development-tooling/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\nApproved primary design for HubDesignsPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x600\ne2|e1|aside||||224x600\ne3|e2|div|||Harness Hub|192x48\nt3|e3|text|||Harness Hub|104x16\ne4|e3|span||||8x8\ne5|e2|nav||Main||192x248\ne6|e5|div|||Home|192x32\nt7|e6|text|||Home|40x16\ne7|e6|svg||||16x16\ne9|e5|div|||Tasks|192x32\nt10|e9|text|||Tasks|32x16\ne10|e9|svg||||16x16\ne14|e5|div|||Reminders|192x32\nt13|e14|text|||Reminders|72x16\ne15|e14|svg||||16x16\ne18|e5|div|||Agents|192x32\nt16|e18|text|||Agents|48x16\ne19|e18|svg||||16x16\ne22|e5|div|||Projects|192x32\nt19|e22|text|||Projects|56x16\ne23|e22|svg||||16x16\ne25|e5|div|||Scheduled|192x32\nt22|e25|text|||Scheduled|72x16\ne26|e25|svg||||16x16\ne29|e5|div|||Plans|192x32\nt25|e29|text|||Plans|32x16\ne30|e29|svg||||16x16\ne33|e2|div||||192x32\ne34|e33|div|||Settings|192x32\nt29|e34|text|||Settings|56x16\ne35|e34|svg||||16x16\ne39|e1|div||||1224x600\ne40|e39|header||||1224x64\ne41|e40|h1|||Harness · Designs|184x24\ne42|e40|button|||New design|136x32\nt35|e42|text|||New design|136x32\ne43|e42|svg||||16x16\ne45|e39|main||||1224x496\ne46|e45|ul||Design canvases||1160x440\ne47|e46|li||||1152x72\ne48|e47|button||||1152x72\ne49|e48|span|||Tracker inbox page|744x32\nt42|e49|text|||Tracker inbox page|152x16\ne50|e49|span||||32x32\ne51|e50|svg||||16x16\ne54|e48|span|||2 artboards|144x24\ne55|e48|span|||waiting for review|160x24\nt47|e55|text|||waiting for review|160x24\ne56|e55|span||||8x8\ne57|e46|li||||1152x72\ne58|e57|button||||1152x72\ne59|e58|span|||Vault requests page|744x32\nt52|e59|text|||Vault requests page|160x16\ne60|e59|span||||32x32\ne61|e60|svg||||16x16\ne64|e58|span|||2 artboards|144x24\ne65|e58|span|||approved 3 Dec|136x24\nt57|e65|text|||approved 3 Dec|136x24\ne66|e65|span||||8x8\ne67|e46|li||||1152x72\ne68|e67|button||||1152x72\ne69|e68|span|||Hub needs you page|744x32\nt62|e69|text|||Hub needs you page|160x16\ne70|e69|span||||32x32\ne71|e70|svg||||16x16\ne74|e68|span|||2 artboards|144x24\ne75|e68|span|||approved 3 Dec|136x24\nt67|e75|text|||approved 3 Dec|136x24\ne76|e75|span||||8x8\ne77|e46|li||||1152x72\ne78|e77|button||||1152x72\ne79|e78|span|||Model picker dialog|744x32\nt72|e79|text|||Model picker dialog|152x16\ne80|e79|span||||32x32\ne81|e80|svg||||16x16\ne84|e78|span|||2 artboards|144x24\ne85|e78|span|||redraw requested|152x24\nt77|e85|text|||redraw requested|152x24\ne86|e85|span||||8x8\ne87|e46|li||||1152x72\ne88|e87|button||||1152x72\ne89|e88|span|||Project gate page|744x32\nt82|e89|text|||Project gate page|144x16\ne90|e89|span||||32x32\ne91|e90|svg||||16x16\ne94|e88|span|||2 artboards|144x24\ne95|e88|span|||waiting for review|160x24\nt87|e95|text|||waiting for review|160x24\ne96|e95|span||||8x8\ne97|e46|li||||1152x72\ne98|e97|button||||1152x72\ne99|e98|span|||Hub settings home|744x32\nt92|e99|text|||Hub settings home|152x16\ne100|e99|span||||32x32\ne101|e100|svg||||16x16\ne104|e98|span|||2 artboards|144x24\ne105|e98|span|||approved 3 Dec|136x24\nt97|e105|text|||approved 3 Dec|136x24\ne106|e105|span||||8x8\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Harness Designs: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x680\\ne2|e1|header||||392x120\\ne3|e2|h1|||Harness · Designs|224x32\\ne4|e2|button|||New design|136x48\\ne5|e1|main||||392x528\\ne6|e5|ul||||360x496\\ne7|e6|li||||360x80\\ne8|e7|button||||360x80\\ne9|e8|span||||296x56\\ne10|e9|span|||Tracker inbox page|296x24\\ne11|e9|span||||296x24\\ne12|e11|span|||2 artboards|80x16\\ne13|e11|span|||waiting for review|168x24\\nt13|e13|text|||waiting for review|168x24\\ne14|e13|span||||8x8\\ne15|e8|svg||||16x16\\ne17|e6|li||||360x80\\ne18|e17|button||||360x80\\ne19|e18|span||||296x56\\ne20|e19|span|||Vault requests page|296x24\\ne21|e19|span||||296x24\\ne22|e21|span|||2 artboards|80x16\\ne23|e21|span|||approved 3 Dec|144x24\\nt23|e23|text|||approved 3 Dec|144x24\\ne24|e23|span||||8x8\\ne25|e18|svg||||16x16\\ne27|e6|li||||360x80\\ne28|e27|button||||360x80\\ne29|e28|span||||296x56\\ne30|e29|span|||Hub needs you page|296x24\\ne31|e29|span||||296x24\\ne32|e31|span|||2 artboards|80x16\\ne33|e31|span|||approved 3 Dec|144x24\\nt33|e33|text|||approved 3 Dec|144x24\\ne34|e33|span||||8x8\\ne35|e28|svg||||16x16\\ne37|e6|li||||360x80\\ne38|e37|button||||360x80\\ne39|e38|span||||296x56\\ne40|e39|span|||Model picker dialog|296x24\\ne41|e39|span||||296x24\\ne42|e41|span|||2 artboards|80x16\\ne43|e41|span|||redraw requested|168x24\\nt43|e43|text|||redraw requested|168x24\\ne44|e43|span||||8x8\\ne45|e38|svg||||16x16\\ne47|e6|li||||360x80\\ne48|e47|button||||360x80\\ne49|e48|span||||296x56\\ne50|e49|span|||Project gate page|296x24\\ne51|e49|span||||296x24\\ne52|e51|span|||2 artboards|80x16\\ne53|e51|span|||waiting for review|168x24\\nt53|e53|text|||waiting for review|168x24\\ne54|e53|span||||8x8\\ne55|e48|svg||||16x16\\ne57|e6|li||||360x80\\ne58|e57|button||||360x80\\ne59|e58|span||||296x56\\ne60|e59|span|||Hub settings home|296x24\\ne61|e59|span||||296x24\\ne62|e61|span|||2 artboards|80x16\\ne63|e61|span|||approved 3 Dec|144x24\\nt63|e63|text|||approved 3 Dec|144x24\\ne64|e63|span||||8x8\\ne65|e58|svg||||16x16\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0026779,
+    "minutes": 2.212833278216667,
+    "usage": {
+      "input_tokens": 7524,
+      "output_tokens": 3851,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Design canvases list API",
+        "description": "Serves the project's design canvases with each canvas's artboard count and review status for the Designs list.",
+        "usedBy": [
+          "Designs list store"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Design canvas metadata schema",
+        "description": "Validates design canvas records and rejects any record that does not match the expected shape before the list uses it.",
+        "usedBy": [
+          "Design canvases list API",
+          "Designs list store"
+        ],
+        "repoPath": "packages/hub/src/utils/hubSchemas.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Designs list store",
+        "description": "Holds the loaded design canvases for the page, along with loading and error state, and reloads them when needed.",
+        "usedBy": [
+          "Designs page list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Design row display helper",
+        "description": "Turns each canvas's metadata into row text: artboard count, review status label, and approval date.",
+        "usedBy": [
+          "Designs page list"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts",
+        "status": "changes"
+      },
+      {
+        "name": "New design action",
+        "description": "Creates a new design from the page header button and refreshes the list when it succeeds.",
+        "usedBy": [
+          "Designs page header"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Page context services",
+        "description": "Provides the page-scoped API, session, and project services that the list store and create action use.",
+        "usedBy": [
+          "Designs list store",
+          "New design action"
+        ],
+        "repoPath": "packages/hub/src/routes/browserContext.ts",
+        "status": "exists"
+      }
+    ]
+  },
+  "validation": "passed"
+}

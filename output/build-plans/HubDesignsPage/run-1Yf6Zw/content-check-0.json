@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Item list",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e47"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Item list has the same picture as Canvas list row: pick a container showing multiple items instead of a single item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2074a4af053deb46a9b51de8b9d2225cb2f3dcc82b57ee3cfbc79c9d8c29d072",
+      "priorFailures": [
+        "unrelated: Item list has the same picture as Canvas list row: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    }
+  ]
+}

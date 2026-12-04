@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "page": "HubDesignsPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubDesignsPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "New design button",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Design canvas list",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Page title heading",
+      "component": "PageTitleHeading",
+      "target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
+      "owner": "HubDesignsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Add design button",
+      "component": "AddDesignButton",
+      "target": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+      "owner": "HubDesignsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Item list",
+      "component": "ItemList",
+      "target": "packages/hub/src/components/shared-primitives/ItemList.svelte",
+      "owner": "HubDesignsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Canvas list row",
+      "component": "CanvasListRow",
+      "target": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
+      "owner": "HubDesignsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Status badge",
+      "component": "StatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+      "owner": "xsfsb8",
+      "mark": "reuse-existing",
+      "branch": "share/xsfsb8-status-badge-metadata",
+      "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+    },
+    {
+      "part": "Icon tile",
+      "component": "IconTile",
+      "target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
+      "owner": "HubDesignsPage",
+      "mark": "new-shared"
+    }
+  ]
+}

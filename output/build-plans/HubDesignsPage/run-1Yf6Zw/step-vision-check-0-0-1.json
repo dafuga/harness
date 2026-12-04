@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubDesignsPage\",\"description\":\"The entire primary page\",\"contains\":[\"div: Harness Hub\",\"div: Home\",\"svg\",\"div: Tasks\",\"div: Reminders\",\"div: Agents\",\"div: Projects\",\"div: Scheduled\",\"div: Plans\",\"div: Settings\",\"h1: Harness · Designs\",\"button: New design\",\"span: Tracker inbox page\",\"span: 2 artboards\"],\"holdsWhole\":[]},{\"name\":\"New design button\",\"description\":\"Primary action button in the page top bar, labeled 'New design' with a plus icon (16x16 svg), sized 136x32. It creates a new design from the page header.\",\"contains\":[\"button: New design\",\"svg\"],\"holdsWhole\":[\"button\"],\"section\":true,\"enlarged\":3},{\"name\":\"Design canvas list\",\"description\":\"Main content list labeled 'Design canvases' with six repeated full-width rows (1152x72 each). Each row is a button showing the canvas name (e.g., 'Tracker inbox page', 'Vault requests page', 'Hub needs you page', 'Model picker dialog', 'Project gate page', 'Hub settings home'), a leading icon tile (32x32 with 16x16 svg), an artboard count ('2 artboards'), and a status label with a small colored dot (8x8). Status labels are 'waiting for review', 'approved 3 Dec', or 'redraw requested'.\",\"contains\":[\"span: Tracker inbox page\",\"svg\",\"span: 2 artboards\",\"span: waiting for review\",\"span: Vault requests page\",\"span: approved 3 Dec\",\"span: Hub needs you page\",\"span: Model picker dialog\",\"span: redraw requested\",\"span: Project gate page\",\"span: Hub settings home\"],\"holdsWhole\":[\"ul\"],\"section\":true},{\"name\":\"Page title heading\",\"description\":\"Level-one heading reading \\\"Harness · Designs\\\" in the top bar, 184x24.\",\"contains\":[\"h1: Harness · Designs\"],\"holdsWhole\":[\"h1\"],\"enlarged\":4},{\"name\":\"Add design button\",\"description\":\"Button labeled \\\"New design\\\" with a 16x16 icon inside, 136x32.\",\"contains\":[\"button: New design\",\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":3}]",
+    "images": [
+      "b08e2573ce040aec5d144519cf795b643457a07e68ff0fca09e70b67a48ca260",
+      "23423d7b21be18d4b04b47c0cd71d0bfe0f08d64ee77e790ea462a82c6d3c438",
+      "ad91ce54fada7d648c5e8b07b6ddaa84bb8d0dda39b0112a39ff2b2c57a1c889",
+      "e5ac612aad960367078ad7e2d1efa92f2d694e2e37bfad7851d1b7e9a4159a99",
+      "23423d7b21be18d4b04b47c0cd71d0bfe0f08d64ee77e790ea462a82c6d3c438"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008748,
+    "minutes": 0.22534027956666686,
+    "usage": {
+      "input_tokens": 4623,
+      "output_tokens": 825,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubDesignsPage",
+        "problem": "none",
+        "reason": "The full page is shown, including sidebar, top bar with heading and button, and the canvas list."
+      },
+      {
+        "name": "New design button",
+        "problem": "none",
+        "reason": "The whole button is visible with its rounded border, plus icon, and 'New design' label, with no part cut off."
+      },
+      {
+        "name": "Design canvas list",
+        "problem": "none",
+        "reason": "The card shows all six rows with names, artboard counts, and status labels, and its edges are intact."
+      },
+      {
+        "name": "Page title heading",
+        "problem": "none",
+        "reason": "The full 'Harness · Designs' heading is visible with no text cut off and no neighbouring elements."
+      },
+      {
+        "name": "Add design button",
+        "problem": "none",
+        "reason": "The whole button is visible with its rounded border, plus icon, and 'New design' label, with no part cut off."
+      }
+    ]
+  },
+  "validation": "passed"
+}

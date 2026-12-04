@@ -1,0 +1,1014 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubDesignsPage",
+    "designRevision": "22d3280a664900ee78d936529cc3b0df091925bd",
+    "approvalItem": "rf9k48s679",
+    "imageFolder": "output/build-plans/HubDesignsPage/run-1Yf6Zw",
+    "pictures": [
+      {
+        "name": "HubDesignsPage",
+        "file": "artboard-0.png",
+        "sha256": "869d136a0b22f5cfe2f7e989d3adbf9557724bb48f904798ddf14dc6c411633f",
+        "width": 1440,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "16247593764f7d8e9cfc17a65e50486e53e2c792a9760c1ba90425d3564bb3b2",
+        "width": 1440,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "New design button",
+        "file": "main-0.png",
+        "sha256": "50301ca07fff1ffd9cc4b0c894b18fb47477d227b465bc88656a3b63905bf908",
+        "width": 146,
+        "height": 43,
+        "x": 1266,
+        "y": 10
+      },
+      {
+        "name": "Design canvas list",
+        "file": "main-1.png",
+        "sha256": "0c32715b8af51ec52c5762ec144e247854e8645e3593b07cedd5ad43b7c39f5b",
+        "width": 1164,
+        "height": 447,
+        "x": 248,
+        "y": 88
+      },
+      {
+        "name": "Page title heading",
+        "file": "shared-0.png",
+        "sha256": "ef5581f4cef8569fd55f13b9d5cb6f9fd83f3e065964e47ead0e55b2b755d561",
+        "width": 188,
+        "height": 35,
+        "x": 248,
+        "y": 14
+      },
+      {
+        "name": "Add design button",
+        "file": "shared-1.png",
+        "sha256": "50301ca07fff1ffd9cc4b0c894b18fb47477d227b465bc88656a3b63905bf908",
+        "width": 146,
+        "height": 43,
+        "x": 1266,
+        "y": 10
+      },
+      {
+        "name": "Item list",
+        "file": "shared-2.png",
+        "sha256": "2ce119b834494ee2d1eb507748b12808ed5e3636be1f5f1f7c302925e7eb9c1f",
+        "width": 1154,
+        "height": 145,
+        "x": 253,
+        "y": 93
+      },
+      {
+        "name": "Canvas list row",
+        "file": "shared-3.png",
+        "sha256": "2074a4af053deb46a9b51de8b9d2225cb2f3dcc82b57ee3cfbc79c9d8c29d072",
+        "width": 1154,
+        "height": 72,
+        "x": 253,
+        "y": 93
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-4.png",
+        "sha256": "c26bd3a829c86eba3d6d5b2fe3a7d02d1b4091e7800eb02a71cc8f70ab83e7cc",
+        "width": 164,
+        "height": 32,
+        "x": 1183,
+        "y": 113
+      },
+      {
+        "name": "Icon tile",
+        "file": "shared-5.png",
+        "sha256": "c16d2cf52fecee4c2daf3eaa843819b783e8e9ece2c13be947e7640e4603f09d",
+        "width": 40,
+        "height": 40,
+        "x": 269,
+        "y": 109
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0026779,
+          "minutes": 2.212833278216667,
+          "usage": {
+            "input_tokens": 7524,
+            "output_tokens": 3851,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0013493,
+          "minutes": 0.5410827432,
+          "usage": {
+            "input_tokens": 4418,
+            "output_tokens": 1815,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0027771000000000002,
+          "minutes": 0.36119473335000024,
+          "usage": {
+            "input_tokens": 4771,
+            "output_tokens": 4600,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011559,
+          "minutes": 0.12991653278333348,
+          "usage": {
+            "input_tokens": 4164,
+            "output_tokens": 1479,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0015081,
+          "minutes": 0.1946900774999997,
+          "usage": {
+            "input_tokens": 4201,
+            "output_tokens": 2176,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 3,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.015496,
+          "minutes": 0.11475579903333322,
+          "usage": {
+            "input_tokens": 4203,
+            "output_tokens": 709,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 4,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.014216,
+          "minutes": 0.0874533302833331,
+          "usage": {
+            "input_tokens": 4203,
+            "output_tokens": 581,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 5,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.025116,
+          "minutes": 0.07844090436666641,
+          "usage": {
+            "input_tokens": 4199,
+            "output_tokens": 416,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011019,
+          "minutes": 0.16007920786666655,
+          "usage": {
+            "input_tokens": 2939,
+            "output_tokens": 1616,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008748,
+          "minutes": 0.22534027956666686,
+          "usage": {
+            "input_tokens": 4623,
+            "output_tokens": 825,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.00048360000000000005,
+          "minutes": 0.10189869940000014,
+          "usage": {
+            "input_tokens": 3556,
+            "output_tokens": 256,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001042,
+          "minutes": 0.13895984729999958,
+          "usage": {
+            "input_tokens": 3595,
+            "output_tokens": 1365,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009293,
+          "minutes": 0.17587269364999955,
+          "usage": {
+            "input_tokens": 2393,
+            "output_tokens": 1380,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 4.522518126516666,
+      "costUsd": 0.0687279,
+      "artboard": "designs/hub-designs-page/Desktop.html",
+      "artboardBlob": "464574fbf26c1dc363b0b5f157c3316a26970783"
+    },
+    "main": [
+      {
+        "name": "HubDesignsPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "New design button",
+        "description": "Primary action button in the page top bar, labeled 'New design' with a plus icon (16x16 svg), sized 136x32. It creates a new design from the page header.",
+        "usedBy": [
+          "HubDesignsPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Design canvas list",
+        "description": "Main content list labeled 'Design canvases' with six repeated full-width rows (1152x72 each). Each row is a button showing the canvas name (e.g., 'Tracker inbox page', 'Vault requests page', 'Hub needs you page', 'Model picker dialog', 'Project gate page', 'Hub settings home'), a leading icon tile (32x32 with 16x16 svg), an artboard count ('2 artboards'), and a status label with a small colored dot (8x8). Status labels are 'waiting for review', 'approved 3 Dec', or 'redraw requested'.",
+        "usedBy": [
+          "HubDesignsPage"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Page title heading",
+        "description": "Level-one heading reading \"Harness · Designs\" in the top bar, 184x24.",
+        "usedBy": [
+          "HubDesignsPage"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Add design button",
+        "description": "Button labeled \"New design\" with a 16x16 icon inside, 136x32.",
+        "usedBy": [
+          "New design button"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Item list",
+        "description": "Labeled list named \"Design canvases\" that holds the canvas rows, 1160x440.",
+        "usedBy": [
+          "Design canvas list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Canvas list row",
+        "description": "Repeated clickable row, 1152x72, showing a canvas title, an artboard count caption, and a status badge. The list shows five of these, one per design canvas.",
+        "usedBy": [
+          "Item list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small box holding an 8x8 dot and a status text, such as \"waiting for review\", \"approved 3 Dec\", or \"redraw requested\".",
+        "usedBy": [
+          "Canvas list row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Icon tile",
+        "description": "32x32 square container holding a 16x16 icon, shown at the start of each canvas row.",
+        "usedBy": [
+          "Canvas list row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Design canvases list API",
+        "description": "Serves the project's design canvases with each canvas's artboard count and review status for the Designs list.",
+        "usedBy": [
+          "Designs list store"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Design canvas metadata schema",
+        "description": "Validates design canvas records and rejects any record that does not match the expected shape before the list uses it.",
+        "usedBy": [
+          "Design canvases list API",
+          "Designs list store"
+        ],
+        "repoPath": "packages/hub/src/utils/hubSchemas.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Designs list store",
+        "description": "Holds the loaded design canvases for the page, along with loading and error state, and reloads them when needed.",
+        "usedBy": [
+          "Designs page list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Design row display helper",
+        "description": "Turns each canvas's metadata into row text: artboard count, review status label, and approval date.",
+        "usedBy": [
+          "Designs page list"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts",
+        "status": "changes"
+      },
+      {
+        "name": "New design action",
+        "description": "Creates a new design from the page header button and refreshes the list when it succeeds.",
+        "usedBy": [
+          "Designs page header"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Page context services",
+        "description": "Provides the page-scoped API, session, and project services that the list store and create action use.",
+        "usedBy": [
+          "Designs list store",
+          "New design action"
+        ],
+        "repoPath": "packages/hub/src/routes/browserContext.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubDesignsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 600
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 600
+        },
+        "artboard": "designs/hub-designs-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 600
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubDesignsPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full page is shown, including sidebar, top bar with heading and button, and the canvas list.",
+        "model": "claude-haiku-5-5",
+        "sha256": "869d136a0b22f5cfe2f7e989d3adbf9557724bb48f904798ddf14dc6c411633f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "16247593764f7d8e9cfc17a65e50486e53e2c792a9760c1ba90425d3564bb3b2"
+      },
+      {
+        "name": "New design button",
+        "image": "main-0.png",
+        "elementIds": [
+          "e42"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole button is visible with its rounded border, plus icon, and 'New design' label, with no part cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "50301ca07fff1ffd9cc4b0c894b18fb47477d227b465bc88656a3b63905bf908",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Design canvas list",
+        "image": "main-1.png",
+        "elementIds": [
+          "e46"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The card shows all six rows with names, artboard counts, and status labels, and its edges are intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0c32715b8af51ec52c5762ec144e247854e8645e3593b07cedd5ad43b7c39f5b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Page title heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e41"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full 'Harness · Designs' heading is visible with no text cut off and no neighbouring elements.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ef5581f4cef8569fd55f13b9d5cb6f9fd83f3e065964e47ead0e55b2b755d561",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Add design button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e42"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole button is visible with its rounded border, plus icon, and 'New design' label, with no part cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "50301ca07fff1ffd9cc4b0c894b18fb47477d227b465bc88656a3b63905bf908",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Item list",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e47",
+          "e57"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows both canvas rows in full, Tracker inbox page and Vault requests page, with their icons, artboard counts and status chips. No neighbouring heading, tab or button appears. The list's own name label is not visible, but the crop is cut around the list items, so the list body is complete.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2ce119b834494ee2d1eb507748b12808ed5e3636be1f5f1f7c302925e7eb9c1f",
+        "priorFailures": [
+          "unrelated: Item list has the same picture as Canvas list row: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Canvas list row",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e48"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full row: icon tile, title, artboard count caption and status badge, with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2074a4af053deb46a9b51de8b9d2225cb2f3dcc82b57ee3cfbc79c9d8c29d072",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e55"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The pill shows the 8x8 dot and the full text 'waiting for review' with its rounded edges intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c26bd3a829c86eba3d6d5b2fe3a7d02d1b4091e7800eb02a71cc8f70ab83e7cc",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon tile",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The rounded 32x32 tile is complete with its border and the 16x16 icon centred inside.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c16d2cf52fecee4c2daf3eaa843819b783e8e9ece2c13be947e7640e4603f09d",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 10,
+    "layout": 1,
+    "main": 3,
+    "shared": 6,
+    "behaviors": 6,
+    "chargedAttempts": 13
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubDesignsPage.json",
+    "artboards": [
+      {
+        "name": "Harness Designs: desktop",
+        "path": "designs/hub-designs-page/Desktop.html",
+        "blob": "464574fbf26c1dc363b0b5f157c3316a26970783"
+      },
+      {
+        "name": "Harness Designs: phone",
+        "path": "designs/hub-designs-page/Phone.html",
+        "blob": "c4441279db9aa85b956b4d1b589fad7d41289b34"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Design canvases list API",
+          "description": "Serves the project's design canvases with each canvas's artboard count and review status for the Designs list.",
+          "usedBy": [
+            "Designs list store"
+          ],
+          "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Design canvas metadata schema",
+          "description": "Validates design canvas records and rejects any record that does not match the expected shape before the list uses it.",
+          "usedBy": [
+            "Design canvases list API",
+            "Designs list store"
+          ],
+          "repoPath": "packages/hub/src/utils/hubSchemas.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Designs list store",
+          "description": "Holds the loaded design canvases for the page, along with loading and error state, and reloads them when needed.",
+          "usedBy": [
+            "Designs page list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Design row display helper",
+          "description": "Turns each canvas's metadata into row text: artboard count, review status label, and approval date.",
+          "usedBy": [
+            "Designs page list"
+          ],
+          "repoPath": "packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts",
+          "status": "changes"
+        },
+        {
+          "name": "New design action",
+          "description": "Creates a new design from the page header button and refreshes the list when it succeeds.",
+          "usedBy": [
+            "Designs page header"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Page context services",
+          "description": "Provides the page-scoped API, session, and project services that the list store and create action use.",
+          "usedBy": [
+            "Designs list store",
+            "New design action"
+          ],
+          "repoPath": "packages/hub/src/routes/browserContext.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "New design button",
+          "description": "Primary action button in the page top bar, labeled 'New design' with a plus icon (16x16 svg), sized 136x32. It creates a new design from the page header."
+        },
+        {
+          "name": "Design canvas list",
+          "description": "Main content list labeled 'Design canvases' with six repeated full-width rows (1152x72 each). Each row is a button showing the canvas name (e.g., 'Tracker inbox page', 'Vault requests page', 'Hub needs you page', 'Model picker dialog', 'Project gate page', 'Hub settings home'), a leading icon tile (32x32 with 16x16 svg), an artboard count ('2 artboards'), and a status label with a small colored dot (8x8). Status labels are 'waiting for review', 'approved 3 Dec', or 'redraw requested'."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Page title heading",
+          "description": "Level-one heading reading \"Harness · Designs\" in the top bar, 184x24.",
+          "usedBy": [
+            "HubDesignsPage"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Add design button",
+          "description": "Button labeled \"New design\" with a 16x16 icon inside, 136x32.",
+          "usedBy": [
+            "New design button"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Item list",
+          "description": "Labeled list named \"Design canvases\" that holds the canvas rows, 1160x440.",
+          "usedBy": [
+            "Design canvas list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Canvas list row",
+          "description": "Repeated clickable row, 1152x72, showing a canvas title, an artboard count caption, and a status badge. The list shows five of these, one per design canvas.",
+          "usedBy": [
+            "Item list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small box holding an 8x8 dot and a status text, such as \"waiting for review\", \"approved 3 Dec\", or \"redraw requested\".",
+          "usedBy": [
+            "Canvas list row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Icon tile",
+          "description": "32x32 square container holding a 16x16 icon, shown at the start of each canvas row.",
+          "usedBy": [
+            "Canvas list row"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubDesignsPage",
+      "file": "artboard-0.png",
+      "sha256": "869d136a0b22f5cfe2f7e989d3adbf9557724bb48f904798ddf14dc6c411633f",
+      "width": 1440,
+      "height": 600,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "16247593764f7d8e9cfc17a65e50486e53e2c792a9760c1ba90425d3564bb3b2",
+      "width": 1440,
+      "height": 600,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "New design button",
+      "file": "main-0.png",
+      "sha256": "50301ca07fff1ffd9cc4b0c894b18fb47477d227b465bc88656a3b63905bf908",
+      "width": 146,
+      "height": 43,
+      "x": 1266,
+      "y": 10
+    },
+    {
+      "name": "Design canvas list",
+      "file": "main-1.png",
+      "sha256": "0c32715b8af51ec52c5762ec144e247854e8645e3593b07cedd5ad43b7c39f5b",
+      "width": 1164,
+      "height": 447,
+      "x": 248,
+      "y": 88
+    },
+    {
+      "name": "Page title heading",
+      "file": "shared-0.png",
+      "sha256": "ef5581f4cef8569fd55f13b9d5cb6f9fd83f3e065964e47ead0e55b2b755d561",
+      "width": 188,
+      "height": 35,
+      "x": 248,
+      "y": 14
+    },
+    {
+      "name": "Add design button",
+      "file": "shared-1.png",
+      "sha256": "50301ca07fff1ffd9cc4b0c894b18fb47477d227b465bc88656a3b63905bf908",
+      "width": 146,
+      "height": 43,
+      "x": 1266,
+      "y": 10
+    },
+    {
+      "name": "Item list",
+      "file": "shared-2.png",
+      "sha256": "2ce119b834494ee2d1eb507748b12808ed5e3636be1f5f1f7c302925e7eb9c1f",
+      "width": 1154,
+      "height": 145,
+      "x": 253,
+      "y": 93
+    },
+    {
+      "name": "Canvas list row",
+      "file": "shared-3.png",
+      "sha256": "2074a4af053deb46a9b51de8b9d2225cb2f3dcc82b57ee3cfbc79c9d8c29d072",
+      "width": 1154,
+      "height": 72,
+      "x": 253,
+      "y": 93
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-4.png",
+      "sha256": "c26bd3a829c86eba3d6d5b2fe3a7d02d1b4091e7800eb02a71cc8f70ab83e7cc",
+      "width": 164,
+      "height": 32,
+      "x": 1183,
+      "y": 113
+    },
+    {
+      "name": "Icon tile",
+      "file": "shared-5.png",
+      "sha256": "c16d2cf52fecee4c2daf3eaa843819b783e8e9ece2c13be947e7640e4603f09d",
+      "width": 40,
+      "height": 40,
+      "x": 269,
+      "y": 109
+    }
+  ]
+}

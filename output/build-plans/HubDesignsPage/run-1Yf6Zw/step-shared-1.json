@@ -1,0 +1,85 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubDesignsPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x600\ne2|e1|aside||||224x600\ne3|e2|div|||Harness Hub|192x48\nt3|e3|text|||Harness Hub|104x16\ne4|e3|span||||8x8\ne5|e2|nav||Main||192x248\ne6|e5|div|||Home|192x32\nt7|e6|text|||Home|40x16\ne7|e6|svg||||16x16\ne9|e5|div|||Tasks|192x32\nt10|e9|text|||Tasks|32x16\ne10|e9|svg||||16x16\ne14|e5|div|||Reminders|192x32\nt13|e14|text|||Reminders|72x16\ne15|e14|svg||||16x16\ne18|e5|div|||Agents|192x32\nt16|e18|text|||Agents|48x16\ne19|e18|svg||||16x16\ne22|e5|div|||Projects|192x32\nt19|e22|text|||Projects|56x16\ne23|e22|svg||||16x16\ne25|e5|div|||Scheduled|192x32\nt22|e25|text|||Scheduled|72x16\ne26|e25|svg||||16x16\ne29|e5|div|||Plans|192x32\nt25|e29|text|||Plans|32x16\ne30|e29|svg||||16x16\ne33|e2|div||||192x32\ne34|e33|div|||Settings|192x32\nt29|e34|text|||Settings|56x16\ne35|e34|svg||||16x16\ne39|e1|div||||1224x600\ne40|e39|header||||1224x64\ne41|e40|h1|||Harness · Designs|184x24\ne42|e40|button|||New design|136x32\nt35|e42|text|||New design|136x32\ne43|e42|svg||||16x16\ne45|e39|main||||1224x496\ne46|e45|ul||Design canvases||1160x440\ne47|e46|li||||1152x72\ne48|e47|button||||1152x72\ne49|e48|span|||Tracker inbox page|744x32\nt42|e49|text|||Tracker inbox page|152x16\ne50|e49|span||||32x32\ne51|e50|svg||||16x16\ne54|e48|span|||2 artboards|144x24\ne55|e48|span|||waiting for review|160x24\nt47|e55|text|||waiting for review|160x24\ne56|e55|span||||8x8\ne57|e46|li||||1152x72\ne58|e57|button||||1152x72\ne59|e58|span|||Vault requests page|744x32\nt52|e59|text|||Vault requests page|160x16\ne60|e59|span||||32x32\ne61|e60|svg||||16x16\ne64|e58|span|||2 artboards|144x24\ne65|e58|span|||approved 3 Dec|136x24\nt57|e65|text|||approved 3 Dec|136x24\ne66|e65|span||||8x8\ne67|e46|li||||1152x72\ne68|e67|button||||1152x72\ne69|e68|span|||Hub needs you page|744x32\nt62|e69|text|||Hub needs you page|160x16\ne70|e69|span||||32x32\ne71|e70|svg||||16x16\ne74|e68|span|||2 artboards|144x24\ne75|e68|span|||approved 3 Dec|136x24\nt67|e75|text|||approved 3 Dec|136x24\ne76|e75|span||||8x8\ne77|e46|li||||1152x72\ne78|e77|button||||1152x72\ne79|e78|span|||Model picker dialog|744x32\nt72|e79|text|||Model picker dialog|152x16\ne80|e79|span||||32x32\ne81|e80|svg||||16x16\ne84|e78|span|||2 artboards|144x24\ne85|e78|span|||redraw requested|152x24\nt77|e85|text|||redraw requested|152x24\ne86|e85|span||||8x8\ne87|e46|li||||1152x72\ne88|e87|button||||1152x72\ne89|e88|span|||Project gate page|744x32\nt82|e89|text|||Project gate page|144x16\ne90|e89|span||||32x32\ne91|e90|svg||||16x16\ne94|e88|span|||2 artboards|144x24\ne95|e88|span|||waiting for review|160x24\nt87|e95|text|||waiting for review|160x24\ne96|e95|span||||8x8\ne97|e46|li||||1152x72\ne98|e97|button||||1152x72\ne99|e98|span|||Hub settings home|744x32\nt92|e99|text|||Hub settings home|152x16\ne100|e99|span||||32x32\ne101|e100|svg||||16x16\ne104|e98|span|||2 artboards|144x24\ne105|e98|span|||approved 3 Dec|136x24\nt97|e105|text|||approved 3 Dec|136x24\ne106|e105|span||||8x8\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Harness Designs: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x680\\ne2|e1|header||||392x120\\ne3|e2|h1|||Harness · Designs|224x32\\ne4|e2|button|||New design|136x48\\ne5|e1|main||||392x528\\ne6|e5|ul||||360x496\\ne7|e6|li||||360x80\\ne8|e7|button||||360x80\\ne9|e8|span||||296x56\\ne10|e9|span|||Tracker inbox page|296x24\\ne11|e9|span||||296x24\\ne12|e11|span|||2 artboards|80x16\\ne13|e11|span|||waiting for review|168x24\\nt13|e13|text|||waiting for review|168x24\\ne14|e13|span||||8x8\\ne15|e8|svg||||16x16\\ne17|e6|li||||360x80\\ne18|e17|button||||360x80\\ne19|e18|span||||296x56\\ne20|e19|span|||Vault requests page|296x24\\ne21|e19|span||||296x24\\ne22|e21|span|||2 artboards|80x16\\ne23|e21|span|||approved 3 Dec|144x24\\nt23|e23|text|||approved 3 Dec|144x24\\ne24|e23|span||||8x8\\ne25|e18|svg||||16x16\\ne27|e6|li||||360x80\\ne28|e27|button||||360x80\\ne29|e28|span||||296x56\\ne30|e29|span|||Hub needs you page|296x24\\ne31|e29|span||||296x24\\ne32|e31|span|||2 artboards|80x16\\ne33|e31|span|||approved 3 Dec|144x24\\nt33|e33|text|||approved 3 Dec|144x24\\ne34|e33|span||||8x8\\ne35|e28|svg||||16x16\\ne37|e6|li||||360x80\\ne38|e37|button||||360x80\\ne39|e38|span||||296x56\\ne40|e39|span|||Model picker dialog|296x24\\ne41|e39|span||||296x24\\ne42|e41|span|||2 artboards|80x16\\ne43|e41|span|||redraw requested|168x24\\nt43|e43|text|||redraw requested|168x24\\ne44|e43|span||||8x8\\ne45|e38|svg||||16x16\\ne47|e6|li||||360x80\\ne48|e47|button||||360x80\\ne49|e48|span||||296x56\\ne50|e49|span|||Project gate page|296x24\\ne51|e49|span||||296x24\\ne52|e51|span|||2 artboards|80x16\\ne53|e51|span|||waiting for review|168x24\\nt53|e53|text|||waiting for review|168x24\\ne54|e53|span||||8x8\\ne55|e48|svg||||16x16\\ne57|e6|li||||360x80\\ne58|e57|button||||360x80\\ne59|e58|span||||296x56\\ne60|e59|span|||Hub settings home|296x24\\ne61|e59|span||||296x24\\ne62|e61|span|||2 artboards|80x16\\ne63|e61|span|||approved 3 Dec|144x24\\nt63|e63|text|||approved 3 Dec|144x24\\ne64|e63|span||||8x8\\ne65|e58|svg||||16x16\"}]\nPage sections [\"HubDesignsPage\",\"Sidebar\",\"New design button\",\"Design canvas list\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0027771000000000002,
+    "minutes": 0.36119473335000024,
+    "usage": {
+      "input_tokens": 4771,
+      "output_tokens": 4600,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Page title heading",
+        "description": "Level-one heading reading \"Harness · Designs\" in the top bar, 184x24.",
+        "usedBy": [
+          "HubDesignsPage"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Add design button",
+        "description": "Button labeled \"New design\" with a 16x16 icon inside, 136x32.",
+        "usedBy": [
+          "New design button"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Item list",
+        "description": "Labeled list named \"Design canvases\" that holds the canvas rows, 1160x440.",
+        "usedBy": [
+          "Design canvas list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Canvas list row",
+        "description": "Repeated clickable row, 1152x72, showing a canvas title, an artboard count caption, and a status badge. The list shows five of these, one per design canvas.",
+        "usedBy": [
+          "Item list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Status badge",
+        "description": "Small box holding an 8x8 dot and a status text, such as \"waiting for review\", \"approved 3 Dec\", or \"redraw requested\".",
+        "usedBy": [
+          "Canvas list row"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Icon tile",
+        "description": "32x32 square container holding a 16x16 icon, shown at the start of each canvas row.",
+        "usedBy": [
+          "Canvas list row"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

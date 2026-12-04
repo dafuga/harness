@@ -1,0 +1,79 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"New design button\",\"description\":\"Primary action button in the page top bar, labeled 'New design' with a plus icon (16x16 svg), sized 136x32. It creates a new design from the page header.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Design canvas list\",\"description\":\"Main content list labeled 'Design canvases' with six repeated full-width rows (1152x72 each). Each row is a button showing the canvas name (e.g., 'Tracker inbox page', 'Vault requests page', 'Hub needs you page', 'Model picker dialog', 'Project gate page', 'Hub settings home'), a leading icon tile (32x32 with 16x16 svg), an artboard count ('2 artboards'), and a status label with a small colored dot (8x8). Status labels are 'waiting for review', 'approved 3 Dec', or 'redraw requested'.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Page title heading\",\"description\":\"Level-one heading reading \\\"Harness · Designs\\\" in the top bar, 184x24.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Add design button\",\"description\":\"Button labeled \\\"New design\\\" with a 16x16 icon inside, 136x32.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Item list\",\"description\":\"Labeled list named \\\"Design canvases\\\" that holds the canvas rows, 1160x440.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Canvas list row\",\"description\":\"Repeated clickable row, 1152x72, showing a canvas title, an artboard count caption, and a status badge. The list shows five of these, one per design canvas.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small box holding an 8x8 dot and a status text, such as \\\"waiting for review\\\", \\\"approved 3 Dec\\\", or \\\"redraw requested\\\".\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Icon tile\",\"description\":\"32x32 square container holding a 16x16 icon, shown at the start of each canvas row.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x600\ne2|e1|aside||||224x600\ne3|e2|div|||Harness Hub|192x48\nt3|e3|text|||Harness Hub|104x16\ne4|e3|span||||8x8\ne5|e2|nav||Main||192x248\ne6|e5|div|||Home|192x32\nt7|e6|text|||Home|40x16\ne7|e6|svg||||16x16\ne9|e5|div|||Tasks|192x32\nt10|e9|text|||Tasks|32x16\ne10|e9|svg||||16x16\ne14|e5|div|||Reminders|192x32\nt13|e14|text|||Reminders|72x16\ne15|e14|svg||||16x16\ne18|e5|div|||Agents|192x32\nt16|e18|text|||Agents|48x16\ne19|e18|svg||||16x16\ne22|e5|div|||Projects|192x32\nt19|e22|text|||Projects|56x16\ne23|e22|svg||||16x16\ne25|e5|div|||Scheduled|192x32\nt22|e25|text|||Scheduled|72x16\ne26|e25|svg||||16x16\ne29|e5|div|||Plans|192x32\nt25|e29|text|||Plans|32x16\ne30|e29|svg||||16x16\ne33|e2|div||||192x32\ne34|e33|div|||Settings|192x32\nt29|e34|text|||Settings|56x16\ne35|e34|svg||||16x16\ne39|e1|div||||1224x600\ne40|e39|header||||1224x64\ne41|e40|h1|||Harness · Designs|184x24\ne42|e40|button|||New design|136x32\nt35|e42|text|||New design|136x32\ne43|e42|svg||||16x16\ne45|e39|main||||1224x496\ne46|e45|ul||Design canvases||1160x440\ne47|e46|li||||1152x72\ne48|e47|button||||1152x72\ne49|e48|span|||Tracker inbox page|744x32\nt42|e49|text|||Tracker inbox page|152x16\ne50|e49|span||||32x32\ne51|e50|svg||||16x16\ne54|e48|span|||2 artboards|144x24\ne55|e48|span|||waiting for review|160x24\nt47|e55|text|||waiting for review|160x24\ne56|e55|span||||8x8\ne57|e46|li||||1152x72\ne58|e57|button||||1152x72\ne59|e58|span|||Vault requests page|744x32\nt52|e59|text|||Vault requests page|160x16\ne60|e59|span||||32x32\ne61|e60|svg||||16x16\ne64|e58|span|||2 artboards|144x24\ne65|e58|span|||approved 3 Dec|136x24\nt57|e65|text|||approved 3 Dec|136x24\ne66|e65|span||||8x8\ne67|e46|li||||1152x72\ne68|e67|button||||1152x72\ne69|e68|span|||Hub needs you page|744x32\nt62|e69|text|||Hub needs you page|160x16\ne70|e69|span||||32x32\ne71|e70|svg||||16x16\ne74|e68|span|||2 artboards|144x24\ne75|e68|span|||approved 3 Dec|136x24\nt67|e75|text|||approved 3 Dec|136x24\ne76|e75|span||||8x8\ne77|e46|li||||1152x72\ne78|e77|button||||1152x72\ne79|e78|span|||Model picker dialog|744x32\nt72|e79|text|||Model picker dialog|152x16\ne80|e79|span||||32x32\ne81|e80|svg||||16x16\ne84|e78|span|||2 artboards|144x24\ne85|e78|span|||redraw requested|152x24\nt77|e85|text|||redraw requested|152x24\ne86|e85|span||||8x8\ne87|e46|li||||1152x72\ne88|e87|button||||1152x72\ne89|e88|span|||Project gate page|744x32\nt82|e89|text|||Project gate page|144x16\ne90|e89|span||||32x32\ne91|e90|svg||||16x16\ne94|e88|span|||2 artboards|144x24\ne95|e88|span|||waiting for review|160x24\nt87|e95|text|||waiting for review|160x24\ne96|e95|span||||8x8\ne97|e46|li||||1152x72\ne98|e97|button||||1152x72\ne99|e98|span|||Hub settings home|744x32\nt92|e99|text|||Hub settings home|152x16\ne100|e99|span||||32x32\ne101|e100|svg||||16x16\ne104|e98|span|||2 artboards|144x24\ne105|e98|span|||approved 3 Dec|136x24\nt97|e105|text|||approved 3 Dec|136x24\ne106|e105|span||||8x8\nCorrect the measured validation failure: Shared part Item list covers 59% of the artboard: show one instance of it.",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 3,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "costUsd": 0.015496,
+    "minutes": 0.11475579903333322,
+    "usage": {
+      "input_tokens": 4203,
+      "output_tokens": 709,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "New design button",
+        "ids": [
+          "e42"
+        ]
+      },
+      {
+        "name": "Design canvas list",
+        "ids": [
+          "e46"
+        ]
+      },
+      {
+        "name": "Page title heading",
+        "ids": [
+          "e41"
+        ]
+      },
+      {
+        "name": "Add design button",
+        "ids": [
+          "e42"
+        ]
+      },
+      {
+        "name": "Item list",
+        "ids": [
+          "e46"
+        ]
+      },
+      {
+        "name": "Canvas list row",
+        "ids": [
+          "e48"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e55"
+        ]
+      },
+      {
+        "name": "Icon tile",
+        "ids": [
+          "e50"
+        ]
+      }
+    ]
+  },
+  "validation": "Correct the measured validation failure: Shared part Item list covers 59% of the artboard: show one instance of it."
+}
