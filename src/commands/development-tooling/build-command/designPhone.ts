@@ -68,13 +68,22 @@ export async function readPhoneDesign(root: string, name: string): Promise<Phone
 /**
  * Pure: the rows of a phone artboard. Each text and each control is one row, the first time it
  * is shown: a repeated value could stand in for another. A control takes the id of the text
- * drawn inside it, so one element is never judged as two.
+ * drawn inside it, so one element is never judged as two; that label is a row apart from the
+ * same words drawn loose, such as a title that names the button below it.
  */
 export function phoneRows(sight: DesignSight): ContractRow[] {
 	const rows: ContractRow[] = [];
 	const held = new Map<string, ContractRow>();
-	const add = ({ role, text, edges }: DesignSeen, id: string) => {
-		const key = `${role ?? ''}|${fold(text)}`;
+	const inside = (text: DesignBox, { edges: [left, top, right, bottom] }: DesignSeen) =>
+		text.x >= left - 2 &&
+		text.y >= top - 2 &&
+		text.x + text.width <= right + 2 &&
+		text.y + text.height <= bottom + 2;
+	const label = ({ text, edges }: DesignSeen) =>
+		sight.controls.some((own) => fold(own.text) === fold(text) && inside(boxOf(edges), own));
+	const add = (seen: DesignSeen, id: string) => {
+		const { role, text, edges } = seen;
+		const key = `${role ?? (label(seen) ? '=' : '')}|${fold(text)}`;
 		const first = held.get(key);
 		// A badge drawn twice is one row shown twice: the build shows it as often.
 		if (first && !role) first.times = (first.times ?? 1) + 1;
@@ -84,11 +93,6 @@ export function phoneRows(sight: DesignSight): ContractRow[] {
 		held.set(key, rows.at(-1)!);
 	};
 	sight.texts.forEach((seen, index) => add(seen, `p${index + 1}`));
-	const inside = (text: DesignBox, { edges: [left, top, right, bottom] }: DesignSeen) =>
-		text.x >= left - 2 &&
-		text.y >= top - 2 &&
-		text.x + text.width <= right + 2 &&
-		text.y + text.height <= bottom + 2;
 	sight.controls.forEach((seen, index) => {
 		const drawn = rows.find(
 			(row) => row.kind === 'text' && fold(row.value) === fold(seen.text) && inside(row.box, seen)

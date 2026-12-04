@@ -88,3 +88,35 @@ export function fixedContent(
 	);
 	return [...kept, ...labels];
 }
+
+/**
+ * Pure: the swapped props whose change the swap render does not show. Props that share one
+ * example value cannot be told apart in the example render: the value was shown `times` times
+ * there, so at most that many of them must show their change, and one that is hidden at this
+ * screen size is not asked for. Without the count every prop must, as before.
+ */
+export function unshownSwaps(
+	markers: PropMarker[],
+	after: string[],
+	times: Map<string, number | undefined>,
+	viewport: string
+): RowFailure[] {
+	const sharing = new Map<string, number[]>();
+	markers.forEach(({ value }, at) => sharing.set(value, [...(sharing.get(value) ?? []), at]));
+	return [...sharing.values()].flatMap((group) => {
+		const unseen = group.filter((at) => !after[at]).map((at) => markers[at]);
+		const shown = times.get(markers[group[0]].path) ?? group.length;
+		const owed = Math.min(group.length, shown) - (group.length - unseen.length);
+		if (owed <= 0) return [];
+		// Fewer are owed than are unseen: any of them could be the one, so they are named together.
+		const told = owed < unseen.length ? [unseen] : unseen.map((one) => [one]);
+		return told.map((props): RowFailure => {
+			const paths = props.map((prop) => prop.path).join(' or ');
+			return {
+				...{ row: props[0].path, check: 'swap', viewport },
+				expected: `the value passed as ${paths} is shown (the example "${props[0].value}" was)`,
+				seen: `the changed value of ${paths} is not visible`
+			};
+		});
+	});
+}
