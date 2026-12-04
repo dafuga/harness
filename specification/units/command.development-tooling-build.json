@@ -721,6 +721,7 @@
 			"lineOwnTexts",
 			"fixedContent",
 			"unshownSwaps",
+			"ownShowings",
 			"workerTestArgv",
 			"declaredProps",
 			"previewBuild",
@@ -4966,6 +4967,18 @@
 				"type": "string",
 				"required": true,
 				"description": "The size of that render, as width x height."
+			},
+			{
+				"name": "ownShowings.leaves",
+				"type": "PropLeaf[]",
+				"required": true,
+				"description": "Every text and number of the example props, each with its path."
+			},
+			{
+				"name": "ownShowings.times",
+				"type": "(number | undefined)[]",
+				"required": true,
+				"description": "How many times the example render showed each of those values, in the same order; undefined where the page did not count."
 			},
 			{
 				"name": "workerTestArgv.test",
@@ -14352,6 +14365,32 @@
 						"name": "unshownSwaps",
 						"type": "RowFailure[]",
 						"description": "A swap failure for each prop that owes a change the render does not show; props that share one example value owe only as many changes as the value was shown, and are named together when any of them could be the one."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "ownShowings",
+				"inputs": [
+					{
+						"name": "ownShowings.leaves",
+						"type": "PropLeaf[]",
+						"required": true,
+						"description": "Every text and number of the example props, each with its path."
+					},
+					{
+						"name": "ownShowings.times",
+						"type": "(number | undefined)[]",
+						"required": true,
+						"description": "How many times the example render showed each of those values, in the same order; undefined where the page did not count."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownShowings",
+						"type": "Map<string, number | undefined>",
+						"description": "By prop path, the times its value is shown by itself: the times seen, less those inside a longer example value that holds it as whole words."
 					}
 				],
 				"errors": [],
