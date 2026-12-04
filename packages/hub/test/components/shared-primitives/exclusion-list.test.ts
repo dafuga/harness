@@ -1,6 +1,8 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import ExclusionList from '../../../src/components/shared-primitives/ExclusionList.svelte';
+import ExclusionList, {
+	example
+} from '../../../src/components/shared-primitives/ExclusionList.svelte';
 
 /** The text a person reads in the rendered markup. */
 const visibleText = (body: string) =>
@@ -10,7 +12,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('ExclusionList shows its design', () => {
-	const { body } = render(ExclusionList, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('ExclusionList lists each row text from its props', () => {
+	const exampleRender = render(ExclusionList, { props: example });
+	const otherRender = render(ExclusionList, {
+		props: { rows: [{ text: 'Calls' }, { text: 'Weekends' }] }
+	});
+
+	expect(visibleText(exampleRender.body)).toBe('Email and SMS Quiet hours');
+	expect(visibleText(otherRender.body)).toBe('Calls Weekends');
 });
