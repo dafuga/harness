@@ -6,14 +6,13 @@ export const homeHtml = `<!doctype html><html><head><meta name="artboard-size" c
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{width:1440px;height:900px;position:relative;background:#f8f7f3}
 aside.sidebar{position:absolute;left:0;top:0;width:220px;height:900px;background:#f3f1eb;border-right:1px solid #ddd;padding:16px}
-header.topbar{position:absolute;left:220px;top:0;width:1220px;height:60px;background:#fff;border-bottom:1px solid #ddd;display:flex;align-items:center;padding:0 24px}
-main.content{position:absolute;left:220px;top:60px;width:1220px;height:840px;padding:24px}
-section.summary{background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;width:420px}
+header.topbar{height:60px;background:#fff;border-bottom:1px solid #ddd;display:flex;align-items:center;padding:0 24px}
+main.content{position:absolute;left:220px;top:0;width:1220px;height:900px}
+section.summary{background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;margin:24px;width:420px}
 span.badge{display:inline-block;padding:4px 10px;border-radius:12px;background:#fde;color:#912;font-size:13px}
 </style></head><body>
 <aside class="sidebar"><div>Harness Hub</div><nav><a href="#home">Home</a><a href="#tasks">Tasks</a><a href="#lists">Lists</a></nav></aside>
-<header class="topbar"><h1>Home</h1><span class="badge">3 need you</span></header>
-<main class="content"><section class="summary"><h2>Needs you</h2><p>Review open items</p></section></main>
+<main class="content"><header class="topbar"><h1>Home</h1><span class="badge">3 need you</span></header><section class="summary"><h2>Needs you</h2><p>Review open items</p></section></main>
 </body></html>`;
 
 export const homePhoneHtml = `<!doctype html><html><head><meta name="artboard-size" content="390x844"><style>
