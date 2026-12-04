@@ -1,0 +1,69 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-home-summary-tiles",
+	"kind": "component",
+	"title": "HubHomeSummaryTiles",
+	"responsibility": "Owns the HubHomeSummaryTiles Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/planning-collaboration/HubHomeSummaryTiles.svelte"],
+		"symbols": ["HubHomeSummaryTiles"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubHomeSummaryTiles.label",
+				"type": "string",
+				"required": false,
+				"default": "HubHomeSummaryTiles"
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubHomeSummaryTiles",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubHomeSummaryTiles.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubHomeSummaryTiles.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
