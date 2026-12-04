@@ -1,6 +1,8 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import CloseIconButton from '../../../src/components/shared-primitives/CloseIconButton.svelte';
+import CloseIconButton, {
+	example
+} from '../../../src/components/shared-primitives/CloseIconButton.svelte';
 
 /** The text a person reads in the rendered markup. */
 const visibleText = (body: string) =>
@@ -10,7 +12,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('CloseIconButton shows its design', () => {
-	const { body } = render(CloseIconButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('CloseIconButton draws no visible text and names its control from props', () => {
+	const exampleRender = render(CloseIconButton, { props: example });
+	const otherRender = render(CloseIconButton, { props: { label: 'Dismiss' } });
+
+	expect(visibleText(exampleRender.body)).toBe('');
+	expect(visibleText(otherRender.body)).toBe('');
+	expect(exampleRender.body).toContain('aria-label="Close"');
+	expect(otherRender.body).toContain('aria-label="Dismiss"');
 });
