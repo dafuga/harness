@@ -19,7 +19,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/DialogFrame.svelte"],
-		"symbols": ["DialogFrame", "example", "DialogFrame.scheduledActions"]
+		"symbols": ["DialogFrame", "example", "examples", "DialogFrame.scheduledActions"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -64,6 +64,12 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Optional accessible name for the fallback Close button."
+			},
+			{
+				"name": "DialogFrame.variant",
+				"type": "'notification-settings'",
+				"required": false,
+				"default": "undefined (omitted)"
 			},
 			{
 				"name": "DialogFrame.children",
