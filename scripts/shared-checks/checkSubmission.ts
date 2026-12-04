@@ -8,9 +8,13 @@ import { checkCommit, checkRepository, pinCandidate, unpinCandidate } from './ch
 import { CheckQueue, sharedCheckHome } from './checkQueue';
 import { workCheckQueue } from './checkWorker';
 import { fluoraCheckIds } from './fluoraCheckPlan';
-import type { CheckRequest, CheckWorkerDependencies } from './sharedCheck.types';
+import type { CheckRequest, CheckResult, CheckWorkerDependencies } from './sharedCheck.types';
 
-export function queueCheckRequest(queue: CheckQueue, request: CheckRequest, supersede?: string) {
+export function queueCheckRequest(
+	queue: CheckQueue,
+	request: CheckRequest,
+	supersede?: string
+): string {
 	pinCandidate(request);
 	let id: string;
 	try {
@@ -28,7 +32,7 @@ export async function waitForCheck(
 	note: CheckWorkerDependencies['note'],
 	signal: AbortSignal,
 	id?: string
-) {
+): Promise<CheckResult | undefined> {
 	const { executeCandidate } = await import('./checkExecution');
 	while (!signal.aborted) {
 		await workCheckQueue(queue, {
@@ -48,7 +52,7 @@ export async function runFluoraLandingCheck(
 	item: string,
 	head: string,
 	signal: AbortSignal
-) {
+): Promise<string> {
 	const queue = new CheckQueue(sharedCheckHome);
 	try {
 		const request: CheckRequest = {
