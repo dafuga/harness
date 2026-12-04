@@ -47,14 +47,14 @@ Look, read from the approved design by script and judged by the shared tester:
 - text "in 1h" (e218): background var(--hx-color-primary-soft)
 - one box (e190) around the 39 rows from text "Work in progress" (e193) to text "Thu" (e258)
 - one box (e203) around the 33 rows from text "Approve the Nudge production window" (e206) to text "Thu" (e258)
-- icon beside "Work in progress 12 tasks across 6 projects" (e196): <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg>
+- icon beside "Work in progress 12 tasks across 6 projects" (e196): <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg>; 14x14px; colour var(--hx-color-text-dialog) = #1a2330
 - 18px text: "Work in progress"
 - 13px text: "Approve the Nudge production ...", "Nudge real-call tests on staging", "Replay spoke queues after hub...", "Hub home redesign mockups", "Morning brief template refresh", "Tunnel health check" and 5 more
 - 12px text: "Soonest first", "By project", "Show done", "12 tasks across 6 projects"
 - 11px text: "Nudge · Chief of Staff · Need...", "overdue 20m", "Nudge · Grok Bot · In progress", "in 25m", "Tracker · Tracker keeper · In...", "in 1h" and 16 more
 - button "×" (e195): its box is drawn 32x32px
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
 - text "Tue" (e248): 40x19px, background rgb(227,230,235), radius pill, padding 3px 9px 3px 9px, text rgb(68,77,88) 11px bold
@@ -81,6 +81,7 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-color-primary-soft) = #fcf2d4 (board #f1e9cf)
 - text: var(--hx-color-primary-ink) = #6b4a00 (board #8a6a10)
 - background: var(--hx-color-chip-grey) = #e3e6eb (board #e3e6ea)
+- icon: var(--hx-color-text-dialog) = #1a2330
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1060: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
 - text "Work in progress" (p1) at 16,34, 193x24px
