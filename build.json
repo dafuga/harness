@@ -3270,7 +3270,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.15518082361666666,
   "taskBuild": {
@@ -3391,7 +3391,10 @@
         "task": "build-4zc4q8wt49-text-input",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-text-input",
+        "registered": "0b17c570ba2f14471805485e2f9f13f6f739a3e8",
+        "scaffold": "atomic"
       },
       {
         "name": "Primary action button",
@@ -3486,6 +3489,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
