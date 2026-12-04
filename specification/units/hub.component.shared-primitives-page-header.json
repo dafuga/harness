@@ -20,6 +20,7 @@
 			"hub.component.shared-primitives-page-header-page-styles",
 			"hub.component.shared-primitives-page-header-plans-dialog-styles",
 			"hub.component.shared-primitives-page-header-toolbar",
+			"hub.component.shared-primitives-page-header-view-spec-styles",
 			"hub.component.shared-primitives-schedule-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h1",
@@ -216,6 +217,11 @@
 		},
 		{
 			"unit": "hub.component.shared-primitives-page-header-toolbar",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-view-spec-styles",
 			"via": "import",
 			"origin": "derived"
 		},
