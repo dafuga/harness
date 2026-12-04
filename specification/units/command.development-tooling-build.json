@@ -88,6 +88,11 @@
 			"src/commands/development-tooling/build-command/designPlanProposal.types.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.types.ts",
+			"src/commands/development-tooling/build-command/eyeRejudge.ts",
+			"src/commands/development-tooling/build-command/eyeRejudge.types.ts",
+			"src/commands/development-tooling/build-command/eyeRejudgeCommand.ts",
+			"src/commands/development-tooling/build-command/eyeRejudgeSheet.ts",
+			"src/commands/development-tooling/build-command/eyeRejudgeTable.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
 			"src/commands/development-tooling/build-command/landBuiltParts.ts",
@@ -109,6 +114,14 @@
 			"src/commands/development-tooling/build-command/part-tester/lookHue.ts",
 			"src/commands/development-tooling/build-command/part-tester/partBeside.ts",
 			"src/commands/development-tooling/build-command/part-tester/partControls.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeCache.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeKinds.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeLines.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeMock.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeModel.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyePrompt.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeReview.types.ts",
+			"src/commands/development-tooling/build-command/part-tester/partEyeTier.ts",
 			"src/commands/development-tooling/build-command/part-tester/partIcon.ts",
 			"src/commands/development-tooling/build-command/part-tester/partIcon.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partIconChecks.ts",
@@ -185,6 +198,7 @@
 			"designTree",
 			"buildInventory",
 			"fixBuildJudge",
+			"forgetVerdict",
 			"judgeVerdict",
 			"lostChild",
 			"relaunched",
@@ -387,6 +401,21 @@
 			"runDesignStages",
 			"BoardDesign",
 			"BoardDesign",
+			"rejudgeBundle",
+			"rejudgeBundles",
+			"RejudgeOutcome",
+			"RejudgeRow",
+			"RejudgeTotals",
+			"EyeRejudgeOptions",
+			"RejudgePlace",
+			"RejudgeResults",
+			"runEyeRejudge",
+			"registerEyeReview",
+			"flipSheet",
+			"rejudgeTable",
+			"rejudgeTotals",
+			"rejudgeTotalsLine",
+			"rejudgeReviewerLine",
 			"generateDesignPlan",
 			"designResult",
 			"Design",
@@ -524,6 +553,49 @@
 			"clippedEdges",
 			"boxesHidden",
 			"textHidden",
+			"eyeReviewKey",
+			"keptEyeAnswer",
+			"keepEyeAnswer",
+			"isVisualRow",
+			"offPictureRows",
+			"rowKinds",
+			"eyeVerdictWord",
+			"eyeByWords",
+			"eyeReviewLine",
+			"toleratedNote",
+			"eyeNotRunStart",
+			"eyeNotRunNote",
+			"isEyeNote",
+			"toleratedHead",
+			"eyeSummary",
+			"eyeMockSwitch",
+			"mockEyeReviewer",
+			"eyeReviewAsked",
+			"eyeReviewerFrom",
+			"defaultEyeModel",
+			"eyeModelChoice",
+			"buildEyeModel",
+			"modelEyeReviewer",
+			"eyeAnswerSchema",
+			"eyeRowLines",
+			"eyePrompt",
+			"readEyeAnswer",
+			"EyeVerdict",
+			"EyePair",
+			"EyeAnswer",
+			"EyeReply",
+			"EyeModel",
+			"EyeReviewer",
+			"EyeBy",
+			"EyeReview",
+			"EyePorts",
+			"EyeOutcome",
+			"EyeAsk",
+			"EyeLimits",
+			"EyeFlags",
+			"EyeChoice",
+			"settleEyeReview",
+			"eyeTier",
 			"seenTexts",
 			"valuePattern",
 			"findText",
@@ -859,6 +931,18 @@
 				"required": false,
 				"default": "process.env",
 				"description": "Environment read for the Chromium library folder and passed to child commands. Defaults to process.env."
+			},
+			{
+				"name": "forgetVerdict.judge",
+				"type": "BuildJudge",
+				"required": true,
+				"description": "The fixed judge of the build: where the tester leaves its reports."
+			},
+			{
+				"name": "forgetVerdict.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The part whose report from an earlier build of the same plan run is dropped."
 			},
 			{
 				"name": "judgeVerdict.judge",
@@ -2317,6 +2401,103 @@
 				"description": "Rendered library sheets offered as reusable components."
 			},
 			{
+				"name": "rejudgeBundle.folder",
+				"type": "string",
+				"required": true,
+				"description": "Evidence bundle folder holding design.png, built.png and verdict.json."
+			},
+			{
+				"name": "rejudgeBundle.ports",
+				"type": "EyePorts",
+				"required": true,
+				"description": "The reviewer and the folder of kept answers."
+			},
+			{
+				"name": "rejudgeBundles.folders",
+				"type": "string[]",
+				"required": true,
+				"description": "Evidence bundle folders, judged in the order given so a budget is spent in that order."
+			},
+			{
+				"name": "rejudgeBundles.ports",
+				"type": "EyePorts",
+				"required": true,
+				"description": "The reviewer and the folder of kept answers."
+			},
+			{
+				"name": "runEyeRejudge.folders",
+				"type": "string[]",
+				"required": true,
+				"description": "Evidence bundle folders to re-judge; at least one."
+			},
+			{
+				"name": "runEyeRejudge.options",
+				"type": "EyeRejudgeOptions",
+				"required": true,
+				"description": "Output and cache folders, the reviewer model or a disputed re-review, rows, the budget in USD and mock mode."
+			},
+			{
+				"name": "runEyeRejudge.place",
+				"type": "RejudgePlace",
+				"required": false,
+				"default": "{ env: process.env, cwd: process.cwd() }",
+				"description": "Environment and working folder paths are resolved against. Defaults to the process environment and current directory."
+			},
+			{
+				"name": "registerEyeReview.build",
+				"type": "Command",
+				"required": true,
+				"description": "The build command that receives the eye-review subcommand."
+			},
+			{
+				"name": "flipSheet.rows",
+				"type": "RejudgeRow[]",
+				"required": true,
+				"description": "Re-judge rows; only those that flip to a pass are drawn."
+			},
+			{
+				"name": "rejudgeTable.rows",
+				"type": "RejudgeRow[]",
+				"required": true,
+				"description": "Re-judge rows, one bundle each."
+			},
+			{
+				"name": "rejudgeTotals.rows",
+				"type": "RejudgeRow[]",
+				"required": true,
+				"description": "Re-judge rows, one bundle each."
+			},
+			{
+				"name": "rejudgeTotalsLine.totals",
+				"type": "RejudgeTotals",
+				"required": true,
+				"description": "The totals of a re-judge."
+			},
+			{
+				"name": "rejudgeReviewerLine.model",
+				"type": "string",
+				"required": true,
+				"description": "The reviewing model."
+			},
+			{
+				"name": "rejudgeReviewerLine.effort",
+				"type": "string",
+				"required": true,
+				"description": "The effort it reviewed at."
+			},
+			{
+				"name": "rejudgeReviewerLine.mock",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "True when the fake reviewer decided."
+			},
+			{
+				"name": "rejudgeReviewerLine.totals",
+				"type": "RejudgeTotals",
+				"required": true,
+				"description": "The totals of a re-judge, for the paid count and cost."
+			},
+			{
 				"name": "generateDesignPlan.name",
 				"type": "string",
 				"required": true,
@@ -2781,6 +2962,333 @@
 				"required": false,
 				"default": [],
 				"description": "Loose texts, such as struck texts that are no row. Defaults to none."
+			},
+			{
+				"name": "eyeReviewKey.pair",
+				"type": "EyePair",
+				"required": true,
+				"description": "The design crop, the built picture and the failed tier-1 rows of one review."
+			},
+			{
+				"name": "eyeReviewKey.model",
+				"type": "string",
+				"required": true,
+				"description": "The reviewing model."
+			},
+			{
+				"name": "eyeReviewKey.effort",
+				"type": "string",
+				"required": true,
+				"description": "The effort it reviews at."
+			},
+			{
+				"name": "eyeReviewKey.rows",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "True when the reviewer is shown the rows; left out, the key is the blind review's."
+			},
+			{
+				"name": "keptEyeAnswer.folder",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Folder of kept answers; undefined keeps nothing."
+			},
+			{
+				"name": "keptEyeAnswer.key",
+				"type": "string",
+				"required": true,
+				"description": "The review key the answer was kept under."
+			},
+			{
+				"name": "keptEyeAnswer.shown",
+				"type": "number",
+				"required": false,
+				"default": "undefined",
+				"description": "The count of rows the reviewer was shown; left out for a blind review."
+			},
+			{
+				"name": "keepEyeAnswer.folder",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Folder of kept answers; undefined keeps nothing."
+			},
+			{
+				"name": "keepEyeAnswer.answer",
+				"type": "EyeAnswer",
+				"required": true,
+				"description": "The sound answer to keep."
+			},
+			{
+				"name": "keepEyeAnswer.by",
+				"type": "EyeBy",
+				"required": true,
+				"description": "Who gave it: key, model, effort, mock, rows and cost."
+			},
+			{
+				"name": "isVisualRow.failure",
+				"type": "RowFailure",
+				"required": true,
+				"description": "One failed tier-1 row."
+			},
+			{
+				"name": "offPictureRows.failures",
+				"type": "RowFailure[]",
+				"required": true,
+				"description": "The failed tier-1 rows of a part."
+			},
+			{
+				"name": "offPictureRows.screenshots",
+				"type": "unknown[]",
+				"required": false,
+				"default": [],
+				"description": "The render files of the part; their names give the screen widths it was pictured at."
+			},
+			{
+				"name": "rowKinds.rows",
+				"type": "RowFailure[]",
+				"required": true,
+				"description": "Failed tier-1 rows."
+			},
+			{
+				"name": "eyeVerdictWord.verdict",
+				"type": "EyeVerdict",
+				"required": true,
+				"description": "The reviewer's verdict."
+			},
+			{
+				"name": "eyeVerdictWord.mock",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "True when the fake decided."
+			},
+			{
+				"name": "eyeByWords.model",
+				"type": "string",
+				"required": true,
+				"description": "The reviewing model."
+			},
+			{
+				"name": "eyeByWords.effort",
+				"type": "string",
+				"required": true,
+				"description": "The effort it reviewed at."
+			},
+			{
+				"name": "eyeByWords.mock",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "True when the fake decided."
+			},
+			{
+				"name": "eyeByWords.cached",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "True when the answer was kept from an earlier review."
+			},
+			{
+				"name": "eyeByWords.rows",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "True when the reviewer was shown the rows."
+			},
+			{
+				"name": "eyeReviewLine.review",
+				"type": "EyeReview",
+				"required": true,
+				"description": "The eye review as the part report keeps it."
+			},
+			{
+				"name": "toleratedNote.row",
+				"type": "RowFailure",
+				"required": true,
+				"description": "The tier-1 row the review tolerated."
+			},
+			{
+				"name": "toleratedNote.passed",
+				"type": "boolean",
+				"required": true,
+				"description": "True when the whole part passed by the review."
+			},
+			{
+				"name": "eyeNotRunNote.why",
+				"type": "string",
+				"required": true,
+				"description": "Why the review did not run."
+			},
+			{
+				"name": "isEyeNote.note",
+				"type": "string",
+				"required": true,
+				"description": "One note of a part report."
+			},
+			{
+				"name": "toleratedHead.verdict",
+				"type": "PartReport[\"verdict\"]",
+				"required": true,
+				"description": "The part verdict."
+			},
+			{
+				"name": "toleratedHead.tolerated",
+				"type": "unknown[]",
+				"required": false,
+				"default": [],
+				"description": "The rows the eye review tolerated."
+			},
+			{
+				"name": "eyeSummary.verdict",
+				"type": "PartReport[\"verdict\"]",
+				"required": true,
+				"description": "The part verdict."
+			},
+			{
+				"name": "eyeSummary.eyeReview",
+				"type": "EyeReview | undefined",
+				"required": true,
+				"description": "The eye review kept in the report, if one ran."
+			},
+			{
+				"name": "eyeSummary.tolerated",
+				"type": "unknown[]",
+				"required": false,
+				"default": [],
+				"description": "The rows the eye review tolerated."
+			},
+			{
+				"name": "mockEyeReviewer.script",
+				"type": "string",
+				"required": true,
+				"description": "What the fake answers: real (also 1) or too-strict."
+			},
+			{
+				"name": "eyeReviewAsked.ask",
+				"type": "EyeAsk",
+				"required": true,
+				"description": "The reviewer a person asked for."
+			},
+			{
+				"name": "eyeReviewAsked.env",
+				"type": "Record<string, string | undefined>",
+				"required": true,
+				"description": "Environment read for the mock switch HARNESS_BUILD_MOCK_EYE."
+			},
+			{
+				"name": "eyeReviewerFrom.ask",
+				"type": "EyeAsk",
+				"required": true,
+				"description": "The reviewer a person asked for: model, disputed, mock and rows."
+			},
+			{
+				"name": "eyeReviewerFrom.env",
+				"type": "Record<string, string | undefined>",
+				"required": true,
+				"description": "Environment read for the mock switch and NODE_ENV."
+			},
+			{
+				"name": "eyeReviewerFrom.cwd",
+				"type": "string",
+				"required": true,
+				"description": "Working folder the model runner is started in."
+			},
+			{
+				"name": "eyeReviewerFrom.limits",
+				"type": "EyeLimits",
+				"required": false,
+				"default": "undefined",
+				"description": "Budget share and time one paid review may take."
+			},
+			{
+				"name": "eyeModelChoice.model",
+				"type": "string | undefined",
+				"required": true,
+				"description": "The reviewer as model[:effort]; Sonnet high when left out."
+			},
+			{
+				"name": "eyeModelChoice.disputed",
+				"type": "string | boolean | undefined",
+				"required": true,
+				"description": "Review with a stronger model: opus (also true) or fable."
+			},
+			{
+				"name": "buildEyeModel.asked",
+				"type": "string",
+				"required": false,
+				"default": "undefined",
+				"description": "The reviewer a build was started with, as model[:effort]."
+			},
+			{
+				"name": "modelEyeReviewer.cwd",
+				"type": "string",
+				"required": true,
+				"description": "Working folder the model runner is started in."
+			},
+			{
+				"name": "modelEyeReviewer.choice",
+				"type": "EyeModel",
+				"required": true,
+				"description": "Model, effort and whether the rows are shown."
+			},
+			{
+				"name": "modelEyeReviewer.limits",
+				"type": "EyeLimits",
+				"required": false,
+				"default": {},
+				"description": "Budget share and time one paid review may take; USD 0.5 and 150 s unless given."
+			},
+			{
+				"name": "eyeRowLines.rows",
+				"type": "RowFailure[]",
+				"required": true,
+				"description": "Failed tier-1 rows."
+			},
+			{
+				"name": "eyePrompt.rows",
+				"type": "RowFailure[]",
+				"required": false,
+				"default": "undefined",
+				"description": "Failed tier-1 rows to show as claims; left out, the instruction is blind."
+			},
+			{
+				"name": "readEyeAnswer.data",
+				"type": "unknown",
+				"required": true,
+				"description": "The reviewer's raw reply."
+			},
+			{
+				"name": "readEyeAnswer.shown",
+				"type": "number",
+				"required": false,
+				"default": "undefined",
+				"description": "The count of rows the reviewer was shown; left out for a blind review, whose real verdict holds every row."
+			},
+			{
+				"name": "settleEyeReview.report",
+				"type": "PartReport",
+				"required": true,
+				"description": "The part report as tier 1 left it; the eye review writes its verdict into it."
+			},
+			{
+				"name": "settleEyeReview.answer",
+				"type": "EyeAnswer",
+				"required": true,
+				"description": "The sound answer of the reviewer."
+			},
+			{
+				"name": "settleEyeReview.by",
+				"type": "EyeBy",
+				"required": true,
+				"description": "Who gave it and what it cost."
+			},
+			{
+				"name": "eyeTier.report",
+				"type": "PartReport",
+				"required": true,
+				"description": "The part report as tier 1 left it; the eye review writes its verdict into it."
+			},
+			{
+				"name": "eyeTier.ports",
+				"type": "EyePorts",
+				"required": true,
+				"description": "The reviewer, the folder of kept answers and, for a re-judge, the bundle's own picture pair."
 			},
 			{
 				"name": "iconLook.svg",
@@ -3361,7 +3869,7 @@
 				"name": "partTesterCheck.argv",
 				"type": "string[]",
 				"required": true,
-				"description": "Check arguments: --part, --target, --rows, --hash, --test, --uses, --selftest."
+				"description": "Check arguments: --part, --target, --rows, --hash, --test, --uses, --selftest, --eye-model, --eye-disputed."
 			},
 			{
 				"name": "partTesterCheck.repo",
@@ -3753,6 +4261,11 @@
 				"name": "Storage or parse failure",
 				"type": "thrown",
 				"description": "An unknown fixture scenario, a file read or link failure, or an unreadable JSON snapshot interrupts execution."
+			},
+			{
+				"name": "RangeError",
+				"type": "thrown",
+				"description": "The eye reviewer asked for is not a Claude model the build can call, or the disputed reviewer is neither opus nor fable. The build command reports it as an ExpectedCliError; a part check lets the tier-1 fail stand."
 			}
 		],
 		"errorStatus": "declared",
@@ -4445,6 +4958,32 @@
 						"description": "A plan file that is not JSON, a rows or fact file that cannot be written, or a failed Git commit of them."
 					}
 				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "forgetVerdict",
+				"inputs": [
+					{
+						"name": "forgetVerdict.judge",
+						"type": "BuildJudge",
+						"required": true,
+						"description": "The fixed judge of the build: where the tester leaves its reports."
+					},
+					{
+						"name": "forgetVerdict.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The part whose report from an earlier build of the same plan run is dropped."
+					}
+				],
+				"outputs": [
+					{
+						"name": "forgetVerdict",
+						"type": "Promise<void>",
+						"description": "Resolves once the stored report is gone, also when there was none; the pictures stay."
+					}
+				],
+				"errors": [],
 				"errorStatus": "declared"
 			},
 			{
@@ -7555,6 +8094,235 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "rejudgeBundle",
+				"inputs": [
+					{
+						"name": "rejudgeBundle.folder",
+						"type": "string",
+						"required": true,
+						"description": "Evidence bundle folder holding design.png, built.png and verdict.json."
+					},
+					{
+						"name": "rejudgeBundle.ports",
+						"type": "EyePorts",
+						"required": true,
+						"description": "The reviewer and the folder of kept answers."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rejudgeBundle",
+						"type": "Promise<RejudgeRow>",
+						"description": "One table row: the part, its tier-1 rows by kind, the outcome (real, too-strict or not-reviewable) and the reason. Never rejects: an unreadable bundle is a not-reviewable row."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rejudgeBundles",
+				"inputs": [
+					{
+						"name": "rejudgeBundles.folders",
+						"type": "string[]",
+						"required": true,
+						"description": "Evidence bundle folders, judged in the order given so a budget is spent in that order."
+					},
+					{
+						"name": "rejudgeBundles.ports",
+						"type": "EyePorts",
+						"required": true,
+						"description": "The reviewer and the folder of kept answers."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rejudgeBundles",
+						"type": "Promise<RejudgeRow[]>",
+						"description": "One row per bundle, in the order given."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runEyeRejudge",
+				"inputs": [
+					{
+						"name": "runEyeRejudge.folders",
+						"type": "string[]",
+						"required": true,
+						"description": "Evidence bundle folders to re-judge; at least one."
+					},
+					{
+						"name": "runEyeRejudge.options",
+						"type": "EyeRejudgeOptions",
+						"required": true,
+						"description": "Output and cache folders, the reviewer model or a disputed re-review, rows, the budget in USD and mock mode."
+					},
+					{
+						"name": "runEyeRejudge.place",
+						"type": "RejudgePlace",
+						"required": false,
+						"default": "{ env: process.env, cwd: process.cwd() }",
+						"description": "Environment and working folder paths are resolved against. Defaults to the process environment and current directory."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runEyeRejudge",
+						"type": "Promise<string>",
+						"description": "The printed table with the totals line, the reviewer line and the paths of results.json and flips.html, both written to the output folder."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "No bundle folder was given, the budget is not a positive number, or the reviewer model is not one the build can call."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "registerEyeReview",
+				"inputs": [
+					{
+						"name": "registerEyeReview.build",
+						"type": "Command",
+						"required": true,
+						"description": "The build command that receives the eye-review subcommand."
+					}
+				],
+				"outputs": [
+					{
+						"name": "registerEyeReview",
+						"type": "void",
+						"description": "Mounts harness build eye-review <bundles...> with its --out, --cache, --model, --disputed, --rows, --budget-usd and --mock options."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "flipSheet",
+				"inputs": [
+					{
+						"name": "flipSheet.rows",
+						"type": "RejudgeRow[]",
+						"required": true,
+						"description": "Re-judge rows; only those that flip to a pass are drawn."
+					}
+				],
+				"outputs": [
+					{
+						"name": "flipSheet",
+						"type": "Promise<string>",
+						"description": "One HTML page: a band per flipped part, its design crop beside its built picture under the reason."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rejudgeTable",
+				"inputs": [
+					{
+						"name": "rejudgeTable.rows",
+						"type": "RejudgeRow[]",
+						"required": true,
+						"description": "Re-judge rows, one bundle each."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rejudgeTable",
+						"type": "string",
+						"description": "Markdown table: part, tier-1 rows by kind, eye verdict and reason."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rejudgeTotals",
+				"inputs": [
+					{
+						"name": "rejudgeTotals.rows",
+						"type": "RejudgeRow[]",
+						"required": true,
+						"description": "Re-judge rows, one bundle each."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rejudgeTotals",
+						"type": "RejudgeTotals",
+						"description": "Counts of fails that stay, fails that flip and bundles not reviewable, with the reviews paid in this run and their cost in USD."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rejudgeTotalsLine",
+				"inputs": [
+					{
+						"name": "rejudgeTotalsLine.totals",
+						"type": "RejudgeTotals",
+						"required": true,
+						"description": "The totals of a re-judge."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rejudgeTotalsLine",
+						"type": "string",
+						"description": "The totals as one sentence."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rejudgeReviewerLine",
+				"inputs": [
+					{
+						"name": "rejudgeReviewerLine.model",
+						"type": "string",
+						"required": true,
+						"description": "The reviewing model."
+					},
+					{
+						"name": "rejudgeReviewerLine.effort",
+						"type": "string",
+						"required": true,
+						"description": "The effort it reviewed at."
+					},
+					{
+						"name": "rejudgeReviewerLine.mock",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "True when the fake reviewer decided."
+					},
+					{
+						"name": "rejudgeReviewerLine.totals",
+						"type": "RejudgeTotals",
+						"required": true,
+						"description": "The totals of a re-judge, for the paid count and cost."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rejudgeReviewerLine",
+						"type": "string",
+						"description": "Who reviewed and what it cost, or MOCK when no model was called."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "generateDesignPlan",
 				"inputs": [
 					{
@@ -8616,6 +9384,718 @@
 						"name": "designSight",
 						"type": "DesignSight",
 						"description": "The approved artboard's visible texts and controls with edges, without those another layer covers."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeReviewKey",
+				"inputs": [
+					{
+						"name": "eyeReviewKey.pair",
+						"type": "EyePair",
+						"required": true,
+						"description": "The design crop, the built picture and the failed tier-1 rows of one review."
+					},
+					{
+						"name": "eyeReviewKey.model",
+						"type": "string",
+						"required": true,
+						"description": "The reviewing model."
+					},
+					{
+						"name": "eyeReviewKey.effort",
+						"type": "string",
+						"required": true,
+						"description": "The effort it reviews at."
+					},
+					{
+						"name": "eyeReviewKey.rows",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "True when the reviewer is shown the rows; left out, the key is the blind review's."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeReviewKey",
+						"type": "string",
+						"description": "SHA-256 hex over both pictures, the row lines, the instruction and model:effort, each hashed with its length."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "keptEyeAnswer",
+				"inputs": [
+					{
+						"name": "keptEyeAnswer.folder",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Folder of kept answers; undefined keeps nothing."
+					},
+					{
+						"name": "keptEyeAnswer.key",
+						"type": "string",
+						"required": true,
+						"description": "The review key the answer was kept under."
+					},
+					{
+						"name": "keptEyeAnswer.shown",
+						"type": "number",
+						"required": false,
+						"default": "undefined",
+						"description": "The count of rows the reviewer was shown; left out for a blind review."
+					}
+				],
+				"outputs": [
+					{
+						"name": "keptEyeAnswer",
+						"type": "Promise<EyeAnswer | undefined>",
+						"description": "The kept answer, or undefined when none is kept or the file is not a sound answer."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "keepEyeAnswer",
+				"inputs": [
+					{
+						"name": "keepEyeAnswer.folder",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Folder of kept answers; undefined keeps nothing."
+					},
+					{
+						"name": "keepEyeAnswer.answer",
+						"type": "EyeAnswer",
+						"required": true,
+						"description": "The sound answer to keep."
+					},
+					{
+						"name": "keepEyeAnswer.by",
+						"type": "EyeBy",
+						"required": true,
+						"description": "Who gave it: key, model, effort, mock, rows and cost."
+					}
+				],
+				"outputs": [
+					{
+						"name": "keepEyeAnswer",
+						"type": "Promise<void>",
+						"description": "Resolves once <key>.json is written."
+					}
+				],
+				"errors": [
+					{
+						"name": "File system failure",
+						"type": "propagated",
+						"description": "The cache folder or file cannot be written; the caller treats it as a second review later, never as a lost verdict."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "isVisualRow",
+				"inputs": [
+					{
+						"name": "isVisualRow.failure",
+						"type": "RowFailure",
+						"required": true,
+						"description": "One failed tier-1 row."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isVisualRow",
+						"type": "boolean",
+						"description": "True when a person can judge the row from the two pictures: a picture, style, look, surface, beside, order, phone or example row that was read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "offPictureRows",
+				"inputs": [
+					{
+						"name": "offPictureRows.failures",
+						"type": "RowFailure[]",
+						"required": true,
+						"description": "The failed tier-1 rows of a part."
+					},
+					{
+						"name": "offPictureRows.screenshots",
+						"type": "unknown[]",
+						"required": false,
+						"default": [],
+						"description": "The render files of the part; their names give the screen widths it was pictured at."
+					}
+				],
+				"outputs": [
+					{
+						"name": "offPictureRows",
+						"type": "RowFailure[]",
+						"description": "The rows measured at a narrower screen than the picture pair, which the pictures cannot show."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "rowKinds",
+				"inputs": [
+					{
+						"name": "rowKinds.rows",
+						"type": "RowFailure[]",
+						"required": true,
+						"description": "Failed tier-1 rows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rowKinds",
+						"type": "string",
+						"description": "The rows counted by check in first-seen order, such as \"1 look, 2 picture\"."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeVerdictWord",
+				"inputs": [
+					{
+						"name": "eyeVerdictWord.verdict",
+						"type": "EyeVerdict",
+						"required": true,
+						"description": "The reviewer's verdict."
+					},
+					{
+						"name": "eyeVerdictWord.mock",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "True when the fake decided."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeVerdictWord",
+						"type": "string",
+						"description": "REAL or TOO STRICT, led by MOCK for the fake."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeByWords",
+				"inputs": [
+					{
+						"name": "eyeByWords.model",
+						"type": "string",
+						"required": true,
+						"description": "The reviewing model."
+					},
+					{
+						"name": "eyeByWords.effort",
+						"type": "string",
+						"required": true,
+						"description": "The effort it reviewed at."
+					},
+					{
+						"name": "eyeByWords.mock",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "True when the fake decided."
+					},
+					{
+						"name": "eyeByWords.cached",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "True when the answer was kept from an earlier review."
+					},
+					{
+						"name": "eyeByWords.rows",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "True when the reviewer was shown the rows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeByWords",
+						"type": "string",
+						"description": "Who decided, in words: model and effort, shown the rows, kept answer, or the fake."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeReviewLine",
+				"inputs": [
+					{
+						"name": "eyeReviewLine.review",
+						"type": "EyeReview",
+						"required": true,
+						"description": "The eye review as the part report keeps it."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeReviewLine",
+						"type": "string",
+						"description": "One line: verdict, who decided and the reason to act on."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "toleratedNote",
+				"inputs": [
+					{
+						"name": "toleratedNote.row",
+						"type": "RowFailure",
+						"required": true,
+						"description": "The tier-1 row the review tolerated."
+					},
+					{
+						"name": "toleratedNote.passed",
+						"type": "boolean",
+						"required": true,
+						"description": "True when the whole part passed by the review."
+					}
+				],
+				"outputs": [
+					{
+						"name": "toleratedNote",
+						"type": "string",
+						"description": "The note the worker and the receipt read for a tolerated row."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeNotRunNote",
+				"inputs": [
+					{
+						"name": "eyeNotRunNote.why",
+						"type": "string",
+						"required": true,
+						"description": "Why the review did not run."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeNotRunNote",
+						"type": "string",
+						"description": "The note saying so and that the tier-1 fail stands."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "isEyeNote",
+				"inputs": [
+					{
+						"name": "isEyeNote.note",
+						"type": "string",
+						"required": true,
+						"description": "One note of a part report."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isEyeNote",
+						"type": "boolean",
+						"description": "True for a note the eye review wrote; a re-judge starts again without them."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "toleratedHead",
+				"inputs": [
+					{
+						"name": "toleratedHead.verdict",
+						"type": "PartReport[\"verdict\"]",
+						"required": true,
+						"description": "The part verdict."
+					},
+					{
+						"name": "toleratedHead.tolerated",
+						"type": "unknown[]",
+						"required": false,
+						"default": [],
+						"description": "The rows the eye review tolerated."
+					}
+				],
+				"outputs": [
+					{
+						"name": "toleratedHead",
+						"type": "string",
+						"description": "What the head of a passed verdict adds when the pass is the eye review's; empty otherwise."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeSummary",
+				"inputs": [
+					{
+						"name": "eyeSummary.verdict",
+						"type": "PartReport[\"verdict\"]",
+						"required": true,
+						"description": "The part verdict."
+					},
+					{
+						"name": "eyeSummary.eyeReview",
+						"type": "EyeReview | undefined",
+						"required": true,
+						"description": "The eye review kept in the report, if one ran."
+					},
+					{
+						"name": "eyeSummary.tolerated",
+						"type": "unknown[]",
+						"required": false,
+						"default": [],
+						"description": "The rows the eye review tolerated."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeSummary",
+						"type": "string",
+						"description": "What the receipt line adds: a tolerated pass with its reason, or why the fail is real; empty without a review."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "mockEyeReviewer",
+				"inputs": [
+					{
+						"name": "mockEyeReviewer.script",
+						"type": "string",
+						"required": true,
+						"description": "What the fake answers: real (also 1) or too-strict."
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockEyeReviewer",
+						"type": "EyeReviewer",
+						"description": "The deterministic fake reviewer at no cost; its review rejects for a script it does not know."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeReviewAsked",
+				"inputs": [
+					{
+						"name": "eyeReviewAsked.ask",
+						"type": "EyeAsk",
+						"required": true,
+						"description": "The reviewer a person asked for."
+					},
+					{
+						"name": "eyeReviewAsked.env",
+						"type": "Record<string, string | undefined>",
+						"required": true,
+						"description": "Environment read for the mock switch HARNESS_BUILD_MOCK_EYE."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeReviewAsked",
+						"type": "boolean",
+						"description": "True when the check names a reviewer or mock mode is on; otherwise the verdict is tier 1 alone."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeReviewerFrom",
+				"inputs": [
+					{
+						"name": "eyeReviewerFrom.ask",
+						"type": "EyeAsk",
+						"required": true,
+						"description": "The reviewer a person asked for: model, disputed, mock and rows."
+					},
+					{
+						"name": "eyeReviewerFrom.env",
+						"type": "Record<string, string | undefined>",
+						"required": true,
+						"description": "Environment read for the mock switch and NODE_ENV."
+					},
+					{
+						"name": "eyeReviewerFrom.cwd",
+						"type": "string",
+						"required": true,
+						"description": "Working folder the model runner is started in."
+					},
+					{
+						"name": "eyeReviewerFrom.limits",
+						"type": "EyeLimits",
+						"required": false,
+						"default": "undefined",
+						"description": "Budget share and time one paid review may take."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeReviewerFrom",
+						"type": "EyeReviewer",
+						"description": "The fake in mock mode, else the model reviewer, blind unless rows was asked."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The fake reviewer was asked for in production."
+					},
+					{
+						"name": "RangeError",
+						"type": "thrown",
+						"description": "The model is not a Claude model the build can call, or the disputed model is neither opus nor fable."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeModelChoice",
+				"inputs": [
+					{
+						"name": "eyeModelChoice.model",
+						"type": "string | undefined",
+						"required": true,
+						"description": "The reviewer as model[:effort]; Sonnet high when left out."
+					},
+					{
+						"name": "eyeModelChoice.disputed",
+						"type": "string | boolean | undefined",
+						"required": true,
+						"description": "Review with a stronger model: opus (also true) or fable."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeModelChoice",
+						"type": "EyeModel",
+						"description": "The model and effort that review."
+					}
+				],
+				"errors": [
+					{
+						"name": "RangeError",
+						"type": "thrown",
+						"description": "The model is not a Claude model, or the disputed model is neither opus nor fable."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildEyeModel",
+				"inputs": [
+					{
+						"name": "buildEyeModel.asked",
+						"type": "string",
+						"required": false,
+						"default": "undefined",
+						"description": "The reviewer a build was started with, as model[:effort]."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildEyeModel",
+						"type": "string",
+						"description": "The reviewer as model:effort, Sonnet high unless another was asked."
+					}
+				],
+				"errors": [
+					{
+						"name": "RangeError",
+						"type": "propagated",
+						"description": "The model is not one the build's Claude runner can call."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "modelEyeReviewer",
+				"inputs": [
+					{
+						"name": "modelEyeReviewer.cwd",
+						"type": "string",
+						"required": true,
+						"description": "Working folder the model runner is started in."
+					},
+					{
+						"name": "modelEyeReviewer.choice",
+						"type": "EyeModel",
+						"required": true,
+						"description": "Model, effort and whether the rows are shown."
+					},
+					{
+						"name": "modelEyeReviewer.limits",
+						"type": "EyeLimits",
+						"required": false,
+						"default": {},
+						"description": "Budget share and time one paid review may take; USD 0.5 and 150 s unless given."
+					}
+				],
+				"outputs": [
+					{
+						"name": "modelEyeReviewer",
+						"type": "EyeReviewer",
+						"description": "A reviewer that sends the design crop and the built picture, and the rows only when chosen, through the build's structured Claude call; its review rejects when the call fails."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeRowLines",
+				"inputs": [
+					{
+						"name": "eyeRowLines.rows",
+						"type": "RowFailure[]",
+						"required": true,
+						"description": "Failed tier-1 rows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeRowLines",
+						"type": "string[]",
+						"description": "One numbered line per row: check, screen size, row, expected and seen."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyePrompt",
+				"inputs": [
+					{
+						"name": "eyePrompt.rows",
+						"type": "RowFailure[]",
+						"required": false,
+						"default": "undefined",
+						"description": "Failed tier-1 rows to show as claims; left out, the instruction is blind."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyePrompt",
+						"type": "string",
+						"description": "The reviewer's instruction: the two definitions and how to look, then the numbered rows when given."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readEyeAnswer",
+				"inputs": [
+					{
+						"name": "readEyeAnswer.data",
+						"type": "unknown",
+						"required": true,
+						"description": "The reviewer's raw reply."
+					},
+					{
+						"name": "readEyeAnswer.shown",
+						"type": "number",
+						"required": false,
+						"default": "undefined",
+						"description": "The count of rows the reviewer was shown; left out for a blind review, whose real verdict holds every row."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readEyeAnswer",
+						"type": "EyeAnswer",
+						"description": "The verdict, a one-line reason and the numbers of the rows held real."
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown",
+						"description": "The reply is not a verdict, a reason and row numbers, names a row beyond those shown, or calls the part too strict while naming real rows."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "settleEyeReview",
+				"inputs": [
+					{
+						"name": "settleEyeReview.report",
+						"type": "PartReport",
+						"required": true,
+						"description": "The part report as tier 1 left it; the eye review writes its verdict into it."
+					},
+					{
+						"name": "settleEyeReview.answer",
+						"type": "EyeAnswer",
+						"required": true,
+						"description": "The sound answer of the reviewer."
+					},
+					{
+						"name": "settleEyeReview.by",
+						"type": "EyeBy",
+						"required": true,
+						"description": "Who gave it and what it cost."
+					}
+				],
+				"outputs": [
+					{
+						"name": "settleEyeReview",
+						"type": "void",
+						"description": "Mutates the report: rows held real stay failed, the rest move to tolerated with a note, and the verdict passes when none is real."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "eyeTier",
+				"inputs": [
+					{
+						"name": "eyeTier.report",
+						"type": "PartReport",
+						"required": true,
+						"description": "The part report as tier 1 left it; the eye review writes its verdict into it."
+					},
+					{
+						"name": "eyeTier.ports",
+						"type": "EyePorts",
+						"required": true,
+						"description": "The reviewer, the folder of kept answers and, for a re-judge, the bundle's own picture pair."
+					}
+				],
+				"outputs": [
+					{
+						"name": "eyeTier",
+						"type": "Promise<EyeOutcome>",
+						"description": "How the tier ended: pass, unexcused, not-run, real or too-strict. Fails closed: without pictures, a reviewer or a sound answer the tier-1 fail stands and a note says the review did not run."
 					}
 				],
 				"errors": [],
@@ -9883,7 +11363,7 @@
 						"name": "partTesterCheck.argv",
 						"type": "string[]",
 						"required": true,
-						"description": "Check arguments: --part, --target, --rows, --hash, --test, --uses, --selftest."
+						"description": "Check arguments: --part, --target, --rows, --hash, --test, --uses, --selftest, --eye-model, --eye-disputed."
 					},
 					{
 						"name": "partTesterCheck.repo",
