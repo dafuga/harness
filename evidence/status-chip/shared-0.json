@@ -1,0 +1,220 @@
+{
+	"part": "Status chip",
+	"kind": "component",
+	"target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+	"verdict": "pass",
+	"rows": 1,
+	"failures": [],
+	"notes": [],
+	"screenshots": [
+		"/home/harness/.local/state/tracker/managed/97ce284057f8f6dbe5b17038dd3fad24b2f3c22ae3c8841e4134a05e7b1d1fe4/batch1-r177-detail/.cache/harness/part-tester/HubTaskDetailPage/run-KobnzN/shared-0.example-1440x960.png",
+		"/home/harness/.local/state/tracker/managed/97ce284057f8f6dbe5b17038dd3fad24b2f3c22ae3c8841e4134a05e7b1d1fe4/batch1-r177-detail/.cache/harness/part-tester/HubTaskDetailPage/run-KobnzN/shared-0.swap-1440x960.png",
+		"/home/harness/.local/state/tracker/managed/97ce284057f8f6dbe5b17038dd3fad24b2f3c22ae3c8841e4134a05e7b1d1fe4/batch1-r177-detail/.cache/harness/part-tester/HubTaskDetailPage/run-KobnzN/shared-0.built-91x27.png",
+		"/home/harness/.local/state/tracker/managed/97ce284057f8f6dbe5b17038dd3fad24b2f3c22ae3c8841e4134a05e7b1d1fe4/batch1-r177-detail/.cache/harness/part-tester/HubTaskDetailPage/run-KobnzN/shared-0.design-91x28.png"
+	],
+	"advisory": {
+		"design": {
+			"x": 946,
+			"y": 16,
+			"width": 83,
+			"height": 20
+		},
+		"built": {
+			"x": 0,
+			"y": 2,
+			"width": 83,
+			"height": 19
+		}
+	},
+	"picture": {
+		"crop": "/home/harness/projects/harness/.cache/harness/task-worktrees/dba8730b-3c94-4de6-aea7-8d032d871172/output/build-plans/HubTaskDetailPage/run-KobnzN/shared-0.png",
+		"built": "/home/harness/.local/state/tracker/managed/97ce284057f8f6dbe5b17038dd3fad24b2f3c22ae3c8841e4134a05e7b1d1fe4/batch1-r177-detail/.cache/harness/part-tester/HubTaskDetailPage/run-KobnzN/shared-0.built-91x27.png",
+		"design": {
+			"width": 83,
+			"height": 20,
+			"outside": [
+				242,
+				245,
+				250
+			],
+			"background": [
+				243,
+				221,
+				225
+			],
+			"filled": true,
+			"palette": [
+				{
+					"rgb": [
+						243,
+						221,
+						225
+					],
+					"share": 0.687
+				},
+				{
+					"rgb": [
+						242,
+						245,
+						250
+					],
+					"share": 0.091
+				},
+				{
+					"rgb": [
+						161,
+						24,
+						31
+					],
+					"share": 0.048
+				},
+				{
+					"rgb": [
+						163,
+						34,
+						67
+					],
+					"share": 0.022
+				},
+				{
+					"rgb": [
+						194,
+						171,
+						209
+					],
+					"share": 0.016
+				},
+				{
+					"rgb": [
+						245,
+						198,
+						161
+					],
+					"share": 0.014
+				},
+				{
+					"rgb": [
+						190,
+						57,
+						46
+					],
+					"share": 0.012
+				},
+				{
+					"rgb": [
+						163,
+						57,
+						111
+					],
+					"share": 0.011
+				}
+			],
+			"frame": {
+				"sides": [],
+				"radius": 9.3,
+				"corners": "pill"
+			},
+			"content": {
+				"x": 9,
+				"y": 5,
+				"width": 65,
+				"height": 10
+			},
+			"ink": 192.1
+		},
+		"seen": {
+			"width": 83,
+			"height": 19,
+			"outside": [
+				242,
+				245,
+				250
+			],
+			"background": [
+				243,
+				221,
+				225
+			],
+			"filled": true,
+			"palette": [
+				{
+					"rgb": [
+						243,
+						221,
+						225
+					],
+					"share": 0.723
+				},
+				{
+					"rgb": [
+						162,
+						24,
+						31
+					],
+					"share": 0.049
+				},
+				{
+					"rgb": [
+						242,
+						245,
+						250
+					],
+					"share": 0.043
+				},
+				{
+					"rgb": [
+						161,
+						24,
+						61
+					],
+					"share": 0.02
+				},
+				{
+					"rgb": [
+						191,
+						171,
+						212
+					],
+					"share": 0.017
+				},
+				{
+					"rgb": [
+						243,
+						202,
+						158
+					],
+					"share": 0.014
+				},
+				{
+					"rgb": [
+						184,
+						42,
+						31
+					],
+					"share": 0.013
+				},
+				{
+					"rgb": [
+						243,
+						214,
+						194
+					],
+					"share": 0.011
+				}
+			],
+			"frame": {
+				"sides": [],
+				"radius": 9.1,
+				"corners": "pill"
+			},
+			"content": {
+				"x": 9,
+				"y": 5,
+				"width": 64,
+				"height": 10
+			},
+			"ink": 197.4
+		},
+		"difference": 0
+	}
+}
