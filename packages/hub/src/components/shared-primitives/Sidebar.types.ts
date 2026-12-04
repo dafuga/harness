@@ -1,3 +1,4 @@
+// @harness-uid u_hfjbd7lkr5
 export interface SidebarItem {
 	label: string;
 	href: string;

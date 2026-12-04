@@ -4,8 +4,8 @@
 	"uid": "u_s4w3nhqgwb",
 	"kind": "component",
 	"title": "CloseIconButton",
-	"responsibility": "Owns the CloseIconButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,38 +16,48 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/CloseIconButton.svelte"],
-		"symbols": ["CloseIconButton", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/CloseIconButton.svelte"
+		],
+		"symbols": [
+			"CloseIconButton",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "CloseIconButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The accessible name of the icon-only button."
 			},
 			{
 				"name": "CloseIconButton.variant",
 				"type": "'outlined' | 'plain'",
 				"required": false,
-				"default": "outlined"
+				"default": "outlined",
+				"description": "Outlined panel control or plain dialog control. Defaults to outlined."
 			},
 			{
 				"name": "CloseIconButton.onclick",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "An optional callback invoked when the native button is activated."
 			}
 		],
 		"outputs": [
 			{
 				"name": "CloseIconButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "A native button with the supplied accessible name and a decorative close icon."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Default outlined button fixture with Close as its label."
 			}
 		],
 		"errors": [],

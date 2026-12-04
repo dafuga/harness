@@ -17,47 +17,22 @@
 			"src/commands/development-tooling/build-command/buildChangeLookup.ts",
 			"src/commands/development-tooling/build-command/buildChangeParts.ts",
 			"src/commands/development-tooling/build-command/buildChangeRows.ts",
-			"src/commands/development-tooling/build-command/buildChildRequeue.ts",
-			"src/commands/development-tooling/build-command/buildColourFacts.ts",
-			"src/commands/development-tooling/build-command/buildColourTokens.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.types.ts",
 			"src/commands/development-tooling/build-command/buildDesignRoute.ts",
 			"src/commands/development-tooling/build-command/buildDesignTree.ts",
-			"src/commands/development-tooling/build-command/buildExistingJudge.ts",
-			"src/commands/development-tooling/build-command/buildExistingPart.ts",
-			"src/commands/development-tooling/build-command/buildGateScope.ts",
-			"src/commands/development-tooling/build-command/buildInfraRetry.ts",
 			"src/commands/development-tooling/build-command/buildInventory.ts",
 			"src/commands/development-tooling/build-command/buildJudge.ts",
 			"src/commands/development-tooling/build-command/buildLaunchRetry.ts",
-			"src/commands/development-tooling/build-command/buildLayout.types.ts",
-			"src/commands/development-tooling/build-command/buildLayoutBoard.types.ts",
-			"src/commands/development-tooling/build-command/buildLayoutBoardRows.ts",
-			"src/commands/development-tooling/build-command/buildLayoutBoards.ts",
-			"src/commands/development-tooling/build-command/buildLayoutPlan.ts",
-			"src/commands/development-tooling/build-command/buildLayoutRows.ts",
-			"src/commands/development-tooling/build-command/buildLayoutRows.types.ts",
-			"src/commands/development-tooling/build-command/buildLayoutSlot.ts",
-			"src/commands/development-tooling/build-command/buildLayoutSlot.types.ts",
 			"src/commands/development-tooling/build-command/buildLookBrief.ts",
-			"src/commands/development-tooling/build-command/buildLookGate.ts",
-			"src/commands/development-tooling/build-command/buildLookGate.types.ts",
 			"src/commands/development-tooling/build-command/buildOutput.ts",
-			"src/commands/development-tooling/build-command/buildPartCrops.ts",
-			"src/commands/development-tooling/build-command/buildPartCrops.types.ts",
 			"src/commands/development-tooling/build-command/buildPartFacts.ts",
-			"src/commands/development-tooling/build-command/buildPartKind.types.ts",
-			"src/commands/development-tooling/build-command/buildPartLadder.ts",
-			"src/commands/development-tooling/build-command/buildPartLadder.types.ts",
 			"src/commands/development-tooling/build-command/buildPartLooks.ts",
 			"src/commands/development-tooling/build-command/buildPartRows.ts",
 			"src/commands/development-tooling/build-command/buildPartRows.types.ts",
 			"src/commands/development-tooling/build-command/buildPartScaffold.ts",
 			"src/commands/development-tooling/build-command/buildPartScaffold.types.ts",
 			"src/commands/development-tooling/build-command/buildPartSlots.ts",
-			"src/commands/development-tooling/build-command/buildPartStyles.ts",
-			"src/commands/development-tooling/build-command/buildPartStyles.types.ts",
 			"src/commands/development-tooling/build-command/buildPartUses.ts",
 			"src/commands/development-tooling/build-command/buildPartUses.types.ts",
 			"src/commands/development-tooling/build-command/buildPhoneBrief.ts",
@@ -67,15 +42,9 @@
 			"src/commands/development-tooling/build-command/buildReuse.types.ts",
 			"src/commands/development-tooling/build-command/buildScaffoldBrief.ts",
 			"src/commands/development-tooling/build-command/buildShapeBrief.ts",
-			"src/commands/development-tooling/build-command/buildSheet.ts",
-			"src/commands/development-tooling/build-command/buildSheet.types.ts",
-			"src/commands/development-tooling/build-command/buildSheetCheck.ts",
-			"src/commands/development-tooling/build-command/buildSheetHtml.ts",
-			"src/commands/development-tooling/build-command/buildShellBrief.ts",
 			"src/commands/development-tooling/build-command/buildSlotBrief.ts",
 			"src/commands/development-tooling/build-command/buildStages.ts",
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
-			"src/commands/development-tooling/build-command/buildStyleBrief.ts",
 			"src/commands/development-tooling/build-command/buildTargetSeed.ts",
 			"src/commands/development-tooling/build-command/buildTask.types.ts",
 			"src/commands/development-tooling/build-command/buildTaskBrief.ts",
@@ -86,27 +55,20 @@
 			"src/commands/development-tooling/build-command/buildTaskPorts.ts",
 			"src/commands/development-tooling/build-command/buildTaskRun.types.ts",
 			"src/commands/development-tooling/build-command/buildTaskSchema.ts",
-			"src/commands/development-tooling/build-command/buildTaskSelect.ts",
 			"src/commands/development-tooling/build-command/buildTaskStages.ts",
 			"src/commands/development-tooling/build-command/buildTaskWaves.ts",
-			"src/commands/development-tooling/build-command/buildThemeTokens.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
-			"src/commands/development-tooling/build-command/buildWireBrief.ts",
 			"src/commands/development-tooling/build-command/change-check/changeCheckEntry.ts",
 			"src/commands/development-tooling/build-command/change-check/changeCheckEntry.types.ts",
 			"src/commands/development-tooling/build-command/change-check/propCompat.ts",
 			"src/commands/development-tooling/build-command/change-check/propCompat.types.ts",
-			"src/commands/development-tooling/build-command/checkChangePlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.ts",
 			"src/commands/development-tooling/build-command/checkDesignPlan.types.ts",
-			"src/commands/development-tooling/build-command/designChangeRegions.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.ts",
 			"src/commands/development-tooling/build-command/designCropCandidates.types.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.ts",
 			"src/commands/development-tooling/build-command/designCropFacts.types.ts",
 			"src/commands/development-tooling/build-command/designCropSheet.ts",
-			"src/commands/development-tooling/build-command/designCropUnion.ts",
-			"src/commands/development-tooling/build-command/designElement.types.ts",
 			"src/commands/development-tooling/build-command/designLook.ts",
 			"src/commands/development-tooling/build-command/designLook.types.ts",
 			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
@@ -121,18 +83,9 @@
 			"src/commands/development-tooling/build-command/designPlanProposal.types.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.types.ts",
-			"src/commands/development-tooling/build-command/designRender.ts",
-			"src/commands/development-tooling/build-command/designViewport.ts",
-			"src/commands/development-tooling/build-command/duplicatePartPicture.ts",
-			"src/commands/development-tooling/build-command/duplicatePartPicture.types.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
 			"src/commands/development-tooling/build-command/landBuiltParts.ts",
-			"src/commands/development-tooling/build-command/layoutCatalog.ts",
-			"src/commands/development-tooling/build-command/layoutCrops.ts",
-			"src/commands/development-tooling/build-command/layoutParts.ts",
-			"src/commands/development-tooling/build-command/layoutParts.types.ts",
-			"src/commands/development-tooling/build-command/layoutPlanFault.ts",
 			"src/commands/development-tooling/build-command/liveBuild.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.types.ts",
@@ -141,10 +94,6 @@
 			"src/commands/development-tooling/build-command/mockReceipts.ts",
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
 			"src/commands/development-tooling/build-command/mockTaskRunner.ts",
-			"src/commands/development-tooling/build-command/moduleCatalog.ts",
-			"src/commands/development-tooling/build-command/moduleCatalog.types.ts",
-			"src/commands/development-tooling/build-command/modulePlanFault.ts",
-			"src/commands/development-tooling/build-command/paddedCropBoxes.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
 			"src/commands/development-tooling/build-command/pageComposition.types.ts",
 			"src/commands/development-tooling/build-command/pageDesignManifest.ts",
@@ -154,14 +103,10 @@
 			"src/commands/development-tooling/build-command/part-tester/judgePart.ts",
 			"src/commands/development-tooling/build-command/part-tester/lookHue.ts",
 			"src/commands/development-tooling/build-command/part-tester/partBeside.ts",
-			"src/commands/development-tooling/build-command/part-tester/partContainer.ts",
 			"src/commands/development-tooling/build-command/part-tester/partControls.ts",
 			"src/commands/development-tooling/build-command/part-tester/partIcon.ts",
 			"src/commands/development-tooling/build-command/part-tester/partIcon.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partIconChecks.ts",
-			"src/commands/development-tooling/build-command/part-tester/partLayout.types.ts",
-			"src/commands/development-tooling/build-command/part-tester/partLayoutCopy.ts",
-			"src/commands/development-tooling/build-command/part-tester/partLayoutUse.ts",
 			"src/commands/development-tooling/build-command/part-tester/partLook.ts",
 			"src/commands/development-tooling/build-command/part-tester/partLook.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partLookChecks.ts",
@@ -169,64 +114,31 @@
 			"src/commands/development-tooling/build-command/part-tester/partOwnText.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPage.ts",
 			"src/commands/development-tooling/build-command/part-tester/partPhone.ts",
-			"src/commands/development-tooling/build-command/part-tester/partPicture.ts",
-			"src/commands/development-tooling/build-command/part-tester/partPicture.types.ts",
-			"src/commands/development-tooling/build-command/part-tester/partPictureBoard.ts",
-			"src/commands/development-tooling/build-command/part-tester/partPictureChecks.ts",
-			"src/commands/development-tooling/build-command/part-tester/partPicturePalette.ts",
-			"src/commands/development-tooling/build-command/part-tester/partPictureShape.ts",
 			"src/commands/development-tooling/build-command/part-tester/partReport.ts",
 			"src/commands/development-tooling/build-command/part-tester/partScaffold.ts",
 			"src/commands/development-tooling/build-command/part-tester/partShape.ts",
 			"src/commands/development-tooling/build-command/part-tester/partShapeChecks.ts",
-			"src/commands/development-tooling/build-command/part-tester/partShell.ts",
-			"src/commands/development-tooling/build-command/part-tester/partShell.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partSideways.ts",
 			"src/commands/development-tooling/build-command/part-tester/partSightScript.ts",
 			"src/commands/development-tooling/build-command/part-tester/partSlots.ts",
-			"src/commands/development-tooling/build-command/part-tester/partStyle.ts",
-			"src/commands/development-tooling/build-command/part-tester/partStyle.types.ts",
-			"src/commands/development-tooling/build-command/part-tester/partStyleChecks.ts",
-			"src/commands/development-tooling/build-command/part-tester/partStyleWords.ts",
 			"src/commands/development-tooling/build-command/part-tester/partSurface.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTester.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTesterCheck.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTesterHash.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTesterProject.ts",
-			"src/commands/development-tooling/build-command/part-tester/partUnread.ts",
 			"src/commands/development-tooling/build-command/part-tester/partUses.ts",
 			"src/commands/development-tooling/build-command/part-tester/partVisibility.ts",
 			"src/commands/development-tooling/build-command/part-tester/partVisibility.types.ts",
-			"src/commands/development-tooling/build-command/part-tester/pictureColour.ts",
-			"src/commands/development-tooling/build-command/part-tester/pictureCorners.ts",
-			"src/commands/development-tooling/build-command/part-tester/pictureDifference.ts",
-			"src/commands/development-tooling/build-command/part-tester/pictureFacts.ts",
-			"src/commands/development-tooling/build-command/part-tester/pictureFrame.ts",
-			"src/commands/development-tooling/build-command/part-tester/pictureLimits.ts",
-			"src/commands/development-tooling/build-command/part-tester/pngPixels.ts",
 			"src/commands/development-tooling/build-command/part-tester/renderPart.ts",
 			"src/commands/development-tooling/build-command/part-tester/swapProps.ts",
 			"src/commands/development-tooling/build-command/part-tester/workerTestArgv.ts",
-			"src/commands/development-tooling/build-command/partPictureFault.ts",
-			"src/commands/development-tooling/build-command/partPictureFault.types.ts",
 			"src/commands/development-tooling/build-command/partProps.ts",
-			"src/commands/development-tooling/build-command/planCallDeadline.ts",
-			"src/commands/development-tooling/build-command/planCallDeadline.types.ts",
-			"src/commands/development-tooling/build-command/planChange.ts",
-			"src/commands/development-tooling/build-command/planChange.types.ts",
-			"src/commands/development-tooling/build-command/planChangeContext.ts",
-			"src/commands/development-tooling/build-command/planChangeFit.ts",
-			"src/commands/development-tooling/build-command/planChangeRows.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.ts",
 			"src/commands/development-tooling/build-command/reviewDesignCrops.types.ts",
-			"src/commands/development-tooling/build-command/selectDesignCrops.ts",
-			"src/commands/development-tooling/build-command/selectDesignCrops.types.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.ts",
 			"src/commands/development-tooling/build-command/settleSharedParts.types.ts",
-			"src/commands/development-tooling/build-command/sharedPartCrop.ts",
-			"src/commands/development-tooling/build-command/sharedPartCrop.types.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
 		],
 		"symbols": [
@@ -261,95 +173,23 @@
 			"changePlan",
 			"changedParts",
 			"rowsOnParts",
-			"blamedChildren",
-			"requeueBlamedChildren",
-			"applyColourFacts",
-			"hex",
-			"partColours",
-			"withColourTokens",
-			"missingTokenBlock",
 			"buildDataModules",
 			"DataBinding",
 			"routeBuildDesign",
 			"elementRole",
 			"designTree",
-			"judgeExistingFile",
-			"differsSeen",
-			"judgeExistingPart",
-			"gatedParts",
-			"contractGate",
-			"storedRowsBlock",
-			"maxInfraRetries",
-			"isInfraFailure",
 			"buildInventory",
 			"fixBuildJudge",
 			"judgeVerdict",
 			"lostChild",
 			"relaunched",
-			"LayoutSlot",
-			"LayoutView",
-			"LayoutGeometry",
-			"PlanLayout",
-			"PlanLayouts",
-			"DroppedPart",
-			"Dropped",
-			"PartExisting",
-			"PartLayout",
-			"ExistingVerdict",
-			"LayoutPort",
-			"LayoutBoard",
-			"LayoutBoards",
-			"withBoards",
-			"readLayoutBoards",
-			"saveLayoutBoards",
-			"layoutWord",
-			"layoutPlanPart",
-			"layoutFolder",
-			"isLayoutPart",
-			"withLayoutParts",
-			"droppedParts",
-			"judgedPlan",
-			"layoutPart",
-			"slotPlace",
-			"shellRows",
-			"PartShell",
-			"PartInside",
-			"ShellFields",
-			"droppedRole",
-			"onBoard",
-			"boxInside",
-			"boxAround",
-			"withSlots",
-			"DeriveSlot",
 			"lookBrief",
-			"unreadLookBlock",
-			"contractBlock",
-			"LookRead",
-			"ReadRows",
-			"JudgeScope",
-			"JudgeNotes",
 			"table",
-			"commonRegion",
-			"withCrops",
-			"noCropBlock",
-			"TreeNode",
 			"briefFactsLimit",
 			"rowsList",
 			"partFacts",
 			"partFactsPath",
 			"partFactFiles",
-			"BuildPartKind",
-			"BuildCause",
-			"runPartLadder",
-			"BuildWay",
-			"BuildLadderStep",
-			"ReadyModuleInput",
-			"ReadyModule",
-			"WireAuditFinding",
-			"LadderStepCall",
-			"LadderStepOutcome",
-			"LadderTesterResult",
-			"LadderPorts",
 			"movedWords",
 			"withLooks",
 			"withDesignLooks",
@@ -387,8 +227,6 @@
 			"slotFields",
 			"partFrames",
 			"frameFields",
-			"partStyles",
-			"StyleSource",
 			"unshownUses",
 			"withUnshownUses",
 			"requiredUses",
@@ -419,28 +257,6 @@
 			"scaffoldBrief",
 			"reuseBrief",
 			"shapeBrief",
-			"readSheetBands",
-			"writeBuildSheet",
-			"buildSheetRequest",
-			"SheetPicture",
-			"SheetPartName",
-			"SheetVerdict",
-			"SheetBand",
-			"SheetSource",
-			"SheetRequest",
-			"BuildSheetRecord",
-			"SheetedBuild",
-			"SheetPort",
-			"planSheetParts",
-			"buildSheetCheck",
-			"sheetWidth",
-			"sheetVerdict",
-			"orderBands",
-			"sheetScale",
-			"sheetHtml",
-			"shellFacts",
-			"shellBrief",
-			"shellInput",
 			"slotBrief",
 			"slotInput",
 			"stagePlan",
@@ -454,18 +270,16 @@
 			"BuildObservation",
 			"MockReceipt",
 			"BuildStageAdapter",
-			"styleBrief",
-			"colourBrief",
 			"packageAtoms",
 			"seedTarget",
 			"atomsLookup",
 			"listReuse",
-			"BuildCause",
-			"BuildPartKind",
 			"PlanPart",
 			"PublishedPlan",
 			"TaskBuildStageName",
+			"BuildCause",
 			"TaskBuildStage",
+			"BuildPartKind",
 			"BuildPlace",
 			"BuildPart",
 			"BuildJudge",
@@ -481,7 +295,6 @@
 			"buildTaskBrief",
 			"checkArgv",
 			"partStem",
-			"partJudgeArgv",
 			"buildTaskInput",
 			"newTaskBuild",
 			"failure",
@@ -497,8 +310,6 @@
 			"SaveReceipt",
 			"WaveNote",
 			"taskBuildSchema",
-			"selectedParts",
-			"activeParts",
 			"newTaskBuild",
 			"runTaskBuild",
 			"taskWaves",
@@ -506,62 +317,37 @@
 			"built",
 			"readyParts",
 			"waveNote",
-			"readThemeTokens",
-			"withThemeColours",
 			"trackerBuildCall",
 			"resolveBuildItem",
-			"WireBriefInput",
-			"wireBrief",
 			"changeCheck",
 			"Runner",
 			"ChangeFlags",
 			"propBreaks",
 			"DeclaredProp",
-			"contractBreaks",
-			"editedContract",
-			"checkChangePlan",
 			"checkDesignPlan",
-			"LayoutCheckRow",
 			"CheckInput",
 			"Visual",
-			"regionsOfCells",
-			"overlaps",
-			"changedRegions",
 			"renderedCropBoxes",
 			"elementText",
-			"rectUnion",
-			"elementBoxes",
+			"elementUnion",
 			"CropRect",
 			"Edges",
 			"RenderedItem",
 			"Elements",
-			"MeasuredItem",
-			"Measured",
 			"cropProblem",
 			"selectionPrompt",
 			"reviewPrompt",
-			"drawn",
 			"cropInside",
 			"cropContents",
-			"likeLeftOut",
-			"cropFacts",
 			"cropCuts",
-			"wrapperFault",
 			"selectionFault",
 			"CropProblem",
 			"hasVisibleDetail",
-			"elementUnion",
-			"DesignBox",
-			"DesignElement",
-			"PartRoots",
 			"artboardDrift",
-			"pageLooks",
 			"readDesignLooks",
 			"ElementLooks",
 			"MovedElements",
 			"DesignLooks",
-			"DesignReader",
-			"SavedRender",
 			"formatDesignOnlyPlan",
 			"phoneSize",
 			"readPhoneDesign",
@@ -574,14 +360,8 @@
 			"sectionShare",
 			"pageShares",
 			"inspectPlanBoard",
-			"showArtboard",
-			"saveRenderedArtboard",
-			"planWorkflow",
-			"publishRun",
 			"planTarget",
 			"designTarget",
-			"reviewScale",
-			"enlargedNote",
 			"savePicture",
 			"replaceCrop",
 			"modelPictures",
@@ -601,44 +381,13 @@
 			"Step",
 			"runDesignStages",
 			"BoardDesign",
-			"Session",
 			"BoardDesign",
-			"measureScheme",
-			"planRenderFile",
-			"savedPlanRender",
-			"artboardPicture",
-			"declaredSize",
-			"readDesignViewport",
-			"duplicatePictureFaults",
-			"duplicatePictureFault",
-			"PicturedPart",
-			"DuplicateFault",
 			"generateDesignPlan",
 			"designResult",
 			"Design",
 			"landBuiltParts",
 			"indexBuiltUnits",
 			"commitPaths",
-			"discoverExistingLayouts",
-			"matchLayoutParts",
-			"formatLayouts",
-			"preparePageLayouts",
-			"captureLayoutCrops",
-			"layoutRoleMeta",
-			"detectLayoutLandmarks",
-			"LayoutRole",
-			"LayoutSlotName",
-			"LayoutSlot",
-			"ViewportSize",
-			"DetectedLayout",
-			"ExistingLayout",
-			"PlannedLayout",
-			"CapturedBoard",
-			"LayoutCropContext",
-			"RawLandmark",
-			"layoutRoleFromName",
-			"redrawnLayoutNameFault",
-			"layoutPlanFault",
 			"startLiveBuild",
 			"manageLiveBuild",
 			"buildBranch",
@@ -646,9 +395,7 @@
 			"writeLiveReceipt",
 			"BuildInventory",
 			"LiveReceipt",
-			"prepareTaskBuild",
 			"startTaskBuild",
-			"positiveOption",
 			"continueTaskBuild",
 			"startBuild",
 			"manageBuild",
@@ -656,21 +403,6 @@
 			"currentReceipt",
 			"mockStageAdapter",
 			"mockTaskRunner",
-			"discoverRepoModules",
-			"settlePlannedModules",
-			"ModuleStatus",
-			"RepoModule",
-			"RepoModuleCatalog",
-			"PlannedModuleInput",
-			"PlannedModuleRow",
-			"validateStep1Modules",
-			"modulePlanFault",
-			"cropPadding",
-			"sides",
-			"past",
-			"overlap",
-			"drawnElements",
-			"paddedCropBoxes",
 			"pageComposition",
 			"Bindings",
 			"savePageDesign",
@@ -686,8 +418,6 @@
 			"hueName",
 			"besideFailures",
 			"rightEndFailures",
-			"askedKind",
-			"containerStyle",
 			"controlRole",
 			"controlName",
 			"seenControls",
@@ -695,17 +425,12 @@
 			"sightPage",
 			"designSight",
 			"designLooks",
-			"designStyles",
 			"seenTexts",
 			"sightText",
 			"textHidden",
-			"themeTokens",
-			"layoutCopies",
 			"iconLook",
 			"isIcon",
 			"seenIcons",
-			"tokenColour",
-			"declaredTokens",
 			"designPaints",
 			"paintSeen",
 			"IconPoints",
@@ -715,25 +440,14 @@
 			"PaintSeen",
 			"tokenSaid",
 			"iconFailures",
-			"UsedLayout",
-			"LayoutMark",
-			"CopiedRow",
-			"LayoutCopy",
-			"layoutCopies",
-			"askedLayouts",
-			"layoutMarks",
-			"copyFailures",
 			"colourParts",
 			"fillOf",
 			"borderOf",
 			"struckThrough",
 			"elementLook",
 			"designLooks",
-			"shownBox",
-			"textHolder",
 			"textLook",
 			"paintLook",
-			"closeBoxes",
 			"controlLook",
 			"partLook",
 			"LookBorder",
@@ -756,47 +470,8 @@
 			"sidewaysFailures",
 			"phoneFailures",
 			"judgePhone",
-			"unpicturedSeen",
-			"askedCrop",
-			"unjudgedPicture",
-			"boxInCrop",
-			"readDesignProof",
-			"proofShot",
-			"judgePicture",
-			"Rgb",
-			"Lab",
-			"Picture",
-			"PartPicture",
-			"Tone",
-			"Tones",
-			"PaletteColour",
-			"Side",
-			"CornerShape",
-			"PictureFrame",
-			"EdgeMeet",
-			"PictureFacts",
-			"PictureMeasure",
-			"PictureGap",
-			"Shades",
-			"CropCut",
-			"RenderRecord",
-			"BoardShot",
-			"PictureSaid",
-			"DesignProof",
-			"ProofShot",
-			"driftSeen",
-			"designDrift",
-			"backgroundFailures",
-			"areaFailures",
-			"frameFailures",
-			"inkFailures",
-			"differenceFailures",
-			"pictureFailures",
-			"standaloneBackgroundFailure",
-			"picturePalette",
-			"sizeFailures",
-			"contentFailures",
 			"partReportLines",
+			"lookGapNote",
 			"partReportSummary",
 			"scaffoldFailures",
 			"textSize",
@@ -808,44 +483,12 @@
 			"sizeSaid",
 			"linesSaid",
 			"shapeSaid",
-			"slotMark",
-			"shellOf",
-			"placeholder",
-			"shellHtml",
-			"shellFailures",
-			"maskSlot",
-			"ShellPlace",
-			"ShellSeen",
 			"sideways",
 			"partSightGlobal",
 			"partSightScript",
 			"slotMarker",
 			"slotFailures",
 			"slotLook",
-			"styleFacts",
-			"designStyles",
-			"rootStyle",
-			"textStyle",
-			"controlStyle",
-			"themeTokens",
-			"fillColours",
-			"StyleSide",
-			"StyleEdge",
-			"StyleBorder",
-			"StyleFacts",
-			"ColourUse",
-			"ColourToken",
-			"RootStyle",
-			"StyleMiss",
-			"sameColour",
-			"styleMisses",
-			"styleFailures",
-			"borderSides",
-			"borderWords",
-			"radiusWords",
-			"paddingWords",
-			"weightWords",
-			"styleWords",
 			"surfaceFailures",
 			"TesterProject",
 			"Viewport",
@@ -855,14 +498,11 @@
 			"PartJudgeInput",
 			"PartProps",
 			"RenderedPart",
-			"PartDraw",
-			"PartHtml",
 			"PartRenderer",
 			"PartLook",
 			"PartPage",
 			"PartTools",
 			"LookAt",
-			"PhoneLooks",
 			"PropLeaf",
 			"CheckFlags",
 			"PropMarker",
@@ -871,11 +511,6 @@
 			"partTesterEntry",
 			"partTesterHash",
 			"partTesterProject",
-			"unreadSeen",
-			"lookGapSeen",
-			"unreadFailures",
-			"isUnread",
-			"lookReason",
 			"composeFailures",
 			"colourAlpha",
 			"paintHidden",
@@ -894,102 +529,19 @@
 			"Sighting",
 			"WantedRow",
 			"PageSight",
-			"paletteRadius",
-			"lab",
-			"gap",
-			"rgbGap",
-			"tones",
-			"palette",
-			"dominant",
-			"nearShare",
-			"between",
-			"colourName",
-			"paint",
-			"cornerShape",
-			"cornerRadius",
-			"matchReach",
-			"matchGap",
-			"pictureDifference",
-			"comparePictures",
-			"contentGap",
-			"pictureContent",
-			"pictureFacts",
-			"ownPicture",
-			"lineGap",
-			"lineShare",
-			"outsideColour",
-			"backgroundColour",
-			"pictureFrame",
-			"pictureLimits",
-			"pngPixels",
 			"openPartRenderer",
 			"propLeaves",
 			"swapProps",
 			"workerTestArgv",
-			"edgeRounding",
-			"crossedSides",
-			"edgeCrossings",
-			"partPictureFinding",
-			"partPictureFault",
-			"Side",
-			"Crossing",
-			"PartPicture",
-			"PictureFinding",
 			"declaredProps",
-			"planAdmissionWaitMs",
-			"planCallLimits",
-			"withCallDeadline",
-			"DeadlineCall",
-			"DeadlineOptions",
-			"planChange",
-			"ContractItem",
-			"ContractField",
-			"ContractSides",
-			"ContractEdit",
-			"CompatibleForm",
-			"PartFit",
-			"UnitUser",
-			"ExistingUnit",
-			"ChangeBasis",
-			"ChangeContext",
-			"ChangeAction",
-			"ChangeCounts",
-			"PartChange",
-			"ChangeRow",
-			"ChangePlan",
-			"PlannedPart",
-			"FittedPart",
-			"ChangeFacts",
-			"DifferingCells",
-			"DesignSheet",
-			"SavedDesign",
-			"UnitRegistry",
-			"ChangeRequest",
-			"readChangeContext",
-			"fitParts",
-			"partChange",
-			"decideChangeRows",
 			"previewBuild",
 			"publishedBuildPlan",
 			"reviewDesignCrops",
 			"Context",
-			"Pass",
 			"Label",
 			"Row",
-			"allNames",
-			"named",
-			"selectElements",
-			"Pick",
 			"settleSharedParts",
 			"SharedPart",
-			"leastFilled",
-			"mostOfBoard",
-			"oneInstance",
-			"sharedCropFault",
-			"sharedPickFault",
-			"PartPick",
-			"Size",
-			"PartCrop",
 			"visibleBuildPictures"
 		]
 	},
@@ -1211,98 +763,6 @@
 				"description": "Published plan as saved; change.rows may hold one decision row per part."
 			},
 			{
-				"name": "blamedChildren.page",
-				"type": "BuildPart",
-				"required": true
-			},
-			{
-				"name": "blamedChildren.verdict",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "blamedChildren.parts",
-				"type": "BuildPart[]",
-				"required": true
-			},
-			{
-				"name": "blamedChildren.fixed",
-				"type": "BuildRows",
-				"required": false
-			},
-			{
-				"name": "requeueBlamedChildren.run",
-				"type": "TaskRun",
-				"required": true
-			},
-			{
-				"name": "requeueBlamedChildren.scope",
-				"type": "BuildPart[]",
-				"required": true
-			},
-			{
-				"name": "requeueBlamedChildren.requeued",
-				"type": "Set<string>",
-				"required": true
-			},
-			{
-				"name": "applyColourFacts.part",
-				"type": "PartRows",
-				"required": true
-			},
-			{
-				"name": "applyColourFacts.colours",
-				"type": "ColourToken[]",
-				"required": true
-			},
-			{
-				"name": "hex.colour",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "partColours.part",
-				"type": "PartRows",
-				"required": true
-			},
-			{
-				"name": "partColours.theme",
-				"type": "Record<string, string>",
-				"required": true
-			},
-			{
-				"name": "partColours.design",
-				"type": "Record<string, string>",
-				"required": false,
-				"default": {}
-			},
-			{
-				"name": "withColourTokens.rows",
-				"type": "Rows",
-				"required": true
-			},
-			{
-				"name": "withColourTokens.theme",
-				"type": "Record<string, string>",
-				"required": true
-			},
-			{
-				"name": "withColourTokens.design",
-				"type": "Record<string, string>",
-				"required": false,
-				"default": {}
-			},
-			{
-				"name": "missingTokenBlock.rows",
-				"type": "Pick<BuildRows, 'parts'>",
-				"required": true
-			},
-			{
-				"name": "missingTokenBlock.page",
-				"type": "string",
-				"required": true
-			},
-			{
 				"name": "buildDataModules.entries",
 				"type": "ContractEntry[]",
 				"required": true,
@@ -1351,81 +811,6 @@
 				"description": "Every element of the plan's design tree, each naming its parent by id."
 			},
 			{
-				"name": "judgeExistingFile.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "judgeExistingFile.build",
-				"type": "TaskBuild",
-				"required": true
-			},
-			{
-				"name": "judgeExistingFile.part",
-				"type": "BuildPart",
-				"required": true
-			},
-			{
-				"name": "judgeExistingFile.env",
-				"type": "Record<string, string | undefined>",
-				"required": false
-			},
-			{
-				"name": "judgeExistingPart.run",
-				"type": "TaskRun",
-				"required": true
-			},
-			{
-				"name": "judgeExistingPart.part",
-				"type": "BuildPart",
-				"required": true
-			},
-			{
-				"name": "gatedParts.parts",
-				"type": "Pick<PlanPart, 'name' | 'usedBy'>[]",
-				"required": true
-			},
-			{
-				"name": "gatedParts.selected",
-				"type": "string[]",
-				"required": false
-			},
-			{
-				"name": "contractGate.rows",
-				"type": "Pick<BuildRows, 'parts' | 'look' | 'moved'>",
-				"required": true
-			},
-			{
-				"name": "contractGate.plan",
-				"type": "{ name: string; main: PlanPart[]; shared: PlanPart[] }",
-				"required": true
-			},
-			{
-				"name": "contractGate.selected",
-				"type": "string[]",
-				"required": false
-			},
-			{
-				"name": "storedRowsBlock.rows",
-				"type": "Pick<BuildRows, 'parts' | 'look' | 'moved'>",
-				"required": true
-			},
-			{
-				"name": "storedRowsBlock.plan",
-				"type": "{ name: string; main: PlanPart[]; shared: PlanPart[] }",
-				"required": true
-			},
-			{
-				"name": "storedRowsBlock.selected",
-				"type": "string[]",
-				"required": false
-			},
-			{
-				"name": "isInfraFailure.error",
-				"type": "string | undefined",
-				"required": true
-			},
-			{
 				"name": "buildInventory.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -1458,9 +843,10 @@
 				"description": "Checkout of the built project; it must hold the shared tester's folder for a judge to exist."
 			},
 			{
-				"name": "fixBuildJudge.saved",
+				"name": "fixBuildJudge.plan",
 				"type": "PublishedPlan",
-				"required": true
+				"required": true,
+				"description": "Published plan whose check.json, elements.json and artboards give the rows."
 			},
 			{
 				"name": "fixBuildJudge.env",
@@ -1468,12 +854,6 @@
 				"required": false,
 				"default": "process.env",
 				"description": "Environment read for the Chromium library folder and passed to child commands. Defaults to process.env."
-			},
-			{
-				"name": "fixBuildJudge.scope",
-				"type": "JudgeScope",
-				"required": false,
-				"default": {}
 			},
 			{
 				"name": "judgeVerdict.judge",
@@ -1515,171 +895,10 @@
 				"description": "Milliseconds to wait before each retry. Defaults to 100."
 			},
 			{
-				"name": "withBoards.rows",
-				"type": "Rows",
-				"required": true
-			},
-			{
-				"name": "withBoards.input",
-				"type": "PartUsesInput & LayoutBoards",
-				"required": true
-			},
-			{
-				"name": "withBoards.look",
-				"type": "Look",
-				"required": true
-			},
-			{
-				"name": "readLayoutBoards.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "readLayoutBoards.plan",
-				"type": "PublishedPlan",
-				"required": true
-			},
-			{
-				"name": "saveLayoutBoards.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "saveLayoutBoards.folder",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "saveLayoutBoards.boards",
-				"type": "LayoutBoard[]",
-				"required": true
-			},
-			{
-				"name": "isLayoutPart.part",
-				"type": "Pick<PlanPart, 'kind'>",
-				"required": true
-			},
-			{
-				"name": "withLayoutParts.plan",
-				"type": "PublishedPlan",
-				"required": true
-			},
-			{
-				"name": "withLayoutParts.geometry",
-				"type": "LayoutGeometry",
-				"required": false
-			},
-			{
-				"name": "droppedParts.plan",
-				"type": "PublishedPlan",
-				"required": true
-			},
-			{
-				"name": "droppedParts.folder",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "judgedPlan.plan",
-				"type": "PublishedPlan",
-				"required": true
-			},
-			{
-				"name": "layoutPart.part",
-				"type": "BuildPart",
-				"required": true
-			},
-			{
-				"name": "layoutPart.row",
-				"type": "PlanPart",
-				"required": true
-			},
-			{
-				"name": "layoutPart.exists",
-				"type": "(path: string) => boolean",
-				"required": true
-			},
-			{
-				"name": "slotPlace.box",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "shellRows.rows",
-				"type": "PartRows",
-				"required": true
-			},
-			{
-				"name": "shellRows.part",
-				"type": "PlanPart",
-				"required": true
-			},
-			{
-				"name": "shellRows.plan",
-				"type": "PlanPart[]",
-				"required": true
-			},
-			{
-				"name": "onBoard.part",
-				"type": "Pick<PlanPart, 'artboardIndex'>",
-				"required": true
-			},
-			{
-				"name": "boxInside.inner",
-				"type": "DesignBox",
-				"required": true
-			},
-			{
-				"name": "boxInside.outer",
-				"type": "DesignBox",
-				"required": true
-			},
-			{
-				"name": "boxInside.slack",
-				"type": "number",
-				"required": false,
-				"default": 2
-			},
-			{
-				"name": "boxAround.boxes",
-				"type": "DesignBox[]",
-				"required": true
-			},
-			{
-				"name": "withSlots.layout",
-				"type": "PlanPart[]",
-				"required": true
-			},
-			{
-				"name": "withSlots.geometry",
-				"type": "LayoutGeometry",
-				"required": false
-			},
-			{
 				"name": "lookBrief.rows",
 				"type": "PartRows",
 				"required": true,
 				"description": "One part's fixed rows with the look facts read from the approved artboard."
-			},
-			{
-				"name": "unreadLookBlock.rows",
-				"type": "Pick<BuildRows, 'parts' | 'look' | 'moved'>",
-				"required": true
-			},
-			{
-				"name": "unreadLookBlock.page",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "contractBlock.rows",
-				"type": "Pick<BuildRows, 'parts' | 'look' | 'moved'>",
-				"required": true
-			},
-			{
-				"name": "contractBlock.page",
-				"type": "string",
-				"required": true
 			},
 			{
 				"name": "table.headers",
@@ -1692,47 +911,6 @@
 				"type": "string[][]",
 				"required": true,
 				"description": "Ordered string cells for the table."
-			},
-			{
-				"name": "commonRegion.rows",
-				"type": "PartRows['rows']",
-				"required": true
-			},
-			{
-				"name": "commonRegion.tree",
-				"type": "TreeNode[]",
-				"required": true
-			},
-			{
-				"name": "withCrops.rows",
-				"type": "BuildRows",
-				"required": true
-			},
-			{
-				"name": "withCrops.parts",
-				"type": "Pick<PlanPart, 'name' | 'image'>[]",
-				"required": true
-			},
-			{
-				"name": "withCrops.held",
-				"type": "(image: string) => boolean",
-				"required": true
-			},
-			{
-				"name": "withCrops.tree",
-				"type": "TreeNode[]",
-				"required": false,
-				"default": []
-			},
-			{
-				"name": "noCropBlock.rows",
-				"type": "Pick<BuildRows, 'parts'>",
-				"required": true
-			},
-			{
-				"name": "noCropBlock.page",
-				"type": "string",
-				"required": true
 			},
 			{
 				"name": "rowsList.rows",
@@ -1775,16 +953,6 @@
 				"type": "Pick<BuildRows, 'parts'>",
 				"required": true,
 				"description": "The fixed rows of every part."
-			},
-			{
-				"name": "runPartLadder.part",
-				"type": "BuildPart",
-				"required": true
-			},
-			{
-				"name": "runPartLadder.ports",
-				"type": "LadderPorts",
-				"required": true
 			},
 			{
 				"name": "movedWords.id",
@@ -1938,21 +1106,6 @@
 				"type": "PartFields",
 				"required": true,
 				"description": "The part's slot fields so far."
-			},
-			{
-				"name": "partStyles.part",
-				"type": "Part",
-				"required": true
-			},
-			{
-				"name": "partStyles.roots",
-				"type": "string[]",
-				"required": true
-			},
-			{
-				"name": "partStyles.source",
-				"type": "StyleSource",
-				"required": true
 			},
 			{
 				"name": "unshownUses.input",
@@ -2205,102 +1358,6 @@
 				"description": "A part's contract rows with the shapes read from the artboard."
 			},
 			{
-				"name": "readSheetBands.source",
-				"type": "SheetSource",
-				"required": true
-			},
-			{
-				"name": "writeBuildSheet.request",
-				"type": "SheetRequest",
-				"required": true
-			},
-			{
-				"name": "buildSheetRequest.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "buildSheetRequest.build",
-				"type": "TaskBuild",
-				"required": true
-			},
-			{
-				"name": "buildSheetRequest.plan",
-				"type": "PublishedPlan",
-				"required": true
-			},
-			{
-				"name": "planSheetParts.plan",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "planSheetParts.tested",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "planSheetParts.onlyTested",
-				"type": "boolean",
-				"required": false,
-				"default": false
-			},
-			{
-				"name": "buildSheetCheck.argv",
-				"type": "string[]",
-				"required": true
-			},
-			{
-				"name": "buildSheetCheck.root",
-				"type": "unknown",
-				"required": false
-			},
-			{
-				"name": "sheetVerdict.report",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "orderBands.bands",
-				"type": "SheetBand[]",
-				"required": true
-			},
-			{
-				"name": "sheetScale.band",
-				"type": "Pick<SheetBand, 'design' | 'built'>",
-				"required": true
-			},
-			{
-				"name": "sheetHtml.title",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "sheetHtml.bands",
-				"type": "SheetBand[]",
-				"required": true
-			},
-			{
-				"name": "shellFacts.rows",
-				"type": "Pick<PartRows, 'shell' | 'board'>",
-				"required": true
-			},
-			{
-				"name": "shellBrief.build",
-				"type": "TaskBuild",
-				"required": true
-			},
-			{
-				"name": "shellBrief.rows",
-				"type": "PartRows",
-				"required": true
-			},
-			{
-				"name": "shellInput.shell",
-				"type": "PartShell",
-				"required": true
-			},
-			{
 				"name": "slotBrief.build",
 				"type": "TaskBuild",
 				"required": true,
@@ -2366,17 +1423,6 @@
 				"type": "BuildKind",
 				"required": true,
 				"description": "Requested build category that selects the planning estimate."
-			},
-			{
-				"name": "styleBrief.rows",
-				"type": "PartRows",
-				"required": true
-			},
-			{
-				"name": "colourBrief.colours",
-				"type": "ColourToken[]",
-				"required": false,
-				"default": []
 			},
 			{
 				"name": "packageAtoms.root",
@@ -2462,21 +1508,6 @@
 				"type": "Pick<BuildPart, 'image' | 'component'>",
 				"required": true,
 				"description": "Part with its crop image name and component name."
-			},
-			{
-				"name": "partJudgeArgv.build",
-				"type": "TaskBuild",
-				"required": true
-			},
-			{
-				"name": "partJudgeArgv.part",
-				"type": "BuildPart",
-				"required": true
-			},
-			{
-				"name": "partJudgeArgv.judge",
-				"type": "BuildJudge",
-				"required": true
 			},
 			{
 				"name": "buildTaskInput.plan",
@@ -2657,21 +1688,6 @@
 				"description": "Tracker executable used for notes and claims."
 			},
 			{
-				"name": "selectedParts.parts",
-				"type": "BuildPart[]",
-				"required": true
-			},
-			{
-				"name": "selectedParts.raw",
-				"type": "string | undefined",
-				"required": true
-			},
-			{
-				"name": "activeParts.build",
-				"type": "TaskBuild",
-				"required": true
-			},
-			{
 				"name": "runTaskBuild.receipt",
 				"type": "LiveReceipt",
 				"required": true,
@@ -2762,36 +1778,6 @@
 				"description": "Each part of the wave with the stage rows this wave added, in receipt order."
 			},
 			{
-				"name": "readThemeTokens.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "readThemeTokens.target",
-				"type": "unknown",
-				"required": false
-			},
-			{
-				"name": "withThemeColours.rows",
-				"type": "Rows",
-				"required": true
-			},
-			{
-				"name": "withThemeColours.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "withThemeColours.target",
-				"type": "string",
-				"required": false
-			},
-			{
-				"name": "withThemeColours.design",
-				"type": "Record<string, string>",
-				"required": false
-			},
-			{
 				"name": "trackerBuildCall.args",
 				"type": "string[]",
 				"required": true,
@@ -2815,26 +1801,6 @@
 				"required": false,
 				"default": null,
 				"description": "Existing tracker item ID. If omitted, match an open build request or create one."
-			},
-			{
-				"name": "wireBrief.crop",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "wireBrief.rows",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "wireBrief.shortlist",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "wireBrief.refusal",
-				"type": "unknown",
-				"required": true
 			},
 			{
 				"name": "changeCheck.argv",
@@ -2869,31 +1835,6 @@
 				"description": "Svelte source after the edit."
 			},
 			{
-				"name": "contractBreaks.before",
-				"type": "ContractSides",
-				"required": true
-			},
-			{
-				"name": "contractBreaks.after",
-				"type": "ContractSides",
-				"required": true
-			},
-			{
-				"name": "editedContract.before",
-				"type": "ContractSides",
-				"required": true
-			},
-			{
-				"name": "editedContract.edits",
-				"type": "ContractEdit[]",
-				"required": true
-			},
-			{
-				"name": "checkChangePlan.plan",
-				"type": "ChangePlan",
-				"required": true
-			},
-			{
 				"name": "checkDesignPlan.run",
 				"type": "string",
 				"required": true,
@@ -2918,36 +1859,6 @@
 				"description": "Crop decisions per part with their element ids."
 			},
 			{
-				"name": "regionsOfCells.cells",
-				"type": "DifferingCells",
-				"required": true
-			},
-			{
-				"name": "overlaps.a",
-				"type": "CropRect",
-				"required": true
-			},
-			{
-				"name": "overlaps.b",
-				"type": "CropRect",
-				"required": true
-			},
-			{
-				"name": "changedRegions.page",
-				"type": "Page",
-				"required": true
-			},
-			{
-				"name": "changedRegions.before",
-				"type": "Buffer",
-				"required": true
-			},
-			{
-				"name": "changedRegions.after",
-				"type": "Buffer",
-				"required": true
-			},
-			{
 				"name": "renderedCropBoxes.page",
 				"type": "Page",
 				"required": true,
@@ -2960,25 +1871,16 @@
 				"description": "Rendered design elements of the primary artboard."
 			},
 			{
-				"name": "rectUnion.known",
-				"type": "CropRect[]",
-				"required": true
-			},
-			{
-				"name": "elementBoxes.elements",
+				"name": "elementUnion.elements",
 				"type": "Elements",
-				"required": true
+				"required": true,
+				"description": "Rendered design elements with their rectangles."
 			},
 			{
-				"name": "elementBoxes.ids",
+				"name": "elementUnion.ids",
 				"type": "string[]",
-				"required": true
-			},
-			{
-				"name": "elementBoxes.separate",
-				"type": "boolean",
-				"required": false,
-				"default": false
+				"required": true,
+				"description": "Distinct element ids selected for one crop."
 			},
 			{
 				"name": "cropInside.inner",
@@ -2999,9 +1901,10 @@
 				"description": "Rendered design elements."
 			},
 			{
-				"name": "cropContents.boxes",
-				"type": "CropRect[]",
-				"required": true
+				"name": "cropContents.rect",
+				"type": "CropRect",
+				"required": true,
+				"description": "Crop rectangle."
 			},
 			{
 				"name": "cropContents.limit",
@@ -3011,76 +1914,16 @@
 				"description": "Most names returned. Defaults to 14."
 			},
 			{
-				"name": "likeLeftOut.elements",
-				"type": "Elements",
-				"required": true
-			},
-			{
-				"name": "likeLeftOut.ids",
-				"type": "string[]",
-				"required": true
-			},
-			{
-				"name": "likeLeftOut.boxes",
-				"type": "CropRect[]",
-				"required": true
-			},
-			{
-				"name": "likeLeftOut.others",
-				"type": "CropRect[]",
-				"required": true
-			},
-			{
-				"name": "cropFacts.elements",
-				"type": "Elements",
-				"required": true
-			},
-			{
-				"name": "cropFacts.boxes",
-				"type": "CropRect[]",
-				"required": true
-			},
-			{
-				"name": "cropFacts.ids",
-				"type": "string[]",
-				"required": true
-			},
-			{
-				"name": "cropFacts.others",
-				"type": "CropRect[]",
-				"required": false
-			},
-			{
 				"name": "cropCuts.elements",
 				"type": "Elements",
 				"required": true,
 				"description": "Rendered design elements."
 			},
 			{
-				"name": "cropCuts.boxes",
-				"type": "CropRect[]",
-				"required": true
-			},
-			{
-				"name": "wrapperFault.elements",
-				"type": "Elements",
-				"required": true
-			},
-			{
-				"name": "wrapperFault.row",
-				"type": "Row",
-				"required": true
-			},
-			{
-				"name": "wrapperFault.ids",
-				"type": "string[]",
-				"required": false,
-				"default": []
-			},
-			{
-				"name": "wrapperFault.sections",
-				"type": "{ name: string; boxes: CropRect[] }[]",
-				"required": true
+				"name": "cropCuts.rect",
+				"type": "CropRect",
+				"required": true,
+				"description": "Crop rectangle."
 			},
 			{
 				"name": "selectionFault.elements",
@@ -3095,9 +1938,10 @@
 				"description": "Plan row the selection is for."
 			},
 			{
-				"name": "selectionFault.pick",
-				"type": "{ ids: string[]; separate?: boolean } | undefined",
-				"required": true
+				"name": "selectionFault.ids",
+				"type": "string[] | undefined",
+				"required": true,
+				"description": "Selected element ids, or undefined when none were returned."
 			},
 			{
 				"name": "selectionFault.last",
@@ -3118,18 +1962,6 @@
 				"description": "Encoded PNG with its original pixel dimensions."
 			},
 			{
-				"name": "elementUnion.elements",
-				"type": "Elements",
-				"required": true,
-				"description": "Rendered design elements with their rectangles."
-			},
-			{
-				"name": "elementUnion.ids",
-				"type": "string[]",
-				"required": true,
-				"description": "Distinct element ids selected for one crop."
-			},
-			{
 				"name": "artboardDrift.plan",
 				"type": "DesignElement[]",
 				"required": true,
@@ -3137,19 +1969,9 @@
 			},
 			{
 				"name": "artboardDrift.fresh",
-				"type": "(Partial<DesignElement> & { id: string; rect: DesignBox })[]",
+				"type": "{ id: string; rect: DesignBox }[]",
 				"required": true,
 				"description": "Ids and rectangles of a fresh render of the artboard."
-			},
-			{
-				"name": "pageLooks.page",
-				"type": "Page",
-				"required": true
-			},
-			{
-				"name": "pageLooks.given",
-				"type": "string",
-				"required": false
 			},
 			{
 				"name": "readDesignLooks.root",
@@ -3170,13 +1992,8 @@
 				"description": "The plan's design elements, used to prove the render is the same artboard."
 			},
 			{
-				"name": "readDesignLooks.folder",
-				"type": "string",
-				"required": false
-			},
-			{
 				"name": "formatDesignOnlyPlan.plan",
-				"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; }",
+				"type": "ReturnType<typeof designResult>",
 				"required": true,
 				"description": "Plan generated from approved visual artifacts."
 			},
@@ -3333,46 +2150,6 @@
 				"description": "Callback receiving the isolated browser page."
 			},
 			{
-				"name": "showArtboard.page",
-				"type": "Page",
-				"required": true
-			},
-			{
-				"name": "showArtboard.html",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "saveRenderedArtboard.run",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "saveRenderedArtboard.source",
-				"type": "{ path: string; blob: string }",
-				"required": true
-			},
-			{
-				"name": "saveRenderedArtboard.primary",
-				"type": "{ html: string; viewport: { width: number; height: number }; elements: RenderedItem[]; picture: { file: string }; }",
-				"required": true
-			},
-			{
-				"name": "publishRun.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "publishRun.run",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "publishRun.imageFolder",
-				"type": "string",
-				"required": true
-			},
-			{
 				"name": "planTarget.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -3407,21 +2184,6 @@
 				"type": "BuildOptions",
 				"required": true,
 				"description": "Requested command options and spending limit."
-			},
-			{
-				"name": "reviewScale.width",
-				"type": "number",
-				"required": true
-			},
-			{
-				"name": "reviewScale.height",
-				"type": "number",
-				"required": true
-			},
-			{
-				"name": "enlargedNote.n",
-				"type": "number",
-				"required": true
 			},
 			{
 				"name": "savePicture.dir",
@@ -3461,7 +2223,7 @@
 			},
 			{
 				"name": "replaceCrop.part",
-				"type": "{ boxes: Rect[]; name: string; file: string }",
+				"type": "{ rect: { x: number; y: number; width: number; height: number }; name: string; file: string; }",
 				"required": true,
 				"description": "Named design part and its proposed rectangle."
 			},
@@ -3548,51 +2310,6 @@
 				"type": "BoardDesign[]",
 				"required": true,
 				"description": "Rendered library sheets offered as reusable components."
-			},
-			{
-				"name": "savedPlanRender.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "savedPlanRender.folder",
-				"type": "string",
-				"required": false
-			},
-			{
-				"name": "artboardPicture.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "artboardPicture.folder",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "declaredSize.html",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "readDesignViewport.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "readDesignViewport.plan",
-				"type": "Pick<PublishedPlan, 'name' | 'folder'>",
-				"required": true
-			},
-			{
-				"name": "duplicatePictureFaults.parts",
-				"type": "PicturedPart[]",
-				"required": true
-			},
-			{
-				"name": "duplicatePictureFault.plan",
-				"type": "CheckInput",
-				"required": true
 			},
 			{
 				"name": "generateDesignPlan.name",
@@ -3700,102 +2417,6 @@
 				"description": "Paths to stage and commit; none means no commit."
 			},
 			{
-				"name": "discoverExistingLayouts.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "discoverExistingLayouts.excludePage",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "discoverExistingLayouts.libraryNames",
-				"type": "string[]",
-				"required": false,
-				"default": []
-			},
-			{
-				"name": "matchLayoutParts.detected",
-				"type": "DetectedLayout[]",
-				"required": true
-			},
-			{
-				"name": "matchLayoutParts.existing",
-				"type": "ExistingLayout[]",
-				"required": true
-			},
-			{
-				"name": "matchLayoutParts.pageName",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "formatLayouts.layouts",
-				"type": "PlannedLayout[]",
-				"required": true
-			},
-			{
-				"name": "preparePageLayouts.ctx",
-				"type": "{ page: Page; root: string; name: string; run: string }",
-				"required": true
-			},
-			{
-				"name": "preparePageLayouts.design",
-				"type": "Design",
-				"required": true
-			},
-			{
-				"name": "preparePageLayouts.boards",
-				"type": "(BoardDesign & CapturedBoard)[]",
-				"required": true
-			},
-			{
-				"name": "captureLayoutCrops.ctx",
-				"type": "LayoutCropContext",
-				"required": true
-			},
-			{
-				"name": "captureLayoutCrops.layouts",
-				"type": "PlannedLayout[]",
-				"required": true
-			},
-			{
-				"name": "detectLayoutLandmarks.page",
-				"type": "Page",
-				"required": true
-			},
-			{
-				"name": "detectLayoutLandmarks.board",
-				"type": "{ artboard: string; artboardIndex: number; phoneOnly?: boolean }",
-				"required": true
-			},
-			{
-				"name": "layoutRoleFromName.name",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "redrawnLayoutNameFault.partName",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "redrawnLayoutNameFault.layouts",
-				"type": "{ id: string; layoutRole: LayoutRole }[]",
-				"required": true
-			},
-			{
-				"name": "layoutPlanFault.plan",
-				"type": "CheckInput",
-				"required": true
-			},
-			{
-				"name": "layoutPlanFault.visual",
-				"type": "Visual[]",
-				"required": true
-			},
-			{
 				"name": "startLiveBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -3826,12 +2447,6 @@
 				"description": "Full tracker item ID used to identify the portable build branch."
 			},
 			{
-				"name": "manageLiveBuild.options",
-				"type": "{ concurrency?: string }",
-				"required": false,
-				"default": {}
-			},
-			{
 				"name": "buildBranch.item",
 				"type": "string",
 				"required": true,
@@ -3857,16 +2472,6 @@
 				"description": "Last read receipt commit for the compare-and-swap, omitted for the first receipt."
 			},
 			{
-				"name": "prepareTaskBuild.receipt",
-				"type": "LiveReceipt",
-				"required": true
-			},
-			{
-				"name": "prepareTaskBuild.options",
-				"type": "BuildOptions",
-				"required": true
-			},
-			{
 				"name": "startTaskBuild.receipt",
 				"type": "LiveReceipt",
 				"required": true,
@@ -3883,21 +2488,6 @@
 				"type": "BuildOptions",
 				"required": true,
 				"description": "Build options: budget, coder model and effort, and how many parts run at once."
-			},
-			{
-				"name": "positiveOption.value",
-				"type": "string | undefined",
-				"required": true
-			},
-			{
-				"name": "positiveOption.flag",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "positiveOption.whole",
-				"type": "boolean",
-				"required": true
 			},
 			{
 				"name": "continueTaskBuild.receipt",
@@ -3991,92 +2581,6 @@
 				"required": false,
 				"default": "process.env",
 				"description": "Environment holding the mock switch HARNESS_BUILD_MOCK_RUNNER and NODE_ENV. Defaults to process.env."
-			},
-			{
-				"name": "discoverRepoModules.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "discoverRepoModules.pageName",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "discoverRepoModules.visibleText",
-				"type": "string",
-				"required": false,
-				"default": ""
-			},
-			{
-				"name": "settlePlannedModules.items",
-				"type": "PlannedModuleInput[]",
-				"required": true
-			},
-			{
-				"name": "settlePlannedModules.catalog",
-				"type": "RepoModuleCatalog",
-				"required": true
-			},
-			{
-				"name": "validateStep1Modules.items",
-				"type": "PlannedModuleInput[]",
-				"required": true
-			},
-			{
-				"name": "validateStep1Modules.catalog",
-				"type": "RepoModuleCatalog",
-				"required": true
-			},
-			{
-				"name": "modulePlanFault.plan",
-				"type": "CheckInput",
-				"required": true
-			},
-			{
-				"name": "past.e",
-				"type": "CropRect",
-				"required": true
-			},
-			{
-				"name": "past.b",
-				"type": "CropRect",
-				"required": true
-			},
-			{
-				"name": "overlap.e",
-				"type": "CropRect",
-				"required": true
-			},
-			{
-				"name": "overlap.b",
-				"type": "CropRect",
-				"required": true
-			},
-			{
-				"name": "overlap.beyond",
-				"type": "number",
-				"required": true
-			},
-			{
-				"name": "drawnElements.elements",
-				"type": "Elements",
-				"required": true
-			},
-			{
-				"name": "paddedCropBoxes.elements",
-				"type": "Elements",
-				"required": true
-			},
-			{
-				"name": "paddedCropBoxes.boxes",
-				"type": "CropRect[]",
-				"required": true
-			},
-			{
-				"name": "paddedCropBoxes.board",
-				"type": "Size",
-				"required": true
 			},
 			{
 				"name": "pageComposition.target",
@@ -4225,37 +2729,6 @@
 				"description": "Whether the part was rendered at the width of its design box."
 			},
 			{
-				"name": "askedKind.word",
-				"type": "string",
-				"required": false,
-				"default": "component"
-			},
-			{
-				"name": "containerStyle.kind",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "containerStyle.rows",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "containerStyle.layout",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "containerStyle.viewport",
-				"type": "Viewport",
-				"required": true
-			},
-			{
-				"name": "containerStyle.full",
-				"type": "boolean",
-				"required": true
-			},
-			{
 				"name": "controlRole.el",
 				"type": "Element",
 				"required": true,
@@ -4336,21 +2809,6 @@
 				"description": "When true each icon also carries the words of the nearest box that holds any."
 			},
 			{
-				"name": "tokenColour.name",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "tokenColour.host",
-				"type": "Element",
-				"required": true
-			},
-			{
-				"name": "tokenColour.parts",
-				"type": "(colour: string) => number[]",
-				"required": true
-			},
-			{
 				"name": "designPaints.parts",
 				"type": "(colour: string) => number[]",
 				"required": true,
@@ -4405,43 +2863,6 @@
 				"description": "Check name and viewport put on each failure."
 			},
 			{
-				"name": "layoutCopies.layouts",
-				"type": "LayoutMark[]",
-				"required": true
-			},
-			{
-				"name": "askedLayouts.given",
-				"type": "string | undefined",
-				"required": true
-			},
-			{
-				"name": "askedLayouts.fixed",
-				"type": "BuildRows",
-				"required": true
-			},
-			{
-				"name": "layoutMarks.layouts",
-				"type": "LayoutMark[]",
-				"required": false,
-				"default": []
-			},
-			{
-				"name": "layoutMarks.renderer",
-				"type": "PartRenderer",
-				"required": true
-			},
-			{
-				"name": "copyFailures.copies",
-				"type": "LayoutCopy[]",
-				"required": false,
-				"default": []
-			},
-			{
-				"name": "copyFailures.viewport",
-				"type": "string",
-				"required": true
-			},
-			{
 				"name": "colourParts.colour",
 				"type": "string",
 				"required": true,
@@ -4484,21 +2905,6 @@
 				"description": "Root the element belongs to."
 			},
 			{
-				"name": "shownBox.el",
-				"type": "Element",
-				"required": true
-			},
-			{
-				"name": "textHolder.root",
-				"type": "Element",
-				"required": true
-			},
-			{
-				"name": "textHolder.value",
-				"type": "string",
-				"required": true
-			},
-			{
 				"name": "textLook.root",
 				"type": "Element",
 				"required": true,
@@ -4535,16 +2941,6 @@
 				"required": false,
 				"default": "undefined",
 				"description": "Tokens the design paints the row with; nothing is read without them."
-			},
-			{
-				"name": "closeBoxes.control",
-				"type": "Element",
-				"required": true
-			},
-			{
-				"name": "closeBoxes.root",
-				"type": "Element",
-				"required": true
 			},
 			{
 				"name": "controlLook.control",
@@ -4760,247 +3156,6 @@
 				"description": "Sight of the desktop render, for comparison."
 			},
 			{
-				"name": "judgePhone.wide",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "askedCrop.folder",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "askedCrop.rows",
-				"type": "PartRows",
-				"required": true
-			},
-			{
-				"name": "askedCrop.stem",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "unjudgedPicture.report",
-				"type": "PartReport",
-				"required": true
-			},
-			{
-				"name": "unjudgedPicture.asked",
-				"type": "NonNullable<PartJudgeInput['picture']>",
-				"required": true
-			},
-			{
-				"name": "boxInCrop.picture",
-				"type": "Picture",
-				"required": true
-			},
-			{
-				"name": "boxInCrop.box",
-				"type": "DesignBox",
-				"required": false
-			},
-			{
-				"name": "boxInCrop.place",
-				"type": "{ x: number; y: number }",
-				"required": false
-			},
-			{
-				"name": "readDesignProof.input",
-				"type": "PartJudgeInput",
-				"required": true
-			},
-			{
-				"name": "readDesignProof.report",
-				"type": "PartReport",
-				"required": true
-			},
-			{
-				"name": "readDesignProof.viewport",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "proofShot.shot",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "proofShot.room",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "proofShot.backdrop",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "proofShot.whole",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "proofShot.own",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "judgePicture.proof",
-				"type": "DesignProof | undefined",
-				"required": true
-			},
-			{
-				"name": "judgePicture.report",
-				"type": "PartReport",
-				"required": true
-			},
-			{
-				"name": "judgePicture.viewport",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "judgePicture.page",
-				"type": "PartPage",
-				"required": false
-			},
-			{
-				"name": "judgePicture.colours",
-				"type": "ColourToken[]",
-				"required": false,
-				"default": []
-			},
-			{
-				"name": "designDrift.proof",
-				"type": "DesignProof",
-				"required": true
-			},
-			{
-				"name": "designDrift.page",
-				"type": "PartPage | undefined",
-				"required": true
-			},
-			{
-				"name": "designDrift.report",
-				"type": "Pick<PartReport, 'screenshots'>",
-				"required": true
-			},
-			{
-				"name": "backgroundFailures.design",
-				"type": "PictureFacts",
-				"required": true
-			},
-			{
-				"name": "backgroundFailures.built",
-				"type": "PictureFacts",
-				"required": true
-			},
-			{
-				"name": "areaFailures.design",
-				"type": "PictureFacts",
-				"required": true
-			},
-			{
-				"name": "areaFailures.built",
-				"type": "PictureFacts",
-				"required": true
-			},
-			{
-				"name": "frameFailures.design",
-				"type": "PictureFacts",
-				"required": true
-			},
-			{
-				"name": "frameFailures.built",
-				"type": "PictureFacts",
-				"required": true
-			},
-			{
-				"name": "inkFailures.design",
-				"type": "PictureFacts",
-				"required": true
-			},
-			{
-				"name": "inkFailures.built",
-				"type": "PictureFacts",
-				"required": true
-			},
-			{
-				"name": "differenceFailures.difference",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "differenceFailures.where",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "pictureFailures.measure",
-				"type": "PictureMeasure",
-				"required": true
-			},
-			{
-				"name": "pictureFailures.row",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "pictureFailures.viewport",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "standaloneBackgroundFailure.design",
-				"type": "PictureFacts",
-				"required": true
-			},
-			{
-				"name": "standaloneBackgroundFailure.seen",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "standaloneBackgroundFailure.row",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "standaloneBackgroundFailure.viewport",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "picturePalette.picture",
-				"type": "PartPicture",
-				"required": true
-			},
-			{
-				"name": "picturePalette.colours",
-				"type": "ColourToken[]",
-				"required": true
-			},
-			{
-				"name": "sizeFailures.design",
-				"type": "PictureFacts",
-				"required": true
-			},
-			{
-				"name": "sizeFailures.built",
-				"type": "PictureFacts",
-				"required": true
-			},
-			{
-				"name": "contentFailures.design",
-				"type": "PictureFacts",
-				"required": true
-			},
-			{
-				"name": "contentFailures.built",
-				"type": "PictureFacts",
-				"required": true
-			},
-			{
 				"name": "partReportLines.report",
 				"type": "PartReport",
 				"required": true,
@@ -5012,6 +3167,27 @@
 				"required": false,
 				"default": null,
 				"description": "Report file path to name at the end."
+			},
+			{
+				"name": "lookGapNote.ids",
+				"type": "unknown",
+				"required": true,
+				"description": "Design elements of the part whose look is not judged.",
+				"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a string array."
+			},
+			{
+				"name": "lookGapNote.crop",
+				"type": "unknown",
+				"required": true,
+				"description": "True when the part's own crop is one of them.",
+				"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a boolean."
+			},
+			{
+				"name": "lookGapNote.why",
+				"type": "unknown",
+				"required": true,
+				"description": "Why they are not judged, in words.",
+				"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a string."
 			},
 			{
 				"name": "partReportSummary.report",
@@ -5105,66 +3281,6 @@
 				"description": "The look seen in the built part."
 			},
 			{
-				"name": "shellOf.layout",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "shellOf.rows",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "placeholder.shell",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "shellHtml.place",
-				"type": "ShellPlace | undefined",
-				"required": true
-			},
-			{
-				"name": "shellHtml.html",
-				"type": "PartHtml",
-				"required": true
-			},
-			{
-				"name": "shellHtml.snippet",
-				"type": "PartRenderer['snippet']",
-				"required": true
-			},
-			{
-				"name": "shellFailures.input",
-				"type": "Pick<PartJudgeInput, 'layout' | 'rows'>",
-				"required": true
-			},
-			{
-				"name": "shellFailures.sight",
-				"type": "PageSight",
-				"required": true
-			},
-			{
-				"name": "shellFailures.viewport",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "shellFailures.report",
-				"type": "PartReport",
-				"required": true
-			},
-			{
-				"name": "maskSlot.mask",
-				"type": "DesignBox | undefined",
-				"required": true
-			},
-			{
-				"name": "maskSlot.pictures",
-				"type": "PartPicture[]",
-				"required": true
-			},
-			{
 				"name": "sideways.root",
 				"type": "Element",
 				"required": true,
@@ -5219,111 +3335,6 @@
 				"description": "A look opener and the renderer's snippet maker for passing markers."
 			},
 			{
-				"name": "styleFacts.el",
-				"type": "Element",
-				"required": true
-			},
-			{
-				"name": "rootStyle.part",
-				"type": "Element",
-				"required": true
-			},
-			{
-				"name": "textStyle.root",
-				"type": "Element",
-				"required": true
-			},
-			{
-				"name": "textStyle.value",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "controlStyle.control",
-				"type": "Element",
-				"required": true
-			},
-			{
-				"name": "controlStyle.root",
-				"type": "Element",
-				"required": true
-			},
-			{
-				"name": "controlStyle.value",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "fillColours.part",
-				"type": "Element",
-				"required": true
-			},
-			{
-				"name": "sameColour.one",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "sameColour.other",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "styleMisses.design",
-				"type": "StyleFacts",
-				"required": true
-			},
-			{
-				"name": "styleMisses.built",
-				"type": "StyleFacts",
-				"required": true
-			},
-			{
-				"name": "styleFailures.wanted",
-				"type": "PartRows",
-				"required": true
-			},
-			{
-				"name": "styleFailures.sight",
-				"type": "PageSight",
-				"required": true
-			},
-			{
-				"name": "styleFailures.viewport",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "borderSides.border",
-				"type": "StyleBorder",
-				"required": false
-			},
-			{
-				"name": "borderWords.border",
-				"type": "StyleBorder",
-				"required": false
-			},
-			{
-				"name": "radiusWords.radius",
-				"type": "number | 'pill'",
-				"required": false
-			},
-			{
-				"name": "paddingWords.padding",
-				"type": "number[]",
-				"required": false
-			},
-			{
-				"name": "weightWords.weight",
-				"type": "number",
-				"required": true
-			},
-			{
-				"name": "styleWords.style",
-				"type": "StyleFacts",
-				"required": true
-			},
-			{
 				"name": "surfaceFailures.wanted",
 				"type": "PartRows",
 				"required": true,
@@ -5373,56 +3384,6 @@
 				"description": "Repository path of the part's file."
 			},
 			{
-				"name": "lookGapSeen.ids",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "lookGapSeen.crop",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "lookGapSeen.why",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "unreadFailures.look",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "unreadFailures.rows",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "unreadFailures.target",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "unreadFailures.viewport",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "isUnread.failure",
-				"type": "RowFailure",
-				"required": true
-			},
-			{
-				"name": "lookReason.look",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "lookReason.read",
-				"type": "unknown",
-				"required": true
-			},
-			{
 				"name": "composeFailures.source",
 				"type": "string",
 				"required": true,
@@ -5439,12 +3400,6 @@
 				"type": "string[]",
 				"required": true,
 				"description": "Component names the plan composes the part from."
-			},
-			{
-				"name": "composeFailures.layouts",
-				"type": "string[]",
-				"required": false,
-				"default": []
 			},
 			{
 				"name": "colourAlpha.colour",
@@ -5549,242 +3504,6 @@
 				"description": "Wanted value."
 			},
 			{
-				"name": "lab.[red, green, blue]",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "gap.one",
-				"type": "Lab",
-				"required": true
-			},
-			{
-				"name": "gap.other",
-				"type": "Lab",
-				"required": true
-			},
-			{
-				"name": "rgbGap.one",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "rgbGap.other",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "tones.data",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "tones.width",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "tones.height",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "tones.areas",
-				"type": "DesignBox[]",
-				"required": true
-			},
-			{
-				"name": "palette.bins",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "palette.total",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "palette.radius",
-				"type": "unknown",
-				"required": false
-			},
-			{
-				"name": "dominant.seen",
-				"type": "Tones",
-				"required": true
-			},
-			{
-				"name": "nearShare.bins",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "nearShare.total",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "nearShare.colour",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "nearShare.within",
-				"type": "number",
-				"required": true
-			},
-			{
-				"name": "between.colour",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "between.one",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "between.other",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "between.slack",
-				"type": "number",
-				"required": false,
-				"default": 4
-			},
-			{
-				"name": "colourName.rgb",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "paint.rgb",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "cornerShape.radius",
-				"type": "number",
-				"required": true
-			},
-			{
-				"name": "cornerShape.width",
-				"type": "number",
-				"required": true
-			},
-			{
-				"name": "cornerShape.height",
-				"type": "number",
-				"required": true
-			},
-			{
-				"name": "cornerRadius.picture",
-				"type": "PartPicture",
-				"required": true
-			},
-			{
-				"name": "cornerRadius.outside",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "cornerRadius.edge",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "pictureDifference.design",
-				"type": "PartPicture",
-				"required": true
-			},
-			{
-				"name": "pictureDifference.built",
-				"type": "PartPicture",
-				"required": true
-			},
-			{
-				"name": "pictureDifference.grounds",
-				"type": "{ design: Rgb; built: Rgb }",
-				"required": true
-			},
-			{
-				"name": "comparePictures.wanted",
-				"type": "PartPicture",
-				"required": true
-			},
-			{
-				"name": "comparePictures.built",
-				"type": "PartPicture",
-				"required": true
-			},
-			{
-				"name": "pictureContent.picture",
-				"type": "PartPicture",
-				"required": true
-			},
-			{
-				"name": "pictureContent.background",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "pictureContent.frame",
-				"type": "PictureFrame",
-				"required": true
-			},
-			{
-				"name": "pictureFacts.picture",
-				"type": "PartPicture",
-				"required": true
-			},
-			{
-				"name": "ownPicture.data",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "ownPicture.width",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "ownPicture.box",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "outsideColour.picture",
-				"type": "PartPicture",
-				"required": true
-			},
-			{
-				"name": "backgroundColour.picture",
-				"type": "PartPicture",
-				"required": true
-			},
-			{
-				"name": "pictureFrame.picture",
-				"type": "PartPicture",
-				"required": true
-			},
-			{
-				"name": "pictureFrame.inside",
-				"type": "Rgb",
-				"required": true
-			},
-			{
-				"name": "pictureFrame.outside",
-				"type": "Rgb",
-				"required": false
-			},
-			{
-				"name": "pngPixels.bytes",
-				"type": "Buffer",
-				"required": true
-			},
-			{
 				"name": "openPartRenderer.repo",
 				"type": "string",
 				"required": true,
@@ -5830,140 +3549,10 @@
 				"description": "Path of the part's own test file."
 			},
 			{
-				"name": "crossedSides.e",
-				"type": "CropRect",
-				"required": true
-			},
-			{
-				"name": "crossedSides.b",
-				"type": "CropRect",
-				"required": true
-			},
-			{
-				"name": "edgeCrossings.elements",
-				"type": "Elements",
-				"required": true
-			},
-			{
-				"name": "edgeCrossings.areas",
-				"type": "CropRect[]",
-				"required": true
-			},
-			{
-				"name": "edgeCrossings.ids",
-				"type": "string[]",
-				"required": true
-			},
-			{
-				"name": "partPictureFinding.elements",
-				"type": "Elements",
-				"required": true
-			},
-			{
-				"name": "partPictureFinding.part",
-				"type": "PartPicture",
-				"required": true
-			},
-			{
-				"name": "partPictureFinding.board",
-				"type": "Size",
-				"required": true
-			},
-			{
-				"name": "partPictureFault.elements",
-				"type": "Elements",
-				"required": true
-			},
-			{
-				"name": "partPictureFault.part",
-				"type": "PartPicture",
-				"required": true
-			},
-			{
-				"name": "partPictureFault.board",
-				"type": "Size",
-				"required": true
-			},
-			{
 				"name": "declaredProps.source",
 				"type": "string | undefined",
 				"required": true,
 				"description": "Source of a built Svelte part, or undefined when its file is not on the build branch."
-			},
-			{
-				"name": "planCallLimits.env",
-				"type": "Record<string, string | undefined>",
-				"required": false
-			},
-			{
-				"name": "withCallDeadline.call",
-				"type": "DeadlineCall<T>",
-				"required": true
-			},
-			{
-				"name": "withCallDeadline.options",
-				"type": "DeadlineOptions",
-				"required": true
-			},
-			{
-				"name": "planChange.request",
-				"type": "ChangeRequest",
-				"required": true
-			},
-			{
-				"name": "readChangeContext.root",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "readChangeContext.name",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "readChangeContext.kind",
-				"type": "BuildKind",
-				"required": true
-			},
-			{
-				"name": "readChangeContext.design",
-				"type": "SavedDesign",
-				"required": true
-			},
-			{
-				"name": "fitParts.session",
-				"type": "ReturnType<typeof stageSession>",
-				"required": true
-			},
-			{
-				"name": "fitParts.parts",
-				"type": "PlannedPart[]",
-				"required": true
-			},
-			{
-				"name": "fitParts.facts",
-				"type": "ChangeFacts",
-				"required": true
-			},
-			{
-				"name": "partChange.part",
-				"type": "PlannedPart",
-				"required": true
-			},
-			{
-				"name": "partChange.facts",
-				"type": "ChangeFacts",
-				"required": true
-			},
-			{
-				"name": "decideChangeRows.fitted",
-				"type": "FittedPart[]",
-				"required": true
-			},
-			{
-				"name": "decideChangeRows.facts",
-				"type": "ChangeFacts",
-				"required": true
 			},
 			{
 				"name": "previewBuild.kind",
@@ -6008,41 +3597,6 @@
 				"description": "Component names and visual descriptions in matching row order."
 			},
 			{
-				"name": "allNames.items",
-				"type": "{ name: string }[]",
-				"required": true
-			},
-			{
-				"name": "allNames.rows",
-				"type": "Row[]",
-				"required": true
-			},
-			{
-				"name": "named.items",
-				"type": "T[]",
-				"required": true
-			},
-			{
-				"name": "named.rows",
-				"type": "Row[]",
-				"required": true
-			},
-			{
-				"name": "selectElements.c",
-				"type": "Context",
-				"required": true
-			},
-			{
-				"name": "selectElements.rows",
-				"type": "Row[]",
-				"required": true
-			},
-			{
-				"name": "selectElements.pass",
-				"type": "Pass",
-				"required": true
-			},
-			{
 				"name": "settleSharedParts.parts",
 				"type": "SharedPart[]",
 				"required": true,
@@ -6059,46 +3613,6 @@
 				"type": "string[]",
 				"required": true,
 				"description": "Names of existing library components."
-			},
-			{
-				"name": "oneInstance.elements",
-				"type": "Elements",
-				"required": true
-			},
-			{
-				"name": "oneInstance.pick",
-				"type": "PartPick",
-				"required": true
-			},
-			{
-				"name": "sharedCropFault.part",
-				"type": "PartCrop",
-				"required": true
-			},
-			{
-				"name": "sharedCropFault.board",
-				"type": "Size",
-				"required": true
-			},
-			{
-				"name": "sharedCropFault.elements",
-				"type": "Elements",
-				"required": true
-			},
-			{
-				"name": "sharedPickFault.elements",
-				"type": "Elements",
-				"required": true
-			},
-			{
-				"name": "sharedPickFault.pick",
-				"type": "PartPick & { name: string }",
-				"required": true
-			},
-			{
-				"name": "sharedPickFault.board",
-				"type": "Size",
-				"required": true
 			},
 			{
 				"name": "visibleBuildPictures.base",
@@ -6716,189 +4230,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "blamedChildren",
-				"inputs": [
-					{
-						"name": "blamedChildren.page",
-						"type": "BuildPart",
-						"required": true
-					},
-					{
-						"name": "blamedChildren.verdict",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "blamedChildren.parts",
-						"type": "BuildPart[]",
-						"required": true
-					},
-					{
-						"name": "blamedChildren.fixed",
-						"type": "BuildRows",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "blamedChildren",
-						"type": "BuildPart[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "requeueBlamedChildren",
-				"inputs": [
-					{
-						"name": "requeueBlamedChildren.run",
-						"type": "TaskRun",
-						"required": true
-					},
-					{
-						"name": "requeueBlamedChildren.scope",
-						"type": "BuildPart[]",
-						"required": true
-					},
-					{
-						"name": "requeueBlamedChildren.requeued",
-						"type": "Set<string>",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "requeueBlamedChildren",
-						"type": "Promise<BuildPart[]>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "applyColourFacts",
-				"inputs": [
-					{
-						"name": "applyColourFacts.part",
-						"type": "PartRows",
-						"required": true
-					},
-					{
-						"name": "applyColourFacts.colours",
-						"type": "ColourToken[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "applyColourFacts",
-						"type": "PartRows"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "hex",
-				"inputs": [
-					{
-						"name": "hex.colour",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "hex",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "partColours",
-				"inputs": [
-					{
-						"name": "partColours.part",
-						"type": "PartRows",
-						"required": true
-					},
-					{
-						"name": "partColours.theme",
-						"type": "Record<string, string>",
-						"required": true
-					},
-					{
-						"name": "partColours.design",
-						"type": "Record<string, string>",
-						"required": false,
-						"default": {}
-					}
-				],
-				"outputs": [
-					{
-						"name": "partColours",
-						"type": "ColourToken[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "withColourTokens",
-				"inputs": [
-					{
-						"name": "withColourTokens.rows",
-						"type": "Rows",
-						"required": true
-					},
-					{
-						"name": "withColourTokens.theme",
-						"type": "Record<string, string>",
-						"required": true
-					},
-					{
-						"name": "withColourTokens.design",
-						"type": "Record<string, string>",
-						"required": false,
-						"default": {}
-					}
-				],
-				"outputs": [
-					{
-						"name": "withColourTokens",
-						"type": "Rows"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "missingTokenBlock",
-				"inputs": [
-					{
-						"name": "missingTokenBlock.rows",
-						"type": "Pick<BuildRows, 'parts'>",
-						"required": true
-					},
-					{
-						"name": "missingTokenBlock.page",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "missingTokenBlock",
-						"type": "string | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "buildDataModules",
 				"inputs": [
 					{
@@ -7015,159 +4346,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "judgeExistingFile",
-				"inputs": [
-					{
-						"name": "judgeExistingFile.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "judgeExistingFile.build",
-						"type": "TaskBuild",
-						"required": true
-					},
-					{
-						"name": "judgeExistingFile.part",
-						"type": "BuildPart",
-						"required": true
-					},
-					{
-						"name": "judgeExistingFile.env",
-						"type": "Record<string, string | undefined>",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "judgeExistingFile",
-						"type": "Promise<ExistingVerdict>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "judgeExistingPart",
-				"inputs": [
-					{
-						"name": "judgeExistingPart.run",
-						"type": "TaskRun",
-						"required": true
-					},
-					{
-						"name": "judgeExistingPart.part",
-						"type": "BuildPart",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "judgeExistingPart",
-						"type": "Promise<boolean>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "gatedParts",
-				"inputs": [
-					{
-						"name": "gatedParts.parts",
-						"type": "Pick<PlanPart, 'name' | 'usedBy'>[]",
-						"required": true
-					},
-					{
-						"name": "gatedParts.selected",
-						"type": "string[]",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "gatedParts",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "contractGate",
-				"inputs": [
-					{
-						"name": "contractGate.rows",
-						"type": "Pick<BuildRows, 'parts' | 'look' | 'moved'>",
-						"required": true
-					},
-					{
-						"name": "contractGate.plan",
-						"type": "{ name: string; main: PlanPart[]; shared: PlanPart[] }",
-						"required": true
-					},
-					{
-						"name": "contractGate.selected",
-						"type": "string[]",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "contractGate",
-						"type": "{ block?: string; said: JudgeNotes }"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "storedRowsBlock",
-				"inputs": [
-					{
-						"name": "storedRowsBlock.rows",
-						"type": "Pick<BuildRows, 'parts' | 'look' | 'moved'>",
-						"required": true
-					},
-					{
-						"name": "storedRowsBlock.plan",
-						"type": "{ name: string; main: PlanPart[]; shared: PlanPart[] }",
-						"required": true
-					},
-					{
-						"name": "storedRowsBlock.selected",
-						"type": "string[]",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "storedRowsBlock",
-						"type": "string | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "isInfraFailure",
-				"inputs": [
-					{
-						"name": "isInfraFailure.error",
-						"type": "string | undefined",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "isInfraFailure",
-						"type": "boolean"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "buildInventory",
 				"inputs": [
 					{
@@ -7223,9 +4401,10 @@
 						"description": "Checkout of the built project; it must hold the shared tester's folder for a judge to exist."
 					},
 					{
-						"name": "fixBuildJudge.saved",
+						"name": "fixBuildJudge.plan",
 						"type": "PublishedPlan",
-						"required": true
+						"required": true,
+						"description": "Published plan whose check.json, elements.json and artboards give the rows."
 					},
 					{
 						"name": "fixBuildJudge.env",
@@ -7233,12 +4412,6 @@
 						"required": false,
 						"default": "process.env",
 						"description": "Environment read for the Chromium library folder and passed to child commands. Defaults to process.env."
-					},
-					{
-						"name": "fixBuildJudge.scope",
-						"type": "JudgeScope",
-						"required": false,
-						"default": {}
 					}
 				],
 				"outputs": [
@@ -7356,329 +4529,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "withBoards",
-				"inputs": [
-					{
-						"name": "withBoards.rows",
-						"type": "Rows",
-						"required": true
-					},
-					{
-						"name": "withBoards.input",
-						"type": "PartUsesInput & LayoutBoards",
-						"required": true
-					},
-					{
-						"name": "withBoards.look",
-						"type": "Look",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "withBoards",
-						"type": "Rows"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "readLayoutBoards",
-				"inputs": [
-					{
-						"name": "readLayoutBoards.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "readLayoutBoards.plan",
-						"type": "PublishedPlan",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "readLayoutBoards",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "saveLayoutBoards",
-				"inputs": [
-					{
-						"name": "saveLayoutBoards.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "saveLayoutBoards.folder",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "saveLayoutBoards.boards",
-						"type": "LayoutBoard[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "saveLayoutBoards",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "isLayoutPart",
-				"inputs": [
-					{
-						"name": "isLayoutPart.part",
-						"type": "Pick<PlanPart, 'kind'>",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "isLayoutPart",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "withLayoutParts",
-				"inputs": [
-					{
-						"name": "withLayoutParts.plan",
-						"type": "PublishedPlan",
-						"required": true
-					},
-					{
-						"name": "withLayoutParts.geometry",
-						"type": "LayoutGeometry",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "withLayoutParts",
-						"type": "PublishedPlan"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "droppedParts",
-				"inputs": [
-					{
-						"name": "droppedParts.plan",
-						"type": "PublishedPlan",
-						"required": true
-					},
-					{
-						"name": "droppedParts.folder",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "droppedParts",
-						"type": "DroppedPart[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "judgedPlan",
-				"inputs": [
-					{
-						"name": "judgedPlan.plan",
-						"type": "PublishedPlan",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "judgedPlan",
-						"type": "PublishedPlan"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "layoutPart",
-				"inputs": [
-					{
-						"name": "layoutPart.part",
-						"type": "BuildPart",
-						"required": true
-					},
-					{
-						"name": "layoutPart.row",
-						"type": "PlanPart",
-						"required": true
-					},
-					{
-						"name": "layoutPart.exists",
-						"type": "(path: string) => boolean",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "layoutPart",
-						"type": "BuildPart"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "slotPlace",
-				"inputs": [
-					{
-						"name": "slotPlace.box",
-						"type": "unknown",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "slotPlace",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "shellRows",
-				"inputs": [
-					{
-						"name": "shellRows.rows",
-						"type": "PartRows",
-						"required": true
-					},
-					{
-						"name": "shellRows.part",
-						"type": "PlanPart",
-						"required": true
-					},
-					{
-						"name": "shellRows.plan",
-						"type": "PlanPart[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "shellRows",
-						"type": "PartRows"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "onBoard",
-				"inputs": [
-					{
-						"name": "onBoard.part",
-						"type": "Pick<PlanPart, 'artboardIndex'>",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "onBoard",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "boxInside",
-				"inputs": [
-					{
-						"name": "boxInside.inner",
-						"type": "DesignBox",
-						"required": true
-					},
-					{
-						"name": "boxInside.outer",
-						"type": "DesignBox",
-						"required": true
-					},
-					{
-						"name": "boxInside.slack",
-						"type": "number",
-						"required": false,
-						"default": 2
-					}
-				],
-				"outputs": [
-					{
-						"name": "boxInside",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "boxAround",
-				"inputs": [
-					{
-						"name": "boxAround.boxes",
-						"type": "DesignBox[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "boxAround",
-						"type": "DesignBox | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "withSlots",
-				"inputs": [
-					{
-						"name": "withSlots.layout",
-						"type": "PlanPart[]",
-						"required": true
-					},
-					{
-						"name": "withSlots.geometry",
-						"type": "LayoutGeometry",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "withSlots",
-						"type": "PlanPart[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "lookBrief",
 				"inputs": [
 					{
@@ -7697,52 +4547,6 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "unreadLookBlock",
-				"inputs": [
-					{
-						"name": "unreadLookBlock.rows",
-						"type": "Pick<BuildRows, 'parts' | 'look' | 'moved'>",
-						"required": true
-					},
-					{
-						"name": "unreadLookBlock.page",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "unreadLookBlock",
-						"type": "string | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "contractBlock",
-				"inputs": [
-					{
-						"name": "contractBlock.rows",
-						"type": "Pick<BuildRows, 'parts' | 'look' | 'moved'>",
-						"required": true
-					},
-					{
-						"name": "contractBlock.page",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "contractBlock",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "table",
@@ -7769,86 +4573,6 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "commonRegion",
-				"inputs": [
-					{
-						"name": "commonRegion.rows",
-						"type": "PartRows['rows']",
-						"required": true
-					},
-					{
-						"name": "commonRegion.tree",
-						"type": "TreeNode[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "commonRegion",
-						"type": "DesignBox | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "withCrops",
-				"inputs": [
-					{
-						"name": "withCrops.rows",
-						"type": "BuildRows",
-						"required": true
-					},
-					{
-						"name": "withCrops.parts",
-						"type": "Pick<PlanPart, 'name' | 'image'>[]",
-						"required": true
-					},
-					{
-						"name": "withCrops.held",
-						"type": "(image: string) => boolean",
-						"required": true
-					},
-					{
-						"name": "withCrops.tree",
-						"type": "TreeNode[]",
-						"required": false,
-						"default": []
-					}
-				],
-				"outputs": [
-					{
-						"name": "withCrops",
-						"type": "BuildRows"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "noCropBlock",
-				"inputs": [
-					{
-						"name": "noCropBlock.rows",
-						"type": "Pick<BuildRows, 'parts'>",
-						"required": true
-					},
-					{
-						"name": "noCropBlock.page",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "noCropBlock",
-						"type": "string | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "rowsList",
@@ -7947,29 +4671,6 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "runPartLadder",
-				"inputs": [
-					{
-						"name": "runPartLadder.part",
-						"type": "BuildPart",
-						"required": true
-					},
-					{
-						"name": "runPartLadder.ports",
-						"type": "LadderPorts",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "runPartLadder",
-						"type": "Promise<boolean>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "movedWords",
@@ -8305,34 +5006,6 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "partStyles",
-				"inputs": [
-					{
-						"name": "partStyles.part",
-						"type": "Part",
-						"required": true
-					},
-					{
-						"name": "partStyles.roots",
-						"type": "string[]",
-						"required": true
-					},
-					{
-						"name": "partStyles.source",
-						"type": "StyleSource",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "partStyles",
-						"type": "Part"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "unshownUses",
@@ -8897,258 +5570,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "readSheetBands",
-				"inputs": [
-					{
-						"name": "readSheetBands.source",
-						"type": "SheetSource",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "readSheetBands",
-						"type": "Promise<SheetBand[]>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "writeBuildSheet",
-				"inputs": [
-					{
-						"name": "writeBuildSheet.request",
-						"type": "SheetRequest",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "writeBuildSheet",
-						"type": "Promise<string>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "buildSheetRequest",
-				"inputs": [
-					{
-						"name": "buildSheetRequest.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "buildSheetRequest.build",
-						"type": "TaskBuild",
-						"required": true
-					},
-					{
-						"name": "buildSheetRequest.plan",
-						"type": "PublishedPlan",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "buildSheetRequest",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "planSheetParts",
-				"inputs": [
-					{
-						"name": "planSheetParts.plan",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "planSheetParts.tested",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "planSheetParts.onlyTested",
-						"type": "boolean",
-						"required": false,
-						"default": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "planSheetParts",
-						"type": "Promise<SheetPartName[]>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "buildSheetCheck",
-				"inputs": [
-					{
-						"name": "buildSheetCheck.argv",
-						"type": "string[]",
-						"required": true
-					},
-					{
-						"name": "buildSheetCheck.root",
-						"type": "unknown",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "buildSheetCheck",
-						"type": "Promise<number>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "sheetVerdict",
-				"inputs": [
-					{
-						"name": "sheetVerdict.report",
-						"type": "unknown",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "sheetVerdict",
-						"type": "SheetVerdict"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "orderBands",
-				"inputs": [
-					{
-						"name": "orderBands.bands",
-						"type": "SheetBand[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "orderBands",
-						"type": "SheetBand[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "sheetScale",
-				"inputs": [
-					{
-						"name": "sheetScale.band",
-						"type": "Pick<SheetBand, 'design' | 'built'>",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "sheetScale",
-						"type": "number"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "sheetHtml",
-				"inputs": [
-					{
-						"name": "sheetHtml.title",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "sheetHtml.bands",
-						"type": "SheetBand[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "sheetHtml",
-						"type": "string"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "shellFacts",
-				"inputs": [
-					{
-						"name": "shellFacts.rows",
-						"type": "Pick<PartRows, 'shell' | 'board'>",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "shellFacts",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "shellBrief",
-				"inputs": [
-					{
-						"name": "shellBrief.build",
-						"type": "TaskBuild",
-						"required": true
-					},
-					{
-						"name": "shellBrief.rows",
-						"type": "PartRows",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "shellBrief",
-						"type": "string[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "shellInput",
-				"inputs": [
-					{
-						"name": "shellInput.shell",
-						"type": "PartShell",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "shellInput",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "slotBrief",
 				"inputs": [
 					{
@@ -9310,43 +5731,6 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "styleBrief",
-				"inputs": [
-					{
-						"name": "styleBrief.rows",
-						"type": "PartRows",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "styleBrief",
-						"type": "string[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "colourBrief",
-				"inputs": [
-					{
-						"name": "colourBrief.colours",
-						"type": "ColourToken[]",
-						"required": false,
-						"default": []
-					}
-				],
-				"outputs": [
-					{
-						"name": "colourBrief",
-						"type": "string[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "packageAtoms",
@@ -9533,34 +5917,6 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "partJudgeArgv",
-				"inputs": [
-					{
-						"name": "partJudgeArgv.build",
-						"type": "TaskBuild",
-						"required": true
-					},
-					{
-						"name": "partJudgeArgv.part",
-						"type": "BuildPart",
-						"required": true
-					},
-					{
-						"name": "partJudgeArgv.judge",
-						"type": "BuildJudge",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "partJudgeArgv",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "buildTaskInput",
@@ -9891,52 +6247,6 @@
 				"errorStatus": "none-found"
 			},
 			{
-				"name": "selectedParts",
-				"inputs": [
-					{
-						"name": "selectedParts.parts",
-						"type": "BuildPart[]",
-						"required": true
-					},
-					{
-						"name": "selectedParts.raw",
-						"type": "string | undefined",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "selectedParts",
-						"type": "string[] | undefined"
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "activeParts",
-				"inputs": [
-					{
-						"name": "activeParts.build",
-						"type": "TaskBuild",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "activeParts",
-						"type": "BuildPart[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "runTaskBuild",
 				"inputs": [
 					{
@@ -10117,62 +6427,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "readThemeTokens",
-				"inputs": [
-					{
-						"name": "readThemeTokens.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "readThemeTokens.target",
-						"type": "unknown",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "readThemeTokens",
-						"type": "Promise<Record<string, string> | undefined>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "withThemeColours",
-				"inputs": [
-					{
-						"name": "withThemeColours.rows",
-						"type": "Rows",
-						"required": true
-					},
-					{
-						"name": "withThemeColours.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "withThemeColours.target",
-						"type": "string",
-						"required": false
-					},
-					{
-						"name": "withThemeColours.design",
-						"type": "Record<string, string>",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "withThemeColours",
-						"type": "Promise<Rows>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "trackerBuildCall",
 				"inputs": [
 					{
@@ -10236,39 +6490,6 @@
 					}
 				],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "wireBrief",
-				"inputs": [
-					{
-						"name": "wireBrief.crop",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "wireBrief.rows",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "wireBrief.shortlist",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "wireBrief.refusal",
-						"type": "unknown",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "wireBrief",
-						"type": "string"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "changeCheck",
@@ -10337,80 +6558,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "contractBreaks",
-				"inputs": [
-					{
-						"name": "contractBreaks.before",
-						"type": "ContractSides",
-						"required": true
-					},
-					{
-						"name": "contractBreaks.after",
-						"type": "ContractSides",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "contractBreaks",
-						"type": "string[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "editedContract",
-				"inputs": [
-					{
-						"name": "editedContract.before",
-						"type": "ContractSides",
-						"required": true
-					},
-					{
-						"name": "editedContract.edits",
-						"type": "ContractEdit[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "editedContract",
-						"type": "ContractSides"
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "checkChangePlan",
-				"inputs": [
-					{
-						"name": "checkChangePlan.plan",
-						"type": "ChangePlan",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "checkChangePlan",
-						"type": "ChangeCounts"
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "checkDesignPlan",
 				"inputs": [
 					{
@@ -10453,75 +6600,6 @@
 					}
 				],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "regionsOfCells",
-				"inputs": [
-					{
-						"name": "regionsOfCells.cells",
-						"type": "DifferingCells",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "regionsOfCells",
-						"type": "CropRect[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "overlaps",
-				"inputs": [
-					{
-						"name": "overlaps.a",
-						"type": "CropRect",
-						"required": true
-					},
-					{
-						"name": "overlaps.b",
-						"type": "CropRect",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "overlaps",
-						"type": "boolean"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "changedRegions",
-				"inputs": [
-					{
-						"name": "changedRegions.page",
-						"type": "Page",
-						"required": true
-					},
-					{
-						"name": "changedRegions.before",
-						"type": "Buffer",
-						"required": true
-					},
-					{
-						"name": "changedRegions.after",
-						"type": "Buffer",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "changedRegions",
-						"type": "Promise<CropRect[]>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "renderedCropBoxes",
@@ -10570,56 +6648,36 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "rectUnion",
+				"name": "elementUnion",
 				"inputs": [
 					{
-						"name": "rectUnion.known",
-						"type": "CropRect[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "rectUnion",
-						"type": "CropRect"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "elementBoxes",
-				"inputs": [
-					{
-						"name": "elementBoxes.elements",
+						"name": "elementUnion.elements",
 						"type": "Elements",
-						"required": true
+						"required": true,
+						"description": "Rendered design elements with their rectangles."
 					},
 					{
-						"name": "elementBoxes.ids",
+						"name": "elementUnion.ids",
 						"type": "string[]",
-						"required": true
-					},
-					{
-						"name": "elementBoxes.separate",
-						"type": "boolean",
-						"required": false,
-						"default": false
+						"required": true,
+						"description": "Distinct element ids selected for one crop."
 					}
 				],
 				"outputs": [
 					{
-						"name": "elementBoxes",
-						"type": "CropRect[]"
+						"name": "elementUnion",
+						"type": "unknown",
+						"description": "The rectangle that encloses all selected elements."
 					}
 				],
 				"errors": [
 					{
 						"name": "ExpectedCliError",
-						"type": "thrown"
+						"type": "thrown",
+						"description": "No id, a repeated id, or an id that is not in the primary design element inventory."
 					}
 				],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "cropInside",
@@ -10657,9 +6715,10 @@
 						"description": "Rendered design elements."
 					},
 					{
-						"name": "cropContents.boxes",
-						"type": "CropRect[]",
-						"required": true
+						"name": "cropContents.rect",
+						"type": "CropRect",
+						"required": true,
+						"description": "Crop rectangle."
 					},
 					{
 						"name": "cropContents.limit",
@@ -10680,72 +6739,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "likeLeftOut",
-				"inputs": [
-					{
-						"name": "likeLeftOut.elements",
-						"type": "Elements",
-						"required": true
-					},
-					{
-						"name": "likeLeftOut.ids",
-						"type": "string[]",
-						"required": true
-					},
-					{
-						"name": "likeLeftOut.boxes",
-						"type": "CropRect[]",
-						"required": true
-					},
-					{
-						"name": "likeLeftOut.others",
-						"type": "CropRect[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "likeLeftOut",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "cropFacts",
-				"inputs": [
-					{
-						"name": "cropFacts.elements",
-						"type": "Elements",
-						"required": true
-					},
-					{
-						"name": "cropFacts.boxes",
-						"type": "CropRect[]",
-						"required": true
-					},
-					{
-						"name": "cropFacts.ids",
-						"type": "string[]",
-						"required": true
-					},
-					{
-						"name": "cropFacts.others",
-						"type": "CropRect[]",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "cropFacts",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "cropCuts",
 				"inputs": [
 					{
@@ -10755,9 +6748,10 @@
 						"description": "Rendered design elements."
 					},
 					{
-						"name": "cropCuts.boxes",
-						"type": "CropRect[]",
-						"required": true
+						"name": "cropCuts.rect",
+						"type": "CropRect",
+						"required": true,
+						"description": "Crop rectangle."
 					}
 				],
 				"outputs": [
@@ -10769,40 +6763,6 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "wrapperFault",
-				"inputs": [
-					{
-						"name": "wrapperFault.elements",
-						"type": "Elements",
-						"required": true
-					},
-					{
-						"name": "wrapperFault.row",
-						"type": "Row",
-						"required": true
-					},
-					{
-						"name": "wrapperFault.ids",
-						"type": "string[]",
-						"required": false,
-						"default": []
-					},
-					{
-						"name": "wrapperFault.sections",
-						"type": "{ name: string; boxes: CropRect[] }[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "wrapperFault",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "selectionFault",
@@ -10820,9 +6780,10 @@
 						"description": "Plan row the selection is for."
 					},
 					{
-						"name": "selectionFault.pick",
-						"type": "{ ids: string[]; separate?: boolean } | undefined",
-						"required": true
+						"name": "selectionFault.ids",
+						"type": "string[] | undefined",
+						"required": true,
+						"description": "Selected element ids, or undefined when none were returned."
 					},
 					{
 						"name": "selectionFault.last",
@@ -10880,38 +6841,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "elementUnion",
-				"inputs": [
-					{
-						"name": "elementUnion.elements",
-						"type": "Elements",
-						"required": true,
-						"description": "Rendered design elements with their rectangles."
-					},
-					{
-						"name": "elementUnion.ids",
-						"type": "string[]",
-						"required": true,
-						"description": "Distinct element ids selected for one crop."
-					}
-				],
-				"outputs": [
-					{
-						"name": "elementUnion",
-						"type": "unknown",
-						"description": "The rectangle that encloses all selected elements."
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown",
-						"description": "No id, a repeated id, or an id that is not in the primary design element inventory."
-					}
-				],
-				"errorStatus": "declared"
-			},
-			{
 				"name": "artboardDrift",
 				"inputs": [
 					{
@@ -10922,7 +6851,7 @@
 					},
 					{
 						"name": "artboardDrift.fresh",
-						"type": "(Partial<DesignElement> & { id: string; rect: DesignBox })[]",
+						"type": "{ id: string; rect: DesignBox }[]",
 						"required": true,
 						"description": "Ids and rectangles of a fresh render of the artboard."
 					}
@@ -10936,29 +6865,6 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "pageLooks",
-				"inputs": [
-					{
-						"name": "pageLooks.page",
-						"type": "Page",
-						"required": true
-					},
-					{
-						"name": "pageLooks.given",
-						"type": "string",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "pageLooks",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "readDesignLooks",
@@ -10980,11 +6886,6 @@
 						"type": "DesignElement[]",
 						"required": true,
 						"description": "The plan's design elements, used to prove the render is the same artboard."
-					},
-					{
-						"name": "readDesignLooks.folder",
-						"type": "string",
-						"required": false
 					}
 				],
 				"outputs": [
@@ -11002,7 +6903,7 @@
 				"inputs": [
 					{
 						"name": "formatDesignOnlyPlan.plan",
-						"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; }",
+						"type": "ReturnType<typeof designResult>",
 						"required": true,
 						"description": "Plan generated from approved visual artifacts."
 					},
@@ -11316,90 +7217,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "showArtboard",
-				"inputs": [
-					{
-						"name": "showArtboard.page",
-						"type": "Page",
-						"required": true
-					},
-					{
-						"name": "showArtboard.html",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "showArtboard",
-						"type": "Promise<{ width: number; height: number }>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "saveRenderedArtboard",
-				"inputs": [
-					{
-						"name": "saveRenderedArtboard.run",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "saveRenderedArtboard.source",
-						"type": "{ path: string; blob: string }",
-						"required": true
-					},
-					{
-						"name": "saveRenderedArtboard.primary",
-						"type": "{ html: string; viewport: { width: number; height: number }; elements: RenderedItem[]; picture: { file: string }; }",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "saveRenderedArtboard",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "publishRun",
-				"inputs": [
-					{
-						"name": "publishRun.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "publishRun.run",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "publishRun.imageFolder",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "publishRun",
-						"type": "unknown"
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "planTarget",
 				"inputs": [
 					{
@@ -11481,47 +7298,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "reviewScale",
-				"inputs": [
-					{
-						"name": "reviewScale.width",
-						"type": "number",
-						"required": true
-					},
-					{
-						"name": "reviewScale.height",
-						"type": "number",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "reviewScale",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "enlargedNote",
-				"inputs": [
-					{
-						"name": "enlargedNote.n",
-						"type": "number",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "enlargedNote",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
 				"name": "savePicture",
 				"inputs": [
 					{
@@ -11582,7 +7358,7 @@
 					},
 					{
 						"name": "replaceCrop.part",
-						"type": "{ boxes: Rect[]; name: string; file: string }",
+						"type": "{ rect: { x: number; y: number; width: number; height: number }; name: string; file: string; }",
 						"required": true,
 						"description": "Named design part and its proposed rectangle."
 					},
@@ -11765,129 +7541,6 @@
 					}
 				],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "savedPlanRender",
-				"inputs": [
-					{
-						"name": "savedPlanRender.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "savedPlanRender.folder",
-						"type": "string",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "savedPlanRender",
-						"type": "Promise<SavedRender | undefined>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "artboardPicture",
-				"inputs": [
-					{
-						"name": "artboardPicture.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "artboardPicture.folder",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "artboardPicture",
-						"type": "Promise<string>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "declaredSize",
-				"inputs": [
-					{
-						"name": "declaredSize.html",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "declaredSize",
-						"type": "{ width: number; height: number } | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "readDesignViewport",
-				"inputs": [
-					{
-						"name": "readDesignViewport.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "readDesignViewport.plan",
-						"type": "Pick<PublishedPlan, 'name' | 'folder'>",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "readDesignViewport",
-						"type": "Promise<{ width: number; height: number }>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "duplicatePictureFaults",
-				"inputs": [
-					{
-						"name": "duplicatePictureFaults.parts",
-						"type": "PicturedPart[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "duplicatePictureFaults",
-						"type": "DuplicateFault[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "duplicatePictureFault",
-				"inputs": [
-					{
-						"name": "duplicatePictureFault.plan",
-						"type": "CheckInput",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "duplicatePictureFault",
-						"type": "string | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "generateDesignPlan",
@@ -12089,219 +7742,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "discoverExistingLayouts",
-				"inputs": [
-					{
-						"name": "discoverExistingLayouts.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "discoverExistingLayouts.excludePage",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "discoverExistingLayouts.libraryNames",
-						"type": "string[]",
-						"required": false,
-						"default": []
-					}
-				],
-				"outputs": [
-					{
-						"name": "discoverExistingLayouts",
-						"type": "Promise<ExistingLayout[]>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "matchLayoutParts",
-				"inputs": [
-					{
-						"name": "matchLayoutParts.detected",
-						"type": "DetectedLayout[]",
-						"required": true
-					},
-					{
-						"name": "matchLayoutParts.existing",
-						"type": "ExistingLayout[]",
-						"required": true
-					},
-					{
-						"name": "matchLayoutParts.pageName",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "matchLayoutParts",
-						"type": "PlannedLayout[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "formatLayouts",
-				"inputs": [
-					{
-						"name": "formatLayouts.layouts",
-						"type": "PlannedLayout[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "formatLayouts",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "preparePageLayouts",
-				"inputs": [
-					{
-						"name": "preparePageLayouts.ctx",
-						"type": "{ page: Page; root: string; name: string; run: string }",
-						"required": true
-					},
-					{
-						"name": "preparePageLayouts.design",
-						"type": "Design",
-						"required": true
-					},
-					{
-						"name": "preparePageLayouts.boards",
-						"type": "(BoardDesign & CapturedBoard)[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "preparePageLayouts",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "captureLayoutCrops",
-				"inputs": [
-					{
-						"name": "captureLayoutCrops.ctx",
-						"type": "LayoutCropContext",
-						"required": true
-					},
-					{
-						"name": "captureLayoutCrops.layouts",
-						"type": "PlannedLayout[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "captureLayoutCrops",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "detectLayoutLandmarks",
-				"inputs": [
-					{
-						"name": "detectLayoutLandmarks.page",
-						"type": "Page",
-						"required": true
-					},
-					{
-						"name": "detectLayoutLandmarks.board",
-						"type": "{ artboard: string; artboardIndex: number; phoneOnly?: boolean }",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "detectLayoutLandmarks",
-						"type": "Promise<DetectedLayout[]>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "layoutRoleFromName",
-				"inputs": [
-					{
-						"name": "layoutRoleFromName.name",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "layoutRoleFromName",
-						"type": "LayoutRole | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "redrawnLayoutNameFault",
-				"inputs": [
-					{
-						"name": "redrawnLayoutNameFault.partName",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "redrawnLayoutNameFault.layouts",
-						"type": "{ id: string; layoutRole: LayoutRole }[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "redrawnLayoutNameFault",
-						"type": "string | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "layoutPlanFault",
-				"inputs": [
-					{
-						"name": "layoutPlanFault.plan",
-						"type": "CheckInput",
-						"required": true
-					},
-					{
-						"name": "layoutPlanFault.visual",
-						"type": "Visual[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "layoutPlanFault",
-						"type": "string | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "startLiveBuild",
 				"inputs": [
 					{
@@ -12353,12 +7793,6 @@
 						"type": "string",
 						"required": true,
 						"description": "Full tracker item ID used to identify the portable build branch."
-					},
-					{
-						"name": "manageLiveBuild.options",
-						"type": "{ concurrency?: string }",
-						"required": false,
-						"default": {}
 					}
 				],
 				"outputs": [
@@ -12463,34 +7897,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "prepareTaskBuild",
-				"inputs": [
-					{
-						"name": "prepareTaskBuild.receipt",
-						"type": "LiveReceipt",
-						"required": true
-					},
-					{
-						"name": "prepareTaskBuild.options",
-						"type": "BuildOptions",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "prepareTaskBuild",
-						"type": "Promise<TaskBuild | undefined>"
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "startTaskBuild",
 				"inputs": [
 					{
@@ -12532,39 +7938,6 @@
 					}
 				],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "positiveOption",
-				"inputs": [
-					{
-						"name": "positiveOption.value",
-						"type": "string | undefined",
-						"required": true
-					},
-					{
-						"name": "positiveOption.flag",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "positiveOption.whole",
-						"type": "boolean",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "positiveOption",
-						"type": "unknown"
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "continueTaskBuild",
@@ -12803,201 +8176,6 @@
 					}
 				],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "discoverRepoModules",
-				"inputs": [
-					{
-						"name": "discoverRepoModules.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "discoverRepoModules.pageName",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "discoverRepoModules.visibleText",
-						"type": "string",
-						"required": false,
-						"default": ""
-					}
-				],
-				"outputs": [
-					{
-						"name": "discoverRepoModules",
-						"type": "Promise<RepoModuleCatalog>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "settlePlannedModules",
-				"inputs": [
-					{
-						"name": "settlePlannedModules.items",
-						"type": "PlannedModuleInput[]",
-						"required": true
-					},
-					{
-						"name": "settlePlannedModules.catalog",
-						"type": "RepoModuleCatalog",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "settlePlannedModules",
-						"type": "PlannedModuleRow[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "validateStep1Modules",
-				"inputs": [
-					{
-						"name": "validateStep1Modules.items",
-						"type": "PlannedModuleInput[]",
-						"required": true
-					},
-					{
-						"name": "validateStep1Modules.catalog",
-						"type": "RepoModuleCatalog",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "validateStep1Modules",
-						"type": "unknown"
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "modulePlanFault",
-				"inputs": [
-					{
-						"name": "modulePlanFault.plan",
-						"type": "CheckInput",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "modulePlanFault",
-						"type": "string | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "past",
-				"inputs": [
-					{
-						"name": "past.e",
-						"type": "CropRect",
-						"required": true
-					},
-					{
-						"name": "past.b",
-						"type": "CropRect",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "past",
-						"type": "Record<Side, number>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "overlap",
-				"inputs": [
-					{
-						"name": "overlap.e",
-						"type": "CropRect",
-						"required": true
-					},
-					{
-						"name": "overlap.b",
-						"type": "CropRect",
-						"required": true
-					},
-					{
-						"name": "overlap.beyond",
-						"type": "number",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "overlap",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "drawnElements",
-				"inputs": [
-					{
-						"name": "drawnElements.elements",
-						"type": "Elements",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "drawnElements",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "paddedCropBoxes",
-				"inputs": [
-					{
-						"name": "paddedCropBoxes.elements",
-						"type": "Elements",
-						"required": true
-					},
-					{
-						"name": "paddedCropBoxes.boxes",
-						"type": "CropRect[]",
-						"required": true
-					},
-					{
-						"name": "paddedCropBoxes.board",
-						"type": "Size",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "paddedCropBoxes",
-						"type": "CropRect[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "pageComposition",
@@ -13300,63 +8478,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "askedKind",
-				"inputs": [
-					{
-						"name": "askedKind.word",
-						"type": "string",
-						"required": false,
-						"default": "component"
-					}
-				],
-				"outputs": [
-					{
-						"name": "askedKind",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "containerStyle",
-				"inputs": [
-					{
-						"name": "containerStyle.kind",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "containerStyle.rows",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "containerStyle.layout",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "containerStyle.viewport",
-						"type": "Viewport",
-						"required": true
-					},
-					{
-						"name": "containerStyle.full",
-						"type": "boolean",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "containerStyle",
-						"type": "string"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "controlRole",
 				"inputs": [
 					{
@@ -13562,46 +8683,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "tokenColour",
-				"inputs": [
-					{
-						"name": "tokenColour.name",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "tokenColour.host",
-						"type": "Element",
-						"required": true
-					},
-					{
-						"name": "tokenColour.parts",
-						"type": "(colour: string) => number[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "tokenColour",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "declaredTokens",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "declaredTokens",
-						"type": "string[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "designPaints",
 				"inputs": [
 					{
@@ -13710,95 +8791,6 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "layoutCopies",
-				"inputs": [
-					{
-						"name": "layoutCopies.layouts",
-						"type": "LayoutMark[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "layoutCopies",
-						"type": "LayoutCopy[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "askedLayouts",
-				"inputs": [
-					{
-						"name": "askedLayouts.given",
-						"type": "string | undefined",
-						"required": true
-					},
-					{
-						"name": "askedLayouts.fixed",
-						"type": "BuildRows",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "askedLayouts",
-						"type": "LayoutMark[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "layoutMarks",
-				"inputs": [
-					{
-						"name": "layoutMarks.layouts",
-						"type": "LayoutMark[]",
-						"required": false,
-						"default": []
-					},
-					{
-						"name": "layoutMarks.renderer",
-						"type": "PartRenderer",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "layoutMarks",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "copyFailures",
-				"inputs": [
-					{
-						"name": "copyFailures.copies",
-						"type": "LayoutCopy[]",
-						"required": false,
-						"default": []
-					},
-					{
-						"name": "copyFailures.viewport",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "copyFailures",
-						"type": "RowFailure[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "colourParts",
@@ -13926,47 +8918,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "shownBox",
-				"inputs": [
-					{
-						"name": "shownBox.el",
-						"type": "Element",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "shownBox",
-						"type": "Edges | null"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "textHolder",
-				"inputs": [
-					{
-						"name": "textHolder.root",
-						"type": "Element",
-						"required": true
-					},
-					{
-						"name": "textHolder.value",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "textHolder",
-						"type": "Element | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "textLook",
 				"inputs": [
 					{
@@ -14031,29 +8982,6 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "closeBoxes",
-				"inputs": [
-					{
-						"name": "closeBoxes.control",
-						"type": "Element",
-						"required": true
-					},
-					{
-						"name": "closeBoxes.root",
-						"type": "Element",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "closeBoxes",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "controlLook",
@@ -14458,11 +9386,6 @@
 						"type": "PageSight",
 						"required": true,
 						"description": "Sight of the desktop render, for comparison."
-					},
-					{
-						"name": "judgePhone.wide",
-						"type": "unknown",
-						"required": true
 					}
 				],
 				"outputs": [
@@ -14480,463 +9403,6 @@
 					}
 				],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "askedCrop",
-				"inputs": [
-					{
-						"name": "askedCrop.folder",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "askedCrop.rows",
-						"type": "PartRows",
-						"required": true
-					},
-					{
-						"name": "askedCrop.stem",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "askedCrop",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "unjudgedPicture",
-				"inputs": [
-					{
-						"name": "unjudgedPicture.report",
-						"type": "PartReport",
-						"required": true
-					},
-					{
-						"name": "unjudgedPicture.asked",
-						"type": "NonNullable<PartJudgeInput['picture']>",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "unjudgedPicture",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "boxInCrop",
-				"inputs": [
-					{
-						"name": "boxInCrop.picture",
-						"type": "Picture",
-						"required": true
-					},
-					{
-						"name": "boxInCrop.box",
-						"type": "DesignBox",
-						"required": false
-					},
-					{
-						"name": "boxInCrop.place",
-						"type": "{ x: number; y: number }",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "boxInCrop",
-						"type": "DesignBox"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "readDesignProof",
-				"inputs": [
-					{
-						"name": "readDesignProof.input",
-						"type": "PartJudgeInput",
-						"required": true
-					},
-					{
-						"name": "readDesignProof.report",
-						"type": "PartReport",
-						"required": true
-					},
-					{
-						"name": "readDesignProof.viewport",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "readDesignProof",
-						"type": "Promise<DesignProof | undefined>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "proofShot",
-				"inputs": [
-					{
-						"name": "proofShot.shot",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "proofShot.room",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "proofShot.backdrop",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "proofShot.whole",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "proofShot.own",
-						"type": "unknown",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "proofShot",
-						"type": "ProofShot"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "judgePicture",
-				"inputs": [
-					{
-						"name": "judgePicture.proof",
-						"type": "DesignProof | undefined",
-						"required": true
-					},
-					{
-						"name": "judgePicture.report",
-						"type": "PartReport",
-						"required": true
-					},
-					{
-						"name": "judgePicture.viewport",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "judgePicture.page",
-						"type": "PartPage",
-						"required": false
-					},
-					{
-						"name": "judgePicture.colours",
-						"type": "ColourToken[]",
-						"required": false,
-						"default": []
-					}
-				],
-				"outputs": [
-					{
-						"name": "judgePicture",
-						"type": "Promise<RowFailure[]>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "designDrift",
-				"inputs": [
-					{
-						"name": "designDrift.proof",
-						"type": "DesignProof",
-						"required": true
-					},
-					{
-						"name": "designDrift.page",
-						"type": "PartPage | undefined",
-						"required": true
-					},
-					{
-						"name": "designDrift.report",
-						"type": "Pick<PartReport, 'screenshots'>",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "designDrift",
-						"type": "Promise<Pick<RowFailure, 'expected' | 'seen'> | undefined>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "backgroundFailures",
-				"inputs": [
-					{
-						"name": "backgroundFailures.design",
-						"type": "PictureFacts",
-						"required": true
-					},
-					{
-						"name": "backgroundFailures.built",
-						"type": "PictureFacts",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "backgroundFailures",
-						"type": "PictureSaid[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "areaFailures",
-				"inputs": [
-					{
-						"name": "areaFailures.design",
-						"type": "PictureFacts",
-						"required": true
-					},
-					{
-						"name": "areaFailures.built",
-						"type": "PictureFacts",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "areaFailures",
-						"type": "PictureSaid[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "frameFailures",
-				"inputs": [
-					{
-						"name": "frameFailures.design",
-						"type": "PictureFacts",
-						"required": true
-					},
-					{
-						"name": "frameFailures.built",
-						"type": "PictureFacts",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "frameFailures",
-						"type": "PictureSaid[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "inkFailures",
-				"inputs": [
-					{
-						"name": "inkFailures.design",
-						"type": "PictureFacts",
-						"required": true
-					},
-					{
-						"name": "inkFailures.built",
-						"type": "PictureFacts",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "inkFailures",
-						"type": "PictureSaid[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "differenceFailures",
-				"inputs": [
-					{
-						"name": "differenceFailures.difference",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "differenceFailures.where",
-						"type": "unknown",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "differenceFailures",
-						"type": "PictureSaid[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "pictureFailures",
-				"inputs": [
-					{
-						"name": "pictureFailures.measure",
-						"type": "PictureMeasure",
-						"required": true
-					},
-					{
-						"name": "pictureFailures.row",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "pictureFailures.viewport",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "pictureFailures",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "standaloneBackgroundFailure",
-				"inputs": [
-					{
-						"name": "standaloneBackgroundFailure.design",
-						"type": "PictureFacts",
-						"required": true
-					},
-					{
-						"name": "standaloneBackgroundFailure.seen",
-						"type": "Rgb",
-						"required": true
-					},
-					{
-						"name": "standaloneBackgroundFailure.row",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "standaloneBackgroundFailure.viewport",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "standaloneBackgroundFailure",
-						"type": "RowFailure[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "picturePalette",
-				"inputs": [
-					{
-						"name": "picturePalette.picture",
-						"type": "PartPicture",
-						"required": true
-					},
-					{
-						"name": "picturePalette.colours",
-						"type": "ColourToken[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "picturePalette",
-						"type": "PartPicture"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "sizeFailures",
-				"inputs": [
-					{
-						"name": "sizeFailures.design",
-						"type": "PictureFacts",
-						"required": true
-					},
-					{
-						"name": "sizeFailures.built",
-						"type": "PictureFacts",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "sizeFailures",
-						"type": "PictureSaid[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "contentFailures",
-				"inputs": [
-					{
-						"name": "contentFailures.design",
-						"type": "PictureFacts",
-						"required": true
-					},
-					{
-						"name": "contentFailures.built",
-						"type": "PictureFacts",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "contentFailures",
-						"type": "PictureSaid[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "partReportLines",
@@ -14960,6 +9426,41 @@
 						"name": "partReportLines",
 						"type": "string[]",
 						"description": "The verdict lines a worker reads: a head line, then a short list of failed rows as expected and seen."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "lookGapNote",
+				"inputs": [
+					{
+						"name": "lookGapNote.ids",
+						"type": "unknown",
+						"required": true,
+						"description": "Design elements of the part whose look is not judged.",
+						"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a string array."
+					},
+					{
+						"name": "lookGapNote.crop",
+						"type": "unknown",
+						"required": true,
+						"description": "True when the part's own crop is one of them.",
+						"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a boolean."
+					},
+					{
+						"name": "lookGapNote.why",
+						"type": "unknown",
+						"required": true,
+						"description": "Why they are not judged, in words.",
+						"unknownReason": "Destructured field of one object argument; the index does not read its type. It is a string."
+					}
+				],
+				"outputs": [
+					{
+						"name": "lookGapNote",
+						"type": "string",
+						"description": "One note: how many of the part's design elements are not judged, the first ids, the reason, and that the crop's icons, colours and boxes were not read when the crop is among them."
 					}
 				],
 				"errors": [],
@@ -15197,131 +9698,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "shellOf",
-				"inputs": [
-					{
-						"name": "shellOf.layout",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "shellOf.rows",
-						"type": "unknown",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "shellOf",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "placeholder",
-				"inputs": [
-					{
-						"name": "placeholder.shell",
-						"type": "unknown",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "placeholder",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "shellHtml",
-				"inputs": [
-					{
-						"name": "shellHtml.place",
-						"type": "ShellPlace | undefined",
-						"required": true
-					},
-					{
-						"name": "shellHtml.html",
-						"type": "PartHtml",
-						"required": true
-					},
-					{
-						"name": "shellHtml.snippet",
-						"type": "PartRenderer['snippet']",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "shellHtml",
-						"type": "PartHtml"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "shellFailures",
-				"inputs": [
-					{
-						"name": "shellFailures.input",
-						"type": "Pick<PartJudgeInput, 'layout' | 'rows'>",
-						"required": true
-					},
-					{
-						"name": "shellFailures.sight",
-						"type": "PageSight",
-						"required": true
-					},
-					{
-						"name": "shellFailures.viewport",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "shellFailures.report",
-						"type": "PartReport",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "shellFailures",
-						"type": "RowFailure[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "maskSlot",
-				"inputs": [
-					{
-						"name": "maskSlot.mask",
-						"type": "DesignBox | undefined",
-						"required": true
-					},
-					{
-						"name": "maskSlot.pictures",
-						"type": "PartPicture[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "maskSlot",
-						"type": "PartPicture[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "sideways",
 				"inputs": [
 					{
@@ -15457,317 +9833,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "styleFacts",
-				"inputs": [
-					{
-						"name": "styleFacts.el",
-						"type": "Element",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "styleFacts",
-						"type": "StyleFacts | null"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "designStyles",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "designStyles",
-						"type": "(StyleFacts | null)[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "rootStyle",
-				"inputs": [
-					{
-						"name": "rootStyle.part",
-						"type": "Element",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "rootStyle",
-						"type": "StyleFacts | null"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "textStyle",
-				"inputs": [
-					{
-						"name": "textStyle.root",
-						"type": "Element",
-						"required": true
-					},
-					{
-						"name": "textStyle.value",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "textStyle",
-						"type": "StyleFacts | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "controlStyle",
-				"inputs": [
-					{
-						"name": "controlStyle.control",
-						"type": "Element",
-						"required": true
-					},
-					{
-						"name": "controlStyle.root",
-						"type": "Element",
-						"required": true
-					},
-					{
-						"name": "controlStyle.value",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "controlStyle",
-						"type": "StyleFacts"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "themeTokens",
-				"inputs": [],
-				"outputs": [
-					{
-						"name": "themeTokens",
-						"type": "Record<string, string>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "fillColours",
-				"inputs": [
-					{
-						"name": "fillColours.part",
-						"type": "Element",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "fillColours",
-						"type": "string[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "sameColour",
-				"inputs": [
-					{
-						"name": "sameColour.one",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "sameColour.other",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "sameColour",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "styleMisses",
-				"inputs": [
-					{
-						"name": "styleMisses.design",
-						"type": "StyleFacts",
-						"required": true
-					},
-					{
-						"name": "styleMisses.built",
-						"type": "StyleFacts",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "styleMisses",
-						"type": "StyleMiss[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "styleFailures",
-				"inputs": [
-					{
-						"name": "styleFailures.wanted",
-						"type": "PartRows",
-						"required": true
-					},
-					{
-						"name": "styleFailures.sight",
-						"type": "PageSight",
-						"required": true
-					},
-					{
-						"name": "styleFailures.viewport",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "styleFailures",
-						"type": "RowFailure[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "borderSides",
-				"inputs": [
-					{
-						"name": "borderSides.border",
-						"type": "StyleBorder",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "borderSides",
-						"type": "Partial<Record<StyleSide, StyleEdge>>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "borderWords",
-				"inputs": [
-					{
-						"name": "borderWords.border",
-						"type": "StyleBorder",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "borderWords",
-						"type": "string"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "radiusWords",
-				"inputs": [
-					{
-						"name": "radiusWords.radius",
-						"type": "number | 'pill'",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "radiusWords",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "paddingWords",
-				"inputs": [
-					{
-						"name": "paddingWords.padding",
-						"type": "number[]",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "paddingWords",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "weightWords",
-				"inputs": [
-					{
-						"name": "weightWords.weight",
-						"type": "number",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "weightWords",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
-				"name": "styleWords",
-				"inputs": [
-					{
-						"name": "styleWords.style",
-						"type": "StyleFacts",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "styleWords",
-						"type": "string"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "surfaceFailures",
 				"inputs": [
 					{
@@ -15885,108 +9950,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "lookGapSeen",
-				"inputs": [
-					{
-						"name": "lookGapSeen.ids",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "lookGapSeen.crop",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "lookGapSeen.why",
-						"type": "unknown",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "lookGapSeen",
-						"type": "string"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "unreadFailures",
-				"inputs": [
-					{
-						"name": "unreadFailures.look",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "unreadFailures.rows",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "unreadFailures.target",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "unreadFailures.viewport",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "unreadFailures",
-						"type": "RowFailure[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "isUnread",
-				"inputs": [
-					{
-						"name": "isUnread.failure",
-						"type": "RowFailure",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "isUnread",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "lookReason",
-				"inputs": [
-					{
-						"name": "lookReason.look",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "lookReason.read",
-						"type": "unknown",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "lookReason",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
-			},
-			{
 				"name": "composeFailures",
 				"inputs": [
 					{
@@ -16006,12 +9969,6 @@
 						"type": "string[]",
 						"required": true,
 						"description": "Component names the plan composes the part from."
-					},
-					{
-						"name": "composeFailures.layouts",
-						"type": "string[]",
-						"required": false,
-						"default": []
 					}
 				],
 				"outputs": [
@@ -16281,520 +10238,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "lab",
-				"inputs": [
-					{
-						"name": "lab.[red, green, blue]",
-						"type": "Rgb",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "lab",
-						"type": "Lab"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "gap",
-				"inputs": [
-					{
-						"name": "gap.one",
-						"type": "Lab",
-						"required": true
-					},
-					{
-						"name": "gap.other",
-						"type": "Lab",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "gap",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "rgbGap",
-				"inputs": [
-					{
-						"name": "rgbGap.one",
-						"type": "Rgb",
-						"required": true
-					},
-					{
-						"name": "rgbGap.other",
-						"type": "Rgb",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "rgbGap",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "tones",
-				"inputs": [
-					{
-						"name": "tones.data",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "tones.width",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "tones.height",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "tones.areas",
-						"type": "DesignBox[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "tones",
-						"type": "Tones"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "palette",
-				"inputs": [
-					{
-						"name": "palette.bins",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "palette.total",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "palette.radius",
-						"type": "unknown",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "palette",
-						"type": "PaletteColour[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "dominant",
-				"inputs": [
-					{
-						"name": "dominant.seen",
-						"type": "Tones",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "dominant",
-						"type": "Rgb | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "nearShare",
-				"inputs": [
-					{
-						"name": "nearShare.bins",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "nearShare.total",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "nearShare.colour",
-						"type": "Rgb",
-						"required": true
-					},
-					{
-						"name": "nearShare.within",
-						"type": "number",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "nearShare",
-						"type": "number"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "between",
-				"inputs": [
-					{
-						"name": "between.colour",
-						"type": "Rgb",
-						"required": true
-					},
-					{
-						"name": "between.one",
-						"type": "Rgb",
-						"required": true
-					},
-					{
-						"name": "between.other",
-						"type": "Rgb",
-						"required": true
-					},
-					{
-						"name": "between.slack",
-						"type": "number",
-						"required": false,
-						"default": 4
-					}
-				],
-				"outputs": [
-					{
-						"name": "between",
-						"type": "boolean"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "colourName",
-				"inputs": [
-					{
-						"name": "colourName.rgb",
-						"type": "Rgb",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "colourName",
-						"type": "string"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "paint",
-				"inputs": [
-					{
-						"name": "paint.rgb",
-						"type": "Rgb",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "paint",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "cornerShape",
-				"inputs": [
-					{
-						"name": "cornerShape.radius",
-						"type": "number",
-						"required": true
-					},
-					{
-						"name": "cornerShape.width",
-						"type": "number",
-						"required": true
-					},
-					{
-						"name": "cornerShape.height",
-						"type": "number",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "cornerShape",
-						"type": "CornerShape"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "cornerRadius",
-				"inputs": [
-					{
-						"name": "cornerRadius.picture",
-						"type": "PartPicture",
-						"required": true
-					},
-					{
-						"name": "cornerRadius.outside",
-						"type": "Rgb",
-						"required": true
-					},
-					{
-						"name": "cornerRadius.edge",
-						"type": "Rgb",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "cornerRadius",
-						"type": "number"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "pictureDifference",
-				"inputs": [
-					{
-						"name": "pictureDifference.design",
-						"type": "PartPicture",
-						"required": true
-					},
-					{
-						"name": "pictureDifference.built",
-						"type": "PartPicture",
-						"required": true
-					},
-					{
-						"name": "pictureDifference.grounds",
-						"type": "{ design: Rgb; built: Rgb }",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "pictureDifference",
-						"type": "PictureGap"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "comparePictures",
-				"inputs": [
-					{
-						"name": "comparePictures.wanted",
-						"type": "PartPicture",
-						"required": true
-					},
-					{
-						"name": "comparePictures.built",
-						"type": "PartPicture",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "comparePictures",
-						"type": "Omit<PictureMeasure, 'crop' | 'built'>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "pictureContent",
-				"inputs": [
-					{
-						"name": "pictureContent.picture",
-						"type": "PartPicture",
-						"required": true
-					},
-					{
-						"name": "pictureContent.background",
-						"type": "Rgb",
-						"required": true
-					},
-					{
-						"name": "pictureContent.frame",
-						"type": "PictureFrame",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "pictureContent",
-						"type": "{ content?: DesignBox; ink: number }"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "pictureFacts",
-				"inputs": [
-					{
-						"name": "pictureFacts.picture",
-						"type": "PartPicture",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "pictureFacts",
-						"type": "PictureFacts"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "ownPicture",
-				"inputs": [
-					{
-						"name": "ownPicture.data",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "ownPicture.width",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "ownPicture.box",
-						"type": "unknown",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "ownPicture",
-						"type": "PartPicture"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "outsideColour",
-				"inputs": [
-					{
-						"name": "outsideColour.picture",
-						"type": "PartPicture",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "outsideColour",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "backgroundColour",
-				"inputs": [
-					{
-						"name": "backgroundColour.picture",
-						"type": "PartPicture",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "backgroundColour",
-						"type": "Rgb"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "pictureFrame",
-				"inputs": [
-					{
-						"name": "pictureFrame.picture",
-						"type": "PartPicture",
-						"required": true
-					},
-					{
-						"name": "pictureFrame.inside",
-						"type": "Rgb",
-						"required": true
-					},
-					{
-						"name": "pictureFrame.outside",
-						"type": "Rgb",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "pictureFrame",
-						"type": "PictureFrame"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "pngPixels",
-				"inputs": [
-					{
-						"name": "pngPixels.bytes",
-						"type": "Buffer",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "pngPixels",
-						"type": "Picture"
-					}
-				],
-				"errors": [
-					{
-						"name": "Error",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "openPartRenderer",
 				"inputs": [
 					{
@@ -16902,113 +10345,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "crossedSides",
-				"inputs": [
-					{
-						"name": "crossedSides.e",
-						"type": "CropRect",
-						"required": true
-					},
-					{
-						"name": "crossedSides.b",
-						"type": "CropRect",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "crossedSides",
-						"type": "Side[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "edgeCrossings",
-				"inputs": [
-					{
-						"name": "edgeCrossings.elements",
-						"type": "Elements",
-						"required": true
-					},
-					{
-						"name": "edgeCrossings.areas",
-						"type": "CropRect[]",
-						"required": true
-					},
-					{
-						"name": "edgeCrossings.ids",
-						"type": "string[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "edgeCrossings",
-						"type": "Crossing[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "partPictureFinding",
-				"inputs": [
-					{
-						"name": "partPictureFinding.elements",
-						"type": "Elements",
-						"required": true
-					},
-					{
-						"name": "partPictureFinding.part",
-						"type": "PartPicture",
-						"required": true
-					},
-					{
-						"name": "partPictureFinding.board",
-						"type": "Size",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "partPictureFinding",
-						"type": "PictureFinding | undefined"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "partPictureFault",
-				"inputs": [
-					{
-						"name": "partPictureFault.elements",
-						"type": "Elements",
-						"required": true
-					},
-					{
-						"name": "partPictureFault.part",
-						"type": "PartPicture",
-						"required": true
-					},
-					{
-						"name": "partPictureFault.board",
-						"type": "Size",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "partPictureFault",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "declaredProps",
 				"inputs": [
 					{
@@ -17027,177 +10363,6 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "planCallLimits",
-				"inputs": [
-					{
-						"name": "planCallLimits.env",
-						"type": "Record<string, string | undefined>",
-						"required": false
-					}
-				],
-				"outputs": [
-					{
-						"name": "planCallLimits",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "withCallDeadline",
-				"inputs": [
-					{
-						"name": "withCallDeadline.call",
-						"type": "DeadlineCall<T>",
-						"required": true
-					},
-					{
-						"name": "withCallDeadline.options",
-						"type": "DeadlineOptions",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "withCallDeadline",
-						"type": "unknown"
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "planChange",
-				"inputs": [
-					{
-						"name": "planChange.request",
-						"type": "ChangeRequest",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "planChange",
-						"type": "Promise<ChangePlan | undefined>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "readChangeContext",
-				"inputs": [
-					{
-						"name": "readChangeContext.root",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "readChangeContext.name",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "readChangeContext.kind",
-						"type": "BuildKind",
-						"required": true
-					},
-					{
-						"name": "readChangeContext.design",
-						"type": "SavedDesign",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "readChangeContext",
-						"type": "Promise<ChangeContext | undefined>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "fitParts",
-				"inputs": [
-					{
-						"name": "fitParts.session",
-						"type": "ReturnType<typeof stageSession>",
-						"required": true
-					},
-					{
-						"name": "fitParts.parts",
-						"type": "PlannedPart[]",
-						"required": true
-					},
-					{
-						"name": "fitParts.facts",
-						"type": "ChangeFacts",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "fitParts",
-						"type": "Promise<FittedPart[]>"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "partChange",
-				"inputs": [
-					{
-						"name": "partChange.part",
-						"type": "PlannedPart",
-						"required": true
-					},
-					{
-						"name": "partChange.facts",
-						"type": "ChangeFacts",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "partChange",
-						"type": "PartChange"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "decideChangeRows",
-				"inputs": [
-					{
-						"name": "decideChangeRows.fitted",
-						"type": "FittedPart[]",
-						"required": true
-					},
-					{
-						"name": "decideChangeRows.facts",
-						"type": "ChangeFacts",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "decideChangeRows",
-						"type": "ChangeRow[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "previewBuild",
@@ -17302,85 +10467,6 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "allNames",
-				"inputs": [
-					{
-						"name": "allNames.items",
-						"type": "{ name: string }[]",
-						"required": true
-					},
-					{
-						"name": "allNames.rows",
-						"type": "Row[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "allNames",
-						"type": "unknown"
-					}
-				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "named",
-				"inputs": [
-					{
-						"name": "named.items",
-						"type": "T[]",
-						"required": true
-					},
-					{
-						"name": "named.rows",
-						"type": "Row[]",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "named",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "selectElements",
-				"inputs": [
-					{
-						"name": "selectElements.c",
-						"type": "Context",
-						"required": true
-					},
-					{
-						"name": "selectElements.rows",
-						"type": "Row[]",
-						"required": true
-					},
-					{
-						"name": "selectElements.pass",
-						"type": "Pass",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "selectElements",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "settleSharedParts",
 				"inputs": [
 					{
@@ -17411,85 +10497,6 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
-			},
-			{
-				"name": "oneInstance",
-				"inputs": [
-					{
-						"name": "oneInstance.elements",
-						"type": "Elements",
-						"required": true
-					},
-					{
-						"name": "oneInstance.pick",
-						"type": "PartPick",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "oneInstance",
-						"type": "string[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "sharedCropFault",
-				"inputs": [
-					{
-						"name": "sharedCropFault.part",
-						"type": "PartCrop",
-						"required": true
-					},
-					{
-						"name": "sharedCropFault.board",
-						"type": "Size",
-						"required": true
-					},
-					{
-						"name": "sharedCropFault.elements",
-						"type": "Elements",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "sharedCropFault",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "sharedPickFault",
-				"inputs": [
-					{
-						"name": "sharedPickFault.elements",
-						"type": "Elements",
-						"required": true
-					},
-					{
-						"name": "sharedPickFault.pick",
-						"type": "PartPick & { name: string }",
-						"required": true
-					},
-					{
-						"name": "sharedPickFault.board",
-						"type": "Size",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "sharedPickFault",
-						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
 			},
 			{
 				"name": "visibleBuildPictures",
@@ -17581,16 +10588,6 @@
 		},
 		{
 			"unit": "command.development-tooling-build-design-input-resolve-tracker-build-design-decision",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "command.development-tooling-contracts-command-contract-history-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "command.development-tooling-contracts-command-contract-semantics",
 			"via": "import",
 			"origin": "derived"
 		},
