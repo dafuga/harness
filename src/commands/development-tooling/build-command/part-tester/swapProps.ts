@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow } from '../buildPartRows.types';
 import type { PropLeaf, PropMarker, RowFailure } from './partTester.types';
+import { valuePattern } from './partVisibility';
 import type { PageSight } from './partVisibility.types';
 
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
@@ -87,4 +88,61 @@ export function fixedContent(
 			: []
 	);
 	return [...kept, ...labels];
+}
+
+/**
+ * Pure: the swapped props whose change the swap render does not show. Props that share one
+ * example value cannot be told apart in the example render: the value was shown `times` times
+ * there, so at most that many of them must show their change, and one that is hidden at this
+ * screen size is not asked for. Without the count every prop must, as before.
+ */
+export function unshownSwaps(
+	markers: PropMarker[],
+	after: string[],
+	times: Map<string, number | undefined>,
+	viewport: string
+): RowFailure[] {
+	const sharing = new Map<string, number[]>();
+	markers.forEach(({ value }, at) => sharing.set(value, [...(sharing.get(value) ?? []), at]));
+	return [...sharing.values()].flatMap((group) => {
+		const unseen = group.filter((at) => !after[at]).map((at) => markers[at]);
+		const shown = times.get(markers[group[0]].path) ?? group.length;
+		const owed = Math.min(group.length, shown) - (group.length - unseen.length);
+		if (owed <= 0) return [];
+		// Fewer are owed than are unseen: any of them could be the one, so they are named together.
+		const told = owed < unseen.length ? [unseen] : unseen.map((one) => [one]);
+		return told.map((props): RowFailure => {
+			const paths = props.map((prop) => prop.path).join(' or ');
+			return {
+				...{ row: props[0].path, check: 'swap', viewport },
+				expected: `the value passed as ${paths} is shown (the example "${props[0].value}" was)`,
+				seen: `the changed value of ${paths} is not visible`
+			};
+		});
+	});
+}
+
+/**
+ * Pure: by prop path, how many times its example value is shown by itself: the times the page
+ * saw it, less those inside a longer example value that holds it as whole words. "review" seen
+ * only in the title "Review request" is the title's text, not a showing of a style prop. A longer
+ * value counts for what it shows by itself too, so a word in a text in a longer text is taken
+ * off once. `how` says how each value is shown: as text, or only as a control's name. Undefined
+ * where the page did not count.
+ */
+export function ownShowings(leaves: PropLeaf[], times: (number | undefined)[], how: string[]) {
+	const seen = new Map(leaves.map((leaf, at) => [leaf.value, times[at]]));
+	// A text can lie only inside a text, a control's name only inside a name: like is taken off like.
+	const kind = new Map(leaves.map((leaf, at) => [leaf.value, how[at]]));
+	const longest = [...seen.keys()].sort((one, other) => other.length - one.length);
+	const own = new Map<string, number | undefined>();
+	for (const value of longest) {
+		const all = new RegExp(valuePattern(value).source, 'giu');
+		const inside = longest
+			.filter((longer) => longer.length > value.length && kind.get(longer) === kind.get(value))
+			.reduce((sum, longer) => sum + (own.get(longer) ?? 0) * (longer.match(all)?.length ?? 0), 0);
+		const shown = seen.get(value);
+		own.set(value, shown === undefined ? undefined : Math.max(0, shown - inside));
+	}
+	return new Map(leaves.map((leaf) => [leaf.path, own.get(leaf.value)]));
 }

@@ -55,6 +55,8 @@ export interface PageSight extends Partial<PartLookSight> {
 	screen?: PictureFacts;
 	/** Per value: 'text' when shown as text, 'name' when it names a control, '' when neither. */
 	values: string[];
+	/** Per value: how many times a person sees it, as text or else as the name of a control. */
+	valueTimes?: number[];
 	/** The box around everything the part rendered. */
 	built: Edges | null;
 	/** The style of the part's root: the box that holds all it shows; null when it shows nothing. */

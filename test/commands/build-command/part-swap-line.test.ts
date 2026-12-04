@@ -1,53 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { buildPartRows } from '../../../src/commands/development-tooling/build-command/buildPartRows';
-import { judgePart } from '../../../src/commands/development-tooling/build-command/part-tester/judgePart';
-import type { PartTools } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
-import {
-	findText,
-	sightText
-} from '../../../src/commands/development-tooling/build-command/part-tester/partVisibility';
 import { confirmAnswerPlan, question, tree } from './inlineSpanFixture';
-
-type Props = Record<string, string>;
-/** A built part as the texts it draws, in document order, for the props it is given. */
-type Built = (props: Props) => string[];
-
-/**
- * The tester over a part whose texts it is told: no browser and no project. The page answers
- * with the tester's own text rule (`sightText`, `findText`) over the texts the part draws.
- */
-async function swapped(rows: object, example: Props, built: Built) {
-	const renderer = {
-		project: { root: '.', styles: [], html: '' },
-		part: async () => ({
-			html: (props: Props) => ({ head: '', body: `<!--${JSON.stringify(built(props))}-->` })
-		}),
-		styles: async () => ''
-	};
-	const page = {
-		look: async (look: { html: string; rows: { value: string }[]; values: string[] }) => {
-			const drawn = JSON.parse(/<!--(.*)-->/.exec(look.html)![1]) as string[];
-			const texts = drawn.map((text, at) => ({
-				...{ text, hidden: '' },
-				edges: [at * 80, 0, at * 80 + 70, 18] as [number, number, number, number]
-			}));
-			return {
-				...{ built: null, texts: drawn },
-				rows: look.rows.map((row) => sightText(texts, row.value)),
-				values: look.values.map((value) => (findText(texts, value) ? 'text' : ''))
-			};
-		}
-	};
-	const input = { repo: '.', kind: 'component', target: 'Part.svelte', rows, out: '.', stem: 'p' };
-	const report = await judgePart(
-		{ ...input, props: example } as never,
-		{
-			...{ renderer, page }
-		} as unknown as PartTools
-	);
-	const swap = report.failures.filter((failure) => failure.check === 'swap');
-	return swap.map(({ row, expected }) => `${row}: ${expected}`);
-}
+import { swapped, type Built, type Props } from './swapPageFixture';
 
 const fixed = 'comes from a prop: gone once every example value changed';
 

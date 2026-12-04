@@ -133,6 +133,10 @@ export function sightPage(rows: WantedRow[], values: string[], loose: string[] =
 			if (findText(shown, value)) return 'text';
 			return reachable.some((control) => valuePattern(value).test(control.name)) ? 'name' : '';
 		}),
+		valueTimes: values.map((value) => {
+			const named = reachable.filter((control) => valuePattern(value).test(control.name));
+			return sightText(shown, value).count || named.length;
+		}),
 		built: clippedEdges(boxes, document.documentElement),
 		root: rootStyle(root),
 		colours: fillColours(root),
