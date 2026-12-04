@@ -1,15 +1,18 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import {
 	inspectPlanBoard,
 	showArtboard
 } from '../../../src/commands/development-tooling/build-command/designPlanArtboard';
+import { pageLooks } from '../../../src/commands/development-tooling/build-command/designLook';
+import { partColours } from '../../../src/commands/development-tooling/build-command/buildColourTokens';
+import { readThemeTokens } from '../../../src/commands/development-tooling/build-command/buildThemeTokens';
+import type { RootStyle } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import type { ContractRow } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import { createTempDirectory } from '../../support/temporary';
-import { rm } from 'node:fs/promises';
 
 const target = 'packages/hub/src/components/shared-primitives/PageHeader.svelte';
 const cases = [
@@ -31,16 +34,26 @@ async function approvedCrop(pageName: string, selector: string, phone: boolean, 
 		const header = page.locator(selector);
 		const failures: string[] = [];
 		page.on('pageerror', (error) => failures.push(error.message));
-		const box = await header.boundingBox();
-		expect(box).toBeTruthy();
-		await header.screenshot({ path: crop });
+		const bounds = await header.boundingBox();
+		if (!bounds) throw new Error('Approved header is not visible');
+		const box = {
+			x: Math.round(bounds.x),
+			y: Math.round(bounds.y),
+			width: Math.round(bounds.width),
+			height: Math.round(bounds.height)
+		};
+		await page.screenshot({ path: crop, clip: box });
+		const id = await header.evaluate(
+			(element) => 'e' + (Array.from(document.body.querySelectorAll('*')).indexOf(element) + 1)
+		);
+		const { looks, tokens } = await pageLooks(page);
 		const rows = (await header.locator('h1,h2,p,button').evaluateAll((elements) =>
-			elements.map((element, index) => {
+			elements.map((element) => {
 				const { x, y, width, height } = element.getBoundingClientRect();
 				const button = element.tagName === 'BUTTON';
 				const value = element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '';
 				return {
-					id: 'e' + index,
+					id: 'e' + (Array.from(document.body.querySelectorAll('*')).indexOf(element) + 1),
 					kind: button ? 'control' : 'text',
 					...(button ? { role: 'button' } : {}),
 					value,
@@ -49,50 +62,61 @@ async function approvedCrop(pageName: string, selector: string, phone: boolean, 
 			})
 		)) as ContractRow[];
 		expect(failures).toEqual([]);
-		return { viewport, box: box!, rows };
+		const style = { id, ...(looks.get(id)?.style ?? {}) } as RootStyle;
+		const styled = rows.map((row) => ({ ...row, look: looks.get(row.id) }));
+		return { viewport, box, rows, style, styled, tokens };
 	});
 	return { ...measured, blob };
 }
 
-test.each(cases)(
-	'$pageName uses its approved PageHeader crop',
-	async ({ pageName, selectors }) => {
+const variants = cases.flatMap(({ pageName, selectors }) =>
+	selectors.map((selector, index) => ({ pageName, selector, phone: index === 1 }))
+);
+
+test.each(variants)(
+	'$pageName phone=$phone uses its approved PageHeader crop',
+	async (variant) => {
+		const { pageName, selector, phone } = variant;
 		const root = await createTempDirectory('page-header-crop-');
 		const keep = process.env.HARNESS_HEADER_EVIDENCE;
 		const out = keep ? resolve(keep, pageName) : root;
 		await mkdir(out, { recursive: true });
 		try {
-			for (const [index, selector] of selectors.entries()) {
-				const stem = index ? 'phone' : 'desktop';
-				const picture = stem + '.png';
-				const { viewport, rows, box, blob } = await approvedCrop(
-					pageName,
-					selector,
-					Boolean(index),
-					join(out, picture)
-				);
-				const fixed = join(out, stem + '-rows.json');
-				const read = { blob, viewport, elements: rows.length };
-				const parts = [{ part: 'Page header', picture, box, rows }];
-				await writeFile(fixed, JSON.stringify({ pageName, viewport, read, parts }));
-				await partTesterCheck([
-					'--part',
-					'Page header',
-					'--target',
-					target,
-					'--kind',
-					'layout',
-					'--rows',
-					fixed,
-					'--out',
-					out,
-					'--stem',
-					stem
-				]);
-				const report = JSON.parse(await readFile(join(out, stem + '.json'), 'utf8')) as PartReport;
-				expect(report.failures, stem).toEqual([]);
-				expect(report.picture?.crop).toBe(join(out, picture));
-			}
+			const stem = phone ? 'phone' : 'desktop';
+			const picture = stem + '.png';
+			const { viewport, rows, box, blob, style, styled, tokens } = await approvedCrop(
+				pageName,
+				selector,
+				phone,
+				join(out, picture)
+			);
+			const theme = await readThemeTokens(process.cwd(), target);
+			const colours = partColours(
+				{ part: 'Page header', style, rows: styled },
+				theme ?? {},
+				tokens
+			);
+			const fixed = join(out, stem + '-rows.json');
+			const read = { blob, viewport, elements: rows.length };
+			const parts = [{ part: 'Page header', picture, box, rows, colours }];
+			await writeFile(fixed, JSON.stringify({ pageName, viewport, read, parts }));
+			await partTesterCheck([
+				'--part',
+				'Page header',
+				'--target',
+				target,
+				'--kind',
+				'layout',
+				'--rows',
+				fixed,
+				'--out',
+				out,
+				'--stem',
+				stem
+			]);
+			const report = JSON.parse(await readFile(join(out, stem + '.json'), 'utf8')) as PartReport;
+			expect(report.failures, stem).toEqual([]);
+			expect(report.picture?.crop).toBe(join(out, picture));
 		} finally {
 			await rm(root, { recursive: true, force: true });
 		}
