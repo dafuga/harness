@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-open-plan-button",
+	"uid": "u_vo4oo6zytj",
 	"kind": "component",
 	"title": "OpenPlanButton",
-	"responsibility": "Owns the OpenPlanButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Opens the selected plan.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -19,32 +20,36 @@
 		"symbols": ["OpenPlanButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "OpenPlanButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible button label and accessible name."
 			},
 			{
 				"name": "OpenPlanButton.onclick",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Called when the user activates the button, if supplied."
 			}
 		],
 		"outputs": [
 			{
 				"name": "OpenPlanButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "A native button with the supplied label and a decorative icon."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The Open plan label used for the approved design crop and build tester."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

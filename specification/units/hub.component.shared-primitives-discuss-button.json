@@ -1,16 +1,16 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-discuss-button",
+	"uid": "u_hlptf76wzj",
 	"kind": "component",
 	"title": "DiscussButton",
-	"responsibility": "Owns the DiscussButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Starts a discussion about the selected plan.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
 		"uses": [
 			"reports.component.shared-primitives-atoms-html-button",
-			"reports.component.shared-primitives-atoms-html-span",
 			"reports.component.shared-primitives-atoms-svg-path",
 			"reports.component.shared-primitives-atoms-svg-svg"
 		]
@@ -20,37 +20,42 @@
 		"symbols": ["DiscussButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "DiscussButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible button label and accessible name."
+			},
+			{
+				"name": "DiscussButton.onclick",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Called when the user activates the button, if supplied."
 			}
 		],
 		"outputs": [
 			{
 				"name": "DiscussButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "A native button with the supplied label and a decorative icon."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The Discuss label used for the approved design crop and build tester."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},
 	"dependencies": [
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-button",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		},

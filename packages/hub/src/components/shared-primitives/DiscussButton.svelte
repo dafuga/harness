@@ -1,5 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_hlptf76wzj -->
 <script module lang="ts">
 	export const example = { label: 'Discuss' };
 </script>
@@ -9,11 +10,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (The atom renders a native button.) -->
-<hx-button
-	class="discuss-button"
-	type="button"
-	{onclick}
-	data-harness-component="discuss-button"
+<hx-button class="discuss-button" type="button" {onclick} data-harness-component="discuss-button"
 	><hx-svg class="discuss-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
 		<hx-svg-path
 			d="M3 4h10v6H7l-3 2.5V10H3z"
@@ -38,7 +35,7 @@
 		min-height: 0;
 		margin: 0;
 		padding: 0 var(--hx-space-10);
-		border: 1px solid var(--hx-color-info-line);
+		border: var(--hx-border-thin) solid var(--hx-color-info-line);
 		border-radius: var(--hx-radius-small);
 		background: var(--hx-color-background);
 		color: var(--hx-color-text);
