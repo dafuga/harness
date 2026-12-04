@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { PartRows } from './buildPartRows.types';
+import type { DesignElement, PartRows } from './buildPartRows.types';
 import type { StyleFacts } from './part-tester/partStyle.types';
 import type { StyleSource } from './buildPartStyles.types';
 
@@ -35,6 +35,8 @@ function textOf({ colour, fontSize, fontWeight }: StyleFacts = {}): StyleFacts {
 	return colour === undefined ? {} : { colour, fontSize, fontWeight };
 }
 
+const isHeading = ({ tag, role }: DesignElement) => /^h[1-6]$/.test(tag) || role === 'heading';
+
 /** The box an element paints, or that of a box around the same words and no others; a moved box ends it. */
 function chipBox(id: string, { looks, tree, gone }: StyleSource): StyleFacts {
 	const words = (at: string) =>
@@ -50,6 +52,7 @@ function chipBox(id: string, { looks, tree, gone }: StyleSource): StyleFacts {
 		if (gone.has(at.id) || other) break;
 		const style = looks.get(at.id)?.style;
 		if (style?.width !== undefined) return boxOf(style);
+		if (isHeading(at)) break;
 	}
 	return {};
 }

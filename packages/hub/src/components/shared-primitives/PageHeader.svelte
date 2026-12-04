@@ -4,6 +4,7 @@
 <script module lang="ts">
 	import CloseIconButton from './CloseIconButton.svelte';
 	import ScheduleButton from './ScheduleButton.svelte';
+	import PageHeaderToolbar, { example as toolbarExample } from './PageHeaderToolbar.svelte';
 
 	export const example = {
 		title: 'Scheduled tasks',
@@ -13,6 +14,10 @@
 		}
 	};
 	export const examples = {
+		HubAgentsPage: { title: 'Agents', variant: 'title' },
+		get VaultRequestsPage() {
+			return { ...toolbarExample, variant: 'toolbar' };
+		},
 		HubInviteDialog: {
 			title: 'Invite someone',
 			variant: 'dialog',
@@ -31,12 +36,14 @@
 		title,
 		subtitle,
 		actions,
+		leading,
 		variant = 'panel'
 	}: {
 		title: string;
 		subtitle?: string;
 		actions?: Snippet;
-		variant?: 'panel' | 'dialog' | 'page';
+		leading?: Snippet;
+		variant?: 'panel' | 'dialog' | 'page' | 'title' | 'toolbar';
 	} = $props();
 </script>
 
@@ -49,23 +56,27 @@
 	<CloseIconButton label="Close" variant="plain" />
 {/snippet}
 
-<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
-	<hx-div class="page-header-copy">
-		{#if variant === 'page'}
-			<hx-h1 class="page-header-title">{title}</hx-h1>
-		{:else}
-			<hx-h2 class="page-header-title">{title}</hx-h2>
-		{/if}
-		{#if subtitle}
-			<hx-p class="page-header-subtitle">{subtitle}</hx-p>
-		{/if}
-	</hx-div>
-	{#if actions}
-		<hx-div class="page-header-actions">
-			{@render actions()}
+{#if variant === 'toolbar'}
+	<PageHeaderToolbar {title} {leading} {actions} />
+{:else}
+	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
+		<hx-div class="page-header-copy">
+			{#if variant === 'page' || variant === 'title'}
+				<hx-h1 class="page-header-title">{title}</hx-h1>
+			{:else}
+				<hx-h2 class="page-header-title">{title}</hx-h2>
+			{/if}
+			{#if subtitle}
+				<hx-p class="page-header-subtitle">{subtitle}</hx-p>
+			{/if}
 		</hx-div>
-	{/if}
-</hx-section>
+		{#if actions}
+			<hx-div class="page-header-actions">
+				{@render actions()}
+			</hx-div>
+		{/if}
+	</hx-section>
+{/if}
 
 <style>
 	.page-header {
@@ -107,6 +118,17 @@
 	.page-header[data-variant='panel'] .page-header-title {
 		line-height: calc(var(--hx-space-24) + var(--hx-border-thin));
 	}
+	.page-header[data-variant='title'] {
+		padding: 0;
+		border: 0;
+		background: var(--hx-color-background);
+	}
+	.page-header[data-variant='title'] .page-header-title {
+		white-space: nowrap;
+		font-weight: var(--hx-style-weight-semibold);
+		line-height: var(--hx-style-leading-none);
+		letter-spacing: var(--hx-style-tracking-tight);
+	}
 	.page-header[data-variant='page'] {
 		min-height: var(--hx-space-64);
 		align-items: center;
@@ -125,6 +147,13 @@
 		line-height: normal;
 	}
 	@media (max-width: 600px) {
+		.page-header[data-variant='title'] .page-header-title {
+			font-size: var(--hx-type-size-xl);
+			font-weight: var(--hx-style-weight-bold);
+			line-height: var(--hx-space-22);
+			letter-spacing: normal;
+		}
+
 		.page-header {
 			border-bottom: 0;
 		}
