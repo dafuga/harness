@@ -15,10 +15,11 @@ import type { WorkerOutcome } from './buildRetry.types';
 import type { BuildCause, BuildPartKind } from './buildPartKind.types';
 import type { JudgedPartRows } from './buildPartUses.types';
 import type { BuildReuse, ReuseCandidate } from './buildReuse.types';
+import type { ListedPart, ListPort, MarkedPart } from './componentRegistry.types';
 import type { SheetedBuild, SheetPort } from './buildSheet.types';
 export type { BuildCause, BuildPartKind } from './buildPartKind.types';
 export type { WorkerOutcome } from './buildRetry.types';
-export interface PlanPart extends PlanChange, PlanLayout {
+export interface PlanPart extends PlanChange, PlanLayout, MarkedPart {
 	name: string;
 	description: string;
 	usedBy: string[];
@@ -70,7 +71,7 @@ export interface BuildPlace {
 }
 
 /** One planned part, built as its own module task from its own contract. */
-export interface BuildPart extends PartChange, PartLayout, HandedPart {
+export interface BuildPart extends PartChange, PartLayout, HandedPart, ListedPart {
 	name: string;
 	kind: BuildPartKind;
 	component: string;
@@ -188,7 +189,7 @@ export interface ReuseListInput {
 }
 
 /** Effects of the task build; the live build uses Harness services and tests use fakes. */
-export interface TaskBuildPorts extends SheetPort, LayoutPort, HandoffPort {
+export interface TaskBuildPorts extends SheetPort, LayoutPort, HandoffPort, ListPort {
 	/** Register every target in one index pass and one commit, in the order given. */
 	registerTargets(targets: BuildTargetInput[]): Promise<RegisteredTarget[]>;
 	/** List and commit the registered components the page's package can import; undefined when none. */

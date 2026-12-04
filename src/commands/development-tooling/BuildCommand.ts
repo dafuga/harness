@@ -3,6 +3,7 @@ import { planTarget, designTarget } from './build-command/designPlanModes';
 import { Option, type Command } from 'commander';
 import { ExpectedCliError } from '../../core/errors';
 import { startLiveBuild, manageLiveBuild } from './build-command/liveBuild';
+import { registerSharedList } from './build-command/componentRegistryLive';
 
 import { previewBuild } from './build-command/previewBuild';
 import { manageBuild, startBuild } from './build-command/mockBuild';
@@ -94,12 +95,11 @@ export class BuildCommand {
 	}
 
 	registerPlan(program: Command) {
-		this.registerMode(
-			program
-				.command('plan')
-				.description('Plan a page, component or feature from its approved designs.'),
-			'plan'
-		);
+		const plan = program
+			.command('plan')
+			.description('Plan a page, component or feature from its approved designs.');
+		this.registerMode(plan, 'plan');
+		registerSharedList(plan);
 	}
 
 	registerMode(command: Command, mode: 'design' | 'plan') {
@@ -109,6 +109,10 @@ export class BuildCommand {
 				.option('--json', 'Print the complete receipt.')
 				.option('--verbose', 'Include the run directory, model, routing and cost receipts.')
 				.option('--budget-usd <amount>', 'Maximum model spend.');
+			if (mode === 'plan')
+				target
+					.option('--shared-only', 'Mark the published plan against the shared list; no model.')
+					.option('--target <path>', 'Route file of a page that has none yet: names its package.');
 			if (mode === 'design')
 				target
 					.option('--goal <text>', 'Design request.')

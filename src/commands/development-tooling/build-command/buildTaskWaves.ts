@@ -61,11 +61,17 @@ export const passed = (part: BuildPart, stage: TaskBuildStage['stage']) =>
 /** A part is built when its file was there before the build or its own tester passed. */
 export const built = (part: BuildPart) => part.reused || passed(part, 'tester');
 
-/** Pure: the parts of one wave that can start: not built yet, and everything below them is. */
+/**
+ * Pure: the parts of one wave that can start: not built yet, not waiting for another page's
+ * build of a shared component, and everything below them is built.
+ */
 export function readyParts(wave: BuildPart[], earlier: BuildPart[]) {
 	const below = new Map(earlier.map((part) => [part.name, part]));
 	return wave.filter(
-		(part) => !built(part) && part.uses.every((name) => !below.has(name) || built(below.get(name)!))
+		(part) =>
+			!built(part) &&
+			part.registry?.state !== 'wait' &&
+			part.uses.every((name) => !below.has(name) || built(below.get(name)!))
 	);
 }
 
