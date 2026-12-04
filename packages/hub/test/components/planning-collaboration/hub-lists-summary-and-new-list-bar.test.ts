@@ -10,7 +10,29 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('HubListsSummaryAndNewListBar shows its design', () => {
-	const { body } = render(HubListsSummaryAndNewListBar, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('HubListsSummaryAndNewListBar shows the summary and new list label from its props', () => {
+	const design = render(HubListsSummaryAndNewListBar, {
+		props: {
+			lists: 9,
+			onHome: 4,
+			itemsLeft: 55,
+			newListLabel: 'New list',
+			newListHref: '/lists/new',
+			onNewList: () => {}
+		}
+	});
+	const other = render(HubListsSummaryAndNewListBar, {
+		props: {
+			lists: 3,
+			onHome: 1,
+			itemsLeft: 12,
+			newListLabel: 'Add list',
+			newListHref: '/lists/add',
+			onNewList: () => {}
+		}
+	});
+	expect([visibleText(design.body), visibleText(other.body)]).toEqual([
+		'9 lists · 4 on Home · 55 items left New list New list',
+		'3 lists · 1 on Home · 12 items left Add list Add list'
+	]);
 });
