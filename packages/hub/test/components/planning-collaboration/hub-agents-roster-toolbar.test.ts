@@ -10,7 +10,14 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('HubAgentsRosterToolbar shows its design', () => {
-	const { body } = render(HubAgentsRosterToolbar, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('HubAgentsRosterToolbar shows its summary and Add agent button from props', () => {
+	const first = render(HubAgentsRosterToolbar, {
+		props: { summary: '6 · 1 needs you · 3 working', addLabel: 'Add agent' }
+	});
+	expect(visibleText(first.body)).toBe('6 · 1 needs you · 3 working Add agent');
+
+	const second = render(HubAgentsRosterToolbar, {
+		props: { summary: '2 · 0 needs you · 1 working', addLabel: 'New agent' }
+	});
+	expect(visibleText(second.body)).toBe('2 · 0 needs you · 1 working New agent');
 });
