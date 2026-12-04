@@ -2,7 +2,7 @@
 	"name": "yq6h24-launch-account",
 	"goal": "Prove managed Tracker workers and their provider preflights receive USER and LOGNAME from the operating system account on every host",
 	"createdAt": "2026-12-04T13:57:13.784Z",
-	"updatedAt": "2026-12-04T13:59:00.495Z",
+	"updatedAt": "2026-12-04T14:00:44.516Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T14:00:44.516Z",
+			"evidence": "Immutable green at 70756b7865 with the unchanged managed-worker-roundtrip under the same runtime and clean environment as red c1691a560a. Twelve adjacent launcher and tmux tests, ESLint, and Prettier also passed."
 		},
 		{
 			"id": "siblings",
