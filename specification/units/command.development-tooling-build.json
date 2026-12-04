@@ -111,6 +111,7 @@
 			"src/commands/development-tooling/build-command/part-tester/designSight.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/iconShape.ts",
 			"src/commands/development-tooling/build-command/part-tester/judgePart.ts",
+			"src/commands/development-tooling/build-command/part-tester/loadBuildTool.ts",
 			"src/commands/development-tooling/build-command/part-tester/lookHue.ts",
 			"src/commands/development-tooling/build-command/part-tester/partBeside.ts",
 			"src/commands/development-tooling/build-command/part-tester/partControls.ts",
@@ -447,6 +448,7 @@
 			"sameIcon",
 			"iconGap",
 			"judgePart",
+			"loadBuildTool",
 			"hueFamily",
 			"hueGap",
 			"hueName",
@@ -2853,6 +2855,12 @@
 				"type": "PartTools",
 				"required": true,
 				"description": "Renderer, browser page and report folder the judge works with."
+			},
+			{
+				"name": "loadBuildTool.name",
+				"type": "string",
+				"required": true,
+				"description": "Package name of the build tool, such as vite, resolved from where Harness runs."
 			},
 			{
 				"name": "hueGap.one",
@@ -9142,6 +9150,32 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "loadBuildTool",
+				"inputs": [
+					{
+						"name": "loadBuildTool.name",
+						"type": "string",
+						"required": true,
+						"description": "Package name of the build tool, such as vite, resolved from where Harness runs."
+					}
+				],
+				"outputs": [
+					{
+						"name": "loadBuildTool",
+						"type": "Promise<Tool>",
+						"description": "The tool's module, loaded when first needed so the CLI bundle never contains it."
+					}
+				],
+				"errors": [
+					{
+						"name": "Build tool not loaded",
+						"type": "thrown",
+						"description": "The package is not installed or failed to load: one line naming it, the loader's reason and how to install it ('The part tester could not load vite (...). Install it where Harness runs: bun add -d vite')."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "hueGap",
 				"inputs": [
 					{
@@ -11223,7 +11257,7 @@
 					{
 						"name": "Tester script build failure",
 						"type": "thrown",
-						"description": "The bundler returned no output for the in-page tester functions ('The in-page tester script was not built.'), or its own build error propagates."
+						"description": "Vite could not be loaded ('The part tester could not load vite ...'), the bundler returned no output for the in-page tester functions ('The in-page tester script was not built.'), or its own build error propagates."
 					}
 				],
 				"errorStatus": "declared"
@@ -11763,7 +11797,7 @@
 					{
 						"name": "Renderer start failure",
 						"type": "propagated",
-						"description": "The tester's Vite server cannot start or cannot load Svelte's server renderer."
+						"description": "Vite or its Svelte plugin could not be loaded ('The part tester could not load vite ...'), or the tester's Vite server cannot start or cannot load Svelte's server renderer."
 					}
 				],
 				"errorStatus": "declared"

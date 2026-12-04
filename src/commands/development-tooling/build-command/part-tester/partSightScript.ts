@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { build as viteBuild } from 'vite';
 import { ExpectedCliError } from '../../../../core/errors';
+import { loadBuildTool } from './loadBuildTool';
 
 /** The global the in-page functions live under once the script has run in a page. */
 export const partSightGlobal = 'partTester';
@@ -11,8 +12,7 @@ export const partSightGlobal = 'partTester';
 export async function partSightScript(): Promise<string> {
 	const entry = join(dirname(fileURLToPath(import.meta.url)), 'partControls.ts');
 	// Loaded at runtime so bundling `src/cli/index.ts` does not pull Vite and its optional peers in.
-	const viteSpecifier = 'vite';
-	const { build } = (await import(viteSpecifier)) as { build: typeof viteBuild };
+	const { build } = await loadBuildTool<{ build: typeof viteBuild }>('vite');
 	const built = await build({
 		configFile: false,
 		logLevel: 'silent',
