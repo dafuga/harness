@@ -1,0 +1,68 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Bordered or filled box that wraps the email label, the account value and the Continue button in the login area (360x128).",
+      "usedBy": [
+        "Sign-in card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Sign-in card",
+      "description": "Specific login card built from the card frame. It shows the Email address label, the Personal account value and a Continue button.",
+      "usedBy": [
+        "Remote login card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label value pair",
+      "description": "Caption 'Email address' paired with the value 'Personal account' inside the sign-in card.",
+      "usedBy": [
+        "Sign-in card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Address text input",
+      "description": "Field labeled Address (768x32) that shows a leading 16px icon and the URL https://auth.openai.com/log-in as a link.",
+      "usedBy": [
+        "Browser toolbar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Icon-only toolbar button",
+      "description": "32x32 buttons with accessible labels Back, Forward, Reload and Type. Each shows only a 16px icon and no visible text.",
+      "usedBy": [
+        "Browser toolbar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Text toolbar button",
+      "description": "Buttons labeled Take over (96x32) and End session (104x32) that show visible text in the browser toolbar.",
+      "usedBy": [
+        "Browser toolbar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Continue button",
+      "description": "Button labeled Continue (360x48) at the bottom of the sign-in card.",
+      "usedBy": [
+        "Sign-in card"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

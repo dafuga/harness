@@ -1,0 +1,1011 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "PrivateTakeoverDialog",
+    "designRevision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+    "approvalItem": "8e5e69rcrs",
+    "imageFolder": "output/build-plans/PrivateTakeoverDialog/run-GBGguf",
+    "pictures": [
+      {
+        "name": "PrivateTakeoverDialog",
+        "file": "artboard-0.png",
+        "sha256": "922935f3ea125779b931c83af4ee882839e8182b532b3a0bb5148470781c8a6e",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "123dbd7ffe990161396a248fcf9191f2caf5cb0cc69c912e264d232cbad4d241",
+        "width": 560,
+        "height": 340,
+        "x": 440,
+        "y": 310
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "b6ebe8abb5a09ee3a8d106462d3d423e5ddbd1789f0f233febc1ee5d45d90a33",
+        "width": 558,
+        "height": 55,
+        "x": 441,
+        "y": 311
+      },
+      {
+        "name": "Request summary",
+        "file": "main-0.png",
+        "sha256": "440778c54bada8b02c8008d0cfbd212f8888f6ceea6d08956f97cc227b038865",
+        "width": 518,
+        "height": 134,
+        "x": 461,
+        "y": 369
+      },
+      {
+        "name": "Privacy note",
+        "file": "main-1.png",
+        "sha256": "4d1f23329a6971b5d32e50582841e92c7bb0287382611a8c4847bc716022e928",
+        "width": 518,
+        "height": 46,
+        "x": 461,
+        "y": 508
+      },
+      {
+        "name": "Decision actions",
+        "file": "main-2.png",
+        "sha256": "dc4736a3f1fa9b80b3beeca516ad967cc78d0b42c4ec6509066114202fdbdf30",
+        "width": 558,
+        "height": 84,
+        "x": 441,
+        "y": 565
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "f403c364741236536827375319dc0d86a2f83db1842fcecb3e049b30ae8a5261",
+        "width": 518,
+        "height": 35,
+        "x": 461,
+        "y": 331
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-1.png",
+        "sha256": "89e6a82888a6e12830e55be1a39b0919efd23e35fb1b79c30007ada8c4638c76",
+        "width": 518,
+        "height": 99,
+        "x": 461,
+        "y": 404
+      },
+      {
+        "name": "Request card",
+        "file": "shared-2.png",
+        "sha256": "89e6a82888a6e12830e55be1a39b0919efd23e35fb1b79c30007ada8c4638c76",
+        "width": 518,
+        "height": 99,
+        "x": 461,
+        "y": 404
+      },
+      {
+        "name": "Not now button",
+        "file": "shared-3.png",
+        "sha256": "3127689a3cfe389c2485596f9e1fd82d3693530a770c3be61c06c6654c4a5543",
+        "width": 98,
+        "height": 48,
+        "x": 652,
+        "y": 585
+      },
+      {
+        "name": "Touch ID button",
+        "file": "shared-4.png",
+        "sha256": "20ef74bf9b407da6beb3ba5cfaeacafff2065b4d4bc9dae14ffd6e3f33b4dbcf",
+        "width": 228,
+        "height": 49,
+        "x": 751,
+        "y": 584
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0026729,
+          "minutes": 0.4912496666666667,
+          "usage": {
+            "input_tokens": 5444,
+            "output_tokens": 4257,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012969000000000001,
+          "minutes": 0.39114089444999994,
+          "usage": {
+            "input_tokens": 2984,
+            "output_tokens": 1997,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0028114,
+          "minutes": 0.47567315486666667,
+          "usage": {
+            "input_tokens": 2739,
+            "output_tokens": 5075,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010281,
+          "minutes": 0.15687707083333347,
+          "usage": {
+            "input_tokens": 2816,
+            "output_tokens": 1493,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0006782,
+          "minutes": 0.08122064166666654,
+          "usage": {
+            "input_tokens": 2932,
+            "output_tokens": 770,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010029000000000001,
+          "minutes": 0.11668732013333331,
+          "usage": {
+            "input_tokens": 3684,
+            "output_tokens": 1269,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 1.7128487486166666,
+      "costUsd": 0.009490400000000003,
+      "artboard": "designs/private-takeover-dialog/Desktop.html",
+      "artboardBlob": "9f12fb243533447d213baf368519126cff0a5c3e"
+    },
+    "main": [
+      {
+        "name": "PrivateTakeoverDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Request summary",
+        "description": "Shows the takeover request context: the site and computer it is for (\"for openai.com on daniel-primary-mbp\"), the request title \"Rotate OpenAI key\", and the account whose password is needed (\"Password for Personal account\" with a lock icon).",
+        "usedBy": [
+          "PrivateTakeoverDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Privacy note",
+        "description": "Shows a lock icon with the reassurance text \"Nothing you type is recorded or logged; the agent sees only that the step finished.\"",
+        "usedBy": [
+          "PrivateTakeoverDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Decision actions",
+        "description": "Holds the two decision buttons: a \"Not now\" button to decline the request, and a \"Take over with Touch ID\" button with a Touch ID icon to approve the takeover.",
+        "usedBy": [
+          "PrivateTakeoverDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Heading element (h2, 512x24) that shows the text 'The agent needs you to enter a password' at the top of the dialog content.",
+        "usedBy": [
+          "PrivateTakeoverDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Box (512x88) that groups the request title 'Rotate OpenAI key' and its detail row 'Password for Personal account'. Its bordered or filled styling is not specified in the inventory.",
+        "usedBy": [
+          "Request card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Request card",
+        "description": "Specific card built from the card frame. It shows the 'Rotate OpenAI key' title and a detail row with an icon and the text 'Password for Personal account'.",
+        "usedBy": [
+          "Request summary"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Not now button",
+        "description": "Text-only button (88x40) labeled 'Not now' that dismisses the request. It is the secondary action in the decision row.",
+        "usedBy": [
+          "Decision actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Touch ID button",
+        "description": "Button (224x40) that shows an icon followed by the text 'Take over with Touch ID'. It is the primary action in the decision row.",
+        "usedBy": [
+          "Decision actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Pending takeover request store",
+        "description": "Holds the agent's pending password-step request for one account and computer, and keeps it current while the agent waits for the user.",
+        "usedBy": [
+          "PrivateTakeoverDialog",
+          "Dialog open/close controller",
+          "Takeover decision action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Agent request feed",
+        "description": "Delivers permitted agent requests, including takeover requests, to the signed-in browser on Web and native devices.",
+        "usedBy": [
+          "Pending takeover request store"
+        ],
+        "repoPath": "packages/hub/src/utils/browser-bridge/browserBridge.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Takeover API client",
+        "description": "Sends takeover decisions to the hub API using the existing same-origin session cookie.",
+        "usedBy": [
+          "Takeover decision action"
+        ],
+        "repoPath": "packages/hub/src/utils/browserApi.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Device key for approval",
+        "description": "Supplies the per-account, per-computer device key that identifies the Touch ID approval to the computer that asked for the password.",
+        "usedBy": [
+          "Takeover decision action"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/browserDeviceKeys.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Secret input controller",
+        "description": "Holds the typed password only in memory, never records or logs it, and clears it after submit, decline, or dismissal.",
+        "usedBy": [
+          "PrivateTakeoverDialog",
+          "Takeover decision action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Takeover decision action",
+        "description": "Runs Touch ID approval and submits the takeover, or declines the request so the agent stops waiting.",
+        "usedBy": [
+          "PrivateTakeoverDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Dialog open/close controller",
+        "description": "Opens the takeover dialog while a request is pending and closes it on Not now, completion, or expiry.",
+        "usedBy": [
+          "PrivateTakeoverDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "PrivateTakeoverDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/private-takeover-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "PrivateTakeoverDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e190",
+        "rect": {
+          "x": 440,
+          "y": 310,
+          "width": 560,
+          "height": 340
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/private-takeover-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 440,
+          "y": 362,
+          "width": 560,
+          "height": 288
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "PrivateTakeoverDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e191",
+        "rect": {
+          "x": 441,
+          "y": 311,
+          "width": 558,
+          "height": 51
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/private-takeover-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "PrivateTakeoverDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full screenshot shows the whole dialog and surrounding dashboard, with nothing cut off, which matches 'the entire primary page'.",
+        "model": "claude-haiku-5-5",
+        "sha256": "922935f3ea125779b931c83af4ee882839e8182b532b3a0bb5148470781c8a6e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e190"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+        "sha256": "123dbd7ffe990161396a248fcf9191f2caf5cb0cc69c912e264d232cbad4d241"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e191"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e191.",
+        "sha256": "b6ebe8abb5a09ee3a8d106462d3d423e5ddbd1789f0f233febc1ee5d45d90a33"
+      },
+      {
+        "name": "Request summary",
+        "image": "main-0.png",
+        "elementIds": [
+          "e194",
+          "e195"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the site and computer line, the 'Rotate OpenAI key' chip, and the 'Password for Personal account' row in full. The icon is a key, not the lock the description names, but the part itself is complete.",
+        "model": "claude-haiku-5-5",
+        "sha256": "440778c54bada8b02c8008d0cfbd212f8888f6ceea6d08956f97cc227b038865",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Privacy note",
+        "image": "main-1.png",
+        "elementIds": [
+          "e204"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the shield icon and the full two-line reassurance text, with nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4d1f23329a6971b5d32e50582841e92c7bb0287382611a8c4847bc716022e928",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Decision actions",
+        "image": "main-2.png",
+        "elementIds": [
+          "e209"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows both the 'Not now' and 'Take over with Touch ID' buttons with the Touch ID icon, complete and with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dc4736a3f1fa9b80b3beeca516ad967cc78d0b42c4ec6509066114202fdbdf30",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e192"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows only the h2 'The agent needs you to enter a password', complete and with no extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f403c364741236536827375319dc0d86a2f83db1842fcecb3e049b30ae8a5261",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e195"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full bordered beige card with the 'Rotate OpenAI key' title chip and the key icon with 'Password for Personal account' row, with no part cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "89e6a82888a6e12830e55be1a39b0919efd23e35fb1b79c30007ada8c4638c76",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Request card",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e195"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete card with its title and detail row (icon and 'Password for Personal account'), and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "89e6a82888a6e12830e55be1a39b0919efd23e35fb1b79c30007ada8c4638c76",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Not now button",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e210"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole bordered button with rounded corners and the 'Not now' label, with only small margin around it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3127689a3cfe389c2485596f9e1fd82d3693530a770c3be61c06c6654c4a5543",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Touch ID button",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e211"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole filled button with its icon and the 'Take over with Touch ID' label, with the edges and rounded corners intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "20ef74bf9b407da6beb3ba5cfaeacafff2065b4d4bc9dae14ffd6e3f33b4dbcf",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 12,
+    "layout": 3,
+    "main": 4,
+    "shared": 5,
+    "behaviors": 7,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/PrivateTakeoverDialog.json",
+    "artboards": [
+      {
+        "name": "Private takeover dialog: desktop",
+        "path": "designs/private-takeover-dialog/Desktop.html",
+        "blob": "9f12fb243533447d213baf368519126cff0a5c3e"
+      },
+      {
+        "name": "PrivateTakeoverDialog: phone",
+        "path": "designs/private-takeover-dialog/Phone.html",
+        "blob": "282bcc3cb85b9fe6e0a8c80d038c057b74f08b5d"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Pending takeover request store",
+          "description": "Holds the agent's pending password-step request for one account and computer, and keeps it current while the agent waits for the user.",
+          "usedBy": [
+            "PrivateTakeoverDialog",
+            "Dialog open/close controller",
+            "Takeover decision action"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Agent request feed",
+          "description": "Delivers permitted agent requests, including takeover requests, to the signed-in browser on Web and native devices.",
+          "usedBy": [
+            "Pending takeover request store"
+          ],
+          "repoPath": "packages/hub/src/utils/browser-bridge/browserBridge.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Takeover API client",
+          "description": "Sends takeover decisions to the hub API using the existing same-origin session cookie.",
+          "usedBy": [
+            "Takeover decision action"
+          ],
+          "repoPath": "packages/hub/src/utils/browserApi.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Device key for approval",
+          "description": "Supplies the per-account, per-computer device key that identifies the Touch ID approval to the computer that asked for the password.",
+          "usedBy": [
+            "Takeover decision action"
+          ],
+          "repoPath": "packages/hub/src/utils/networking-security/browserDeviceKeys.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Secret input controller",
+          "description": "Holds the typed password only in memory, never records or logs it, and clears it after submit, decline, or dismissal.",
+          "usedBy": [
+            "PrivateTakeoverDialog",
+            "Takeover decision action"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Takeover decision action",
+          "description": "Runs Touch ID approval and submits the takeover, or declines the request so the agent stops waiting.",
+          "usedBy": [
+            "PrivateTakeoverDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Dialog open/close controller",
+          "description": "Opens the takeover dialog while a request is pending and closes it on Not now, completion, or expiry.",
+          "usedBy": [
+            "PrivateTakeoverDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Request summary",
+          "description": "Shows the takeover request context: the site and computer it is for (\"for openai.com on daniel-primary-mbp\"), the request title \"Rotate OpenAI key\", and the account whose password is needed (\"Password for Personal account\" with a lock icon)."
+        },
+        {
+          "name": "Privacy note",
+          "description": "Shows a lock icon with the reassurance text \"Nothing you type is recorded or logged; the agent sees only that the step finished.\""
+        },
+        {
+          "name": "Decision actions",
+          "description": "Holds the two decision buttons: a \"Not now\" button to decline the request, and a \"Take over with Touch ID\" button with a Touch ID icon to approve the takeover."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Heading element (h2, 512x24) that shows the text 'The agent needs you to enter a password' at the top of the dialog content.",
+          "usedBy": [
+            "PrivateTakeoverDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Box (512x88) that groups the request title 'Rotate OpenAI key' and its detail row 'Password for Personal account'. Its bordered or filled styling is not specified in the inventory.",
+          "usedBy": [
+            "Request card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Request card",
+          "description": "Specific card built from the card frame. It shows the 'Rotate OpenAI key' title and a detail row with an icon and the text 'Password for Personal account'.",
+          "usedBy": [
+            "Request summary"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Not now button",
+          "description": "Text-only button (88x40) labeled 'Not now' that dismisses the request. It is the secondary action in the decision row.",
+          "usedBy": [
+            "Decision actions"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Touch ID button",
+          "description": "Button (224x40) that shows an icon followed by the text 'Take over with Touch ID'. It is the primary action in the decision row.",
+          "usedBy": [
+            "Decision actions"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "PrivateTakeoverDialog",
+      "file": "artboard-0.png",
+      "sha256": "922935f3ea125779b931c83af4ee882839e8182b532b3a0bb5148470781c8a6e",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "123dbd7ffe990161396a248fcf9191f2caf5cb0cc69c912e264d232cbad4d241",
+      "width": 560,
+      "height": 340,
+      "x": 440,
+      "y": 310
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "b6ebe8abb5a09ee3a8d106462d3d423e5ddbd1789f0f233febc1ee5d45d90a33",
+      "width": 558,
+      "height": 55,
+      "x": 441,
+      "y": 311
+    },
+    {
+      "name": "Request summary",
+      "file": "main-0.png",
+      "sha256": "440778c54bada8b02c8008d0cfbd212f8888f6ceea6d08956f97cc227b038865",
+      "width": 518,
+      "height": 134,
+      "x": 461,
+      "y": 369
+    },
+    {
+      "name": "Privacy note",
+      "file": "main-1.png",
+      "sha256": "4d1f23329a6971b5d32e50582841e92c7bb0287382611a8c4847bc716022e928",
+      "width": 518,
+      "height": 46,
+      "x": 461,
+      "y": 508
+    },
+    {
+      "name": "Decision actions",
+      "file": "main-2.png",
+      "sha256": "dc4736a3f1fa9b80b3beeca516ad967cc78d0b42c4ec6509066114202fdbdf30",
+      "width": 558,
+      "height": 84,
+      "x": 441,
+      "y": 565
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "f403c364741236536827375319dc0d86a2f83db1842fcecb3e049b30ae8a5261",
+      "width": 518,
+      "height": 35,
+      "x": 461,
+      "y": 331
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-1.png",
+      "sha256": "89e6a82888a6e12830e55be1a39b0919efd23e35fb1b79c30007ada8c4638c76",
+      "width": 518,
+      "height": 99,
+      "x": 461,
+      "y": 404
+    },
+    {
+      "name": "Request card",
+      "file": "shared-2.png",
+      "sha256": "89e6a82888a6e12830e55be1a39b0919efd23e35fb1b79c30007ada8c4638c76",
+      "width": 518,
+      "height": 99,
+      "x": 461,
+      "y": 404
+    },
+    {
+      "name": "Not now button",
+      "file": "shared-3.png",
+      "sha256": "3127689a3cfe389c2485596f9e1fd82d3693530a770c3be61c06c6654c4a5543",
+      "width": 98,
+      "height": 48,
+      "x": 652,
+      "y": 585
+    },
+    {
+      "name": "Touch ID button",
+      "file": "shared-4.png",
+      "sha256": "20ef74bf9b407da6beb3ba5cfaeacafff2065b4d4bc9dae14ffd6e3f33b4dbcf",
+      "width": 228,
+      "height": 49,
+      "x": 751,
+      "y": 584
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "PrivateBrowserViewerPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full-page screenshot shows the sidebar, toolbar, login card and status footer with nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6c4cf1455a3b720579b3ff9ceb83984210779c2725b1be692a8ed149ead004c9",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "a2b1eb226203d68e0e8016c324cfbb70e9871150bae6a932665103ca6a3d8a1a"
+    },
+    {
+      "name": "Browser toolbar",
+      "image": "main-0.png",
+      "elementIds": [
+        "e52"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows back, forward and reload buttons, the address field with lock and URL, the type icon, Take over and End session, with no neighbouring parts.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f7021ca291cb447c057984a58f3137327a32ff95d47bc6e4e56edb6d7f77627b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Remote login card",
+      "image": "main-1.png",
+      "elementIds": [
+        "e77"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the Email address label, the Personal account field and the full-width Continue button, complete at about 360x128.",
+      "model": "claude-haiku-5-5",
+      "sha256": "48d1166f5148febd5a5d522c6bdc21e08e60ef6b5042d3049409ac5d6f0c2ac6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Session status footer",
+      "image": "main-2.png",
+      "elementIds": [
+        "e81"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full single line 'Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key' with no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "78f4f4eb59dbd3e7988307b83ca4cf847a48be9bbcdaddb3c8cafac01cea796f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e77"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop wraps the email label, account value and Continue button at about 360x128; the design draws no separate visible border, so the frame's contents are complete.",
+      "model": "claude-haiku-5-5",
+      "sha256": "48d1166f5148febd5a5d522c6bdc21e08e60ef6b5042d3049409ac5d6f0c2ac6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sign-in card",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e77"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the Email address label, the Personal account field and the Continue button, with the card's contents fully inside the crop and nothing extra beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "48d1166f5148febd5a5d522c6bdc21e08e60ef6b5042d3049409ac5d6f0c2ac6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Label value pair",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e78",
+        "e79"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the Email address caption paired with its Personal account value, both complete, and no other part of the card is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d40b9c68498f23b4ea78016cd1ad63b8b8b494fff8403621c5e1174107efea57",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Address text input",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e64"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole bordered Address field with its leading lock icon and the https://auth.openai.com/log-in link, with no clipping at the edges.",
+      "model": "claude-haiku-5-5",
+      "sha256": "bb5369fe9d4ef730ff619a8be81eadda72042d968c2bc86131fc6746f4321b47",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Icon-only toolbar button",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e54"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full rounded button frame with a back arrow icon centred inside, with no clipping and no visible text.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9ff9ca71e755103af7277cf89fb7dfa53c6043460c2af193b8a82fd928f43666",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Text toolbar button",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e73"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full Take over button with its rounded frame and label, with no clipping at the edges.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e048698e8d61f166b5e31756a8a739c357203173ec494b7f7a2d93cef28ab100",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Continue button",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e80"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full dark button with rounded corners on all sides and its Continue label centered. Nothing else is visible beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "52cecc31399700e5b4a2b9ceb2d310f44e11e101b3895b15ec2011a9708051b2",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 12,
+  "layout": 1,
+  "main": 4,
+  "shared": 7,
+  "behaviors": 6,
+  "chargedAttempts": 7
+}

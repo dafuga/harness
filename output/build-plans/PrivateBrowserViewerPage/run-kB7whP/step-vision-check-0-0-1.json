@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"PrivateBrowserViewerPage\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"span: Harness Hub\",\"span: Home\",\"span: Tasks\",\"span: 3\",\"span: Reminders\",\"span: 2\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"a: https://auth.openai.com/log-in\",\"button: Take over\"],\"holdsWhole\":[]},{\"name\":\"Browser toolbar\",\"description\":\"Top bar of the viewer (1176x56). Holds the back, forward and reload buttons (32x32 each), the address field showing https://auth.openai.com/log-in with a type button, and the Take over and End session buttons (96x32 and 104x32).\",\"contains\":[\"svg\",\"a: https://auth.openai.com/log-in\",\"button: Take over\",\"button: End session\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Remote login card\",\"description\":\"Sign-in card (360x128) in the remote page viewport. Shows the Email address and Personal account options and a full-width Continue button (360x48).\",\"contains\":[\"div: Email address\",\"div: Personal account\",\"button: Continue\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Session status footer\",\"description\":\"Single-line status text (1176x16) below the remote page. Reads 'Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key'.\",\"contains\":[\"p: Hidden on daniel-primary-mbp · agent driving · t\"],\"holdsWhole\":[\"p\"],\"section\":true},{\"name\":\"Card frame\",\"description\":\"Bordered or filled box that wraps the email label, the account value and the Continue button in the login area (360x128).\",\"contains\":[\"div: Email address\",\"div: Personal account\",\"button: Continue\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "801bd132a43a8ce42fb8df03ce7cd24882eb68d6d2d6bfea89e8d52f187ad384",
+      "ad5c2ba9009c28088daba7d96ce1ccced8c745087842f0d5a600fb3fb00a5ea5",
+      "515dd794c6afc404fba5aa54317eb2bfe4d25b1785ba390fe3de42fe9bd86852",
+      "603a54cef3c3934d9855ab3846589e7dabba6fdb9d58c93cfd903cb9c6959c15",
+      "515dd794c6afc404fba5aa54317eb2bfe4d25b1785ba390fe3de42fe9bd86852"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0015509999999999999,
+    "minutes": 1.024896013883333,
+    "usage": {
+      "input_tokens": 3755,
+      "output_tokens": 2351,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "PrivateBrowserViewerPage",
+        "problem": "none",
+        "reason": "Full-page screenshot shows the sidebar, toolbar, login card and status footer with nothing cut off."
+      },
+      {
+        "name": "Browser toolbar",
+        "problem": "none",
+        "reason": "Crop shows back, forward and reload buttons, the address field with lock and URL, the type icon, Take over and End session, with no neighbouring parts."
+      },
+      {
+        "name": "Remote login card",
+        "problem": "none",
+        "reason": "Crop shows the Email address label, the Personal account field and the full-width Continue button, complete at about 360x128."
+      },
+      {
+        "name": "Session status footer",
+        "problem": "none",
+        "reason": "Crop shows the full single line 'Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key' with no other content."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Crop wraps the email label, account value and Continue button at about 360x128; the design draws no separate visible border, so the frame's contents are complete."
+      }
+    ]
+  },
+  "validation": "passed"
+}
