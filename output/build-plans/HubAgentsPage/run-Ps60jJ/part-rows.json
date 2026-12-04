@@ -1,0 +1,9442 @@
+{
+	"parts": [
+		{
+			"part": "HubAgentsPage",
+			"rows": [
+				{
+					"id": "e67",
+					"box": {
+						"x": 252,
+						"y": 101,
+						"width": 162,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "6 · 1 needs you · 3 working",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 1309,
+						"y": 89,
+						"width": 99,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Add agent",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 99,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 1309,
+						"y": 89,
+						"width": 99,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Add agent",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 99,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e72",
+					"box": {
+						"x": 269,
+						"y": 173,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "CS",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(236,237,238)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(167,204,193)"
+							},
+							"radius": "pill",
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 317,
+						"y": 173,
+						"width": 85,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Chief of Staff",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e76",
+					"box": {
+						"x": 409,
+						"y": 173,
+						"width": 69,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 68,
+							"height": 18,
+							"background": "rgb(236,237,238)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 317,
+						"y": 194,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Watching 9 sessions · Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 269,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 269,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 659,
+						"y": 173,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "AT",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-background"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(190,184,161)"
+							},
+							"radius": "pill",
+							"colour": "rgb(143,67,0)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 707,
+						"y": 173,
+						"width": 32,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Atlas",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e85",
+					"box": {
+						"x": 747,
+						"y": 173,
+						"width": 81,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-background"
+						],
+						"style": {
+							"width": 81,
+							"height": 18,
+							"background": "rgb(242,239,227)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(143,67,0)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e86",
+					"box": {
+						"x": 707,
+						"y": 194,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Asked: approve the release candidate?",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 659,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 659,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 1049,
+						"y": 173,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "BI",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(236,237,238)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(167,204,193)"
+							},
+							"radius": "pill",
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 1097,
+						"y": 173,
+						"width": 33,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Birch",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 1137,
+						"y": 173,
+						"width": 69,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 68,
+							"height": 18,
+							"background": "rgb(236,237,238)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e95",
+					"box": {
+						"x": 1097,
+						"y": 194,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Writing the onboarding · Laptop",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e96",
+					"box": {
+						"x": 1049,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e96",
+					"box": {
+						"x": 1049,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e99",
+					"box": {
+						"x": 269,
+						"y": 315,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "CE",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(236,237,238)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(167,204,193)"
+							},
+							"radius": "pill",
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e102",
+					"box": {
+						"x": 317,
+						"y": 315,
+						"width": 39,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Cedar",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e103",
+					"box": {
+						"x": 363,
+						"y": 315,
+						"width": 69,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 68,
+							"height": 18,
+							"background": "rgb(236,237,238)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e104",
+					"box": {
+						"x": 317,
+						"y": 336,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Fixing the sync error · Server",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e105",
+					"box": {
+						"x": 269,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e105",
+					"box": {
+						"x": 269,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 659,
+						"y": 315,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "DE",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(210,214,220)"
+							},
+							"radius": "pill",
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e111",
+					"box": {
+						"x": 707,
+						"y": 315,
+						"width": 34,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Delta",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e112",
+					"box": {
+						"x": 748,
+						"y": 315,
+						"width": 44,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Idle",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 44,
+							"height": 18,
+							"background": "rgb(228,232,237)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e113",
+					"box": {
+						"x": 707,
+						"y": 336,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Last active 2 h ago",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e114",
+					"box": {
+						"x": 659,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e114",
+					"box": {
+						"x": 659,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e117",
+					"box": {
+						"x": 1049,
+						"y": 315,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "RE",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(210,214,220)"
+							},
+							"radius": "pill",
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e120",
+					"box": {
+						"x": 1097,
+						"y": 315,
+						"width": 59,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Research",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e121",
+					"box": {
+						"x": 1163,
+						"y": 315,
+						"width": 61,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Offline",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 60,
+							"height": 18,
+							"background": "rgb(228,232,237)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e122",
+					"box": {
+						"x": 1097,
+						"y": 336,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Laptop is asleep",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e123",
+					"box": {
+						"x": 1049,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e123",
+					"box": {
+						"x": 1049,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e124",
+					"box": {
+						"x": 252,
+						"y": 452,
+						"width": 1156,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Chief of Staff first, then agents that need you, working, idle, offline. Open chat opens the chat dock in the bottom-right corner; Add agent",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 1156,
+							"height": 16,
+							"border": {
+								"left": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(178,184,191)"
+								}
+							},
+							"padding": [
+								0,
+								0,
+								0,
+								9
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e4",
+					"box": {
+						"x": 52,
+						"y": 21,
+						"width": 94,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Harness Hub",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e9",
+					"box": {
+						"x": 56,
+						"y": 72,
+						"width": 138,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Home",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 56,
+						"y": 120,
+						"width": 119,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Tasks",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 175,
+						"y": 120,
+						"width": 19,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "3",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-error"
+						],
+						"style": {
+							"width": 19,
+							"height": 19,
+							"background": "rgb(173,31,40)",
+							"radius": "pill",
+							"padding": [
+								0,
+								5,
+								0,
+								5
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 56,
+						"y": 168,
+						"width": 119,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Reminders",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e21",
+					"box": {
+						"x": 175,
+						"y": 168,
+						"width": 19,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "2",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						],
+						"style": {
+							"width": 19,
+							"height": 19,
+							"background": "rgb(243,195,59)",
+							"radius": "pill",
+							"padding": [
+								0,
+								5,
+								0,
+								5
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 12,
+						"y": 205,
+						"width": 194,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 194,
+							"height": 42,
+							"background": "rgb(236,237,238)",
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 56,
+						"y": 264,
+						"width": 138,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e35",
+					"box": {
+						"x": 56,
+						"y": 312,
+						"width": 138,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Scheduled",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e40",
+					"box": {
+						"x": 56,
+						"y": 360,
+						"width": 138,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Plans",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 56,
+						"y": 851,
+						"width": 138,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Settings",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e49",
+					"box": {
+						"x": 252,
+						"y": 20,
+						"width": 58,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 18,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Sidebar",
+					"slot": "page-content"
+				}
+			],
+			"icons": [
+				{
+					"id": "e7",
+					"box": {
+						"x": 26,
+						"y": 74,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						41,
+						7,
+						36,
+						14,
+						30,
+						21,
+						24,
+						29,
+						19,
+						36,
+						13,
+						43,
+						7,
+						50,
+						1,
+						57,
+						7,
+						64,
+						13,
+						71,
+						18,
+						79,
+						24,
+						86,
+						30,
+						93,
+						36,
+						100,
+						41,
+						100,
+						50,
+						100,
+						60,
+						100,
+						69,
+						100,
+						78,
+						100,
+						87,
+						100,
+						96,
+						91,
+						99,
+						82,
+						99,
+						73,
+						99,
+						64,
+						99,
+						64,
+						90,
+						64,
+						81,
+						64,
+						72,
+						64,
+						62,
+						55,
+						62,
+						45,
+						62,
+						36,
+						62,
+						36,
+						71,
+						36,
+						81,
+						36,
+						90,
+						36,
+						99,
+						27,
+						99,
+						18,
+						99,
+						9,
+						99,
+						0,
+						96,
+						0,
+						87,
+						0,
+						78,
+						0,
+						69,
+						0,
+						60,
+						0,
+						50,
+						0,
+						41
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5h-3.5V9.5h-3v4h-3.5a.5.5 0 0 1-.5-.5z\"/></svg>",
+					"by": "Home"
+				},
+				{
+					"id": "e11",
+					"box": {
+						"x": 26,
+						"y": 122,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						13,
+						4,
+						21,
+						4,
+						29,
+						4,
+						38,
+						4,
+						46,
+						4,
+						55,
+						4,
+						63,
+						4,
+						72,
+						4,
+						80,
+						4,
+						88,
+						4,
+						97,
+						8,
+						100,
+						17,
+						100,
+						25,
+						100,
+						34,
+						100,
+						42,
+						100,
+						50,
+						100,
+						59,
+						100,
+						67,
+						100,
+						76,
+						100,
+						84,
+						96,
+						93,
+						88,
+						96,
+						79,
+						96,
+						71,
+						96,
+						62,
+						96,
+						54,
+						96,
+						45,
+						96,
+						37,
+						96,
+						28,
+						96,
+						20,
+						96,
+						12,
+						96,
+						3,
+						92,
+						0,
+						83,
+						0,
+						75,
+						0,
+						66,
+						0,
+						58,
+						0,
+						50,
+						0,
+						41,
+						0,
+						33,
+						0,
+						24,
+						0,
+						16,
+						4,
+						7,
+						13,
+						4,
+						29,
+						25,
+						29,
+						33,
+						29,
+						42,
+						29,
+						50,
+						29,
+						58,
+						29,
+						67,
+						29,
+						75,
+						50,
+						33,
+						50,
+						42,
+						50,
+						50,
+						50,
+						58,
+						50,
+						67,
+						50,
+						75,
+						71,
+						33,
+						71,
+						42,
+						71,
+						50,
+						71,
+						58
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2\" y=\"2.5\" width=\"12\" height=\"11\" rx=\"1.5\"/><path d=\"M5.5 5v6M8 5v6M10.5 5v4\"/></svg>",
+					"by": "Tasks 3"
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 26,
+						"y": 170,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						16,
+						64,
+						16,
+						55,
+						16,
+						47,
+						16,
+						38,
+						16,
+						30,
+						18,
+						21,
+						22,
+						14,
+						28,
+						8,
+						35,
+						3,
+						43,
+						0,
+						52,
+						0,
+						60,
+						2,
+						68,
+						5,
+						75,
+						11,
+						80,
+						18,
+						83,
+						26,
+						84,
+						34,
+						84,
+						43,
+						84,
+						51,
+						84,
+						60,
+						86,
+						68,
+						91,
+						75,
+						86,
+						77,
+						77,
+						77,
+						69,
+						77,
+						60,
+						77,
+						52,
+						77,
+						43,
+						77,
+						35,
+						77,
+						26,
+						77,
+						17,
+						77,
+						9,
+						77,
+						11,
+						71,
+						16,
+						64,
+						37,
+						91,
+						42,
+						98,
+						50,
+						100,
+						58,
+						98,
+						63,
+						91
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z\"/><path d=\"M6.5 14.2a1.6 1.6 0 0 0 3 0\"/></svg>",
+					"by": "Reminders 2"
+				},
+				{
+					"id": "e23",
+					"box": {
+						"x": 26,
+						"y": 218,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						20,
+						25,
+						30,
+						25,
+						40,
+						25,
+						50,
+						25,
+						60,
+						25,
+						71,
+						25,
+						81,
+						25,
+						91,
+						28,
+						98,
+						37,
+						100,
+						48,
+						100,
+						58,
+						100,
+						68,
+						100,
+						78,
+						98,
+						88,
+						90,
+						97,
+						80,
+						100,
+						70,
+						100,
+						60,
+						100,
+						50,
+						100,
+						40,
+						100,
+						29,
+						100,
+						19,
+						100,
+						9,
+						97,
+						2,
+						88,
+						0,
+						77,
+						0,
+						67,
+						0,
+						57,
+						0,
+						47,
+						2,
+						37,
+						10,
+						28,
+						20,
+						25,
+						50,
+						0,
+						50,
+						8,
+						50,
+						17,
+						70,
+						60
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"3\" y=\"5.5\" width=\"10\" height=\"7.5\" rx=\"2\"/><path d=\"M8 3v2.5M6 9h.01M10 9h.01\"/></svg>",
+					"by": "Agents"
+				},
+				{
+					"id": "e28",
+					"box": {
+						"x": 26,
+						"y": 266,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						19,
+						4,
+						12,
+						12,
+						10,
+						20,
+						10,
+						29,
+						10,
+						36,
+						13,
+						42,
+						19,
+						49,
+						23,
+						57,
+						23,
+						66,
+						23,
+						74,
+						23,
+						83,
+						23,
+						91,
+						23,
+						98,
+						26,
+						100,
+						34,
+						100,
+						43,
+						100,
+						51,
+						100,
+						60,
+						100,
+						68,
+						100,
+						76,
+						99,
+						85,
+						93,
+						90,
+						84,
+						90,
+						76,
+						90,
+						67,
+						90,
+						59,
+						90,
+						51,
+						90,
+						42,
+						90,
+						34,
+						90,
+						25,
+						90,
+						17,
+						90,
+						9,
+						90,
+						1,
+						86,
+						0,
+						78,
+						0,
+						69,
+						0,
+						61,
+						0,
+						52,
+						0,
+						44,
+						0,
+						36,
+						0,
+						27,
+						0,
+						19
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2 4.5a1 1 0 0 1 1-1h3l1.5 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z\"/></svg>",
+					"by": "Projects"
+				},
+				{
+					"id": "e32",
+					"box": {
+						"x": 26,
+						"y": 314,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						14,
+						9,
+						23,
+						9,
+						32,
+						9,
+						41,
+						9,
+						50,
+						9,
+						60,
+						9,
+						69,
+						9,
+						78,
+						9,
+						87,
+						9,
+						96,
+						14,
+						100,
+						23,
+						100,
+						32,
+						100,
+						41,
+						100,
+						50,
+						100,
+						60,
+						100,
+						69,
+						100,
+						78,
+						100,
+						87,
+						96,
+						96,
+						86,
+						100,
+						77,
+						100,
+						68,
+						100,
+						59,
+						100,
+						50,
+						100,
+						40,
+						100,
+						31,
+						100,
+						22,
+						100,
+						13,
+						100,
+						4,
+						96,
+						0,
+						86,
+						0,
+						77,
+						0,
+						68,
+						0,
+						59,
+						0,
+						49,
+						0,
+						40,
+						0,
+						31,
+						0,
+						22,
+						4,
+						13,
+						14,
+						9,
+						0,
+						36,
+						9,
+						36,
+						18,
+						36,
+						27,
+						36,
+						36,
+						36,
+						45,
+						36,
+						55,
+						36,
+						64,
+						36,
+						73,
+						36,
+						82,
+						36,
+						91,
+						36,
+						100,
+						36,
+						27,
+						5,
+						27,
+						14,
+						73,
+						0,
+						73,
+						9,
+						73,
+						18
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><path d=\"M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5\"/></svg>",
+					"by": "Scheduled"
+				},
+				{
+					"id": "e37",
+					"box": {
+						"x": 26,
+						"y": 362,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						14,
+						0,
+						23,
+						0,
+						32,
+						0,
+						41,
+						0,
+						50,
+						0,
+						59,
+						0,
+						65,
+						6,
+						72,
+						13,
+						78,
+						19,
+						85,
+						25,
+						86,
+						34,
+						86,
+						43,
+						86,
+						52,
+						86,
+						61,
+						86,
+						70,
+						86,
+						79,
+						86,
+						88,
+						86,
+						97,
+						78,
+						100,
+						69,
+						100,
+						60,
+						100,
+						51,
+						100,
+						42,
+						100,
+						33,
+						100,
+						24,
+						100,
+						15,
+						99,
+						14,
+						90,
+						14,
+						81,
+						14,
+						72,
+						14,
+						63,
+						14,
+						54,
+						14,
+						45,
+						14,
+						36,
+						14,
+						27,
+						14,
+						18,
+						14,
+						9,
+						14,
+						0,
+						32,
+						55,
+						41,
+						55,
+						50,
+						55,
+						59,
+						55,
+						68,
+						55,
+						41,
+						77,
+						50,
+						77,
+						59,
+						77,
+						68,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 2.5h5l3 3V13a.5.5 0 0 1-.5.5h-7A.5.5 0 0 1 4 13z\"/><path d=\"M6 8.5h4M6 11h4\"/></svg>",
+					"by": "Plans"
+				},
+				{
+					"id": "e42",
+					"box": {
+						"x": 26,
+						"y": 853,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						23,
+						9,
+						23,
+						18,
+						23,
+						27,
+						23,
+						36,
+						23,
+						45,
+						23,
+						55,
+						23,
+						91,
+						23,
+						100,
+						23,
+						9,
+						77,
+						18,
+						77,
+						55,
+						77,
+						64,
+						77,
+						73,
+						77,
+						82,
+						77,
+						91,
+						77,
+						100,
+						77,
+						82,
+						23,
+						78,
+						32,
+						68,
+						36,
+						59,
+						32,
+						55,
+						23,
+						59,
+						13,
+						68,
+						9,
+						78,
+						13,
+						82,
+						23,
+						45,
+						77,
+						41,
+						87,
+						32,
+						91,
+						22,
+						87,
+						18,
+						77,
+						22,
+						68,
+						32,
+						64,
+						41,
+						68,
+						45,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 5h6M11.5 5h2M2.5 11h2M7.5 11h6\"/><circle cx=\"10\" cy=\"5\" r=\"1.5\"/><circle cx=\"6\" cy=\"11\" r=\"1.5\"/></svg>",
+					"by": "Settings"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e70",
+					"box": {
+						"x": 252,
+						"y": 156,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e72",
+						"e75",
+						"e76",
+						"e77",
+						"e78"
+					]
+				},
+				{
+					"id": "e79",
+					"box": {
+						"x": 642,
+						"y": 156,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e81",
+						"e84",
+						"e85",
+						"e86",
+						"e87"
+					]
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 1032,
+						"y": 156,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e90",
+						"e93",
+						"e94",
+						"e95",
+						"e96"
+					]
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 252,
+						"y": 298,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e99",
+						"e102",
+						"e103",
+						"e104",
+						"e105"
+					]
+				},
+				{
+					"id": "e106",
+					"box": {
+						"x": 642,
+						"y": 298,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e108",
+						"e111",
+						"e112",
+						"e113",
+						"e114"
+					]
+				},
+				{
+					"id": "e115",
+					"box": {
+						"x": 1032,
+						"y": 298,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e117",
+						"e120",
+						"e121",
+						"e122",
+						"e123"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(80,92,105)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(221,233,229)",
+					"token": "--hx-color-selected",
+					"replacement": "rgb(236,237,238)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(158,194,181)",
+					"token": "--hx-color-success-line",
+					"replacement": "rgb(167,204,193)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(239,228,219)",
+					"token": "--hx-color-background",
+					"replacement": "rgb(242,239,227)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(210,180,153)",
+					"token": "--hx-color-primary-line",
+					"replacement": "rgb(190,184,161)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(143,67,0)",
+					"token": "--hx-color-warning"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(228,233,240)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(213,219,227)",
+					"token": "--hx-color-border",
+					"replacement": "rgb(210,214,220)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(173,31,40)",
+					"design": "--hx-color-error",
+					"nearest": {
+						"token": "--hx-color-error-ink",
+						"colour": "rgb(161,24,31)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(236,237,238)",
+					"token": "--hx-color-selected"
+				}
+			],
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Agents",
+						"box": {
+							"x": 16,
+							"y": 14,
+							"width": 67,
+							"height": 23
+						},
+						"times": 2
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "1",
+						"box": {
+							"x": 237,
+							"y": 11,
+							"width": 6,
+							"height": 13
+						},
+						"times": 2
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "3",
+						"box": {
+							"x": 280,
+							"y": 10,
+							"width": 8,
+							"height": 13
+						},
+						"times": 2
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "2",
+						"box": {
+							"x": 324,
+							"y": 11,
+							"width": 8,
+							"height": 13
+						},
+						"times": 2
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "6 · 1 needs you · 3 working",
+						"box": {
+							"x": 16,
+							"y": 86,
+							"width": 161,
+							"height": 16
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Add agent",
+						"box": {
+							"x": 288,
+							"y": 85,
+							"width": 75,
+							"height": 18
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "CS",
+						"box": {
+							"x": 42,
+							"y": 161,
+							"width": 18,
+							"height": 16
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Chief of Staff",
+						"box": {
+							"x": 81,
+							"y": 149,
+							"width": 97,
+							"height": 18
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Working",
+						"box": {
+							"x": 206,
+							"y": 150,
+							"width": 49,
+							"height": 15
+						},
+						"times": 3
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Watching 9 sessions · Studio Mac",
+						"box": {
+							"x": 81,
+							"y": 173,
+							"width": 204,
+							"height": 16
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Open chat",
+						"box": {
+							"x": 157,
+							"y": 214,
+							"width": 76,
+							"height": 18
+						},
+						"times": 4
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "AT",
+						"box": {
+							"x": 43,
+							"y": 304,
+							"width": 16,
+							"height": 16
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Atlas",
+						"box": {
+							"x": 81,
+							"y": 292,
+							"width": 37,
+							"height": 18
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Needs you",
+						"box": {
+							"x": 146,
+							"y": 293,
+							"width": 63,
+							"height": 15
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Asked: approve the release candidate?",
+						"box": {
+							"x": 81,
+							"y": 316,
+							"width": 234,
+							"height": 16
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "BI",
+						"box": {
+							"x": 45,
+							"y": 446,
+							"width": 13,
+							"height": 16
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "Birch",
+						"box": {
+							"x": 81,
+							"y": 434,
+							"width": 38,
+							"height": 18
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "Writing the onboarding · Laptop",
+						"box": {
+							"x": 81,
+							"y": 458,
+							"width": 192,
+							"height": 16
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "CE",
+						"box": {
+							"x": 42,
+							"y": 589,
+							"width": 18,
+							"height": 16
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Cedar",
+						"box": {
+							"x": 81,
+							"y": 577,
+							"width": 44,
+							"height": 18
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "Fixing the sync error · Server",
+						"box": {
+							"x": 81,
+							"y": 601,
+							"width": 174,
+							"height": 16
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "Home",
+						"box": {
+							"x": 28,
+							"y": 797,
+							"width": 32,
+							"height": 13
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "text",
+						"value": "Tasks",
+						"box": {
+							"x": 107,
+							"y": 797,
+							"width": 32,
+							"height": 13
+						}
+					},
+					{
+						"id": "p32",
+						"kind": "text",
+						"value": "Reminders",
+						"box": {
+							"x": 166,
+							"y": 797,
+							"width": 60,
+							"height": 13
+						}
+					},
+					{
+						"id": "p34",
+						"kind": "text",
+						"value": "More",
+						"box": {
+							"x": 330,
+							"y": 797,
+							"width": 28,
+							"height": 13
+						}
+					}
+				],
+				"absent": [
+					"e111",
+					"e112",
+					"e113",
+					"e120",
+					"e121",
+					"e122",
+					"e124",
+					"e4",
+					"e30",
+					"e35",
+					"e40",
+					"e46"
+				],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 216,
+							"y": 16,
+							"width": 24,
+							"height": 24
+						},
+						"points": [
+							10,
+							5,
+							18,
+							5,
+							25,
+							5,
+							33,
+							5,
+							40,
+							5,
+							48,
+							5,
+							55,
+							5,
+							63,
+							5,
+							70,
+							5,
+							78,
+							5,
+							85,
+							5,
+							93,
+							5,
+							99,
+							11,
+							100,
+							19,
+							100,
+							26,
+							100,
+							34,
+							100,
+							41,
+							100,
+							49,
+							100,
+							57,
+							100,
+							64,
+							97,
+							72,
+							90,
+							75,
+							82,
+							75,
+							75,
+							75,
+							67,
+							75,
+							60,
+							75,
+							52,
+							75,
+							45,
+							75,
+							37,
+							75,
+							30,
+							75,
+							22,
+							75,
+							15,
+							75,
+							7,
+							75,
+							1,
+							69,
+							0,
+							61,
+							0,
+							54,
+							0,
+							46,
+							0,
+							39,
+							0,
+							31,
+							0,
+							23,
+							0,
+							16,
+							3,
+							8,
+							10,
+							5,
+							30,
+							95,
+							38,
+							95,
+							45,
+							95,
+							53,
+							95,
+							60,
+							95,
+							68,
+							95,
+							50,
+							80,
+							50,
+							88,
+							50,
+							95
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/></svg>",
+						"by": "1"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 260,
+							"y": 15,
+							"width": 24,
+							"height": 24
+						},
+						"points": [
+							6,
+							0,
+							14,
+							0,
+							22,
+							0,
+							28,
+							6,
+							28,
+							14,
+							28,
+							23,
+							28,
+							31,
+							28,
+							40,
+							28,
+							48,
+							28,
+							56,
+							28,
+							65,
+							28,
+							73,
+							28,
+							81,
+							28,
+							90,
+							26,
+							98,
+							18,
+							100,
+							10,
+							100,
+							1,
+							98,
+							0,
+							90,
+							0,
+							81,
+							0,
+							73,
+							0,
+							65,
+							0,
+							56,
+							0,
+							48,
+							0,
+							40,
+							0,
+							31,
+							0,
+							23,
+							0,
+							14,
+							0,
+							6,
+							6,
+							0,
+							44,
+							0,
+							53,
+							0,
+							61,
+							0,
+							67,
+							6,
+							67,
+							15,
+							67,
+							23,
+							67,
+							31,
+							67,
+							40,
+							67,
+							48,
+							67,
+							56,
+							65,
+							65,
+							57,
+							67,
+							49,
+							67,
+							40,
+							65,
+							39,
+							56,
+							39,
+							48,
+							39,
+							40,
+							39,
+							31,
+							39,
+							23,
+							39,
+							14,
+							39,
+							6,
+							44,
+							0,
+							83,
+							0,
+							92,
+							0,
+							99,
+							3,
+							100,
+							11,
+							100,
+							20,
+							100,
+							28,
+							100,
+							36,
+							100,
+							44,
+							100,
+							53,
+							100,
+							61,
+							100,
+							69,
+							100,
+							77,
+							94,
+							83,
+							86,
+							83,
+							78,
+							80,
+							78,
+							72,
+							78,
+							64,
+							78,
+							55,
+							78,
+							47,
+							78,
+							39,
+							78,
+							31,
+							78,
+							22,
+							78,
+							14,
+							78,
+							6,
+							83,
+							0
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"10\" y=\"3\" width=\"5\" height=\"12\" rx=\"1\"/><rect x=\"17\" y=\"3\" width=\"4\" height=\"15\" rx=\"1\"/></svg>",
+						"by": "3"
+					},
+					{
+						"id": "pi3",
+						"box": {
+							"x": 304,
+							"y": 16,
+							"width": 24,
+							"height": 24
+						},
+						"points": [
+							19,
+							30,
+							20,
+							23,
+							23,
+							16,
+							27,
+							10,
+							33,
+							5,
+							39,
+							2,
+							47,
+							0,
+							54,
+							0,
+							61,
+							2,
+							68,
+							6,
+							73,
+							11,
+							77,
+							18,
+							79,
+							25,
+							79,
+							32,
+							80,
+							40,
+							81,
+							47,
+							82,
+							54,
+							85,
+							62,
+							88,
+							68,
+							93,
+							74,
+							89,
+							75,
+							82,
+							75,
+							74,
+							75,
+							67,
+							75,
+							59,
+							75,
+							52,
+							75,
+							44,
+							75,
+							37,
+							75,
+							29,
+							75,
+							22,
+							75,
+							15,
+							75,
+							7,
+							75,
+							7,
+							72,
+							11,
+							66,
+							14,
+							59,
+							17,
+							52,
+							18,
+							45,
+							19,
+							38,
+							19,
+							30,
+							41,
+							96,
+							46,
+							100,
+							53,
+							100,
+							58,
+							96
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg>",
+						"by": "2"
+					},
+					{
+						"id": "pi4",
+						"box": {
+							"x": 348,
+							"y": 15,
+							"width": 24,
+							"height": 24
+						},
+						"points": [
+							67,
+							0,
+							75,
+							0,
+							83,
+							0,
+							91,
+							0,
+							98,
+							5,
+							100,
+							13,
+							100,
+							21,
+							100,
+							29,
+							100,
+							38,
+							100,
+							46,
+							100,
+							54,
+							100,
+							62,
+							100,
+							71,
+							100,
+							79,
+							100,
+							87,
+							98,
+							95,
+							91,
+							100,
+							83,
+							100,
+							75,
+							100,
+							67,
+							100,
+							39,
+							78,
+							45,
+							72,
+							51,
+							65,
+							57,
+							59,
+							64,
+							53,
+							64,
+							47,
+							57,
+							41,
+							51,
+							35,
+							45,
+							28,
+							39,
+							22,
+							67,
+							50,
+							58,
+							50,
+							50,
+							50,
+							42,
+							50,
+							33,
+							50,
+							25,
+							50,
+							17,
+							50,
+							8,
+							50,
+							0,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><path d=\"M10 17l5-5-5-5\"/><path d=\"M15 12H3\"/></svg>",
+						"by": "1"
+					},
+					{
+						"id": "pi5",
+						"box": {
+							"x": 33,
+							"y": 775,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							0,
+							42,
+							6,
+							36,
+							13,
+							31,
+							19,
+							26,
+							25,
+							21,
+							31,
+							16,
+							38,
+							10,
+							44,
+							5,
+							50,
+							0,
+							56,
+							5,
+							63,
+							10,
+							69,
+							16,
+							75,
+							21,
+							81,
+							26,
+							88,
+							31,
+							94,
+							36,
+							100,
+							42,
+							11,
+							36,
+							11,
+							44,
+							11,
+							53,
+							11,
+							61,
+							11,
+							69,
+							11,
+							77,
+							11,
+							86,
+							11,
+							94,
+							13,
+							100,
+							21,
+							100,
+							30,
+							100,
+							38,
+							100,
+							39,
+							93,
+							39,
+							84,
+							39,
+							76,
+							39,
+							68,
+							46,
+							67,
+							54,
+							67,
+							61,
+							68,
+							61,
+							76,
+							61,
+							84,
+							61,
+							93,
+							62,
+							100,
+							70,
+							100,
+							79,
+							100,
+							87,
+							100,
+							89,
+							94,
+							89,
+							86,
+							89,
+							77,
+							89,
+							69,
+							89,
+							61,
+							89,
+							53,
+							89,
+							44,
+							89,
+							36
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10.5L12 3l9 7.5\"/><path d=\"M5 9.5V21h5v-6h4v6h5V9.5\"/></svg>",
+						"by": "Home"
+					},
+					{
+						"id": "pi6",
+						"box": {
+							"x": 112,
+							"y": 775,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							6,
+							0,
+							14,
+							0,
+							22,
+							0,
+							28,
+							6,
+							28,
+							14,
+							28,
+							23,
+							28,
+							31,
+							28,
+							40,
+							28,
+							48,
+							28,
+							56,
+							28,
+							65,
+							28,
+							73,
+							28,
+							81,
+							28,
+							90,
+							26,
+							98,
+							18,
+							100,
+							10,
+							100,
+							1,
+							98,
+							0,
+							90,
+							0,
+							81,
+							0,
+							73,
+							0,
+							65,
+							0,
+							56,
+							0,
+							48,
+							0,
+							40,
+							0,
+							31,
+							0,
+							23,
+							0,
+							14,
+							0,
+							6,
+							6,
+							0,
+							44,
+							0,
+							53,
+							0,
+							61,
+							0,
+							67,
+							6,
+							67,
+							15,
+							67,
+							23,
+							67,
+							31,
+							67,
+							40,
+							67,
+							48,
+							67,
+							56,
+							65,
+							65,
+							57,
+							67,
+							49,
+							67,
+							40,
+							65,
+							39,
+							56,
+							39,
+							48,
+							39,
+							40,
+							39,
+							31,
+							39,
+							23,
+							39,
+							14,
+							39,
+							6,
+							44,
+							0,
+							83,
+							0,
+							92,
+							0,
+							99,
+							3,
+							100,
+							11,
+							100,
+							20,
+							100,
+							28,
+							100,
+							36,
+							100,
+							44,
+							100,
+							53,
+							100,
+							61,
+							100,
+							69,
+							100,
+							77,
+							94,
+							83,
+							86,
+							83,
+							78,
+							80,
+							78,
+							72,
+							78,
+							64,
+							78,
+							55,
+							78,
+							47,
+							78,
+							39,
+							78,
+							31,
+							78,
+							22,
+							78,
+							14,
+							78,
+							6,
+							83,
+							0
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"10\" y=\"3\" width=\"5\" height=\"12\" rx=\"1\"/><rect x=\"17\" y=\"3\" width=\"4\" height=\"15\" rx=\"1\"/></svg>",
+						"by": "3"
+					},
+					{
+						"id": "pi7",
+						"box": {
+							"x": 185,
+							"y": 775,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							19,
+							30,
+							20,
+							23,
+							23,
+							16,
+							27,
+							10,
+							33,
+							5,
+							39,
+							2,
+							47,
+							0,
+							54,
+							0,
+							61,
+							2,
+							68,
+							6,
+							73,
+							11,
+							77,
+							18,
+							79,
+							25,
+							79,
+							32,
+							80,
+							40,
+							81,
+							47,
+							82,
+							54,
+							85,
+							62,
+							88,
+							68,
+							93,
+							74,
+							89,
+							75,
+							82,
+							75,
+							74,
+							75,
+							67,
+							75,
+							59,
+							75,
+							52,
+							75,
+							44,
+							75,
+							37,
+							75,
+							29,
+							75,
+							22,
+							75,
+							15,
+							75,
+							7,
+							75,
+							7,
+							72,
+							11,
+							66,
+							14,
+							59,
+							17,
+							52,
+							18,
+							45,
+							19,
+							38,
+							19,
+							30,
+							41,
+							96,
+							46,
+							100,
+							53,
+							100,
+							58,
+							96
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg>",
+						"by": "2"
+					},
+					{
+						"id": "pi8",
+						"box": {
+							"x": 259,
+							"y": 775,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							25,
+							30,
+							32,
+							30,
+							40,
+							30,
+							47,
+							30,
+							55,
+							30,
+							62,
+							30,
+							69,
+							30,
+							77,
+							30,
+							84,
+							33,
+							89,
+							39,
+							90,
+							46,
+							90,
+							54,
+							90,
+							61,
+							90,
+							68,
+							90,
+							76,
+							88,
+							83,
+							82,
+							88,
+							75,
+							90,
+							68,
+							90,
+							60,
+							90,
+							53,
+							90,
+							45,
+							90,
+							38,
+							90,
+							31,
+							90,
+							23,
+							90,
+							16,
+							87,
+							11,
+							81,
+							10,
+							74,
+							10,
+							66,
+							10,
+							59,
+							10,
+							52,
+							10,
+							44,
+							12,
+							37,
+							18,
+							32,
+							25,
+							30,
+							50,
+							10,
+							50,
+							17,
+							50,
+							23,
+							50,
+							30,
+							35,
+							55,
+							35,
+							55,
+							65,
+							55,
+							0,
+							60,
+							7,
+							60,
+							93,
+							60,
+							100,
+							60
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"8\" width=\"16\" height=\"12\" rx=\"3\"/><path d=\"M12 4v4\"/><path d=\"M9 13h.01M15 13h.01\"/><path d=\"M2 14h2M20 14h2\"/></svg>",
+						"by": "Agents"
+					},
+					{
+						"id": "pi9",
+						"box": {
+							"x": 333,
+							"y": 775,
+							"width": 22,
+							"height": 22
+						},
+						"points": [
+							22,
+							50,
+							19,
+							58,
+							11,
+							61,
+							3,
+							58,
+							0,
+							50,
+							3,
+							42,
+							11,
+							39,
+							19,
+							42,
+							22,
+							50,
+							61,
+							50,
+							58,
+							58,
+							50,
+							61,
+							42,
+							58,
+							39,
+							50,
+							42,
+							42,
+							50,
+							39,
+							58,
+							42,
+							61,
+							50,
+							100,
+							50,
+							97,
+							58,
+							89,
+							61,
+							81,
+							58,
+							78,
+							50,
+							81,
+							42,
+							89,
+							39,
+							97,
+							42,
+							100,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"5\" cy=\"12\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"19\" cy=\"12\" r=\"2\"/></svg>",
+						"by": "More"
+					}
+				],
+				"shares": [
+					{
+						"part": "Roster toolbar",
+						"rows": [
+							"p6",
+							"p7"
+						]
+					},
+					{
+						"part": "Agent cards list",
+						"rows": [
+							"p8",
+							"p9",
+							"p10",
+							"p11",
+							"p12",
+							"p13",
+							"p14",
+							"p15",
+							"p16",
+							"p18",
+							"p19",
+							"p21",
+							"p23",
+							"p24",
+							"p26"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Roster toolbar",
+			"box": {
+				"x": 252,
+				"y": 89,
+				"width": 1156,
+				"height": 42
+			},
+			"rows": [
+				{
+					"id": "e67",
+					"box": {
+						"x": 252,
+						"y": 101,
+						"width": 162,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "6 · 1 needs you · 3 working",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 1309,
+						"y": 89,
+						"width": 99,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Add agent",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 99,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 1309,
+						"y": 89,
+						"width": 99,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Add agent",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 99,
+							"height": 42
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(80,92,105)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "6 · 1 needs you · 3 working",
+						"box": {
+							"x": 16,
+							"y": 86,
+							"width": 161,
+							"height": 16
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Add agent",
+						"box": {
+							"x": 288,
+							"y": 85,
+							"width": 75,
+							"height": 18
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Agent cards list",
+			"box": {
+				"x": 252,
+				"y": 156,
+				"width": 1156,
+				"height": 272
+			},
+			"rows": [
+				{
+					"id": "e72",
+					"box": {
+						"x": 269,
+						"y": 173,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "CS",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(236,237,238)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(167,204,193)"
+							},
+							"radius": "pill",
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 317,
+						"y": 173,
+						"width": 85,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Chief of Staff",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e76",
+					"box": {
+						"x": 409,
+						"y": 173,
+						"width": 69,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 68,
+							"height": 18,
+							"background": "rgb(236,237,238)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 317,
+						"y": 194,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Watching 9 sessions · Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 269,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 269,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 659,
+						"y": 173,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "AT",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-background"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(190,184,161)"
+							},
+							"radius": "pill",
+							"colour": "rgb(143,67,0)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 707,
+						"y": 173,
+						"width": 32,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Atlas",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e85",
+					"box": {
+						"x": 747,
+						"y": 173,
+						"width": 81,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-background"
+						],
+						"style": {
+							"width": 81,
+							"height": 18,
+							"background": "rgb(242,239,227)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(143,67,0)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e86",
+					"box": {
+						"x": 707,
+						"y": 194,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Asked: approve the release candidate?",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 659,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 659,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 1049,
+						"y": 173,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "BI",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(236,237,238)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(167,204,193)"
+							},
+							"radius": "pill",
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 1097,
+						"y": 173,
+						"width": 33,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Birch",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 1137,
+						"y": 173,
+						"width": 69,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 68,
+							"height": 18,
+							"background": "rgb(236,237,238)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e95",
+					"box": {
+						"x": 1097,
+						"y": 194,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Writing the onboarding · Laptop",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e96",
+					"box": {
+						"x": 1049,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e96",
+					"box": {
+						"x": 1049,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e99",
+					"box": {
+						"x": 269,
+						"y": 315,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "CE",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(236,237,238)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(167,204,193)"
+							},
+							"radius": "pill",
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e102",
+					"box": {
+						"x": 317,
+						"y": 315,
+						"width": 39,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Cedar",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e103",
+					"box": {
+						"x": 363,
+						"y": 315,
+						"width": 69,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 68,
+							"height": 18,
+							"background": "rgb(236,237,238)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e104",
+					"box": {
+						"x": 317,
+						"y": 336,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Fixing the sync error · Server",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e105",
+					"box": {
+						"x": 269,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e105",
+					"box": {
+						"x": 269,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 659,
+						"y": 315,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "DE",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(210,214,220)"
+							},
+							"radius": "pill",
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e111",
+					"box": {
+						"x": 707,
+						"y": 315,
+						"width": 34,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Delta",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e112",
+					"box": {
+						"x": 748,
+						"y": 315,
+						"width": 44,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Idle",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 44,
+							"height": 18,
+							"background": "rgb(228,232,237)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e113",
+					"box": {
+						"x": 707,
+						"y": 336,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Last active 2 h ago",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e114",
+					"box": {
+						"x": 659,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e114",
+					"box": {
+						"x": 659,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e117",
+					"box": {
+						"x": 1049,
+						"y": 315,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "RE",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(210,214,220)"
+							},
+							"radius": "pill",
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e120",
+					"box": {
+						"x": 1097,
+						"y": 315,
+						"width": 59,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Research",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e121",
+					"box": {
+						"x": 1163,
+						"y": 315,
+						"width": 61,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Offline",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 60,
+							"height": 18,
+							"background": "rgb(228,232,237)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e122",
+					"box": {
+						"x": 1097,
+						"y": 336,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Laptop is asleep",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e123",
+					"box": {
+						"x": 1049,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e123",
+					"box": {
+						"x": 1049,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e70",
+					"box": {
+						"x": 252,
+						"y": 156,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e72",
+						"e75",
+						"e76",
+						"e77",
+						"e78"
+					]
+				},
+				{
+					"id": "e79",
+					"box": {
+						"x": 642,
+						"y": 156,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e81",
+						"e84",
+						"e85",
+						"e86",
+						"e87"
+					]
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 1032,
+						"y": 156,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e90",
+						"e93",
+						"e94",
+						"e95",
+						"e96"
+					]
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 252,
+						"y": 298,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e99",
+						"e102",
+						"e103",
+						"e104",
+						"e105"
+					]
+				},
+				{
+					"id": "e106",
+					"box": {
+						"x": 642,
+						"y": 298,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e108",
+						"e111",
+						"e112",
+						"e113",
+						"e114"
+					]
+				},
+				{
+					"id": "e115",
+					"box": {
+						"x": 1032,
+						"y": 298,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e117",
+						"e120",
+						"e121",
+						"e122",
+						"e123"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(221,233,229)",
+					"token": "--hx-color-selected",
+					"replacement": "rgb(236,237,238)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(158,194,181)",
+					"token": "--hx-color-success-line",
+					"replacement": "rgb(167,204,193)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(80,92,105)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(239,228,219)",
+					"token": "--hx-color-background",
+					"replacement": "rgb(242,239,227)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(210,180,153)",
+					"token": "--hx-color-primary-line",
+					"replacement": "rgb(190,184,161)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(143,67,0)",
+					"token": "--hx-color-warning"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(228,233,240)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(213,219,227)",
+					"token": "--hx-color-border",
+					"replacement": "rgb(210,214,220)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "CS",
+						"box": {
+							"x": 42,
+							"y": 161,
+							"width": 18,
+							"height": 16
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Chief of Staff",
+						"box": {
+							"x": 81,
+							"y": 149,
+							"width": 97,
+							"height": 18
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Working",
+						"box": {
+							"x": 206,
+							"y": 150,
+							"width": 49,
+							"height": 15
+						},
+						"times": 3
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Watching 9 sessions · Studio Mac",
+						"box": {
+							"x": 81,
+							"y": 173,
+							"width": 204,
+							"height": 16
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Open chat",
+						"box": {
+							"x": 157,
+							"y": 214,
+							"width": 76,
+							"height": 18
+						},
+						"times": 4
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "AT",
+						"box": {
+							"x": 43,
+							"y": 304,
+							"width": 16,
+							"height": 16
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Atlas",
+						"box": {
+							"x": 81,
+							"y": 292,
+							"width": 37,
+							"height": 18
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Needs you",
+						"box": {
+							"x": 146,
+							"y": 293,
+							"width": 63,
+							"height": 15
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Asked: approve the release candidate?",
+						"box": {
+							"x": 81,
+							"y": 316,
+							"width": 234,
+							"height": 16
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "BI",
+						"box": {
+							"x": 45,
+							"y": 446,
+							"width": 13,
+							"height": 16
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "Birch",
+						"box": {
+							"x": 81,
+							"y": 434,
+							"width": 38,
+							"height": 18
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "Writing the onboarding · Laptop",
+						"box": {
+							"x": 81,
+							"y": 458,
+							"width": 192,
+							"height": 16
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "CE",
+						"box": {
+							"x": 42,
+							"y": 589,
+							"width": 18,
+							"height": 16
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Cedar",
+						"box": {
+							"x": 81,
+							"y": 577,
+							"width": 44,
+							"height": 18
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "Fixing the sync error · Server",
+						"box": {
+							"x": 81,
+							"y": 601,
+							"width": 174,
+							"height": 16
+						}
+					}
+				],
+				"absent": [
+					"e111",
+					"e112",
+					"e113",
+					"e120",
+					"e121",
+					"e122"
+				]
+			}
+		},
+		{
+			"part": "Roster footnote",
+			"box": {
+				"x": 252,
+				"y": 452,
+				"width": 1156,
+				"height": 16
+			},
+			"rows": [
+				{
+					"id": "e124",
+					"box": {
+						"x": 252,
+						"y": 452,
+						"width": 1156,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Chief of Staff first, then agents that need you, working, idle, offline. Open chat opens the chat dock in the bottom-right corner; Add agent",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e124",
+				"width": 1156,
+				"height": 16,
+				"border": {
+					"left": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(178,184,191)"
+					}
+				},
+				"padding": [
+					0,
+					0,
+					0,
+					9
+				],
+				"colour": "rgb(86,96,106)",
+				"fontSize": 12,
+				"fontWeight": 400
+			},
+			"colours": [
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(80,92,105)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-3.png",
+			"phone": {
+				"width": 390,
+				"height": 844,
+				"rows": [],
+				"absent": [
+					"e124"
+				]
+			}
+		},
+		{
+			"part": "Sidebar",
+			"box": {
+				"x": 0,
+				"y": 0,
+				"width": 220,
+				"height": 900
+			},
+			"rows": [
+				{
+					"id": "e4",
+					"box": {
+						"x": 52,
+						"y": 21,
+						"width": 94,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Harness Hub",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e9",
+					"box": {
+						"x": 56,
+						"y": 72,
+						"width": 138,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Home",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 56,
+						"y": 120,
+						"width": 119,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Tasks",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 175,
+						"y": 120,
+						"width": 19,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "3",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-error"
+						],
+						"style": {
+							"width": 19,
+							"height": 19,
+							"background": "rgb(173,31,40)",
+							"radius": "pill",
+							"padding": [
+								0,
+								5,
+								0,
+								5
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 56,
+						"y": 168,
+						"width": 119,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Reminders",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e21",
+					"box": {
+						"x": 175,
+						"y": 168,
+						"width": 19,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "2",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						],
+						"style": {
+							"width": 19,
+							"height": 19,
+							"background": "rgb(243,195,59)",
+							"radius": "pill",
+							"padding": [
+								0,
+								5,
+								0,
+								5
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 12,
+						"y": 205,
+						"width": 194,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 194,
+							"height": 42,
+							"background": "rgb(236,237,238)",
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 56,
+						"y": 264,
+						"width": 138,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e35",
+					"box": {
+						"x": 56,
+						"y": 312,
+						"width": 138,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Scheduled",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e40",
+					"box": {
+						"x": 56,
+						"y": 360,
+						"width": 138,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Plans",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 56,
+						"y": 851,
+						"width": 138,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Settings",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"shell": {
+				"name": "page-content",
+				"box": {
+					"x": 220,
+					"y": 0,
+					"width": 1220,
+					"height": 900
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e7",
+					"box": {
+						"x": 26,
+						"y": 74,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						41,
+						7,
+						36,
+						14,
+						30,
+						21,
+						24,
+						29,
+						19,
+						36,
+						13,
+						43,
+						7,
+						50,
+						1,
+						57,
+						7,
+						64,
+						13,
+						71,
+						18,
+						79,
+						24,
+						86,
+						30,
+						93,
+						36,
+						100,
+						41,
+						100,
+						50,
+						100,
+						60,
+						100,
+						69,
+						100,
+						78,
+						100,
+						87,
+						100,
+						96,
+						91,
+						99,
+						82,
+						99,
+						73,
+						99,
+						64,
+						99,
+						64,
+						90,
+						64,
+						81,
+						64,
+						72,
+						64,
+						62,
+						55,
+						62,
+						45,
+						62,
+						36,
+						62,
+						36,
+						71,
+						36,
+						81,
+						36,
+						90,
+						36,
+						99,
+						27,
+						99,
+						18,
+						99,
+						9,
+						99,
+						0,
+						96,
+						0,
+						87,
+						0,
+						78,
+						0,
+						69,
+						0,
+						60,
+						0,
+						50,
+						0,
+						41
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5h-3.5V9.5h-3v4h-3.5a.5.5 0 0 1-.5-.5z\"/></svg>",
+					"by": "Home"
+				},
+				{
+					"id": "e11",
+					"box": {
+						"x": 26,
+						"y": 122,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						13,
+						4,
+						21,
+						4,
+						29,
+						4,
+						38,
+						4,
+						46,
+						4,
+						55,
+						4,
+						63,
+						4,
+						72,
+						4,
+						80,
+						4,
+						88,
+						4,
+						97,
+						8,
+						100,
+						17,
+						100,
+						25,
+						100,
+						34,
+						100,
+						42,
+						100,
+						50,
+						100,
+						59,
+						100,
+						67,
+						100,
+						76,
+						100,
+						84,
+						96,
+						93,
+						88,
+						96,
+						79,
+						96,
+						71,
+						96,
+						62,
+						96,
+						54,
+						96,
+						45,
+						96,
+						37,
+						96,
+						28,
+						96,
+						20,
+						96,
+						12,
+						96,
+						3,
+						92,
+						0,
+						83,
+						0,
+						75,
+						0,
+						66,
+						0,
+						58,
+						0,
+						50,
+						0,
+						41,
+						0,
+						33,
+						0,
+						24,
+						0,
+						16,
+						4,
+						7,
+						13,
+						4,
+						29,
+						25,
+						29,
+						33,
+						29,
+						42,
+						29,
+						50,
+						29,
+						58,
+						29,
+						67,
+						29,
+						75,
+						50,
+						33,
+						50,
+						42,
+						50,
+						50,
+						50,
+						58,
+						50,
+						67,
+						50,
+						75,
+						71,
+						33,
+						71,
+						42,
+						71,
+						50,
+						71,
+						58
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2\" y=\"2.5\" width=\"12\" height=\"11\" rx=\"1.5\"/><path d=\"M5.5 5v6M8 5v6M10.5 5v4\"/></svg>",
+					"by": "Tasks 3"
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 26,
+						"y": 170,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						16,
+						64,
+						16,
+						55,
+						16,
+						47,
+						16,
+						38,
+						16,
+						30,
+						18,
+						21,
+						22,
+						14,
+						28,
+						8,
+						35,
+						3,
+						43,
+						0,
+						52,
+						0,
+						60,
+						2,
+						68,
+						5,
+						75,
+						11,
+						80,
+						18,
+						83,
+						26,
+						84,
+						34,
+						84,
+						43,
+						84,
+						51,
+						84,
+						60,
+						86,
+						68,
+						91,
+						75,
+						86,
+						77,
+						77,
+						77,
+						69,
+						77,
+						60,
+						77,
+						52,
+						77,
+						43,
+						77,
+						35,
+						77,
+						26,
+						77,
+						17,
+						77,
+						9,
+						77,
+						11,
+						71,
+						16,
+						64,
+						37,
+						91,
+						42,
+						98,
+						50,
+						100,
+						58,
+						98,
+						63,
+						91
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z\"/><path d=\"M6.5 14.2a1.6 1.6 0 0 0 3 0\"/></svg>",
+					"by": "Reminders 2"
+				},
+				{
+					"id": "e23",
+					"box": {
+						"x": 26,
+						"y": 218,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						20,
+						25,
+						30,
+						25,
+						40,
+						25,
+						50,
+						25,
+						60,
+						25,
+						71,
+						25,
+						81,
+						25,
+						91,
+						28,
+						98,
+						37,
+						100,
+						48,
+						100,
+						58,
+						100,
+						68,
+						100,
+						78,
+						98,
+						88,
+						90,
+						97,
+						80,
+						100,
+						70,
+						100,
+						60,
+						100,
+						50,
+						100,
+						40,
+						100,
+						29,
+						100,
+						19,
+						100,
+						9,
+						97,
+						2,
+						88,
+						0,
+						77,
+						0,
+						67,
+						0,
+						57,
+						0,
+						47,
+						2,
+						37,
+						10,
+						28,
+						20,
+						25,
+						50,
+						0,
+						50,
+						8,
+						50,
+						17,
+						70,
+						60
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"3\" y=\"5.5\" width=\"10\" height=\"7.5\" rx=\"2\"/><path d=\"M8 3v2.5M6 9h.01M10 9h.01\"/></svg>",
+					"by": "Agents"
+				},
+				{
+					"id": "e28",
+					"box": {
+						"x": 26,
+						"y": 266,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						19,
+						4,
+						12,
+						12,
+						10,
+						20,
+						10,
+						29,
+						10,
+						36,
+						13,
+						42,
+						19,
+						49,
+						23,
+						57,
+						23,
+						66,
+						23,
+						74,
+						23,
+						83,
+						23,
+						91,
+						23,
+						98,
+						26,
+						100,
+						34,
+						100,
+						43,
+						100,
+						51,
+						100,
+						60,
+						100,
+						68,
+						100,
+						76,
+						99,
+						85,
+						93,
+						90,
+						84,
+						90,
+						76,
+						90,
+						67,
+						90,
+						59,
+						90,
+						51,
+						90,
+						42,
+						90,
+						34,
+						90,
+						25,
+						90,
+						17,
+						90,
+						9,
+						90,
+						1,
+						86,
+						0,
+						78,
+						0,
+						69,
+						0,
+						61,
+						0,
+						52,
+						0,
+						44,
+						0,
+						36,
+						0,
+						27,
+						0,
+						19
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2 4.5a1 1 0 0 1 1-1h3l1.5 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z\"/></svg>",
+					"by": "Projects"
+				},
+				{
+					"id": "e32",
+					"box": {
+						"x": 26,
+						"y": 314,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						14,
+						9,
+						23,
+						9,
+						32,
+						9,
+						41,
+						9,
+						50,
+						9,
+						60,
+						9,
+						69,
+						9,
+						78,
+						9,
+						87,
+						9,
+						96,
+						14,
+						100,
+						23,
+						100,
+						32,
+						100,
+						41,
+						100,
+						50,
+						100,
+						60,
+						100,
+						69,
+						100,
+						78,
+						100,
+						87,
+						96,
+						96,
+						86,
+						100,
+						77,
+						100,
+						68,
+						100,
+						59,
+						100,
+						50,
+						100,
+						40,
+						100,
+						31,
+						100,
+						22,
+						100,
+						13,
+						100,
+						4,
+						96,
+						0,
+						86,
+						0,
+						77,
+						0,
+						68,
+						0,
+						59,
+						0,
+						49,
+						0,
+						40,
+						0,
+						31,
+						0,
+						22,
+						4,
+						13,
+						14,
+						9,
+						0,
+						36,
+						9,
+						36,
+						18,
+						36,
+						27,
+						36,
+						36,
+						36,
+						45,
+						36,
+						55,
+						36,
+						64,
+						36,
+						73,
+						36,
+						82,
+						36,
+						91,
+						36,
+						100,
+						36,
+						27,
+						5,
+						27,
+						14,
+						73,
+						0,
+						73,
+						9,
+						73,
+						18
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><path d=\"M2.5 6.5h11M5.5 2v2.5M10.5 2v2.5\"/></svg>",
+					"by": "Scheduled"
+				},
+				{
+					"id": "e37",
+					"box": {
+						"x": 26,
+						"y": 362,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						14,
+						0,
+						23,
+						0,
+						32,
+						0,
+						41,
+						0,
+						50,
+						0,
+						59,
+						0,
+						65,
+						6,
+						72,
+						13,
+						78,
+						19,
+						85,
+						25,
+						86,
+						34,
+						86,
+						43,
+						86,
+						52,
+						86,
+						61,
+						86,
+						70,
+						86,
+						79,
+						86,
+						88,
+						86,
+						97,
+						78,
+						100,
+						69,
+						100,
+						60,
+						100,
+						51,
+						100,
+						42,
+						100,
+						33,
+						100,
+						24,
+						100,
+						15,
+						99,
+						14,
+						90,
+						14,
+						81,
+						14,
+						72,
+						14,
+						63,
+						14,
+						54,
+						14,
+						45,
+						14,
+						36,
+						14,
+						27,
+						14,
+						18,
+						14,
+						9,
+						14,
+						0,
+						32,
+						55,
+						41,
+						55,
+						50,
+						55,
+						59,
+						55,
+						68,
+						55,
+						41,
+						77,
+						50,
+						77,
+						59,
+						77,
+						68,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 2.5h5l3 3V13a.5.5 0 0 1-.5.5h-7A.5.5 0 0 1 4 13z\"/><path d=\"M6 8.5h4M6 11h4\"/></svg>",
+					"by": "Plans"
+				},
+				{
+					"id": "e42",
+					"box": {
+						"x": 26,
+						"y": 853,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						23,
+						9,
+						23,
+						18,
+						23,
+						27,
+						23,
+						36,
+						23,
+						45,
+						23,
+						55,
+						23,
+						91,
+						23,
+						100,
+						23,
+						9,
+						77,
+						18,
+						77,
+						55,
+						77,
+						64,
+						77,
+						73,
+						77,
+						82,
+						77,
+						91,
+						77,
+						100,
+						77,
+						82,
+						23,
+						78,
+						32,
+						68,
+						36,
+						59,
+						32,
+						55,
+						23,
+						59,
+						13,
+						68,
+						9,
+						78,
+						13,
+						82,
+						23,
+						45,
+						77,
+						41,
+						87,
+						32,
+						91,
+						22,
+						87,
+						18,
+						77,
+						22,
+						68,
+						32,
+						64,
+						41,
+						68,
+						45,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 5h6M11.5 5h2M2.5 11h2M7.5 11h6\"/><circle cx=\"10\" cy=\"5\" r=\"1.5\"/><circle cx=\"6\" cy=\"11\" r=\"1.5\"/></svg>",
+					"by": "Settings"
+				}
+			],
+			"paints": [
+				{
+					"id": "e15",
+					"hue": 356,
+					"colour": "rgb(173,31,40)",
+					"box": {
+						"x": 175,
+						"y": 120,
+						"width": 19,
+						"height": 20
+					}
+				},
+				{
+					"id": "e21",
+					"hue": 44,
+					"colour": "rgb(243,195,59)",
+					"box": {
+						"x": 175,
+						"y": 168,
+						"width": 19,
+						"height": 20
+					}
+				}
+			],
+			"style": {
+				"id": "e1",
+				"width": 220,
+				"height": 900,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"right": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(210,214,220)"
+					}
+				}
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(213,219,227)",
+					"token": "--hx-color-border",
+					"replacement": "rgb(210,214,220)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(173,31,40)",
+					"design": "--hx-color-error",
+					"nearest": {
+						"token": "--hx-color-error-ink",
+						"colour": "rgb(161,24,31)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(236,237,238)",
+					"token": "--hx-color-selected"
+				}
+			],
+			"picture": "layout-0.png"
+		},
+		{
+			"part": "Phone tab bar",
+			"box": {
+				"x": 0,
+				"y": 763,
+				"width": 390,
+				"height": 81
+			},
+			"rows": [
+				{
+					"id": "e66",
+					"box": {
+						"x": 4,
+						"y": 797,
+						"width": 80,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Home",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 11,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e73",
+					"box": {
+						"x": 128,
+						"y": 769,
+						"width": 16,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "3",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-badge-error"
+						],
+						"style": {
+							"width": 16,
+							"height": 16,
+							"background": "rgb(200,66,63)",
+							"radius": "pill",
+							"padding": [
+								0,
+								4,
+								0,
+								4
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 11,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e74",
+					"box": {
+						"x": 83,
+						"y": 797,
+						"width": 80,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Tasks",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 11,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e80",
+					"box": {
+						"x": 201,
+						"y": 769,
+						"width": 16,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "2",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-warning-fill"
+						],
+						"style": {
+							"width": 16,
+							"height": 16,
+							"background": "rgb(243,173,65)",
+							"radius": "pill",
+							"padding": [
+								0,
+								4,
+								0,
+								4
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 11,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 156,
+						"y": 797,
+						"width": 80,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Reminders",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 11,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 230,
+						"y": 797,
+						"width": 80,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 11,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e96",
+					"box": {
+						"x": 304,
+						"y": 797,
+						"width": 80,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "More",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 11,
+							"fontWeight": 700
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 390,
+				"height": 844
+			},
+			"icons": [
+				{
+					"id": "e63",
+					"box": {
+						"x": 33,
+						"y": 775,
+						"width": 22,
+						"height": 22
+					},
+					"points": [
+						0,
+						42,
+						6,
+						36,
+						13,
+						31,
+						19,
+						26,
+						25,
+						21,
+						31,
+						16,
+						38,
+						10,
+						44,
+						5,
+						50,
+						0,
+						56,
+						5,
+						63,
+						10,
+						69,
+						16,
+						75,
+						21,
+						81,
+						26,
+						88,
+						31,
+						94,
+						36,
+						100,
+						42,
+						11,
+						36,
+						11,
+						44,
+						11,
+						53,
+						11,
+						61,
+						11,
+						69,
+						11,
+						77,
+						11,
+						86,
+						11,
+						94,
+						13,
+						100,
+						21,
+						100,
+						30,
+						100,
+						38,
+						100,
+						39,
+						93,
+						39,
+						84,
+						39,
+						76,
+						39,
+						68,
+						46,
+						67,
+						54,
+						67,
+						61,
+						68,
+						61,
+						76,
+						61,
+						84,
+						61,
+						93,
+						62,
+						100,
+						70,
+						100,
+						79,
+						100,
+						87,
+						100,
+						89,
+						94,
+						89,
+						86,
+						89,
+						77,
+						89,
+						69,
+						89,
+						61,
+						89,
+						53,
+						89,
+						44,
+						89,
+						36
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10.5L12 3l9 7.5\"/><path d=\"M5 9.5V21h5v-6h4v6h5V9.5\"/></svg>",
+					"by": "Home"
+				},
+				{
+					"id": "e69",
+					"box": {
+						"x": 112,
+						"y": 775,
+						"width": 22,
+						"height": 22
+					},
+					"points": [
+						6,
+						0,
+						14,
+						0,
+						22,
+						0,
+						28,
+						6,
+						28,
+						14,
+						28,
+						23,
+						28,
+						31,
+						28,
+						40,
+						28,
+						48,
+						28,
+						56,
+						28,
+						65,
+						28,
+						73,
+						28,
+						81,
+						28,
+						90,
+						26,
+						98,
+						18,
+						100,
+						10,
+						100,
+						1,
+						98,
+						0,
+						90,
+						0,
+						81,
+						0,
+						73,
+						0,
+						65,
+						0,
+						56,
+						0,
+						48,
+						0,
+						40,
+						0,
+						31,
+						0,
+						23,
+						0,
+						14,
+						0,
+						6,
+						6,
+						0,
+						44,
+						0,
+						53,
+						0,
+						61,
+						0,
+						67,
+						6,
+						67,
+						15,
+						67,
+						23,
+						67,
+						31,
+						67,
+						40,
+						67,
+						48,
+						67,
+						56,
+						65,
+						65,
+						57,
+						67,
+						49,
+						67,
+						40,
+						65,
+						39,
+						56,
+						39,
+						48,
+						39,
+						40,
+						39,
+						31,
+						39,
+						23,
+						39,
+						14,
+						39,
+						6,
+						44,
+						0,
+						83,
+						0,
+						92,
+						0,
+						99,
+						3,
+						100,
+						11,
+						100,
+						20,
+						100,
+						28,
+						100,
+						36,
+						100,
+						44,
+						100,
+						53,
+						100,
+						61,
+						100,
+						69,
+						100,
+						77,
+						94,
+						83,
+						86,
+						83,
+						78,
+						80,
+						78,
+						72,
+						78,
+						64,
+						78,
+						55,
+						78,
+						47,
+						78,
+						39,
+						78,
+						31,
+						78,
+						22,
+						78,
+						14,
+						78,
+						6,
+						83,
+						0
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"10\" y=\"3\" width=\"5\" height=\"12\" rx=\"1\"/><rect x=\"17\" y=\"3\" width=\"4\" height=\"15\" rx=\"1\"/></svg>",
+					"by": "3"
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 185,
+						"y": 775,
+						"width": 22,
+						"height": 22
+					},
+					"points": [
+						19,
+						30,
+						20,
+						23,
+						23,
+						16,
+						27,
+						10,
+						33,
+						5,
+						39,
+						2,
+						47,
+						0,
+						54,
+						0,
+						61,
+						2,
+						68,
+						6,
+						73,
+						11,
+						77,
+						18,
+						79,
+						25,
+						79,
+						32,
+						80,
+						40,
+						81,
+						47,
+						82,
+						54,
+						85,
+						62,
+						88,
+						68,
+						93,
+						74,
+						89,
+						75,
+						82,
+						75,
+						74,
+						75,
+						67,
+						75,
+						59,
+						75,
+						52,
+						75,
+						44,
+						75,
+						37,
+						75,
+						29,
+						75,
+						22,
+						75,
+						15,
+						75,
+						7,
+						75,
+						7,
+						72,
+						11,
+						66,
+						14,
+						59,
+						17,
+						52,
+						18,
+						45,
+						19,
+						38,
+						19,
+						30,
+						41,
+						96,
+						46,
+						100,
+						53,
+						100,
+						58,
+						96
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg>",
+					"by": "2"
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 259,
+						"y": 775,
+						"width": 22,
+						"height": 22
+					},
+					"points": [
+						25,
+						30,
+						32,
+						30,
+						40,
+						30,
+						47,
+						30,
+						55,
+						30,
+						62,
+						30,
+						69,
+						30,
+						77,
+						30,
+						84,
+						33,
+						89,
+						39,
+						90,
+						46,
+						90,
+						54,
+						90,
+						61,
+						90,
+						68,
+						90,
+						76,
+						88,
+						83,
+						82,
+						88,
+						75,
+						90,
+						68,
+						90,
+						60,
+						90,
+						53,
+						90,
+						45,
+						90,
+						38,
+						90,
+						31,
+						90,
+						23,
+						90,
+						16,
+						87,
+						11,
+						81,
+						10,
+						74,
+						10,
+						66,
+						10,
+						59,
+						10,
+						52,
+						10,
+						44,
+						12,
+						37,
+						18,
+						32,
+						25,
+						30,
+						50,
+						10,
+						50,
+						17,
+						50,
+						23,
+						50,
+						30,
+						35,
+						55,
+						35,
+						55,
+						65,
+						55,
+						0,
+						60,
+						7,
+						60,
+						93,
+						60,
+						100,
+						60
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"8\" width=\"16\" height=\"12\" rx=\"3\"/><path d=\"M12 4v4\"/><path d=\"M9 13h.01M15 13h.01\"/><path d=\"M2 14h2M20 14h2\"/></svg>",
+					"by": "Agents"
+				},
+				{
+					"id": "e92",
+					"box": {
+						"x": 333,
+						"y": 775,
+						"width": 22,
+						"height": 22
+					},
+					"points": [
+						22,
+						50,
+						19,
+						58,
+						11,
+						61,
+						3,
+						58,
+						0,
+						50,
+						3,
+						42,
+						11,
+						39,
+						19,
+						42,
+						22,
+						50,
+						61,
+						50,
+						58,
+						58,
+						50,
+						61,
+						42,
+						58,
+						39,
+						50,
+						42,
+						42,
+						50,
+						39,
+						58,
+						42,
+						61,
+						50,
+						100,
+						50,
+						97,
+						58,
+						89,
+						61,
+						81,
+						58,
+						78,
+						50,
+						81,
+						42,
+						89,
+						39,
+						97,
+						42,
+						100,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"5\" cy=\"12\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"19\" cy=\"12\" r=\"2\"/></svg>",
+					"by": "More"
+				}
+			],
+			"paints": [
+				{
+					"id": "e73",
+					"hue": 1,
+					"colour": "rgb(200,66,63)",
+					"box": {
+						"x": 128,
+						"y": 769,
+						"width": 16,
+						"height": 16
+					}
+				}
+			],
+			"style": {
+				"id": "e60",
+				"width": 390,
+				"height": 81,
+				"background": "rgb(242,239,227)"
+			},
+			"board": {
+				"html": "artboard-1.html",
+				"viewport": {
+					"width": 390,
+					"height": 844
+				}
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(200,66,63)",
+					"nearest": {
+						"token": "--hx-color-error-ink",
+						"colour": "rgb(161,24,31)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,181,61)",
+					"token": "--hx-color-warning-fill",
+					"replacement": "rgb(243,173,65)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 252,
+				"y": 20,
+				"width": 58,
+				"height": 21
+			},
+			"rows": [
+				{
+					"id": "e49",
+					"box": {
+						"x": 252,
+						"y": 20,
+						"width": 58,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"style": {
+				"id": "e49",
+				"colour": "rgb(13,26,38)",
+				"fontSize": 18,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Status badge",
+			"box": {
+				"x": 409,
+				"y": 173,
+				"width": 69,
+				"height": 18
+			},
+			"rows": [
+				{
+					"id": "e76",
+					"box": {
+						"x": 409,
+						"y": 173,
+						"width": 69,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e76",
+				"width": 68,
+				"height": 18,
+				"background": "rgb(236,237,238)",
+				"radius": "pill",
+				"padding": [
+					0,
+					7,
+					0,
+					7
+				],
+				"colour": "rgb(12,102,69)",
+				"fontSize": 11,
+				"fontWeight": 500
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(221,233,229)",
+					"token": "--hx-color-selected",
+					"replacement": "rgb(236,237,238)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 252,
+				"y": 156,
+				"width": 376,
+				"height": 130
+			},
+			"rows": [
+				{
+					"id": "e72",
+					"box": {
+						"x": 269,
+						"y": 173,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "CS",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(236,237,238)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(167,204,193)"
+							},
+							"radius": "pill",
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 317,
+						"y": 173,
+						"width": 85,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Chief of Staff",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e76",
+					"box": {
+						"x": 409,
+						"y": 173,
+						"width": 69,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 68,
+							"height": 18,
+							"background": "rgb(236,237,238)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 317,
+						"y": 194,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Watching 9 sessions · Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 269,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 269,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e70",
+					"box": {
+						"x": 252,
+						"y": 156,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e72",
+						"e75",
+						"e76",
+						"e77",
+						"e78"
+					]
+				}
+			],
+			"style": {
+				"id": "e70",
+				"width": 376,
+				"height": 130,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(210,214,220)"
+				},
+				"radius": 10,
+				"padding": [
+					16,
+					16,
+					16,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(213,219,227)",
+					"token": "--hx-color-border",
+					"replacement": "rgb(210,214,220)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(221,233,229)",
+					"token": "--hx-color-selected",
+					"replacement": "rgb(236,237,238)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(158,194,181)",
+					"token": "--hx-color-success-line",
+					"replacement": "rgb(167,204,193)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(80,92,105)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Agent card",
+			"box": {
+				"x": 252,
+				"y": 156,
+				"width": 376,
+				"height": 130
+			},
+			"rows": [
+				{
+					"id": "e72",
+					"box": {
+						"x": 269,
+						"y": 173,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "CS",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(236,237,238)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(167,204,193)"
+							},
+							"radius": "pill",
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 317,
+						"y": 173,
+						"width": 85,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Chief of Staff",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e76",
+					"box": {
+						"x": 409,
+						"y": 173,
+						"width": 69,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 68,
+							"height": 18,
+							"background": "rgb(236,237,238)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 317,
+						"y": 194,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Watching 9 sessions · Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 269,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 269,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e70",
+					"box": {
+						"x": 252,
+						"y": 156,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e72",
+						"e75",
+						"e76",
+						"e77",
+						"e78"
+					]
+				}
+			],
+			"style": {
+				"id": "e70",
+				"width": 376,
+				"height": 130,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(210,214,220)"
+				},
+				"radius": 10,
+				"padding": [
+					16,
+					16,
+					16,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(213,219,227)",
+					"token": "--hx-color-border",
+					"replacement": "rgb(210,214,220)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(221,233,229)",
+					"token": "--hx-color-selected",
+					"replacement": "rgb(236,237,238)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(158,194,181)",
+					"token": "--hx-color-success-line",
+					"replacement": "rgb(167,204,193)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(80,92,105)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Agent avatar",
+			"box": {
+				"x": 269,
+				"y": 173,
+				"width": 36,
+				"height": 37
+			},
+			"rows": [
+				{
+					"id": "e72",
+					"box": {
+						"x": 269,
+						"y": 173,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "CS",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e72",
+				"width": 36,
+				"height": 36,
+				"background": "rgb(236,237,238)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(167,204,193)"
+				},
+				"radius": "pill",
+				"colour": "rgb(12,102,69)",
+				"fontSize": 12,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(221,233,229)",
+					"token": "--hx-color-selected",
+					"replacement": "rgb(236,237,238)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(158,194,181)",
+					"token": "--hx-color-success-line",
+					"replacement": "rgb(167,204,193)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				}
+			],
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Agent list",
+			"box": {
+				"x": 252,
+				"y": 156,
+				"width": 1156,
+				"height": 272
+			},
+			"rows": [
+				{
+					"id": "e72",
+					"box": {
+						"x": 269,
+						"y": 173,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "CS",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(236,237,238)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(167,204,193)"
+							},
+							"radius": "pill",
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 317,
+						"y": 173,
+						"width": 85,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Chief of Staff",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e76",
+					"box": {
+						"x": 409,
+						"y": 173,
+						"width": 69,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 68,
+							"height": 18,
+							"background": "rgb(236,237,238)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 317,
+						"y": 194,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Watching 9 sessions · Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 269,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 269,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 659,
+						"y": 173,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "AT",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-background"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(190,184,161)"
+							},
+							"radius": "pill",
+							"colour": "rgb(143,67,0)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 707,
+						"y": 173,
+						"width": 32,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Atlas",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e85",
+					"box": {
+						"x": 747,
+						"y": 173,
+						"width": 81,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-background"
+						],
+						"style": {
+							"width": 81,
+							"height": 18,
+							"background": "rgb(242,239,227)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(143,67,0)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e86",
+					"box": {
+						"x": 707,
+						"y": 194,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Asked: approve the release candidate?",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 659,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 659,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 1049,
+						"y": 173,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "BI",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(236,237,238)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(167,204,193)"
+							},
+							"radius": "pill",
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 1097,
+						"y": 173,
+						"width": 33,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Birch",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 1137,
+						"y": 173,
+						"width": 69,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 68,
+							"height": 18,
+							"background": "rgb(236,237,238)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e95",
+					"box": {
+						"x": 1097,
+						"y": 194,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Writing the onboarding · Laptop",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e96",
+					"box": {
+						"x": 1049,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e96",
+					"box": {
+						"x": 1049,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e99",
+					"box": {
+						"x": 269,
+						"y": 315,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "CE",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(236,237,238)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(167,204,193)"
+							},
+							"radius": "pill",
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e102",
+					"box": {
+						"x": 317,
+						"y": 315,
+						"width": 39,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Cedar",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e103",
+					"box": {
+						"x": 363,
+						"y": 315,
+						"width": 69,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Working",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-selected"
+						],
+						"style": {
+							"width": 68,
+							"height": 18,
+							"background": "rgb(236,237,238)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(12,102,69)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e104",
+					"box": {
+						"x": 317,
+						"y": 336,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Fixing the sync error · Server",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e105",
+					"box": {
+						"x": 269,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e105",
+					"box": {
+						"x": 269,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e108",
+					"box": {
+						"x": 659,
+						"y": 315,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "DE",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(210,214,220)"
+							},
+							"radius": "pill",
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e111",
+					"box": {
+						"x": 707,
+						"y": 315,
+						"width": 34,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Delta",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e112",
+					"box": {
+						"x": 748,
+						"y": 315,
+						"width": 44,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Idle",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 44,
+							"height": 18,
+							"background": "rgb(228,232,237)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e113",
+					"box": {
+						"x": 707,
+						"y": 336,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Last active 2 h ago",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e114",
+					"box": {
+						"x": 659,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e114",
+					"box": {
+						"x": 659,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				},
+				{
+					"id": "e117",
+					"box": {
+						"x": 1049,
+						"y": 315,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "RE",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(210,214,220)"
+							},
+							"radius": "pill",
+							"colour": "rgb(51,65,79)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e120",
+					"box": {
+						"x": 1097,
+						"y": 315,
+						"width": 59,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Research",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e121",
+					"box": {
+						"x": 1163,
+						"y": 315,
+						"width": 61,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Offline",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"style": {
+							"width": 60,
+							"height": 18,
+							"background": "rgb(228,232,237)",
+							"radius": "pill",
+							"padding": [
+								0,
+								7,
+								0,
+								7
+							],
+							"colour": "rgb(86,96,106)",
+							"fontSize": 11,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e122",
+					"box": {
+						"x": 1097,
+						"y": 336,
+						"width": 294,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Laptop is asleep",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e123",
+					"box": {
+						"x": 1049,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 342,
+							"height": 42,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e123",
+					"box": {
+						"x": 1049,
+						"y": 369,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e70",
+					"box": {
+						"x": 252,
+						"y": 156,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e72",
+						"e75",
+						"e76",
+						"e77",
+						"e78"
+					]
+				},
+				{
+					"id": "e79",
+					"box": {
+						"x": 642,
+						"y": 156,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e81",
+						"e84",
+						"e85",
+						"e86",
+						"e87"
+					]
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 1032,
+						"y": 156,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e90",
+						"e93",
+						"e94",
+						"e95",
+						"e96"
+					]
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 252,
+						"y": 298,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e99",
+						"e102",
+						"e103",
+						"e104",
+						"e105"
+					]
+				},
+				{
+					"id": "e106",
+					"box": {
+						"x": 642,
+						"y": 298,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e108",
+						"e111",
+						"e112",
+						"e113",
+						"e114"
+					]
+				},
+				{
+					"id": "e115",
+					"box": {
+						"x": 1032,
+						"y": 298,
+						"width": 376,
+						"height": 130
+					},
+					"rows": [
+						"e117",
+						"e120",
+						"e121",
+						"e122",
+						"e123"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(221,233,229)",
+					"token": "--hx-color-selected",
+					"replacement": "rgb(236,237,238)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(158,194,181)",
+					"token": "--hx-color-success-line",
+					"replacement": "rgb(167,204,193)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(80,92,105)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(239,228,219)",
+					"token": "--hx-color-background",
+					"replacement": "rgb(242,239,227)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(210,180,153)",
+					"token": "--hx-color-primary-line",
+					"replacement": "rgb(190,184,161)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(143,67,0)",
+					"token": "--hx-color-warning"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(228,233,240)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(213,219,227)",
+					"token": "--hx-color-border",
+					"replacement": "rgb(210,214,220)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Add agent button",
+			"box": {
+				"x": 1309,
+				"y": 89,
+				"width": 99,
+				"height": 42
+			},
+			"rows": [
+				{
+					"id": "e68",
+					"box": {
+						"x": 1309,
+						"y": 89,
+						"width": 99,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Add agent",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 1309,
+						"y": 89,
+						"width": 99,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Add agent",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 99,
+							"height": 42
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e68",
+				"width": 99,
+				"height": 42,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(178,184,191)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					16,
+					0,
+					16
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 13,
+				"fontWeight": 500
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-7.png"
+		},
+		{
+			"part": "Open chat button",
+			"box": {
+				"x": 269,
+				"y": 227,
+				"width": 342,
+				"height": 42
+			},
+			"rows": [
+				{
+					"id": "e78",
+					"box": {
+						"x": 269,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Open chat",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 269,
+						"y": 227,
+						"width": 342,
+						"height": 42
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Open chat",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 342,
+							"height": 42
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e78",
+				"width": 342,
+				"height": 42,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(178,184,191)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					16,
+					0,
+					16
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 13,
+				"fontWeight": 500
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-8.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Agent roster endpoint",
+			"description": "Serves the signed-in account's agent list, including each agent's status, current activity, and last-active details.",
+			"usedBy": [
+				"Agents page roster section",
+				"Agent cards list"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Hub Home reading store",
+			"description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot for the agents roster.",
+			"usedBy": [
+				"Agents page data load",
+				"Agent cards list"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Hub Home shared source",
+			"description": "Provides the shared Hub Home reading and snapshot cache to the Agents page through Svelte context.",
+			"usedBy": [
+				"Agents page context provider",
+				"Agent cards list"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Live agent status updates",
+			"description": "Pushes agent status and activity changes into the roster so working, needs-you, and offline states stay current.",
+			"usedBy": [
+				"Agent cards list",
+				"Agents page roster section"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Agent grouping and summary helper",
+			"description": "Pure helper that orders agents (Chief of Staff first, then needs you, working, idle, offline) and builds the summary counts line.",
+			"usedBy": [
+				"Agent cards list",
+				"Agents page summary line"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Needs-you link target",
+			"description": "Resolves an agent alert to the matching ask's chat or the needs-you list.",
+			"usedBy": [
+				"Agent card needs-you alert"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Agent chat dock state",
+			"description": "Tracks which agent chat is open in the bottom-right chat dock and opens it from an agent card's Open chat button.",
+			"usedBy": [
+				"Open chat action on agent cards"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Add agent action",
+			"description": "Creates a new agent for the account from the Add agent button and refreshes the roster when it succeeds.",
+			"usedBy": [
+				"Add agent button in roster toolbar"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "ad8407d5d12c7099b08e23307ca2c4eab1124e13",
+		"viewport": {
+			"width": 1440,
+			"height": 960
+		},
+		"elements": 124,
+		"scheme": "body-document-order"
+	},
+	"pageName": "HubAgentsPage",
+	"viewport": {
+		"width": 1440,
+		"height": 960
+	}
+}
