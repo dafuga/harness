@@ -188,3 +188,50 @@ describe('the boxes the design draws around rows', () => {
 		expect(await judged({ rows: many, surfaces: all }, one)).toHaveLength(12);
 	});
 });
+
+describe('repeated status badges against the approved artboard', () => {
+	test('unanimous repeated badges fail look when rendered with the wrong token', async () => {
+		const fineLook = {
+			paint: ['--hx-color-success-soft'],
+			style: { background: 'rgb(218,247,237)', colour: 'rgb(12,102,69)' }
+		};
+		const rows = [text('e179', 'Fine', fineLook), text('e184', 'Fine', fineLook)];
+		const wrong = seen({ paint: 'rgba(242, 84, 91, 0.12)', token: false }, [0, 0, 40, 20], 2);
+		const fails = await judged({ rows }, { rows: [wrong, wrong] });
+		expect(fails).toEqual([
+			[
+				'e179',
+				'"Fine" on a background of --hx-color-success-soft, as the design has it',
+				'its background is rgba(242, 84, 91, 0.12)'
+			]
+		]);
+		const right = seen({ paint: 'rgba(29, 179, 125, 0.16)', token: true }, [0, 0, 40, 20], 2);
+		expect(await judged({ rows }, { rows: [right, right] })).toEqual([]);
+	});
+
+	test('painted badges sharing text with an unpainted heading fail when their background is absent', async () => {
+		const heading = text('e132', 'Blocked', { style: { colour: 'rgb(13,26,38)' } });
+		const badgeLook = {
+			paint: ['--hx-color-warning-soft'],
+			style: { background: 'rgb(253,243,228)', colour: 'rgb(110,76,18)' }
+		};
+		const rows = [heading, text('e139', 'Blocked', badgeLook), text('e144', 'Blocked', badgeLook)];
+		const sightRow = seen({}, [0, 0, 60, 20], 3);
+		const missing = await judged(
+			{ rows },
+			{ rows: [sightRow, sightRow, sightRow], colours: ['rgb(242,245,250)', 'rgb(253,234,235)'] }
+		);
+		expect(missing).toEqual([
+			[
+				'e139',
+				'"Blocked" painted rgb(253,243,228) (--hx-color-warning-soft), as the design paints it',
+				'painted here: rgb(242,245,250), rgb(253,234,235)'
+			]
+		]);
+		const present = await judged(
+			{ rows },
+			{ rows: [sightRow, sightRow, sightRow], colours: ['rgb(242,245,250)', 'rgb(253,243,228)'] }
+		);
+		expect(present).toEqual([]);
+	});
+});
