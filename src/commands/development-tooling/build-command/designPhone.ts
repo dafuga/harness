@@ -133,6 +133,8 @@ export function withPhone<Rows extends BuildRows>(
 			const whole = phoneFacts(part, phone);
 			return { ...part, phone: shares.length ? { ...whole, shares } : whole };
 		}
+		// A phone layout part whose row gave no size is judged at the phone artboard's.
+		if (part.phoneOnly && !part.view) return { ...part, view: { width, height } };
 		if (!named.has(part.part)) return part;
 		return { ...part, phone: { width, height, ...sectionShare(part, drawn, owners) } };
 	});

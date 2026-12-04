@@ -3,6 +3,7 @@ import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
 import type { BuildPartKind } from '../buildTask.types';
 import type { LayoutMark } from './partLayout.types';
 import type { BoardShot, DesignProof, PictureMeasure, ProofShot } from './partPicture.types';
+import type { ShellSeen } from './partShell.types';
 import type { Edges, PageSight, WantedRow } from './partVisibility.types';
 
 /** What the tester must know about the project a part is built in. */
@@ -63,6 +64,8 @@ export interface PartReport {
 	advisory?: { design: DesignBox; built: DesignBox | null };
 	/** The picture proof: what was measured on the design crop and on the built picture. */
 	picture?: PictureMeasure;
+	/** A layout part with a content slot: the slot, and where its placeholder child was seen. */
+	shell?: ShellSeen;
 	screenshots: string[];
 }
 

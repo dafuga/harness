@@ -1,7 +1,13 @@
 // @harness-uid u_kw7hf3onif
 import { changedParts } from './buildChangeParts';
 import { rowsOnParts } from './buildChangeRows';
-import { isLayoutPart, layoutFolder, layoutPart, withLayoutParts } from './buildLayoutPlan';
+import {
+	droppedParts,
+	isLayoutPart,
+	layoutFolder,
+	layoutPart,
+	withLayoutParts
+} from './buildLayoutPlan';
 import { selectedParts } from './buildTaskSelect';
 import type {
 	BuildCoder,
@@ -56,11 +62,14 @@ export function newTaskBuild(
 		.sort((a, b) => rank[a.kind] - rank[b.kind]);
 	const parts = changedParts(plan, ordered, { exists, blob, testsOf });
 	const selected = selectedParts(parts, selection);
+	const pkg = /^(packages\/[^/]+)\//.exec(target)?.[1];
+	const dropped = droppedParts(plan, `${pkg ? pkg + '/' : ''}src/components/${layoutFolder}`);
 	return {
 		plan: plan.folder,
 		target,
 		...model,
 		...(selected ? { selected } : {}),
+		...(dropped.length ? { dropped } : {}),
 		feature: `build-${item.toLowerCase()}`,
 		worker: `build-${item.toLowerCase()}`,
 		parts

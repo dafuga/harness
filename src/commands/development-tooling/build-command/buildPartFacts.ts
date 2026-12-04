@@ -2,6 +2,7 @@
 import { lookBrief } from './buildLookBrief';
 import { phoneBrief } from './buildPhoneBrief';
 import type { BuildRows, ContractRow, PartRows } from './buildPartRows.types';
+import { shellFacts } from './buildShellBrief';
 import { styleBrief } from './buildStyleBrief';
 import { isLayoutPart } from './buildLayoutPlan';
 import type { BuildPartKind, PublishedPlan } from './buildTask.types';
@@ -22,6 +23,7 @@ export const rowsList = (rows: PartRows) =>
 /** Pure: everything the contract stage fixed for one part by script: its rows, look, style and phone. */
 export const partFacts = (kind: BuildPartKind, rows: PartRows) => [
 	rowsList(rows),
+	...shellFacts(rows),
 	...lookBrief(rows),
 	...styleBrief(rows),
 	...phoneBrief(kind, rows)

@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { designTree } from './buildDesignTree';
+import { boxInside } from './buildLayoutSlot';
 import type { DesignBox, PartFields, PartRowsInput, SlotPlace } from './buildPartRows.types';
 
 const children = { prop: 'children', frame: true as const };
@@ -39,7 +40,7 @@ export function partSlots(
 
 /**
  * Pure: each part's region: the design tree under its crop pieces and what the design draws
- * between them, less the parts it only leaves a slot for.
+ * between them, less the parts it only leaves a slot for and less a layout's content slot.
  */
 export function partRegions(input: Pick<PartRowsInput, 'main' | 'shared' | 'visual' | 'elements'>) {
 	const tree = designTree(input.elements);
@@ -50,7 +51,10 @@ export function partRegions(input: Pick<PartRowsInput, 'main' | 'shared' | 'visu
 		const open = slots.filter((slot) => slot.host === name).map((slot) => slot.part);
 		const left = new Set(open.flatMap((part) => roots.get(part) ?? []).flatMap(tree.under));
 		const held = [...pieces, ...tree.between(pieces)].flatMap(tree.under);
-		return held.filter((element) => !left.has(element));
+		// What the design draws in a layout part's content slot is the page's, not the layout's.
+		const slot = [...input.main, ...input.shared].find((part) => part.name === name)?.slot;
+		const own = slot ? held.filter((element) => !boxInside(element.rect, slot)) : held;
+		return own.filter((element) => !left.has(element));
 	};
 }
 
