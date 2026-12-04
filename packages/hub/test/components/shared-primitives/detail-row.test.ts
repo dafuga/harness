@@ -10,7 +10,14 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('DetailRow shows its design', () => {
-	const { body } = render(DetailRow, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('DetailRow shows its label and value', () => {
+	const account = render(DetailRow, {
+		props: { label: 'Account', value: 'Personal account' }
+	});
+	expect(visibleText(account.body)).toBe('Account Personal account');
+
+	const session = render(DetailRow, {
+		props: { label: 'Session for', value: 'Harness UI Work' }
+	});
+	expect(visibleText(session.body)).toBe('Session for Harness UI Work');
 });
