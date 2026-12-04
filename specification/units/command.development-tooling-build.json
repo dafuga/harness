@@ -3384,6 +3384,13 @@
 				"description": "Repository path of the part's file."
 			},
 			{
+				"name": "partTesterProject.repo",
+				"type": "string",
+				"required": false,
+				"default": "process.cwd()",
+				"description": "Repository the part is built in, where the package's root layout is read. Defaults to process.cwd()."
+			},
+			{
 				"name": "composeFailures.source",
 				"type": "string",
 				"required": true,
@@ -9937,13 +9944,20 @@
 						"type": "string",
 						"required": true,
 						"description": "Repository path of the part's file."
+					},
+					{
+						"name": "partTesterProject.repo",
+						"type": "string",
+						"required": false,
+						"default": "process.cwd()",
+						"description": "Repository the part is built in, where the package's root layout is read. Defaults to process.cwd()."
 					}
 				],
 				"outputs": [
 					{
 						"name": "partTesterProject",
 						"type": "TesterProject",
-						"description": "The project root and global styles to load; an unknown package loads none."
+						"description": "The project root, light theme attributes and global styles to load: the Hub's as declared, another package's as its root layout imports them; none without a root layout."
 					}
 				],
 				"errors": [],
