@@ -1,0 +1,2810 @@
+{
+	"parts": [
+		{
+			"part": "VaultImportDialog",
+			"rows": [
+				{
+					"id": "e11",
+					"box": {
+						"x": 945,
+						"y": 93,
+						"width": 471,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Import",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 962,
+						"y": 131,
+						"width": 45,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Broker",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 1321,
+						"y": 131,
+						"width": 78,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 962,
+						"y": 175,
+						"width": 45,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Source",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e18",
+					"box": {
+						"x": 1337,
+						"y": 175,
+						"width": 62,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Grok Bot",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 962,
+						"y": 219,
+						"width": 46,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Entries",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e21",
+					"box": {
+						"x": 1390,
+						"y": 219,
+						"width": 9,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "1",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e23",
+					"box": {
+						"x": 962,
+						"y": 263,
+						"width": 58,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Time left",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e24",
+					"box": {
+						"x": 1376,
+						"y": 263,
+						"width": 23,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "42s",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 945,
+						"y": 315,
+						"width": 471,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Services",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e29",
+					"box": {
+						"x": 962,
+						"y": 353,
+						"width": 88,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Service name",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 1305,
+						"y": 353,
+						"width": 94,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "example.com",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e32",
+					"box": {
+						"x": 945,
+						"y": 405,
+						"width": 471,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Import with Face ID",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 471,
+							"height": 46,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 10,
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e32",
+					"box": {
+						"x": 945,
+						"y": 405,
+						"width": 471,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Import with Face ID",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 471,
+							"height": 46
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e33",
+					"box": {
+						"x": 945,
+						"y": 461,
+						"width": 471,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Deny",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 471,
+							"height": 46,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(222,180,183)"
+							},
+							"radius": 10,
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e33",
+					"box": {
+						"x": 945,
+						"y": 461,
+						"width": 471,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Deny",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 471,
+							"height": 46
+						}
+					}
+				},
+				{
+					"id": "e5",
+					"box": {
+						"x": 945,
+						"y": 22,
+						"width": 226,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Password import request",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"width": 519,
+							"height": 69,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								18,
+								24,
+								18,
+								24
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e6",
+					"box": {
+						"x": 1384,
+						"y": 18,
+						"width": 32,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						},
+						"style": {
+							"width": 32,
+							"height": 32,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e7",
+					"box": {
+						"x": 1393,
+						"y": 27,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						0,
+						0,
+						6,
+						6,
+						13,
+						13,
+						19,
+						19,
+						25,
+						25,
+						31,
+						31,
+						38,
+						38,
+						44,
+						44,
+						50,
+						50,
+						56,
+						56,
+						63,
+						63,
+						69,
+						69,
+						75,
+						75,
+						81,
+						81,
+						88,
+						88,
+						94,
+						94,
+						100,
+						100,
+						94,
+						6,
+						88,
+						13,
+						81,
+						19,
+						75,
+						25,
+						69,
+						31,
+						63,
+						38,
+						56,
+						44,
+						50,
+						50,
+						44,
+						56,
+						38,
+						63,
+						31,
+						69,
+						25,
+						75,
+						19,
+						81,
+						13,
+						88,
+						6,
+						94,
+						0,
+						100
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M2 2l10 10M12 2L2 12\"/></svg>",
+					"by": "Password import request"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e3",
+					"box": {
+						"x": 920,
+						"y": 0,
+						"width": 520,
+						"height": 800
+					},
+					"rows": [
+						"e11",
+						"e14",
+						"e15",
+						"e17",
+						"e18",
+						"e20",
+						"e21",
+						"e23",
+						"e24",
+						"e26",
+						"e29",
+						"e30",
+						"e32",
+						"e33",
+						"e5",
+						"e6"
+					]
+				},
+				{
+					"id": "e12",
+					"box": {
+						"x": 945,
+						"y": 118,
+						"width": 471,
+						"height": 177
+					},
+					"rows": [
+						"e14",
+						"e15",
+						"e17",
+						"e18",
+						"e20",
+						"e21",
+						"e23",
+						"e24"
+					]
+				},
+				{
+					"id": "e27",
+					"box": {
+						"x": 945,
+						"y": 340,
+						"width": 471,
+						"height": 45
+					},
+					"rows": [
+						"e29",
+						"e30"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(232,160,163)",
+					"token": "--hx-color-error-line",
+					"replacement": "rgb(222,180,183)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(161,24,31)",
+					"token": "--hx-color-error-ink"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"region": {
+				"x": 920,
+				"y": 0,
+				"width": 520,
+				"height": 800
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Password import request",
+						"box": {
+							"x": 69,
+							"y": 71,
+							"width": 213,
+							"height": 23
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Import",
+						"box": {
+							"x": 21,
+							"y": 128,
+							"width": 55,
+							"height": 18
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Broker",
+						"box": {
+							"x": 32,
+							"y": 170,
+							"width": 44,
+							"height": 19
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Studio Mac",
+						"box": {
+							"x": 281,
+							"y": 170,
+							"width": 77,
+							"height": 19
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Source",
+						"box": {
+							"x": 32,
+							"y": 218,
+							"width": 45,
+							"height": 19
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Grok Bot on the box",
+						"box": {
+							"x": 219,
+							"y": 218,
+							"width": 139,
+							"height": 19
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Entries",
+						"box": {
+							"x": 32,
+							"y": 266,
+							"width": 46,
+							"height": 19
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "1",
+						"box": {
+							"x": 350,
+							"y": 266,
+							"width": 8,
+							"height": 19
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Time left",
+						"box": {
+							"x": 32,
+							"y": 314,
+							"width": 57,
+							"height": 19
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "42s",
+						"box": {
+							"x": 335,
+							"y": 314,
+							"width": 23,
+							"height": 19
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Services",
+						"box": {
+							"x": 21,
+							"y": 366,
+							"width": 63,
+							"height": 18
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Service name",
+						"box": {
+							"x": 32,
+							"y": 408,
+							"width": 88,
+							"height": 19
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "github.com",
+						"box": {
+							"x": 278,
+							"y": 408,
+							"width": 80,
+							"height": 19
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Import with Face ID",
+						"box": {
+							"x": 130,
+							"y": 479,
+							"width": 158,
+							"height": 22
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Deny",
+						"box": {
+							"x": 175,
+							"y": 537,
+							"width": 40,
+							"height": 22
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "control",
+						"role": "button",
+						"value": "Close",
+						"box": {
+							"x": 17,
+							"y": 60,
+							"width": 44,
+							"height": 44
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "control",
+						"role": "button",
+						"value": "Import with Face ID",
+						"box": {
+							"x": 17,
+							"y": 466,
+							"width": 356,
+							"height": 48
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "control",
+						"role": "button",
+						"value": "Deny",
+						"box": {
+							"x": 17,
+							"y": 524,
+							"width": 356,
+							"height": 48
+						}
+					}
+				],
+				"absent": [
+					"e30"
+				],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 29,
+							"y": 72,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							2,
+							0,
+							9,
+							7,
+							17,
+							15,
+							24,
+							22,
+							31,
+							30,
+							39,
+							37,
+							46,
+							44,
+							54,
+							52,
+							61,
+							59,
+							69,
+							67,
+							76,
+							74,
+							83,
+							81,
+							91,
+							89,
+							98,
+							96,
+							98,
+							4,
+							91,
+							11,
+							83,
+							19,
+							76,
+							26,
+							69,
+							33,
+							61,
+							41,
+							54,
+							48,
+							46,
+							56,
+							39,
+							63,
+							31,
+							70,
+							24,
+							78,
+							17,
+							85,
+							9,
+							93,
+							2,
+							100
+						],
+						"mark": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M4 4l12 12M16 4L4 16\"/></svg>",
+						"by": "Password import request"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 102,
+							"y": 480,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							23,
+							40,
+							23,
+							32,
+							23,
+							23,
+							26,
+							15,
+							30,
+							8,
+							37,
+							3,
+							45,
+							0,
+							53,
+							0,
+							61,
+							2,
+							68,
+							7,
+							73,
+							13,
+							76,
+							21,
+							77,
+							29,
+							77,
+							37,
+							16,
+							40,
+							24,
+							40,
+							32,
+							40,
+							41,
+							40,
+							49,
+							40,
+							57,
+							40,
+							66,
+							40,
+							74,
+							40,
+							82,
+							40,
+							90,
+							41,
+							90,
+							49,
+							90,
+							57,
+							90,
+							65,
+							90,
+							74,
+							90,
+							82,
+							90,
+							90,
+							90,
+							99,
+							83,
+							100,
+							75,
+							100,
+							66,
+							100,
+							58,
+							100,
+							50,
+							100,
+							41,
+							100,
+							33,
+							100,
+							25,
+							100,
+							16,
+							100,
+							10,
+							98,
+							10,
+							90,
+							10,
+							82,
+							10,
+							73,
+							10,
+							65,
+							10,
+							57,
+							10,
+							48,
+							10,
+							40
+						],
+						"mark": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M6 8V6a4 4 0 018 0v2M4 8h12v9H4z\"/></svg>",
+						"by": "Import with Face ID"
+					}
+				],
+				"shares": [
+					{
+						"part": "Import summary",
+						"rows": [
+							"p2",
+							"p3",
+							"p4",
+							"p5",
+							"p7",
+							"p8",
+							"p9",
+							"p10"
+						]
+					},
+					{
+						"part": "Services",
+						"rows": [
+							"p11",
+							"p12"
+						]
+					},
+					{
+						"part": "Request actions",
+						"rows": [
+							"p14",
+							"p15"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Import summary",
+			"box": {
+				"x": 945,
+				"y": 93,
+				"width": 471,
+				"height": 202
+			},
+			"rows": [
+				{
+					"id": "e11",
+					"box": {
+						"x": 945,
+						"y": 93,
+						"width": 471,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Import",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 962,
+						"y": 131,
+						"width": 45,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Broker",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 1321,
+						"y": 131,
+						"width": 78,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 962,
+						"y": 175,
+						"width": 45,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Source",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e18",
+					"box": {
+						"x": 1337,
+						"y": 175,
+						"width": 62,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Grok Bot",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 962,
+						"y": 219,
+						"width": 46,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Entries",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e21",
+					"box": {
+						"x": 1390,
+						"y": 219,
+						"width": 9,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "1",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e23",
+					"box": {
+						"x": 962,
+						"y": 263,
+						"width": 58,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Time left",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e24",
+					"box": {
+						"x": 1376,
+						"y": 263,
+						"width": 23,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "42s",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e12",
+					"box": {
+						"x": 945,
+						"y": 118,
+						"width": 471,
+						"height": 177
+					},
+					"rows": [
+						"e14",
+						"e15",
+						"e17",
+						"e18",
+						"e20",
+						"e21",
+						"e23",
+						"e24"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Import",
+						"box": {
+							"x": 21,
+							"y": 128,
+							"width": 55,
+							"height": 18
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Broker",
+						"box": {
+							"x": 32,
+							"y": 170,
+							"width": 44,
+							"height": 19
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Studio Mac",
+						"box": {
+							"x": 281,
+							"y": 170,
+							"width": 77,
+							"height": 19
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Source",
+						"box": {
+							"x": 32,
+							"y": 218,
+							"width": 45,
+							"height": 19
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Entries",
+						"box": {
+							"x": 32,
+							"y": 266,
+							"width": 46,
+							"height": 19
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "1",
+						"box": {
+							"x": 350,
+							"y": 266,
+							"width": 8,
+							"height": 19
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Time left",
+						"box": {
+							"x": 32,
+							"y": 314,
+							"width": 57,
+							"height": 19
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "42s",
+						"box": {
+							"x": 335,
+							"y": 314,
+							"width": 23,
+							"height": 19
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Services",
+			"box": {
+				"x": 945,
+				"y": 315,
+				"width": 471,
+				"height": 70
+			},
+			"rows": [
+				{
+					"id": "e26",
+					"box": {
+						"x": 945,
+						"y": 315,
+						"width": 471,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Services",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e29",
+					"box": {
+						"x": 962,
+						"y": 353,
+						"width": 88,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Service name",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 1305,
+						"y": 353,
+						"width": 94,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "example.com",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e27",
+					"box": {
+						"x": 945,
+						"y": 340,
+						"width": 471,
+						"height": 45
+					},
+					"rows": [
+						"e29",
+						"e30"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Services",
+						"box": {
+							"x": 21,
+							"y": 366,
+							"width": 63,
+							"height": 18
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Service name",
+						"box": {
+							"x": 32,
+							"y": 408,
+							"width": 88,
+							"height": 19
+						}
+					}
+				],
+				"absent": [
+					"e30"
+				]
+			}
+		},
+		{
+			"part": "Request actions",
+			"box": {
+				"x": 945,
+				"y": 405,
+				"width": 471,
+				"height": 102
+			},
+			"rows": [
+				{
+					"id": "e32",
+					"box": {
+						"x": 945,
+						"y": 405,
+						"width": 471,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Import with Face ID",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 471,
+							"height": 46,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 10,
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e32",
+					"box": {
+						"x": 945,
+						"y": 405,
+						"width": 471,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Import with Face ID",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 471,
+							"height": 46
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e33",
+					"box": {
+						"x": 945,
+						"y": 461,
+						"width": 471,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Deny",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 471,
+							"height": 46,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(222,180,183)"
+							},
+							"radius": 10,
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e33",
+					"box": {
+						"x": 945,
+						"y": 461,
+						"width": 471,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Deny",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 471,
+							"height": 46
+						}
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e32",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 945,
+						"y": 405,
+						"width": 471,
+						"height": 46
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(232,160,163)",
+					"token": "--hx-color-error-line",
+					"replacement": "rgb(222,180,183)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(161,24,31)",
+					"token": "--hx-color-error-ink"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 720,
+				"rows": [
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Import with Face ID",
+						"box": {
+							"x": 130,
+							"y": 479,
+							"width": 158,
+							"height": 22
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Deny",
+						"box": {
+							"x": 175,
+							"y": 537,
+							"width": 40,
+							"height": 22
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "control",
+						"role": "button",
+						"value": "Import with Face ID",
+						"box": {
+							"x": 17,
+							"y": 466,
+							"width": 356,
+							"height": 48
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "control",
+						"role": "button",
+						"value": "Deny",
+						"box": {
+							"x": 17,
+							"y": 524,
+							"width": 356,
+							"height": 48
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 920,
+				"y": 0,
+				"width": 520,
+				"height": 800
+			},
+			"rows": [
+				{
+					"id": "e5",
+					"box": {
+						"x": 945,
+						"y": 22,
+						"width": 226,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Password import request",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"width": 519,
+							"height": 69,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								18,
+								24,
+								18,
+								24
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e6",
+					"box": {
+						"x": 1384,
+						"y": 18,
+						"width": 32,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						},
+						"style": {
+							"width": 32,
+							"height": 32,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 800
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 920,
+					"y": 69,
+					"width": 520,
+					"height": 731
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e7",
+					"box": {
+						"x": 1393,
+						"y": 27,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						0,
+						0,
+						6,
+						6,
+						13,
+						13,
+						19,
+						19,
+						25,
+						25,
+						31,
+						31,
+						38,
+						38,
+						44,
+						44,
+						50,
+						50,
+						56,
+						56,
+						63,
+						63,
+						69,
+						69,
+						75,
+						75,
+						81,
+						81,
+						88,
+						88,
+						94,
+						94,
+						100,
+						100,
+						94,
+						6,
+						88,
+						13,
+						81,
+						19,
+						75,
+						25,
+						69,
+						31,
+						63,
+						38,
+						56,
+						44,
+						50,
+						50,
+						44,
+						56,
+						38,
+						63,
+						31,
+						69,
+						25,
+						75,
+						19,
+						81,
+						13,
+						88,
+						6,
+						94,
+						0,
+						100
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M2 2l10 10M12 2L2 12\"/></svg>",
+					"by": "Password import request"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e3",
+					"box": {
+						"x": 920,
+						"y": 0,
+						"width": 520,
+						"height": 800
+					},
+					"rows": [
+						"e5",
+						"e6"
+					]
+				}
+			],
+			"style": {
+				"id": "e3",
+				"width": 520,
+				"height": 800,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"left": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				}
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				}
+			],
+			"picture": "layout-0.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 921,
+				"y": 0,
+				"width": 519,
+				"height": 69
+			},
+			"rows": [
+				{
+					"id": "e5",
+					"box": {
+						"x": 945,
+						"y": 22,
+						"width": 226,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Password import request",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"width": 519,
+							"height": 69,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(207,214,224)"
+								}
+							},
+							"padding": [
+								18,
+								24,
+								18,
+								24
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e6",
+					"box": {
+						"x": 1384,
+						"y": 18,
+						"width": 32,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						},
+						"style": {
+							"width": 32,
+							"height": 32,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 800
+			},
+			"icons": [
+				{
+					"id": "e7",
+					"box": {
+						"x": 1393,
+						"y": 27,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						0,
+						0,
+						6,
+						6,
+						13,
+						13,
+						19,
+						19,
+						25,
+						25,
+						31,
+						31,
+						38,
+						38,
+						44,
+						44,
+						50,
+						50,
+						56,
+						56,
+						63,
+						63,
+						69,
+						69,
+						75,
+						75,
+						81,
+						81,
+						88,
+						88,
+						94,
+						94,
+						100,
+						100,
+						94,
+						6,
+						88,
+						13,
+						81,
+						19,
+						75,
+						25,
+						69,
+						31,
+						63,
+						38,
+						56,
+						44,
+						50,
+						50,
+						44,
+						56,
+						38,
+						63,
+						31,
+						69,
+						25,
+						75,
+						19,
+						81,
+						13,
+						88,
+						6,
+						94,
+						0,
+						100
+					],
+					"mark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M2 2l10 10M12 2L2 12\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e4",
+				"width": 519,
+				"height": 69,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					18,
+					24,
+					18,
+					24
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Detail section heading",
+			"box": {
+				"x": 945,
+				"y": 93,
+				"width": 471,
+				"height": 17
+			},
+			"rows": [
+				{
+					"id": "e11",
+					"box": {
+						"x": 945,
+						"y": 93,
+						"width": 471,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Import",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e11",
+				"colour": "rgb(86,96,106)",
+				"fontSize": 12,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Detail group frame",
+			"box": {
+				"x": 945,
+				"y": 118,
+				"width": 471,
+				"height": 177
+			},
+			"rows": [
+				{
+					"id": "e14",
+					"box": {
+						"x": 962,
+						"y": 131,
+						"width": 45,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Broker",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 1321,
+						"y": 131,
+						"width": 78,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 962,
+						"y": 175,
+						"width": 45,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Source",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e18",
+					"box": {
+						"x": 1337,
+						"y": 175,
+						"width": 62,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Grok Bot",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 962,
+						"y": 219,
+						"width": 46,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Entries",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e21",
+					"box": {
+						"x": 1390,
+						"y": 219,
+						"width": 9,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "1",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e23",
+					"box": {
+						"x": 962,
+						"y": 263,
+						"width": 58,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Time left",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e24",
+					"box": {
+						"x": 1376,
+						"y": 263,
+						"width": 23,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "42s",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e12",
+					"box": {
+						"x": 945,
+						"y": 118,
+						"width": 471,
+						"height": 177
+					},
+					"rows": [
+						"e14",
+						"e15",
+						"e17",
+						"e18",
+						"e20",
+						"e21",
+						"e23",
+						"e24"
+					]
+				}
+			],
+			"style": {
+				"id": "e12",
+				"width": 471,
+				"height": 177,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Detail label and value row",
+			"box": {
+				"x": 946,
+				"y": 119,
+				"width": 469,
+				"height": 44
+			},
+			"rows": [
+				{
+					"id": "e14",
+					"box": {
+						"x": 962,
+						"y": 131,
+						"width": 45,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Broker",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 1321,
+						"y": 131,
+						"width": 78,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Studio Mac",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e13",
+				"width": 469,
+				"height": 44,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					12,
+					16,
+					12,
+					16
+				],
+				"background": "rgb(250,252,254)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Face ID import button",
+			"box": {
+				"x": 945,
+				"y": 405,
+				"width": 471,
+				"height": 46
+			},
+			"rows": [
+				{
+					"id": "e32",
+					"box": {
+						"x": 945,
+						"y": 405,
+						"width": 471,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Import with Face ID",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e32",
+					"box": {
+						"x": 945,
+						"y": 405,
+						"width": 471,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Import with Face ID",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 471,
+							"height": 46
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e32",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 945,
+						"y": 405,
+						"width": 471,
+						"height": 46
+					}
+				}
+			],
+			"style": {
+				"id": "e32",
+				"width": 471,
+				"height": 46,
+				"background": "rgb(117,82,0)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(117,82,0)"
+				},
+				"radius": 10,
+				"padding": [
+					12,
+					16,
+					12,
+					16
+				],
+				"colour": "rgb(255,255,255)",
+				"fontSize": 15,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Deny button",
+			"box": {
+				"x": 945,
+				"y": 461,
+				"width": 471,
+				"height": 46
+			},
+			"rows": [
+				{
+					"id": "e33",
+					"box": {
+						"x": 945,
+						"y": 461,
+						"width": 471,
+						"height": 46
+					},
+					"kind": "text",
+					"value": "Deny",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e33",
+					"box": {
+						"x": 945,
+						"y": 461,
+						"width": 471,
+						"height": 46
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Deny",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 471,
+							"height": 46
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e33",
+				"width": 471,
+				"height": 46,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(222,180,183)"
+				},
+				"radius": 10,
+				"padding": [
+					12,
+					16,
+					12,
+					16
+				],
+				"colour": "rgb(161,24,31)",
+				"fontSize": 15,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(232,160,163)",
+					"token": "--hx-color-error-line",
+					"replacement": "rgb(222,180,183)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(161,24,31)",
+					"token": "--hx-color-error-ink"
+				}
+			],
+			"picture": "shared-4.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Mock import request source",
+			"description": "Supplies synthetic broker, source, entry count and service metadata only. It has no live account or credentials.",
+			"usedBy": [
+				"Import summary",
+				"Services"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Time-left formatter",
+			"description": "Formats the remaining time from deterministic synthetic inputs.",
+			"usedBy": [
+				"Import summary"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Mock dialog controller",
+			"description": "Controls open and dismiss state for the request preview without recording a live decision.",
+			"usedBy": [
+				"VaultImportDialog"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Mock decision handler",
+			"description": "Records simulated import or denial outcomes without biometrics, account access, network operations or credential handling.",
+			"usedBy": [
+				"Request actions"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "57f8dce9adca03b64192d78c479c5f99983dbd99",
+		"viewport": {
+			"width": 1440,
+			"height": 800
+		},
+		"elements": 33,
+		"scheme": "body-document-order"
+	},
+	"viewport": {
+		"width": 1440,
+		"height": 800
+	}
+}

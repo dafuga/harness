@@ -1,0 +1,91 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-vault-import-dialog-import-summary",
+	"kind": "component",
+	"title": "VaultImportDialogImportSummary",
+	"responsibility": "Owns the VaultImportDialogImportSummary Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-detail-group-frame",
+			"hub.component.shared-primitives-detail-label-and-value-row",
+			"hub.component.shared-primitives-detail-section-heading",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/VaultImportDialogImportSummary.svelte"
+		],
+		"symbols": ["VaultImportDialogImportSummary", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "VaultImportDialogImportSummary.heading",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "VaultImportDialogImportSummary.rows",
+				"type": "{ label: string; value: string }[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "VaultImportDialogImportSummary",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-detail-group-frame",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-detail-label-and-value-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-detail-section-heading",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/VaultImportDialogImportSummary.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/VaultImportDialogImportSummary.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
