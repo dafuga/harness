@@ -1,3 +1,4 @@
+import { withColourTokens } from '../../../src/commands/development-tooling/build-command/buildColourTokens';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
