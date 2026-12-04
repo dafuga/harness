@@ -1,0 +1,44 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-Brmeqv/source
+
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part against its design crop, at the size the design was measured at > a badge built as the crop draws it passes, pictured alone at the crop size
+PART TESTER PASS: Proof badge (1 rows)
+
+ ❯ test/commands/build-command/part-tester-picture.e2e.test.ts (5 tests | 1 failed | 4 skipped) 2364ms
+   × a built part against its design crop, at the size the design was measured at > a badge built as the crop draws it passes, pictured alone at the crop size 1933ms
+     → expected { problem: 'empty', …(1) } to be undefined
+   ↓ a built part against its design crop, at the size the design was measured at > a dark fill where the design is light cannot pass
+   ↓ a built part whose frame or size is not its design crop's > a part without the border or the round corners of its crop cannot pass
+   ↓ a built part whose frame or size is not its design crop's > a part of another size than its crop cannot pass
+   ↓ a built part whose frame or size is not its design crop's > a crop the fixed rows name must be there; by hand a missing one is no failure
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/part-tester-picture.e2e.test.ts > a built part against its design crop, at the size the design was measured at > a badge built as the crop draws it passes, pictured alone at the crop size
+AssertionError: expected { problem: 'empty', …(1) } to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+{
+  "problem": "empty",
+  "reason": "Progress meter holds nothing of the design whole: its picture is blank.",
+}
+
+ ❯ test/commands/build-command/part-tester-picture.e2e.test.ts:69:19
+     67|    return partPictureFinding(elements, part, proofView);
+     68|   });
+     69|   expect(finding).toBeUndefined();
+       |                   ^
+     70|  }, 180_000);
+     71| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  12:37:15
+   Duration  14.12s (transform 940ms, setup 522ms, collect 1.56s, tests 2.36s, environment 0ms, prepare 115ms)
+
