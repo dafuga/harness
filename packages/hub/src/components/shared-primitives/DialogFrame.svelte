@@ -2,6 +2,8 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_qluzdorfdk -->
 <script module lang="ts">
+	import { examples as headerExamples } from './PageHeader.svelte';
+
 	export const example = {
 		title: 'Scheduled tasks',
 		summary: '6 upcoming · 5 routines',
@@ -9,20 +11,33 @@
 		closeLabel: 'Close'
 	};
 	export const examples = {
-		HubNotificationSettingsDialog: { title: 'Notifications', variant: 'notification-settings' },
+		HubNotificationSettingsDialog: {
+			title: 'Notifications',
+			variant: 'notification-settings' as const
+		},
 		VaultRequestReviewDialog: {
 			title: 'Review request',
 			closeLabel: 'Close',
 			variant: 'vault-approval' as const
-		}
+		},
+		HubNewReminderDialog: { title: '', variant: 'hubNewReminderDialog' as const },
+		PrivateTakeoverDialog: {
+			title: 'The agent needs you to enter a password',
+			variant: 'takeover' as const
+		},
+		HubBrowserViewerDialog: {
+			...headerExamples.HubBrowserViewerDialog,
+			variant: 'hubBrowserViewerDialog' as const
+		},
+		NewDeviceAccessDialog: { title: '', variant: 'newDeviceAccessDialog' as const }
 	};
 </script>
 
 <script lang="ts">
-	import type { Snippet } from 'svelte';
 	import PageHeader from './PageHeader.svelte';
 	import ScheduleButton from './ScheduleButton.svelte';
 	import CloseIconButton from './CloseIconButton.svelte';
+	import type { DialogFrameProps } from './DialogFrame.types';
 
 	let {
 		title,
@@ -33,16 +48,20 @@
 		closeLabel,
 		variant,
 		children
-	}: {
-		title: string;
-		subtitle?: string;
-		actions?: Snippet;
-		summary?: string;
-		scheduleLabel?: string;
-		closeLabel?: string;
-		variant?: 'notification-settings' | 'vault-approval';
-		children?: Snippet;
-	} = $props();
+	}: DialogFrameProps = $props();
+
+	// Frames whose body owns the title draw no header unless they are given text or actions.
+	const hasHeader = $derived(
+		!(variant === 'hubNewReminderDialog' || variant === 'newDeviceAccessDialog') ||
+			Boolean(title || subtitle || summary || actions || scheduleLabel || closeLabel)
+	);
+	const headerVariant = $derived(
+		variant === 'hubBrowserViewerDialog'
+			? 'docked'
+			: !variant || variant === 'hubNewReminderDialog' || variant === 'newDeviceAccessDialog'
+				? 'panel'
+				: variant
+	);
 </script>
 
 {#snippet scheduledActions()}
@@ -59,12 +78,14 @@
 			><hx-div class="dialog-frame-grip"></hx-div></hx-div
 		>
 	{/if}
-	<PageHeader
-		{title}
-		subtitle={subtitle ?? summary}
-		variant={variant ?? 'panel'}
-		actions={actions ?? (scheduleLabel || closeLabel ? scheduledActions : undefined)}
-	/>
+	{#if hasHeader}
+		<PageHeader
+			{title}
+			subtitle={subtitle ?? summary}
+			variant={headerVariant}
+			actions={actions ?? (scheduleLabel || closeLabel ? scheduledActions : undefined)}
+		/>
+	{/if}
 	<hx-div class="dialog-frame-body">
 		{@render children?.()}
 	</hx-div>
@@ -76,63 +97,79 @@
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		width: 520px;
+		width: var(--frame-width, 520px);
 		max-width: 100%;
-		height: 960px;
-		margin: 0;
-		padding: 0;
-		border-left: 1px solid var(--hx-color-surface-card-line);
-		border-radius: 0;
+		height: var(--frame-height, 960px);
+		padding: var(--frame-padding, 0);
+		border: var(--frame-border, 0);
+		border-left: var(--frame-border, 1px solid var(--hx-color-surface-card-line));
+		border-radius: var(--frame-radius, 0);
 		background: var(--hx-color-surface);
 		color: var(--hx-color-text);
 		overflow: hidden;
 	}
-
 	.dialog-frame-body {
-		box-sizing: border-box;
-		display: block;
 		flex: 1 1 0;
-		min-height: 0;
 		min-width: 0;
+		min-height: 0;
+		margin: var(--frame-body-margin, 0);
+		background: var(--frame-body-background, none);
 		overflow: auto;
 	}
-
 	.dialog-frame-handle {
 		display: none;
 	}
-
 	.dialog-frame[data-variant='vault-approval'] {
-		width: 680px;
-		height: 938px;
-		border: var(--hx-border-thin) solid var(--hx-color-info-line);
-		border-radius: var(--hx-radius-xlarge);
+		--frame-width: 680px;
+		--frame-height: 938px;
+		--frame-border: var(--hx-border-thin) solid var(--hx-color-info-line);
+		--frame-radius: var(--hx-radius-xlarge);
 	}
-
-	:global(
-		.dialog-frame[data-variant='vault-approval'] .page-header[data-variant='vault-approval']
-	) {
+	.dialog-frame[data-variant='takeover'] {
+		--frame-width: 560px;
+		--frame-height: 340px;
+		--frame-border: var(--hx-border-thin) solid var(--hx-color-border);
+		--frame-radius: var(--hx-radius-xlarge);
+		--frame-body-background: var(--hx-color-option);
+	}
+	.dialog-frame[data-variant='hubNewReminderDialog'] {
+		--frame-width: 480px;
+		--frame-height: 410px;
+		--frame-border: 1px solid var(--hx-color-surface-card-line);
+		--frame-radius: var(--hx-radius-large);
+		--frame-padding: var(--hx-space-28) var(--hx-space-28) var(--hx-space-24);
+		--frame-body-background: var(--hx-color-option);
+		--frame-body-margin: calc(var(--hx-space-12) - 1px - var(--hx-space-28))
+			calc(var(--hx-space-12) - 1px - var(--hx-space-28))
+			calc(var(--hx-space-12) - 1px - var(--hx-space-24));
+	}
+	.dialog-frame[data-variant='newDeviceAccessDialog'] {
+		--frame-width: 600px;
+		--frame-height: 443px;
+		--frame-border: 1px solid var(--hx-color-option-line);
+		--frame-radius: 14px;
+		--frame-padding: var(--hx-space-24) var(--hx-space-24) var(--hx-space-22);
+	}
+	:global(.dialog-frame[data-variant='vault-approval'] .page-header) {
 		flex: 0 0 auto;
-		box-sizing: border-box;
 		width: auto;
-		height: 70px;
-		margin: var(--hx-space-3) var(--hx-space-3) 0;
-		padding: 0 var(--hx-space-22) var(--hx-space-3);
+		height: var(--header-height, 70px);
+		margin: var(--header-margin, var(--hx-space-3) var(--hx-space-3) 0);
+		padding: var(--header-padding, 0 var(--hx-space-22) var(--hx-space-3));
 	}
-
 	:global(.dialog-frame[data-variant='vault-approval'] .close-icon-button[data-variant='plain']) {
-		width: var(--hx-space-36);
-		height: var(--hx-space-36);
-		color: var(--hx-color-text);
+		width: var(--close-size, var(--hx-space-36));
+		height: var(--close-size, var(--hx-space-36));
+		color: var(--close-color, var(--hx-color-text));
 		background: var(--hx-color-surface);
-		border: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
-		border-radius: var(--hx-radius-small);
+		border: var(--close-border, var(--hx-border-thin) solid var(--hx-color-surface-card-line));
+		border-radius: var(--close-radius, var(--hx-radius-small));
 	}
-
 	:global(
 		.dialog-frame[data-variant='vault-approval'] .close-icon-button[data-variant='plain'] svg
 	) {
-		width: var(--hx-space-16);
-		height: var(--hx-space-16);
+		width: var(--close-icon, var(--hx-space-16));
+		height: var(--close-icon, var(--hx-space-16));
 	}
 
 	@media (max-width: 600px) {
@@ -140,57 +177,43 @@
 			width: 100%;
 			height: auto;
 			min-height: 100vh;
-			border-left: 0;
+			border: 0;
+			border-radius: 0;
 		}
-
 		.dialog-frame-body {
 			flex: 1 1 auto;
 		}
-
 		.dialog-frame[data-variant='notification-settings'] .dialog-frame-handle,
 		.dialog-frame[data-variant='vault-approval'] .dialog-frame-handle {
 			display: flex;
 			justify-content: center;
 			padding: var(--hx-space-10) 0 var(--hx-space-4);
 		}
-
 		.dialog-frame-grip {
 			width: var(--hx-space-40);
 			height: var(--hx-space-5);
 			border-radius: var(--hx-radius-pill);
 			background: var(--hx-color-border-strong);
 		}
-
 		.dialog-frame[data-variant='vault-approval'] {
-			border: 0;
-			border-radius: 0;
+			--header-height: auto;
+			--header-margin: 0;
+			--header-padding: var(--hx-space-4) var(--hx-space-16) 0;
+			--close-size: var(--hx-space-44);
+			--close-icon: var(--hx-space-18);
+			--close-color: var(--hx-color-text-supporting);
+			--close-border: var(--hx-border-thin) solid var(--hx-color-border);
+			--close-radius: var(--hx-radius-pill);
 			background: var(--hx-color-background);
-			padding-bottom: var(--hx-space-24);
+			padding: 0 0 var(--hx-space-24);
 		}
-
-		:global(
-			.dialog-frame[data-variant='vault-approval'] .page-header[data-variant='vault-approval']
-		) {
-			height: auto;
-			margin: 0;
-			padding: var(--hx-space-4) var(--hx-space-16) 0;
-			border-bottom: 0;
-			background: var(--hx-color-background);
+		.dialog-frame[data-variant='takeover'] {
+			--frame-body-background: var(--hx-color-surface);
 		}
-
-		:global(.dialog-frame[data-variant='vault-approval'] .close-icon-button[data-variant='plain']) {
-			width: var(--hx-space-44);
-			height: var(--hx-space-44);
-			color: var(--hx-color-text-supporting);
-			border-color: var(--hx-color-border);
-			border-radius: var(--hx-radius-pill);
-		}
-
-		:global(
-			.dialog-frame[data-variant='vault-approval'] .close-icon-button[data-variant='plain'] svg
-		) {
-			width: var(--hx-space-18);
-			height: var(--hx-space-18);
+		.dialog-frame[data-variant='hubNewReminderDialog'] {
+			--frame-padding: var(--hx-space-20);
+			--frame-body-margin: 0;
+			--frame-body-background: none;
 		}
 	}
 </style>
