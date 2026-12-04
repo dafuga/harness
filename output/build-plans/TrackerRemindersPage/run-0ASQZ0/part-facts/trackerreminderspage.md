@@ -1,0 +1,196 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e55 text "Overdue"
+- e57 text "Harbour Mobile"
+- e62 text "Renew Apple developer certificate"
+- e62 button "Renew Apple developer certificate"
+- e66 text "Overdue by 2 days"
+- e68 text "Done"
+- e68 button "Done: Renew Apple developer certificate"
+- e71 text "Snooze"
+- e71 button "Snooze: Renew Apple developer certificate"
+- e77 text "Pay council tax instalment"
+- e77 button "Pay council tax instalment"
+- e81 text "Overdue by 3 days"
+- e82 text "Deadline 30 Nov"
+- e84 text "Done"
+- e84 button "Done: Pay council tax instalment"
+- e87 text "Snooze"
+- e87 button "Snooze: Pay council tax instalment"
+- e92 text "Today"
+- e94 text "Northwind Billing"
+- e99 text "Send October usage report to finance"
+- e99 button "Send October usage report to finance"
+- e103 text "Today, 17:30"
+- e104 text "Repeats monthly"
+- e106 text "Done"
+- e106 button "Done: Send October usage report to finance"
+- e109 text "Snooze"
+- e109 button "Snooze: Send October usage report to finance"
+- e115 text "Check status page at"
+- e116 text "status.northwind.dev"
+- e118 text "Today, 09:00"
+- e118 button "Today, 09:00"
+- e120 text "Done"
+- e120 button "Done: Check status page at status.northwind.dev"
+- e123 text "Snooze"
+- e123 button "Snooze: Check status page at status.northwind.dev"
+- e129 text "Book dentist check-up"
+- e129 button "Book dentist check-up"
+- e133 text "Today, 12:00"
+- e135 text "Done"
+- e135 button "Done: Book dentist check-up"
+- e138 text "Snooze"
+- e138 button "Snooze: Book dentist check-up"
+- e143 text "Upcoming"
+- e145 text "Payroll Export"
+- e150 text "Review reconciliation sheet"
+- e150 button "Review reconciliation sheet"
+- e154 text "Tomorrow, 10:00"
+- e155 text "Deadline 5 Dec"
+- e157 text "Done"
+- e157 button "Done: Review reconciliation sheet"
+- e160 text "Snooze"
+- e160 button "Snooze: Review reconciliation sheet"
+- e166 text "Renew domain for harbourapp.io"
+- e166 button "Renew domain for harbourapp.io"
+- e170 text "Mon 7 Dec, 09:00"
+- e171 text "Repeats yearly"
+- e173 text "Done"
+- e173 button "Done: Renew domain for harbourapp.io"
+- e176 text "Snooze"
+- e176 button "Snooze: Renew domain for harbourapp.io"
+- e6 text "Harness Hub"
+- e11 text "Home"
+- e16 text "Tasks"
+- e21 text "Reminders"
+- e25 text "Lists"
+- e30 text "Agents"
+- e34 text "Projects"
+- e39 text "Scheduled"
+- e44 text "Plans"
+- e51 text "Settings"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Done" (e68): background var(--hx-color-success-soft)
+- button "Done: Renew Apple developer certificate" (e68): background var(--hx-color-success-soft)
+- text "Deadline 30 Nov" (e82): background var(--hx-color-warning-soft)
+- text "Done" (e84): background var(--hx-color-success-soft)
+- button "Done: Pay council tax instalment" (e84): background var(--hx-color-success-soft)
+- text "Repeats monthly" (e104): background var(--hx-color-info-soft)
+- text "Done" (e106): background var(--hx-color-success-soft)
+- button "Done: Send October usage report to finance" (e106): background var(--hx-color-success-soft)
+- text "Done" (e120): background var(--hx-color-success-soft)
+- button "Done: Check status page at status.northwind.dev" (e120): background var(--hx-color-success-soft)
+- text "Done" (e135): background var(--hx-color-success-soft)
+- button "Done: Book dentist check-up" (e135): background var(--hx-color-success-soft)
+- text "Deadline 5 Dec" (e155): background var(--hx-color-warning-soft)
+- text "Done" (e157): background var(--hx-color-success-soft)
+- button "Done: Review reconciliation sheet" (e157): background var(--hx-color-success-soft)
+- text "Repeats yearly" (e171): background var(--hx-color-info-soft)
+- text "Done" (e173): background var(--hx-color-success-soft)
+- button "Done: Renew domain for harbourapp.io" (e173): background var(--hx-color-success-soft)
+- one box (e54) around the 11 rows from text "Overdue" (e55) to button "Snooze: Pay council tax instalment" (e87)
+- one box (e91) around the 16 rows from text "Today" (e92) to button "Snooze: Book dentist check-up" (e138)
+- one box (e142) around the 12 rows from text "Upcoming" (e143) to button "Snooze: Renew domain for harbourapp.io" (e176)
+- icon beside "Harbour Mobile Harbour Mobile" (e58) and 2 more like it: <svg viewBox="0 0 8 8"><circle cx="4" cy="4" r="4"/></svg>
+- icon beside "Renew Apple developer certificate Renew Apple..." (e63) and 5 more like it: <svg viewBox="0 0 20 20"><path d="M8 5l5 5-5 5"/></svg>
+- icon beside "Done Done" (e69) and 6 more like it: <svg viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>
+- icon beside "Snooze Snooze" (e72) and 6 more like it: <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg>
+- icon beside "Harness Hub" (e4): <svg viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" rx="5"/></svg>
+- icon beside "Home" (e9): <svg viewBox="0 0 20 20"><path d="M3 9.5 10 4l7 5.5V16H3z"/></svg>
+- icon beside "Tasks" (e13): <svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="3"/><path d="M7 10l2 2 4-4"/></svg>
+- icon beside "Reminders" (e18): <svg viewBox="0 0 20 20"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 1.5h-13z"/><path d="M8.5 17.5a1.5 1.5 0 0 0 3 0"/></svg>
+- icon beside "Lists" (e23): <svg viewBox="0 0 20 20"><path d="M7 5h10M7 10h10M7 15h10M3.5 5h.01M3.5 10h.01M3.5 15h.01"/></svg>
+- icon beside "Agents" (e27): <svg viewBox="0 0 20 20"><rect x="4" y="6" width="12" height="10" rx="3"/><path d="M10 3v3M7.5 11h.01M12.5 11h.01"/></svg>
+- icon beside "Projects" (e32): <svg viewBox="0 0 20 20"><path d="M3 6a2 2 0 0 1 2-2h3l2 2h5a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+- icon beside "Scheduled" (e36): <svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path d="M3 8.5h14M7 3v3M13 3v3"/></svg>
+- icon beside "Plans" (e41): <svg viewBox="0 0 20 20"><path d="M5 3h7l3 3v11H5z"/><path d="M8 10h5M8 13h5"/></svg>
+- icon beside "Settings" (e47): <svg viewBox="0 0 20 20"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg>
+- 16px text: "Overdue", "Today", "Upcoming"
+- 15px text: "Renew Apple developer certifi...", "Pay council tax instalment", "Send October usage report to ...", "Check status page at", "status.northwind.dev", "Book dentist check-up" and 3 more
+- 14px text: "Home", "Tasks", "Reminders", "Lists", "Agents", "Projects" and 3 more
+- 13px text: "Harbour Mobile", "Overdue by 2 days", "Done", "Snooze", "Overdue by 3 days", "Northwind Billing" and 18 more
+- 12px text: "Deadline 30 Nov", "Repeats monthly", "Deadline 5 Dec", "Repeats yearly"
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "Today, 09:00" (e118): 99x22px, background rgb(233,238,244), radius 6px, padding 0px 8px 0px 8px, text rgb(27,90,153) 13px bold
+- text "Repeats yearly" (e171): 103x22px, background rgb(232,243,255), border 1px solid rgb(182,200,219), radius pill, padding 0px 8px 0px 8px, text rgb(27,90,153) 12px regular
+- text "Deadline 5 Dec" (e155): 105x22px, background rgb(253,243,228), border 1px solid rgb(250,222,179), radius pill, padding 0px 8px 0px 8px, text rgb(110,76,18) 12px regular
+- text "Deadline 30 Nov" (e82): 113x22px, background rgb(253,243,228), border 1px solid rgb(250,222,179), radius pill, padding 0px 8px 0px 8px, text rgb(110,76,18) 12px regular
+- text "Repeats monthly" (e104): 115x22px, background rgb(232,243,255), border 1px solid rgb(182,200,219), radius pill, padding 0px 8px 0px 8px, text rgb(27,90,153) 12px regular
+- text "Done" (e68): 81x32px, background rgb(218,247,237), border 1px solid rgb(167,204,193), radius 8px, padding 0px 12px 0px 12px, text rgb(12,102,69) 13px bold
+- text "Done" (e84): 81x32px, background rgb(218,247,237), border 1px solid rgb(167,204,193), radius 8px, padding 0px 12px 0px 12px, text rgb(12,102,69) 13px bold
+- text "Done" (e106): 81x32px, background rgb(218,247,237), border 1px solid rgb(167,204,193), radius 8px, padding 0px 12px 0px 12px, text rgb(12,102,69) 13px bold
+- text "Done" (e120): 81x32px, background rgb(218,247,237), border 1px solid rgb(167,204,193), radius 8px, padding 0px 12px 0px 12px, text rgb(12,102,69) 13px bold
+- text "Done" (e135): 81x32px, background rgb(218,247,237), border 1px solid rgb(167,204,193), radius 8px, padding 0px 12px 0px 12px, text rgb(12,102,69) 13px bold
+- and 39 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1420: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Overdue" (p1) at 20,17, 69x20px
+- text "Harbour Mobile" (p2) at 31,59, 98x16px
+- text "Renew Apple developer certificate" (p3) at 31,95, 260x18px
+- text "Overdue by 2 days" (p4) at 42,135, 117x16px
+- text "Done" (p5) at 104,179, 38x18px
+- text "Snooze" (p6) at 265,179, 52x18px
+- text "Pay council tax instalment" (p7) at 31,242, 198x18px
+- text "Overdue by 3 days" (p8) at 42,282, 117x16px
+- text "Deadline 30 Nov" (p9) at 189,282, 104x16px
+- text "Today" (p12) at 20,387, 49x20px
+- text "Northwind Billing" (p13) at 31,429, 108x16px
+- text "Send October usage report to finance" (p14) at 31,465, 285x18px
+- text "Today, 17:30" (p15) at 42,505, 80x16px
+- text "Repeats monthly" (p16) at 152,505, 106x16px
+- text "Check status page at" (p19) at 31,612, 164x18px
+- text "status.northwind.dev" (p20) at 195,612, 162x18px
+- text "Today, 09:00" (p21) at 46,661, 83x16px
+- text "Book dentist check-up" (p24) at 31,775, 171x18px
+- text "Today, 12:00" (p25) at 42,815, 80x16px
+- text "Upcoming" (p28) at 20,920, 83x20px
+- text "Payroll Export" (p29) at 31,962, 88x16px
+- text "Review reconciliation sheet" (p30) at 31,998, 207x18px
+- text "Tomorrow, 10:00" (p31) at 42,1038, 106x16px
+- text "Deadline 5 Dec" (p32) at 178,1038, 95x16px
+- text "Renew domain for harbourapp.io" (p35) at 31,1145, 247x18px
+- text "Mon 7 Dec, 09:00" (p36) at 42,1185, 112x16px
+- text "Repeats yearly" (p37) at 184,1185, 94x16px
+- text "Home" (p40) at 29,1386, 32x13px
+- text "Tasks" (p41) at 105,1386, 31x13px
+- text "Reminders" (p42) at 166,1386, 58x13px
+- text "Agents" (p43) at 251,1386, 38x13px
+- text "More" (p44) at 331,1386, 27x13px
+- button "Renew Apple developer certificate" (p3) at 31,82, 328x44px
+- button "Done: Renew Apple developer certificate" (p46) at 31,166, 160x44px
+- button "Snooze: Renew Apple developer certificate" (p47) at 199,166, 160x44px
+- button "Pay council tax instalment" (p7) at 31,229, 328x44px
+- button "Done: Pay council tax instalment" (p49) at 31,313, 160x44px
+- button "Snooze: Pay council tax instalment" (p50) at 199,313, 160x44px
+- button "Send October usage report to finance" (p14) at 31,452, 328x44px
+- button "Done: Send October usage report to finance" (p52) at 31,536, 160x44px
+- button "Snooze: Send October usage report to finance" (p53) at 199,536, 160x44px
+- button "Today, 09:00" (p21) at 31,647, 113x44px
+- button "Done: Check status page at status.northwind.dev" (p55) at 31,699, 160x44px
+- button "Snooze: Check status page at status.northwind..." (p56) at 199,699, 160x44px
+- button "Book dentist check-up" (p24) at 31,762, 328x44px
+- button "Done: Book dentist check-up" (p58) at 31,846, 160x44px
+- button "Snooze: Book dentist check-up" (p59) at 199,846, 160x44px
+- button "Review reconciliation sheet" (p30) at 31,985, 328x44px
+- button "Done: Review reconciliation sheet" (p61) at 31,1069, 160x44px
+- button "Snooze: Review reconciliation sheet" (p62) at 199,1069, 160x44px
+- button "Renew domain for harbourapp.io" (p35) at 31,1132, 328x44px
+- button "Done: Renew domain for harbourapp.io" (p64) at 31,1216, 160x44px
+- button "Snooze: Renew domain for harbourapp.io" (p65) at 199,1216, 160x44px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Harness Hub" (e6)
+- text "Lists" (e25)
+- text "Projects" (e34)
+- text "Scheduled" (e39)
+- text "Plans" (e44)
+- text "Settings" (e51)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Overdue section: p1, p2, p7, p8, p9, p49, p50
+- Today section: p12, p13, p14, p15, p16, p19, p20, p21, p24, p25, p52, p53, p55, p56, p58, p59
+- Upcoming section: p28, p29, p30, p31, p32, p35, p36, p37, p61, p62, p64, p65
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
