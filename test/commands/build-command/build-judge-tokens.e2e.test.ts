@@ -75,3 +75,39 @@ describe('the theme token of each colour a part draws', () => {
 		expect(existsSync(join(workspace.root, rows))).toBe(false);
 	}, 120_000);
 });
+
+describe('remapping split fill tokens in row paint', () => {
+	test('a row paint token whose board shade moved to a -fill token in the app theme is remapped', () => {
+		const theme = {
+			'--hx-color-primary': 'rgb(117,82,0)',
+			'--hx-color-primary-fill': 'rgb(243,195,59)',
+			'--hx-color-error': 'rgb(173,67,75)'
+		};
+		const design = {
+			'--hx-color-primary': 'rgb(243,195,59)',
+			'--hx-color-error': 'rgb(173,67,75)'
+		};
+		const box = { x: 0, y: 0, width: 16, height: 16 };
+		const input = {
+			page: [],
+			parts: [
+				{
+					part: 'Phone tab bar',
+					rows: [
+						{
+							...{ id: 'e98', kind: 'text' as const, value: '2', box },
+							look: { paint: ['--hx-color-primary'], style: { background: 'rgb(243,195,59)' } }
+						},
+						{
+							...{ id: 'e95', kind: 'text' as const, value: '3', box },
+							look: { paint: ['--hx-color-error'], style: { background: 'rgb(173,67,75)' } }
+						}
+					]
+				}
+			]
+		};
+		const out = withColourTokens(input, theme, design);
+		expect(out.parts[0].rows[0].look?.paint).toEqual(['--hx-color-primary-fill']);
+		expect(out.parts[0].rows[1].look?.paint).toEqual(['--hx-color-error']);
+	});
+});

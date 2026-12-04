@@ -94,18 +94,38 @@ export function partColours(
 	return [...once.values()].map((entry) => named(entry, theme, design));
 }
 
+/** Remap a board paint token when the app light theme holds that shade under another name (e.g. -fill). */
+function remapPaint(
+	paint: string[] | undefined,
+	background: string | undefined,
+	theme: Record<string, string>,
+	design: Record<string, string>
+): string[] | undefined {
+	if (!paint?.length) return paint;
+	return paint.map((name) => {
+		const drawn = design[name] ?? background;
+		if (!drawn || (theme[name] && sameColour(theme[name], drawn))) return name;
+		return named(['background', drawn], theme, design).token ?? name;
+	});
+}
+
 /**
  * Pure: every part with the theme token of each colour it draws, so the worker writes tokens of
- * the design's own values: a hue word never stands for a token.
+ * the design's own values: a hue word never stands for a token. Row paint tokens whose artboard
+ * shade moved to a different app token (such as -fill) are remapped to the app's token name.
  */
 export function withColourTokens<Rows extends BuildRows>(
 	rows: Rows,
 	theme: Record<string, string>,
-	design?: Record<string, string>
+	design: Record<string, string> = {}
 ): Rows {
 	const parts = rows.parts.map((part) => {
 		const colours = partColours(part, theme, design);
-		return colours.length ? { ...part, colours } : part;
+		const mapped = part.rows.map((row) => {
+			const paint = remapPaint(row.look?.paint, row.look?.style?.background, theme, design);
+			return paint && row.look ? { ...row, look: { ...row.look, paint } } : row;
+		});
+		return { ...part, rows: mapped, ...(colours.length ? { colours } : {}) };
 	});
 	return { ...rows, parts };
 }
