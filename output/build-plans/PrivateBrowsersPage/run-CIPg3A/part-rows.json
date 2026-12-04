@@ -4309,6 +4309,60 @@
 						"by": "More"
 					}
 				],
+				"ground": {
+					"width": 390,
+					"height": 840,
+					"background": [
+						242,
+						239,
+						227
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								242,
+								239,
+								227
+							],
+							"share": 0.449
+						},
+						{
+							"rgb": [
+								242,
+								245,
+								250
+							],
+							"share": 0.361
+						},
+						{
+							"rgb": [
+								243,
+								195,
+								59
+							],
+							"share": 0.119
+						},
+						{
+							"rgb": [
+								210,
+								214,
+								220
+							],
+							"share": 0.015
+						}
+					],
+					"frame": {
+						"sides": []
+					},
+					"content": {
+						"x": 1,
+						"y": 21,
+						"width": 388,
+						"height": 802
+					},
+					"ink": 47011.9
+				},
 				"shares": [
 					{
 						"part": "Page title",
