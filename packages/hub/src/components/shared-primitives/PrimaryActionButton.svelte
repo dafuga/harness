@@ -5,29 +5,13 @@
 </script>
 
 <script lang="ts">
-	let {
-		label,
-		onActivate,
-		ariaHaspopup
-	}: {
-		label: string;
-		onActivate?: (event: MouseEvent) => void;
-		ariaHaspopup?: 'dialog';
-	} = $props();
+	let { label }: { label: string } = $props();
 </script>
 
-<hx-button
-	class="primary-action-button"
-	type="button"
-	data-harness-component="primary-action-button"
-	onclick={onActivate}
-	aria-haspopup={ariaHaspopup}
->
+<hx-button class="primary-action-button" type="button">
 	<hx-svg
 		class="primary-action-button-icon"
 		viewBox="0 0 16 16"
-		width="16"
-		height="16"
 		aria-hidden="true"
 		focusable="false"
 	>
@@ -48,26 +32,26 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: flex-start;
-		gap: var(--hx-space-8);
+		gap: 8px;
 		width: 158px;
-		height: 40px;
 		min-width: 0;
+		height: 40px;
 		margin: 0;
-		padding: 0 var(--hx-space-16);
-		border: 0;
-		border-radius: var(--hx-radius-small);
+		padding: 0px 16px 0px 16px;
+		border: none;
+		border-radius: 8px;
 		background: var(--hx-color-primary-fill);
 		color: var(--hx-color-text);
-		font-family: var(--hx-font-family-body);
-		font-size: var(--hx-type-size-sm);
-		font-weight: var(--hx-style-weight-semibold);
-		line-height: var(--hx-style-leading-none);
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1;
 		white-space: nowrap;
 		cursor: pointer;
 	}
 
 	.primary-action-button-icon {
-		flex: 0 0 auto;
+		display: block;
+		flex: 0 0 16px;
 		width: 16px;
 		height: 16px;
 	}
