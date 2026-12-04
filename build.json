@@ -3396,6 +3396,14 @@
             "turns": 1,
             "result": "pass",
             "minutes": 3.6590923631333334
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge 9d6c600381df985e23a42f93c1f941e9675e7f79169cafab1bb3330945a7af8f: 1 rows seen",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 3.401666666225841e-7
           }
         ],
         "module": "hub.component.shared-primitives-status-chip",
