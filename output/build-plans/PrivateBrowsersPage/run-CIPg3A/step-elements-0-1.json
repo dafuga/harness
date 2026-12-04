@@ -1,0 +1,93 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Page title\",\"description\":\"Level-one heading \\\"Private browsers\\\" at the top of the main content area.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Running browsers list\",\"description\":\"Section titled \\\"Running browsers\\\" that holds three repeated session rows. Each row shows the site or page being viewed, the computer name, a task or session label with its title, a live or idle state badge, and the start time. Rows: \\\"openai.com - Sign in\\\" on daniel-primary-mbp (Task: Rotate OpenAI key, live, started 23:41); \\\"github.com/settings/tokens\\\" on harbor-mbp-2 (Session for: Harness UI Work, idle 6 min, started 23:12); \\\"staging.buildflexity.com/admin\\\" on daniel-primary-mbp (Task: BuildFlexity staging deploy, live, started 22:58).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Open viewer button\",\"description\":\"Reusable button labeled \\\"Open viewer\\\" with a leading icon, placed at the end of each running browser row. Opens the viewer for that row's session.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Running count summary\",\"description\":\"Summary line below the running browsers list reading \\\"3 running · hidden on their Macs\\\".\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Box around one browser session's content, shown as an article container at roughly 1152x72. Three frames appear in the running browsers list, one per session.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Session card\",\"description\":\"Specific card built from the card frame, one per running browser: openai.com sign-in, github.com/settings/tokens, and staging.buildflexity.com/admin. Shows the session's source or host link, a label value pair for the task or session, a label value pair for the start time, a status badge, and an Open viewer button.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Browser session list\",\"description\":\"List of running browser sessions inside the running browsers section. Its repeated row is the session card, and three rows are visible.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label value pair\",\"description\":\"Small label text ('Task', 'Session for', 'Started') shown with its value text ('Rotate OpenAI key', 'Harness UI Work', 'BuildFlexity staging deploy', '23:41', '23:12', '22:58').\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small pill holding a dot and status text: 'live' on the two running sessions and 'idle 6 min' on the idle session.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Labeled icon button\",\"description\":\"Button with the text 'Open viewer' and a 16x16 icon at roughly 128x32. One appears at the bottom of each session card, three in total.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x760\ne2|e1|aside||||224x760\ne3|e2|div||||192x24\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x24\ne7|e2|nav||||192x328\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x24\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne17|e12|span|||Tasks|40x24\ne18|e12|span|||3|24x24\ne19|e7|div||||192x40\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|72x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x40\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|48x24\ne30|e7|div||||192x40\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|56x24\ne34|e7|div||||192x40\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|72x24\ne39|e7|div||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|40x24\ne44|e2|div||||192x40\ne45|e44|div||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|56x24\ne51|e1|main||||1224x760\ne52|e51|h1|||Private browsers|1152x32\ne53|e51|section||Running browsers||1152x248\ne54|e53|article||||1152x72\ne55|e54|div||||272x24\ne56|e55|svg||||16x16\ne59|e55|div|||openai.com - Sign in|136x24\ne60|e54|div||||184x24\ne61|e60|svg||||16x16\ne64|e60|div|||daniel-primary-mbp|136x24\ne65|e54|div||||200x40\ne66|e65|div|||Task|200x16\ne67|e65|div|||Rotate OpenAI key|200x24\ne68|e54|div||||112x24\ne69|e68|span|||live|56x24\nt48|e69|text|||live|56x24\ne70|e69|span||||8x8\ne71|e54|div||||88x40\ne72|e71|div|||Started|88x16\ne73|e71|div|||23:41|88x24\ne74|e54|button|||Open viewer|128x32\nt54|e74|text|||Open viewer|128x32\ne75|e74|svg||||16x16\ne78|e53|article||||1152x72\ne79|e78|div||||272x24\ne80|e79|svg||||16x16\ne83|e79|div||||184x24\ne84|e83|a|||github.com/settings/tokens|184x24\ne85|e78|div||||184x24\ne86|e85|svg||||16x16\ne89|e85|div|||harbor-mbp-2|96x24\ne90|e78|div||||200x40\ne91|e90|div|||Session for|200x16\ne92|e90|div|||Harness UI Work|200x24\ne93|e78|div||||112x24\ne94|e93|span|||idle 6 min|96x24\nt69|e94|text|||idle 6 min|96x24\ne95|e94|span||||8x8\ne96|e78|div||||88x40\ne97|e96|div|||Started|88x16\ne98|e96|div|||23:12|88x24\ne99|e78|button|||Open viewer|128x32\nt75|e99|text|||Open viewer|128x32\ne100|e99|svg||||16x16\ne103|e53|article||||1152x72\ne104|e103|div||||272x24\ne105|e104|svg||||16x16\ne108|e104|div||||208x24\ne109|e108|a|||staging.buildflexity.com/admin|208x24\ne110|e103|div||||184x24\ne111|e110|svg||||16x16\ne114|e110|div|||daniel-primary-mbp|136x24\ne115|e103|div||||200x40\ne116|e115|div|||Task|200x16\ne117|e115|div|||BuildFlexity staging deploy|200x24\ne118|e103|div||||112x24\ne119|e118|span|||live|56x24\nt90|e119|text|||live|56x24\ne120|e119|span||||8x8\ne121|e103|div||||88x40\ne122|e121|div|||Started|88x16\ne123|e121|div|||22:58|88x24\ne124|e103|button|||Open viewer|128x32\nt96|e124|text|||Open viewer|128x32\ne125|e124|svg||||16x16\ne128|e51|p|||3 running · hidden on their Macs|1152x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0022183999999999997,
+    "minutes": 0.8511306791666662,
+    "usage": {
+      "input_tokens": 4364,
+      "output_tokens": 3564,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Page title",
+        "ids": [
+          "e52"
+        ]
+      },
+      {
+        "name": "Running browsers list",
+        "ids": [
+          "e53"
+        ]
+      },
+      {
+        "name": "Open viewer button",
+        "ids": [
+          "e74"
+        ]
+      },
+      {
+        "name": "Running count summary",
+        "ids": [
+          "e128"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e54"
+        ]
+      },
+      {
+        "name": "Session card",
+        "ids": [
+          "e54"
+        ]
+      },
+      {
+        "name": "Browser session list",
+        "ids": [
+          "e54",
+          "e78",
+          "e103"
+        ]
+      },
+      {
+        "name": "Label value pair",
+        "ids": [
+          "e65"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e69"
+        ]
+      },
+      {
+        "name": "Labeled icon button",
+        "ids": [
+          "e74"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

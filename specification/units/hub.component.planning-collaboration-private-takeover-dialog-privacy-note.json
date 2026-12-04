@@ -1,0 +1,86 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-private-takeover-dialog-privacy-note",
+	"kind": "component",
+	"title": "PrivateTakeoverDialogPrivacyNote",
+	"responsibility": "Owns the PrivateTakeoverDialogPrivacyNote Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/PrivateTakeoverDialogPrivacyNote.svelte"
+		],
+		"symbols": ["PrivateTakeoverDialogPrivacyNote", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "PrivateTakeoverDialogPrivacyNote.text",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "PrivateTakeoverDialogPrivacyNote",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/PrivateTakeoverDialogPrivacyNote.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/PrivateTakeoverDialogPrivacyNote.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

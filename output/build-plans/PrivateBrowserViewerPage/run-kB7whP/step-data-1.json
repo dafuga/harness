@@ -1,0 +1,91 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1EmailStores.ts: Provide email proof, send-rate and verified-address storage methods.\n- packages/hub/src/routes/api/hub-home/agents/+server.ts: Owns the /api/hub-home/agents HTTP endpoint.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/accounts-access/browserAuth.ts: Expose the browser-facing authentication endpoints through the supplied API client.\n- packages/hub/src/utils/verification-evidence/composeHubAuth.ts: Wire configured session, sign-in, email proof, native handoff and optional GitHub services.\n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/utils/browser-bridge/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/browser-bridge/commentEntries.ts: Converts shared comments, local pending drafts and newly submitted agent requests into display entries.\n- packages/hub/src/utils/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconnects as the same devi\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/browserAuth.ts: Expose the browser-facing authentication endpoints through the supplied API client.\n- packages/hub/src/utils/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/development-tooling/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/hub-catalog/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/utils/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/utils/networking-security/d1EmailStores.ts: Provide email proof, send-rate and verified-address storage methods.\n- packages/hub/src/utils/networking-security/hub-catalog/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/services/verification-evidence/email-proof-service/authSecrets.ts: Derive separate lookup and encryption keys and generate opaque or human-entered codes.\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, a\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\n- packages/hub/src/repositories/projects-sessions/SessionRepository.ts: Owns the SessionRepository persistence boundary.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/hub-home/+server.ts: Owns the /api/hub-home HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/chat/+server.ts: Owns the /api/hub-home/chat HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/doc/+server.ts: Owns the /api/hub-home/doc HTTP endpoint.\nApproved primary design for PrivateBrowserViewerPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x800\ne2|e1|aside||||224x800\ne3|e2|div||||192x24\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x24\ne7|e2|nav||||192x328\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x24\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne17|e12|span|||Tasks|40x24\ne18|e12|span|||3|24x24\ne19|e7|div||||192x40\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|72x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x40\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|48x24\ne30|e7|div||||192x40\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|56x24\ne34|e7|div||||192x40\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|72x24\ne39|e7|div||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|40x24\ne44|e2|div||||192x40\ne45|e44|div||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|56x24\ne51|e1|main||||1224x800\ne52|e51|div||||1176x56\ne53|e52|div||||112x32\ne54|e53|button||Back||32x32\ne55|e54|svg||||16x16\ne57|e53|button||Forward||32x32\ne58|e57|svg||||16x16\ne60|e53|button||Reload||32x32\ne61|e60|svg||||16x16\ne64|e52|div||Address||768x32\ne65|e64|svg||||16x16\ne68|e64|a|||https://auth.openai.com/log-in|768x32\ne69|e52|button||Type||32x32\ne70|e69|svg||||16x16\ne73|e52|button|||Take over|96x32\ne74|e52|button|||End session|104x32\ne75|e51|div||||1176x664\ne76|e75|div||||1176x664\ne77|e76|div||||360x128\ne78|e77|div|||Email address|360x16\ne79|e77|div|||Personal account|360x48\ne80|e77|button|||Continue|360x48\ne81|e51|p|||Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key|1176x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Tasks: phone private browser viewer\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x744\\ne2|e1|section||Action row||368x176\\ne3|e2|div||||344x48\\ne4|e3|button||Back||48x48\\ne5|e4|svg||||24x24\\ne8|e3|button||Forward||48x48\\ne9|e8|svg||||24x24\\ne12|e3|button||Reload||48x48\\ne13|e12|svg||||24x24\\ne17|e3|button||Type||48x48\\ne18|e17|svg||||24x24\\ne21|e2|div|textbox|Address||344x48\\ne22|e21|a|||https://auth.openai.com/log-in|344x48\\ne23|e2|div||||344x48\\ne24|e23|button|||Take over|184x48\\ne25|e23|button|||End session|160x48\\ne26|e1|section||Remote page||368x488\\ne27|e26|div||||328x144\\ne28|e27|div||||328x80\\ne29|e28|span|||Email address|328x16\\ne30|e28|div|textbox|Email address|Personal account|328x56\\ne31|e27|button|||Continue|328x56\\ne32|e1|p|||Hidden on daniel-primary-mbp · agent driving · task Rotate OpenAI key|368x32\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0027904,
+    "minutes": 1.6359185354166668,
+    "usage": {
+      "input_tokens": 6094,
+      "output_tokens": 4362,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Remote viewer session store / API",
+        "description": "Holds the live state of the private remote browser session (computer, driving agent, linked task, take-over mode) and the connection that feeds this viewer.",
+        "usedBy": [
+          "Remote page area",
+          "Browser toolbar",
+          "Session status footer",
+          "Take over control",
+          "End session control"
+        ],
+        "repoPath": "packages/hub/src/utils/browser-bridge/browserBridge.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Viewer device key store",
+        "description": "Keeps this viewer's device key pair for the account and linked computer so the remote session reconnects as the same device.",
+        "usedBy": [
+          "Remote viewer session store / API"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/browserDeviceKeys.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Remote page navigation actions",
+        "description": "Back, forward, reload and address-entry commands sent to the remote browser page, plus the address value shown in the address field.",
+        "usedBy": [
+          "Browser toolbar navigation buttons",
+          "Address field"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Take-over and end-session actions",
+        "description": "Mutations that switch the remote browser from agent driving to user control and that end the private browser session.",
+        "usedBy": [
+          "Take over control",
+          "End session control"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Session status line helper",
+        "description": "Pure helper that composes the hidden-session status line from the computer name, driving state and linked task name.",
+        "usedBy": [
+          "Session status footer"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Remote sign-in handoff controller",
+        "description": "Tracks which sign-in option the user chose on the remote login page (email address or personal account) and runs the continue step.",
+        "usedBy": [
+          "Remote login card"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

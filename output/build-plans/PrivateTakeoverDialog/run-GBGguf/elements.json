@@ -1,0 +1,308 @@
+[
+  {
+    "id": "e190",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "560x344",
+    "rect": {
+      "x": 440,
+      "y": 310,
+      "width": 560,
+      "height": 340
+    }
+  },
+  {
+    "id": "e191",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "560x48",
+    "rect": {
+      "x": 441,
+      "y": 311,
+      "width": 558,
+      "height": 51
+    }
+  },
+  {
+    "id": "e192",
+    "parent": "e191",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "The agent needs you to enter a password",
+    "painted": false,
+    "trimmed": false,
+    "size": "512x24",
+    "rect": {
+      "x": 465,
+      "y": 335,
+      "width": 510,
+      "height": 27
+    }
+  },
+  {
+    "id": "e193",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "560x208",
+    "rect": {
+      "x": 441,
+      "y": 361,
+      "width": 558,
+      "height": 209
+    }
+  },
+  {
+    "id": "e194",
+    "parent": "e193",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "for openai.com on daniel-primary-mbp",
+    "painted": false,
+    "trimmed": false,
+    "size": "512x24",
+    "rect": {
+      "x": 465,
+      "y": 373,
+      "width": 510,
+      "height": 22
+    }
+  },
+  {
+    "id": "e195",
+    "parent": "e193",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "512x88",
+    "rect": {
+      "x": 465,
+      "y": 408,
+      "width": 510,
+      "height": 91
+    }
+  },
+  {
+    "id": "e196",
+    "parent": "e195",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Rotate OpenAI key",
+    "painted": true,
+    "trimmed": false,
+    "size": "136x32",
+    "rect": {
+      "x": 482,
+      "y": 423,
+      "width": 138,
+      "height": 28
+    }
+  },
+  {
+    "id": "e197",
+    "parent": "e195",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "480x24",
+    "rect": {
+      "x": 482,
+      "y": 462,
+      "width": 476,
+      "height": 22
+    }
+  },
+  {
+    "id": "e198",
+    "parent": "e197",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 482,
+      "y": 463,
+      "width": 18,
+      "height": 19
+    }
+  },
+  {
+    "id": "e203",
+    "parent": "e197",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Password for Personal account",
+    "painted": false,
+    "trimmed": false,
+    "size": "224x24",
+    "rect": {
+      "x": 510,
+      "y": 462,
+      "width": 222,
+      "height": 22
+    }
+  },
+  {
+    "id": "e204",
+    "parent": "e193",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "512x40",
+    "rect": {
+      "x": 465,
+      "y": 512,
+      "width": 510,
+      "height": 38
+    }
+  },
+  {
+    "id": "e205",
+    "parent": "e204",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 465,
+      "y": 513,
+      "width": 15,
+      "height": 16
+    }
+  },
+  {
+    "id": "e208",
+    "parent": "e204",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Nothing you type is recorded or logged; the agent sees only that the step finished.",
+    "painted": false,
+    "trimmed": false,
+    "size": "488x40",
+    "rect": {
+      "x": 488,
+      "y": 512,
+      "width": 487,
+      "height": 38
+    }
+  },
+  {
+    "id": "e209",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "560x80",
+    "rect": {
+      "x": 441,
+      "y": 569,
+      "width": 558,
+      "height": 80
+    }
+  },
+  {
+    "id": "e210",
+    "parent": "e209",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Not now",
+    "painted": true,
+    "trimmed": false,
+    "size": "88x40",
+    "rect": {
+      "x": 656,
+      "y": 589,
+      "width": 90,
+      "height": 40
+    }
+  },
+  {
+    "id": "e211",
+    "parent": "e209",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "224x40",
+    "rect": {
+      "x": 755,
+      "y": 588,
+      "width": 220,
+      "height": 41
+    }
+  },
+  {
+    "id": "e212",
+    "parent": "e211",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 772,
+      "y": 599,
+      "width": 19,
+      "height": 19
+    }
+  },
+  {
+    "id": "e218",
+    "parent": "e211",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Take over with Touch ID",
+    "painted": true,
+    "trimmed": false,
+    "size": "224x40",
+    "rect": {
+      "x": 755,
+      "y": 588,
+      "width": 220,
+      "height": 41
+    }
+  }
+]

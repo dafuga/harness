@@ -1,0 +1,50 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Heading element (h2, 512x24) that shows the text 'The agent needs you to enter a password' at the top of the dialog content.",
+      "usedBy": [
+        "PrivateTakeoverDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Box (512x88) that groups the request title 'Rotate OpenAI key' and its detail row 'Password for Personal account'. Its bordered or filled styling is not specified in the inventory.",
+      "usedBy": [
+        "Request card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Request card",
+      "description": "Specific card built from the card frame. It shows the 'Rotate OpenAI key' title and a detail row with an icon and the text 'Password for Personal account'.",
+      "usedBy": [
+        "Request summary"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Not now button",
+      "description": "Text-only button (88x40) labeled 'Not now' that dismisses the request. It is the secondary action in the decision row.",
+      "usedBy": [
+        "Decision actions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Touch ID button",
+      "description": "Button (224x40) that shows an icon followed by the text 'Take over with Touch ID'. It is the primary action in the decision row.",
+      "usedBy": [
+        "Decision actions"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
