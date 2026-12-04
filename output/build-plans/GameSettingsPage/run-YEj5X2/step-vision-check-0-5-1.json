@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Close icon button\",\"description\":\"Icon-only action button labeled 'Close' that shows a 16x16 icon in a 32x32 target. It has no visible text.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"Settings list\",\"description\":\"Group of label and control rows that holds the View title, Dimension and Art direction fields.\",\"contains\":[\"div: View title\",\"div: The courtyard\",\"div: Dimension\",\"span: 2D\",\"svg\",\"div: Art direction\",\"div: Lush illustrated garden, warm stone, soft sunlig\"],\"holdsWhole\":[\"div\",\"div\",\"div\"]},{\"name\":\"Settings row\",\"description\":\"Repeated row that pairs one field label with its control. The settings list repeats it for View title, Dimension and Art direction.\",\"contains\":[\"div: View title\",\"div: The courtyard\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Label and value pair\",\"description\":\"Field label text (View title, Dimension, Art direction) paired with the value or control it names.\",\"contains\":[\"div: View title\",\"div: The courtyard\"],\"holdsWhole\":[\"div\",\"div\"]},{\"name\":\"Text input\",\"description\":\"Editable text box showing its current value. In View title it shows the single line 'The courtyard'. In Art direction it shows a longer multi-line description.\",\"contains\":[\"div: The courtyard\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "09d18eb1d2840ad5583d3821ac7bbac15c1c4cb1999c188fa86e2f2779c5f441",
+      "ecfc78aadd27655e7754b459888df7bc9244a37a9faac1d6c1747b9b86489094",
+      "c2ad3c31ad1713ef0d4d38e7364d92e0eb7affc24913349f50e2a83bf8ed40eb",
+      "c2ad3c31ad1713ef0d4d38e7364d92e0eb7affc24913349f50e2a83bf8ed40eb",
+      "e20fa610d7cd57c7b069e0ff75d0447543b4f817bfebb9c7b3a6bc30d93e8f59"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0009418,
+    "minutes": 0.38915070833333326,
+    "usage": {
+      "input_tokens": 3023,
+      "output_tokens": 1279,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Close icon button",
+        "problem": "none",
+        "reason": "The crop shows the full rounded button outline with the X icon centred inside, with margin on all sides. Nothing is cut off and no neighbouring content appears."
+      },
+      {
+        "name": "Settings list",
+        "problem": "none",
+        "reason": "The crop shows all three fields, View title, Dimension (2D with chevron) and Art direction with its multi-line text, each with its border intact. Nothing extra appears."
+      },
+      {
+        "name": "Settings row",
+        "problem": "none",
+        "reason": "The crop shows one complete row: the View title label above its input box with 'The courtyard'. It is intact and holds nothing from the other rows."
+      },
+      {
+        "name": "Label and value pair",
+        "problem": "none",
+        "reason": "The crop shows the View title label paired with its value 'The courtyard' in full. Nothing is clipped and no other field is included."
+      },
+      {
+        "name": "Text input",
+        "problem": "none",
+        "reason": "The crop shows the complete input box with its border and the single line 'The courtyard'. No label or neighbouring control is included."
+      }
+    ]
+  },
+  "validation": "passed"
+}

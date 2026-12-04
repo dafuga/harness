@@ -1,0 +1,102 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"View title field\",\"description\":\"Labeled row showing the view title 'View title' with its current value 'The courtyard' in the primary design (512x64). Shows the title as a single-line text field in the phone alternate.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Dimension selector\",\"description\":\"Labeled row for the dimension choice, with the 'Dimension' label and the current value '2D' followed by a chevron icon (512x64). Acts as a combobox-style selector in the phone alternate. Reusable control for choosing the dimension.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Art direction field\",\"description\":\"Labeled multi-line text area with the 'Art direction' label and the description text 'Lush illustrated garden, warm stone, soft sunlight. Preserve the player, key and door positions.' (512x136). Shown as a text box in the phone alternate.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"View settings heading\",\"description\":\"Heading text 'View settings' (h2) at the top of the view, identifying the settings view. Shows only the title text.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Close icon button\",\"description\":\"Icon-only action button labeled 'Close' that shows a 16x16 icon in a 32x32 target. It has no visible text.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Settings list\",\"description\":\"Group of label and control rows that holds the View title, Dimension and Art direction fields.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Settings row\",\"description\":\"Repeated row that pairs one field label with its control. The settings list repeats it for View title, Dimension and Art direction.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label and value pair\",\"description\":\"Field label text (View title, Dimension, Art direction) paired with the value or control it names.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Text input\",\"description\":\"Editable text box showing its current value. In View title it shows the single line 'The courtyard'. In Art direction it shows a longer multi-line description.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Select dropdown\",\"description\":\"Combobox-style control showing the current choice '2D' with a 16x16 icon alongside the value.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne99|-|div|dialog|||560x416\ne100|e99|header||||560x64\ne101|e100|h2|||View settings|112x24\ne102|e100|span||Close||32x32\ne103|e102|svg||||16x16\ne105|e99|div||||560x352\ne106|e105|div||||512x64\ne107|e106|div|||View title|512x16\ne108|e106|div|||The courtyard|512x40\ne109|e105|div||||512x64\ne110|e109|div|||Dimension|512x16\ne111|e109|div||||512x40\ne112|e111|span|||2D|512x40\ne113|e111|svg||||16x16\ne115|e105|div||||512x136\ne116|e115|div|||Art direction|512x16\ne117|e115|div|||Lush illustrated garden, warm stone, soft sunlight. Preserve the player, key and door positions.|512x112",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0013701999999999998,
+    "minutes": 0.17738325486666653,
+    "usage": {
+      "input_tokens": 2877,
+      "output_tokens": 2165,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "View title field",
+        "ids": [
+          "e106"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Dimension selector",
+        "ids": [
+          "e109"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Art direction field",
+        "ids": [
+          "e115"
+        ],
+        "separate": false
+      },
+      {
+        "name": "View settings heading",
+        "ids": [
+          "e101"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Close icon button",
+        "ids": [
+          "e102"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Settings list",
+        "ids": [
+          "e105"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Settings row",
+        "ids": [
+          "e106"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Label and value pair",
+        "ids": [
+          "e107",
+          "e108"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Text input",
+        "ids": [
+          "e108"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Select dropdown",
+        "ids": [
+          "e111"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "Correct the measured validation failure: Settings list holds whole sections: View title field, Dimension selector, Art direction field. Select one component, not their wrapper."
+}
