@@ -5,15 +5,17 @@
 </script>
 
 <script lang="ts">
-	let { label }: { label: string } = $props();
+	let { label, showIcon = true }: { label: string; showIcon?: boolean } = $props();
 </script>
 
 <hx-span data-harness-component="frequency-tag" class="frequency-tag">
-	<hx-svg class="frequency-tag-icon" viewBox="0 0 16 16" aria-hidden="true">
-		<hx-svg-path
-			d="M2.5 8a5.5 5.5 0 0 1 9.6-3.7M13.5 8a5.5 5.5 0 0 1-9.6 3.7M12.5 1.8v2.7H9.8M3.5 14.2v-2.7h2.7"
-		/>
-	</hx-svg>
+	{#if showIcon}
+		<hx-svg class="frequency-tag-icon" viewBox="0 0 16 16" aria-hidden="true">
+			<hx-svg-path
+				d="M2.5 8a5.5 5.5 0 0 1 9.6-3.7M13.5 8a5.5 5.5 0 0 1-9.6 3.7M12.5 1.8v2.7H9.8M3.5 14.2v-2.7h2.7"
+			/>
+		</hx-svg>
+	{/if}
 	<hx-span class="frequency-tag-label">{label}</hx-span>
 </hx-span>
 

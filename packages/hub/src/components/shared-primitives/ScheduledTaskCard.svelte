@@ -21,6 +21,7 @@
 		paused = false,
 		frequency,
 		pausedText,
+		showFrequencyIcon = true,
 		onselect
 	}: {
 		time: string;
@@ -29,13 +30,20 @@
 		paused?: boolean;
 		frequency?: string;
 		pausedText?: string;
+		showFrequencyIcon?: boolean;
 		onselect?: () => void;
 	} = $props();
 </script>
 
 <hx-div data-harness-component="scheduled-task-card" class="scheduled-task-card">
 	<CardFrame flush>
-		<hx-button type="button" class="scheduled-task-card-row" aria-label={title} onclick={onselect}>
+		<hx-button
+			type="button"
+			class="scheduled-task-card-row"
+			class:is-paused={paused}
+			aria-label={title}
+			onclick={onselect}
+		>
 			<hx-span class="scheduled-task-card-time">{time}</hx-span>
 			<hx-span class="scheduled-task-card-body">
 				<hx-span class="scheduled-task-card-title">{title}</hx-span>
@@ -45,7 +53,7 @@
 				{#if paused && pausedText !== undefined}
 					<PausedStatusBadge text={pausedText} />
 				{:else if frequency !== undefined}
-					<FrequencyTag label={frequency} />
+					<FrequencyTag label={frequency} showIcon={showFrequencyIcon} />
 				{/if}
 			</hx-span>
 		</hx-button>
@@ -124,5 +132,17 @@
 	.scheduled-task-card-status {
 		display: block;
 		flex: none;
+	}
+
+	/* Paused rows use the shared neutral chip role: chip-grey surface with the paused ink. */
+	.scheduled-task-card-row.is-paused {
+		background: var(--hx-color-chip-grey);
+		color: var(--hx-color-text-paused);
+	}
+
+	.scheduled-task-card-row.is-paused .scheduled-task-card-time,
+	.scheduled-task-card-row.is-paused .scheduled-task-card-title,
+	.scheduled-task-card-row.is-paused .scheduled-task-card-subtitle {
+		color: var(--hx-color-text-paused);
 	}
 </style>
