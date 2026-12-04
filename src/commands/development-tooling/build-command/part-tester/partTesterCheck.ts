@@ -7,6 +7,9 @@ import type { BuildRows } from '../buildPartRows.types';
 import { judgePart } from './judgePart';
 import { askedKind } from './partContainer';
 import { askedLayouts } from './partLayoutUse';
+import { eyeReviewAsked, eyeReviewerFrom } from './partEyeMock';
+import type { EyeFlags } from './partEyeReview.types';
+import { eyeTier } from './partEyeTier';
 import { openPartPage } from './partPage';
 import { askedCrop, unjudgedPicture } from './partPicture';
 import { partReportLines } from './partReport';
@@ -24,6 +27,7 @@ const text = { type: 'string' } as const;
 const options = {
 	...{ part: text, kind: text, target: text, rows: text, hash: text, test: text },
 	...{ props: text, out: text, stem: text, libs: text, scaffold: text, layouts: text },
+	...{ 'eye-model': text, 'eye-disputed': text },
 	selftest: { type: 'boolean' },
 	uses: { type: 'string', multiple: true }
 } as const;
@@ -36,6 +40,10 @@ const options = {
  * plan name and file. The built part is pictured and held against the design crop its fixed rows name; a part tried
  * by hand is held against the crop named as the stem, when one lies beside the rows. By hand,
  * leave out --hash and --test and give --props to try a part. --selftest only starts the browser.
+ * When --eye-model names a reviewer as model[:effort], as every build does, a fail of visual
+ * rows only goes to that eye review before it counts: it judges the design crop beside the
+ * built picture blind, without the failed rows. --eye-disputed opus or fable asks a stronger
+ * one. Without either the verdict is tier 1 alone.
  */
 export async function partTesterCheck(argv: string[], repo = process.cwd()): Promise<number> {
 	const { values } = parseArgs({ args: argv, options });
@@ -50,7 +58,7 @@ export async function partTesterCheck(argv: string[], repo = process.cwd()): Pro
 
 /** Judge the part, keep the report beside its screenshots and print it for the retry. */
 async function verdict(
-	values: CheckFlags & Record<'part' | 'target' | 'rows', string>,
+	values: CheckFlags & EyeFlags & Record<'part' | 'target' | 'rows', string>,
 	repo: string
 ) {
 	const { target, libs } = values;
@@ -79,6 +87,11 @@ async function verdict(
 	// A part that began as the project's scaffold keeps it: the registry's own rule, before landing.
 	report.failures.push(...scaffoldFailures(source, target, values.scaffold));
 	if (report.failures.length) report.verdict = 'fail';
+	// Tier 2: a fail of visual rows only is shown to the eye reviewer; what it holds real fails.
+	const ask = { model: values['eye-model'], disputed: values['eye-disputed'] };
+	const reviewer = () => eyeReviewerFrom(ask, process.env, repo);
+	if (eyeReviewAsked(ask, process.env))
+		await eyeTier(report, { reviewer, cache: join(out, 'eye-review') });
 	await writeFile(file, JSON.stringify(report, null, '\t') + '\n');
 	console.log([...partReportLines(report, file), ...unjudgedPicture(report, picture)].join('\n'));
 	return report.verdict === 'pass' ? 0 : 1;

@@ -29,6 +29,7 @@ export interface BuildOptions {
 	concurrency?: string;
 	reserveUsd?: string;
 	parts?: string;
+	eyeModel?: string;
 }
 
 export interface BuildRequest {
