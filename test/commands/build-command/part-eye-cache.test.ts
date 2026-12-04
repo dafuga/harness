@@ -72,7 +72,8 @@ describe('a kept review', () => {
 		expect(paid).toBe(2);
 		expect(outcome).toBe('real');
 		expect(next.eyeReview?.cached).toBeUndefined();
-		expect(next).toMatchObject({ verdict: 'fail', failures: [strictRows()[0]] });
+		// A blind reviewer numbers no row: its REAL keeps every tier-1 row.
+		expect(next).toMatchObject({ verdict: 'fail', failures: strictRows() });
 	});
 
 	test('another model reviews again: a disputed review is its own', async () => {
