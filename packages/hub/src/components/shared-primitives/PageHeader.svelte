@@ -103,6 +103,13 @@
 			subtitle: '12 tasks across 6 projects',
 			variant: 'work-dialog',
 			closeLabel: '×'
+		},
+		VaultAddLoginDialog: {
+			title: 'Add login',
+			variant: 'vault-add-login',
+			get actions() {
+				return addLoginActions;
+			}
 		}
 	} satisfies Record<string, PageHeaderProps>;
 </script>
@@ -115,6 +122,7 @@
 	import PageHeaderPlansDialogStyles from './PageHeaderPlansDialogStyles.svelte';
 	import PageHeaderViewSpecStyles from './PageHeaderViewSpecStyles.svelte';
 	import PageHeaderWorkDialogStyles from './PageHeaderWorkDialogStyles.svelte';
+	import PageHeaderVaultStyles from './PageHeaderVaultStyles.svelte';
 	import PageHeaderDetailStyles from './PageHeaderDetailStyles.svelte';
 	import PageHeaderAnswerStyles from './PageHeaderAnswerStyles.svelte';
 	import PageHeaderMark from './PageHeaderMark.svelte';
@@ -138,6 +146,10 @@
 
 {#snippet inviteActions()}
 	<CloseIconButton label="Close" variant="plain" />
+{/snippet}
+
+{#snippet addLoginActions()}
+	<PageHeaderActions variant="vault-add-login" label="Close" />
 {/snippet}
 
 {#snippet reviewActions()}
@@ -167,12 +179,13 @@
 	<PageHeaderPlansDialogStyles />
 	<PageHeaderViewSpecStyles />
 	<PageHeaderWorkDialogStyles />
+	<PageHeaderVaultStyles />
 	<PageHeaderDetailStyles />
 	<PageHeaderAnswerStyles />
 	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
 		<PageHeaderMark {variant} />
 		<hx-div class="page-header-copy">
-			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail' || variant === 'other-answer-dialog' || variant === 'work-dialog'}
+			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'vault-add-login' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail' || variant === 'other-answer-dialog' || variant === 'work-dialog'}
 				<hx-h1 class="page-header-title">{title}</hx-h1>
 			{:else}
 				<hx-h2 class="page-header-title">{title}</hx-h2>

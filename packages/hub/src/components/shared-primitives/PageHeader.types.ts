@@ -20,7 +20,8 @@ export type PageHeaderVariant =
 	| 'confirm-answer-dialog'
 	| 'other-answer-dialog'
 	| 'view-spec-dialog'
-	| 'work-dialog';
+	| 'work-dialog'
+	| 'vault-add-login';
 
 export interface PageHeaderProps {
 	title: string;
