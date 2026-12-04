@@ -60,7 +60,7 @@ test('literal style directives and SVG paints use the same admission rule', () =
 	).toHaveLength(1);
 	expect(
 		styleTokenViolations(
-			'<h4 style:line-height="calc(var(--hx-type-size-sm) * var(--hx-style-leading-normal))">Flow</h4>',
+			'<h4 style:line-height="var(--hx-style-leading-body-small)">Flow</h4>',
 			'fixture.svelte'
 		)
 	).toEqual([]);
