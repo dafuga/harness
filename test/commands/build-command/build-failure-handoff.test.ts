@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { handOffPart } from '../../../src/commands/development-tooling/build-command/buildFailureHandoff';
+import { createTempDirectory } from '../../support/temporary';
 import { buildPlanFixture, receiptFixture } from './buildTaskFixture';
 
 const png = Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), Buffer.alloc(24)]);
@@ -47,7 +47,7 @@ async function failedPill() {
 }
 
 beforeEach(async () => {
-	root = await mkdtemp(join(tmpdir(), 'build-handoff-'));
+	root = await createTempDirectory('build-handoff-');
 	git('init', '-q');
 });
 afterEach(() => rm(root, { recursive: true, force: true }));
