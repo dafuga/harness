@@ -20,13 +20,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/planning-collaboration/HubTaskDetailTaskHeader.svelte"
-		],
-		"symbols": [
-			"HubTaskDetailTaskHeader",
-			"example"
-		]
+		"source": ["packages/hub/src/components/planning-collaboration/HubTaskDetailTaskHeader.svelte"],
+		"symbols": ["HubTaskDetailTaskHeader", "example"]
 	},
 	"contract": {
 		"origin": "declared",
