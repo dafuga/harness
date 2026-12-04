@@ -3501,7 +3501,12 @@
         ],
         "existing": {},
         "way": "script-wire",
-        "step": "script-wire"
+        "step": "script-wire",
+        "handoff": {
+          "evidence": "/home/harness/.local/state/harness/build-failures/0tdk5k2z7r/shared-4",
+          "doctor": "sbk6zejn71",
+          "rows": 1
+        }
       },
       {
         "name": "Icon tile",
