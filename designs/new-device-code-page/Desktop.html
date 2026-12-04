@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <style data-design-tokens>
@@ -7,101 +7,67 @@
 </style>
 <meta charset="utf-8">
 <meta name="artboard-size" content="1440x900">
-<title>New device code: desktop</title>
+<title>NewDeviceCodePage: desktop</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;width:1440px;height:900px;overflow:hidden}
-body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);font-size:14px;line-height:1.45}
-.app{display:flex;width:1440px;height:900px;background:var(--hx-color-background)}
-.sidebar{width:220px;flex-shrink:0;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);padding:20px 12px;display:flex;flex-direction:column}
-.brand{display:flex;align-items:center;gap:8px;padding:6px 10px 22px;font-weight:700;font-size:15px;color:var(--hx-color-text)}
-.brand-mark{width:10px;height:10px;border-radius:3px;background:var(--hx-color-primary);flex-shrink:0}
-.nav{display:flex;flex-direction:column;gap:2px}
-.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--hx-color-text-supporting);font-size:14px}
-.nav-item svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.nav-settings{margin-top:auto}
-.main{flex:1;min-width:0;display:flex;flex-direction:column}
-.topbar{height:56px;flex-shrink:0;background:var(--hx-color-background);border-bottom:1px solid var(--hx-color-border)}
-.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:40px}
-.card{width:600px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px;padding:40px 44px}
-h1{margin:0;font-size:26px;line-height:1.25;font-weight:700;color:var(--hx-color-text)}
-.account{margin-top:8px;font-size:14px;color:var(--hx-color-text-muted)}
-.code-box{margin-top:32px;padding:28px 16px;text-align:center;background:var(--hx-color-background);border:1px solid var(--hx-color-border);border-radius:10px}
-.code{font-size:56px;font-weight:700;letter-spacing:.14em;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--hx-color-text);margin:0}
-.waiting{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.waiting-line{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--hx-color-text-supporting)}
-.spinner{width:18px;height:18px;flex-shrink:0;transform-origin:50% 50%;animation:spin 1s linear infinite}
-.spinner .track{fill:none;stroke:var(--hx-color-border-strong);stroke-width:2.5}
-.spinner .arc{fill:none;stroke:var(--hx-color-info);stroke-width:2.5;stroke-linecap:round}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);font-size:14px;line-height:1.4}
+.app{display:flex;width:1440px;height:900px}
+.side{width:240px;flex:0 0 240px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);padding:24px 16px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;padding:0 8px 24px}
+.mark{width:10px;height:10px;border-radius:3px;background:var(--hx-color-primary);flex:0 0 10px}
+.nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.nav li{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;color:var(--hx-color-text-muted);font-size:13px}
+.nav svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav.foot{margin-top:auto}
+.main{flex:1;display:flex;align-items:center;justify-content:center;padding:48px}
+.gate{width:720px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px;padding:40px;display:flex;flex-direction:column;align-items:center;text-align:center}
+h1{margin:0;font-size:26px;font-weight:700;line-height:1.25;letter-spacing:-0.01em;color:var(--hx-color-text)}
+.acct{margin:6px 0 0;color:var(--hx-color-text-muted);font-size:14px}
+.code-wrap{margin-top:28px;width:100%;background:var(--hx-color-selected);border-radius:12px;padding:24px 16px}
+.code{display:block;font-size:64px;font-weight:700;line-height:1.1;letter-spacing:0.08em;text-indent:0.08em;font-variant-numeric:tabular-nums;color:var(--hx-color-text)}
+.wait{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px;color:var(--hx-color-text-supporting);font-size:14px}
+.wait-main{display:flex;align-items:center;gap:10px}
+.spin{display:inline-flex;width:18px;height:18px;color:var(--hx-color-primary-ink)}
+.spin svg{width:18px;height:18px;transform-origin:center;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.expiry{font-size:14px;color:var(--hx-color-text-muted);font-variant-numeric:tabular-nums}
-.actions{margin-top:28px;display:flex;justify-content:center}
-.btn{height:40px;padding:0 18px;border-radius:8px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--hx-color-border);display:flex;flex-direction:column;gap:12px}
-.footer-note{margin:0;font-size:13px;color:var(--hx-color-text-muted);line-height:1.5}
-.device{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--hx-color-text-supporting)}
-.device svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.device-label{color:var(--hx-color-text-muted)}
-.device-name{font-weight:600;color:var(--hx-color-text)}
+.exp{font-weight:600;font-variant-numeric:tabular-nums;color:var(--hx-color-text)}
+.btn{margin-top:24px;appearance:none;font-family:inherit;font-size:14px;font-weight:600;line-height:1;color:var(--hx-color-text);background:var(--hx-color-surface);border:1px solid var(--hx-color-border-strong);border-radius:8px;padding:12px 20px;cursor:pointer}
+.help{margin:24px 0 0;color:var(--hx-color-text-muted);font-size:14px;white-space:nowrap}
+.device{margin-top:28px;width:100%;border-top:1px solid var(--hx-color-border);padding-top:16px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;font-size:13px}
+.lbl{color:var(--hx-color-text-muted)}
+.dev{color:var(--hx-color-text-supporting);font-weight:600}
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
-    <div class="brand"><span class="brand-mark"></span><span>Harness Hub</span></div>
-    <nav class="nav" aria-label="Main">
-      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z"/></svg>Home</span>
-      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="3" height="10" rx=".5"/><rect x="6.5" y="3" width="3" height="10" rx=".5"/><path d="M11 3.5l2.6 9.2"/></svg>Tasks</span>
-      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 11V7.2a4 4 0 0 1 8 0V11l1 1.3H3z"/><path d="M6.6 14a1.5 1.5 0 0 0 2.8 0"/></svg>Reminders</span>
-      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="5" width="10" height="8" rx="2.5"/><path d="M8 2.5V5M6 9h.01M10 9h.01"/></svg>Agents</span>
-      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5a1 1 0 0 1 1-1h2.7l1.4 1.6h4.9a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>Projects</span>
-      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg>Scheduled</span>
-      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5.5L12 5v8.5H4z"/><path d="M9.5 2.5V5H12M6.5 8h3M6.5 10.5h3"/></svg>Plans</span>
-    </nav>
-    <nav class="nav nav-settings" aria-label="Settings">
-      <span class="nav-item"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h5M10.5 4.5h3M2.5 11.5h2M7.5 11.5h6"/><circle cx="9" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/></svg>Settings</span>
-    </nav>
-  </aside>
+  <main class="main">
+    <section class="gate" aria-labelledby="gate-title">
+      <h1 id="gate-title">Enter this code on your iPhone or Mac</h1>
+      <p class="acct">daniel.fugere@gmail.com</p>
 
-  <div class="main">
-    <header class="topbar"></header>
-    <main class="stage">
-      <section class="card">
-        <div class="header">
-          <h1>Enter this code on your iPhone or Mac</h1>
-          <p class="account">daniel.fugere@gmail.com</p>
-        </div>
+      <div class="code-wrap">
+        <data class="code" value="482913">482 913</data>
+      </div>
 
-        <div class="code-box">
-          <p class="code">K7Q-4MP</p>
-        </div>
+      <div class="wait" role="status">
+        <span class="wait-main">
+          <span class="spin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="40 20"/></svg></span>
+          <span>Waiting for approval from a trusted device…</span>
+        </span>
+        <span class="exp">Code expires in 4:32</span>
+      </div>
 
-        <div class="waiting">
-          <div class="waiting-line">
-            <svg class="spinner" viewBox="0 0 18 18" aria-hidden="true">
-              <circle class="track" cx="9" cy="9" r="7"/>
-              <path class="arc" d="M9 2a7 7 0 0 1 7 7"/>
-            </svg>
-            <span>Waiting for approval from a trusted device…</span>
-          </div>
-          <div class="expiry">Code expires in 4:32</div>
-        </div>
+      <button class="btn" type="button">Get a new code</button>
 
-        <div class="actions">
-          <button class="btn" type="button">Get a new code</button>
-        </div>
+      <p class="help">Open Harness on a device you already use; it will ask you to type this code.</p>
 
-        <div class="footer">
-          <p class="footer-note">Open Harness on a device you already use; it will ask you to type this code.</p>
-          <div class="device">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="6.5" rx="1"/><path d="M2 12.5h12"/></svg>
-            <span class="device-label">This device</span>
-            <span class="device-name">harbor-mbp-2 (MacBook Pro, macOS)</span>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
+      <div class="device">
+        <span class="lbl">This device</span>
+        <span class="dev">harbor-mbp-2 (MacBook Pro, macOS)</span>
+      </div>
+    </section>
+  </main>
 </div>
 </body>
 </html>

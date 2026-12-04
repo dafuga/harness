@@ -7,79 +7,61 @@
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=390">
-<meta name="artboard-size" content="390x760">
+<meta name="artboard-size" content="390x780">
 <title>Give this new device access?</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;width:390px;height:760px;overflow:hidden;background:var(--drawer)}
-body{font-family:var(--hx-font-family-body);color:var(--text);-webkit-font-smoothing:antialiased}
-.sheet{width:390px;height:760px;display:flex;flex-direction:column;background:var(--drawer);padding:10px 20px 24px;overflow:hidden}
-.grab{width:40px;height:5px;border-radius:3px;background:var(--border2);margin:0 auto 14px;flex:none}
-.title{margin:0;font-size:22px;line-height:1.25;font-weight:700;color:var(--text)}
-.card{margin-top:16px;background:var(--hx-color-option);border:1px solid var(--hx-color-option-line);border-radius:14px;overflow:hidden}
-.facts{margin:0}
-.fact{padding:12px 16px}
-.fact+.fact{border-top:1px solid var(--border)}
-.fact dt{margin:0;font-size:13px;line-height:1.3;color:var(--muted)}
-.fact dd{margin:3px 0 0;font-size:16px;line-height:1.35;font-weight:600;color:var(--text);overflow-wrap:anywhere}
-.code{margin-top:16px}
-.code label{display:block;font-size:14px;line-height:1.3;font-weight:600;color:var(--text);margin-bottom:8px}
-.code input{display:block;width:100%;height:52px;margin:0;border:1px solid var(--hx-color-border-strong);border-radius:12px;background:var(--white);color:var(--text);font-family:var(--hx-font-family-body);font-size:20px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;padding:0 16px;outline:none}
-.code input:focus{border-color:var(--hx-color-primary);box-shadow:0 0 0 2px var(--hx-color-primary-soft)}
-.approval{margin:16px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}
-.actions{margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:10px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:0;padding:0 16px;border-radius:12px;border:1px solid transparent;font-family:var(--hx-font-family-body);font-size:16px;font-weight:600;line-height:1.2;cursor:pointer}
-.btn svg{flex:none;width:20px;height:20px}
-.btn-primary{background:var(--hx-color-primary);color:var(--hx-color-on-accent);border-color:var(--hx-color-primary)}
-.btn-secondary{background:var(--white);color:var(--text);border-color:var(--hx-color-border-strong)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:780px;overflow:hidden}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-surface);color:var(--hx-color-text);font-size:15px;line-height:1.4}
+.sheet{width:390px;min-height:780px;display:flex;flex-direction:column;background:var(--drawer);border-top:1px solid var(--hx-color-border)}
+.grab{display:flex;justify-content:center;padding:10px 0 4px}
+.grab span{width:40px;height:5px;border-radius:3px;background:var(--hx-color-border-strong)}
+header{padding:10px 20px 14px;border-bottom:1px solid var(--hx-color-border)}
+h1{font-size:21px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px}
+.details{background:var(--hx-color-option);border:1px solid var(--hx-color-option-line);border-radius:12px;overflow:hidden}
+.row{display:flex;flex-direction:column;gap:2px;padding:11px 14px;border-top:1px solid var(--hx-color-border)}
+.row:first-child{border-top:0}
+dt{font-size:12.5px;font-weight:600;color:var(--hx-color-text-muted)}
+dd{font-size:15px;font-weight:600;color:var(--hx-color-text);overflow-wrap:anywhere}
+.code{background:var(--hx-color-ask);border:1px solid var(--hx-color-ask-line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.code label{font-size:14px;font-weight:700;color:var(--hx-color-text)}
+.code input{width:100%;height:52px;border:1px solid var(--hx-color-border-strong);border-radius:10px;background:var(--hx-color-surface);color:var(--hx-color-text);font:inherit;font-size:24px;font-weight:700;letter-spacing:.5em;text-align:center;font-variant-numeric:tabular-nums}
+.code input:focus{outline:2px solid var(--hx-color-primary-line);outline-offset:1px}
+.help{font-size:13px;color:var(--hx-color-text-muted)}
+footer{padding:12px 16px 24px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--hx-color-border);background:var(--drawer)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;width:100%;border-radius:12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.btn svg{width:22px;height:22px;flex:none}
+.primary{background:var(--hx-color-primary);color:var(--hx-color-on-accent);border:1px solid var(--hx-color-primary)}
+.secondary{background:var(--hx-color-surface);color:var(--hx-color-text);border:1px solid var(--hx-color-border-strong)}
 </style>
 </head>
 <body>
-<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
-  <div class="grab" aria-hidden="true"></div>
-
-  <h1 class="title" id="dlg-title">Give this new device access?</h1>
-
-  <div class="card">
-    <dl class="facts">
-      <div class="fact">
-        <dt>Account</dt>
-        <dd>daniel.fugere@gmail.com</dd>
-      </div>
-      <div class="fact">
-        <dt>Name it gave itself</dt>
-        <dd>harbor-mbp-2</dd>
-      </div>
-      <div class="fact">
-        <dt>Platform</dt>
-        <dd>macOS 26.1, MacBook Pro</dd>
-      </div>
-      <div class="fact">
-        <dt>Requested</dt>
-        <dd>23:58 from Lisbon, PT</dd>
-      </div>
+<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+  <div class="grab" aria-hidden="true"><span></span></div>
+  <header>
+    <h1 id="dlg-title">Give this new device access?</h1>
+  </header>
+  <main>
+    <dl class="details" aria-label="Account and device details">
+      <div class="row"><dt>Account</dt><dd>daniel.fugere@gmail.com</dd></div>
+      <div class="row"><dt>Name it gave itself</dt><dd>harbor-mbp-2</dd></div>
+      <div class="row"><dt>Platform</dt><dd>macOS 26.1, MacBook Pro</dd></div>
+      <div class="row"><dt>Requested</dt><dd>23:58 from Lisbon, PT</dd></div>
     </dl>
-  </div>
-
-  <div class="code">
-    <label for="dev-code">Type the code shown on the new device</label>
-    <input id="dev-code" type="text" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false">
-  </div>
-
-  <p class="approval">Only approve if you just signed in on that device.</p>
-
-  <div class="actions">
-    <button class="btn btn-primary" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M6 11a6 6 0 0 1 12 0v1"/>
-        <path d="M9 12a3 3 0 0 1 6 0c0 3-.5 5-1.5 7"/>
-        <path d="M4 9.5A8.5 8.5 0 0 1 20 11c0 3-.3 5.5-1 8"/>
-        <path d="M12 12v2c0 2.5-.6 4.5-2 6.5"/>
-      </svg>
-      <span>Confirm with Touch ID</span>
+    <div class="code">
+      <label for="code">Type the code shown on the new device</label>
+      <input id="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" aria-describedby="code-help" value="">
+      <p class="help" id="code-help">Only approve if you just signed in on that device.</p>
+    </div>
+  </main>
+  <footer>
+    <button class="btn primary" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8"/><path d="M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8"/><path d="M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16"/><path d="M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M8.5 9v1.5"/><path d="M15.5 9v1.5"/><path d="M12 9v4h-1"/><path d="M9 16c1.7 1.3 4.3 1.3 6 0"/></svg>
+      Confirm with Face ID
     </button>
-    <button class="btn btn-secondary" type="button">Deny</button>
-  </div>
-</div>
+    <button class="btn secondary" type="button">Deny</button>
+  </footer>
+</section>
 </body>
 </html>
