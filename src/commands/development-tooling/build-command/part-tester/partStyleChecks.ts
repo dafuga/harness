@@ -3,6 +3,7 @@ import type { ContractRow, PartRows } from '../buildPartRows.types';
 import { rowLabel } from './partOrder';
 import type { StyleEdge, StyleFacts, StyleMiss } from './partStyle.types';
 import { borderSides, borderWords, paddingWords, radiusWords } from './partStyleWords';
+import { outlineWords, ringWords } from './partStyleWords';
 import type { RowFailure } from './partTester.types';
 import { fragmentMiss, namedMisses, typeDiffs } from './partTypeChecks';
 import type { PageSight } from './partVisibility.types';
@@ -78,6 +79,38 @@ function colourMiss({ colour }: StyleFacts, built: StyleFacts): StyleMiss | unde
 }
 
 /**
+ * A field: the colour of its placeholder, as text is judged, and its ring: there, the design's
+ * width within 1px and its colour. Both are computed styles on either side, so no reach for
+ * anti-aliasing applies. A contract that names neither judges neither.
+ */
+function placeholderMiss(design: StyleFacts, built: StyleFacts): StyleMiss | undefined {
+	const [wanted, drawn] = [design.placeholder, built.placeholder];
+	if (!wanted || (drawn && sameColour(wanted, drawn))) return undefined;
+	const seen = drawn ? `placeholder colour ${drawn}` : 'no placeholder shown';
+	return [`placeholder colour ${wanted}`, seen];
+}
+
+/**
+ * A field the design draws focused: an outline where the design has one and none where it has
+ * none; a browser draws its own around a focused field unless the part takes it away. Its width
+ * and colour are a browser's and are not judged.
+ */
+function outlineMiss(design: StyleFacts, built: StyleFacts): StyleMiss | undefined {
+	if (!design.outline) return undefined;
+	const [wanted, drawn] = [outlineWords(design.outline), outlineWords(built.outline)];
+	return (wanted === 'no outline') === (drawn === 'no outline') ? undefined : [wanted, drawn];
+}
+
+function ringMiss(design: StyleFacts, built: StyleFacts): StyleMiss | undefined {
+	const [wanted, drawn] = [design.ring, built.ring];
+	if (!wanted) return undefined;
+	const same = drawn && Math.abs(wanted.width - drawn.width) <= 1;
+	return same && sameColour(wanted.colour, drawn.colour)
+		? undefined
+		: [ringWords(wanted), ringWords(drawn)];
+}
+
+/**
  * Pure: every property one built element draws differently from its design element. A box the
  * design paints is compared on its background, border, corners, padding and size; where the
  * built part paints no box, its missing background and border say so and the rest is left out.
@@ -97,7 +130,12 @@ export function styleMisses(design: StyleFacts, built: StyleFacts, sized = true)
 		...(both ? boxed.map((miss) => miss(design, built)) : []),
 		fragmentMiss(design, built)
 	];
-	return namedMisses([...box, colourMiss(design, built)], typeDiffs(design, built));
+	const field = [
+		placeholderMiss(design, built),
+		ringMiss(design, built),
+		outlineMiss(design, built)
+	];
+	return namedMisses([...box, colourMiss(design, built), ...field], typeDiffs(design, built));
 }
 
 /** A row the page shows exactly once: only such a row stands for its design element. */

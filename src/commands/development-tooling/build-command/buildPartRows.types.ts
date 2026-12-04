@@ -6,12 +6,12 @@ import type { PartIcon } from './part-tester/partIcon.types';
 import type { InnerContent, PictureFacts } from './part-tester/partPicture.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
 import type { ColourToken, RootStyle, StyleFacts } from './part-tester/partStyle.types';
-import type { DesignBox, DesignElement, PartRoots } from './designElement.types';
+import type { DesignBox, DesignElement, FieldRow, Focused, PartRoots } from './designElement.types';
 
 export type { DesignBox, DesignElement, PartRoots };
 
 /** One thing a person must find in the built part: a visible text, or a control by role and name. */
-export interface ContractRow {
+export interface ContractRow extends FieldRow {
 	/** The design element this row was read from. */
 	id: string;
 	kind: 'text' | 'control';
@@ -34,7 +34,7 @@ export interface ContractRow {
 }
 
 /** How the artboard draws one row: a text struck through or not, a control's border and fill. */
-export interface RowLook {
+export interface RowLook extends Focused {
 	struck?: boolean;
 	border?: LookBorder;
 	/** Left out when the background is neither a strong colour nor clearly none. */

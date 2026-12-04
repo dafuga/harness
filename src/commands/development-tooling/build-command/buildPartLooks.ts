@@ -18,6 +18,7 @@ import { partStyles } from './buildPartStyles';
 import type { PartUsesInput } from './buildPartUses.types';
 import type { DesignLooks, ElementLooks as Looks, MovedElements } from './designLook.types';
 import { hueFamily, hueGap } from './part-tester/lookHue';
+import type { FieldRead } from './part-tester/partStyle.types';
 
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
 const place = (rect: DesignBox) => `${rect.x},${rect.y} ${rect.width}x${rect.height}`;
@@ -48,6 +49,23 @@ function chipPaint(
 	}
 	return undefined;
 }
+/**
+ * A control row of a field as the artboard has it: the name its attributes give as the value (a
+ * plan made before the two were kept apart joined name and placeholder into one), its
+ * placeholder, and whether the artboard draws it with the focus in it.
+ */
+function fieldRow(row: ContractRow, field?: FieldRead): ContractRow {
+	if (!field) return row;
+	const { name, placeholder, focused } = field;
+	const look = focused ? { ...row.look, focused } : row.look;
+	return {
+		...row,
+		...(name ? { value: name } : {}),
+		...(placeholder ? { placeholder } : {}),
+		look
+	};
+}
+
 /** One row with what the artboard shows of its element: a text's line, a control's edge and fill. */
 function rowLook(
 	row: ContractRow,
@@ -62,7 +80,7 @@ function rowLook(
 	const control = { border, ...(fill ? { fill } : {}), ...(shape ? { shape } : {}) };
 	const paint = chipPaint(row.id, looks, tree, gone);
 	const look = { ...(row.kind === 'text' ? text : control), ...(paint ? { paint } : {}) };
-	return { ...row, look };
+	return row.kind === 'text' ? { ...row, look } : fieldRow({ ...row, look }, seen.field);
 }
 /** The strong fills of a region, the largest first, one for each family of hues. */
 function paints(region: DesignElement[], looks: Looks): PartPaint[] {

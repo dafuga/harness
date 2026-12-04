@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { checkEnvironment } from './buildCheckEnvironment';
 import type { ExistingVerdict } from './buildLayout.types';
 import { partJudgeArgv, partStem } from './buildTaskInput';
 import { ownRowNotes } from './part-tester/partOwnRows';
@@ -35,7 +36,8 @@ export async function judgeExistingFile(
 	const judge = build.judge;
 	if (!judge) return { passed: false, detail: 'the build fixed no judge' };
 	const [program, ...argv] = partJudgeArgv(build, part, judge);
-	const given = { PATH: env.PATH, HOME: env.HOME, TMPDIR: env.TMPDIR };
+	// A fail of visual rows goes to the eye reviewer, which signs in by the user name.
+	const given = checkEnvironment(env);
 	const ran = await run(program, argv, { cwd: root, env: given, timeout: 300_000 }).then(
 		() => true,
 		() => false
