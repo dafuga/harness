@@ -3398,7 +3398,16 @@
         "task": "build-0fz6asrmjp-labeled-form-row",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-0fz6asrmjp-labeled-form-row for hub.component.shared-primitives-labeled-form-row at b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.0557034784666667
+          }
+        ],
         "module": "hub.component.shared-primitives-labeled-form-row",
         "registered": "b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
         "scaffold": "atomic"
