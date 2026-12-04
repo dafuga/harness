@@ -2,12 +2,7 @@ import { expect, test, type Page, type TestInfo } from '../../../../test/support
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { sha, shellBranch, shellHref, shellMount } from './support/shellData';
-import {
-	buildShellFixture,
-	openShellPage,
-	removeShellFixture,
-	shellOrigin
-} from './support/shellFixture';
+import { buildShellFixture, removeShellFixture, serveShellFixture } from './support/shellFixture';
 
 /**
  * The search of the explorer bar while its host changes the revision under it: a host that still
@@ -24,16 +19,21 @@ const options = (page: Page) => found(page).getByRole('option');
 const long =
 	'Reconciliation schedule for overnight settlement batches across every regional ledger and currency';
 let home = '';
+let shell: Awaited<ReturnType<typeof serveShellFixture>>;
 
-test.beforeAll(() => {
+test.beforeAll(async () => {
 	test.setTimeout(180_000);
 	home = buildShellFixture(['navbar']);
+	shell = await serveShellFixture(home, 'navbar');
 });
-test.afterAll(() => removeShellFixture(home));
+test.afterAll(async () => {
+	await shell?.close();
+	removeShellFixture(home);
+});
 
 async function opened(page: Page, info: TestInfo, name: string, hooks: object) {
 	await page.addInitScript((given) => Object.assign(globalThis, given), hooks);
-	await openShellPage(page, home, 'navbar');
+	await page.goto(shell.origin);
 	await expect(page.getByText('Harness', { exact: true }).first()).toBeVisible();
 	await remember(page, info, `ready-${name}`);
 	await page.getByRole('button', { name: 'Search entities', exact: true }).click();
@@ -83,20 +83,13 @@ test('a result opened with a modifier is its own address in another tab', async 
 	await page.setViewportSize({ width: 1440, height: 1000 });
 	await opened(page, info, 'shell-search-new-tab', {});
 	await field(page).fill('limits');
-	// The other tab is answered by the context: the fixture's own route belongs to this page.
-	await page.context().route(`${shellOrigin}/**`, (route) =>
-		route.fulfill({
-			contentType: 'text/html',
-			body: '<!doctype html><title>Search result</title>'
-		})
-	);
 	const link = options(page).first().getByRole('link');
 	await expect(link).toHaveAttribute('href', `${scoped}/configs/app.config.order-limits`);
 	const [tab] = await Promise.all([
 		page.context().waitForEvent('page'),
 		link.click({ modifiers: ['ControlOrMeta'] })
 	]);
-	await expect(tab).toHaveURL(`${shellOrigin}${scoped}/configs/app.config.order-limits`);
+	await expect(tab).toHaveURL(`${shell.origin}${scoped}/configs/app.config.order-limits`);
 	await tab.close();
 	await expect(page.getByRole('status', { name: 'Address' })).toHaveText(`${scoped}/pages`);
 });

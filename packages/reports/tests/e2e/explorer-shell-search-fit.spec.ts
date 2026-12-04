@@ -13,9 +13,8 @@ import { evidenceRequested } from '../../../../src/utils/reports-media/record-ca
 import {
 	buildShellFixture,
 	captureShell,
-	openShellPage,
 	removeShellFixture,
-	shellOrigin
+	serveShellFixture
 } from './support/shellFixture';
 
 /** The labelled trigger stays right of navigation, independently of revision controls. */
@@ -30,16 +29,21 @@ const field = (page: Page) =>
 		.getByRole('combobox', { name: 'Search entities', exact: true });
 const found = (page: Page) => page.getByRole('listbox', { name: 'Entities found', exact: true });
 let home = '';
+let shell: Awaited<ReturnType<typeof serveShellFixture>>;
 
-test.beforeAll(() => {
+test.beforeAll(async () => {
 	test.setTimeout(180_000);
 	home = buildShellFixture(['navbar']);
+	shell = await serveShellFixture(home, 'navbar');
 });
-test.afterAll(() => removeShellFixture(home));
+test.afterAll(async () => {
+	await shell?.close();
+	removeShellFixture(home);
+});
 
 async function opened(page: Page, width: number): Promise<void> {
 	await page.setViewportSize({ width, height: 1000 });
-	await openShellPage(page, home, 'navbar');
+	await page.goto(shell.origin);
 	await expect(trigger(page)).toBeVisible();
 	await page.evaluate(() => document.fonts.ready.then(() => undefined));
 	const destinations = bar(page).getByRole('navigation', { name: 'Harness categories' });
@@ -102,12 +106,6 @@ for (const width of widths) {
 		page
 	}) => {
 		const refunds = `${scoped}/services/app.service.order-refunds`;
-		await page.context().route(`${shellOrigin}/**`, (route) =>
-			route.fulfill({
-				contentType: 'text/html',
-				body: '<!doctype html><title>Search result</title>'
-			})
-		);
 		await opened(page, width);
 		await trigger(page).click();
 		await field(page).fill('refunds');
@@ -116,7 +114,7 @@ for (const width of widths) {
 			page.context().waitForEvent('page'),
 			link.click({ modifiers: ['ControlOrMeta'] })
 		]);
-		await expect(tab).toHaveURL(`${shellOrigin}${refunds}`);
+		await expect(tab).toHaveURL(`${shell.origin}${refunds}`);
 		await tab.close();
 		await expect(page.getByRole('status', { name: 'Address' })).not.toHaveText(refunds);
 		// Asked again, as one would after looking at the other tab.
