@@ -3451,7 +3451,12 @@
           "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
         },
         "way": "script-wire",
-        "step": "script-wire"
+        "step": "script-wire",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/5pd3180gv7/layout-2",
+          "doctor": "4rmvc7hszr",
+          "rows": 1
+        }
       },
       {
         "name": "Dialog frame",
