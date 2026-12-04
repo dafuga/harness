@@ -11257,7 +11257,7 @@
 					{
 						"name": "Tester script build failure",
 						"type": "thrown",
-						"description": "Vite could not be loaded ('The part tester could not load vite ...'), the bundler returned no output for the in-page tester functions ('The in-page tester script was not built.'), or its own build error propagates."
+						"description": "Vite could not be loaded ('The part tester could not load vite ...'), the in-page functions' source is not beside the CLI or in its checkout ('The part tester's in-page functions ... are not beside this CLI.'), the bundler returned no output for the in-page tester functions ('The in-page tester script was not built.'), or its own build error propagates."
 					}
 				],
 				"errorStatus": "declared"

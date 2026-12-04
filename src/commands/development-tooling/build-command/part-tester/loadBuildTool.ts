@@ -11,7 +11,9 @@ export async function loadBuildTool<Tool>(name: string): Promise<Tool> {
 	try {
 		return (await import(name)) as Tool;
 	} catch (error) {
-		const [reason] = (error instanceof Error ? error.message : String(error)).split('\n');
+		// Bun's resolve failure is not an Error, but it carries the same message.
+		const { message } = (error ?? {}) as { message?: unknown };
+		const [reason] = String(message ?? error).split('\n');
 		throw new ExpectedCliError(
 			`The part tester could not load ${name} (${reason}). Install it where Harness runs: bun add -d ${name}`
 		);
