@@ -37,7 +37,7 @@
 		>
 			<hx-svg-path d="M2 3h12l-4.5 5.5V13l-3-1.5V8.5z" fill="currentColor"></hx-svg-path>
 		</hx-svg>
-		{#each filters as filter}
+		{#each filters as filter, index (index)}
 			<FilterOptionButton label={filter.label} selected={filter.selected} />
 		{/each}
 	</hx-div>
