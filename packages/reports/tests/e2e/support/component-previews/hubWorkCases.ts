@@ -57,6 +57,7 @@ export function hubWorkCases(): PreviewCases {
 		'hub.component.shared-primitives-add-button': { label: 'New task' },
 		'hub.component.shared-primitives-answer-action': { label: 'Answer' },
 		'hub.component.shared-primitives-attention-badge': { text: '1 needs you' },
+		'hub.component.shared-primitives-card-frame': { appearance: 'card', children: childContent },
 		'hub.component.shared-primitives-close-icon-button': { label: 'Close' },
 		'hub.component.shared-primitives-dialog-frame': {
 			title: 'Scheduled tasks',
@@ -82,6 +83,11 @@ export function hubWorkCases(): PreviewCases {
 		'hub.component.shared-primitives-page-header-toolbar': pageHeaderToolbarPreview,
 		'hub.component.shared-primitives-phone-tab-bar': {
 			items: [...hubNavigation, { label: 'More' }]
+		},
+		'hub.component.shared-primitives-project-header-card': {
+			name: 'Harness',
+			openText: '8 open',
+			attentionText: '1 needs you'
 		},
 		'hub.component.shared-primitives-row-list': rowListPreview,
 		'hub.component.shared-primitives-schedule-button': { label: 'Schedule' },
