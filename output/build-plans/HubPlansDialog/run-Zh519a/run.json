@@ -65,7 +65,7 @@
       {
         "name": "Dialog frame",
         "file": "layout-1.png",
-        "sha256": "c51d099ee8de755df8558464f7333571591cb3be9063135b7316a04d7ce30c8e",
+        "sha256": "907fb594f309f0d612203936277c82518daafe693011f27ce8a96aef34fdfadd",
         "width": 1240,
         "height": 630,
         "x": 100,
@@ -74,7 +74,7 @@
       {
         "name": "Page header",
         "file": "layout-2.png",
-        "sha256": "faf275ee463722e0e48f7710abaec5344a3d0127e8c1004e01c5bd2550453ef1",
+        "sha256": "0bf5a6b1104fe0858188d66ee80e3c8d4a4990824170d48b0c878b329c970103",
         "width": 1198,
         "height": 60,
         "x": 121,
@@ -1251,7 +1251,7 @@
     {
       "name": "Dialog frame",
       "file": "layout-1.png",
-      "sha256": "c51d099ee8de755df8558464f7333571591cb3be9063135b7316a04d7ce30c8e",
+      "sha256": "907fb594f309f0d612203936277c82518daafe693011f27ce8a96aef34fdfadd",
       "width": 1240,
       "height": 630,
       "x": 100,
@@ -1260,7 +1260,7 @@
     {
       "name": "Page header",
       "file": "layout-2.png",
-      "sha256": "faf275ee463722e0e48f7710abaec5344a3d0127e8c1004e01c5bd2550453ef1",
+      "sha256": "0bf5a6b1104fe0858188d66ee80e3c8d4a4990824170d48b0c878b329c970103",
       "width": 1198,
       "height": 60,
       "x": 121,

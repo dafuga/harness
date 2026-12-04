@@ -42,11 +42,11 @@
     "text": "",
     "painted": false,
     "trimmed": false,
-    "size": "176x32",
+    "size": "160x32",
     "rect": {
       "x": 125,
       "y": 189,
-      "width": 176,
+      "width": 156,
       "height": 29
     }
   },
@@ -59,11 +59,11 @@
     "text": "Plans",
     "painted": false,
     "trimmed": false,
-    "size": "64x32",
+    "size": "48x32",
     "rect": {
       "x": 125,
       "y": 189,
-      "width": 62,
+      "width": 51,
       "height": 29
     }
   },
@@ -76,11 +76,11 @@
     "text": "4 open · 1 done",
     "painted": false,
     "trimmed": false,
-    "size": "104x16",
+    "size": "96x16",
     "rect": {
-      "x": 198,
-      "y": 197,
-      "width": 103,
+      "x": 187,
+      "y": 196,
+      "width": 94,
       "height": 19
     }
   },
@@ -93,11 +93,11 @@
     "text": "",
     "painted": false,
     "trimmed": false,
-    "size": "144x32",
+    "size": "136x32",
     "rect": {
-      "x": 1172,
+      "x": 1182,
       "y": 186,
-      "width": 143,
+      "width": 133,
       "height": 35
     }
   },
@@ -110,11 +110,11 @@
     "text": "New plan",
     "painted": true,
     "trimmed": false,
-    "size": "96x32",
+    "size": "88x32",
     "rect": {
-      "x": 1172,
+      "x": 1182,
       "y": 186,
-      "width": 99,
+      "width": 89,
       "height": 35
     }
   },
@@ -178,11 +178,11 @@
     "text": "All",
     "painted": true,
     "trimmed": false,
-    "size": "64x32",
+    "size": "56x32",
     "rect": {
       "x": 125,
       "y": 253,
-      "width": 63,
+      "width": 59,
       "height": 31
     }
   },
@@ -198,9 +198,9 @@
     "size": "24x16",
     "rect": {
       "x": 138,
-      "y": 261,
-      "width": 24,
-      "height": 15
+      "y": 260,
+      "width": 20,
+      "height": 17
     }
   },
   {
@@ -214,10 +214,10 @@
     "trimmed": false,
     "size": "8x16",
     "rect": {
-      "x": 165,
-      "y": 261,
+      "x": 161,
+      "y": 260,
       "width": 10,
-      "height": 15
+      "height": 17
     }
   },
   {
@@ -229,11 +229,11 @@
     "text": "Draft",
     "painted": true,
     "trimmed": false,
-    "size": "80x32",
+    "size": "72x32",
     "rect": {
-      "x": 195,
+      "x": 191,
       "y": 253,
-      "width": 76,
+      "width": 72,
       "height": 31
     }
   },
@@ -248,10 +248,10 @@
     "id": "t14",
     "size": "40x16",
     "rect": {
-      "x": 208,
-      "y": 261,
-      "width": 38,
-      "height": 15
+      "x": 204,
+      "y": 260,
+      "width": 36,
+      "height": 17
     }
   },
   {
@@ -265,10 +265,10 @@
     "trimmed": false,
     "size": "8x16",
     "rect": {
-      "x": 249,
-      "y": 261,
-      "width": 9,
-      "height": 15
+      "x": 243,
+      "y": 260,
+      "width": 7,
+      "height": 17
     }
   },
   {
@@ -280,11 +280,11 @@
     "text": "In review",
     "painted": true,
     "trimmed": false,
-    "size": "104x32",
+    "size": "96x32",
     "rect": {
-      "x": 278,
+      "x": 270,
       "y": 253,
-      "width": 103,
+      "width": 96,
       "height": 31
     }
   },
@@ -297,12 +297,12 @@
     "text": "In review",
     "trimmed": false,
     "id": "t17",
-    "size": "64x16",
+    "size": "56x16",
     "rect": {
-      "x": 291,
-      "y": 261,
-      "width": 65,
-      "height": 15
+      "x": 283,
+      "y": 260,
+      "width": 59,
+      "height": 17
     }
   },
   {
@@ -316,10 +316,10 @@
     "trimmed": false,
     "size": "8x16",
     "rect": {
-      "x": 359,
-      "y": 261,
-      "width": 9,
-      "height": 15
+      "x": 345,
+      "y": 260,
+      "width": 8,
+      "height": 17
     }
   },
   {
@@ -333,9 +333,9 @@
     "trimmed": false,
     "size": "104x32",
     "rect": {
-      "x": 388,
+      "x": 373,
       "y": 253,
-      "width": 106,
+      "width": 100,
       "height": 31
     }
   },
@@ -350,10 +350,10 @@
     "id": "t20",
     "size": "64x16",
     "rect": {
-      "x": 401,
-      "y": 261,
-      "width": 67,
-      "height": 15
+      "x": 386,
+      "y": 260,
+      "width": 64,
+      "height": 17
     }
   },
   {
@@ -367,10 +367,10 @@
     "trimmed": false,
     "size": "8x16",
     "rect": {
-      "x": 471,
-      "y": 261,
-      "width": 10,
-      "height": 15
+      "x": 453,
+      "y": 260,
+      "width": 7,
+      "height": 17
     }
   },
   {
@@ -384,9 +384,9 @@
     "trimmed": false,
     "size": "112x32",
     "rect": {
-      "x": 501,
+      "x": 480,
       "y": 253,
-      "width": 115,
+      "width": 110,
       "height": 31
     }
   },
@@ -399,12 +399,12 @@
     "text": "In progress",
     "trimmed": false,
     "id": "t23",
-    "size": "80x16",
+    "size": "72x16",
     "rect": {
-      "x": 514,
-      "y": 261,
-      "width": 77,
-      "height": 15
+      "x": 493,
+      "y": 260,
+      "width": 74,
+      "height": 17
     }
   },
   {
@@ -418,10 +418,10 @@
     "trimmed": false,
     "size": "8x16",
     "rect": {
-      "x": 594,
-      "y": 261,
-      "width": 9,
-      "height": 15
+      "x": 570,
+      "y": 260,
+      "width": 7,
+      "height": 17
     }
   },
   {
@@ -433,11 +433,11 @@
     "text": "Done",
     "painted": true,
     "trimmed": false,
-    "size": "80x32",
+    "size": "72x32",
     "rect": {
-      "x": 623,
+      "x": 597,
       "y": 253,
-      "width": 78,
+      "width": 73,
       "height": 31
     }
   },
@@ -452,10 +452,10 @@
     "id": "t26",
     "size": "40x16",
     "rect": {
-      "x": 636,
-      "y": 261,
-      "width": 40,
-      "height": 15
+      "x": 610,
+      "y": 260,
+      "width": 37,
+      "height": 17
     }
   },
   {
@@ -469,10 +469,10 @@
     "trimmed": false,
     "size": "8x16",
     "rect": {
-      "x": 679,
-      "y": 261,
-      "width": 9,
-      "height": 15
+      "x": 650,
+      "y": 260,
+      "width": 7,
+      "height": 17
     }
   },
   {
@@ -535,11 +535,11 @@
     "text": "Hub home redesign",
     "painted": false,
     "trimmed": false,
-    "size": "168x24",
+    "size": "144x24",
     "rect": {
       "x": 142,
       "y": 316,
-      "width": 166,
+      "width": 140,
       "height": 23
     }
   },
@@ -552,11 +552,11 @@
     "text": "In review",
     "painted": true,
     "trimmed": false,
-    "size": "80x24",
+    "size": "72x24",
     "rect": {
-      "x": 414,
+      "x": 424,
       "y": 316,
-      "width": 82,
+      "width": 72,
       "height": 23
     }
   },
@@ -688,12 +688,12 @@
     "text": "Agree the five sections",
     "trimmed": false,
     "id": "t40",
-    "size": "152x16",
+    "size": "136x16",
     "rect": {
       "x": 160,
       "y": 399,
-      "width": 150,
-      "height": 16
+      "width": 139,
+      "height": 17
     }
   },
   {
@@ -739,12 +739,12 @@
     "text": "Mockups at four widths",
     "trimmed": false,
     "id": "t43",
-    "size": "152x16",
+    "size": "144x16",
     "rect": {
       "x": 160,
       "y": 423,
-      "width": 151,
-      "height": 16
+      "width": 142,
+      "height": 17
     }
   },
   {
@@ -790,12 +790,12 @@
     "text": "Design review",
     "trimmed": false,
     "id": "t46",
-    "size": "96x16",
+    "size": "88x16",
     "rect": {
       "x": 160,
       "y": 447,
-      "width": 93,
-      "height": 16
+      "width": 85,
+      "height": 17
     }
   },
   {
@@ -909,11 +909,11 @@
     "text": "Tracker hub failover",
     "painted": false,
     "trimmed": false,
-    "size": "168x24",
+    "size": "144x24",
     "rect": {
       "x": 543,
       "y": 316,
-      "width": 170,
+      "width": 143,
       "height": 23
     }
   },
@@ -926,11 +926,11 @@
     "text": "In progress",
     "painted": true,
     "trimmed": false,
-    "size": "96x24",
+    "size": "88x24",
     "rect": {
-      "x": 801,
+      "x": 812,
       "y": 316,
-      "width": 96,
+      "width": 85,
       "height": 23
     }
   },
@@ -1062,12 +1062,12 @@
     "text": "Standby hub on the box",
     "trimmed": false,
     "id": "t62",
-    "size": "160x16",
+    "size": "144x16",
     "rect": {
       "x": 561,
       "y": 399,
-      "width": 157,
-      "height": 16
+      "width": 145,
+      "height": 17
     }
   },
   {
@@ -1113,12 +1113,12 @@
     "text": "Queue replay test",
     "trimmed": false,
     "id": "t65",
-    "size": "120x16",
+    "size": "112x16",
     "rect": {
       "x": 561,
       "y": 423,
-      "width": 117,
-      "height": 16
+      "width": 108,
+      "height": 17
     }
   },
   {
@@ -1164,12 +1164,12 @@
     "text": "Promote drill",
     "trimmed": false,
     "id": "t68",
-    "size": "88x16",
+    "size": "80x16",
     "rect": {
       "x": 561,
       "y": 447,
-      "width": 84,
-      "height": 16
+      "width": 78,
+      "height": 17
     }
   },
   {
@@ -1283,11 +1283,11 @@
     "text": "Signed desktop releases",
     "painted": false,
     "trimmed": false,
-    "size": "208x24",
+    "size": "176x24",
     "rect": {
       "x": 944,
       "y": 316,
-      "width": 209,
+      "width": 177,
       "height": 23
     }
   },
@@ -1300,11 +1300,11 @@
     "text": "Approved",
     "painted": true,
     "trimmed": false,
-    "size": "88x24",
+    "size": "80x24",
     "rect": {
-      "x": 1214,
+      "x": 1222,
       "y": 316,
-      "width": 84,
+      "width": 76,
       "height": 23
     }
   },
@@ -1436,12 +1436,12 @@
     "text": "Apple notarisation",
     "trimmed": false,
     "id": "t84",
-    "size": "120x16",
+    "size": "112x16",
     "rect": {
       "x": 962,
       "y": 399,
-      "width": 120,
-      "height": 16
+      "width": 111,
+      "height": 17
     }
   },
   {
@@ -1491,8 +1491,8 @@
     "rect": {
       "x": 962,
       "y": 423,
-      "width": 81,
-      "height": 16
+      "width": 76,
+      "height": 17
     }
   },
   {
@@ -1538,12 +1538,12 @@
     "text": "Release checklist",
     "trimmed": false,
     "id": "t90",
-    "size": "112x16",
+    "size": "104x16",
     "rect": {
       "x": 962,
       "y": 447,
-      "width": 113,
-      "height": 16
+      "width": 106,
+      "height": 17
     }
   },
   {
@@ -1657,11 +1657,11 @@
     "text": "Nudge billing v2",
     "painted": false,
     "trimmed": false,
-    "size": "136x24",
+    "size": "120x24",
     "rect": {
       "x": 142,
       "y": 558,
-      "width": 139,
+      "width": 116,
       "height": 23
     }
   },
@@ -1674,11 +1674,11 @@
     "text": "Draft",
     "painted": true,
     "trimmed": false,
-    "size": "56x24",
+    "size": "48x24",
     "rect": {
-      "x": 442,
+      "x": 447,
       "y": 558,
-      "width": 54,
+      "width": 49,
       "height": 23
     }
   },
@@ -1810,12 +1810,12 @@
     "text": "Price table",
     "trimmed": false,
     "id": "t106",
-    "size": "72x16",
+    "size": "64x16",
     "rect": {
       "x": 160,
       "y": 641,
-      "width": 69,
-      "height": 16
+      "width": 65,
+      "height": 17
     }
   },
   {
@@ -1861,12 +1861,12 @@
     "text": "Stripe test mode",
     "trimmed": false,
     "id": "t109",
-    "size": "112x16",
+    "size": "104x16",
     "rect": {
       "x": 160,
       "y": 665,
-      "width": 109,
-      "height": 16
+      "width": 101,
+      "height": 17
     }
   },
   {
@@ -1916,8 +1916,8 @@
     "rect": {
       "x": 160,
       "y": 689,
-      "width": 99,
-      "height": 16
+      "width": 95,
+      "height": 17
     }
   },
   {
@@ -2031,11 +2031,11 @@
     "text": "iOS pairing polish",
     "painted": false,
     "trimmed": false,
-    "size": "152x24",
+    "size": "128x24",
     "rect": {
       "x": 543,
       "y": 558,
-      "width": 151,
+      "width": 126,
       "height": 23
     }
   },
@@ -2048,11 +2048,11 @@
     "text": "Done",
     "painted": true,
     "trimmed": false,
-    "size": "56x24",
+    "size": "48x24",
     "rect": {
-      "x": 843,
+      "x": 848,
       "y": 558,
-      "width": 54,
+      "width": 49,
       "height": 23
     }
   },
@@ -2184,12 +2184,12 @@
     "text": "QR pairing",
     "trimmed": false,
     "id": "t128",
-    "size": "72x16",
+    "size": "64x16",
     "rect": {
       "x": 561,
       "y": 641,
-      "width": 70,
-      "height": 16
+      "width": 64,
+      "height": 17
     }
   },
   {
@@ -2235,12 +2235,12 @@
     "text": "Retry on hub restart",
     "trimmed": false,
     "id": "t131",
-    "size": "136x16",
+    "size": "120x16",
     "rect": {
       "x": 561,
       "y": 665,
-      "width": 132,
-      "height": 16
+      "width": 122,
+      "height": 17
     }
   },
   {
@@ -2286,12 +2286,12 @@
     "text": "Paired acceptance",
     "trimmed": false,
     "id": "t134",
-    "size": "120x16",
+    "size": "112x16",
     "rect": {
       "x": 561,
       "y": 689,
-      "width": 120,
-      "height": 16
+      "width": 113,
+      "height": 17
     }
   },
   {
