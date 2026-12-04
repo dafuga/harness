@@ -5,6 +5,7 @@ import {
 	inspectPlanBoard,
 	showArtboard
 } from '../../../src/commands/development-tooling/build-command/designPlanArtboard';
+import { detectLayoutLandmarks } from '../../../src/commands/development-tooling/build-command/layoutParts';
 import { pageLooks } from '../../../src/commands/development-tooling/build-command/designLook';
 import { partColours } from '../../../src/commands/development-tooling/build-command/buildColourTokens';
 import { readThemeTokens } from '../../../src/commands/development-tooling/build-command/buildThemeTokens';
@@ -15,6 +16,8 @@ import { createTempDirectory } from '../../support/temporary';
 
 const target = 'packages/hub/src/components/shared-primitives/PageHeader.svelte';
 const cases = [
+	{ pageName: 'HubAgentsPage', selectors: ['header.header .title', '.title'] },
+	{ pageName: 'VaultRequestsPage', selectors: ['header.bar', 'header.navbar'] },
 	{ pageName: 'HubInviteDialog', selectors: ['header.dh', 'header.head'] },
 	{ pageName: 'HubSettingsHomePage', selectors: ['header.topbar', 'header.topbar'] },
 	{ pageName: 'HubScheduledDialog', selectors: ['header.head', 'header.head'] }
@@ -46,9 +49,16 @@ async function approvedCrop(pageName: string, selector: string, phone: boolean, 
 			(element) =>
 				'e' + (Array.from(element.ownerDocument.body.querySelectorAll('*')).indexOf(element) + 1)
 		);
+		if (pageName === 'VaultRequestsPage' && !phone) {
+			const layouts = await detectLayoutLandmarks(page, { artboard: path, artboardIndex: 0 });
+			expect(layouts.find(({ layoutRole }) => layoutRole === 'page-header')?.elementId).toBe(id);
+		}
 		const { looks, tokens } = await pageLooks(page);
-		const rows = (await header.locator('h1,h2,p,button').evaluateAll((elements) =>
-			elements.map((element) => {
+		const rows = (await header.evaluate((header) => {
+			const elements = header.matches('.title')
+				? [header]
+				: [...header.querySelectorAll('h1,h2,p,button')];
+			return elements.map((element) => {
 				const { x, y, width, height } = element.getBoundingClientRect();
 				const button = element.tagName === 'BUTTON';
 				const value = element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '';
@@ -61,8 +71,8 @@ async function approvedCrop(pageName: string, selector: string, phone: boolean, 
 					value,
 					box: { x, y, width, height }
 				};
-			})
-		)) as ContractRow[];
+			});
+		})) as ContractRow[];
 		expect(failures).toEqual([]);
 		const style = { id, ...(looks.get(id)?.style ?? {}) };
 		const styled = rows.map((row) => ({ ...row, look: looks.get(row.id) }));
