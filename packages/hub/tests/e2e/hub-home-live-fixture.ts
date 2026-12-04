@@ -16,11 +16,11 @@ import { cardPanel, column } from './hub-home-click-through';
 import { hubHomeFixture } from './hub-home-fixture';
 import { captureNeedsYou } from './hub-home-capture';
 import { linkedComputersFixture } from './linked-computers-fixture';
+import { liveWorkspaceFixture } from './hub-workspace-fixture';
 import {
 	boardComputerName,
 	boardModel
 } from '../../../reports/src/components/projects-sessions/hub-home/hubHomeBoardText';
-
 /** What an updated Mac answers `homeSnapshot` with, built from the recorded Tracker reading. */
 export async function macAnswer(tracker: RecordedTracker) {
 	const now = Date.parse(tracker.recordedAt);
@@ -34,6 +34,7 @@ export async function macAnswer(tracker: RecordedTracker) {
 /** Hub as it runs in production: the owner is signed in and nothing is uploaded or stored. */
 export async function productionHome(page: Page, answer?: object, live = false) {
 	await hubHomeFixture(page, 'default');
+	await liveWorkspaceFixture(page);
 	const requests: { method: string; path: string }[] = [];
 	page.on('request', (request) =>
 		requests.push({ method: request.method(), path: new URL(request.url()).pathname })
@@ -77,7 +78,7 @@ export function seedLiveDisposition(tracker: RecordedTracker) {
 /** The card of one task, found by its title in one column. */
 export const taskCard = (
 	page: Page,
-	name: 'To do' | 'In progress' | 'Blocked' | 'Done',
+	name: 'To do' | 'In progress' | 'Waiting' | 'Done',
 	title: string
 ) =>
 	column(page, name)
@@ -89,7 +90,7 @@ export const columnCount = (page: Page, name: 'In progress' | 'Done') =>
 
 async function openCard(
 	page: Page,
-	name: 'To do' | 'In progress' | 'Blocked',
+	name: 'To do' | 'In progress' | 'Waiting',
 	title: string,
 	check: { card?: RegExp; panel: RegExp }
 ) {
@@ -113,7 +114,7 @@ export async function expectLiveDisposition(page: Page, blockedTitle: string) {
 		card: /Queued #2,000/,
 		panel: /Waiting for a slot/
 	});
-	await openCard(page, 'Blocked', blockedTitle, {
+	await openCard(page, 'Waiting', blockedTitle, {
 		card: /Waiting on Daniel/,
 		panel: /Waiting on Daniel/
 	});
@@ -169,15 +170,37 @@ export async function expectComputerWorkload(page: Page, device: string, titles:
 		{ useInnerText: true }
 	);
 	const trigger = computers.getByRole('button', { name: /^MacBook 2/ });
-	await expect(trigger).toHaveText(device.startsWith('phone') ? /35% load/ : /High load/, {
-		useInnerText: true
-	});
-	await captureNeedsYou(page, `host-work-${device}`);
+	await captureNeedsYou(page, `host-work-${device}`, computers);
+	const header = trigger.locator('.hb-meter-head');
+	await expect(header).toHaveText(/MacBook 2\s*Overloaded\s*2 sessions/);
+	await expect(computers.getByRole('button', { name: /^dcnuc3/ })).toContainText('0 sessions');
+	await expect(computers.getByRole('button', { name: /^Box\b/ })).toContainText('0 sessions');
+	await expect(computers.locator('.hb-computer-work')).toHaveCount(expectedComputerOrder.length);
+	const nameFits = await header
+		.locator('strong')
+		.evaluate((name) => name.scrollWidth <= name.clientWidth);
+	expect(nameFits, 'the overloaded computer name fits beside its status and session count').toBe(
+		true
+	);
+	await expect(trigger.getByText('CPU', { exact: true })).toBeVisible();
+	await expect(trigger.getByText('3.5 load / 10 cores', { exact: true })).toBeVisible();
+	await expect(trigger.getByText('RAM', { exact: true })).toBeVisible();
+	await expect(trigger.getByText('52 / 64 GB used', { exact: true })).toBeVisible();
+	await expect(computers).not.toContainText(/pressure not reported|5-min load/i);
+	await expect(trigger.locator('.hb-bar')).toHaveCount(2);
+	const heights = await computers
+		.getByRole('button')
+		.evaluateAll((buttons) =>
+			buttons.map((button) => Math.round(button.getBoundingClientRect().height))
+		);
+	expect(new Set(heights).size, 'online and offline computer cards have the same height').toBe(1);
 	await trigger.click();
 	const detail = page.getByRole('dialog', { name: 'harbor-mbp-2' });
 	await expect(detail).toBeVisible();
 	await captureNeedsYou(page, `host-detail-${device}`);
 	await expect(detail).toContainText('memory pressure is critical');
+	await expect(detail).toContainText('Critical pressure');
+	await expect(detail).not.toContainText(/model processes|test runners/i);
 	await expect(detail).toContainText('12 GB free of 64 GB');
 	await expect(detail).toContainText('3.5 load / 10 cores');
 	await expect(detail).toContainText('6.5 estimated free cores');

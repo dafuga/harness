@@ -22,8 +22,10 @@
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';
 	import HubHomeNotifications from './HubHomeNotifications.svelte';
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
-	import HubHomeBoard from '$reports/components/projects-sessions/hub-home/HubHomeBoard.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
+	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
+	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
+	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import '$reports/lib/styles/home-scheme.css';
@@ -31,8 +33,11 @@
 	let { approvals }: { approvals?: Snippet } = $props();
 	const { api, session, projects } = browserContext();
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
+	const initialPage = $derived((page.url.searchParams.get('page') as HubPageId | null) ?? 'home');
+	const personal = createHubPersonalClient();
 	const source = hubHomeSource();
 	const cosChat = homeCosChat()!;
+	let workspace: ReturnType<typeof HubPersonalWorkspace> | undefined = $state();
 	let selected = $state<HomeSection | null>(null);
 	let agentId = $state<string | undefined>();
 	let list = $state<ProjectSummary[] | null>(null);
@@ -83,6 +88,7 @@
 		trackerConnected: overview?.status === 'ready',
 		quotaConnected: Array.isArray(snapshot?.providers.quota),
 		providerPreference: snapshot?.providerPreference,
+		quotaUsage: snapshot?.quotaUsage,
 		now
 	});
 	provideHubSpecDocuments(source.readDocument);
@@ -103,6 +109,7 @@
 		);
 	}
 	onMount(() => {
+		void personal.load();
 		const stop = source.onRefresh(listProjects);
 		// A return to Home reads again; on first load that read is already under way.
 		if (home) source.reread();
@@ -113,7 +120,14 @@
 	});
 	followNeedsLink(() => {
 		const dialog = selected !== null;
-		return { asks: view.openAsks, openAsk: cosChat.openAsk, close, dialog, reload: source.refresh };
+		return {
+			asks: view.openAsks,
+			openAsk: cosChat.openAsk,
+			close,
+			dialog,
+			showTasks: () => workspace?.showWorkTasks(),
+			reload: source.refresh
+		};
 	});
 	function open(section: HomeSection, id?: string) {
 		if (!selected)
@@ -153,7 +167,7 @@
 	<hx-div class="home-page hh-home">
 		{#snippet notifications()}<HubHomeNotifications owner={view.owner} />{/snippet}
 		<!-- prettier-ignore -->
-		<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} accountName={session.actor?.name}
+		<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} freshness={source.freshness} accountName={session.actor?.name}
 			notifications={view.owner || session.status?.deviceApproval ? notifications : undefined}>
 			{#snippet accountMenu()}<AccountMenu />{/snippet}
 		</HubHomeHeader>
@@ -171,7 +185,18 @@
 					receipt={source.receipt}
 					{needsOnly}
 				/>
-			{:else}<HubHomeBoard {view} {open} send={source.send} receipt={source.receipt} />{/if}
+			{:else}<HubPersonalWorkspace
+					bind:this={workspace}
+					{view}
+					personal={personal.snapshot}
+					actions={personal.actions}
+					{open}
+					send={source.send}
+					receipt={source.receipt}
+					{initialPage}
+				>
+					{#snippet accountPanel()}<AccountMenu />{/snippet}
+				</HubPersonalWorkspace>{/if}
 		</hx-main>
 		{#if selected}
 			<HubHomeDialogs

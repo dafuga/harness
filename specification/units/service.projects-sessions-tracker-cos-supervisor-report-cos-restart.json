@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-cos-supervisor-report-cos-restart",
+	"uid": "u_axhcanhoes",
+	"kind": "service",
+	"title": "reportCosRestart",
+	"responsibility": "Owns the reportCosRestart service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/tracker-cos-supervisor/reportCosRestart.ts"],
+		"symbols": ["reportCosRestart"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "reportCosRestart.options",
+				"type": "CosSupervisorOptions",
+				"required": true
+			},
+			{
+				"name": "reportCosRestart.outcome",
+				"type": "CosTickReport",
+				"required": true
+			},
+			{
+				"name": "reportCosRestart.previous",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "reportCosRestart.alert",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "reportCosRestart.signal",
+				"type": "AbortSignal",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "reportCosRestart",
+				"type": "Promise<void>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "reportCosRestart",
+				"inputs": [
+					{
+						"name": "reportCosRestart.options",
+						"type": "CosSupervisorOptions",
+						"required": true
+					},
+					{
+						"name": "reportCosRestart.outcome",
+						"type": "CosTickReport",
+						"required": true
+					},
+					{
+						"name": "reportCosRestart.previous",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "reportCosRestart.alert",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "reportCosRestart.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reportCosRestart",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-tracker-cos-supervisor-cos-host-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-cos-supervisor/reportCosRestart.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-cos-supervisor/reportCosRestart.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

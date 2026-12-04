@@ -7,6 +7,7 @@ import type {
 } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import { hubHomeFixture } from './hub-home-fixture';
 import { homeClock } from './hub-home-fixture-data';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 test.setTimeout(60_000);
 
@@ -76,7 +77,8 @@ function dockData(snapshot: OwnerHomeSnapshot) {
 
 async function dockHome(page: Page, size: keyof typeof sizes, scheme: 'light' | 'dark') {
 	await page.setViewportSize(sizes[size]);
-	await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+	await chooseTheme(page, scheme);
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, 'default');
 	dockData(fixture.snapshot);
 	await page.goto('/');

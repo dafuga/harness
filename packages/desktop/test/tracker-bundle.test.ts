@@ -7,6 +7,7 @@ import {
 	readFileSync,
 	readlinkSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync
 } from 'node:fs';
 import { join } from 'node:path';
@@ -92,8 +93,8 @@ darwin(
 	}
 );
 
-darwin('running the same app again changes nothing and does not restart the service', async () => {
-	const { app, home } = fixture();
+darwin('app startup leaves the current or newer standalone Tracker running', async () => {
+	const { app, home, layout } = fixture();
 	writeTrackerConfig(home, 'hub');
 	const launchd = fakeLaunchd();
 	await installBundledTracker({ app, revision, home, host: launchd.host });
@@ -101,6 +102,21 @@ darwin('running the same app again changes nothing and does not restart the serv
 	const again = await installBundledTracker({ app, revision, home, host: launchd.host });
 	expect(again.status).toBe('current');
 	expect(launchd.calls).toEqual(['print']);
+
+	const standalone = join(layout.releases, 'standalone', 'harness');
+	mkdirSync(join(standalone, '..'));
+	writeFileSync(standalone, '#!/bin/sh\n');
+	writeFileSync(join(standalone, '..', 'SOURCE_COMMIT'), `${'b'.repeat(40)}\n`);
+	existingAgent(home, standalone);
+	rmSync(layout.launcher);
+	symlinkSync(standalone, layout.launcher);
+	launchd.calls.length = 0;
+
+	const stale = await installBundledTracker({ app, revision, home, host: launchd.host });
+	expect((agentJson(layout.agent).ProgramArguments as string[])[0]).toBe(standalone);
+	expect(readlinkSync(layout.launcher)).toBe(standalone);
+	expect(stale.status).toBe('refused');
+	expect(launchd.calls).toEqual([]);
 });
 
 darwin('a release that never becomes ready is replaced by the one that was running', async () => {

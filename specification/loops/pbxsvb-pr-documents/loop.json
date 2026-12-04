@@ -1,0 +1,65 @@
+{
+	"name": "pbxsvb-pr-documents",
+	"goal": "Open the pinned PR 631 and PR 632 documents in Hub when the attachment upload is missing",
+	"createdAt": "2026-11-30T10:16:11.919Z",
+	"updatedAt": "2026-11-30T10:27:06.904Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:16:12.313Z",
+			"evidence": "PR 631 and PR 632 pinned Markdown should render when the Home listing is present and the Mac upload is missing."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:17:04.177Z",
+			"evidence": "hub-home-spec-attachment.test.ts only read the document after writing it to the Hub bucket. The browser fixture stubs a successful response. Exercise both pinned PR listings and a missing upload in the existing storage integration."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:21:13.606Z",
+			"evidence": "Red f3cbce9fc expected 200 but received 404 for both PR document attachments before Mac upload."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:26:35.891Z",
+			"evidence": "Hub now reconstructs the pinned GitHub document only for the current owner ask and accepts the original attachment hash."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-30T10:27:06.904Z",
+			"evidence": "Green 82bf45de1: the unchanged PR 631 and 632 cases pass, with the unavailable upload, mismatching content and outsider checks."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

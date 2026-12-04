@@ -23,6 +23,8 @@ import type {
 	TrackerReservedStart
 } from './TrackerDispatchSchedulerService.types';
 
+const hostStartTimeout = 60_000;
+
 export class TrackerDispatchQueue {
 	/** Refusals are kept apart: during a hub outage only due work can take a local fleet slot. */
 	private readonly refusedSlots = new Set<'due' | 'other'>();
@@ -72,7 +74,7 @@ export class TrackerDispatchQueue {
 		const allowed =
 			permission?.decision === 'denied'
 				? !this.transferHeldDue(id, intent)
-				: await this.permitIntent(id, intent, signal);
+				: intent.source === 'manual' || (await this.automaticPermission(id, intent, signal));
 		if (!allowed) return false;
 		signal.throwIfAborted();
 		return this.release(
@@ -102,17 +104,12 @@ export class TrackerDispatchQueue {
 			this.waits.set(id, { token: intent.token, reason: moved ?? hold });
 			return false;
 		}
-		const refused = !(await takeFleetSlot(this.refusedSlots, { id, intent }, this.options, signal));
-		if (refused)
-			this.waits.set(id, {
-				token: intent.token,
-				reason: 'automatic launch waiting for a fleet slot'
-			});
-		return !refused;
-	}
-
-	private permitIntent(id: string, intent: TrackerLaunchIntent, signal: AbortSignal) {
-		return intent.source === 'manual' || this.automaticPermission(id, intent, signal);
+		if (await takeFleetSlot(this.refusedSlots, { id, intent }, this.options, signal)) return true;
+		this.waits.set(id, {
+			token: intent.token,
+			reason: 'automatic launch waiting for a fleet slot'
+		});
+		return false;
 	}
 
 	private transferHeldDue(id: string, intent: TrackerLaunchIntent) {
@@ -182,16 +179,29 @@ async function startReservedRun(
 	signal: AbortSignal
 ) {
 	signal.throwIfAborted();
+	const deadline = new AbortController();
+	let timer: ReturnType<typeof setTimeout> | undefined;
 	try {
-		return await runner.start(
-			reservation,
-			signal,
-			launchCompletionInstructions(reservation.run.item_id)
-		);
+		const expired = new Promise<ReturnType<typeof trackerStartError>>((resolve) => {
+			timer = setTimeout(() => {
+				resolve(trackerStartError('Tracker host startup timed out'));
+				deadline.abort();
+			}, hostStartTimeout);
+		});
+		// Keep the reservation eligible for adoption if the host publishes evidence after timeout.
+		return await Promise.race([
+			runner.start(
+				reservation,
+				AbortSignal.any([signal, deadline.signal]),
+				launchCompletionInstructions(reservation.run.item_id)
+			),
+			expired
+		]);
 	} catch (error) {
 		// The host might have started the session before losing its reply.
 		return trackerStartError(error instanceof Error ? error.message : String(error));
 	} finally {
+		clearTimeout(timer);
 		signal.throwIfAborted();
 	}
 }

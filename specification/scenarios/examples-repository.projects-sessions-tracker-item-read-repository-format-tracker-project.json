@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-repository.projects-sessions-tracker-item-read-repository-format-tracker-project",
+	"title": "repository.projects-sessions-tracker-item-read-repository-format-tracker-project examples",
+	"kind": "headless",
+	"units": ["repository.projects-sessions-tracker-item-read-repository-format-tracker-project"],
+	"builds": [],
+	"states": [
+		{
+			"id": "counts-only-without-eta-or-note",
+			"title": "Renders counts and says when there is no ETA or note",
+			"coverage": "required"
+		},
+		{
+			"id": "eta-note-and-phase4-workers",
+			"title": "Renders Phase 4 workers, an overdue ETA and the latest note",
+			"coverage": "required"
+		},
+		{
+			"id": "long-note-is-clipped",
+			"title": "Clips a long latest note to 120 characters",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/repository.projects-sessions-tracker-item-read-repository-format-tracker-project.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"counts-only-without-eta-or-note",
+				"eta-note-and-phase4-workers",
+				"long-note-is-clipped"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"counts-only-without-eta-or-note",
+				"eta-note-and-phase4-workers",
+				"long-note-is-clipped"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"counts-only-without-eta-or-note",
+				"eta-note-and-phase4-workers",
+				"long-note-is-clipped"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

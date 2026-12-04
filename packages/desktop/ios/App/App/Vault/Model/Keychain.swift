@@ -46,6 +46,14 @@ struct Keychain {
         }
     }
 
+    /// Removes one item of the Harness Vault. An item that is not there is not an error.
+    func remove(_ account: String) throws {
+        let status = SecItemDelete(attributes(account) as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw DeviceVaultError.keychain(status)
+        }
+    }
+
     private func attributes(_ account: String) -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,

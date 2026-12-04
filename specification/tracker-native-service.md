@@ -151,6 +151,19 @@ operator verifies the stopped database and chooses a rollback.
   `suggestions`; an empty list turns them off. Setting `webhook` also starts
   the hub's recurring scheduler.
 
+- **Urgent workstreams.** Set the parent to urgent, assign its coordinating owner,
+  and use `tracker update ID --workstream JSON`. The JSON takes `review_at`
+  and an ordered `dependencies` array. Each step has a full Tracker `id` and
+  an `action`. An intentional defer carries a `defer` with `reason` and
+  `review_at`. Set `optional` for a defer that does not gate the required steps.
+  Use `tracker update DEPENDENCY --workstream-evidence TEXT` after verifying
+  progress. The digest and watchdog use journaled evidence and confirmed run
+  activity. At two hours without progress on the next required dependency, or
+  when an intentional defer is due for review, the watchdog queues an
+  operational alert for Chief of Staff. The digest carries the blocker,
+  owners and next action, last evidence, and review times. Update the workstream
+  when a hold is reviewed or its dependencies change.
+
 - **Watchdog.** Configure `watchdog.tmux` on each fenced node to run a
   local health scan every ten minutes. Tracker reports missing sessions,
   startup pickers, stranded launches, orphan panes, and panes left after
@@ -204,23 +217,42 @@ operator verifies the stopped database and chooses a rollback.
   watchdog alerts Chief of Staff. Ordinary tasks added by Daniel or
   Chief of Staff queue by default. `tracker add ... --later` records a
   24-hour pause. `tracker unlaunch ITEM` cancels a pending request and
-  pauses automatic pickup for 24 hours. `tracker launch on ITEM` clears
-  a pause early. The digest lists open pauses with the reason and expiry.
+  pauses automatic pickup for 24 hours. `tracker unlaunch ITEM --never`
+  cancels a pending request and disables automatic pickup, due launches and
+  unattended recovery until `tracker launch on ITEM` re-enables them.
+  The durable opt-out needs no next step and leaves manual launches, flags and
+  reminders available. `tracker launch on ITEM` also clears temporary pauses.
+  The digest lists open holds with their reason and any expiry.
   Explicit manual intake keeps its source's launch policy.
   For active context above
-  150,000 tokens, Tracker requests a short handoff once an owned pane is
-  idle. Workers can also file their own checkpoint using a Tracker note
+  150,000 tokens, Tracker types `/compact` into an idle Claude pane: empty
+  composer, no running turn or tool, nobody attached and a minute of quiet.
+  It never types into a busy pane. A pane still over the limit gets a second
+  try ten minutes later, and Chief of Staff is alerted only if both tries leave
+  it over. Claude's recorded compaction size is read as the new context size.
+  For a Codex pane Tracker requests a short handoff once an owned pane is
+  idle. Any worker can also file its own checkpoint using a Tracker note
   that starts with `stopped: watchdog context handoff; resume from:`, then
   leave the item in progress and pause at the idle prompt. After verifying
   the note and original attempt, Tracker closes the pane and recovers
   the same item with the recorded model and effort in a fresh session.
   An overdue checkpoint alerts Chief of Staff while the item remains active.
-  Busy, attached, and unowned panes
+  Busy, attached, and unowned Codex panes
   require Chief of Staff attention. Transcript roots allow local context
   measurement without including transcript contents in alerts.
 
 - **Chief of Staff.** `tracker needs-attention` and `tracker watchdog alerts`
-  show active watchdog alerts with the item, computer, and session.
+  show active watchdog alerts with the item, computer, and session. Watchdog
+  alerts include the receipt accepted by `tracker watchdog ack <receipt>`.
+  Acknowledging a receipt removes that alert from the local watchdog inbox
+  and suppresses delivery on that computer. On the primary Mac it also
+  suppresses delivery of the matching receipt from MB2.
+  Chief of Staff batches decisions ahead of routine updates, following urgent
+  safety alerts. Each preview starts with up to 200 characters of the original
+  alert, within the pane's composer limit.
+  Use `tracker alert <id> "<message>" --peer` for session coordination. Tracker
+  requires one running session on the target item and pins delivery to that
+  run. Monitor alerts and requests for Chief of Staff use `tracker alert`.
   `tracker watchdog dry-run` previews idle, startup, and recovery
   decisions without taking action. Set `watchdog.chiefOfStaff` on the
   primary Mac to deliver alerts to its idle CoS tmux pane and include MB2
@@ -232,13 +264,19 @@ operator verifies the stopped database and chooses a rollback.
   per missed heartbeat and clears it from the active list when polling resumes.
   The separate tick can still read `tracker list --flagged --json` for decisions.
 
+  An alert is retired, and never sent or sent again, once its item is
+  resolved, answered, finished or ignored after the alert was raised. This
+  applies to alerts still queued behind an earlier batch, on every computer.
+  An alert raised after that is new and still goes out once. Held asks,
+  leaked panes, idle runs and credential exposure alerts follow their own state.
+
   CoS dependency messages are delivered once per item and message text.
   When tmux misses an acceptance, Tracker checks Claude's recorded prompt
   or queue receipt before retrying. Changes to the dependency text can
   trigger a new alert. Open blockers continue to appear in the daily digest.
-  CoS batches carry up to four alerts within a 450-byte composer budget. A long alert uses its item ID
-  and a short sentence, with full details available in Tracker. The batch
-  includes the slot summary when it fits.
+  CoS batches carry up to four alerts within a 450-byte composer budget.
+  Tracker reduces the batch size to fit previews and includes the slot summary
+  when space permits. The full alert is available in Tracker.
 
   Tracker sends the first ask, follows up two and six hours after the first
   delivery, then repeats at 08:00 Lisbon each morning. These reach Chief of
@@ -281,6 +319,10 @@ operator verifies the stopped database and chooses a rollback.
   happened before the reply was lost. Host commands have a separate
   deadline and settle on child close, with an exit-event fallback when
   close does not arrive. A partial response is discarded.
+  A launch or run that throws is reported as that item's wait reason and the
+  rest of the tick continues. A launch in flight at a timeout is tried after
+  all others on the next tick. `tracker.stderr.log` names the item and its
+  redacted cause once, and every failed worker tick logs its time and cause.
 - **Fleet telemetry.** Each node samples itself; see
   [Computers and placement](#computers-and-placement).
 - **Box jobs.** A recurring item on the hub can run a shell command at each
@@ -400,11 +442,13 @@ emergency value of 5. Carry forward 20 on `daniel-primary-mbp`. Preserve any
 explicit `nonHarborSessionLimit` if configured. Verify both installed ceilings
 and each host's RAM-limited free slots after activation.
 
-Managed full checks and browser suites use the separate macOS heavy test
-lanes. On a Mac with at least 10 cores, the first two suites can run at
-background priority and subsequent suites wait for a free lane and lower
-load. Use `harness resources run --heavy-test -- <command>` for other heavy
-suites. In a managed session, `tracker host-work ssh auto -- <command>`
+Managed full checks and browser or E2E suites share the macOS account's
+heavy test lanes across worktrees. A Mac with at least 10 cores has two
+lanes. Smaller Macs have one. Suites run at background priority and wait
+for a free lane and acceptable load before starting. Standard unit suites
+use ordinary CPU and RAM admission. Use
+`harness resources run --heavy-test -- <command>` for other heavy suites.
+In a managed session, `tracker host-work ssh auto -- <command>`
 chooses an eligible Mac for a portable CPU-heavy command and runs it through
 the managed lane with the estimated budget. Remote execution uses the
 existing SSH route for that Tracker computer. The command must use paths
@@ -504,14 +548,17 @@ or recovery attempt. An external driver owns its own host and is not sampled.
   and 1% of inodes free. An unreadable filesystem holds the launch.
 - On the primary Mac, MB2 and the box, the home filesystem needs 30 GB free.
   Disk percentage does not hold a launch.
-- The Macs need at least 25% free memory (unknown holds) and a one-minute load
-  under 15. They also hold when the five-minute load exceeds 1.5 per core. Other
-  hosts use that sustained-load threshold and hold while free memory is under 10%.
+- Mac session launches need a known free-memory reading of at least 25% and
+  enough RAM above the reserve for one more session. New Mac heavy test lanes
+  wait while the one-minute load is at least 15 or the five-minute load exceeds
+  1.5 per core. Other hosts apply that sustained-load threshold to session
+  launches and hold while free memory is under 10%.
 - The shared box also waits while busy: load over 1.0 per core, free memory
   under 15%, or under 100,000 or 3% free inodes.
 
-On MB2, Harbor is the home project and its requests are considered first. All
-other work gets one session at a time, only while the one-minute load is under 4. Its worker runs under `nice -n 10` with a four-core budget in
+On MB2, Harbor is the home project. An explicitly configured
+`nonHarborSessionLimit` caps concurrent sessions for other projects. Their
+workers run under `nice -n 10` with a four-core budget in
 `TRACKER_CPU_BUDGET` and the CMake, Cargo, Make, OpenMP, Rayon and Go
 parallelism variables, and its brief states the budget. These cap
 cooperating build tools; they do not enforce a hard CPU limit.
@@ -683,9 +730,15 @@ the CLI. The inventory used local installation files and did not probe MB2.
 | `status`, `sync`, `ensure`, `help`                                                                                                                                        | Native status, sync and health routes, plus local help. Native `ensure` checks the configured supervisor listener.                                                                                                                                                                 |
 
 The native CLI confirms a manual launch against the run for that exact request.
-It reports the run number, state and computer, or exits non-zero with the
-admission reason. If the target has not reported an outcome within 20 seconds,
-the CLI reports the timeout. A hold or timeout leaves the request pending.
+It reports a confirmed start with the actual start time, run number and computer.
+Pending and refused launches exit non-zero with distinct states. A pending launch
+includes the recorded reason and reports an unavailable start ETA when the host
+has no estimate. After 20 seconds without confirmation the request stays pending.
+Repeating a request can return its existing launch. A new manual launch is refused
+when the local journal and replicated run history show active or pending work on
+its parent or child. Tracker checks again before reserving a run and gives the
+earlier request precedence when it sees two linked pending requests. Use
+`tracker launch ITEM --force` for an intentional overlap.
 After an answer, reopen, or unblock releases an item with only finished attempts,
 an explicit launch starts a fresh request and keeps the blocked run in history.
 The CLI points to `tracker show ITEM` for the current outcome and to
@@ -787,9 +840,11 @@ Sampling is read-only, so it also runs while host effects are held.
   one that fits.
 - A computer is overloaded when its 5-minute load exceeds 1.5 per core,
   available memory is under 10%, macOS reports critical pressure, swap grew
-  more than 512 MB in 10 minutes, or a disk has under 20 GB free. Busy uses 1.0
-  per core, 15%, pressure warnings, 256 MB and 30 GB. Unlike the retained
-  Tracker, a low free percentage alone does not count.
+  more than 512 MB in 10 minutes while memory pressure is elevated, or a disk
+  has under 20 GB free. Busy uses 1.0 per core, 15%, pressure warnings,
+  256 MB of swap growth during elevated pressure and 30 GB. Once pressure
+  returns to normal, the next sample clears any swap-based reason. Disk
+  thresholds use absolute free space.
 - When `hostEffects.watchdog.chiefOfStaff` is set on the hub, a computer
   overloaded for 10 minutes gets one `Computer overloaded: <node>` item and an
   `overload` watchdog alert with its heaviest sessions and a suggested move.

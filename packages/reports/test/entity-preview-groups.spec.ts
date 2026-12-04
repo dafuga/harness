@@ -179,9 +179,10 @@ for (const [viewport, size] of Object.entries(viewports)) {
 			await expect
 				.soft(section.getByRole('heading', { name: /Symbols|Execution targets/ }))
 				.toHaveCount(0, { timeout: 500 });
-			await expect
-				.soft(section.getByRole('listitem').locator('a, code').first())
-				.toHaveText(file, { timeout: 500 });
+			const source = section.getByRole('listitem').locator('a, code').first();
+			const shownPath = category === 'services' ? file.replace(/^src\/services\//, '') : file;
+			await expect.soft(source).toHaveText(shownPath, { timeout: 500 });
+			await expect.soft(source).toHaveAttribute('title', file);
 			expect(await fits(page)).toBe(true);
 		}
 		await reviewServiceFolders(page, viewport);

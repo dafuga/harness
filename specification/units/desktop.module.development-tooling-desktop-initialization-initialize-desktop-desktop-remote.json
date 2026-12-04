@@ -108,6 +108,11 @@
 			"unit": "remote.entry.index",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-chat-types",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

@@ -1,0 +1,140 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-quota-windows",
+	"uid": "u_q7wkm4nd2s",
+	"kind": "function",
+	"title": "hubQuotaWindows",
+	"responsibility": "Picks each subscription's weekly limit as its main quota bar, keeps Claude's 5-hour window as a secondary line and words that line.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/hubQuotaWindows.ts"],
+		"symbols": ["quotaWindows", "shortLine"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "quotaWindows.provider",
+				"type": "HomeSubscription['provider']",
+				"required": true,
+				"description": "The subscription provider, which decides the weekly label."
+			},
+			{
+				"name": "quotaWindows.limits",
+				"type": "HomeLimit[]",
+				"required": true,
+				"description": "The collected limits for that subscription."
+			},
+			{
+				"name": "shortLine.limit",
+				"type": "HomeLimit",
+				"required": true,
+				"description": "The 5-hour limit to word."
+			},
+			{
+				"name": "shortLine.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in milliseconds since the Unix epoch."
+			}
+		],
+		"outputs": [
+			{
+				"name": "quotaWindows",
+				"type": "{ main: HomeLimit | undefined; short: HomeLimit | undefined; others: HomeLimit[] }",
+				"description": "The weekly limit when known (never the 5-hour window), the 5-hour limit and the remaining limits."
+			},
+			{
+				"name": "shortLine",
+				"type": "string",
+				"description": "One line with the 5-hour room left, its Lisbon reset time and any warning word."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "quotaWindows",
+				"inputs": [
+					{
+						"name": "quotaWindows.provider",
+						"type": "HomeSubscription['provider']",
+						"required": true,
+						"description": "The subscription provider, which decides the weekly label."
+					},
+					{
+						"name": "quotaWindows.limits",
+						"type": "HomeLimit[]",
+						"required": true,
+						"description": "The collected limits for that subscription."
+					}
+				],
+				"outputs": [
+					{
+						"name": "quotaWindows",
+						"type": "{ main: HomeLimit | undefined; short: HomeLimit | undefined; others: HomeLimit[] }",
+						"description": "The weekly limit when known (never the 5-hour window), the 5-hour limit and the remaining limits."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "shortLine",
+				"inputs": [
+					{
+						"name": "shortLine.limit",
+						"type": "HomeLimit",
+						"required": true,
+						"description": "The 5-hour limit to word."
+					},
+					{
+						"name": "shortLine.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in milliseconds since the Unix epoch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shortLine",
+						"type": "string",
+						"description": "One line with the 5-hour room left, its Lisbon reset time and any warning word."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-hub-home-presentation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubQuotaWindows.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubQuotaWindows.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -7,8 +7,9 @@
 	import LinkifiedText from '../../shared-primitives/LinkifiedText.svelte';
 	import type { HomeComputer } from '../../../lib/projects-sessions/hub-home/homeLive.types';
 	import { count } from './hubHomePresentation';
+	import { boardComputer } from './hubHomeBoardView';
 
-	type ResourceReading = { label: string; value: string };
+	import type { ResourceReading } from './HubHomeComputerDetail.types';
 
 	let { machine, close }: { machine: HomeComputer; close: () => void } = $props();
 	const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
@@ -39,6 +40,7 @@
 	const use = $derived(machine.status === 'offline' ? undefined : machine.utilization);
 	const sessions = $derived(machine.sessions ?? []);
 	const unlisted = $derived(Math.max(0, (machine.agentCount ?? 0) - sessions.length));
+	const capacity = $derived(boardComputer(machine));
 </script>
 
 <Modal isOpen title={machine.name} summary={machine.status} variant="section" onClose={close}>
@@ -60,6 +62,7 @@
 		{:else}
 			<hx-p class="po-sessions">No current resource reading</hx-p>
 		{/if}
+		{#if capacity.pressure}<hx-p class="po-sessions">{capacity.pressure}</hx-p>{/if}
 		<hx-section aria-label="Running sessions">
 			<hx-h3 class="po-label">Running sessions</hx-h3>
 			{#if sessions.length}

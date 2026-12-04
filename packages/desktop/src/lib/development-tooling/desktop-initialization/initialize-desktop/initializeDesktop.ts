@@ -6,16 +6,8 @@ import { CommentOutboxService } from '../../../../services/projects-sessions/Com
 import { ProjectionCacheService } from '../projection-cache-service/ProjectionCacheService';
 import { startTrackerRealtime } from '../tracker-realtime/startTrackerRealtime';
 import { createTrackerOverviewPublisher } from '../tracker-overview-publisher/createTrackerOverviewPublisher';
-import {
-	app,
-	BrowserWindow,
-	dialog,
-	ipcMain,
-	Notification,
-	protocol,
-	safeStorage,
-	shell
-} from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, protocol } from 'electron';
+import { Notification, safeStorage, shell } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
 import { resolve } from 'node:path';
 import type { LocalBootstrap } from '../../../../../../remote/src/index';
@@ -38,6 +30,8 @@ import { trustedSender } from './trustedSender';
 import { prepareDesktopStorage, preserveMacProfile } from './macSafeStorage';
 import { packagedApprovalHelper, refreshAccountInBackground } from './desktopApprovalNotifications';
 import { guardDesktopNavigation } from './guardDesktopNavigation';
+import { followAppTheme } from './followAppTheme';
+import { appThemeCanvas } from '$reports/utils/shared-primitives/readAppTheme';
 
 protocol.registerSchemesAsPrivileged([
 	{ scheme: 'harness', privileges: { standard: true, secure: true, supportFetchAPI: true } }
@@ -179,7 +173,9 @@ async function openWindow(backend: Backend): Promise<BrowserWindow> {
 		height: 980,
 		minWidth: 800,
 		minHeight: 600,
-		backgroundColor: '#0c1923',
+		backgroundColor: appThemeCanvas.dark,
+		/* Shown once the page has loaded in this device's theme, so the other never flashes. */
+		show: false,
 		webPreferences: {
 			preload: resolve(app.getAppPath(), 'dist/preload.cjs'),
 			contextIsolation: true,
@@ -188,6 +184,7 @@ async function openWindow(backend: Backend): Promise<BrowserWindow> {
 		}
 	});
 	guardDesktopNavigation(window.webContents);
+	followAppTheme(window, nativeTheme);
 	confirmUnload(window, dialog);
 	const choose = () => chooseProject(window, dialog);
 	/* The window's own client: its session and runs, served over the loopback socket. */
@@ -205,6 +202,7 @@ async function openWindow(backend: Backend): Promise<BrowserWindow> {
 		if (windows.current?.window === window) windows.current = null;
 	});
 	await window.loadURL('harness://app/');
+	window.show();
 	return window;
 }
 

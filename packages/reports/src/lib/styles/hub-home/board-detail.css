@@ -37,8 +37,8 @@
 	grid-template-columns: 4.5rem minmax(0, 1fr);
 	gap: var(--hx-space-12);
 	padding-block: var(--hx-space-12);
-	border-block-end: 1px solid var(--hx-color-border);
-	font-size: 0.875rem;
+	border-block-end: var(--hx-border-thin) solid var(--hx-color-border);
+	font-size: var(--hx-type-size-sm);
 }
 .hh-home .hb-nav {
 	display: flex;
@@ -67,4 +67,8 @@
 	.hh-home .hb-detail .hh-choices {
 		grid-template-columns: minmax(0, 1fr);
 	}
+}
+.hh-home .hb-waiting-on {
+	font-weight: var(--hx-style-weight-semibold);
+	overflow-wrap: anywhere;
 }

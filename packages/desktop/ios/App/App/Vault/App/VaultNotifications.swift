@@ -18,6 +18,7 @@ enum PushRegistration: Equatable {
 final class VaultNotifications: NSObject {
     static let shared = VaultNotifications()
     var tappedRequest: BrokerPushTarget?
+    var pendingCount = 0
     private(set) var registration: PushRegistration?
     private var wantsRemoteAlerts = false
     private var retryRegistrationAfter: ContinuousClock.Instant?

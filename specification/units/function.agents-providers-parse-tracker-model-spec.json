@@ -17,6 +17,8 @@
 			"ladderFrom",
 			"parseTrackerModelSpec",
 			"TrackerFlatPrice",
+			"TrackerProvider",
+			"TrackerProviderSelection",
 			"TrackerModelRung",
 			"TrackerLadderConfig",
 			"TrackerLearningConfig"

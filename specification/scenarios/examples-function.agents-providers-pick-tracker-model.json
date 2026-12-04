@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.agents-providers-pick-tracker-model",
+	"title": "function.agents-providers-pick-tracker-model examples",
+	"kind": "headless",
+	"units": ["function.agents-providers-pick-tracker-model"],
+	"builds": [],
+	"states": [
+		{
+			"id": "routes-coordinator-work-to-opus-high",
+			"title": "Routes coordinator work to Opus high",
+			"coverage": "required"
+		},
+		{
+			"id": "retries-a-deploy-on-opus-except-buildflexity",
+			"title": "Retries a deploy on Opus except for BuildFlexity",
+			"coverage": "required"
+		},
+		{
+			"id": "uses-the-model-status-table-and-design-default",
+			"title": "Uses the model-status table and the design default",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-undefined-for-other-task-types",
+			"title": "Returns undefined for other task types",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.agents-providers-pick-tracker-model.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"routes-coordinator-work-to-opus-high",
+				"retries-a-deploy-on-opus-except-buildflexity",
+				"uses-the-model-status-table-and-design-default",
+				"returns-undefined-for-other-task-types"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"routes-coordinator-work-to-opus-high",
+				"retries-a-deploy-on-opus-except-buildflexity",
+				"uses-the-model-status-table-and-design-default",
+				"returns-undefined-for-other-task-types"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"routes-coordinator-work-to-opus-high",
+				"retries-a-deploy-on-opus-except-buildflexity",
+				"uses-the-model-status-table-and-design-default",
+				"returns-undefined-for-other-task-types"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

@@ -23,8 +23,11 @@ export class EvidenceRestoreService {
 		this.notes = new HistoryNoteRepository(root);
 	}
 
-	async restore(): Promise<Restored> {
-		const lines = await this.notes.verifications();
+	async restore(commit?: string): Promise<Restored> {
+		const lines =
+			commit === undefined
+				? await this.notes.verifications()
+				: (await this.notes.read(commit)).entries.filter((note) => note.kind === 'verification');
 		const result: Restored = { restored: [], skipped: [] };
 		if (lines.length === 0) return result;
 		const local = new Set<string>();

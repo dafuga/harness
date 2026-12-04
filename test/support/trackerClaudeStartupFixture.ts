@@ -108,7 +108,7 @@ export async function verifyOwnedWorktreeTrust(repo: TemporaryRepo) {
 export async function verifyClaudeLinkage(repo: TemporaryRepo) {
 	await withClaudeLaunch(repo, 'ready', async ({ root, database, runtime, tick }) => {
 		await tick();
-		const name = 'Harness: Synthetic Claude launch  tmux format';
+		const name = 'Harness: Synthetic Claude launch;  tmux format '.padEnd(78, 'x');
 		expect(readFileSync(join(root, 'window-names'), 'utf8').trim()).toBe(name);
 		expect((await managedTrackerItemRequest(runtime, claudeItem, 'done')).ok).toBe(true);
 		await tick();
@@ -156,6 +156,12 @@ export async function verifyStartErrorCause(repo: TemporaryRepo) {
 
 const claudeItem = 'claude0001';
 
+/** Older and replicated items keep long titles; the session name must still quote them. */
+function storeLongTitle(database: DatabaseSync) {
+	const title = 'Synthetic Claude launch; #( tmux format '.padEnd(71, 'x') + ';; continued';
+	database.prepare('UPDATE items SET title = ? WHERE id = ?').run(title, claudeItem);
+}
+
 async function withClaudeLaunch(
 	{ root, git }: TemporaryRepo,
 	mode: keyof typeof startupCauses | 'ready',
@@ -181,14 +187,14 @@ async function withClaudeLaunch(
 		runtime.store.appendLocal({
 			itemId: claudeItem,
 			fields: {
-				title:
-					mode === 'ready' ? 'Synthetic Claude launch #( tmux format' : 'Synthetic Claude launch',
+				title: 'Synthetic Claude launch',
 				status: 'open',
 				kind: 'task',
 				project: 'Harness',
 				model: 'claude-sonnet-5-5:high'
 			}
 		});
+		if (mode === 'ready') storeLongTitle(database);
 		expect((await managedTrackerItemRequest(runtime, claudeItem, 'launch')).ok).toBe(true);
 		const tick = () => runtime.scheduler!.tick(new AbortController().signal);
 		await prove({ root, database, runtime, tick });

@@ -124,6 +124,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.function.projects-sessions-hub-spec-document",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.explorer-ui-explorer-kit-spec-document-view",
 			"via": "import",
 			"origin": "derived"
@@ -177,6 +182,11 @@
 			"unit": "reports.component.shared-primitives-atoms-html-ul",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-spec-document",
+			"via": "import",
+			"origin": "declared"
 		}
 	],
 	"runtime": {

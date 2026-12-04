@@ -1,0 +1,73 @@
+{
+  "referenceHash": "fedc339f99537c6138004213a26441e6e701271f5b7d396a012243026f9c5630",
+  "generatedHash": "c7f1ed4fc54c507a59b33bfe58acce03a3fa1460c3a51b2138abe6cfc2a9a040",
+  "parts": [
+    {
+      "reference": "Lists index page",
+      "generated": "HubListsPage",
+      "reason": "Both denote the complete list overview. The generated root picture includes application chrome."
+    },
+    {
+      "reference": "Lists summary",
+      "generated": "Summary line and New list",
+      "reason": "Both group the aggregate counts and the New list action."
+    },
+    {
+      "reference": "List grid",
+      "generated": "List cards grid",
+      "reason": "Both place the list cards in reading order across three columns."
+    }
+  ],
+  "needs": [
+    {
+      "reference": "Lists and their scope",
+      "generated": "Lists",
+      "reason": "The named collection supplies the overview cards."
+    },
+    {
+      "reference": "Lists and their scope",
+      "generated": "List title",
+      "reason": "The title identifies the list shown on each card."
+    },
+    {
+      "reference": "Lists and their scope",
+      "generated": "List category (Work or Personal)",
+      "reason": "The category identifies each list’s displayed area."
+    },
+    {
+      "reference": "Lists and their scope",
+      "generated": "Scope filter (Work / Personal / Both)",
+      "reason": "The selected scope determines which lists appear."
+    },
+    {
+      "reference": "Per-list progress",
+      "generated": "Progress (done count and total)",
+      "reason": "Done and total counts drive each card’s meter."
+    },
+    {
+      "reference": "Per-list progress",
+      "generated": "Completion state",
+      "reason": "The fully completed state supplies the full meter and All done label."
+    },
+    {
+      "reference": "Due dates and urgency",
+      "generated": "List date/urgency status",
+      "reason": "The card shows a calendar date, a time today, or Due now."
+    },
+    {
+      "reference": "Home visibility",
+      "generated": "Home-visibility flag ('On Home')",
+      "reason": "The flag selects cards with the On Home tag."
+    },
+    {
+      "reference": "Recent list activity",
+      "generated": "Latest activity note",
+      "reason": "The activity line identifies the actor, change and time."
+    },
+    {
+      "reference": "Overview totals",
+      "generated": "Summary counts",
+      "reason": "The scoped aggregate includes lists, lists on Home and items left."
+    }
+  ]
+}

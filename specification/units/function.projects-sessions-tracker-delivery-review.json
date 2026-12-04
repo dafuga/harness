@@ -1,0 +1,153 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-tracker-delivery-review",
+	"uid": "u_qtf7auccf6",
+	"kind": "function",
+	"title": "trackerDeliveryReview",
+	"responsibility": "Recognizes versioned delivery reviews, pinned GitHub canvas addresses and bounded review screenshots.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/utils/projects-sessions/trackerDeliveryReview.ts"],
+		"symbols": [
+			"reviewScreenshotMax",
+			"isReviewScreenshot",
+			"deliveryReviewKind",
+			"trackerDeliveryReview",
+			"pinnedDesignSource"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "isReviewScreenshot.image",
+				"type": "string",
+				"required": true,
+				"description": "The proposed raster screenshot as a base64 image data URL."
+			},
+			{
+				"name": "deliveryReviewKind.question",
+				"type": "string | null | undefined",
+				"required": true,
+				"description": "The stored Tracker question, which may be missing or unrelated to a delivery review."
+			},
+			{
+				"name": "pinnedDesignSource.url",
+				"type": "string | undefined",
+				"required": true,
+				"description": "The stored attachment URL, which may be absent."
+			}
+		],
+		"outputs": [
+			{
+				"name": "reviewScreenshotMax",
+				"type": "number",
+				"description": "Maximum length of the raster screenshot data URL in characters."
+			},
+			{
+				"name": "isReviewScreenshot",
+				"type": "boolean",
+				"description": "True when the data URL has a supported raster MIME, a base64 payload and an admitted length."
+			},
+			{
+				"name": "deliveryReviewKind",
+				"type": "'design' | 'plan' | null",
+				"description": "The kind of the identified delivery review, or null for other questions."
+			},
+			{
+				"name": "pinnedDesignSource",
+				"type": "{ repo: string; commit: string; name: string } | null",
+				"description": "The normalized GitHub repository, the full pinned commit and the canvas name, or null for other links."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "isReviewScreenshot",
+				"inputs": [
+					{
+						"name": "isReviewScreenshot.image",
+						"type": "string",
+						"required": true,
+						"description": "The proposed raster screenshot as a base64 image data URL."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isReviewScreenshot",
+						"type": "boolean",
+						"description": "True when the data URL has a supported raster MIME, a base64 payload and an admitted length."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "deliveryReviewKind",
+				"inputs": [
+					{
+						"name": "deliveryReviewKind.question",
+						"type": "string | null | undefined",
+						"required": true,
+						"description": "The stored Tracker question, which may be missing or unrelated to a delivery review."
+					}
+				],
+				"outputs": [
+					{
+						"name": "deliveryReviewKind",
+						"type": "'design' | 'plan' | null",
+						"description": "The kind of the identified delivery review, or null for other questions."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "pinnedDesignSource",
+				"inputs": [
+					{
+						"name": "pinnedDesignSource.url",
+						"type": "string | undefined",
+						"required": true,
+						"description": "The stored attachment URL, which may be absent."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pinnedDesignSource",
+						"type": "{ repo: string; commit: string; name: string } | null",
+						"description": "The normalized GitHub repository, the full pinned commit and the canvas name, or null for other links."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-attachment-limits",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/trackerDeliveryReview.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/trackerDeliveryReview.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

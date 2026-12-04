@@ -41,22 +41,52 @@ const ask = (itemId: string, since: string): HomeOpenAsk => ({
 	options: [],
 	since
 });
+const totals = (view: ReturnType<typeof boardView>) => view.columns.map((entry) => entry.total);
 const ids = (view: ReturnType<typeof boardView>, column: string) =>
 	view.columns.find((entry) => entry.id === column)!.cards.map((card) => card.row.itemId);
 
-describe('the columns Home draws', () => {
-	test('questions lead Blocked, longest wait first, ahead of an urgent block', () => {
+describe('Needs you and Waiting', () => {
+	test('Needs you comes first and holds only open questions, longest wait first', () => {
 		const asks = [ask('later', '2026-11-28T18:00:00Z'), ask('asking', '2026-11-28T09:00:00Z')];
+		const view = boardView(live(), asks, all);
 
-		expect(ids(boardView(live(), asks, all), 'blocked')).toEqual(['asking', 'later', 'stuck']);
+		expect(view.columns.map((entry) => entry.label)).toEqual([
+			'Needs you',
+			'To do',
+			'In progress',
+			'Waiting',
+			'Done'
+		]);
+		expect(ids(view, 'needs')).toEqual(['asking', 'later']);
+		expect(ids(view, 'waiting')).toEqual(['stuck']);
+		expect(totals(view)).toEqual([2, 1, 1, 1, 1]);
 	});
 
+	test('a blocked task without an open question waits; it never needs you', () => {
+		const view = boardView(live(), [], all);
+
+		expect(ids(view, 'needs')).toEqual([]);
+		expect(ids(view, 'waiting')).toEqual(['stuck', 'asking']);
+	});
+
+	test('Waiting does not count a question that is listed under Needs you', () => {
+		const sent = live();
+		/** The Mac counted the asking item under blocked but its card fell past the limit. */
+		sent.board!.cards = sent.board!.cards.filter((card) => card.row.itemId !== 'asking');
+		const view = boardView(sent, [ask('asking', '2026-11-28T09:00:00Z')], all);
+
+		expect(ids(view, 'needs')).toEqual(['asking']);
+		expect(view.columns.find((entry) => entry.id === 'waiting')!.total).toBe(1);
+	});
+});
+
+describe('the columns Home draws', () => {
 	test('a project filter and a search narrow every column', () => {
 		const docs = boardView(live(), [], { project: 'docs', search: '' });
-		expect(docs.columns.map((entry) => entry.total)).toEqual([1, 0, 0, 0]);
+		expect(docs.columns.map((entry) => entry.total)).toEqual([0, 1, 0, 0, 0]);
 		const found = boardView(live(), [], { project: '', search: 'GUIDE' });
 		expect(ids(found, 'todo')).toEqual(['waiting']);
-		expect(found.columns.map((entry) => entry.total)).toEqual([1, 0, 0, 0]);
+		expect(found.columns.map((entry) => entry.total)).toEqual([0, 1, 0, 0, 0]);
 	});
 
 	test('project chips count unfinished work, busiest first', () => {
@@ -93,7 +123,7 @@ describe('the columns Home draws', () => {
 
 	test('with no linked Mac only the questions are listed', () => {
 		const view = boardView(undefined, [ask('asking', '2026-11-28T09:00:00Z')], all);
-		expect(view.columns.map((entry) => entry.total)).toEqual([0, 0, 1, 0]);
+		expect(view.columns.map((entry) => entry.total)).toEqual([1, 0, 0, 0, 0]);
 		expect(view.partial).toBe(false);
 	});
 });
@@ -114,23 +144,47 @@ describe('the stats strip and card words', () => {
 		expect(boardSessions(undefined)).toEqual({ total: 0, detail: 'Nothing running' });
 	});
 
-	test('a computer shows load only when it reported both load and cores', () => {
+	test('a computer shows reported CPU, RAM and active work, and drops stale readings', () => {
 		const machine = { name: 'studio-mac', status: 'busy' as const };
-		const loaded = { ...machine, resources: { loadOne: 6, cores: 8 } };
+		const loaded = {
+			...machine,
+			agentCount: 0,
+			testRunnerCount: 2,
+			reasons: ['Memory pressure is elevated'],
+			resources: {
+				loadOne: 9,
+				cores: 8,
+				ramAvailableMB: 4096,
+				ramTotalMB: 16384,
+				memoryPressure: 'warn' as const
+			}
+		};
 
-		expect(boardComputer(loaded, live())).toMatchObject({
+		expect(boardComputer(loaded)).toMatchObject({
 			word: 'Busy',
-			load: 75,
-			detail: '1 session · 75% load'
+			cpu: { value: '9 load / 8 cores', filled: 100 },
+			ram: { value: '12 / 16 GB used', filled: 75 },
+			pressure: 'Elevated pressure',
+			activity: '0 sessions'
 		});
-		expect(boardComputer(machine, live())).toMatchObject({ load: null, detail: '1 session' });
-		expect(boardComputer({ ...loaded, status: 'offline' }, live())).toMatchObject({
+		expect(boardComputer({ ...loaded, agentCount: 1 }).activity).toBe('1 session');
+		expect(boardComputer({ ...machine, remoteRuns: 2 }).activity).toBe('2 sessions');
+		expect(boardComputer(machine)).toMatchObject({
+			cpu: null,
+			ram: null,
+			activity: 'Sessions unavailable'
+		});
+		expect(boardComputer({ ...loaded, status: 'offline' })).toMatchObject({
 			word: 'Offline',
-			load: null,
-			detail: 'Not reachable'
+			cpu: null,
+			ram: null,
+			pressure: undefined,
+			activity: '0 sessions'
 		});
 	});
+});
 
+describe('card words', () => {
 	test('models and computers read as names, and unknown ones are kept as recorded', () => {
 		expect(boardModel('claude-sonnet-5-5:high')).toBe('Sonnet 5.5');
 		expect(boardModel('gpt-6.2-sol')).toBe('Sol 6.2');
@@ -141,7 +195,7 @@ describe('the stats strip and card words', () => {
 	});
 
 	test('an ETA in the past says so instead of showing a stale time', () => {
-		const [card] = boardView(live(), [], all).columns[1].cards;
+		const [card] = boardView(live(), [], all).columns[2].cards;
 		const due = new Date(boardNow - 60_000).toISOString();
 
 		expect(boardCardTime({ ...card, due }, boardNow)).toBe('ETA passed');

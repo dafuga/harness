@@ -53,6 +53,11 @@ function taskTypeLabel({ task_type, task_type_inferred }: NativeTrackerItem) {
 
 function trackerFollowThroughMetadata(item: NativeTrackerItem) {
 	return [
+		item.schedule_hold?.until
+			? `auto-launch paused until ${item.schedule_hold.until}`
+			: item.schedule_hold?.reason,
+		item.workstream &&
+			`workstream review: ${item.workstream.review_at}; dependencies: ${item.workstream.dependencies.map(({ id }) => id).join(', ')}`,
 		item.next_step && `next step: ${item.next_step}`,
 		item.parked_until && `parked until ${item.parked_until}`,
 		item.chased_at && `chased ${item.chased_at}`,
@@ -93,10 +98,9 @@ const commandPrefixes = new Map([
 ]);
 
 export function nativeItemSuffix(command: string, item: NativeTrackerItem) {
-	const run = item.rejected_run;
 	if (command !== 'reject') return '';
-	return run
-		? `\n  run ${run.id} (${run.rung}) now counts as a failure`
+	return item.rejected_run
+		? `\n  run ${item.rejected_run.id} (${item.rejected_run.rung}) now counts as a failure`
 		: '\n  (no auto-run to charge it to)';
 }
 

@@ -37,68 +37,79 @@
 	});
 </script>
 
-<hx-main class="sign-in" data-harness-component="account-sign-in">
-	<hx-section class="sign-in-inner" aria-label="Sign in to Harness">
-		<hx-span class="sign-in-mark" role="img" aria-label="Harness"><BrandMark size={40} /></hx-span>
-		{#if approvalEnded}
-			<hx-p class="error" role="alert">{error}</hx-p>
-			<hx-button type="button" class="back-to-sign-in" disabled={busy} onclick={cancel}>
-				Back to sign in
-			</hx-button>
-		{:else if waiting || deviceStep}
-			{#if deviceStep}
-				<hx-section class="sign-in-step" role="status">
-					{#if stage === 'checking-device'}
-						<hx-p class="waiting">Checking this device…</hx-p>
-					{:else if stage === 'first-device'}
-						<hx-p class="waiting">Secure account setup pending</hx-p>
-						<hx-p class="note">This is the first device on this account.</hx-p>
-					{:else}
-						<hx-p class="waiting">Waiting for approval</hx-p>
-						{#if verificationCode}
-							<hx-p class="note"
-								>Open Harness on an approved device. Approve only if both codes match.</hx-p
-							>
-							<hx-p class="code verification-code">{verificationCode}</hx-p>
+{#if !status && !error}
+	<hx-main class="startup-status">
+		<hx-div class="startup-content" role="status">
+			<hx-img src={asset('/favicon.svg')} alt="Harness" width="40" height="40" />
+			<hx-span class="startup-spinner" aria-hidden="true"></hx-span>
+			<hx-span>Loading Harness…</hx-span>
+		</hx-div>
+	</hx-main>
+{:else}
+	<hx-main class="sign-in" data-harness-component="account-sign-in">
+		<hx-section class="sign-in-inner" aria-label="Sign in to Harness">
+			<hx-span class="sign-in-mark" role="img" aria-label="Harness"><BrandMark size={40} /></hx-span
+			>
+			{#if approvalEnded}
+				<hx-p class="error" role="alert">{error}</hx-p>
+				<hx-button type="button" class="back-to-sign-in" disabled={busy} onclick={cancel}>
+					Back to sign in
+				</hx-button>
+			{:else if waiting || deviceStep}
+				{#if deviceStep}
+					<hx-section class="sign-in-step" role="status">
+						{#if stage === 'checking-device'}
+							<hx-p class="waiting">Checking this device…</hx-p>
+						{:else if stage === 'first-device'}
+							<hx-p class="waiting">Secure account setup pending</hx-p>
+							<hx-p class="note">This is the first device on this account.</hx-p>
 						{:else}
-							<hx-p class="note">Open Harness on an approved device to approve this one.</hx-p>
+							<hx-p class="waiting">Waiting for approval</hx-p>
+							{#if verificationCode}
+								<hx-p class="note"
+									>Open Harness on an approved device. Approve only if both codes match.</hx-p
+								>
+								<hx-p class="code verification-code">{verificationCode}</hx-p>
+							{:else}
+								<hx-p class="note">Open Harness on an approved device to approve this one.</hx-p>
+							{/if}
 						{/if}
-					{/if}
-				</hx-section>
-			{:else if code}
-				<hx-p role="status">Enter this code on the Harness Hub.</hx-p>
-				<hx-p class="code">{code}</hx-p>
-				{#if address}<hx-p>{address}</hx-p>{/if}
+					</hx-section>
+				{:else if code}
+					<hx-p role="status">Enter this code on the Harness Hub.</hx-p>
+					<hx-p class="code">{code}</hx-p>
+					{#if address}<hx-p>{address}</hx-p>{/if}
+				{:else}
+					<hx-p class="waiting" role="status">Waiting for Google…</hx-p>
+					<hx-p class="note">Finish signing in in your browser.</hx-p>
+				{/if}
+				<hx-button type="button" disabled={busy} onclick={cancel}>Cancel</hx-button>
+			{:else if status?.configured}
+				<hx-button
+					type="button"
+					class="sign-in-button"
+					disabled={busy}
+					aria-label="Sign in with Google"
+					onclick={() => connect(true)}
+				>
+					<hx-img src={asset('/google-sign-in.svg')} alt="" />
+				</hx-button>
+				<hx-p class="note"
+					>Opens Google in your browser. Use the same account on your phone and computer.</hx-p
+				>
+				<hx-button type="button" class="recovery" disabled={busy} onclick={() => connect(false)}>
+					Use a one-time code
+				</hx-button>
+			{:else if error || status}
+				{#if !error}<hx-p role="alert">Sign-in is unavailable for this build.</hx-p>{/if}
+				<hx-button type="button" disabled={busy} onclick={retry}>Try again</hx-button>
 			{:else}
-				<hx-p class="waiting" role="status">Waiting for Google…</hx-p>
-				<hx-p class="note">Finish signing in in your browser.</hx-p>
+				<hx-p role="status">Checking sign-in…</hx-p>
 			{/if}
-			<hx-button type="button" disabled={busy} onclick={cancel}>Cancel</hx-button>
-		{:else if status?.configured}
-			<hx-button
-				type="button"
-				class="sign-in-button"
-				disabled={busy}
-				aria-label="Sign in with Google"
-				onclick={() => connect(true)}
-			>
-				<hx-img src={asset('/google-sign-in.svg')} alt="" />
-			</hx-button>
-			<hx-p class="note"
-				>Opens Google in your browser. Use the same account on your phone and computer.</hx-p
-			>
-			<hx-button type="button" class="recovery" disabled={busy} onclick={() => connect(false)}>
-				Use a one-time code
-			</hx-button>
-		{:else if error || status}
-			{#if !error}<hx-p role="alert">Sign-in is unavailable for this build.</hx-p>{/if}
-			<hx-button type="button" disabled={busy} onclick={retry}>Try again</hx-button>
-		{:else}
-			<hx-p role="status">Checking sign-in…</hx-p>
-		{/if}
-		{#if error && !approvalEnded}<hx-p class="error" role="alert">{error}</hx-p>{/if}
-	</hx-section>
-</hx-main>
+			{#if error && !approvalEnded}<hx-p class="error" role="alert">{error}</hx-p>{/if}
+		</hx-section>
+	</hx-main>
+{/if}
 
 <style>
 	.sign-in-mark {

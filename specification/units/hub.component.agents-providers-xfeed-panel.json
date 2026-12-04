@@ -1,0 +1,154 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.agents-providers-xfeed-panel",
+	"uid": "u_mapg2fnmdv",
+	"kind": "component",
+	"title": "XfeedPanel",
+	"responsibility": "Displays the Hub X feed reader with source selector buttons, loading/error notices, and fetched post links when mock mode is enabled.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.explorer-ui-explorer-kit-notice",
+			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.shared-primitives-atoms-html-a",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-form",
+			"reports.component.shared-primitives-atoms-html-h1",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/agents-providers/XfeedPanel.svelte"],
+		"symbols": ["XfeedPanel"]
+	},
+	"contract": {
+		"origin": "declared",
+		"primitives": [
+			"reports.component.explorer-ui-explorer-kit-notice",
+			"reports.component.explorer-ui-explorer-kit-pill"
+		],
+		"inputs": [
+			{
+				"name": "XfeedPanel.mock",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether X feed mock mode is enabled; shows an unavailable notice when false."
+			},
+			{
+				"name": "XfeedPanel.snapshot",
+				"type": "XFeedSnapshot",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Latest fetched X feed snapshot with the active source name and list of posts."
+			},
+			{
+				"name": "XfeedPanel.error",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Error message displayed in an alert notice when a feed request fails."
+			}
+		],
+		"outputs": [
+			{
+				"name": "XfeedPanel",
+				"type": "markup",
+				"description": "Markup for the X feed section with source submission form, status/error notices, and post list."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-notice",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-form",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h1",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/agents-providers/XfeedPanel.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/agents-providers/XfeedPanel.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,4 +1,5 @@
 import { captureIosAccountState } from './support/captureIosAccountState';
+import { openHomeProjects } from './support/homeProjects';
 import { expect as baseExpect, test } from '../../../../test/support/browserTest';
 import type { Page } from '@playwright/test';
 import {
@@ -10,27 +11,28 @@ import {
 import { scenarioCapture } from './scenario-capture';
 import scenario from '../../../../specification/scenarios/project-overview-ios-renderer.json' with { type: 'json' };
 import type { ScenarioManifest } from '../../../../src/core/unitTypes';
-
-/** The phone viewport the scenario declares: the only size its screenshots are taken at. */
 const phone = { width: 390, height: 844 };
 const overviewPath = '/api/tracker-overview';
 const expect = baseExpect.configure({ timeout: 25_000 });
 test.setTimeout(90_000);
 
-/** The paired landing page's visible link: the only way the overview is opened in these tests. */
 const overviewLink = (page: Page) =>
 	page.getByRole('link', { name: 'Project Overview', exact: true });
 
-/** Every account request is a read: the paired overview makes no mutation of any kind. */
 async function expectReadsOnly(page: Page) {
 	const calls = await pairedAccountCalls(page);
 	expect(calls.every((call) => call.method === 'GET')).toBe(true);
 	return calls;
 }
 
-/** Opens the overview from the landing page, as Daniel does: the link is shown, then clicked. */
 async function openFromLanding(page: Page) {
 	await page.goto('/');
+	await openPairedOverview(page);
+}
+
+async function openPairedOverview(page: Page) {
+	await expect(page.getByRole('navigation', { name: 'Main tabs', exact: true })).toBeVisible();
+	await openHomeProjects(page);
 	await overviewLink(page).click();
 	await expect(page).toHaveURL(/\/projects$/);
 }
@@ -40,8 +42,7 @@ test('a paired owner opens the overview from the landing link and sees the synth
 }) => {
 	await page.setViewportSize(phone);
 	await pairedPhoneFixture(page, 'owner');
-	await page.goto('/');
-	await overviewLink(page).click();
+	await openFromLanding(page);
 	await expect(page.getByText('fixture-needs', { exact: true }).first()).toBeVisible();
 	await expect(page.getByText('fixture-done', { exact: true }).first()).toBeVisible();
 	await expect(page.getByRole('list', { name: 'Computers' }).getByRole('listitem')).toHaveText([
@@ -84,7 +85,11 @@ test('an unpaired owner can open Tracker overview with the Google account alone'
 }) => {
 	await page.setViewportSize(phone);
 	await pairedPhoneFixture(page, 'unpaired');
-	await openFromLanding(page);
+	await page.goto('/');
+	await expect(page.getByRole('region', { name: 'Computer connection' })).toBeVisible();
+	await expect(overviewLink(page)).toHaveCount(0);
+	await page.goto('/projects');
+	await expect(page).toHaveURL(/\/projects$/);
 	await expect(page.getByText('fixture-needs', { exact: true }).first()).toBeVisible();
 	await expectReadsOnly(page);
 });
@@ -128,7 +133,8 @@ test('iOS opens at Google sign-in before it reads Tracker or projects', async ({
 	await google.click();
 	await setLoginStage(page, 'signed-in');
 	await expect(page).toHaveURL(/\/$/);
-	await overviewLink(page).click();
+	await setPairedState(page, 'online');
+	await openPairedOverview(page);
 	await expect(page.getByText('fixture-needs', { exact: true }).first()).toBeVisible();
 });
 
@@ -158,11 +164,15 @@ test('a revoked computer pairing leaves the signed-in Hub overview available', a
 	await expect(page.getByText('fixture-needs', { exact: true }).first()).toBeVisible();
 	const calls = await expectReadsOnly(page);
 	expect(calls.length).toBe(before);
-	await setPairedState(page, 'offline');
+	await setPairedState(page, 'online');
 	await page.getByRole('link', { name: 'Back to Harness' }).click();
-	const inbox = page.getByRole('link', { name: 'Needs you', exact: true });
+	const account = page.getByRole('button', { name: 'Account', exact: true });
+	await expect(account).toBeVisible();
+	await setPairedState(page, 'offline');
+	await account.click();
+	const inbox = page.getByRole('link', { name: 'Needs you inbox', exact: true });
 	if (process.env.TAKE_SCREENSHOT === 'true') {
-		await expect(page.getByRole('img', { name: 'Harness', exact: true })).toBeVisible();
+		await expect(inbox).toBeVisible();
 		await page.evaluate(() => document.fonts.ready);
 		await page.screenshot({
 			path: `/tmp/harness-ios-inbox-home-${process.env.SCREENSHOT_LABEL}.png`
@@ -195,7 +205,6 @@ test('a denial after the card is shown clears it on focus and captures the denie
 	await pairedPhoneFixture(page, 'denied');
 	await openFromLanding(page);
 	await expect(page.getByText('fixture-needs', { exact: true }).first()).toBeVisible();
-	/** The paired, visible page re-reads on focus; the Hub now denies this owner, so the old card goes. */
 	await page.evaluate(() => window.dispatchEvent(new Event('focus')));
 	await expect(page.getByText('fixture-needs', { exact: true })).toHaveCount(0);
 	await expect(page.getByText('fixture-done', { exact: true })).toHaveCount(0);

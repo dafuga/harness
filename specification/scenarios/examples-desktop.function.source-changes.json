@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-desktop.function.source-changes",
+	"title": "desktop.function.source-changes examples",
+	"kind": "headless",
+	"units": ["desktop.function.source-changes"],
+	"builds": [],
+	"states": [
+		{
+			"id": "returns-no-changes-for-empty-or-identical-snapshots",
+			"title": "Returns no changes for empty or identical snapshots",
+			"coverage": "required"
+		},
+		{
+			"id": "labels-additions-removals-and-modified-files",
+			"title": "Labels additions removals and modified files",
+			"coverage": "required"
+		},
+		{
+			"id": "orders-paths-consistently-with-insertion-order-reversed",
+			"title": "Orders paths consistently with insertion order reversed",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/desktop.function.source-changes.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"returns-no-changes-for-empty-or-identical-snapshots",
+				"labels-additions-removals-and-modified-files",
+				"orders-paths-consistently-with-insertion-order-reversed"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"returns-no-changes-for-empty-or-identical-snapshots",
+				"labels-additions-removals-and-modified-files",
+				"orders-paths-consistently-with-insertion-order-reversed"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"returns-no-changes-for-empty-or-identical-snapshots",
+				"labels-additions-removals-and-modified-files",
+				"orders-paths-consistently-with-insertion-order-reversed"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

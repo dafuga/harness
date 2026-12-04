@@ -4,7 +4,6 @@ import type { CapturePosition, HomeFixture } from './hub-home-fixture.types';
 import { capture, fullDialog } from './hub-home-capture';
 import {
 	cardPanel,
-	headerButton,
 	needCards,
 	planClickThrough,
 	scheduledClickThrough,
@@ -13,6 +12,8 @@ import {
 	widget
 } from './hub-home-click-through';
 import manifest from '../../../../specification/scenarios/hub-home.json' with { type: 'json' };
+import { discussPlan, openTasks, workspaceDialog } from './hub-workspace-fixture';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
 const screens = [
 	{ id: 'quota', title: 'Quota' },
 	{ id: 'plans', title: 'Plans' },
@@ -29,8 +30,11 @@ for (const viewport of manifest.viewports) {
 				browserErrors
 			}) => {
 				await page.setViewportSize({ width: viewport.width, height: viewport.height });
-				await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+				await chooseTheme(page, scheme);
+				await page.emulateMedia({ reducedMotion: 'reduce' });
 				const fixture = await hubHomeFixture(page, mode);
+				if (mode === 'default' && viewport.id === 'phone')
+					fixture.snapshot.plans[0].project = 'Chief of Staff';
 				const path = [viewport.id, scheme, mode] as const;
 				if (mode === 'unavailable')
 					return unavailableHome({ page, baseURL, browserErrors }, fixture, (screen) =>
@@ -38,10 +42,14 @@ for (const viewport of manifest.viewports) {
 					);
 				await page.goto('/');
 				await expect(page).toHaveTitle('Harness · Home');
-				await expect(page.getByRole('heading', { level: 1 })).toHaveText('Home board');
+				await expect(
+					page.getByRole('heading', { level: 1, name: 'Home', exact: true })
+				).toBeVisible();
+				await capture(page, path, 'root');
+				await openTasks(page);
 				await homeState(page, mode);
 				await fit(page, viewport.width);
-				await capture(page, path, 'root');
+				await capture(page, path, 'tasks');
 				const fullMatrix =
 					mode === 'default' || (scheme === 'dark' && ['phone', 'laptop'].includes(viewport.id));
 				if (fullMatrix) await dialogs(page, path, fixture);
@@ -52,6 +60,7 @@ for (const viewport of manifest.viewports) {
 						// The chat checks below count their own messages, not the scheduled run's.
 						fixture.sent.length = 0;
 						await agentChat(page, path, fixture);
+						await openTasks(page);
 						await talk(page, 'Chief of Staff');
 						await optionTap(widget(page), fixture);
 						await page.keyboard.press('Escape');
@@ -60,8 +69,9 @@ for (const viewport of manifest.viewports) {
 				}
 				if (mode === 'loading') {
 					fixture.release();
+					if (fullMatrix) await openTasks(page);
 					await expect(asking(page)).toHaveCount(0);
-					await showColumn(page, 'Blocked');
+					await showColumn(page, 'Needs you');
 					await expect(needCards(page)).toHaveCount(1);
 				}
 			});
@@ -74,13 +84,13 @@ const asking = (page: Page) => page.getByText('Asking your linked Mac for its ta
 /** What the board says while it loads, with nothing to show, and with a question waiting. */
 async function homeState(page: Page, mode: 'default' | 'busy' | 'empty' | 'loading') {
 	if (mode === 'loading') return expect(asking(page)).toBeVisible();
-	await expect(page.getByRole('region', { name: 'Chief of Staff', exact: true })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Agents', exact: true })).toBeVisible();
 	if (mode === 'empty') {
 		await expect(needCards(page)).toHaveCount(0);
 		await expect(page.locator('.hb-column').filter({ hasText: 'Nothing here' })).toHaveCount(4);
 		return;
 	}
-	await showColumn(page, 'Blocked');
+	await showColumn(page, 'Needs you');
 	await expect(needCards(page)).toHaveCount(mode === 'busy' ? 2 : 1);
 	await page.getByRole('button', { name: /^Agents,/ }).click();
 	const dock = page.locator('dialog.hd-panel');
@@ -94,8 +104,8 @@ async function dialogs(page: Page, position: CapturePosition, fixture: HomeFixtu
 		const opener =
 			screen.id === 'quota'
 				? page.getByRole('button', { name: 'Quota details' })
-				: headerButton(page, screen.title);
-		await opener.click();
+				: await workspaceDialog(page, screen.title);
+		if (screen.id === 'quota') await opener.click();
 		const dialog = page.getByRole('dialog', { name: screen.title, exact: true });
 		await expect(dialog).toBeVisible();
 		const bounds = await dialog.boundingBox();
@@ -134,17 +144,8 @@ async function dialogs(page: Page, position: CapturePosition, fixture: HomeFixtu
 }
 
 async function agentChat(page: Page, position: CapturePosition, fixture: HomeFixture) {
-	const entry = headerButton(page, 'Agents');
-	await entry.click();
+	await discussPlan(page, fixture);
 	const dialog = page.getByRole('dialog'); // titled by the agent once the phone chat opens
-	if (fixture.snapshot.overview.status === 'ready')
-		await expect(dialog.getByText(/live sessions? across Tracker/)).toContainText(
-			String(fixture.snapshot.overview.liveSessions)
-		);
-	await dialog
-		.getByRole('button', { name: /Chief of Staff/ })
-		.first()
-		.click();
 	const chat = dialog.getByRole('region', { name: 'Chat with Chief of Staff' });
 	await expect(chat.getByText('Yes, voicemail and carrier-busy passed.')).toBeVisible();
 	await capture(page, position, 'agent-chat');
@@ -166,8 +167,12 @@ async function agentChat(page: Page, position: CapturePosition, fixture: HomeFix
 	]);
 	await dialog.getByRole('button', { name: 'Back to agents' }).click();
 	await expect(chat).toBeHidden();
+	if (fixture.snapshot.overview.status === 'ready')
+		await expect(dialog.getByText(/live sessions? across Tracker/)).toContainText(
+			String(fixture.snapshot.overview.liveSessions)
+		);
 	await page.keyboard.press('Escape');
-	await expect(entry).toBeFocused();
+	await expect(page.getByRole('button', { name: 'Open plans', exact: true })).toBeFocused();
 }
 
 /** Option buttons list the recommended choice first; a deploy ask needs its confirm step. */

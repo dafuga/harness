@@ -5,6 +5,7 @@ import { TrackerLocalApiService } from '../../../src/services/projects-sessions/
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import { trackerAnswerDelivery } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery';
 import { trackerChiefReviewAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerChiefReviewQueue';
+import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 
 let clock = Date.UTC(2026, 10, 26, 12);
 const now = () => ++clock;
@@ -106,4 +107,23 @@ test('a private answer beside a released ask still reaches its session', async (
 		expect.objectContaining({ message: expect.stringContaining(`tracker review ${id}`) }),
 		expect.anything()
 	);
+});
+
+test('an answer on an item whose latest run is finished raises no answer-delivery alert', async () => {
+	await mark('answer', { answer: 'False positive; closed.' }, 'Chief of Staff');
+	database.exec(
+		`CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, item_id TEXT, node TEXT, tmux TEXT,
+		cli TEXT, state TEXT, outcome TEXT, started_at INTEGER, watch_pane TEXT, attempt INTEGER)`
+	);
+	database
+		.prepare(
+			`INSERT INTO runs (item_id, node, tmux, cli, state, outcome, started_at, attempt)
+			VALUES (?, 'fixture-mac', 'auto-worker-r1', 'claude', 'finished', 'done', 1, 1)`
+		)
+		.run(id);
+	clock += 5 * 60_000;
+	const deliver = vi.fn(async () => 'unavailable' as const);
+	const delivery = trackerAnswerDelivery(store, { deliver } as never, now, true);
+	await delivery(new AbortController().signal);
+	expect(Object.values(readWatchdogAlerts(store))).toEqual([]);
 });

@@ -45,14 +45,7 @@ function homeComputer(
 	const reasons = machine.reasons?.flatMap((reason) => homeText(reason, 200) ?? []);
 	const name = homeText(node, 200) ?? '';
 	if (status === 'offline') return { name, status, reasons };
-	const runs = new Map<string, TrackerRunRecord | undefined>(
-		local.map((run) => [runKey(run), run])
-	);
-	for (const ref of remoteRunRefs ?? []) {
-		const key = runKey(ref);
-		const run = known.get(key);
-		if (!run || isActiveHomeRun(run)) runs.set(key, run);
-	}
+	const runs = runsOnComputer(local, known, remoteRunRefs);
 	const sessions = [...runs].flatMap(([key, run]): HomeComputerSession[] => {
 		if (!run) return [];
 		const title = homeText(titles.get(run.item_id), 500);
@@ -66,6 +59,24 @@ function homeComputer(
 		...(utilization && { utilization }),
 		remoteRuns,
 		agentCount: runs.size + (remoteRunRefs ? 0 : (remoteRuns ?? 0)),
+		modelProcessCount: machine.modelProcessCount,
+		testRunnerCount: machine.testRunnerCount,
 		sessions: sessions.slice(0, maxListedSessions)
 	};
+}
+
+function runsOnComputer(
+	local: TrackerRunRecord[],
+	known: ReadonlyMap<string, TrackerRunRecord>,
+	remote: TrackerMachineRecord['remoteRunRefs'] = []
+) {
+	const runs = new Map<string, TrackerRunRecord | undefined>(
+		local.map((run) => [runKey(run), run])
+	);
+	for (const ref of remote) {
+		const key = runKey(ref);
+		const run = known.get(key);
+		if (!run || isActiveHomeRun(run)) runs.set(key, run);
+	}
+	return runs;
 }

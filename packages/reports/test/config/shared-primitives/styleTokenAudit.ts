@@ -29,7 +29,7 @@ export function styleTokenViolations(source: string, path: string): string[] {
 function inspectDeclarations(css: string, path: string, issues: string[]): void {
 	postcss.parse(css).walkDecls((declaration) => {
 		const { prop, value } = declaration;
-		if (path === config.tokenFile) return;
+		if (path === config.tokenFile || path === config.themeFile) return;
 		if (!prop.startsWith('--') && !config.designProperties.test(prop)) return;
 		const remaining = withoutVariables(value);
 		if (prop.startsWith('--hx-') && remaining.trim()) {

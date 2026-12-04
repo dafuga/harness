@@ -1,0 +1,110 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.component.projects-sessions-native-account-menu",
+	"uid": "u_nam3kq7r2d",
+	"kind": "component",
+	"title": "NativeAccountMenu",
+	"responsibility": "Offers the account actions of the Mac and iPhone apps inside the Home header menu.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-a",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/desktop/src/components/projects-sessions/NativeAccountMenu.svelte"],
+		"symbols": ["NativeAccountMenu"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "NativeAccountMenu.surface",
+				"type": "'mac' | 'phone'",
+				"required": true,
+				"description": "Which app shows the menu. Both apps link to the Needs you inbox. The phone also links to Plans and schedule."
+			},
+			{
+				"name": "NativeAccountMenu.devices",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Opens the linked devices on the Mac or the connection to the computer on the iPhone; no such button is shown without it."
+			},
+			{
+				"name": "NativeAccountMenu.openVault",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Opens the native Credential Vault when provided; no Vault button is rendered when omitted."
+			},
+			{
+				"name": "NativeAccountMenu.vaultPending",
+				"type": "number",
+				"required": false,
+				"default": 0,
+				"description": "Number of pending Vault requests shown as a badge on the Vault button when greater than zero."
+			},
+			{
+				"name": "NativeAccountMenu.signOut",
+				"type": "() => void",
+				"required": true,
+				"description": "Signs the account out of this app."
+			}
+		],
+		"outputs": [
+			{
+				"name": "NativeAccountMenu",
+				"type": "markup",
+				"description": "The signed-in line, optional Linked devices or Connection button, Needs you inbox, Plans and schedule on iPhone, Settings, and Sign out."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/components/projects-sessions/NativeAccountMenu.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/components/projects-sessions/NativeAccountMenu.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

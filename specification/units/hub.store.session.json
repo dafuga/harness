@@ -12,7 +12,12 @@
 			"packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
 			"packages/hub/src/lib/stores/projects-sessions/session.svelte.types.ts"
 		],
-		"symbols": ["createSessionStore", "Session", "SessionState", "Session"]
+		"symbols": [
+			"createSessionStore",
+			"Session",
+			"SessionState",
+			"Session"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -71,6 +76,11 @@
 		},
 		{
 			"unit": "hub.model.hub-auth-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-home-snapshot-cache",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -1,0 +1,183 @@
+{
+  "page": "HubListsPage",
+  "board": {
+    "path": "designs/lists/ListsDesktop.html",
+    "blob": "482b61724b6ce8077ab1cf4a032f0d1226d75b50"
+  },
+  "provenance": {
+    "handwrittenPlan": "0e876f9f5509ea84dda6e123c82c801bebf4474b:specification/features/planned/harness-build-lists-index.plan.json",
+    "cropManifest": "0e876f9f5509ea84dda6e123c82c801bebf4474b:specification/evidence/build-plans/lists-index/crops.json",
+    "dataNeeds": "Reviewer-described user-facing data shown on the approved artboard.",
+    "library": "Approved design sheets in designs/lists/canvas.json at 509ba4b81c548300bbe6e6f18ada0dc5884e3c2d. Match a named reusable pattern as a whole; appearing inside a larger pictured component does not establish a standalone library pattern."
+  },
+  "parts": [
+    {
+      "name": "Lists index page",
+      "scope": "main",
+      "description": "Show the scoped list summary above the card grid.",
+      "uses": [
+        "Lists summary",
+        "List grid"
+      ],
+      "rect": {
+        "x": 220,
+        "y": 64,
+        "width": 1220,
+        "height": 836
+      }
+    },
+    {
+      "name": "Lists summary",
+      "scope": "main",
+      "description": "Show list, Home and remaining-item counts beside New list.",
+      "uses": [
+        "New list button"
+      ],
+      "rect": {
+        "x": 252,
+        "y": 88,
+        "width": 1156,
+        "height": 44
+      }
+    },
+    {
+      "name": "List grid",
+      "scope": "main",
+      "description": "Lay out the visible cards in reading order for this scope.",
+      "uses": [
+        "List card"
+      ],
+      "rect": {
+        "x": 252,
+        "y": 156,
+        "width": 1156,
+        "height": 366
+      }
+    },
+    {
+      "name": "List card",
+      "scope": "shared",
+      "description": "Open one list from its title, progress, tags and recent activity.",
+      "uses": [
+        "Card frame",
+        "Section heading",
+        "Progress bar",
+        "Area tag",
+        "Status chip"
+      ],
+      "rect": {
+        "x": 252,
+        "y": 156,
+        "width": 377.328125,
+        "height": 114
+      },
+      "action": "reuse",
+      "library": "List card"
+    },
+    {
+      "name": "Area tag",
+      "scope": "shared",
+      "description": "Show the personal or work area.",
+      "uses": [],
+      "rect": {
+        "x": 269,
+        "y": 234,
+        "width": 74.46875,
+        "height": 18
+      },
+      "action": "build"
+    },
+    {
+      "name": "Card frame",
+      "scope": "shared",
+      "description": "Surround a card and its contents.",
+      "uses": [],
+      "rect": {
+        "x": 641.328125,
+        "y": 156,
+        "width": 377.328125,
+        "height": 114
+      },
+      "action": "build"
+    },
+    {
+      "name": "Section heading",
+      "scope": "shared",
+      "description": "Show a titled section, with an optional count or action.",
+      "uses": [],
+      "rect": {
+        "x": 269,
+        "y": 174,
+        "width": 243.796875,
+        "height": 22
+      },
+      "action": "build"
+    },
+    {
+      "name": "Progress bar",
+      "scope": "shared",
+      "description": "Show the fraction of items completed.",
+      "uses": [],
+      "rect": {
+        "x": 269,
+        "y": 207,
+        "width": 343.328125,
+        "height": 16
+      },
+      "action": "build"
+    },
+    {
+      "name": "Status chip",
+      "scope": "shared",
+      "description": "Show list status or a due label.",
+      "uses": [],
+      "rect": {
+        "x": 520.796875,
+        "y": 175.296875,
+        "width": 65.53125,
+        "height": 19.390625
+      },
+      "action": "build"
+    },
+    {
+      "name": "New list button",
+      "scope": "shared",
+      "description": "Start a new list.",
+      "uses": [],
+      "rect": {
+        "x": 1303.09375,
+        "y": 88,
+        "width": 104.90625,
+        "height": 44
+      },
+      "action": "build"
+    }
+  ],
+  "needs": [
+    {
+      "name": "Lists and their scope",
+      "description": "Show the lists in the current scope with their names and personal or work area."
+    },
+    {
+      "name": "Overview totals",
+      "description": "Count lists, lists shown on Home, and remaining items across the current scope."
+    },
+    {
+      "name": "Per-list progress",
+      "description": "Show completed and total item counts and whether each list is finished."
+    },
+    {
+      "name": "Due dates and urgency",
+      "description": "Show each applicable due date or urgency label."
+    },
+    {
+      "name": "Home visibility",
+      "description": "Show which lists are tracked on Home."
+    },
+    {
+      "name": "Recent list activity",
+      "description": "Show latest changes, person or agent attribution, timing, and new-item indicators."
+    }
+  ],
+  "root": "Lists index page"
+}

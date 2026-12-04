@@ -2,7 +2,8 @@
 import type {
 	TrackerDispatchDecision,
 	TrackerDispatchResult,
-	TrackerDispatchSnapshot
+	TrackerDispatchSnapshot,
+	TrackerRunReceipt
 } from '../../../services/agents-providers/TrackerDispatcherService.types';
 import type {
 	TrackerDispatchCommitRequest,
@@ -10,7 +11,11 @@ import type {
 } from './dispatchCommit.types';
 import { dispatchJournalFields } from './dispatchJournalFields';
 import { recordLaunchEvents } from './dispatchLaunchEvents';
-import { persistDispatchRun } from './dispatchRunRows';
+import type { TrackerPersistenceService } from '../../../services/projects-sessions/TrackerPersistenceService';
+import { legacyUnstarted, persistDispatchRun } from './dispatchRunRows';
+import { TrackerRunReadRepository } from '../TrackerRunReadRepository';
+import type { TrackerListedRun } from '../TrackerRunReadRepository.types';
+import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTypes';
 
 export const dueStartKey = 'due_scheduler_last_grant';
 
@@ -25,6 +30,13 @@ export function commitDecision(
 	return store.commitLocal(() => {
 		const snapshot = read(itemId);
 		const { result, writes } = decide(snapshot);
+		if (result.status === 'start') {
+			const reason = trackerLaunchOverlap(store, itemId, {
+				now: now(),
+				startToken: result.run.auto_token
+			});
+			if (reason) return { result: { status: 'held', reason } };
+		}
 		for (const run of writes?.runs ?? []) persistDispatchRun(store, run, node);
 		recordLaunchEvents(store.database, { snapshot, writes }, now());
 		if (writes?.lastDueStartAt !== undefined)
@@ -49,4 +61,84 @@ function operationFields(
 				...(finished && { area_release: finished.auto_token, area_attempt: finished.attempt })
 			}
 		: undefined;
+}
+
+export function retireLegacyRun(
+	store: TrackerPersistenceService,
+	run: TrackerRunReceipt,
+	now: number
+) {
+	store.commitLocal(() => {
+		store.database
+			.prepare(
+				`UPDATE runs AS r SET state = 'finished', outcome = 'abandoned',
+				failure_reason = 'legacy launch expired before startup', ended_at = ?
+			WHERE r.id = ? AND r.item_id = ? AND r.auto_token = ? AND r.queued_at = ?
+			AND ${legacyUnstarted}
+			AND NOT EXISTS (SELECT 1 FROM meta WHERE k = 'harness_dispatch_run:' || r.id)`
+			)
+			.run(now, run.id, run.item_id, run.auto_token, run.queued_at);
+		return { result: undefined };
+	});
+}
+
+/** Compare linked requests against known runs and order simultaneous pending intents. */
+export function trackerLaunchOverlap(
+	{ database, node }: Pick<TrackerPersistenceService, 'database' | 'node'>,
+	itemId: string,
+	{ now, startToken }: { now: number; startToken?: string }
+) {
+	if (startToken && /#force-[\da-f-]{36}$/.test(startToken)) return undefined;
+	const runs = new TrackerRunReadRepository(database, node);
+	for (const match of launchRelations(database, itemId)) {
+		const history = runs.list({ itemId: match.id });
+		const active = history.find((run) => liveLaunchRun(run, node, now));
+		if (match.id === itemId && reusesLaunch(match, startToken)) continue;
+		if (active)
+			return `Item ${match.id} already has run #${active.id} (${active.state}) on ${active.node}`;
+		if (match.id !== itemId && pendingLaunchBefore(match, history, Boolean(startToken)))
+			return `Item ${match.id} already has a pending launch`;
+	}
+	return undefined;
+}
+
+function reusesLaunch(match: ReturnType<typeof launchRelations>[number], startToken?: string) {
+	return startToken !== undefined || Boolean(match.auto && match.status !== 'done');
+}
+
+export function liveLaunchRun(run: TrackerListedRun, node: string, now: number) {
+	const seenAt = run.resumed_at ?? run.started_at ?? run.queued_at ?? 0;
+	return (
+		run.state !== 'finished' &&
+		run.ended_at == null &&
+		(run.node === node || now - seenAt <= 8 * 60 * 60_000)
+	);
+}
+
+function launchRelations(database: SqliteDatabase, itemId: string) {
+	return database
+		.prepare(
+			`SELECT related.id, related.auto, related.status,
+			coalesce(json_extract(related.clocks, '$.auto'), '') || related.id
+				< coalesce(json_extract(item.clocks, '$.auto'), '') || item.id AS first
+		FROM items item JOIN items related ON related.deleted = 0 AND
+			(related.id = item.id OR (related.parent != '' AND substr(item.id, 1, length(related.parent)) = related.parent)
+			OR (item.parent != '' AND substr(related.id, 1, length(item.parent)) = item.parent))
+		WHERE item.id = ? ORDER BY related.id`
+		)
+		.all(itemId) as { id: string; auto: string | null; status: string | null; first: number }[];
+}
+
+function pendingLaunchBefore(
+	match: ReturnType<typeof launchRelations>[number],
+	history: TrackerListedRun[],
+	dispatching: boolean
+) {
+	return Boolean(
+		match.auto &&
+		match.status !== 'done' &&
+		match.status !== 'ignored' &&
+		(!dispatching || match.first) &&
+		!history.some(({ auto_token }) => auto_token === match.auto)
+	);
 }

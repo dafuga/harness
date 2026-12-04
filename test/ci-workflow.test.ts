@@ -26,7 +26,7 @@ test('code under test runs without write credentials', () => {
 	expect(verify).toMatch(/^permissions:\n {2}contents: read\n/m);
 	expect(verify).not.toMatch(/contents: write|pull_request_target|secrets\./);
 	expect(verify).toContain('persist-credentials: false');
-	expect(verify).toMatch(/branches-ignore:\n\s+- harness-evidence/);
+	expect(verify).toMatch(/push:\n\s+branches: \[main\]/);
 	expect(verify).toContain('pull_request:');
 	expect(verify).toContain('bun run check');
 	expect(verify).toMatch(/verify run --commit/);

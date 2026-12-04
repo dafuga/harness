@@ -15,6 +15,7 @@
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-h3",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section",
 			"reports.component.shared-primitives-atoms-html-small",
@@ -25,7 +26,7 @@
 		"source": [
 			"packages/desktop/src/components/networking-security/remote-phone-panel/RemotePhonePanel.svelte"
 		],
-		"symbols": ["RemotePhonePanel", "RemotePhonePanel.failure"]
+		"symbols": ["RemotePhonePanel", "RemotePhonePanel.failure", "RemotePhonePanel.details"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -43,6 +44,13 @@
 				"default": false,
 				"description": "Optional flag that is false by default. When it is true, the unpaired heading, instructions, reason and setup form, the grant and phone identity lines and the fixture notice are not rendered, while the status title, any detail and the action button still render outside the unpaired state and any store error still renders.",
 				"examples": [false, true]
+			},
+			{
+				"name": "RemotePhonePanel.inline",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "False by default. When true and the phone is online outside compact mode, the status title and the connection details with Disconnect and Sign out show in place, with no chip and no second dialog."
 			}
 		],
 		"outputs": [
@@ -63,6 +71,18 @@
 				"outputs": [
 					{
 						"name": "RemotePhonePanel.failure",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "RemotePhonePanel.details",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "RemotePhonePanel.details",
 						"type": "markup"
 					}
 				],
@@ -114,6 +134,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h3",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -1,6 +1,8 @@
 // @harness-uid u_bl6xl2h4a3
+import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trackerWorkstream';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 
+import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { trackerCosInboxKinds } from './trackerCosInbox';
 
 export const staleDispatchHeartbeatKind = 'stale-dispatch-heartbeat';
@@ -12,13 +14,27 @@ export function isChiefReviewAlert(kind: string): boolean {
 	);
 }
 
-/** @pure Outage and security alerts: sent first, and raised sooner when they cannot be sent. */
+/** @pure Priority operational, outage and security alerts. */
 export function isOutageAlert(kind: string): boolean {
 	return (
 		kind === urgentQueueAlertKind ||
+		kind === urgentWorkstreamAlertKind ||
 		kind === 'chief-review-emergency' ||
 		kind === staleDispatchHeartbeatKind ||
 		trackerCosInboxKinds.has(kind) ||
 		kind.startsWith('credential exposure')
+	);
+}
+
+/** @pure Explicit decision cues in the CoS inbox get a separate, higher-priority batch. */
+export function isCosQuestion({ kind, reason }: TrackerWatchdogAlert): boolean {
+	return (
+		kind === 'chief-review' ||
+		kind === 'chief-review-emergency' ||
+		kind === 'flag-refused' ||
+		(trackerCosInboxKinds.has(kind) &&
+			/\b(?:need your (?:call|decision)|please decide|options\s*(?:[:(]|[A-D](?:[\s/),:]|$)))/i.test(
+				reason
+			))
 	);
 }

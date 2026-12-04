@@ -56,6 +56,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.planning-collaboration-design-command-register-design-edits",
 			"via": "import",
 			"origin": "derived"

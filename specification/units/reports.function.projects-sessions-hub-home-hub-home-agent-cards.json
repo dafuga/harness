@@ -1,0 +1,116 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-home-agent-cards",
+	"uid": "u_unrfdxxkfi",
+	"kind": "function",
+	"title": "hubHomeAgentCards",
+	"responsibility": "Orders the agents for the Home Agents section and writes the count shown beside its heading.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/hubHomeAgentCards.ts"],
+		"symbols": ["chiefId", "orderedAgents", "agentsSummary"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "orderedAgents.agents",
+				"type": "HomeAgent[]",
+				"required": true,
+				"description": "The agents Home lists, in any order."
+			},
+			{
+				"name": "agentsSummary.agents",
+				"type": "HomeAgent[]",
+				"required": true,
+				"description": "The agents Home lists."
+			}
+		],
+		"outputs": [
+			{
+				"name": "chiefId",
+				"type": "unknown",
+				"description": "The agent id of Chief of Staff, which is always listed first."
+			},
+			{
+				"name": "orderedAgents",
+				"type": "HomeAgent[]",
+				"description": "A new list: Chief of Staff first, then agents that need Daniel, working, idle and offline, keeping the given order within each state."
+			},
+			{
+				"name": "agentsSummary",
+				"type": "string",
+				"description": "The total, then how many need Daniel and how many are working, such as \"4 · 1 needs you · 2 working\". Zero counts are left out."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "orderedAgents",
+				"inputs": [
+					{
+						"name": "orderedAgents.agents",
+						"type": "HomeAgent[]",
+						"required": true,
+						"description": "The agents Home lists, in any order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "orderedAgents",
+						"type": "HomeAgent[]",
+						"description": "A new list: Chief of Staff first, then agents that need Daniel, working, idle and offline, keeping the given order within each state."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "agentsSummary",
+				"inputs": [
+					{
+						"name": "agentsSummary.agents",
+						"type": "HomeAgent[]",
+						"required": true,
+						"description": "The agents Home lists."
+					}
+				],
+				"outputs": [
+					{
+						"name": "agentsSummary",
+						"type": "string",
+						"description": "The total, then how many need Daniel and how many are working, such as \"4 · 1 needs you · 2 working\". Zero counts are left out."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubHomeAgentCards.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubHomeAgentCards.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

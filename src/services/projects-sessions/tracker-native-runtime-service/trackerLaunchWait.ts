@@ -8,7 +8,8 @@ import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService
 import { trackerRunnerSample } from './nativeTrackerLinks';
 import {
 	trackerClaudePreferredSince,
-	trackerClaudePreferredUntil
+	trackerClaudePreferredUntil,
+	trackerGeminiPreferredUntil
 } from './trackerProviderPreference';
 import { trackerDueItemPreview } from './readTrackerDuePreview';
 import { trackerTaskTable } from './trackerTaskTable';
@@ -20,6 +21,7 @@ export function trackerItemViews(runtime: TrackerNativeRuntimeService) {
 	return {
 		schedulePreview: (item: TrackerItem) => trackerDueItemPreview(runtime, item),
 		claudePreferredUntil: () => trackerClaudePreferredUntil(runtime.store, runtime.now()),
+		geminiPreferredUntil: () => trackerGeminiPreferredUntil(runtime.store, runtime.now()),
 		taskTable: () => currentTaskTable(runtime),
 		claudePreferredSince: () => trackerClaudePreferredSince(runtime.store, runtime.now()),
 		launchWait: runtime.scheduler && ((item: TrackerItem) => trackerLaunchWait(runtime, item))

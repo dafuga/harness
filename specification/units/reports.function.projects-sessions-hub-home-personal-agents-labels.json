@@ -1,0 +1,64 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-personal-agents-labels",
+	"uid": "u_skvctryox2",
+	"kind": "function",
+	"title": "personalAgents",
+	"responsibility": "Provides fixed option lists and display label maps for personal agent tool kinds and channel platforms.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/personalAgents.labels.ts"
+		],
+		"symbols": ["PERSONAL_TOOL_KINDS", "PERSONAL_TOOL_LABELS", "CHANNEL_PLATFORM_LABELS"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "PERSONAL_TOOL_KINDS",
+				"type": "readonly PersonalToolKind[]",
+				"description": "Ordered list of supported PersonalToolKind identifiers."
+			},
+			{
+				"name": "PERSONAL_TOOL_LABELS",
+				"type": "Readonly<Record<PersonalToolKind, string>>",
+				"description": "Mapping from each PersonalToolKind to its human-readable display label."
+			},
+			{
+				"name": "CHANNEL_PLATFORM_LABELS",
+				"type": "Readonly<Record<ChannelPlatform, string>>",
+				"description": "Mapping from each ChannelPlatform to its human-readable channel label."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/personalAgents.labels.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/personalAgents.labels.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

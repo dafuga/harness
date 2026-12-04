@@ -4,8 +4,8 @@
 	"uid": "u_ycw5bcmp23",
 	"kind": "component",
 	"title": "HubHomeBoardCard",
-	"responsibility": "Owns the HubHomeBoardCard Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows a compact task summary in a Home board column and opens its details from the title.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -16,7 +16,8 @@
 			"reports.component.shared-primitives-atoms-html-li",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-span",
-			"reports.component.shared-primitives-atoms-html-ul"
+			"reports.component.shared-primitives-atoms-html-ul",
+			"reports.component.shared-primitives-linkified-text"
 		]
 	},
 	"owns": {
@@ -26,28 +27,39 @@
 		"symbols": ["HubHomeBoardCard"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeBoardCard.card",
 				"type": "BoardViewCard",
-				"required": true
+				"required": true,
+				"description": "Task, question or finished work summary and its board column."
 			},
 			{
 				"name": "HubHomeBoardCard.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current time in milliseconds used for relative dates and status labels."
 			},
 			{
 				"name": "HubHomeBoardCard.show",
 				"type": "(key: string, trigger: HTMLElement) => void",
-				"required": true
+				"required": true,
+				"description": "Opens the card by its row key and retains its trigger for focus restoration."
+			},
+			{
+				"name": "HubHomeBoardCard.position",
+				"type": "{ index: number; total: number }",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional full-list position for a row in a windowed column."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeBoardCard",
-				"type": "markup"
+				"type": "markup",
+				"description": "List item showing the task title, status and related context."
 			}
 		],
 		"errors": [],
@@ -92,12 +104,27 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.shared-primitives-linkified-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-text",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-waiting",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-ask-options",
 			"via": "import",
 			"origin": "derived"
 		}

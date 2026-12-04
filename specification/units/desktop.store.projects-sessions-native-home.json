@@ -1,0 +1,175 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.store.projects-sessions-native-home",
+	"uid": "u_f7d4pebcre",
+	"kind": "store",
+	"title": "nativeHome",
+	"responsibility": "Owns the nativeHome store unit.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/src/lib/stores/projects-sessions/nativeHome.svelte.ts",
+			"packages/desktop/src/lib/stores/projects-sessions/nativeHome.svelte.types.ts"
+		],
+		"symbols": [
+			"NativeHomeReader",
+			"NativeHomeStore",
+			"createNativeHomeStore",
+			"provideNativeHome",
+			"sharedNativeHome",
+			"NativeHomeReader",
+			"NativeHomeStore"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "createNativeHomeStore.reader",
+				"type": "() => NativeHomeReader",
+				"required": true
+			},
+			{
+				"name": "createNativeHomeStore.accountId",
+				"type": "() => string | undefined",
+				"required": false
+			},
+			{
+				"name": "provideNativeHome.store",
+				"type": "NativeHomeStore",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "createNativeHomeStore",
+				"type": "unknown"
+			},
+			{
+				"name": "provideNativeHome",
+				"type": "NativeHomeStore"
+			},
+			{
+				"name": "sharedNativeHome",
+				"type": "NativeHomeStore | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "createNativeHomeStore",
+				"inputs": [
+					{
+						"name": "createNativeHomeStore.reader",
+						"type": "() => NativeHomeReader",
+						"required": true
+					},
+					{
+						"name": "createNativeHomeStore.accountId",
+						"type": "() => string | undefined",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "createNativeHomeStore",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "provideNativeHome",
+				"inputs": [
+					{
+						"name": "provideNativeHome.store",
+						"type": "NativeHomeStore",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "provideNativeHome",
+						"type": "NativeHomeStore"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sharedNativeHome",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "sharedNativeHome",
+						"type": "NativeHomeStore | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.model.desktop-bridge-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.model.development-tooling-tracker-inbox-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.module.development-tooling-tracker-inbox-follow-tracker-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.service.project-sync",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.store.projects-sessions-desktop-home-reading",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-spec-document-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-realtime-realtime-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/lib/stores/projects-sessions/nativeHome.svelte.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/lib/stores/projects-sessions/nativeHome.svelte.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,4 +1,5 @@
 // @harness-uid u_yz656jlmvp
+import { homeSnapshotCache } from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { BrowserAuth } from '../../../utils/accounts-access/browserAuth';
 import { createBrowserApprovalStore } from './browserApproval.svelte';
 import type { AuthStatus } from '../../../models/accounts-access/HubAuth.types';
@@ -23,10 +24,9 @@ class SessionState {
 		return this.identity;
 	}
 	private setStatus(status: AuthStatus | null) {
-		if (
-			this.identity?.id !== status?.actor?.id ||
-			this.status?.deviceApproval !== status?.deviceApproval
-		)
+		const previous = this.identity?.id;
+		if (previous && previous !== status?.actor?.id) homeSnapshotCache.clear(previous);
+		if (previous !== status?.actor?.id || this.status?.deviceApproval !== status?.deviceApproval)
 			this.deviceApproval.reset();
 		this.status = status;
 	}
@@ -88,9 +88,10 @@ class SessionState {
 		await this.change(() => this.auth.google(credential, csrf));
 	}
 	async signOut() {
+		const approvalAccount = this.status?.deviceApproval && this.identity?.id;
+		this.setStatus(null);
 		await this.change(async () => {
-			const account = this.status?.deviceApproval && this.identity?.id;
-			if (account) await this.deviceApproval.forget(account);
+			if (approvalAccount) await this.deviceApproval.forget(approvalAccount);
 			await this.auth.logout();
 		});
 	}

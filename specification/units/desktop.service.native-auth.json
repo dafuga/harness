@@ -20,11 +20,13 @@
 			"NativeAuthService.status",
 			"NativeAuthService.disconnect",
 			"NativeAuthService.overview",
-			"NativeAuthService.closeDeviceApproval",
-			"NativeAuthService.deviceApproval",
+			"NativeAuthService.homeAskDesign",
+			"NativeAuthService.outgoingDrafts",
 			"AuthOptions",
 			"Pending",
-			"NativeSignInError"
+			"NativeSignInError",
+			"NativeAuthService.closeDeviceApproval",
+			"NativeAuthService.deviceApproval"
 		]
 	},
 	"contract": {
@@ -41,6 +43,17 @@
 				"type": "boolean",
 				"required": false,
 				"default": false
+			},
+			{
+				"name": "NativeAuthService.homeAskDesign.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "NativeAuthService.outgoingDrafts.input",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "The object comes from the local window protocol. The one fixed Hub endpoint validates the fields and exact revision before acting."
 			},
 			{
 				"name": "NativeAuthService.deviceApproval.action",
@@ -254,6 +267,57 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "NativeAuthService.homeAskDesign",
+				"inputs": [
+					{
+						"name": "NativeAuthService.homeAskDesign.id",
+						"type": "string",
+						"required": true,
+						"description": "The 64-character ID of the design listed on the current ask."
+					}
+				],
+				"outputs": [
+					{
+						"name": "NativeAuthService.homeAskDesign",
+						"type": "Promise<DesignCanvasData | null>",
+						"description": "The pinned canvas, or null for a malformed attachment ID or a changed account."
+					}
+				],
+				"errors": [
+					{
+						"name": "HostedFailureValidator",
+						"type": "thrown",
+						"description": "The native session or Hub design request was refused or failed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "NativeAuthService.outgoingDrafts",
+				"inputs": [
+					{
+						"name": "NativeAuthService.outgoingDrafts.input",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "The object comes from the local window protocol. The one fixed Hub endpoint validates the fields and exact revision before acting."
+					}
+				],
+				"outputs": [
+					{
+						"name": "NativeAuthService.outgoingDrafts",
+						"type": "Promise<unknown>"
+					}
+				],
+				"errors": [
+					{
+						"name": "NativeSignInError",
+						"type": "thrown",
+						"description": "The native account or credential generation changed while the outgoing draft request was in flight."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "NativeAuthService.closeDeviceApproval",
 				"inputs": [],
 				"outputs": [
@@ -327,22 +391,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "desktop.model.environment-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "desktop.model.project-context-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "desktop.module.development-tooling-desktop-initialization-mac-device-approval-error",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "desktop.module.development-tooling-desktop-initialization-mac-device-approval-service",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -372,7 +421,37 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.module.projects-sessions-project-overview-project-overview-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-canvas-manifest",
+			"via": "import",
+			"origin": "declared"
+		},
+		{
+			"unit": "desktop.model.environment-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.module.development-tooling-desktop-initialization-mac-device-approval-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.module.development-tooling-desktop-initialization-mac-device-approval-service",
 			"via": "import",
 			"origin": "derived"
 		}

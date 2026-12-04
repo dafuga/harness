@@ -1,0 +1,123 @@
+{
+  "referenceHash": "8c94a1a3c89bac663bbc92c491508d937ac1504516a60fa023257143ee9ea22e",
+  "generatedHash": "19c23c6ee50049971885a3fddc16285d43fa1e67f57af26628e395656895f37e",
+  "parts": [
+    {
+      "reference": "List detail page",
+      "generated": "HubListDetailPage",
+      "reason": "Both denote the entire selected list. The generated root picture includes application chrome."
+    },
+    {
+      "reference": "List item row",
+      "generated": "Open item row",
+      "reason": "Both depict the titled checklist row with completion, ordering and attribution. The generated plan gives done and highlighted variants separate identities."
+    },
+    {
+      "reference": "Progress section",
+      "generated": "Progress card",
+      "reason": "Both group completed and remaining counts with a progress meter."
+    },
+    {
+      "reference": "Tracking section",
+      "generated": "Tracking card",
+      "reason": "Both group Home visibility, due time and reminder settings."
+    },
+    {
+      "reference": "Agents that can add",
+      "generated": "Agents that can add card",
+      "reason": "Both contain membership chips, an add action and the agents’ permissions."
+    },
+    {
+      "reference": "Settings row",
+      "generated": "Tracking setting row",
+      "reason": "Both show a setting label, explanatory line and value in the tracking list."
+    },
+    {
+      "reference": "Add agent button",
+      "generated": "Add an agent button",
+      "reason": "Both open agent selection from the dashed control next to the chips."
+    },
+    {
+      "reference": "Setting toggle",
+      "generated": "Show on Home toggle",
+      "reason": "Both are the switch for the list’s Home visibility."
+    },
+    {
+      "reference": "Add item input",
+      "generated": "Add item field",
+      "reason": "Both accept the item label. The generated plan separates the adjacent submission button."
+    },
+    {
+      "reference": "Card frame",
+      "generated": "Side card",
+      "reason": "Both are the repeated rounded container for sidebar panels."
+    }
+  ],
+  "needs": [
+    {
+      "reference": "List identity and scope",
+      "generated": "List identity and breadcrumb",
+      "reason": "The selected list name identifies which list is open."
+    },
+    {
+      "reference": "List identity and scope",
+      "generated": "List summary meta",
+      "reason": "The subtitle explicitly distinguishes a personal list and access information."
+    },
+    {
+      "reference": "Completion and progress",
+      "generated": "List summary meta",
+      "reason": "The subtitle gives total and remaining item counts."
+    },
+    {
+      "reference": "Completion and progress",
+      "generated": "Progress",
+      "reason": "The value is expressed as completed items out of total."
+    },
+    {
+      "reference": "Recent item activity",
+      "generated": "Progress",
+      "reason": "The supporting progress text includes the actor and time of the last change."
+    },
+    {
+      "reference": "Item text and order",
+      "generated": "Open items (To do)",
+      "reason": "The unfinished-item entries carry their displayed titles."
+    },
+    {
+      "reference": "Recent item activity",
+      "generated": "Open items (To do)",
+      "reason": "The entries include who added each item, its time and the New badge."
+    },
+    {
+      "reference": "Completion and progress",
+      "generated": "Item completion toggle",
+      "reason": "Changing a checkmark moves the item between done and outstanding states and updates counts."
+    },
+    {
+      "reference": "Item text and order",
+      "generated": "Item ordering",
+      "reason": "The per-list sequence of draggable items is retained."
+    },
+    {
+      "reference": "Completion and progress",
+      "generated": "Done items and clearing",
+      "reason": "Completed items and the done count determine the done group."
+    },
+    {
+      "reference": "Home visibility",
+      "generated": "Tracking settings",
+      "reason": "Show on Home is an explicit list setting."
+    },
+    {
+      "reference": "Due date and reminder",
+      "generated": "Tracking settings",
+      "reason": "The tracking description distinguishes the due date from its reminder."
+    },
+    {
+      "reference": "Allowed agents and permissions",
+      "generated": "Agents that can add",
+      "reason": "Membership chips identify permitted agents and the text distinguishes agent and owner actions."
+    }
+  ]
+}

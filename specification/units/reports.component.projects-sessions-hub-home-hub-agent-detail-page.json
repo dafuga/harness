@@ -1,0 +1,299 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-agent-detail-page",
+	"uid": "u_wse4gkase5",
+	"kind": "component",
+	"title": "HubAgentDetailPage",
+	"responsibility": "Renders the detail page for a personal agent with its instructions, followed people, channels, open tasks, and tools.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h1",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-header",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubAgentDetailPage.svelte"
+		],
+		"symbols": [
+			"HubAgentDetailPage",
+			"countLabel",
+			"detailCounts",
+			"summaryLine",
+			"removeChannel",
+			"PRIVACY_NOTE"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubAgentDetailPage.agent",
+				"type": "PersonalAgentDetail",
+				"required": true,
+				"description": "Full personal agent detail model including instructions, follows, channels, tasks, and tools."
+			},
+			{
+				"name": "HubAgentDetailPage.onBack",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback invoked when clicking the Agents breadcrumb to return to the agents list."
+			},
+			{
+				"name": "HubAgentDetailPage.onOpenChat",
+				"type": "(agentId: string) => void",
+				"required": true,
+				"description": "Callback invoked with agent.id when clicking the Open chat primary button."
+			},
+			{
+				"name": "HubAgentDetailPage.onAddTool",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback invoked when clicking Give a tool."
+			},
+			{
+				"name": "HubAgentDetailPage.onAddChannel",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback invoked when clicking Add to channel."
+			},
+			{
+				"name": "HubAgentDetailPage.onRemoveChannel",
+				"type": "(channelId: string) => Promise<void>",
+				"required": true,
+				"description": "Async callback invoked with a channel ID when removing an agent from a channel."
+			},
+			{
+				"name": "HubAgentDetailPage.onConnectTool",
+				"type": "(kind: PersonalToolKind) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional callback invoked with a PersonalToolKind to connect an unconnected tool; disables Connect buttons when omitted. Defaults to undefined."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubAgentDetailPage",
+				"type": "markup",
+				"description": "Detail section markup showing header actions, instructions, followed chips, channel list with removal, open tasks, and tool statuses."
+			},
+			{
+				"name": "countLabel",
+				"type": "string",
+				"description": "Formats a count with its singular or plural noun."
+			},
+			{
+				"name": "detailCounts",
+				"type": "unknown",
+				"description": "Computes counts of followed people, connected tools, channels, and open tasks for an agent."
+			},
+			{
+				"name": "summaryLine",
+				"type": "string",
+				"description": "Builds the header summary string combining people, connected tools, and channel counts."
+			},
+			{
+				"name": "removeChannel",
+				"type": "Promise<boolean>",
+				"description": "Executes onRemoveChannel and returns true on success or false if the promise rejects."
+			},
+			{
+				"name": "PRIVACY_NOTE",
+				"type": "unknown",
+				"description": "Static privacy note explaining that tools read locally and outgoing messages require a Send card."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "countLabel",
+				"inputs": [
+					{
+						"name": "countLabel.count",
+						"type": "number",
+						"required": true,
+						"description": "Numeric count to format."
+					},
+					{
+						"name": "countLabel.one",
+						"type": "string",
+						"required": true,
+						"description": "Singular noun used when count equals 1."
+					},
+					{
+						"name": "countLabel.many",
+						"type": "string",
+						"required": true,
+						"description": "Plural noun used for counts other than 1."
+					}
+				],
+				"outputs": [
+					{
+						"name": "countLabel",
+						"type": "string",
+						"description": "Formatted string in '<count> <noun>' form."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "detailCounts",
+				"inputs": [
+					{
+						"name": "detailCounts.agent",
+						"type": "PersonalAgentDetail",
+						"required": true,
+						"description": "Personal agent detail record."
+					}
+				],
+				"outputs": [
+					{
+						"name": "detailCounts",
+						"type": "unknown",
+						"description": "Object with people, connected tools, channels, and tasks counts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "summaryLine",
+				"inputs": [
+					{
+						"name": "summaryLine.agent",
+						"type": "PersonalAgentDetail",
+						"required": true,
+						"description": "Personal agent detail record."
+					}
+				],
+				"outputs": [
+					{
+						"name": "summaryLine",
+						"type": "string",
+						"description": "Dot-separated summary line for the page header."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "removeChannel",
+				"inputs": [
+					{
+						"name": "removeChannel.channelId",
+						"type": "string",
+						"required": true,
+						"description": "Identifier of the channel to remove."
+					},
+					{
+						"name": "removeChannel.onRemoveChannel",
+						"type": "(channelId: string) => Promise<void>",
+						"required": true,
+						"description": "Async handler performing the channel removal."
+					}
+				],
+				"outputs": [
+					{
+						"name": "removeChannel",
+						"type": "Promise<boolean>",
+						"description": "Resolves to true if removal succeeds, or false if an error is thrown."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h1",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-header",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-labels",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubAgentDetailPage.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubAgentDetailPage.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

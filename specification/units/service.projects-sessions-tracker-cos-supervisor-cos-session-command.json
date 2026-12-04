@@ -1,0 +1,91 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-cos-supervisor-cos-session-command",
+	"uid": "u_vb76kg5wbb",
+	"kind": "service",
+	"title": "cosSessionCommand",
+	"responsibility": "Owns the cosSessionCommand service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/tracker-cos-supervisor/cosSessionCommand.ts"],
+		"symbols": ["cosSessionCommand"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "cosSessionCommand.options",
+				"type": "CosSupervisorOptions",
+				"required": true
+			},
+			{
+				"name": "cosSessionCommand.conversation",
+				"type": "{ mode: CosRestartMode; sessionId: string }",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "cosSessionCommand",
+				"type": "string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "cosSessionCommand",
+				"inputs": [
+					{
+						"name": "cosSessionCommand.options",
+						"type": "CosSupervisorOptions",
+						"required": true
+					},
+					{
+						"name": "cosSessionCommand.conversation",
+						"type": "{ mode: CosRestartMode; sessionId: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosSessionCommand",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-claude-unattended-resume",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-cos-supervisor",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-cos-supervisor/cosSessionCommand.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-cos-supervisor/cosSessionCommand.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

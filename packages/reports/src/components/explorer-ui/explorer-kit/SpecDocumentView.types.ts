@@ -4,7 +4,11 @@ import type {
 	TrackerAttachmentDocument
 } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
 
+import type { DesignCanvasData } from '../../../utils/planning-collaboration/designCanvas.types';
+
+export type SpecAttachmentContent = TrackerAttachmentDocument | { canvas: DesignCanvasData };
+
 /** Each screen fetches documents its own way; null means it is not available there. */
 export type LoadSpecDocument = (
 	attachment: TrackerAttachment
-) => Promise<TrackerAttachmentDocument | null>;
+) => Promise<SpecAttachmentContent | null>;

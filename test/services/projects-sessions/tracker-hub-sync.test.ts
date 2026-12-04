@@ -1,6 +1,7 @@
 import { test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { measureWorkload } from '../../support/measureWorkload';
+import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
 import {
 	auth,
 	expectJson,
@@ -107,7 +108,42 @@ test('authorization covers the method, exact target and raw POST bytes before an
 	expect(store.applyOps).not.toHaveBeenCalled();
 	expect(permitDue).not.toHaveBeenCalled();
 	await expectJson(await hub.handle(pull), 200, pullPage([], 0, 0));
+	await proveScopedNode();
 });
+
+async function proveScopedNode() {
+	const node = 'dcnuc3';
+	const nodeKey = new TrackerSyncAuthService('synthetic dedicated nuc key');
+	const { hub, store } = hubFixture({ nodeAuth: new Map([[node, nodeKey]]) });
+	const pull = signedRequest({ method: 'GET', path: '/sync/pull?since=0', node });
+	await expectJson(await hub.handle(pull), 401, { error: 'unauthorized' });
+	const { method, pathAndQuery } = pull;
+	const authorization = nodeKey.authorizationHeader({ method, pathAndQuery }, timestamp);
+	const otherLabel = new Headers({ authorization, 'x-tracker-node': 'other-spoke' });
+	await expectJson(await hub.handle({ ...pull, headers: otherLabel }), 401, {
+		error: 'unauthorized'
+	});
+	pull.headers.set('authorization', authorization);
+	await expectJson(await hub.handle(pull), 200, pullPage([], 0, 0));
+	const hlc = `001700000000000-000000-${node}`;
+	const own = { ...operation, node, hlc, op_id: hlc };
+	const push = (ops: object[]) => {
+		const text = JSON.stringify({ node, ops });
+		const request = signedRequest({ method: 'POST', path: '/sync/push', text, node });
+		request.headers.set(
+			'authorization',
+			nodeKey.authorizationHeader({ ...request, body: text }, timestamp)
+		);
+		return hub.handle(request);
+	};
+	for (const forged of [operation, { ...own, op_id: operation.op_id }]) {
+		await expectJson(await push([own, forged]), 403, {
+			error: 'operation belongs to another node'
+		});
+	}
+	expect(store.applyOps).not.toHaveBeenCalled();
+	await expectJson(await push([own]), 200, { ok: true, applied: 1, db_id: 'fixture-db', last: 1 });
+}
 
 test('due permission passes the signed payload and reported node to the injected policy', async () => {
 	const permitDue = vi.fn(

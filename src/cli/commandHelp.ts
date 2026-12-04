@@ -10,6 +10,8 @@ export const commandHelp = [
 	},
 	plainHelp('provider', 'Open the installed provider sign-in tools.'),
 	plainHelp('harbor', 'Use Harbor capabilities from its installed CLI and SDK.'),
+	plainHelp('plan', 'Plan a page, component or feature from its approved designs.'),
+	plainHelp('build', 'Design, review and build a page, component or feature.'),
 	plainHelp('benchmark', 'Compare subagents against fixed component contracts.'),
 	plainHelp('resources', 'Shared CPU and memory admission for managed work.'),
 	plainHelp('jobs', 'Record job durations and estimate queued work.'),
@@ -198,6 +200,7 @@ export const commandHelp = [
 		'design [options]'
 	),
 	plainHelp('qa-sync', 'Sync Slack QA threads to issues.', 'qa-sync [options]'),
+	plainHelp('credential', 'Manage Credential Vault requests.', 'credential [options]'),
 	plainHelp(
 		'container-browser',
 		'Run a private browser in a local container.',

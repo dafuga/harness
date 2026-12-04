@@ -11,7 +11,10 @@
 		"source": [
 			"src/services/projects-sessions/TrackerLocalApiService.ts",
 			"src/services/projects-sessions/TrackerLocalApiService.types.ts",
+			"src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.ts",
+			"src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/planChiefReviewStep.ts",
+			"src/services/projects-sessions/tracker-local-api-service/planChiefReviewStep.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/readTrackerChiefReviews.ts",
 			"src/services/projects-sessions/tracker-local-api-service/readTrackerRunEndpoint.ts",
 			"src/services/projects-sessions/tracker-local-api-service/recordCosFlag.ts",
@@ -40,7 +43,11 @@
 			"TrackerLocalApiService.handle",
 			"TrackerLocalApiOptions",
 			"TrackerLocalApiDependencies",
+			"mentionsItemId",
+			"notifyBlockedWaitersOnDone",
+			"BlockedWaiterRow",
 			"planChiefReviewStep",
+			"ReviewStep",
 			"readChiefReviews",
 			"readTrackerItemDetail",
 			"readTrackerRunEndpoint",
@@ -65,11 +72,14 @@
 			"trackerJobResponse",
 			"cosChatTitle",
 			"trackerMessageEndpoint",
+			"storeTrackerPeerMessage",
 			"MessageDependencies",
 			"RequestTarget",
 			"writeTrackerPlanning",
 			"trackerRejectItem",
 			"isTrackerManualLaunch",
+			"isTrackerLaunchCancellation",
+			"guardTrackerLaunchOverlap",
 			"planTrackerManualLaunch",
 			"phoneReplicaResponse",
 			"Respond",
@@ -79,7 +89,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerLocalApiService.constructor.store",
@@ -100,6 +110,31 @@
 			{
 				"name": "TrackerLocalApiService.handle.request",
 				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "mentionsItemId.reason",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "mentionsItemId.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "notifyBlockedWaitersOnDone.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "notifyBlockedWaitersOnDone.done",
+				"type": "{ itemId: string; action: string | undefined; title?: string | null }",
+				"required": true
+			},
+			{
+				"name": "notifyBlockedWaitersOnDone.now",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -369,6 +404,23 @@
 				"required": true
 			},
 			{
+				"name": "storeTrackerPeerMessage.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "storeTrackerPeerMessage.text",
+				"type": "unknown",
+				"required": true,
+				"description": "Text supplied to the peer-alert endpoint.",
+				"unknownReason": "This field comes from untrusted request JSON. The message endpoint validates its type and length before storage."
+			},
+			{
+				"name": "storeTrackerPeerMessage.dependencies",
+				"type": "MessageDependencies",
+				"required": true
+			},
+			{
 				"name": "writeTrackerPlanning.request",
 				"type": "Request",
 				"required": true
@@ -416,6 +468,31 @@
 			{
 				"name": "isTrackerManualLaunch.verb",
 				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "isTrackerLaunchCancellation.verb",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "guardTrackerLaunchOverlap.store",
+				"type": "TrackerLocalApiDependencies[\"store\"]",
+				"required": true
+			},
+			{
+				"name": "guardTrackerLaunchOverlap.options",
+				"type": "TrackerLocalApiDependencies[\"options\"]",
+				"required": true
+			},
+			{
+				"name": "guardTrackerLaunchOverlap.item",
+				"type": "TrackerItemSnapshot",
+				"required": true
+			},
+			{
+				"name": "guardTrackerLaunchOverlap.force",
+				"type": "boolean",
 				"required": true
 			},
 			{
@@ -560,6 +637,10 @@
 				"type": "Promise<{ status: number; body: object } | undefined>"
 			},
 			{
+				"name": "storeTrackerPeerMessage",
+				"type": "unknown"
+			},
+			{
 				"name": "writeTrackerPlanning",
 				"type": "Promise<TrackerItem>"
 			},
@@ -600,6 +681,57 @@
 					{
 						"name": "TrackerLocalApiService.handle",
 						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mentionsItemId",
+				"inputs": [
+					{
+						"name": "mentionsItemId.reason",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "mentionsItemId.itemId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mentionsItemId",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "notifyBlockedWaitersOnDone",
+				"inputs": [
+					{
+						"name": "notifyBlockedWaitersOnDone.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "notifyBlockedWaitersOnDone.done",
+						"type": "{ itemId: string; action: string | undefined; title?: string | null }",
+						"required": true
+					},
+					{
+						"name": "notifyBlockedWaitersOnDone.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "notifyBlockedWaitersOnDone",
+						"type": "number"
 					}
 				],
 				"errors": [],
@@ -1106,6 +1238,36 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "storeTrackerPeerMessage",
+				"inputs": [
+					{
+						"name": "storeTrackerPeerMessage.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "storeTrackerPeerMessage.text",
+						"type": "unknown",
+						"required": true,
+						"description": "Text supplied to the peer-alert endpoint.",
+						"unknownReason": "This field comes from untrusted request JSON. The message endpoint validates its type and length before storage."
+					},
+					{
+						"name": "storeTrackerPeerMessage.dependencies",
+						"type": "MessageDependencies",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "storeTrackerPeerMessage",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "writeTrackerPlanning",
 				"inputs": [
 					{
@@ -1192,7 +1354,58 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isTrackerLaunchCancellation",
+				"inputs": [
+					{
+						"name": "isTrackerLaunchCancellation.verb",
+						"type": "string | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTrackerLaunchCancellation",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "guardTrackerLaunchOverlap",
+				"inputs": [
+					{
+						"name": "guardTrackerLaunchOverlap.store",
+						"type": "TrackerLocalApiDependencies[\"store\"]",
+						"required": true
+					},
+					{
+						"name": "guardTrackerLaunchOverlap.options",
+						"type": "TrackerLocalApiDependencies[\"options\"]",
+						"required": true
+					},
+					{
+						"name": "guardTrackerLaunchOverlap.item",
+						"type": "TrackerItemSnapshot",
+						"required": true
+					},
+					{
+						"name": "guardTrackerLaunchOverlap.force",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "guardTrackerLaunchOverlap",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "planTrackerManualLaunch",
@@ -1429,6 +1642,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-local-api-service-read-tracker-machine-endpoint",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-local-api-service-ready-tracker-review",
 			"via": "import",
 			"origin": "derived"
 		},

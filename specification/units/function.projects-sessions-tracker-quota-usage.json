@@ -1,0 +1,97 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-tracker-quota-usage",
+	"uid": "u_2ccsfmnigz",
+	"kind": "function",
+	"title": "trackerQuotaUsage",
+	"responsibility": "Totals counted transcript usage by model and by task or session for the last hour and the last 24 hours, weighted by API list price.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/utils/projects-sessions/trackerQuotaUsage.ts",
+			"src/utils/projects-sessions/trackerQuotaUsage.types.ts"
+		],
+		"symbols": [
+			"trackerQuotaUsage",
+			"QuotaTokens",
+			"QuotaUsageEvent",
+			"QuotaUsageTotal",
+			"QuotaUsageWindow",
+			"QuotaUsageReading",
+			"FleetQuotaUsageEntry"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerQuotaUsage.events",
+				"type": "readonly QuotaUsageEvent[]",
+				"required": true,
+				"description": "Usage records read from local transcripts, each with its model, time, session and token counts."
+			},
+			{
+				"name": "trackerQuotaUsage.at",
+				"type": "number",
+				"required": true,
+				"description": "The time both rolling windows end, in epoch milliseconds."
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerQuotaUsage",
+				"type": "unknown",
+				"description": "The hour and day windows with per-model and per-consumer totals."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerQuotaUsage",
+				"inputs": [
+					{
+						"name": "trackerQuotaUsage.events",
+						"type": "readonly QuotaUsageEvent[]",
+						"required": true,
+						"description": "Usage records read from local transcripts, each with its model, time, session and token counts."
+					},
+					{
+						"name": "trackerQuotaUsage.at",
+						"type": "number",
+						"required": true,
+						"description": "The time both rolling windows end, in epoch milliseconds."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerQuotaUsage",
+						"type": "unknown",
+						"description": "The hour and day windows with per-model and per-consumer totals."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/trackerQuotaUsage.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/trackerQuotaUsage.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

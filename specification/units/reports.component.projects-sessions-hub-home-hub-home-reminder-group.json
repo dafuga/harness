@@ -4,17 +4,15 @@
 	"uid": "u_nns2urq6tm",
 	"kind": "component",
 	"title": "HubHomeReminderGroup",
-	"responsibility": "Owns the HubHomeReminderGroup Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a labelled reminder group column showing its item count and either a scrollable list of reminders or an empty-state message.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
 			"hub.component.projects-sessions-hub-home-reminder",
-			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h3",
-			"reports.component.shared-primitives-atoms-html-h4",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-section",
 			"reports.component.shared-primitives-atoms-html-span",
@@ -28,33 +26,38 @@
 		"symbols": ["HubHomeReminderGroup"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeReminderGroup.group",
 				"type": "ReminderGroup<HomeReminder>",
-				"required": true
+				"required": true,
+				"description": "Reminder group descriptor containing the group id, label, empty message, and reminder items."
 			},
 			{
 				"name": "HubHomeReminderGroup.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current timestamp in epoch milliseconds passed to each reminder item."
 			},
 			{
 				"name": "HubHomeReminderGroup.send",
 				"type": "SendHomeChat",
-				"required": true
+				"required": true,
+				"description": "Callback to send a reminder action or chat message."
 			},
 			{
 				"name": "HubHomeReminderGroup.receipt",
 				"type": "(id: string) => Promise<HomeChatReceipt>",
-				"required": true
+				"required": true,
+				"description": "Async callback to check the delivery receipt for a sent message by ID."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeReminderGroup",
-				"type": "markup"
+				"type": "markup",
+				"description": "Section column with group heading, count badge, and scrollable reminder list or empty-state paragraph."
 			}
 		],
 		"errors": [],
@@ -74,22 +77,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-button",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-h3",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-html-h4",
 			"via": "import",
 			"origin": "derived"
 		},

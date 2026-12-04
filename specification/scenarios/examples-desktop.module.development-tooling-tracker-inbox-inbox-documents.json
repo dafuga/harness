@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-desktop.module.development-tooling-tracker-inbox-inbox-documents",
+	"title": "desktop.module.development-tooling-tracker-inbox-inbox-documents examples",
+	"kind": "headless",
+	"units": ["desktop.module.development-tooling-tracker-inbox-inbox-documents"],
+	"builds": [],
+	"states": [
+		{
+			"id": "returns-embedded-content-without-reading-the-source",
+			"title": "Returns embedded content without reading the source",
+			"coverage": "required"
+		},
+		{
+			"id": "loads-the-document-for-the-specific-item-and-attachment",
+			"title": "Loads the document for the specific item and attachment",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-null-when-no-document-is-available",
+			"title": "Returns null when no document is available",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/desktop.module.development-tooling-tracker-inbox-inbox-documents.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"returns-embedded-content-without-reading-the-source",
+				"loads-the-document-for-the-specific-item-and-attachment",
+				"returns-null-when-no-document-is-available"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"returns-embedded-content-without-reading-the-source",
+				"loads-the-document-for-the-specific-item-and-attachment",
+				"returns-null-when-no-document-is-available"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"returns-embedded-content-without-reading-the-source",
+				"loads-the-document-for-the-specific-item-and-attachment",
+				"returns-null-when-no-document-is-available"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

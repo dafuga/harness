@@ -63,6 +63,9 @@
 			"planTrackerIntake",
 			"commitTrackerIntake",
 			"trackerEventFields",
+			"buildFlexityIssueHandling",
+			"githubAccountLogin",
+			"isBuildFlexityTester",
 			"readGithubIntakeRecord",
 			"githubCommentEvent",
 			"matchesGithubIssue",
@@ -226,6 +229,21 @@
 				"name": "trackerEventFields.event",
 				"type": "Omit<TrackerAdapterEvent, 'id' | 'time'> & { id?: string }",
 				"required": true
+			},
+			{
+				"name": "githubAccountLogin.login",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isBuildFlexityTester.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isBuildFlexityTester.actor",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "readGithubIntakeRecord.source",
@@ -457,6 +475,18 @@
 			{
 				"name": "trackerEventFields",
 				"type": "Record<string, unknown>"
+			},
+			{
+				"name": "buildFlexityIssueHandling",
+				"type": "unknown"
+			},
+			{
+				"name": "githubAccountLogin",
+				"type": "string"
+			},
+			{
+				"name": "isBuildFlexityTester",
+				"type": "boolean"
 			},
 			{
 				"name": "readGithubIntakeRecord",
@@ -803,6 +833,47 @@
 					{
 						"name": "trackerEventFields",
 						"type": "Record<string, unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "githubAccountLogin",
+				"inputs": [
+					{
+						"name": "githubAccountLogin.login",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "githubAccountLogin",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isBuildFlexityTester",
+				"inputs": [
+					{
+						"name": "isBuildFlexityTester.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "isBuildFlexityTester.actor",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "isBuildFlexityTester",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

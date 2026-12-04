@@ -47,9 +47,10 @@
 	function place() {
 		if (!trigger || !dialog?.open) return;
 		const gutter = Number.parseFloat(getComputedStyle(dialog).getPropertyValue('--hx-space-12'));
+		const safeTop = Number.parseFloat(getComputedStyle(document.body).paddingTop) || 0;
 		const anchor = trigger.getBoundingClientRect();
 		const header = trigger.closest('aside')?.querySelector('header')?.getBoundingClientRect();
-		const ceiling = Math.max(gutter, header?.bottom ?? gutter);
+		const ceiling = Math.max(gutter + safeTop, header?.bottom ?? gutter + safeTop);
 		const above = Math.max(0, anchor.top - ceiling);
 		const below = Math.max(0, innerHeight - gutter - anchor.bottom);
 		const upwards = above >= below;

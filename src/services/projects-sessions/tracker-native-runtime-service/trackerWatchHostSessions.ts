@@ -1,5 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
 import { trackerStoredSchedulingHold } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerDispatcherService } from '../../agents-providers/TrackerDispatcherService';
 import { finishReportedRuns } from './trackerFinalReports';
@@ -17,6 +19,7 @@ import {
 	watchdogSnapshot
 } from './trackerHostWatchdogState';
 import { adoptTrackerHandLaunches } from './trackerObservedRuns';
+import { watchCodexRateLimits } from './trackerCodexRateLimits';
 import { trackerContextHandoffs } from './trackerContextHandoff';
 import { sampleTrackerContexts } from './trackerWatchdogContext';
 import { recoveryPollInterval, sessionHealthInterval } from './trackerSessionHealth';
@@ -53,9 +56,13 @@ async function scanHostSessions(
 	const inventory = await hosts.driver.scan(signal);
 	signal.throwIfAborted();
 	if (!inventory) return new Set<string>();
-	const panes = await sampleTrackerContexts(inventory, options.roots ?? [], signal);
+	const roots = options.roots?.length
+		? [...options.roots, join(homedir(), '.gemini', 'antigravity-cli', 'brain')]
+		: [];
+	const panes = await sampleTrackerContexts(inventory, roots, signal);
 	const rows = options.readItems();
 	const now = options.now();
+	await sampleCodexRateLimits(hosts.store, options, now, signal);
 	finishObservedRuns(
 		hosts.store,
 		new WatchdogIdleService().plan(watchdogSnapshot(hosts.store, rows, panes, now)).abandonRunIds,
@@ -157,6 +164,18 @@ async function settleSessions(
 		signal
 	);
 	return new Set([...handoffs, ...reported]);
+}
+
+function sampleCodexRateLimits(
+	store: WatchdogSessionHost['store'],
+	options: WatchdogSessionScan,
+	now: number,
+	signal: AbortSignal
+) {
+	const logRoots = options.roots?.length ? options.roots : undefined;
+	return watchCodexRateLimits(store, { now, ...(logRoots && { logRoots }), signal }).catch(
+		() => {}
+	);
 }
 
 function idleWatchdogItem(item: TrackerItem | undefined, now: number): boolean {

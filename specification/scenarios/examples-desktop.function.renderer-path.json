@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-desktop.function.renderer-path",
+	"title": "desktop.function.renderer-path examples",
+	"kind": "headless",
+	"units": ["desktop.function.renderer-path"],
+	"builds": [],
+	"states": [
+		{
+			"id": "gives-a-default-route-outside-the-harness-branch-path",
+			"title": "Gives a default route outside the Harness branch path",
+			"coverage": "required"
+		},
+		{
+			"id": "decodes-branch-and-entity-names-in-a-branch-path",
+			"title": "Decodes branch and entity names in a branch path",
+			"coverage": "required"
+		},
+		{
+			"id": "reads-an-optional-pinned-commit-and-category",
+			"title": "Reads an optional pinned commit and category",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/desktop.function.renderer-path.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"gives-a-default-route-outside-the-harness-branch-path",
+				"decodes-branch-and-entity-names-in-a-branch-path",
+				"reads-an-optional-pinned-commit-and-category"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"gives-a-default-route-outside-the-harness-branch-path",
+				"decodes-branch-and-entity-names-in-a-branch-path",
+				"reads-an-optional-pinned-commit-and-category"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"gives-a-default-route-outside-the-harness-branch-path",
+				"decodes-branch-and-entity-names-in-a-branch-path",
+				"reads-an-optional-pinned-commit-and-category"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

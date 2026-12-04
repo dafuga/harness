@@ -41,6 +41,9 @@
 	--hx-color-text-supporting: #cbd5e1;
 	--hx-color-text-muted: #8fa1b8;
 	--hx-color-border-strong: #2c4259;
+	--hx-color-personal-accent-text: #14120e;
+	--hx-color-personal-primary-text: #fff;
+	--hx-color-personal-sheet-scrim: rgba(0, 0, 0, 0.35);
 	/* Typography and spacing: the choices to read, then the scale each one is drawn from. */
 	--hx-font-family-body:
 		Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -53,16 +56,23 @@
 	--hx-type-size-xs: 0.75rem;
 	--hx-type-size-compact: 0.8125rem;
 	--hx-type-size-sm: 0.875rem;
+	--hx-type-size-md: 0.9375rem;
 	--hx-type-size-base: 1rem;
 	--hx-type-size-lg: 1.125rem;
 	--hx-type-size-xl: 1.25rem;
 	--hx-type-size-2xl: 1.5rem;
+	--hx-type-size-stat: 1.75rem;
 	--hx-type-size-3xl: 2rem;
 	--hx-type-size-4xl: 2.5rem;
 	--hx-type-size-title: clamp(1.875rem, 3.6vw, 2.75rem);
 	--hx-type-size-display: clamp(2rem, 4vw, 3.5rem);
 	--hx-type-size-inline: 0.9em;
 	--hx-type-size-nav: clamp(var(--hx-type-size-sm), 2vw, var(--hx-type-size-base));
+	--hx-type-size-chess-heading: clamp(1.25rem, 3.4vw, 2.25rem);
+	--hx-type-size-chess-piece: clamp(1.25rem, 6vw, 2rem);
+	--hx-type-size-personal-caption: 0.8rem;
+	--hx-type-size-personal-row: 0.95rem;
+	--hx-type-size-tab-label: 10px;
 	--hx-style-weight-regular: 400;
 	--hx-style-weight-medium: 500;
 	--hx-style-weight-semibold: 600;
@@ -70,13 +80,19 @@
 	--hx-style-font-normal: normal;
 	--hx-style-font-italic: italic;
 	--hx-style-leading-none: 1;
+	--hx-style-leading-dense: 1.1;
 	--hx-style-leading-tight: 1.2;
 	--hx-style-leading-snug: 1.4;
 	--hx-style-leading-normal: 1.5;
 	--hx-style-leading-relaxed: 1.75;
+	--hx-style-leading-compact: 1.25;
+	--hx-style-leading-copy: 1.45;
+	--hx-style-leading-label: 16px;
+	--hx-style-leading-tab: 20px;
 	--hx-style-tracking-tight: -0.02em;
 	--hx-style-tracking-normal: normal;
 	--hx-style-tracking-wide: 0.04em;
+	--hx-style-tracking-label: 0.08em;
 	--hx-style-tracking-caps: 0.1em;
 	--hx-style-tracking-code: 0.15em;
 	--hx-style-numeric-tabular: tabular-nums;
@@ -138,6 +154,7 @@
 	--hx-radius-small: 8px;
 	--hx-radius: 10px;
 	--hx-radius-large: 12px;
+	--hx-radius-sheet: 14px;
 	--hx-radius-xlarge: 16px;
 	--hx-radius-pill: 999px;
 	--hx-radius-round: 50%;
@@ -158,9 +175,11 @@
 	--hx-opacity-disabled: 0.45;
 	--hx-opacity-half: 0.5;
 	--hx-opacity-dim: 0.55;
+	--hx-opacity-outgoing-muted: 0.56;
 	--hx-opacity-secondary: 0.75;
 	--hx-opacity-full: 1;
 	--hx-motion-fast: 0.15s;
+	--hx-motion-rise: 180ms;
 	--hx-motion-reveal: 0.2s;
 	--hx-motion-stagger: 0.3s;
 	--hx-motion-collapse: 320ms;
@@ -173,11 +192,14 @@
 	--hx-layer-behind: -1;
 	--hx-layer-raised: 1;
 	--hx-layer-raised-top: 2;
+	--hx-layer-tabbar: 10;
 	--hx-layer-dropdown: 20;
 	--hx-layer-sticky: 30;
 	--hx-layer-floating: 35;
 	--hx-layer-popover: 40;
+	--hx-layer-remote-tabbar: 45;
 	--hx-layer-overlay: 50;
+	--hx-layer-sheet-scrim: 55;
 	--hx-layer-fullscreen: 60;
 	--hx-gutter: clamp(16px, 2.2vw, 28px);
 	--hx-nav-gap: clamp(10px, 1.1vw, 22px);
@@ -185,6 +207,9 @@
 	--hx-layout-contract-example: 16rem;
 	--hx-layout-dialog-offset: min(12vh, 96px);
 	--hx-layout-chat-bubble: 54px;
+	--hx-layout-personal-tabbar: 60px;
+	--hx-layout-remote-tabbar: 74px;
+	--hx-layout-personal-sheet-clearance: 84px;
 	--hx-layout-bar-clearance: 124px;
 	--hx-layout-bar-clearance-wrapped: 170px;
 	--hx-layout-bar-clearance-stacked: 220px;

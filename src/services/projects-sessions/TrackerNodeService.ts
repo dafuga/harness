@@ -1,4 +1,5 @@
 // @harness-uid u_gvqtr5mdwv
+import { trackerFailureCause } from '../../utils/projects-sessions/trackerFailureCause';
 import { openSqlite } from '../../adapters/development-tooling/openSqlite';
 import { tryAcquireTrackerSqliteLease } from '../../adapters/projects-sessions/TrackerAdapterLeaseAdapter';
 import { TrackerNativeRuntimeService } from './TrackerNativeRuntimeService';
@@ -36,7 +37,10 @@ export class TrackerNodeService {
 			owner.database = openSqlite(config.database);
 			owner.runtime = new TrackerNativeRuntimeService(owner.database, options);
 			owner.supervisor = new TrackerSupervisorService(owner.runtime, {
-				onError: (name) => console.error(`tracker: ${name} tick failed`)
+				onError: (name, error) =>
+					console.error(
+						`tracker: ${new Date().toISOString()} ${name} tick failed: ${trackerFailureCause(error)}`
+					)
 			});
 			owner.workers = owner.supervisor.run(owner.lifetime);
 			return {

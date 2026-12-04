@@ -12,6 +12,7 @@ import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-ov
 import { etaFor } from '$reports/components/projects-sessions/project-overview/projectOverviewPresentation';
 import type { OverviewItem } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 import { when } from './hubHomeTime';
+export { relativeWhen } from './hubHomeTime';
 
 export const sections = {
 	agents: { title: 'Agents', noun: 'agents' },
@@ -39,10 +40,15 @@ export const planLabels: Record<HomePlanState, string> = {
 };
 export const planStates = Object.keys(planLabels) as HomePlanState[];
 
-export const providerNames = { claude: 'Claude Code', codex: 'Codex' } as const;
+export const providerNames = {
+	claude: 'Claude Code',
+	codex: 'Codex',
+	gemini: 'Google Antigravity'
+} as const;
 export const usageLinks = {
 	claude: 'https://claude.ai/settings/usage',
-	codex: 'https://chatgpt.com/codex/settings/usage'
+	codex: 'https://chatgpt.com/codex/settings/usage',
+	gemini: 'https://antigravity.google/docs/cli/commands/usage'
 } as const;
 
 export function count(value: number, singular: string, plural: string = `${singular}s`) {
@@ -146,6 +152,14 @@ export function missingQuotaProviders(subscriptions: HomeSubscription[]): string
 		.map((provider) => providerNames[provider]);
 }
 
+export function quotaProvidersFor(
+	subscriptions: HomeSubscription[]
+): HomeSubscription['provider'][] {
+	const providers: HomeSubscription['provider'][] = ['claude', 'codex'];
+	if (subscriptions.some(({ provider }) => provider === 'gemini')) providers.push('gemini');
+	return providers;
+}
+
 export function warningLabel(limit: HomeLimit) {
 	if (limit.left <= 0) return 'Out of quota';
 	return warningFor(limit.left) === 'critical' ? 'Almost out' : 'Low';
@@ -172,14 +186,6 @@ export function summaryLine(work: ReturnType<typeof soonestWork>, scheduled: num
 	if (!work.length && !scheduled) return 'No tasks or scheduled runs yet.';
 	const projectCount = new Set(work.map((item) => item.project)).size;
 	return `${count(work.length, 'task')} in progress across ${count(projectCount, 'project')} · ${count(scheduled, 'scheduled run')}`;
-}
-
-export function relativeWhen(time: string, now: number) {
-	const minutes = Math.max(0, Math.round((now - Date.parse(time)) / 60000));
-	if (minutes < 1) return 'just now';
-	if (minutes < 60) return `${minutes}m ago`;
-	if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
-	return when(time);
 }
 
 export function workEta(item: OverviewItem, now: number) {

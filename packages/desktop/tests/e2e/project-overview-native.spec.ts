@@ -1,3 +1,5 @@
+import { openHomeProjects } from './support/homeProjects';
+import { tasks } from './app-board-fixture';
 import { expect as baseExpect, test } from '../../../../test/support/browserTest';
 import {
 	captureOverview,
@@ -23,28 +25,19 @@ test('the desktop landing reaches the overview, which shows the synthetic states
 }) => {
 	await fakeOverviewBridge(page, 'ready', overviewHomeSnapshot);
 	await page.goto('/');
-	const priority = page.getByRole('region', { name: 'Quota', exact: true });
-	const live = page.getByRole('region', { name: 'Live overview' });
-	await expect(live).toBeVisible();
-	expect((await live.boundingBox())!.y).toBeGreaterThan((await priority.boundingBox())!.y);
-	await live.getByText('fixture-active', { exact: true }).click();
-	const job = live.getByRole('button', { name: 'Synthetic live item', exact: true });
-	await expect(job).toContainText('Running');
-	await expect(job).toContainText('fixture-model');
-	await expect
-		.poll(async () => {
-			const card = (await job.boundingBox())!;
-			const section = (await live.boundingBox())!;
-			return card.y + card.height <= section.y + section.height;
-		})
-		.toBe(true);
-	await live.scrollIntoViewIfNeeded();
-	await captureOverview(page, 'mac-home-live-grid');
+	await tasks(page, 'mac').click();
+	const progress = page.getByRole('region', { name: 'In progress', exact: true });
+	const card = progress.locator('.hb-card');
+	await expect(card).toContainText('fixture-active');
+	await expect(card).toContainText('fixture-model');
+	await captureOverview(page, 'mac-tasks-live-grid');
+	const job = card.getByRole('button', { name: 'Synthetic live item', exact: true });
 	await job.click();
-	const detail = page.getByRole('dialog', { name: 'Job details' });
+	const detail = page.getByRole('dialog', { name: 'Synthetic live item', exact: true });
 	await expect(detail).toContainText('Synthetic milestone');
-	await detail.getByRole('button', { name: 'Close' }).click();
+	await detail.getByRole('button', { name: 'Close viewer', exact: true }).click();
 	await expect(job).toBeFocused();
+	await openHomeProjects(page);
 	await page.getByRole('link', { name: 'Project Overview', exact: true }).click();
 	await expect(page).toHaveURL(/\/projects$/);
 	await expect(page.getByText('fixture-needs', { exact: true }).first()).toBeVisible();

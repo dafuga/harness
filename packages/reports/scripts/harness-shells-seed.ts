@@ -36,18 +36,23 @@ export async function seedShells(
 ): Promise<Record<'framed' | 'framedBaseline' | 'shelled' | 'shellRetained', string>> {
 	await repo.git(['checkout', '-q', '-b', shellsBranch, from]);
 	await repo.write(file, frame('Titles'));
+	await repo.write(
+		'src/models/AcceptancePayload.ts',
+		[
+			'/** Stores a title payload in the synthetic Explorer history. */',
+			'export class AcceptancePayload {',
+			"\tstatic readonly definition = { table: 'payloads', fields: { id: { type: 'string' } } };",
+			'}',
+			''
+		].join('\n')
+	);
 	await repo.harness(['units', 'index', '--write']);
 	await explain(repo, 'Adds a frame that puts the title list under a heading.');
 	const framed = await repo.commit('feat: add a frame around the title list');
 	const unlimited = await verified(repo);
-	await repo.harness([
-		'budget',
-		'establish',
-		shellUnit,
-		'--record',
-		unlimited.record.id,
-		...reviewer
-	]);
+	for (const unit of [shellUnit, 'model.acceptance-payload']) {
+		await repo.harness(['budget', 'establish', unit, '--record', unlimited.record.id, ...reviewer]);
+	}
 	const framedBaseline = await repo.commit('chore: baseline for the title frame');
 	await verified(repo);
 	// Only the declared kind changes; reindexing keeps it, with the id, the source and the budget.

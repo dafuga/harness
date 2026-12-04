@@ -1,0 +1,415 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-reply-tasks",
+	"uid": "u_sg3zuxiaot",
+	"kind": "function",
+	"title": "hubReplyTasks",
+	"responsibility": "Formats, pairs, scopes, and summarizes reply tasks with their outgoing drafts for Hub list cards and detail panels.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubReplyTasks.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/hubReplyTasks.types.ts"
+		],
+		"symbols": [
+			"replyListMaxLines",
+			"replyListMaxChars",
+			"replyHelperCopy",
+			"replyAreaLabels",
+			"replyBodyFits",
+			"replyListSummary",
+			"replyTaskColumn",
+			"pairReplyTasks",
+			"scopedReplyPairs",
+			"replyAreaTag",
+			"replyChatLabel",
+			"openReplyChat",
+			"HubReplyArea",
+			"HubReplyScope",
+			"HubReplyAgent",
+			"HubReplyReceived",
+			"HubReplyHistoryEntry",
+			"HubReplyTask",
+			"ReplyListSummary",
+			"ReplyTaskColumn",
+			"ReplyTaskState",
+			"ReplyTaskPair"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "replyBodyFits.body",
+				"type": "string",
+				"required": true,
+				"description": "Draft message body text to check against the list card line and character limits."
+			},
+			{
+				"name": "replyListSummary.task",
+				"type": "HubReplyTask",
+				"required": true,
+				"description": "Reply task providing the card title."
+			},
+			{
+				"name": "replyListSummary.draft",
+				"type": "HomeOutgoingDraft",
+				"required": true,
+				"description": "Outgoing draft providing the body, status, delivery state, and sendability."
+			},
+			{
+				"name": "replyTaskColumn.task",
+				"type": "HubReplyTask",
+				"required": true,
+				"description": "Reply task supplying the task identifier."
+			},
+			{
+				"name": "replyTaskColumn.draft",
+				"type": "HomeOutgoingDraft",
+				"required": true,
+				"description": "Outgoing draft whose status determines whether the task sits in 'needs' or 'done'."
+			},
+			{
+				"name": "pairReplyTasks.tasks",
+				"type": "readonly HubReplyTask[]",
+				"required": true,
+				"description": "List of reply tasks to match with drafts by id."
+			},
+			{
+				"name": "pairReplyTasks.drafts",
+				"type": "readonly HomeOutgoingDraft[]",
+				"required": true,
+				"description": "List of outgoing drafts indexed by id."
+			},
+			{
+				"name": "scopedReplyPairs.pairs",
+				"type": "readonly ReplyTaskPair[]",
+				"required": true,
+				"description": "Paired reply task and draft items to filter."
+			},
+			{
+				"name": "scopedReplyPairs.scope",
+				"type": "HubReplyScope",
+				"required": true,
+				"description": "Active board scope ('work', 'personal', or 'both')."
+			},
+			{
+				"name": "replyAreaTag.task",
+				"type": "HubReplyTask",
+				"required": true,
+				"description": "Reply task whose area label may be displayed."
+			},
+			{
+				"name": "replyAreaTag.scope",
+				"type": "HubReplyScope",
+				"required": true,
+				"description": "Active board scope; area tags are only shown when scope is 'both'."
+			},
+			{
+				"name": "replyChatLabel.task",
+				"type": "HubReplyTask",
+				"required": true,
+				"description": "Reply task whose agent label is interpolated into the chat button text."
+			},
+			{
+				"name": "openReplyChat.task",
+				"type": "HubReplyTask",
+				"required": true,
+				"description": "Reply task identifying the target agent."
+			},
+			{
+				"name": "openReplyChat.onOpenChat",
+				"type": "(agentId: string) => void",
+				"required": true,
+				"description": "Callback invoked with the task's agent id."
+			}
+		],
+		"outputs": [
+			{
+				"name": "replyListMaxLines",
+				"type": "unknown",
+				"description": "Maximum number of lines (3) allowed in a list card preview for quick send."
+			},
+			{
+				"name": "replyListMaxChars",
+				"type": "unknown",
+				"description": "Maximum character length (180) allowed in a list card preview for quick send."
+			},
+			{
+				"name": "replyHelperCopy",
+				"type": "unknown",
+				"description": "Helper copy explaining that nothing is sent until Send is tapped."
+			},
+			{
+				"name": "replyAreaLabels",
+				"type": "Record<HubReplyArea, string>",
+				"description": "Display labels mapping HubReplyArea ('work', 'personal') to capitalized text."
+			},
+			{
+				"name": "replyBodyFits",
+				"type": "boolean",
+				"description": "True when the body is at most 3 lines and 180 characters."
+			},
+			{
+				"name": "replyListSummary",
+				"type": "ReplyListSummary",
+				"description": "List card summary with title, possibly truncated preview, quick-send flag, and status chip."
+			},
+			{
+				"name": "replyTaskColumn",
+				"type": "ReplyTaskState",
+				"description": "Task column placement ('needs' or 'done') and status label."
+			},
+			{
+				"name": "pairReplyTasks",
+				"type": "ReplyTaskPair[]",
+				"description": "Array of task and draft pairs for tasks that have a matching draft."
+			},
+			{
+				"name": "scopedReplyPairs",
+				"type": "ReplyTaskPair[]",
+				"description": "Filtered array of reply pairs matching the active scope."
+			},
+			{
+				"name": "replyAreaTag",
+				"type": "string | undefined",
+				"description": "Area display label when scope is 'both', or undefined."
+			},
+			{
+				"name": "replyChatLabel",
+				"type": "string",
+				"description": "Button label directing the user to open the agent's conversation."
+			},
+			{
+				"name": "openReplyChat",
+				"type": "void",
+				"description": "Invokes onOpenChat with the reply task's agent id and returns void."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "replyBodyFits",
+				"inputs": [
+					{
+						"name": "replyBodyFits.body",
+						"type": "string",
+						"required": true,
+						"description": "Draft message body text to check against the list card line and character limits."
+					}
+				],
+				"outputs": [
+					{
+						"name": "replyBodyFits",
+						"type": "boolean",
+						"description": "True when the body is at most 3 lines and 180 characters."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "replyListSummary",
+				"inputs": [
+					{
+						"name": "replyListSummary.task",
+						"type": "HubReplyTask",
+						"required": true,
+						"description": "Reply task providing the card title."
+					},
+					{
+						"name": "replyListSummary.draft",
+						"type": "HomeOutgoingDraft",
+						"required": true,
+						"description": "Outgoing draft providing the body, status, delivery state, and sendability."
+					}
+				],
+				"outputs": [
+					{
+						"name": "replyListSummary",
+						"type": "ReplyListSummary",
+						"description": "List card summary with title, possibly truncated preview, quick-send flag, and status chip."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "replyTaskColumn",
+				"inputs": [
+					{
+						"name": "replyTaskColumn.task",
+						"type": "HubReplyTask",
+						"required": true,
+						"description": "Reply task supplying the task identifier."
+					},
+					{
+						"name": "replyTaskColumn.draft",
+						"type": "HomeOutgoingDraft",
+						"required": true,
+						"description": "Outgoing draft whose status determines whether the task sits in 'needs' or 'done'."
+					}
+				],
+				"outputs": [
+					{
+						"name": "replyTaskColumn",
+						"type": "ReplyTaskState",
+						"description": "Task column placement ('needs' or 'done') and status label."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "pairReplyTasks",
+				"inputs": [
+					{
+						"name": "pairReplyTasks.tasks",
+						"type": "readonly HubReplyTask[]",
+						"required": true,
+						"description": "List of reply tasks to match with drafts by id."
+					},
+					{
+						"name": "pairReplyTasks.drafts",
+						"type": "readonly HomeOutgoingDraft[]",
+						"required": true,
+						"description": "List of outgoing drafts indexed by id."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pairReplyTasks",
+						"type": "ReplyTaskPair[]",
+						"description": "Array of task and draft pairs for tasks that have a matching draft."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "scopedReplyPairs",
+				"inputs": [
+					{
+						"name": "scopedReplyPairs.pairs",
+						"type": "readonly ReplyTaskPair[]",
+						"required": true,
+						"description": "Paired reply task and draft items to filter."
+					},
+					{
+						"name": "scopedReplyPairs.scope",
+						"type": "HubReplyScope",
+						"required": true,
+						"description": "Active board scope ('work', 'personal', or 'both')."
+					}
+				],
+				"outputs": [
+					{
+						"name": "scopedReplyPairs",
+						"type": "ReplyTaskPair[]",
+						"description": "Filtered array of reply pairs matching the active scope."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "replyAreaTag",
+				"inputs": [
+					{
+						"name": "replyAreaTag.task",
+						"type": "HubReplyTask",
+						"required": true,
+						"description": "Reply task whose area label may be displayed."
+					},
+					{
+						"name": "replyAreaTag.scope",
+						"type": "HubReplyScope",
+						"required": true,
+						"description": "Active board scope; area tags are only shown when scope is 'both'."
+					}
+				],
+				"outputs": [
+					{
+						"name": "replyAreaTag",
+						"type": "string | undefined",
+						"description": "Area display label when scope is 'both', or undefined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "replyChatLabel",
+				"inputs": [
+					{
+						"name": "replyChatLabel.task",
+						"type": "HubReplyTask",
+						"required": true,
+						"description": "Reply task whose agent label is interpolated into the chat button text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "replyChatLabel",
+						"type": "string",
+						"description": "Button label directing the user to open the agent's conversation."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "openReplyChat",
+				"inputs": [
+					{
+						"name": "openReplyChat.task",
+						"type": "HubReplyTask",
+						"required": true,
+						"description": "Reply task identifying the target agent."
+					},
+					{
+						"name": "openReplyChat.onOpenChat",
+						"type": "(agentId: string) => void",
+						"required": true,
+						"description": "Callback invoked with the task's agent id."
+					}
+				],
+				"outputs": [
+					{
+						"name": "openReplyChat",
+						"type": "void",
+						"description": "Invokes onOpenChat with the reply task's agent id and returns void."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubReplyTasks.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubReplyTasks.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

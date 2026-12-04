@@ -1,8 +1,8 @@
 // @harness-uid u_ad4mokrbuh
 import type { StartColumnId, StartColumnInput } from './hubColumnStart.types';
 
-const COLUMN_IDS: readonly StartColumnId[] = ['todo', 'progress', 'blocked', 'done'];
-const OPEN_ORDER: readonly StartColumnId[] = ['progress', 'blocked', 'todo', 'done'];
+const COLUMN_IDS: readonly StartColumnId[] = ['needs', 'todo', 'progress', 'waiting', 'done'];
+const OPEN_ORDER: readonly StartColumnId[] = ['progress', 'waiting', 'todo', 'done'];
 const RECENT_WINDOW_MS = 43_200_000;
 
 function countOf(input: StartColumnInput, column: StartColumnId): number {
@@ -21,9 +21,9 @@ function isRecent(input: StartColumnInput): boolean {
 	return age >= 0 && age <= RECENT_WINDOW_MS;
 }
 
-/** @pure The column the iPhone board opens on. */
+/** @pure The column a phone's board opens on. */
 export function startColumn(input: StartColumnInput): StartColumnId {
-	if (input.needsYou > 0) return 'blocked';
+	if (input.needsYou > 0) return 'needs';
 	const { stored } = input;
 	if (isKnownColumn(stored) && isRecent(input) && countOf(input, stored) > 0) {
 		return stored;

@@ -4,6 +4,7 @@ import { measureWorkload } from '../../support/measureWorkload';
 import { context, item, now } from './trackerItemFixture';
 
 const unit = 'function.projects-sessions-plan-tracker-item-mutation';
+const fields = (input: Parameters<typeof plan>[0]) => plan(input, context).fields;
 
 test('add emits Store defaults, API aliases and a receipt for the caller to commit', () =>
 	measureWorkload(unit, 'add-item-with-receipt', () => {
@@ -34,6 +35,20 @@ test('add emits Store defaults, API aliases and a receipt for the caller to comm
 			receipt
 		});
 	}));
+
+test('trims Unicode titles and keeps notes writable on legacy items', () => {
+	const limit = '🌱'.repeat(70);
+	const title = `${limit}a`;
+	const legacy = { ...item, title };
+	expect(fields({ action: 'add', itemId: item.id, body: { title: `  ${limit}  ` } }).title).toBe(
+		limit
+	);
+	expect(fields({ action: 'add', itemId: item.id, body: { title } }).title).toBe(title);
+	expect(fields({ action: 'update', item: legacy, body: { append_note: 'details' } })).toEqual({
+		'note+': 'details'
+	});
+	expect(fields({ action: 'update', item: legacy, body: { title: limit } }).title).toBe(limit);
+});
 
 test('update appends a separate note and removes recurring metadata when requested', () => {
 	const recurring = { ...item, kind: 'recurring', every: '@daily', occurrence: now };
@@ -192,12 +207,8 @@ test('done refuses an unanswered Daniel decision unless forced, but never a ping
 		question:
 			'host: Session auto-a-r1 is idle again after a watchdog check-in. Chief of Staff, please inspect the session.'
 	};
-	expect(plan({ action: 'done', item: ping, body: {} }, context).fields).toMatchObject({
-		status: 'done'
-	});
-	expect(
-		plan({ action: 'done', item: { ...asked, resolved: 1 }, body: {} }, context).fields
-	).toMatchObject({
+	expect(fields({ action: 'done', item: ping, body: {} })).toMatchObject({ status: 'done' });
+	expect(fields({ action: 'done', item: { ...asked, resolved: 1 }, body: {} })).toMatchObject({
 		status: 'done'
 	});
 });
