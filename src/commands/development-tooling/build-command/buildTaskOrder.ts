@@ -114,7 +114,7 @@ function buildPart(place: Place, part: PlanPart, kind: BuildPartKind, uses: Plan
 		...file,
 		task: `build-${item.toLowerCase()}-${kebab(component)}`,
 		uses: uses.map((child) => child.name),
-		reused: kind === 'component' && place.exists(file.target),
+		reused: (kind === 'component' || kind === 'section') && place.exists(file.target),
 		stages: []
 	};
 	return layoutPart(built, part, place.exists);
