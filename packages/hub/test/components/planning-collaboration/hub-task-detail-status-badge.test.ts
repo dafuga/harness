@@ -1,6 +1,8 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import HubTaskDetailStatusBadge from '../../../src/components/planning-collaboration/HubTaskDetailStatusBadge.svelte';
+import HubTaskDetailStatusBadge, {
+	example
+} from '../../../src/components/planning-collaboration/HubTaskDetailStatusBadge.svelte';
 
 /** The text a person reads in the rendered markup. */
 const visibleText = (body: string) =>
@@ -10,7 +12,8 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('HubTaskDetailStatusBadge shows its design', () => {
-	const { body } = render(HubTaskDetailStatusBadge, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('HubTaskDetailStatusBadge shows the status it is given', () => {
+	const needsYou = render(HubTaskDetailStatusBadge, { props: example });
+	const done = render(HubTaskDetailStatusBadge, { props: { label: 'Done' } });
+	expect([visibleText(needsYou.body), visibleText(done.body)]).toEqual(['Needs you', 'Done']);
 });
