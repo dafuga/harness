@@ -129,6 +129,7 @@ Import one of these instead of drawing the same thing again. Shared kit first. A
 - InviteAccept: import InviteAccept from '../../components/shared-primitives/InviteAccept.svelte'; Accepts a project invitation using the signed-in account and the separately supplied code. Props: { projectId, invitationId }
 - MembersPanel: import MembersPanel from '../../components/shared-primitives/MembersPanel.svelte'; Lists project members and exposes invitations to owners. Props: { projectId }
 - NativeApproval: import NativeApproval from '../../components/shared-primitives/native-approval/NativeApproval.svelte'; Approves a sign-in request from a Harness device using a separately typed one-time code. Props: { handoffId }
+- PageHeaderToolbar: import PageHeaderToolbar from '../../components/shared-primitives/PageHeaderToolbar.svelte'; Positions a page heading between optional leading and trailing controls, with a centered phone layou … Props: { title, leading, actions }
 - PhoneTabBar: import PhoneTabBar from '../../components/shared-primitives/PhoneTabBar.svelte'; Owns the PhoneTabBar Svelte component. Props: { items }
 - ScheduleButton: import ScheduleButton from '../../components/shared-primitives/ScheduleButton.svelte'; Renders the caller-labelled Schedule button with responsive styling and forwards clicks to its calle … Props: { label, onclick }
 - SignOutButton: import SignOutButton from '../../components/shared-primitives/SignOutButton.svelte'; Owns the SignOutButton Svelte component. Props: { label }
