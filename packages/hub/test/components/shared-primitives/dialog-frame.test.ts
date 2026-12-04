@@ -1,6 +1,6 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import DialogFrame from '../../../src/components/shared-primitives/DialogFrame.svelte';
+import DialogFrame, { example } from '../../../src/components/shared-primitives/DialogFrame.svelte';
 
 /** The text a person reads in the rendered markup. */
 const visibleText = (body: string) =>
@@ -10,7 +10,19 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('DialogFrame shows its design', () => {
-	const { body } = render(DialogFrame, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('DialogFrame shows the design example text', () => {
+	const { body } = render(DialogFrame, { props: example });
+	expect(visibleText(body)).toBe('Scheduled tasks 6 upcoming · 5 routines Schedule');
+});
+
+test('DialogFrame shows the text it is given', () => {
+	const { body } = render(DialogFrame, {
+		props: {
+			title: 'Routines',
+			summary: '3 upcoming · 1 routine',
+			scheduleLabel: 'Plan',
+			closeLabel: 'Dismiss'
+		}
+	});
+	expect(visibleText(body)).toBe('Routines 3 upcoming · 1 routine Plan');
 });
