@@ -26,7 +26,7 @@ function nativeStore(node: string, role: 'hub' | 'spoke' = 'spoke') {
 	} = new TrackerNativeRuntimeService(database, {
 		node,
 		role,
-		now: () => 5000,
+		now: Date.now,
 		storage: { databaseId: () => `fixture-${node}` },
 		syncResponder: role === 'hub' ? { auth: new TrackerSyncAuthService(fixtureSecret) } : undefined
 	});

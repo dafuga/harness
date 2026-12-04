@@ -39,6 +39,7 @@ export function dispatchItem(
 		status: (row.status ?? 'open') as TrackerDispatchItem['status'],
 		kind: row.kind ?? 'task',
 		notes: row.notes,
+		adapter_instructions: row.adapter_instructions,
 		owner: row.owner,
 		agent: row.agent,
 		due: row.due,
