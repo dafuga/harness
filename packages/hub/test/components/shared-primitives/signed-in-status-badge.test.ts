@@ -10,7 +10,16 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('SignedInStatusBadge shows its design', () => {
-	const { body } = render(SignedInStatusBadge, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('SignedInStatusBadge shows the design example', () => {
+	const { body } = render(SignedInStatusBadge, {
+		props: { name: 'Daniel Fugere', status: 'Signed in with Google' }
+	});
+	expect(visibleText(body)).toBe('Daniel Fugere Signed in with Google');
+});
+
+test('SignedInStatusBadge shows the name and status it is given', () => {
+	const { body } = render(SignedInStatusBadge, {
+		props: { name: 'Ada Lovelace', status: 'Signed in with email' }
+	});
+	expect(visibleText(body)).toBe('Ada Lovelace Signed in with email');
 });
