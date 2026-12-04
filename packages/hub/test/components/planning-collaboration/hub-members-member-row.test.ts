@@ -22,13 +22,13 @@ const second = {
 test('HubMembersMemberRow shows each member in order from the example props', () => {
 	const { body } = render(HubMembersMemberRow, { props: example });
 	expect(visibleText(body)).toContain(
-		'Daniel Fugere Signed in with Google Owner Maya Chen Joined 12 Nov Maintainer Luis Ortega Invited 2 days ago Viewer Pending'
+		'Daniel Fugere Signed in with Google Owner Maya Chen Joined 12 Nov Maintainer Luis Ortega Pending Invited 2 days ago Viewer'
 	);
 });
 
 test('HubMembersMemberRow shows different members from a second prop set', () => {
 	const { body } = render(HubMembersMemberRow, { props: second });
 	expect(visibleText(body)).toContain(
-		'Ada Lovelace Joined 3 Jan Viewer Alan Turing Invited 5 days ago Owner Pending'
+		'Ada Lovelace Joined 3 Jan Viewer Alan Turing Pending Invited 5 days ago Owner'
 	);
 });

@@ -31,7 +31,7 @@ const otherProps = {
 test('HubMembersPeopleList shows the design rows', () => {
 	const { body } = render(HubMembersPeopleList, { props: designProps });
 	expect(visibleText(body)).toBe(
-		'People All projects Daniel Fugere Signed in with Google Owner Maya Chen Joined 12 Nov Maintainer Luis Ortega Invited 2 days ago Viewer Pending'
+		'People All projects Daniel Fugere Signed in with Google Owner Maya Chen Joined 12 Nov Maintainer Luis Ortega Pending Invited 2 days ago Viewer'
 	);
 });
 

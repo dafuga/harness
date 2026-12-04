@@ -22,11 +22,16 @@
 
 <hx-section data-harness-component="hub-members-member-row">
 	{#each members as member, index (index)}
+		{#snippet pendingStatus()}
+			<hx-span class="member-status-chip">{member.status}</hx-span>
+		{/snippet}
 		<hx-div class="member-row">
-			<PersonListItem name={member.name} detail={member.detail} role={member.role} />
-			{#if member.status}
-				<hx-span class="member-status-chip">{member.status}</hx-span>
-			{/if}
+			<PersonListItem
+				name={member.name}
+				detail={member.detail}
+				role={member.role}
+				nameAdornment={member.status ? pendingStatus : undefined}
+			/>
 		</hx-div>
 	{/each}
 </hx-section>
@@ -42,18 +47,15 @@
 	}
 
 	.member-row {
-		position: relative;
 		display: block;
 		box-sizing: border-box;
 		width: 100%;
 	}
 
-	/* Sits on the row's middle line, left of the role badge (20px row padding + 112px badge + 16px gap). */
+	/* Sits in the name line, immediately after the member name and before the detail. */
 	.member-status-chip {
-		position: absolute;
-		top: calc(50% - 9.5px);
-		right: 148px;
 		display: inline-flex;
+		flex: 0 0 auto;
 		box-sizing: border-box;
 		align-items: center;
 		justify-content: center;

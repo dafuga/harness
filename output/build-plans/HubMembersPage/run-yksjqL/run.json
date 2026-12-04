@@ -358,7 +358,7 @@
       },
       {
         "name": "Member row",
-        "description": "Render every provided member using PersonListItem, preserving order and distinct data for each. The example shows the three approved rows with one pending status. PersonListItem owns Avatar and RoleAndStatusBadge; never draw those again here.",
+        "description": "Render every provided member using PersonListItem, preserving order and distinct data for each. The example shows the three approved rows with one pending status. PersonListItem owns Avatar and RoleAndStatusBadge; never draw those again here. Pass the Pending pill through the existing optional PersonListItem nameAdornment snippet so it flows immediately beside the person’s name, before the detail. Keep the role at the far right and preserve the original appearance for active members. Remove absolute positioning on the pending pill. Reuse the established avatar and role components. The checked-in row and People list expectations require this same order for fixtures and arbitrary props.",
         "usedBy": [
           "People list"
         ],
@@ -408,7 +408,7 @@
       },
       {
         "name": "Person list item",
-        "description": "One member row using the shared Avatar and RoleAndStatusBadge components. Take the display name, secondary line, and role or pending status as props. Match the approved desktop row at e52 and keep the details and role readable on phone.",
+        "description": "One member row using the shared Avatar and RoleAndStatusBadge components. Take the display name, secondary line, and role or pending status as props. Match the approved desktop row at e52 and keep the details and role readable on phone. Expose one optional nameAdornment snippet immediately after the name and before the detail. Keep the existing plain row as the default example.",
         "usedBy": [
           "Member row"
         ],
@@ -596,10 +596,39 @@
         },
         {
           "part": "Member row",
-          "action": "keep",
+          "action": "adapt",
           "source": "packages/hub/src/components/planning-collaboration/HubMembersMemberRow.svelte",
           "unit": "hub.component.planning-collaboration-hub-members-member-row",
-          "contract": "specification/units/hub.component.planning-collaboration-hub-members-member-row.json"
+          "contract": "specification/units/hub.component.planning-collaboration-hub-members-member-row.json",
+          "reason": "Render Pending beside the invited person’s name as in the approved design.",
+          "tests": [
+            "packages/hub/test/components/planning-collaboration/hub-members-member-row.test.ts"
+          ]
+        },
+        {
+          "part": "Person list item",
+          "action": "keep",
+          "source": "packages/hub/src/components/shared-primitives/PersonListItem.svelte",
+          "unit": "hub.component.shared-primitives-person-list-item",
+          "contract": "specification/units/hub.component.shared-primitives-person-list-item.json",
+          "reason": "Reuse the verified optional nameAdornment slot as is.",
+          "tests": [
+            "packages/hub/test/components/shared-primitives/person-list-item.test.ts"
+          ]
+        },
+        {
+          "part": "Avatar",
+          "action": "keep",
+          "source": "packages/hub/src/components/shared-primitives/Avatar.svelte",
+          "unit": "hub.component.shared-primitives-avatar",
+          "contract": "specification/units/hub.component.shared-primitives-avatar.json"
+        },
+        {
+          "part": "Role and status badge",
+          "action": "keep",
+          "source": "packages/hub/src/components/shared-primitives/RoleAndStatusBadge.svelte",
+          "unit": "hub.component.shared-primitives-role-and-status-badge",
+          "contract": "specification/units/hub.component.shared-primitives-role-and-status-badge.json"
         }
       ]
     }

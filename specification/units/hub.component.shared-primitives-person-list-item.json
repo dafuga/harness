@@ -36,6 +36,12 @@
 				"name": "PersonListItem.role",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "PersonListItem.nameAdornment",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [

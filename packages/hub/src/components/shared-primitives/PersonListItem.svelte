@@ -9,17 +9,20 @@
 </script>
 
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import Avatar from './Avatar.svelte';
 	import RoleAndStatusBadge from './RoleAndStatusBadge.svelte';
 
 	let {
 		name,
 		detail,
-		role
+		role,
+		nameAdornment
 	}: {
 		name: string;
 		detail: string;
 		role: string;
+		nameAdornment?: Snippet;
 	} = $props();
 </script>
 
@@ -28,7 +31,10 @@
 		<Avatar />
 	</hx-div>
 	<hx-div class="person-details">
-		<hx-span class="person-name">{name}</hx-span>
+		<hx-div class="person-name-line">
+			<hx-span class="person-name">{name}</hx-span>
+			{#if nameAdornment}{@render nameAdornment()}{/if}
+		</hx-div>
 		<hx-span class="person-detail">{detail}</hx-span>
 	</hx-div>
 	<hx-div class="person-role">
@@ -61,8 +67,16 @@
 		flex-direction: column;
 	}
 
+	.person-name-line {
+		display: flex;
+		min-width: 0;
+		align-items: center;
+		gap: var(--hx-space-8);
+	}
+
 	.person-name {
 		display: block;
+		min-width: 0;
 		color: var(--hx-color-text);
 		font-size: 15px;
 		font-weight: 600;

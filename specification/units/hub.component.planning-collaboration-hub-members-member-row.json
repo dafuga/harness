@@ -17,7 +17,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/planning-collaboration/HubMembersMemberRow.svelte"],
-		"symbols": ["HubMembersMemberRow", "example"]
+		"symbols": ["HubMembersMemberRow", "example", "HubMembersMemberRow.pendingStatus"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -41,7 +41,21 @@
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": []
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "HubMembersMemberRow.pendingStatus",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubMembersMemberRow.pendingStatus",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
 	},
 	"dependencies": [
 		{
