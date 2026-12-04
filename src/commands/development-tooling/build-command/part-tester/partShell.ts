@@ -132,6 +132,12 @@ function unmaskedAreas(box: DesignBox, cut: DesignBox): DesignBox[] {
 	].filter((strip) => strip.width > 0 && strip.height > 0);
 }
 
+/** Pure: the strips of a box that lie outside another box: all of it when they do not meet. */
+export function outsideBox(box: DesignBox, other: DesignBox): DesignBox[] {
+	const cut = overlap(box, other);
+	return cut ? unmaskedAreas(box, cut) : [box];
+}
+
 /**
  * Pure: two pictures of a part with its slot left out of both: the area is painted the colour
  * the design has most outside its slot (else inside it), so neither a plan's slot placeholder
