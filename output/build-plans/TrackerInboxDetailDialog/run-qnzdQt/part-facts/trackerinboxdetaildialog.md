@@ -1,0 +1,126 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e50 text "Needs you"
+- e54 text "Which export format should the weekly report use?"
+- e57 text "Keep CSV only"
+- e58 text "Recommended"
+- e59 text "Exports one file per week."
+- e61 text "Add a PDF copy"
+- e62 text "Builds a PDF next to each CSV."
+- e64 text "Pause the export"
+- e65 text "Stops weekly exports until you restart them."
+- e67 text "Other…"
+- e68 text "Write a different answer."
+- e80 text "Your text"
+- e82 text "0 / 512"
+- e71 text "Add note"
+- e71 button "Add note"
+- e74 text "Flag for follow-up"
+- e74 button "Flag for follow-up"
+- e77 text "Review again"
+- e77 button "Review again"
+- e84 text "Review before sending"
+- e84 button "Review before sending"
+- e86 text "Send this note to ?"
+- e87 text "Weekly report export format"
+- e88 text "Use the CSV export for finance."
+- e90 text "Confirm and send"
+- e90 button "Confirm and send"
+- e93 text "Edit"
+- e93 button "Edit"
+- e94 text "Cancel"
+- e94 button "Cancel"
+- e41 text "Weekly report export format"
+- e43 text "Harness reports"
+- e45 text "8f3c21a"
+- e47 text "Blocked"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Recommended" (e58): background var(--hx-color-chip-rec)
+- text "Confirm and send" (e90): background var(--hx-color-primary)
+- button "Confirm and send" (e90): background var(--hx-color-primary), filled yellow (hue 42)
+- text "Blocked" (e47): background var(--hx-color-warning-soft)
+- one box (e39) around the 27 rows from text "Weekly report export format" (e41) to button "Cancel" (e94)
+- one box (e49) around the 11 rows from text "Needs you" (e50) to text "Write a different answer." (e68)
+- one box (e56) around the 3 rows from text "Keep CSV only" (e57) to text "Exports one file per week." (e59)
+- one box (e60) around the 2 rows from text "Add a PDF copy" (e61) to text "Builds a PDF next to each CSV." (e62)
+- one box (e63) around the 2 rows from text "Pause the export" (e64) to text "Stops weekly exports until you restart them." (e65)
+- one box (e66) around the 2 rows from text "Other…" (e67) to text "Write a different answer." (e68)
+- one box (e69) around the 12 rows from text "Add note" (e71) to button "Cancel" (e94)
+- icon beside "Needs you Needs you" (e51): <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4M8 11v.5"/></svg>
+- icon beside "Add note Add note" (e72): <svg viewBox="0 0 16 16"><path d="M3 13l1-3 7-7 2 2-7 7z"/></svg>
+- icon beside "Flag for follow-up Flag for follow-up" (e75): <svg viewBox="0 0 16 16"><path d="M4 14V2M4 3h8l-2 3 2 3H4"/></svg>
+- icon beside "Review again Review again" (e78): <svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 11-1.5-3.5M13 2v3h-3"/></svg>
+- icon beside "Confirm and send Confirm and send" (e91): <svg viewBox="0 0 16 16"><path d="M2 8l12-6-4 12-2-5z"/></svg>
+- 22px text: "Weekly report export format"
+- 16.5px text: "Which export format should th..."
+- 14.5px text: "Send this note to ?", "Weekly report export format"
+- 14px text: "Keep CSV only", "Add a PDF copy", "Pause the export", "Other…", "Use the CSV export for finance."
+- 13.5px text: "Add note", "Flag for follow-up", "Review again", "Review before sending", "Confirm and send", "Edit" and 1 more
+- 13px text: "Your text", "Harness reports"
+- 12.5px text: "Exports one file per week.", "Builds a PDF next to each CSV.", "Stops weekly exports until yo...", "Write a different answer.", "8f3c21a"
+- 12px text: "Needs you", "0 / 512"
+- 11.5px text: "Recommended", "Blocked"
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "Blocked" (e47): 62x20px, background rgb(243,228,192), radius pill, padding 0px 8px 0px 8px, text rgb(110,76,18) 11.5px bold
+- text "Edit" (e93): 56x36px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 8px, padding 0px 14px 0px 14px, text rgb(26,35,48) 13.5px bold
+- text "Recommended" (e58): 102x20px, background rgb(236,223,180), radius pill, padding 0px 8px 0px 8px, text rgb(94,69,0) 11.5px bold
+- text "Add note" (e71): 112x36px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 8px, padding 0px 14px 0px 14px, text rgb(26,35,48) 13.5px bold
+- text "Review again" (e77): 139x36px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 8px, padding 0px 14px 0px 14px, text rgb(26,35,48) 13.5px bold
+- text "Confirm and send" (e90): 169x36px, background rgb(117,82,0), border 1px solid rgb(117,82,0), radius 8px, padding 0px 14px 0px 14px, text rgb(255,255,255) 13.5px bold
+- text "Flag for follow-up" (e74): 168x36px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 8px, padding 0px 14px 0px 14px, text rgb(26,35,48) 13.5px bold
+- text "Review before sending" (e84): 178x36px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 8px, padding 0px 14px 0px 14px, text rgb(26,35,48) 13.5px bold
+- text "Use the CSV export for finance." (e88): 820x40px, background rgb(242,238,223), border-left 3px solid rgb(214,196,138), radius 8px, padding 10px 14px 10px 14px, text rgb(26,35,48) 14px regular
+- text "0 / 512" (e82): text rgb(111,118,131) 12px regular
+- and 17 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1200: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Weekly report export format" (p1) at 16,28, 289x26px
+- text "Harness reports" (p2) at 16,64, 97x16px
+- text "8f3c21a" (p3) at 129,64, 49x16px
+- text "Blocked" (p4) at 203,65, 47x15px
+- text "Needs you" (p5) at 31,113, 81x18px
+- text "Which export format should the weekly report ..." (p6) at 31,144, 280x39px
+- text "Keep CSV only" (p7) at 74,207, 105x18px
+- text "Recommended" (p8) at 253,210, 83x13px
+- text "Exports one file per week." (p9) at 74,229, 157x16px
+- text "Add a PDF copy" (p10) at 74,279, 112x18px
+- text "Builds a PDF next to each CSV." (p11) at 74,301, 186x16px
+- text "Pause the export" (p12) at 74,351, 121x18px
+- text "Stops weekly exports until you restart them." (p13) at 74,373, 266x16px
+- text "Other…" (p14) at 74,423, 53x18px
+- text "Write a different answer." (p15) at 74,446, 148x16px
+- text "Add note" (p16) at 81,533, 60x17px
+- text "Flag for follow-up" (p17) at 220,533, 118x17px
+- text "Review again" (p18) at 151,589, 88x17px
+- text "Your text" (p19) at 31,631, 57x16px
+- text "Review before sending" (p20) at 119,784, 152x17px
+- text "Send this note to" (p21) at 31,827, 114x17px
+- text "Use the CSV export for finance." (p23) at 46,866, 204x17px
+- text "Confirm and send" (p24) at 132,917, 126x18px
+- text "Edit" (p25) at 98,973, 26x17px
+- text "Cancel" (p26) at 256,973, 46x17px
+- button "Keep CSV only Recommended Exports one file pe..." (p27) at 31,195, 328x64px
+- button "Add a PDF copy Builds a PDF next to each CSV." (p28) at 31,267, 328x64px
+- button "Pause the export Stops weekly exports until y..." (p29) at 31,339, 328x64px
+- button "Other… Write a different answer." (p30) at 31,411, 328x64px
+- button "Add note" (p16) at 31,519, 160x46px
+- button "Flag for follow-up" (p17) at 199,519, 160x46px
+- button "Review again" (p18) at 31,575, 328x46px
+- textbox "Your text" (p34) at 31,654, 328x106px
+- button "Review before sending" (p20) at 31,770, 328x46px
+- button "Confirm and send" (p24) at 31,903, 328x46px
+- button "Edit" (p25) at 31,959, 160x46px
+- button "Cancel" (p26) at 199,959, 160x46px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "0 / 512" (e82)
+- text "Send this note to ?" (e86)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Needs-you question: p5, p6
+- Note composer: p19, p34
+- Note actions: p16, p17, p18, p20
+- Review before sending step: p1, p21, p23, p24, p25, p26
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

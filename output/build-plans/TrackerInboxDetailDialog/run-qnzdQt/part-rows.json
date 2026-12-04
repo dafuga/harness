@@ -1,0 +1,6344 @@
+{
+	"parts": [
+		{
+			"part": "TrackerInboxDetailDialog",
+			"rows": [
+				{
+					"id": "e50",
+					"box": {
+						"x": 420,
+						"y": 176,
+						"width": 820,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(110,90,31)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 420,
+						"y": 202,
+						"width": 820,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Which export format should the weekly report use?",
+					"look": {
+						"struck": false,
+						"size": 16.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 16.5,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e57",
+					"box": {
+						"x": 435,
+						"y": 253,
+						"width": 168,
+						"height": 47
+					},
+					"kind": "text",
+					"value": "Keep CSV only",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 435,
+						"y": 279,
+						"width": 103,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 11.5,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 102,
+							"height": 20,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								0,
+								8,
+								0,
+								8
+							],
+							"colour": "rgb(94,69,0)",
+							"fontSize": 11.5,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 435,
+						"y": 305,
+						"width": 168,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Exports one file per week.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 642,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Add a PDF copy",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 642,
+						"y": 279,
+						"width": 168,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Builds a PDF next to each CSV.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 850,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Pause the export",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 850,
+						"y": 279,
+						"width": 168,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Stops weekly exports until you restart them.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e67",
+					"box": {
+						"x": 1057,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Other…",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 1057,
+						"y": 279,
+						"width": 168,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Write a different answer.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e80",
+					"box": {
+						"x": 420,
+						"y": 448,
+						"width": 820,
+						"height": 145
+					},
+					"kind": "text",
+					"value": "Your text",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e82",
+					"box": {
+						"x": 1201,
+						"y": 575,
+						"width": 39,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "0 / 512",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 420,
+						"y": 396,
+						"width": 112,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Add note",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"width": 112,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 420,
+						"y": 396,
+						"width": 112,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Add note",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 112,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e74",
+					"box": {
+						"x": 541,
+						"y": 396,
+						"width": 170,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Flag for follow-up",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"width": 168,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e74",
+					"box": {
+						"x": 541,
+						"y": 396,
+						"width": 170,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Flag for follow-up",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 168,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 720,
+						"y": 396,
+						"width": 139,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Review again",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"width": 139,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 720,
+						"y": 396,
+						"width": 139,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Review again",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 139,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 420,
+						"y": 608,
+						"width": 179,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Review before sending",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"width": 178,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 420,
+						"y": 608,
+						"width": 179,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Review before sending",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 178,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e86",
+					"box": {
+						"x": 420,
+						"y": 677,
+						"width": 820,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Send this note to ?",
+					"look": {
+						"struck": false,
+						"size": 14.5,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 536,
+						"y": 679,
+						"width": 203,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Weekly report export format",
+					"look": {
+						"struck": false,
+						"size": 14.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14.5,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 420,
+						"y": 710,
+						"width": 820,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Use the CSV export for finance.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 820,
+							"height": 40,
+							"background": "rgb(242,238,223)",
+							"border": {
+								"left": {
+									"width": 3,
+									"line": "solid",
+									"colour": "rgb(214,196,138)"
+								}
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								14,
+								10,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 420,
+						"y": 763,
+						"width": 169,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Confirm and send",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 169,
+							"height": 36,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 420,
+						"y": 763,
+						"width": 169,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Confirm and send",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 169,
+							"height": 36
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 598,
+						"y": 763,
+						"width": 57,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Edit",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"width": 56,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 598,
+						"y": 763,
+						"width": 57,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Edit",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 56,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 664,
+						"y": 763,
+						"width": 76,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Cancel",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 664,
+						"y": 763,
+						"width": 76,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Cancel",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e41",
+					"box": {
+						"x": 399,
+						"y": 57,
+						"width": 862,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Weekly report export format",
+					"look": {
+						"struck": false,
+						"size": 22,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 22,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e43",
+					"box": {
+						"x": 399,
+						"y": 97,
+						"width": 98,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Harness reports",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 516,
+						"y": 97,
+						"width": 53,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "8f3c21a",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 588,
+						"y": 96,
+						"width": 63,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Blocked",
+					"look": {
+						"struck": false,
+						"size": 11.5,
+						"lines": 1,
+						"paint": [
+							"--hx-color-warning-soft"
+						],
+						"style": {
+							"width": 62,
+							"height": 20,
+							"background": "rgb(243,228,192)",
+							"radius": "pill",
+							"padding": [
+								0,
+								8,
+								0,
+								8
+							],
+							"colour": "rgb(110,76,18)",
+							"fontSize": 11.5,
+							"fontWeight": 700
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e51",
+					"box": {
+						"x": 420,
+						"y": 178,
+						"width": 15,
+						"height": 16
+					},
+					"points": [
+						100,
+						50,
+						99,
+						57,
+						98,
+						65,
+						95,
+						72,
+						91,
+						79,
+						85,
+						85,
+						79,
+						91,
+						72,
+						95,
+						65,
+						98,
+						57,
+						99,
+						50,
+						100,
+						43,
+						99,
+						35,
+						98,
+						28,
+						95,
+						21,
+						91,
+						15,
+						85,
+						9,
+						79,
+						5,
+						72,
+						2,
+						65,
+						1,
+						57,
+						0,
+						50,
+						1,
+						43,
+						2,
+						35,
+						5,
+						28,
+						9,
+						21,
+						15,
+						15,
+						21,
+						9,
+						28,
+						5,
+						35,
+						2,
+						43,
+						1,
+						50,
+						0,
+						57,
+						1,
+						65,
+						2,
+						72,
+						5,
+						79,
+						9,
+						85,
+						15,
+						91,
+						21,
+						95,
+						28,
+						98,
+						35,
+						99,
+						43,
+						100,
+						50,
+						50,
+						23,
+						50,
+						30,
+						50,
+						37,
+						50,
+						44,
+						50,
+						51,
+						50,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><path d=\"M8 4.5v4M8 11v.5\"/></svg>",
+					"by": "Needs you Needs you"
+				},
+				{
+					"id": "e72",
+					"box": {
+						"x": 435,
+						"y": 407,
+						"width": 15,
+						"height": 16
+					},
+					"points": [
+						0,
+						100,
+						3,
+						90,
+						6,
+						81,
+						10,
+						71,
+						16,
+						64,
+						23,
+						57,
+						30,
+						50,
+						37,
+						43,
+						44,
+						36,
+						51,
+						28,
+						59,
+						21,
+						66,
+						14,
+						73,
+						7,
+						80,
+						0,
+						87,
+						6,
+						94,
+						13,
+						100,
+						20,
+						93,
+						27,
+						86,
+						34,
+						79,
+						41,
+						72,
+						49,
+						64,
+						56,
+						57,
+						63,
+						50,
+						70,
+						43,
+						77,
+						36,
+						84,
+						29,
+						90,
+						19,
+						94,
+						10,
+						97,
+						0,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 13l1-3 7-7 2 2-7 7z\"/></svg>",
+					"by": "Add note Add note"
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 556,
+						"y": 407,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						14,
+						100,
+						14,
+						91,
+						14,
+						82,
+						14,
+						73,
+						14,
+						64,
+						14,
+						55,
+						14,
+						45,
+						14,
+						36,
+						14,
+						27,
+						14,
+						18,
+						14,
+						9,
+						14,
+						0,
+						15,
+						1,
+						24,
+						1,
+						33,
+						1,
+						42,
+						1,
+						51,
+						1,
+						60,
+						1,
+						69,
+						1,
+						78,
+						1,
+						86,
+						2,
+						81,
+						9,
+						76,
+						17,
+						71,
+						24,
+						71,
+						32,
+						76,
+						39,
+						81,
+						47,
+						86,
+						54,
+						78,
+						55,
+						69,
+						55,
+						59,
+						55,
+						50,
+						55,
+						41,
+						55,
+						32,
+						55,
+						23,
+						55,
+						14,
+						55
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 14V2M4 3h8l-2 3 2 3H4\"/></svg>",
+					"by": "Flag for follow-up Flag for follow-up"
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 735,
+						"y": 407,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						96,
+						54,
+						95,
+						63,
+						92,
+						71,
+						88,
+						79,
+						83,
+						86,
+						76,
+						92,
+						68,
+						96,
+						59,
+						99,
+						50,
+						100,
+						41,
+						99,
+						33,
+						97,
+						25,
+						92,
+						18,
+						87,
+						12,
+						80,
+						8,
+						72,
+						5,
+						63,
+						4,
+						55,
+						5,
+						46,
+						8,
+						37,
+						12,
+						29,
+						18,
+						22,
+						25,
+						17,
+						33,
+						12,
+						41,
+						10,
+						50,
+						9,
+						59,
+						10,
+						68,
+						13,
+						76,
+						17,
+						96,
+						0,
+						96,
+						9,
+						96,
+						18,
+						95,
+						27,
+						86,
+						27,
+						77,
+						27,
+						68,
+						27
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M13 8a5 5 0 11-1.5-3.5M13 2v3h-3\"/></svg>",
+					"by": "Review again Review again"
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 435,
+						"y": 773,
+						"width": 15,
+						"height": 16
+					},
+					"points": [
+						0,
+						50,
+						7,
+						47,
+						15,
+						43,
+						22,
+						39,
+						30,
+						36,
+						37,
+						32,
+						45,
+						28,
+						52,
+						24,
+						60,
+						21,
+						67,
+						17,
+						74,
+						13,
+						82,
+						10,
+						89,
+						6,
+						97,
+						2,
+						100,
+						3,
+						97,
+						11,
+						95,
+						19,
+						92,
+						27,
+						89,
+						35,
+						87,
+						43,
+						84,
+						51,
+						82,
+						58,
+						79,
+						66,
+						76,
+						74,
+						74,
+						82,
+						71,
+						90,
+						68,
+						98,
+						66,
+						96,
+						62,
+						89,
+						59,
+						81,
+						56,
+						73,
+						53,
+						65,
+						49,
+						59,
+						41,
+						57,
+						33,
+						56,
+						25,
+						55,
+						16,
+						53,
+						8,
+						52,
+						0,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2 8l12-6-4 12-2-5z\"/></svg>",
+					"by": "Confirm and send Confirm and send"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e39",
+					"box": {
+						"x": 370,
+						"y": 32,
+						"width": 920,
+						"height": 816
+					},
+					"rows": [
+						"e50",
+						"e54",
+						"e57",
+						"e58",
+						"e59",
+						"e61",
+						"e62",
+						"e64",
+						"e65",
+						"e67",
+						"e68",
+						"e80",
+						"e82",
+						"e71",
+						"e74",
+						"e77",
+						"e84",
+						"e86",
+						"e87",
+						"e88",
+						"e90",
+						"e93",
+						"e94",
+						"e41",
+						"e43",
+						"e45",
+						"e47"
+					]
+				},
+				{
+					"id": "e49",
+					"box": {
+						"x": 399,
+						"y": 157,
+						"width": 862,
+						"height": 199
+					},
+					"rows": [
+						"e50",
+						"e54",
+						"e57",
+						"e58",
+						"e59",
+						"e61",
+						"e62",
+						"e64",
+						"e65",
+						"e67",
+						"e68"
+					]
+				},
+				{
+					"id": "e56",
+					"box": {
+						"x": 420,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e57",
+						"e58",
+						"e59"
+					]
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 627,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e61",
+						"e62"
+					]
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 835,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e64",
+						"e65"
+					]
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 1042,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e67",
+						"e68"
+					]
+				},
+				{
+					"id": "e69",
+					"box": {
+						"x": 399,
+						"y": 377,
+						"width": 862,
+						"height": 442
+					},
+					"rows": [
+						"e80",
+						"e82",
+						"e71",
+						"e74",
+						"e77",
+						"e84",
+						"e86",
+						"e87",
+						"e88",
+						"e90",
+						"e93",
+						"e94"
+					]
+				}
+			],
+			"region": {
+				"x": 370,
+				"y": 32,
+				"width": 920,
+				"height": 816
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1200,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Weekly report export format",
+						"box": {
+							"x": 16,
+							"y": 28,
+							"width": 289,
+							"height": 26
+						},
+						"times": 2
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Harness reports",
+						"box": {
+							"x": 16,
+							"y": 64,
+							"width": 97,
+							"height": 16
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "8f3c21a",
+						"box": {
+							"x": 129,
+							"y": 64,
+							"width": 49,
+							"height": 16
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Blocked",
+						"box": {
+							"x": 203,
+							"y": 65,
+							"width": 47,
+							"height": 15
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Needs you",
+						"box": {
+							"x": 31,
+							"y": 113,
+							"width": 81,
+							"height": 18
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Which export format should the weekly report use?",
+						"box": {
+							"x": 31,
+							"y": 144,
+							"width": 280,
+							"height": 39
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Keep CSV only",
+						"box": {
+							"x": 74,
+							"y": 207,
+							"width": 105,
+							"height": 18
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Recommended",
+						"box": {
+							"x": 253,
+							"y": 210,
+							"width": 83,
+							"height": 13
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Exports one file per week.",
+						"box": {
+							"x": 74,
+							"y": 229,
+							"width": 157,
+							"height": 16
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Add a PDF copy",
+						"box": {
+							"x": 74,
+							"y": 279,
+							"width": 112,
+							"height": 18
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Builds a PDF next to each CSV.",
+						"box": {
+							"x": 74,
+							"y": 301,
+							"width": 186,
+							"height": 16
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Pause the export",
+						"box": {
+							"x": 74,
+							"y": 351,
+							"width": 121,
+							"height": 18
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "Stops weekly exports until you restart them.",
+						"box": {
+							"x": 74,
+							"y": 373,
+							"width": 266,
+							"height": 16
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Other…",
+						"box": {
+							"x": 74,
+							"y": 423,
+							"width": 53,
+							"height": 18
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Write a different answer.",
+						"box": {
+							"x": 74,
+							"y": 446,
+							"width": 148,
+							"height": 16
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Add note",
+						"box": {
+							"x": 81,
+							"y": 533,
+							"width": 60,
+							"height": 17
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Flag for follow-up",
+						"box": {
+							"x": 220,
+							"y": 533,
+							"width": 118,
+							"height": 17
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "Review again",
+						"box": {
+							"x": 151,
+							"y": 589,
+							"width": 88,
+							"height": 17
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "Your text",
+						"box": {
+							"x": 31,
+							"y": 631,
+							"width": 57,
+							"height": 16
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Review before sending",
+						"box": {
+							"x": 119,
+							"y": 784,
+							"width": 152,
+							"height": 17
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "Send this note to",
+						"box": {
+							"x": 31,
+							"y": 827,
+							"width": 114,
+							"height": 17
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "Use the CSV export for finance.",
+						"box": {
+							"x": 46,
+							"y": 866,
+							"width": 204,
+							"height": 17
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Confirm and send",
+						"box": {
+							"x": 132,
+							"y": 917,
+							"width": 126,
+							"height": 18
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "Edit",
+						"box": {
+							"x": 98,
+							"y": 973,
+							"width": 26,
+							"height": 17
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "Cancel",
+						"box": {
+							"x": 256,
+							"y": 973,
+							"width": 46,
+							"height": 17
+						}
+					},
+					{
+						"id": "p27",
+						"kind": "control",
+						"role": "button",
+						"value": "Keep CSV only Recommended Exports one file per week.",
+						"box": {
+							"x": 31,
+							"y": 195,
+							"width": 328,
+							"height": 64
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "control",
+						"role": "button",
+						"value": "Add a PDF copy Builds a PDF next to each CSV.",
+						"box": {
+							"x": 31,
+							"y": 267,
+							"width": 328,
+							"height": 64
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "control",
+						"role": "button",
+						"value": "Pause the export Stops weekly exports until you restart them.",
+						"box": {
+							"x": 31,
+							"y": 339,
+							"width": 328,
+							"height": 64
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "control",
+						"role": "button",
+						"value": "Other… Write a different answer.",
+						"box": {
+							"x": 31,
+							"y": 411,
+							"width": 328,
+							"height": 64
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "control",
+						"role": "button",
+						"value": "Add note",
+						"box": {
+							"x": 31,
+							"y": 519,
+							"width": 160,
+							"height": 46
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "control",
+						"role": "button",
+						"value": "Flag for follow-up",
+						"box": {
+							"x": 199,
+							"y": 519,
+							"width": 160,
+							"height": 46
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "control",
+						"role": "button",
+						"value": "Review again",
+						"box": {
+							"x": 31,
+							"y": 575,
+							"width": 328,
+							"height": 46
+						}
+					},
+					{
+						"id": "p34",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Your text",
+						"box": {
+							"x": 31,
+							"y": 654,
+							"width": 328,
+							"height": 106
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "control",
+						"role": "button",
+						"value": "Review before sending",
+						"box": {
+							"x": 31,
+							"y": 770,
+							"width": 328,
+							"height": 46
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "control",
+						"role": "button",
+						"value": "Confirm and send",
+						"box": {
+							"x": 31,
+							"y": 903,
+							"width": 328,
+							"height": 46
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "control",
+						"role": "button",
+						"value": "Edit",
+						"box": {
+							"x": 31,
+							"y": 959,
+							"width": 160,
+							"height": 46
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "control",
+						"role": "button",
+						"value": "Cancel",
+						"box": {
+							"x": 199,
+							"y": 959,
+							"width": 160,
+							"height": 46
+						}
+					}
+				],
+				"absent": [
+					"e82",
+					"e86"
+				],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 46,
+							"y": 208,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							100,
+							50,
+							99,
+							57,
+							98,
+							65,
+							95,
+							72,
+							91,
+							78,
+							87,
+							84,
+							81,
+							89,
+							75,
+							93,
+							68,
+							97,
+							61,
+							99,
+							54,
+							100,
+							46,
+							100,
+							39,
+							99,
+							32,
+							97,
+							25,
+							93,
+							19,
+							89,
+							13,
+							84,
+							9,
+							78,
+							5,
+							72,
+							2,
+							65,
+							1,
+							57,
+							0,
+							50,
+							1,
+							43,
+							2,
+							35,
+							5,
+							28,
+							9,
+							22,
+							13,
+							16,
+							19,
+							11,
+							25,
+							7,
+							32,
+							3,
+							39,
+							1,
+							46,
+							0,
+							54,
+							0,
+							61,
+							1,
+							68,
+							3,
+							75,
+							7,
+							81,
+							11,
+							87,
+							16,
+							91,
+							22,
+							95,
+							28,
+							98,
+							35,
+							99,
+							43,
+							100,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 18 18\"><circle cx=\"9\" cy=\"9\" r=\"7.5\"/></svg>",
+						"by": "Keep CSV only Recommended"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 46,
+							"y": 280,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							100,
+							50,
+							99,
+							57,
+							98,
+							65,
+							95,
+							72,
+							91,
+							78,
+							87,
+							84,
+							81,
+							89,
+							75,
+							93,
+							68,
+							97,
+							61,
+							99,
+							54,
+							100,
+							46,
+							100,
+							39,
+							99,
+							32,
+							97,
+							25,
+							93,
+							19,
+							89,
+							13,
+							84,
+							9,
+							78,
+							5,
+							72,
+							2,
+							65,
+							1,
+							57,
+							0,
+							50,
+							1,
+							43,
+							2,
+							35,
+							5,
+							28,
+							9,
+							22,
+							13,
+							16,
+							19,
+							11,
+							25,
+							7,
+							32,
+							3,
+							39,
+							1,
+							46,
+							0,
+							54,
+							0,
+							61,
+							1,
+							68,
+							3,
+							75,
+							7,
+							81,
+							11,
+							87,
+							16,
+							91,
+							22,
+							95,
+							28,
+							98,
+							35,
+							99,
+							43,
+							100,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 18 18\"><circle cx=\"9\" cy=\"9\" r=\"7.5\"/></svg>",
+						"by": "Add a PDF copy"
+					},
+					{
+						"id": "pi3",
+						"box": {
+							"x": 46,
+							"y": 352,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							100,
+							50,
+							99,
+							57,
+							98,
+							65,
+							95,
+							72,
+							91,
+							78,
+							87,
+							84,
+							81,
+							89,
+							75,
+							93,
+							68,
+							97,
+							61,
+							99,
+							54,
+							100,
+							46,
+							100,
+							39,
+							99,
+							32,
+							97,
+							25,
+							93,
+							19,
+							89,
+							13,
+							84,
+							9,
+							78,
+							5,
+							72,
+							2,
+							65,
+							1,
+							57,
+							0,
+							50,
+							1,
+							43,
+							2,
+							35,
+							5,
+							28,
+							9,
+							22,
+							13,
+							16,
+							19,
+							11,
+							25,
+							7,
+							32,
+							3,
+							39,
+							1,
+							46,
+							0,
+							54,
+							0,
+							61,
+							1,
+							68,
+							3,
+							75,
+							7,
+							81,
+							11,
+							87,
+							16,
+							91,
+							22,
+							95,
+							28,
+							98,
+							35,
+							99,
+							43,
+							100,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 18 18\"><circle cx=\"9\" cy=\"9\" r=\"7.5\"/></svg>",
+						"by": "Pause the export"
+					},
+					{
+						"id": "pi4",
+						"box": {
+							"x": 46,
+							"y": 424,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							100,
+							50,
+							99,
+							57,
+							98,
+							65,
+							95,
+							72,
+							91,
+							78,
+							87,
+							84,
+							81,
+							89,
+							75,
+							93,
+							68,
+							97,
+							61,
+							99,
+							54,
+							100,
+							46,
+							100,
+							39,
+							99,
+							32,
+							97,
+							25,
+							93,
+							19,
+							89,
+							13,
+							84,
+							9,
+							78,
+							5,
+							72,
+							2,
+							65,
+							1,
+							57,
+							0,
+							50,
+							1,
+							43,
+							2,
+							35,
+							5,
+							28,
+							9,
+							22,
+							13,
+							16,
+							19,
+							11,
+							25,
+							7,
+							32,
+							3,
+							39,
+							1,
+							46,
+							0,
+							54,
+							0,
+							61,
+							1,
+							68,
+							3,
+							75,
+							7,
+							81,
+							11,
+							87,
+							16,
+							91,
+							22,
+							95,
+							28,
+							98,
+							35,
+							99,
+							43,
+							100,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 18 18\"><circle cx=\"9\" cy=\"9\" r=\"7.5\"/></svg>",
+						"by": "Other…"
+					}
+				],
+				"ground": {
+					"width": 390,
+					"height": 1200,
+					"background": [
+						242,
+						245,
+						250
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								246,
+								245,
+								239
+							],
+							"share": 0.872
+						},
+						{
+							"rgb": [
+								224,
+								230,
+								239
+							],
+							"share": 0.032
+						},
+						{
+							"rgb": [
+								117,
+								82,
+								0
+							],
+							"share": 0.03
+						},
+						{
+							"rgb": [
+								201,
+								196,
+								172
+							],
+							"share": 0.014
+						},
+						{
+							"rgb": [
+								169,
+								177,
+								187
+							],
+							"share": 0.011
+						}
+					],
+					"frame": {
+						"sides": []
+					},
+					"content": {
+						"x": 16,
+						"y": 10,
+						"width": 358,
+						"height": 1010
+					},
+					"ink": 41959.7
+				},
+				"shares": [
+					{
+						"part": "Needs-you question",
+						"rows": [
+							"p5",
+							"p6"
+						]
+					},
+					{
+						"part": "Note composer",
+						"rows": [
+							"p19",
+							"p34"
+						]
+					},
+					{
+						"part": "Note actions",
+						"rows": [
+							"p16",
+							"p17",
+							"p18",
+							"p20"
+						]
+					},
+					{
+						"part": "Review before sending step",
+						"rows": [
+							"p1",
+							"p21",
+							"p23",
+							"p24",
+							"p25",
+							"p26"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Needs-you question",
+			"box": {
+				"x": 399,
+				"y": 157,
+				"width": 862,
+				"height": 199
+			},
+			"rows": [
+				{
+					"id": "e50",
+					"box": {
+						"x": 420,
+						"y": 176,
+						"width": 820,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(110,90,31)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 420,
+						"y": 202,
+						"width": 820,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Which export format should the weekly report use?",
+					"look": {
+						"struck": false,
+						"size": 16.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 16.5,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e57",
+					"box": {
+						"x": 435,
+						"y": 253,
+						"width": 168,
+						"height": 47
+					},
+					"kind": "text",
+					"value": "Keep CSV only",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 435,
+						"y": 279,
+						"width": 103,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 11.5,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 102,
+							"height": 20,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								0,
+								8,
+								0,
+								8
+							],
+							"colour": "rgb(94,69,0)",
+							"fontSize": 11.5,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 435,
+						"y": 305,
+						"width": 168,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Exports one file per week.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 642,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Add a PDF copy",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 642,
+						"y": 279,
+						"width": 168,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Builds a PDF next to each CSV.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 850,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Pause the export",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 850,
+						"y": 279,
+						"width": 168,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Stops weekly exports until you restart them.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e67",
+					"box": {
+						"x": 1057,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Other…",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 1057,
+						"y": 279,
+						"width": 168,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Write a different answer.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e51",
+					"box": {
+						"x": 420,
+						"y": 178,
+						"width": 15,
+						"height": 16
+					},
+					"points": [
+						100,
+						50,
+						99,
+						57,
+						98,
+						65,
+						95,
+						72,
+						91,
+						79,
+						85,
+						85,
+						79,
+						91,
+						72,
+						95,
+						65,
+						98,
+						57,
+						99,
+						50,
+						100,
+						43,
+						99,
+						35,
+						98,
+						28,
+						95,
+						21,
+						91,
+						15,
+						85,
+						9,
+						79,
+						5,
+						72,
+						2,
+						65,
+						1,
+						57,
+						0,
+						50,
+						1,
+						43,
+						2,
+						35,
+						5,
+						28,
+						9,
+						21,
+						15,
+						15,
+						21,
+						9,
+						28,
+						5,
+						35,
+						2,
+						43,
+						1,
+						50,
+						0,
+						57,
+						1,
+						65,
+						2,
+						72,
+						5,
+						79,
+						9,
+						85,
+						15,
+						91,
+						21,
+						95,
+						28,
+						98,
+						35,
+						99,
+						43,
+						100,
+						50,
+						50,
+						23,
+						50,
+						30,
+						50,
+						37,
+						50,
+						44,
+						50,
+						51,
+						50,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><path d=\"M8 4.5v4M8 11v.5\"/></svg>",
+					"by": "Needs you Needs you"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e49",
+					"box": {
+						"x": 399,
+						"y": 157,
+						"width": 862,
+						"height": 199
+					},
+					"rows": [
+						"e50",
+						"e54",
+						"e57",
+						"e58",
+						"e59",
+						"e61",
+						"e62",
+						"e64",
+						"e65",
+						"e67",
+						"e68"
+					]
+				},
+				{
+					"id": "e56",
+					"box": {
+						"x": 420,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e57",
+						"e58",
+						"e59"
+					]
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 627,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e61",
+						"e62"
+					]
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 835,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e64",
+						"e65"
+					]
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 1042,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e67",
+						"e68"
+					]
+				}
+			],
+			"style": {
+				"id": "e49",
+				"width": 862,
+				"height": 198,
+				"background": "rgb(241,233,207)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(214,196,138)"
+				},
+				"radius": 12,
+				"padding": [
+					18,
+					20,
+					18,
+					20
+				]
+			},
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1200,
+				"rows": [
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Needs you",
+						"box": {
+							"x": 31,
+							"y": 113,
+							"width": 81,
+							"height": 18
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Which export format should the weekly report use?",
+						"box": {
+							"x": 31,
+							"y": 144,
+							"width": 280,
+							"height": 39
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Answer options group",
+			"box": {
+				"x": 420,
+				"y": 240,
+				"width": 820,
+				"height": 97
+			},
+			"rows": [
+				{
+					"id": "e57",
+					"box": {
+						"x": 435,
+						"y": 253,
+						"width": 168,
+						"height": 47
+					},
+					"kind": "text",
+					"value": "Keep CSV only",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 435,
+						"y": 279,
+						"width": 103,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 11.5,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 102,
+							"height": 20,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								0,
+								8,
+								0,
+								8
+							],
+							"colour": "rgb(94,69,0)",
+							"fontSize": 11.5,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 435,
+						"y": 305,
+						"width": 168,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Exports one file per week.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 642,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Add a PDF copy",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 642,
+						"y": 279,
+						"width": 168,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Builds a PDF next to each CSV.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 850,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Pause the export",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 850,
+						"y": 279,
+						"width": 168,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Stops weekly exports until you restart them.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e67",
+					"box": {
+						"x": 1057,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Other…",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 1057,
+						"y": 279,
+						"width": 168,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Write a different answer.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e56",
+					"box": {
+						"x": 420,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e57",
+						"e58",
+						"e59"
+					]
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 627,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e61",
+						"e62"
+					]
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 835,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e64",
+						"e65"
+					]
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 1042,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e67",
+						"e68"
+					]
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 1200,
+				"rows": [],
+				"absent": []
+			}
+		},
+		{
+			"part": "Note composer",
+			"box": {
+				"x": 420,
+				"y": 448,
+				"width": 820,
+				"height": 145
+			},
+			"rows": [
+				{
+					"id": "e80",
+					"box": {
+						"x": 420,
+						"y": 448,
+						"width": 820,
+						"height": 145
+					},
+					"kind": "text",
+					"value": "Your text",
+					"look": {
+						"struck": false,
+						"size": 13
+					}
+				},
+				{
+					"id": "e82",
+					"box": {
+						"x": 1201,
+						"y": 575,
+						"width": 39,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "0 / 512",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"unshown": [
+				"Text button"
+			],
+			"style": {
+				"id": "e80",
+				"colour": "rgb(26,35,48)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 1200,
+				"rows": [
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "Your text",
+						"box": {
+							"x": 31,
+							"y": 631,
+							"width": 57,
+							"height": 16
+						}
+					},
+					{
+						"id": "p34",
+						"kind": "control",
+						"role": "textbox",
+						"value": "Your text",
+						"box": {
+							"x": 31,
+							"y": 654,
+							"width": 328,
+							"height": 106
+						}
+					}
+				],
+				"absent": [
+					"e82"
+				]
+			}
+		},
+		{
+			"part": "Note actions",
+			"box": {
+				"x": 420,
+				"y": 396,
+				"width": 820,
+				"height": 249
+			},
+			"rows": [
+				{
+					"id": "e71",
+					"box": {
+						"x": 420,
+						"y": 396,
+						"width": 112,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Add note",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"width": 112,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 420,
+						"y": 396,
+						"width": 112,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Add note",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 112,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e74",
+					"box": {
+						"x": 541,
+						"y": 396,
+						"width": 170,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Flag for follow-up",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"width": 168,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e74",
+					"box": {
+						"x": 541,
+						"y": 396,
+						"width": 170,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Flag for follow-up",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 168,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 720,
+						"y": 396,
+						"width": 139,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Review again",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"width": 139,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 720,
+						"y": 396,
+						"width": 139,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Review again",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 139,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 420,
+						"y": 608,
+						"width": 179,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Review before sending",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"width": 178,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 420,
+						"y": 608,
+						"width": 179,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Review before sending",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 178,
+							"height": 36
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e72",
+					"box": {
+						"x": 435,
+						"y": 407,
+						"width": 15,
+						"height": 16
+					},
+					"points": [
+						0,
+						100,
+						3,
+						90,
+						6,
+						81,
+						10,
+						71,
+						16,
+						64,
+						23,
+						57,
+						30,
+						50,
+						37,
+						43,
+						44,
+						36,
+						51,
+						28,
+						59,
+						21,
+						66,
+						14,
+						73,
+						7,
+						80,
+						0,
+						87,
+						6,
+						94,
+						13,
+						100,
+						20,
+						93,
+						27,
+						86,
+						34,
+						79,
+						41,
+						72,
+						49,
+						64,
+						56,
+						57,
+						63,
+						50,
+						70,
+						43,
+						77,
+						36,
+						84,
+						29,
+						90,
+						19,
+						94,
+						10,
+						97,
+						0,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 13l1-3 7-7 2 2-7 7z\"/></svg>",
+					"by": "Add note Add note"
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 556,
+						"y": 407,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						14,
+						100,
+						14,
+						91,
+						14,
+						82,
+						14,
+						73,
+						14,
+						64,
+						14,
+						55,
+						14,
+						45,
+						14,
+						36,
+						14,
+						27,
+						14,
+						18,
+						14,
+						9,
+						14,
+						0,
+						15,
+						1,
+						24,
+						1,
+						33,
+						1,
+						42,
+						1,
+						51,
+						1,
+						60,
+						1,
+						69,
+						1,
+						78,
+						1,
+						86,
+						2,
+						81,
+						9,
+						76,
+						17,
+						71,
+						24,
+						71,
+						32,
+						76,
+						39,
+						81,
+						47,
+						86,
+						54,
+						78,
+						55,
+						69,
+						55,
+						59,
+						55,
+						50,
+						55,
+						41,
+						55,
+						32,
+						55,
+						23,
+						55,
+						14,
+						55
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 14V2M4 3h8l-2 3 2 3H4\"/></svg>",
+					"by": "Flag for follow-up Flag for follow-up"
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 735,
+						"y": 407,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						96,
+						54,
+						95,
+						63,
+						92,
+						71,
+						88,
+						79,
+						83,
+						86,
+						76,
+						92,
+						68,
+						96,
+						59,
+						99,
+						50,
+						100,
+						41,
+						99,
+						33,
+						97,
+						25,
+						92,
+						18,
+						87,
+						12,
+						80,
+						8,
+						72,
+						5,
+						63,
+						4,
+						55,
+						5,
+						46,
+						8,
+						37,
+						12,
+						29,
+						18,
+						22,
+						25,
+						17,
+						33,
+						12,
+						41,
+						10,
+						50,
+						9,
+						59,
+						10,
+						68,
+						13,
+						76,
+						17,
+						96,
+						0,
+						96,
+						9,
+						96,
+						18,
+						95,
+						27,
+						86,
+						27,
+						77,
+						27,
+						68,
+						27
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M13 8a5 5 0 11-1.5-3.5M13 2v3h-3\"/></svg>",
+					"by": "Review again Review again"
+				}
+			],
+			"picture": "main-3.png",
+			"phone": {
+				"width": 390,
+				"height": 1200,
+				"rows": [
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Add note",
+						"box": {
+							"x": 81,
+							"y": 533,
+							"width": 60,
+							"height": 17
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Flag for follow-up",
+						"box": {
+							"x": 220,
+							"y": 533,
+							"width": 118,
+							"height": 17
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "Review again",
+						"box": {
+							"x": 151,
+							"y": 589,
+							"width": 88,
+							"height": 17
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Review before sending",
+						"box": {
+							"x": 119,
+							"y": 784,
+							"width": 152,
+							"height": 17
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "control",
+						"role": "button",
+						"value": "Add note",
+						"box": {
+							"x": 31,
+							"y": 519,
+							"width": 160,
+							"height": 46
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "control",
+						"role": "button",
+						"value": "Flag for follow-up",
+						"box": {
+							"x": 199,
+							"y": 519,
+							"width": 160,
+							"height": 46
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "control",
+						"role": "button",
+						"value": "Review again",
+						"box": {
+							"x": 31,
+							"y": 575,
+							"width": 328,
+							"height": 46
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "control",
+						"role": "button",
+						"value": "Review before sending",
+						"box": {
+							"x": 31,
+							"y": 770,
+							"width": 328,
+							"height": 46
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Review before sending step",
+			"box": {
+				"x": 420,
+				"y": 660,
+				"width": 820,
+				"height": 140
+			},
+			"rows": [
+				{
+					"id": "e86",
+					"box": {
+						"x": 420,
+						"y": 677,
+						"width": 820,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Send this note to ?",
+					"look": {
+						"struck": false,
+						"size": 14.5,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 536,
+						"y": 679,
+						"width": 203,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Weekly report export format",
+					"look": {
+						"struck": false,
+						"size": 14.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14.5,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 420,
+						"y": 710,
+						"width": 820,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Use the CSV export for finance.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 820,
+							"height": 40,
+							"background": "rgb(242,238,223)",
+							"border": {
+								"left": {
+									"width": 3,
+									"line": "solid",
+									"colour": "rgb(214,196,138)"
+								}
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								14,
+								10,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 420,
+						"y": 763,
+						"width": 169,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Confirm and send",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 169,
+							"height": 36,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 420,
+						"y": 763,
+						"width": 169,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Confirm and send",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 169,
+							"height": 36
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 598,
+						"y": 763,
+						"width": 57,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Edit",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"width": 56,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 598,
+						"y": 763,
+						"width": 57,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Edit",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 56,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 664,
+						"y": 763,
+						"width": 76,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Cancel",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 664,
+						"y": 763,
+						"width": 76,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Cancel",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e91",
+					"box": {
+						"x": 435,
+						"y": 773,
+						"width": 15,
+						"height": 16
+					},
+					"points": [
+						0,
+						50,
+						7,
+						47,
+						15,
+						43,
+						22,
+						39,
+						30,
+						36,
+						37,
+						32,
+						45,
+						28,
+						52,
+						24,
+						60,
+						21,
+						67,
+						17,
+						74,
+						13,
+						82,
+						10,
+						89,
+						6,
+						97,
+						2,
+						100,
+						3,
+						97,
+						11,
+						95,
+						19,
+						92,
+						27,
+						89,
+						35,
+						87,
+						43,
+						84,
+						51,
+						82,
+						58,
+						79,
+						66,
+						76,
+						74,
+						74,
+						82,
+						71,
+						90,
+						68,
+						98,
+						66,
+						96,
+						62,
+						89,
+						59,
+						81,
+						56,
+						73,
+						53,
+						65,
+						49,
+						59,
+						41,
+						57,
+						33,
+						56,
+						25,
+						55,
+						16,
+						53,
+						8,
+						52,
+						0,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2 8l12-6-4 12-2-5z\"/></svg>",
+					"by": "Confirm and send Confirm and send"
+				}
+			],
+			"paints": [
+				{
+					"id": "e90",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 420,
+						"y": 763,
+						"width": 169,
+						"height": 37
+					}
+				}
+			],
+			"style": {
+				"id": "e85",
+				"width": 820,
+				"height": 138,
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "dashed",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					16,
+					0,
+					0,
+					0
+				]
+			},
+			"picture": "main-4.png",
+			"phone": {
+				"width": 390,
+				"height": 1200,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Weekly report export format",
+						"box": {
+							"x": 16,
+							"y": 28,
+							"width": 289,
+							"height": 26
+						},
+						"times": 2
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "Send this note to",
+						"box": {
+							"x": 31,
+							"y": 827,
+							"width": 114,
+							"height": 17
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "Use the CSV export for finance.",
+						"box": {
+							"x": 46,
+							"y": 866,
+							"width": 204,
+							"height": 17
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Confirm and send",
+						"box": {
+							"x": 132,
+							"y": 917,
+							"width": 126,
+							"height": 18
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "Edit",
+						"box": {
+							"x": 98,
+							"y": 973,
+							"width": 26,
+							"height": 17
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "Cancel",
+						"box": {
+							"x": 256,
+							"y": 973,
+							"width": 46,
+							"height": 17
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "control",
+						"role": "button",
+						"value": "Confirm and send",
+						"box": {
+							"x": 31,
+							"y": 903,
+							"width": 328,
+							"height": 46
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "control",
+						"role": "button",
+						"value": "Edit",
+						"box": {
+							"x": 31,
+							"y": 959,
+							"width": 160,
+							"height": 46
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "control",
+						"role": "button",
+						"value": "Cancel",
+						"box": {
+							"x": 199,
+							"y": 959,
+							"width": 160,
+							"height": 46
+						}
+					}
+				],
+				"absent": [
+					"e86"
+				]
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 370,
+				"y": 32,
+				"width": 920,
+				"height": 816
+			},
+			"rows": [
+				{
+					"id": "e41",
+					"box": {
+						"x": 399,
+						"y": 57,
+						"width": 862,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Weekly report export format",
+					"look": {
+						"struck": false,
+						"size": 22,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 22,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e43",
+					"box": {
+						"x": 399,
+						"y": 97,
+						"width": 98,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Harness reports",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 516,
+						"y": 97,
+						"width": 53,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "8f3c21a",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 588,
+						"y": 96,
+						"width": 63,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Blocked",
+					"look": {
+						"struck": false,
+						"size": 11.5,
+						"lines": 1,
+						"paint": [
+							"--hx-color-warning-soft"
+						],
+						"style": {
+							"width": 62,
+							"height": 20,
+							"background": "rgb(243,228,192)",
+							"radius": "pill",
+							"padding": [
+								0,
+								8,
+								0,
+								8
+							],
+							"colour": "rgb(110,76,18)",
+							"fontSize": 11.5,
+							"fontWeight": 700
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 1120
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 370,
+					"y": 136,
+					"width": 920,
+					"height": 712
+				},
+				"from": "plan"
+			},
+			"surfaces": [
+				{
+					"id": "e39",
+					"box": {
+						"x": 370,
+						"y": 32,
+						"width": 920,
+						"height": 816
+					},
+					"rows": [
+						"e41",
+						"e43",
+						"e45",
+						"e47"
+					]
+				}
+			],
+			"style": {
+				"id": "e39",
+				"width": 920,
+				"height": 815,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 14
+			},
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 371,
+				"y": 33,
+				"width": 918,
+				"height": 103
+			},
+			"rows": [
+				{
+					"id": "e41",
+					"box": {
+						"x": 399,
+						"y": 57,
+						"width": 862,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Weekly report export format",
+					"look": {
+						"struck": false,
+						"size": 22,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 22,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e43",
+					"box": {
+						"x": 399,
+						"y": 97,
+						"width": 98,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Harness reports",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 516,
+						"y": 97,
+						"width": 53,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "8f3c21a",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 588,
+						"y": 96,
+						"width": 63,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Blocked",
+					"look": {
+						"struck": false,
+						"size": 11.5,
+						"lines": 1,
+						"paint": [
+							"--hx-color-warning-soft"
+						],
+						"style": {
+							"width": 62,
+							"height": 20,
+							"background": "rgb(243,228,192)",
+							"radius": "pill",
+							"padding": [
+								0,
+								8,
+								0,
+								8
+							],
+							"colour": "rgb(110,76,18)",
+							"fontSize": 11.5,
+							"fontWeight": 700
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 1120
+			},
+			"style": {
+				"id": "e40",
+				"width": 918,
+				"height": 103,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					24,
+					28,
+					18,
+					28
+				]
+			},
+			"picture": "layout-2.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 399,
+				"y": 157,
+				"width": 862,
+				"height": 199
+			},
+			"rows": [],
+			"slots": [
+				{
+					"part": "Question card, Send preview card",
+					"prop": "children",
+					"frame": true,
+					"box": {
+						"x": 399,
+						"y": 157,
+						"width": 862,
+						"height": 199
+					}
+				}
+			],
+			"style": {
+				"id": "e49",
+				"width": 862,
+				"height": 198,
+				"background": "rgb(241,233,207)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(214,196,138)"
+				},
+				"radius": 12,
+				"padding": [
+					18,
+					20,
+					18,
+					20
+				]
+			},
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Question card",
+			"box": {
+				"x": 399,
+				"y": 157,
+				"width": 862,
+				"height": 199
+			},
+			"rows": [
+				{
+					"id": "e50",
+					"box": {
+						"x": 420,
+						"y": 176,
+						"width": 820,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(110,90,31)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 420,
+						"y": 202,
+						"width": 820,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "Which export format should the weekly report use?",
+					"look": {
+						"struck": false,
+						"size": 16.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 16.5,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e57",
+					"box": {
+						"x": 435,
+						"y": 253,
+						"width": 168,
+						"height": 47
+					},
+					"kind": "text",
+					"value": "Keep CSV only",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 435,
+						"y": 279,
+						"width": 103,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 11.5,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 102,
+							"height": 20,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								0,
+								8,
+								0,
+								8
+							],
+							"colour": "rgb(94,69,0)",
+							"fontSize": 11.5,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 435,
+						"y": 305,
+						"width": 168,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Exports one file per week.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 642,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Add a PDF copy",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 642,
+						"y": 279,
+						"width": 168,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Builds a PDF next to each CSV.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 850,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Pause the export",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 850,
+						"y": 279,
+						"width": 168,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Stops weekly exports until you restart them.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e67",
+					"box": {
+						"x": 1057,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Other…",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 1057,
+						"y": 279,
+						"width": 168,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Write a different answer.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Card frame",
+					"part": "Question card",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"icons": [
+				{
+					"id": "e51",
+					"box": {
+						"x": 420,
+						"y": 178,
+						"width": 15,
+						"height": 16
+					},
+					"points": [
+						100,
+						50,
+						99,
+						57,
+						98,
+						65,
+						95,
+						72,
+						91,
+						79,
+						85,
+						85,
+						79,
+						91,
+						72,
+						95,
+						65,
+						98,
+						57,
+						99,
+						50,
+						100,
+						43,
+						99,
+						35,
+						98,
+						28,
+						95,
+						21,
+						91,
+						15,
+						85,
+						9,
+						79,
+						5,
+						72,
+						2,
+						65,
+						1,
+						57,
+						0,
+						50,
+						1,
+						43,
+						2,
+						35,
+						5,
+						28,
+						9,
+						21,
+						15,
+						15,
+						21,
+						9,
+						28,
+						5,
+						35,
+						2,
+						43,
+						1,
+						50,
+						0,
+						57,
+						1,
+						65,
+						2,
+						72,
+						5,
+						79,
+						9,
+						85,
+						15,
+						91,
+						21,
+						95,
+						28,
+						98,
+						35,
+						99,
+						43,
+						100,
+						50,
+						50,
+						23,
+						50,
+						30,
+						50,
+						37,
+						50,
+						44,
+						50,
+						51,
+						50,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><path d=\"M8 4.5v4M8 11v.5\"/></svg>",
+					"by": "Needs you Needs you"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e49",
+					"box": {
+						"x": 399,
+						"y": 157,
+						"width": 862,
+						"height": 199
+					},
+					"rows": [
+						"e50",
+						"e54",
+						"e57",
+						"e58",
+						"e59",
+						"e61",
+						"e62",
+						"e64",
+						"e65",
+						"e67",
+						"e68"
+					]
+				},
+				{
+					"id": "e56",
+					"box": {
+						"x": 420,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e57",
+						"e58",
+						"e59"
+					]
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 627,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e61",
+						"e62"
+					]
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 835,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e64",
+						"e65"
+					]
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 1042,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e67",
+						"e68"
+					]
+				}
+			],
+			"style": {
+				"id": "e49",
+				"width": 862,
+				"height": 198,
+				"background": "rgb(241,233,207)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(214,196,138)"
+				},
+				"radius": 12,
+				"padding": [
+					18,
+					20,
+					18,
+					20
+				]
+			},
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Send preview card",
+			"box": {
+				"x": 420,
+				"y": 660,
+				"width": 820,
+				"height": 140
+			},
+			"rows": [
+				{
+					"id": "e86",
+					"box": {
+						"x": 420,
+						"y": 677,
+						"width": 820,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Send this note to ?",
+					"look": {
+						"struck": false,
+						"size": 14.5,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 536,
+						"y": 679,
+						"width": 203,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Weekly report export format",
+					"look": {
+						"struck": false,
+						"size": 14.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14.5,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 420,
+						"y": 710,
+						"width": 820,
+						"height": 42
+					},
+					"kind": "text",
+					"value": "Use the CSV export for finance.",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 820,
+							"height": 40,
+							"background": "rgb(242,238,223)",
+							"border": {
+								"left": {
+									"width": 3,
+									"line": "solid",
+									"colour": "rgb(214,196,138)"
+								}
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								14,
+								10,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 420,
+						"y": 763,
+						"width": 169,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Confirm and send",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 169,
+							"height": 36,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 420,
+						"y": 763,
+						"width": 169,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Confirm and send",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 42
+						},
+						"shape": {
+							"width": 169,
+							"height": 36
+						},
+						"paint": [
+							"--hx-color-primary"
+						]
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 598,
+						"y": 763,
+						"width": 57,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Edit",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"width": 56,
+							"height": 36,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 598,
+						"y": 763,
+						"width": 57,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Edit",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 56,
+							"height": 36
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 664,
+						"y": 763,
+						"width": 76,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Cancel",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 13.5,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 664,
+						"y": 763,
+						"width": 76,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Cancel",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Card frame",
+					"part": "Send preview card",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"icons": [
+				{
+					"id": "e91",
+					"box": {
+						"x": 435,
+						"y": 773,
+						"width": 15,
+						"height": 16
+					},
+					"points": [
+						0,
+						50,
+						7,
+						47,
+						15,
+						43,
+						22,
+						39,
+						30,
+						36,
+						37,
+						32,
+						45,
+						28,
+						52,
+						24,
+						60,
+						21,
+						67,
+						17,
+						74,
+						13,
+						82,
+						10,
+						89,
+						6,
+						97,
+						2,
+						100,
+						3,
+						97,
+						11,
+						95,
+						19,
+						92,
+						27,
+						89,
+						35,
+						87,
+						43,
+						84,
+						51,
+						82,
+						58,
+						79,
+						66,
+						76,
+						74,
+						74,
+						82,
+						71,
+						90,
+						68,
+						98,
+						66,
+						96,
+						62,
+						89,
+						59,
+						81,
+						56,
+						73,
+						53,
+						65,
+						49,
+						59,
+						41,
+						57,
+						33,
+						56,
+						25,
+						55,
+						16,
+						53,
+						8,
+						52,
+						0,
+						50
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2 8l12-6-4 12-2-5z\"/></svg>",
+					"by": "Confirm and send Confirm and send"
+				}
+			],
+			"paints": [
+				{
+					"id": "e90",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 420,
+						"y": 763,
+						"width": 169,
+						"height": 37
+					}
+				}
+			],
+			"style": {
+				"id": "e85",
+				"width": 820,
+				"height": 138,
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "dashed",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					16,
+					0,
+					0,
+					0
+				]
+			},
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Section heading",
+			"box": {
+				"x": 420,
+				"y": 176,
+				"width": 820,
+				"height": 19
+			},
+			"rows": [
+				{
+					"id": "e50",
+					"box": {
+						"x": 420,
+						"y": 176,
+						"width": 820,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Needs you",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e51",
+					"box": {
+						"x": 420,
+						"y": 178,
+						"width": 15,
+						"height": 16
+					},
+					"points": [
+						100,
+						50,
+						99,
+						57,
+						98,
+						65,
+						95,
+						72,
+						91,
+						79,
+						85,
+						85,
+						79,
+						91,
+						72,
+						95,
+						65,
+						98,
+						57,
+						99,
+						50,
+						100,
+						43,
+						99,
+						35,
+						98,
+						28,
+						95,
+						21,
+						91,
+						15,
+						85,
+						9,
+						79,
+						5,
+						72,
+						2,
+						65,
+						1,
+						57,
+						0,
+						50,
+						1,
+						43,
+						2,
+						35,
+						5,
+						28,
+						9,
+						21,
+						15,
+						15,
+						21,
+						9,
+						28,
+						5,
+						35,
+						2,
+						43,
+						1,
+						50,
+						0,
+						57,
+						1,
+						65,
+						2,
+						72,
+						5,
+						79,
+						9,
+						85,
+						15,
+						91,
+						21,
+						95,
+						28,
+						98,
+						35,
+						99,
+						43,
+						100,
+						50,
+						50,
+						23,
+						50,
+						30,
+						50,
+						37,
+						50,
+						44,
+						50,
+						51,
+						50,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><path d=\"M8 4.5v4M8 11v.5\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e50",
+				"colour": "rgb(110,90,31)",
+				"fontSize": 12,
+				"fontWeight": 700
+			},
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Choice list",
+			"box": {
+				"x": 420,
+				"y": 240,
+				"width": 820,
+				"height": 97
+			},
+			"rows": [
+				{
+					"id": "e57",
+					"box": {
+						"x": 435,
+						"y": 253,
+						"width": 168,
+						"height": 47
+					},
+					"kind": "text",
+					"value": "Keep CSV only",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 435,
+						"y": 279,
+						"width": 103,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 11.5,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 102,
+							"height": 20,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								0,
+								8,
+								0,
+								8
+							],
+							"colour": "rgb(94,69,0)",
+							"fontSize": 11.5,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 435,
+						"y": 305,
+						"width": 168,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Exports one file per week.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 642,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Add a PDF copy",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 642,
+						"y": 279,
+						"width": 168,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Builds a PDF next to each CSV.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e64",
+					"box": {
+						"x": 850,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Pause the export",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 850,
+						"y": 279,
+						"width": 168,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Stops weekly exports until you restart them.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e67",
+					"box": {
+						"x": 1057,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Other…",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 1057,
+						"y": 279,
+						"width": 168,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Write a different answer.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e56",
+					"box": {
+						"x": 420,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e57",
+						"e58",
+						"e59"
+					]
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 627,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e61",
+						"e62"
+					]
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 835,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e64",
+						"e65"
+					]
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 1042,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e67",
+						"e68"
+					]
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Choice row",
+			"box": {
+				"x": 627,
+				"y": 240,
+				"width": 198,
+				"height": 97
+			},
+			"rows": [
+				{
+					"id": "e61",
+					"box": {
+						"x": 642,
+						"y": 253,
+						"width": 168,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Add a PDF copy",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 642,
+						"y": 279,
+						"width": 168,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Builds a PDF next to each CSV.",
+					"look": {
+						"struck": false,
+						"size": 12.5,
+						"style": {
+							"colour": "rgb(111,118,131)",
+							"fontSize": 12.5,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e60",
+					"box": {
+						"x": 627,
+						"y": 240,
+						"width": 198,
+						"height": 97
+					},
+					"rows": [
+						"e61",
+						"e62"
+					]
+				}
+			],
+			"style": {
+				"id": "e60",
+				"width": 198,
+				"height": 96,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(201,196,172)"
+				},
+				"radius": 10,
+				"padding": [
+					12,
+					14,
+					12,
+					14
+				]
+			},
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Recommended tag",
+			"box": {
+				"x": 435,
+				"y": 279,
+				"width": 103,
+				"height": 21
+			},
+			"rows": [
+				{
+					"id": "e58",
+					"box": {
+						"x": 435,
+						"y": 279,
+						"width": 103,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 11.5,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e58",
+				"width": 102,
+				"height": 20,
+				"background": "rgb(236,223,180)",
+				"radius": "pill",
+				"padding": [
+					0,
+					8,
+					0,
+					8
+				],
+				"colour": "rgb(94,69,0)",
+				"fontSize": 11.5,
+				"fontWeight": 700
+			},
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Status badge",
+			"box": {
+				"x": 588,
+				"y": 96,
+				"width": 63,
+				"height": 21
+			},
+			"rows": [
+				{
+					"id": "e47",
+					"box": {
+						"x": 588,
+						"y": 96,
+						"width": 63,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Blocked",
+					"look": {
+						"struck": false,
+						"size": 11.5,
+						"lines": 1,
+						"paint": [
+							"--hx-color-warning-soft"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e47",
+				"width": 62,
+				"height": 20,
+				"background": "rgb(243,228,192)",
+				"radius": "pill",
+				"padding": [
+					0,
+					8,
+					0,
+					8
+				],
+				"colour": "rgb(110,76,18)",
+				"fontSize": 11.5,
+				"fontWeight": 700
+			},
+			"picture": "shared-7.png"
+		},
+		{
+			"part": "Note text input",
+			"box": {
+				"x": 420,
+				"y": 449,
+				"width": 820,
+				"height": 121
+			},
+			"rows": [],
+			"picture": "shared-8.png"
+		},
+		{
+			"part": "Icon text button",
+			"box": {
+				"x": 420,
+				"y": 396,
+				"width": 112,
+				"height": 37
+			},
+			"rows": [
+				{
+					"id": "e71",
+					"box": {
+						"x": 420,
+						"y": 396,
+						"width": 112,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Add note",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 420,
+						"y": 396,
+						"width": 112,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Add note",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 112,
+							"height": 36
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e72",
+					"box": {
+						"x": 435,
+						"y": 407,
+						"width": 15,
+						"height": 16
+					},
+					"points": [
+						0,
+						100,
+						3,
+						90,
+						6,
+						81,
+						10,
+						71,
+						16,
+						64,
+						23,
+						57,
+						30,
+						50,
+						37,
+						43,
+						44,
+						36,
+						51,
+						28,
+						59,
+						21,
+						66,
+						14,
+						73,
+						7,
+						80,
+						0,
+						87,
+						6,
+						94,
+						13,
+						100,
+						20,
+						93,
+						27,
+						86,
+						34,
+						79,
+						41,
+						72,
+						49,
+						64,
+						56,
+						57,
+						63,
+						50,
+						70,
+						43,
+						77,
+						36,
+						84,
+						29,
+						90,
+						19,
+						94,
+						10,
+						97,
+						0,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M3 13l1-3 7-7 2 2-7 7z\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e71",
+				"width": 112,
+				"height": 36,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					14,
+					0,
+					14
+				],
+				"colour": "rgb(26,35,48)",
+				"fontSize": 13.5,
+				"fontWeight": 600
+			},
+			"picture": "shared-9.png"
+		},
+		{
+			"part": "Text button",
+			"box": {
+				"x": 598,
+				"y": 763,
+				"width": 57,
+				"height": 37
+			},
+			"rows": [
+				{
+					"id": "e93",
+					"box": {
+						"x": 598,
+						"y": 763,
+						"width": 57,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Edit",
+					"look": {
+						"struck": false,
+						"size": 13.5,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 598,
+						"y": 763,
+						"width": 57,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Edit",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 56,
+							"height": 36
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e93",
+				"width": 56,
+				"height": 36,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					14,
+					0,
+					14
+				],
+				"colour": "rgb(26,35,48)",
+				"fontSize": 13.5,
+				"fontWeight": 600
+			},
+			"picture": "shared-10.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Inbox item detail store / API",
+			"description": "Loads one tracker inbox item by id, including its title, harness, commit, blocked status, open question and answer options, with reactive loading and error state.",
+			"usedBy": [
+				"Item header",
+				"Needs-you question",
+				"Answer options group"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Browser request helper",
+			"description": "Sends the item read and note send requests through the existing same-origin session cookie.",
+			"usedBy": [
+				"Inbox item detail store / API",
+				"Note send action"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Answer selection controller",
+			"description": "Holds the single selected answer option, including the Other free-text path, and resets when the question changes.",
+			"usedBy": [
+				"Answer options group"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Note composer controller",
+			"description": "Owns the draft note text, the add, flag and review-again note actions, and the review step with edit and cancel transitions.",
+			"usedBy": [
+				"Note composer",
+				"Note actions",
+				"Review before sending step"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Note draft helper",
+			"description": "Pure helper that trims the draft, enforces and counts the 512-character limit, and builds the confirmation summary for the recipient and quoted note.",
+			"usedBy": [
+				"Note composer",
+				"Review before sending step"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Note send action",
+			"description": "Sends the confirmed note and chosen answer to the project's agent through the existing comment and agent-request channel, only after the confirm-and-send step.",
+			"usedBy": [
+				"Review before sending step"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Item header formatting helper",
+			"description": "Pure helper that joins the harness name, short commit and blocked status into the header metadata line and maps status to its display form.",
+			"usedBy": [
+				"Item header"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Detail open and close controller",
+			"description": "Tracks which inbox item the detail dialog shows, opening and closing it while keeping any unsent note draft for that item.",
+			"usedBy": [
+				"Inbox item detail store / API",
+				"Note composer controller"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "4cc610bec7fefb2020af3d330732f8b5431c7dd3",
+		"viewport": {
+			"width": 1440,
+			"height": 1120
+		},
+		"elements": 94,
+		"scheme": "body-document-order"
+	},
+	"pageName": "TrackerInboxDetailDialog",
+	"viewport": {
+		"width": 1440,
+		"height": 1120
+	}
+}
