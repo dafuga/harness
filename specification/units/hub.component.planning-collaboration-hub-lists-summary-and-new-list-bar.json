@@ -9,30 +9,62 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-new-list-button",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
 		]
 	},
 	"owns": {
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubListsSummaryAndNewListBar.svelte"
 		],
-		"symbols": ["HubListsSummaryAndNewListBar"]
+		"symbols": ["HubListsSummaryAndNewListBar", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubListsSummaryAndNewListBar.label",
+				"name": "HubListsSummaryAndNewListBar.lists",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "HubListsSummaryAndNewListBar.onHome",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "HubListsSummaryAndNewListBar.itemsLeft",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "HubListsSummaryAndNewListBar.newListLabel",
 				"type": "string",
-				"required": false,
-				"default": "HubListsSummaryAndNewListBar"
+				"required": true
+			},
+			{
+				"name": "HubListsSummaryAndNewListBar.newListHref",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubListsSummaryAndNewListBar.onNewList",
+				"type": "() => void",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubListsSummaryAndNewListBar",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,12 +74,32 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-new-list-button",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
 			"via": "import",
 			"origin": "derived"
 		}
