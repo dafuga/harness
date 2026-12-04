@@ -3,7 +3,7 @@ import type { ContractRow, PartRows, PhoneFacts, PhoneShare } from './buildPartR
 import type { PlanPart } from './buildTask.types';
 
 const fold = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
-const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+const words = (text: string): string[] => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 
 /** Where `inner` stands in `outer` as whole words in a row; -1 when it does not. */
 function runAt(outer: string[], inner: string[]): number {
@@ -39,17 +39,38 @@ function within(outer: PlanPart, inner: PlanPart, all: PlanPart[], depth = 0): b
 	return depth < all.length && parents.some((part) => within(outer, part, all, depth + 1));
 }
 
+const isNumber = (tokens: string[]) => tokens.length === 1 && /^\d+$/.test(tokens[0]);
+
+/** Vertical phone band of a section from its non-numeric rows, or none when it has none. */
+function phoneBand(
+	section: string,
+	rows: ContractRow[],
+	base: string[][]
+): [number, number] | null {
+	const ys = rows.flatMap((row, index) =>
+		!isNumber(words(row.value)) && base[index].includes(section)
+			? [row.box.y, row.box.y + row.box.height]
+			: []
+	);
+	return ys.length ? [Math.min(...ys), Math.max(...ys)] : null;
+}
+
+const nearBand = (row: ContractRow, band: [number, number] | null) =>
+	band !== null && row.box.y + row.box.height >= band[0] - 40 && row.box.y <= band[1] + 40;
+
 /**
  * Pure: the sections that own each phone row. A row belongs to the section that claims it most
  * surely; sections built into one another share it. A row two unrelated sections claim alike
- * could stand for either, so neither owns it and only the page is judged on it.
+ * could stand for either, so neither owns it and only the page is judged on it. A bare numeric
+ * badge outside its owner's own phone band that also appears inside another section's phrase is
+ * left unowned for the page to judge.
  */
 export function phoneOwners(parts: PartRows[], sections: PlanPart[], rows: ContractRow[]) {
 	const desk = sections.map((section) => {
 		const own = parts.find((part) => part.part === section.name);
 		return (own?.rows ?? []).map((row) => words(row.value));
 	});
-	return rows.map((row) => {
+	const base = rows.map((row) => {
 		const claims = desk.map((own) => phoneClaim(own, words(row.value)));
 		const best = Math.max(0, ...claims);
 		const owners = sections.filter((_, index) => best > 0 && claims[index] === best);
@@ -59,6 +80,26 @@ export function phoneOwners(parts: PartRows[], sections: PlanPart[], rows: Contr
 			)
 		);
 		return nested ? owners.map((section) => section.name) : [];
+	});
+	const bands = new Map(
+		sections.map((section) => [section.name, phoneBand(section.name, rows, base)])
+	);
+	return rows.map((row, index) => {
+		const tokens = words(row.value);
+		const owners = base[index];
+		const [num] = tokens;
+		if (!owners.length || !isNumber(tokens) || !num) return owners;
+		if (owners.some((name) => nearBand(row, bands.get(name) ?? null))) return owners;
+		const ownerParts = sections.filter((section) => owners.includes(section.name));
+		const elsewhere = sections.some(
+			(section, i) =>
+				!owners.includes(section.name) &&
+				ownerParts.every(
+					(owner) => !within(owner, section, sections) && !within(section, owner, sections)
+				) &&
+				desk[i].some((own) => own.includes(num))
+		);
+		return elsewhere ? [] : owners;
 	});
 }
 
