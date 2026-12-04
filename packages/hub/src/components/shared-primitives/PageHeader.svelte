@@ -20,7 +20,8 @@
 		| 'agents-dialog'
 		| 'plans-page'
 		| 'plan-detail'
-		| 'computer-detail';
+		| 'computer-detail'
+		| 'new-project-dialog';
 
 	export const example = {
 		title: 'Scheduled tasks',
@@ -89,6 +90,13 @@
 			variant: 'computer-detail',
 			get actions() {
 				return computerDetailActions;
+			}
+		},
+		HubNewProjectDialog: {
+			title: 'New project',
+			variant: 'new-project-dialog',
+			get actions() {
+				return newProjectActions;
 			}
 		}
 	} satisfies Record<
@@ -169,6 +177,22 @@
 {/snippet}
 
 {#snippet computerDetailActions()}{/snippet}
+
+{#snippet newProjectActions()}
+	<button type="button" class="new-project-close" aria-label="Close">
+		<svg
+			width="14"
+			height="14"
+			viewBox="0 0 14 14"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.8"
+			stroke-linecap="round"
+			aria-hidden="true"
+			focusable="false"><path d="M3 3l8 8M11 3l-8 8" /></svg
+		>
+	</button>
+{/snippet}
 
 {#snippet viewerActions()}
 	<button type="button" class="docked-close" aria-label="Close">
@@ -864,6 +888,67 @@
 			font-size: var(--hx-space-14);
 			line-height: var(--hx-space-20);
 			white-space: normal;
+		}
+	}
+	.page-header[data-variant='new-project-dialog'] {
+		align-items: center;
+		padding: var(--hx-space-18) var(--hx-space-24);
+		border-radius: 0;
+		border-bottom: var(--hx-border-thin) solid var(--hx-color-option-line);
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text-dialog);
+	}
+	.page-header[data-variant='new-project-dialog'] .page-header-title {
+		font-size: var(--hx-type-size-lg);
+		font-weight: 650;
+		line-height: normal;
+		letter-spacing: normal;
+		white-space: nowrap;
+	}
+	.new-project-close {
+		box-sizing: border-box;
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: var(--hx-space-32);
+		height: var(--hx-space-32);
+		min-width: 0;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		color: var(--hx-color-text-muted);
+		cursor: pointer;
+	}
+	.new-project-close svg {
+		display: block;
+		flex: none;
+		width: var(--hx-space-14);
+		height: var(--hx-space-14);
+		color: var(--hx-color-text-muted);
+	}
+	@media (max-width: 600px) {
+		.page-header[data-variant='new-project-dialog'] {
+			align-items: center;
+			padding: var(--hx-space-12) var(--hx-space-12) 0 var(--hx-space-20);
+			border-bottom: 0;
+		}
+		.page-header[data-variant='new-project-dialog'] .page-header-title {
+			font-size: var(--hx-type-size-xl);
+			font-weight: var(--hx-style-weight-bold);
+			line-height: var(--hx-space-28);
+		}
+		.new-project-close {
+			width: var(--hx-space-44);
+			height: var(--hx-space-44);
+			border-radius: var(--hx-radius-pill);
+		}
+		.new-project-close svg {
+			width: var(--hx-space-22);
+			height: var(--hx-space-22);
 		}
 	}
 </style>
