@@ -1,0 +1,74 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-about-mac-app-download-button",
+	"kind": "component",
+	"title": "HubAboutMacAppDownloadButton",
+	"responsibility": "Owns the HubAboutMacAppDownloadButton Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-coming-soon-button",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubAboutMacAppDownloadButton.svelte"
+		],
+		"symbols": ["HubAboutMacAppDownloadButton", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubAboutMacAppDownloadButton.buttons",
+				"type": "{ label: string }[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubAboutMacAppDownloadButton",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-coming-soon-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubAboutMacAppDownloadButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubAboutMacAppDownloadButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
