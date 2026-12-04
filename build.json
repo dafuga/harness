@@ -3254,7 +3254,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.16815482,
+  "costUsd": 0.30172914000000006,
   "inventoryMinutes": 0.029782401383333337,
   "taskBuild": {
     "plan": "output/build-plans/HubNewReminderDialog/run-vtvCNN",
@@ -3440,11 +3440,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.0557034784666667
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Declared task check failed after 4 rounds.",
+            "result": "fail",
+            "costUsd": 0.13357432000000002,
+            "cause": "code",
+            "minutes": 12.52846760625
           }
         ],
         "module": "hub.component.shared-primitives-labeled-form-row",
         "registered": "b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "01666244e5d6b5619182c0c36e629cc3e439d8ed"
       },
       {
         "name": "Date and time list",
