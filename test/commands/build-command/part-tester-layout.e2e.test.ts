@@ -14,6 +14,7 @@ import {
 	frameProps,
 	planProofShell,
 	proofFrame,
+	proofHeader,
 	proofPlainTabBar,
 	proofSidebar,
 	proofSideShell,
@@ -141,6 +142,23 @@ describe('a layout part whose slot lies in its own crop, or on the phone', () =>
 		expect(plain.failures.map((failure) => failure.check)).toContain('picture');
 		expect(plain.report.shell).toBeUndefined();
 	}, 240_000);
+
+	test('a header inside a dialog surface cannot pass when built transparent on the page background', async () => {
+		// Run 157 (PageHeader): transparent header passed on blue-grey backdrop while showing beige alone.
+		const filled = await judged(proofHeader, 'proof-header', frameProps);
+		expect(filled).toMatchObject({ exit: 0, failures: [] });
+		const bare = await judged(proofHeader, 'proof-header-bare', { ...frameProps, bare: true });
+		expect(bare.exit).toBe(1);
+		expect(bare.failures).toContainEqual(
+			expect.objectContaining({
+				check: 'picture',
+				row: 'proof-header.png',
+				expected:
+					'background rgb(250,252,254) (white) behind the content, as the design crop draws it',
+				seen: 'no background of its own: rgb(242,241,235) (light grey) shows from behind the part'
+			})
+		);
+	}, 180_000);
 
 	test('a phone tab bar is judged at the size its rows give, not at the desktop size', async () => {
 		const bar = await judged(proofTabBar, 'proof-tabbar', tabProps);

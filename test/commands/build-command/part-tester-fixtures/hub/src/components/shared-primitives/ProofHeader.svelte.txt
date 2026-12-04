@@ -1,0 +1,33 @@
+<script module lang="ts">
+	export const example = { title: 'Scheduled' };
+</script>
+
+<script lang="ts">
+	let { title, bare = false }: { title: string; bare?: boolean } = $props();
+</script>
+
+<header class="proof-head" class:proof-bare={bare}>
+	<h2 class="head-title">{title}</h2>
+</header>
+
+<style>
+	.proof-head {
+		box-sizing: border-box;
+		height: 60px;
+		padding: 16px 24px;
+		border-bottom: 1px solid #cfd6e0;
+		background: #fafcfe;
+	}
+
+	.proof-bare {
+		background: transparent;
+	}
+
+	.head-title {
+		margin: 0;
+		font: 600 20px/28px sans-serif;
+		letter-spacing: 0;
+		color: #1a2330;
+		-webkit-font-smoothing: antialiased;
+	}
+</style>

@@ -141,3 +141,56 @@ describe('the look facts of the parts when some plan elements moved', () => {
 		expect([row.id, row.look?.size, row.look?.paint]).toEqual(['e56', 12, undefined]);
 	});
 });
+
+describe('the surface background a boxed part inherits from its parent container', () => {
+	const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+	const element = (id: string, parent: string, tag: string, text = '') => ({
+		...{ id, parent, tag, role: '', label: '', text },
+		rect: box(920, 0, 520, 89)
+	});
+
+	test('a solid-bordered part root without its own background takes its ancestor surface', () => {
+		const elements = [
+			element('e190', '', 'section'),
+			element('e191', 'e190', 'header'),
+			element('e192', 'e191', 'h2', 'Scheduled tasks'),
+			element('e193', 'e190', 'button', 'Add rule')
+		];
+		const dialog = {
+			main: [part('Dialog', [])],
+			shared: [
+				part('Page header', ['Dialog']),
+				part('Plain title', ['Dialog']),
+				part('Dashed action', ['Dialog'])
+			],
+			data: [],
+			visual: [
+				{ name: 'Page header', elementIds: ['e191'] },
+				{ name: 'Plain title', elementIds: ['e192'] },
+				{ name: 'Dashed action', elementIds: ['e193'] }
+			],
+			elements
+		};
+		const line = (style: 'solid' | 'dashed') => ({
+			bottom: { width: 1, line: style, colour: 'rgb(210,214,220)' }
+		});
+		const plain = { struck: false, border: 'none' as const, surface: false };
+		const map = new Map<string, ElementLook>([
+			['e190', { ...plain, style: { width: 520, height: 960, background: 'rgb(242,245,250)' } }],
+			[
+				'e191',
+				{
+					...plain,
+					style: { width: 519, height: 88, border: line('solid'), padding: [22, 24, 18, 24] }
+				}
+			],
+			['e192', { ...plain, style: { colour: 'rgb(13,26,38)', fontSize: 18, fontWeight: 650 } }],
+			['e193', { ...plain, style: { width: 90, height: 28, border: line('dashed') } }]
+		]);
+		const fixed = withLooks(buildPartRows(dialog), dialog, map);
+		const by = (name: string) => fixed.parts.find((row) => row.part === name)!;
+		expect(by('Page header').style?.background).toBe('rgb(242,245,250)');
+		expect(by('Plain title').style?.background).toBeUndefined();
+		expect(by('Dashed action').style?.background).toBeUndefined();
+	});
+});
