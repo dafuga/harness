@@ -1,0 +1,5088 @@
+{
+	"parts": [
+		{
+			"part": "VaultRequestReviewDialog",
+			"rows": [
+				{
+					"id": "e41",
+					"box": {
+						"x": 525,
+						"y": 190,
+						"width": 630,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Request",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e44",
+					"box": {
+						"x": 525,
+						"y": 218,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Broker",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 525,
+						"y": 235,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Atlas-Mac",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 852,
+						"y": 218,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Service",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e48",
+					"box": {
+						"x": 852,
+						"y": 235,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "github.com",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e50",
+					"box": {
+						"x": 525,
+						"y": 264,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Action",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e51",
+					"box": {
+						"x": 525,
+						"y": 281,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Sign in",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e53",
+					"box": {
+						"x": 852,
+						"y": 264,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Account",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 852,
+						"y": 281,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "daniel@github",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e55",
+					"box": {
+						"x": 852,
+						"y": 300,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Comes from the vault item 'GitHub'.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e57",
+					"box": {
+						"x": 525,
+						"y": 327,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Tracker item",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 525,
+						"y": 344,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "TRK-2041",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 852,
+						"y": 327,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Session",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 852,
+						"y": 344,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "s-7f3a",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 525,
+						"y": 377,
+						"width": 630,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "Push the design branch for Harness UI Work",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 630,
+							"height": 43,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								12,
+								12,
+								12,
+								12
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 525,
+						"y": 432,
+						"width": 630,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Verification code only · No password is sent",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 525,
+						"y": 475,
+						"width": 50,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Time left",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 1109,
+						"y": 472,
+						"width": 46,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "42s",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 46,
+							"height": 21,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								2,
+								10,
+								2,
+								10
+							],
+							"colour": "rgb(110,76,18)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 525,
+						"y": 534,
+						"width": 630,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Session key fingerprint",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e69",
+					"box": {
+						"x": 525,
+						"y": 562,
+						"width": 630,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "SHA256:4f:9a:1c:7e:22:b0",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 630,
+							"height": 37,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e70",
+					"box": {
+						"x": 525,
+						"y": 611,
+						"width": 630,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Command details",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 630,
+							"height": 39,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e70",
+					"box": {
+						"x": 525,
+						"y": 611,
+						"width": 630,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Command details",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 630,
+							"height": 39
+						}
+					}
+				},
+				{
+					"id": "e74",
+					"box": {
+						"x": 538,
+						"y": 671,
+						"width": 604,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "git",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 538,
+						"y": 690,
+						"width": 604,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "push",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e76",
+					"box": {
+						"x": 538,
+						"y": 709,
+						"width": 604,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "origin",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 538,
+						"y": 728,
+						"width": 604,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "design/j8xn9q-missing-screens",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e80",
+					"box": {
+						"x": 538,
+						"y": 768,
+						"width": 235,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Directory",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 538,
+						"y": 785,
+						"width": 235,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "/home/harness/projects/harness",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e83",
+					"box": {
+						"x": 796,
+						"y": 768,
+						"width": 56,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Linux UID",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 796,
+						"y": 785,
+						"width": 56,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "1001",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e86",
+					"box": {
+						"x": 525,
+						"y": 856,
+						"width": 630,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Required verification code",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 525,
+						"y": 884,
+						"width": 630,
+						"height": 44
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "One-time code",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 630,
+							"height": 44
+						},
+						"style": {
+							"width": 630,
+							"height": 44,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							]
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 525,
+						"y": 969,
+						"width": 541,
+						"height": 44
+					},
+					"kind": "text",
+					"value": "Approve with Touch ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						],
+						"style": {
+							"width": 541,
+							"height": 44,
+							"background": "rgb(243,195,59)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(226,194,98)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								20,
+								0,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 525,
+						"y": 969,
+						"width": 541,
+						"height": 44
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Approve with Touch ID",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 44
+						},
+						"shape": {
+							"width": 541,
+							"height": 44
+						},
+						"paint": [
+							"--hx-color-primary-fill"
+						]
+					}
+				},
+				{
+					"id": "e92",
+					"box": {
+						"x": 1077,
+						"y": 969,
+						"width": 78,
+						"height": 44
+					},
+					"kind": "text",
+					"value": "Deny",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 77,
+							"height": 44,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(222,180,183)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								20,
+								0,
+								20
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e92",
+					"box": {
+						"x": 1077,
+						"y": 969,
+						"width": 78,
+						"height": 44
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Deny",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 77,
+							"height": 44
+						}
+					}
+				},
+				{
+					"id": "e36",
+					"box": {
+						"x": 525,
+						"y": 121,
+						"width": 145,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Review request",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e37",
+					"box": {
+						"x": 1119,
+						"y": 115,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 36,
+							"height": 36
+						},
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e71",
+					"box": {
+						"x": 538,
+						"y": 622,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						27,
+						9,
+						36,
+						18,
+						45,
+						27,
+						55,
+						36,
+						64,
+						45,
+						73,
+						55,
+						73,
+						64,
+						64,
+						73,
+						55,
+						82,
+						45,
+						91,
+						36,
+						100,
+						27
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 9l6 6 6-6\"/></svg>",
+					"by": "Command details Command details"
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 706,
+						"y": 983,
+						"width": 17,
+						"height": 16
+					},
+					"points": [
+						0,
+						51,
+						7,
+						58,
+						15,
+						65,
+						22,
+						73,
+						30,
+						80,
+						37,
+						85,
+						44,
+						77,
+						51,
+						69,
+						58,
+						62,
+						65,
+						54,
+						72,
+						46,
+						79,
+						38,
+						86,
+						31,
+						93,
+						23,
+						100,
+						15
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 12l5 5 9-10\"/></svg>",
+					"by": "Approve with Touch ID Approve with Touch ID"
+				},
+				{
+					"id": "e38",
+					"box": {
+						"x": 1129,
+						"y": 125,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
+					"by": "Review request"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e34",
+					"box": {
+						"x": 500,
+						"y": 96,
+						"width": 680,
+						"height": 938
+					},
+					"rows": [
+						"e41",
+						"e44",
+						"e45",
+						"e47",
+						"e48",
+						"e50",
+						"e51",
+						"e53",
+						"e54",
+						"e55",
+						"e57",
+						"e58",
+						"e60",
+						"e61",
+						"e62",
+						"e63",
+						"e65",
+						"e66",
+						"e68",
+						"e69",
+						"e70",
+						"e74",
+						"e75",
+						"e76",
+						"e77",
+						"e80",
+						"e81",
+						"e83",
+						"e84",
+						"e86",
+						"e87",
+						"e89",
+						"e92",
+						"e36",
+						"e37"
+					]
+				},
+				{
+					"id": "e73",
+					"box": {
+						"x": 525,
+						"y": 658,
+						"width": 630,
+						"height": 157
+					},
+					"rows": [
+						"e74",
+						"e75",
+						"e76",
+						"e77",
+						"e80",
+						"e81",
+						"e83",
+						"e84"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,228,192)",
+					"token": "--hx-color-chip-rec",
+					"replacement": "rgb(236,223,180)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(110,76,18)",
+					"token": "--hx-color-warning-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"design": "--hx-color-primary-line",
+					"nearest": {
+						"token": "--hx-color-primary-light",
+						"colour": "rgb(186,153,54)"
+					}
+				},
+				{
+					"use": "border",
+					"colour": "rgb(232,160,163)",
+					"token": "--hx-color-error-line",
+					"replacement": "rgb(222,180,183)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(161,24,31)",
+					"token": "--hx-color-error-ink"
+				}
+			],
+			"region": {
+				"x": 500,
+				"y": 96,
+				"width": 680,
+				"height": 938
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1200,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Review request",
+						"box": {
+							"x": 16,
+							"y": 39,
+							"width": 144,
+							"height": 23
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Request",
+						"box": {
+							"x": 33,
+							"y": 101,
+							"width": 60,
+							"height": 18
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Broker",
+						"box": {
+							"x": 33,
+							"y": 135,
+							"width": 42,
+							"height": 17
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Atlas-Mac",
+						"box": {
+							"x": 288,
+							"y": 135,
+							"width": 69,
+							"height": 17
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Service",
+						"box": {
+							"x": 33,
+							"y": 175,
+							"width": 48,
+							"height": 17
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "github.com",
+						"box": {
+							"x": 281,
+							"y": 175,
+							"width": 76,
+							"height": 17
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Action",
+						"box": {
+							"x": 33,
+							"y": 215,
+							"width": 41,
+							"height": 17
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Sign in",
+						"box": {
+							"x": 311,
+							"y": 215,
+							"width": 46,
+							"height": 17
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Account",
+						"box": {
+							"x": 33,
+							"y": 255,
+							"width": 53,
+							"height": 17
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "daniel@github",
+						"box": {
+							"x": 260,
+							"y": 255,
+							"width": 97,
+							"height": 17
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Comes from the vault item 'GitHub'.",
+						"box": {
+							"x": 155,
+							"y": 276,
+							"width": 202,
+							"height": 15
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Tracker item",
+						"box": {
+							"x": 33,
+							"y": 312,
+							"width": 80,
+							"height": 17
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "TRK-2041",
+						"box": {
+							"x": 290,
+							"y": 312,
+							"width": 67,
+							"height": 17
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Session",
+						"box": {
+							"x": 33,
+							"y": 352,
+							"width": 50,
+							"height": 17
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "s-7f3a",
+						"box": {
+							"x": 312,
+							"y": 352,
+							"width": 45,
+							"height": 17
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Push the design branch for Harness UI Work",
+						"box": {
+							"x": 33,
+							"y": 392,
+							"width": 316,
+							"height": 18
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Verification code only · No password is sent",
+						"box": {
+							"x": 33,
+							"y": 430,
+							"width": 264,
+							"height": 16
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "Time left",
+						"box": {
+							"x": 33,
+							"y": 458,
+							"width": 57,
+							"height": 17
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "42s",
+						"box": {
+							"x": 331,
+							"y": 458,
+							"width": 26,
+							"height": 17
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Session key fingerprint",
+						"box": {
+							"x": 33,
+							"y": 530,
+							"width": 169,
+							"height": 18
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "SHA256:4f:9a:1c:7e:22:b0",
+						"box": {
+							"x": 33,
+							"y": 557,
+							"width": 202,
+							"height": 16
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Command details",
+						"box": {
+							"x": 33,
+							"y": 597,
+							"width": 118,
+							"height": 17
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "git",
+						"box": {
+							"x": 46,
+							"y": 644,
+							"width": 23,
+							"height": 15
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "push",
+						"box": {
+							"x": 46,
+							"y": 664,
+							"width": 31,
+							"height": 15
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "origin",
+						"box": {
+							"x": 46,
+							"y": 684,
+							"width": 47,
+							"height": 15
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "design/j8xn9q-missing-screens",
+						"box": {
+							"x": 46,
+							"y": 704,
+							"width": 227,
+							"height": 15
+						}
+					},
+					{
+						"id": "p27",
+						"kind": "text",
+						"value": "Directory",
+						"box": {
+							"x": 33,
+							"y": 744,
+							"width": 60,
+							"height": 17
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "/home/harness/projects/harness",
+						"box": {
+							"x": 33,
+							"y": 767,
+							"width": 235,
+							"height": 15
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "text",
+						"value": "Linux UID",
+						"box": {
+							"x": 33,
+							"y": 805,
+							"width": 62,
+							"height": 17
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "text",
+						"value": "1001",
+						"box": {
+							"x": 325,
+							"y": 805,
+							"width": 32,
+							"height": 17
+						}
+					},
+					{
+						"id": "p31",
+						"kind": "text",
+						"value": "Required verification code",
+						"box": {
+							"x": 33,
+							"y": 877,
+							"width": 192,
+							"height": 18
+						}
+					},
+					{
+						"id": "p32",
+						"kind": "text",
+						"value": "One-time code",
+						"box": {
+							"x": 33,
+							"y": 907,
+							"width": 94,
+							"height": 16
+						}
+					},
+					{
+						"id": "p33",
+						"kind": "text",
+						"value": "Approve with Face ID",
+						"box": {
+							"x": 113,
+							"y": 1025,
+							"width": 164,
+							"height": 18
+						}
+					},
+					{
+						"id": "p34",
+						"kind": "text",
+						"value": "Deny",
+						"box": {
+							"x": 176,
+							"y": 1082,
+							"width": 38,
+							"height": 18
+						}
+					},
+					{
+						"id": "p1",
+						"kind": "control",
+						"role": "dialog",
+						"value": "Review request",
+						"box": {
+							"x": 0,
+							"y": 0,
+							"width": 390,
+							"height": 1139
+						}
+					},
+					{
+						"id": "p36",
+						"kind": "control",
+						"role": "button",
+						"value": "Close",
+						"box": {
+							"x": 330,
+							"y": 29,
+							"width": 44,
+							"height": 44
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "control",
+						"role": "button",
+						"value": "Command details",
+						"box": {
+							"x": 33,
+							"y": 583,
+							"width": 324,
+							"height": 44
+						}
+					},
+					{
+						"id": "p38",
+						"kind": "control",
+						"role": "textbox",
+						"value": "One-time code",
+						"box": {
+							"x": 34,
+							"y": 931,
+							"width": 322,
+							"height": 46
+						}
+					},
+					{
+						"id": "p33",
+						"kind": "control",
+						"role": "button",
+						"value": "Approve with Face ID",
+						"box": {
+							"x": 16,
+							"y": 1009,
+							"width": 358,
+							"height": 50
+						}
+					},
+					{
+						"id": "p34",
+						"kind": "control",
+						"role": "button",
+						"value": "Deny",
+						"box": {
+							"x": 16,
+							"y": 1067,
+							"width": 358,
+							"height": 48
+						}
+					}
+				],
+				"absent": [
+					"e89"
+				],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 343,
+							"y": 42,
+							"width": 18,
+							"height": 18
+						},
+						"points": [
+							2,
+							0,
+							10,
+							8,
+							18,
+							16,
+							26,
+							24,
+							34,
+							32,
+							42,
+							40,
+							50,
+							48,
+							58,
+							56,
+							66,
+							64,
+							74,
+							72,
+							82,
+							80,
+							90,
+							88,
+							98,
+							96,
+							98,
+							4,
+							90,
+							12,
+							82,
+							20,
+							74,
+							28,
+							66,
+							36,
+							58,
+							44,
+							50,
+							52,
+							42,
+							60,
+							34,
+							68,
+							26,
+							76,
+							18,
+							84,
+							10,
+							92,
+							2,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 18 18\"><path d=\"M4 4l10 10M14 4L4 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+						"by": "Review request"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 341,
+							"y": 598,
+							"width": 16,
+							"height": 16
+						},
+						"points": [
+							100,
+							73,
+							91,
+							64,
+							82,
+							55,
+							73,
+							45,
+							64,
+							36,
+							55,
+							27,
+							45,
+							27,
+							36,
+							36,
+							27,
+							45,
+							18,
+							55,
+							9,
+							64,
+							0,
+							73
+						],
+						"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 6l4 4 4-4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+						"by": "Command details"
+					}
+				],
+				"shares": [
+					{
+						"part": "Request details",
+						"rows": [
+							"p2",
+							"p3",
+							"p4",
+							"p5",
+							"p6",
+							"p7",
+							"p8",
+							"p9",
+							"p10",
+							"p11",
+							"p12",
+							"p13",
+							"p14",
+							"p15",
+							"p16",
+							"p17"
+						]
+					},
+					{
+						"part": "Time left",
+						"rows": [
+							"p18",
+							"p19"
+						]
+					},
+					{
+						"part": "Session key fingerprint",
+						"rows": [
+							"p20",
+							"p21"
+						]
+					},
+					{
+						"part": "Command details",
+						"rows": [
+							"p22",
+							"p23",
+							"p24",
+							"p25",
+							"p26",
+							"p27",
+							"p28",
+							"p29",
+							"p30"
+						]
+					},
+					{
+						"part": "Required verification code",
+						"rows": [
+							"p31",
+							"p32",
+							"p38"
+						]
+					},
+					{
+						"part": "Approval actions",
+						"rows": [
+							"p34"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Request details",
+			"box": {
+				"x": 525,
+				"y": 190,
+				"width": 630,
+				"height": 257
+			},
+			"rows": [
+				{
+					"id": "e41",
+					"box": {
+						"x": 525,
+						"y": 190,
+						"width": 630,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Request",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e44",
+					"box": {
+						"x": 525,
+						"y": 218,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Broker",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 525,
+						"y": 235,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Atlas-Mac",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 852,
+						"y": 218,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Service",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e48",
+					"box": {
+						"x": 852,
+						"y": 235,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "github.com",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e50",
+					"box": {
+						"x": 525,
+						"y": 264,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Action",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e51",
+					"box": {
+						"x": 525,
+						"y": 281,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Sign in",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e53",
+					"box": {
+						"x": 852,
+						"y": 264,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Account",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 852,
+						"y": 281,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "daniel@github",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e55",
+					"box": {
+						"x": 852,
+						"y": 300,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Comes from the vault item 'GitHub'.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e57",
+					"box": {
+						"x": 525,
+						"y": 327,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Tracker item",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 525,
+						"y": 344,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "TRK-2041",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 852,
+						"y": 327,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Session",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 852,
+						"y": 344,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "s-7f3a",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 525,
+						"y": 377,
+						"width": 630,
+						"height": 43
+					},
+					"kind": "text",
+					"value": "Push the design branch for Harness UI Work",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 630,
+							"height": 43,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								12,
+								12,
+								12,
+								12
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 525,
+						"y": 432,
+						"width": 630,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Verification code only · No password is sent",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1200,
+				"rows": [
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Request",
+						"box": {
+							"x": 33,
+							"y": 101,
+							"width": 60,
+							"height": 18
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Broker",
+						"box": {
+							"x": 33,
+							"y": 135,
+							"width": 42,
+							"height": 17
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Atlas-Mac",
+						"box": {
+							"x": 288,
+							"y": 135,
+							"width": 69,
+							"height": 17
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Service",
+						"box": {
+							"x": 33,
+							"y": 175,
+							"width": 48,
+							"height": 17
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "github.com",
+						"box": {
+							"x": 281,
+							"y": 175,
+							"width": 76,
+							"height": 17
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Action",
+						"box": {
+							"x": 33,
+							"y": 215,
+							"width": 41,
+							"height": 17
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Sign in",
+						"box": {
+							"x": 311,
+							"y": 215,
+							"width": 46,
+							"height": 17
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Account",
+						"box": {
+							"x": 33,
+							"y": 255,
+							"width": 53,
+							"height": 17
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "daniel@github",
+						"box": {
+							"x": 260,
+							"y": 255,
+							"width": 97,
+							"height": 17
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Comes from the vault item 'GitHub'.",
+						"box": {
+							"x": 155,
+							"y": 276,
+							"width": 202,
+							"height": 15
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Tracker item",
+						"box": {
+							"x": 33,
+							"y": 312,
+							"width": 80,
+							"height": 17
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "TRK-2041",
+						"box": {
+							"x": 290,
+							"y": 312,
+							"width": 67,
+							"height": 17
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Session",
+						"box": {
+							"x": 33,
+							"y": 352,
+							"width": 50,
+							"height": 17
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "s-7f3a",
+						"box": {
+							"x": 312,
+							"y": 352,
+							"width": 45,
+							"height": 17
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Push the design branch for Harness UI Work",
+						"box": {
+							"x": 33,
+							"y": 392,
+							"width": 316,
+							"height": 18
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Verification code only · No password is sent",
+						"box": {
+							"x": 33,
+							"y": 430,
+							"width": 264,
+							"height": 16
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Time left",
+			"box": {
+				"x": 525,
+				"y": 459,
+				"width": 630,
+				"height": 34
+			},
+			"rows": [
+				{
+					"id": "e65",
+					"box": {
+						"x": 525,
+						"y": 475,
+						"width": 50,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Time left",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 1109,
+						"y": 472,
+						"width": 46,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "42s",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 46,
+							"height": 21,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								2,
+								10,
+								2,
+								10
+							],
+							"colour": "rgb(110,76,18)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e64",
+				"width": 630,
+				"height": 34,
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					12,
+					0,
+					0,
+					0
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,228,192)",
+					"token": "--hx-color-chip-rec",
+					"replacement": "rgb(236,223,180)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(110,76,18)",
+					"token": "--hx-color-warning-ink"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 1200,
+				"rows": [
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "Time left",
+						"box": {
+							"x": 33,
+							"y": 458,
+							"width": 57,
+							"height": 17
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "42s",
+						"box": {
+							"x": 331,
+							"y": 458,
+							"width": 26,
+							"height": 17
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Session key fingerprint",
+			"box": {
+				"x": 525,
+				"y": 534,
+				"width": 630,
+				"height": 65
+			},
+			"rows": [
+				{
+					"id": "e68",
+					"box": {
+						"x": 525,
+						"y": 534,
+						"width": 630,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Session key fingerprint",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e69",
+					"box": {
+						"x": 525,
+						"y": 562,
+						"width": 630,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "SHA256:4f:9a:1c:7e:22:b0",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 630,
+							"height": 37,
+							"background": "rgb(242,239,227)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"unshown": [
+				"Command panel button"
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,239,227)",
+					"token": "--hx-color-background"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 1200,
+				"rows": [
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Session key fingerprint",
+						"box": {
+							"x": 33,
+							"y": 530,
+							"width": 169,
+							"height": 18
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "SHA256:4f:9a:1c:7e:22:b0",
+						"box": {
+							"x": 33,
+							"y": 557,
+							"width": 202,
+							"height": 16
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Command details",
+			"box": {
+				"x": 525,
+				"y": 611,
+				"width": 630,
+				"height": 204
+			},
+			"rows": [
+				{
+					"id": "e70",
+					"box": {
+						"x": 525,
+						"y": 611,
+						"width": 630,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Command details",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 630,
+							"height": 39,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								12,
+								10,
+								12
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e70",
+					"box": {
+						"x": 525,
+						"y": 611,
+						"width": 630,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Command details",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 630,
+							"height": 39
+						}
+					}
+				},
+				{
+					"id": "e74",
+					"box": {
+						"x": 538,
+						"y": 671,
+						"width": 604,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "git",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 538,
+						"y": 690,
+						"width": 604,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "push",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e76",
+					"box": {
+						"x": 538,
+						"y": 709,
+						"width": 604,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "origin",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 538,
+						"y": 728,
+						"width": 604,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "design/j8xn9q-missing-screens",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e80",
+					"box": {
+						"x": 538,
+						"y": 768,
+						"width": 235,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Directory",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 538,
+						"y": 785,
+						"width": 235,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "/home/harness/projects/harness",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e83",
+					"box": {
+						"x": 796,
+						"y": 768,
+						"width": 56,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Linux UID",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 796,
+						"y": 785,
+						"width": 56,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "1001",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e71",
+					"box": {
+						"x": 538,
+						"y": 622,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						27,
+						9,
+						36,
+						18,
+						45,
+						27,
+						55,
+						36,
+						64,
+						45,
+						73,
+						55,
+						73,
+						64,
+						64,
+						73,
+						55,
+						82,
+						45,
+						91,
+						36,
+						100,
+						27
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 9l6 6 6-6\"/></svg>"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e73",
+					"box": {
+						"x": 525,
+						"y": 658,
+						"width": 630,
+						"height": 157
+					},
+					"rows": [
+						"e74",
+						"e75",
+						"e76",
+						"e77",
+						"e80",
+						"e81",
+						"e83",
+						"e84"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-3.png",
+			"phone": {
+				"width": 390,
+				"height": 1200,
+				"rows": [
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Command details",
+						"box": {
+							"x": 33,
+							"y": 597,
+							"width": 118,
+							"height": 17
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "git",
+						"box": {
+							"x": 46,
+							"y": 644,
+							"width": 23,
+							"height": 15
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "push",
+						"box": {
+							"x": 46,
+							"y": 664,
+							"width": 31,
+							"height": 15
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "origin",
+						"box": {
+							"x": 46,
+							"y": 684,
+							"width": 47,
+							"height": 15
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "design/j8xn9q-missing-screens",
+						"box": {
+							"x": 46,
+							"y": 704,
+							"width": 227,
+							"height": 15
+						}
+					},
+					{
+						"id": "p27",
+						"kind": "text",
+						"value": "Directory",
+						"box": {
+							"x": 33,
+							"y": 744,
+							"width": 60,
+							"height": 17
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "/home/harness/projects/harness",
+						"box": {
+							"x": 33,
+							"y": 767,
+							"width": 235,
+							"height": 15
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "text",
+						"value": "Linux UID",
+						"box": {
+							"x": 33,
+							"y": 805,
+							"width": 62,
+							"height": 17
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "text",
+						"value": "1001",
+						"box": {
+							"x": 325,
+							"y": 805,
+							"width": 32,
+							"height": 17
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "control",
+						"role": "button",
+						"value": "Command details",
+						"box": {
+							"x": 33,
+							"y": 583,
+							"width": 324,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Required verification code",
+			"box": {
+				"x": 525,
+				"y": 856,
+				"width": 630,
+				"height": 72
+			},
+			"rows": [
+				{
+					"id": "e86",
+					"box": {
+						"x": 525,
+						"y": 856,
+						"width": 630,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Required verification code",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 525,
+						"y": 884,
+						"width": 630,
+						"height": 44
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "One-time code",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 630,
+							"height": 44
+						},
+						"style": {
+							"width": 630,
+							"height": 44,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(182,200,219)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								12
+							]
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				}
+			],
+			"picture": "main-4.png",
+			"phone": {
+				"width": 390,
+				"height": 1200,
+				"rows": [
+					{
+						"id": "p31",
+						"kind": "text",
+						"value": "Required verification code",
+						"box": {
+							"x": 33,
+							"y": 877,
+							"width": 192,
+							"height": 18
+						}
+					},
+					{
+						"id": "p32",
+						"kind": "text",
+						"value": "One-time code",
+						"box": {
+							"x": 33,
+							"y": 907,
+							"width": 94,
+							"height": 16
+						}
+					},
+					{
+						"id": "p38",
+						"kind": "control",
+						"role": "textbox",
+						"value": "One-time code",
+						"box": {
+							"x": 34,
+							"y": 931,
+							"width": 322,
+							"height": 46
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Approval actions",
+			"box": {
+				"x": 501,
+				"y": 949,
+				"width": 678,
+				"height": 84
+			},
+			"rows": [
+				{
+					"id": "e89",
+					"box": {
+						"x": 525,
+						"y": 969,
+						"width": 541,
+						"height": 44
+					},
+					"kind": "text",
+					"value": "Approve with Touch ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						],
+						"style": {
+							"width": 541,
+							"height": 44,
+							"background": "rgb(243,195,59)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(226,194,98)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								20,
+								0,
+								20
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 525,
+						"y": 969,
+						"width": 541,
+						"height": 44
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Approve with Touch ID",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 44
+						},
+						"shape": {
+							"width": 541,
+							"height": 44
+						},
+						"paint": [
+							"--hx-color-primary-fill"
+						]
+					}
+				},
+				{
+					"id": "e92",
+					"box": {
+						"x": 1077,
+						"y": 969,
+						"width": 78,
+						"height": 44
+					},
+					"kind": "text",
+					"value": "Deny",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 77,
+							"height": 44,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(222,180,183)"
+							},
+							"radius": 8,
+							"padding": [
+								0,
+								20,
+								0,
+								20
+							],
+							"colour": "rgb(161,24,31)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e92",
+					"box": {
+						"x": 1077,
+						"y": 969,
+						"width": 78,
+						"height": 44
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Deny",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 77,
+							"height": 44
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e90",
+					"box": {
+						"x": 706,
+						"y": 983,
+						"width": 17,
+						"height": 16
+					},
+					"points": [
+						0,
+						51,
+						7,
+						58,
+						15,
+						65,
+						22,
+						73,
+						30,
+						80,
+						37,
+						85,
+						44,
+						77,
+						51,
+						69,
+						58,
+						62,
+						65,
+						54,
+						72,
+						46,
+						79,
+						38,
+						86,
+						31,
+						93,
+						23,
+						100,
+						15
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 12l5 5 9-10\"/></svg>",
+					"by": "Approve with Touch ID Approve with Touch ID"
+				}
+			],
+			"paints": [
+				{
+					"id": "e89",
+					"hue": 44,
+					"colour": "rgb(243,195,59)",
+					"box": {
+						"x": 525,
+						"y": 969,
+						"width": 541,
+						"height": 44
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"design": "--hx-color-primary-line",
+					"nearest": {
+						"token": "--hx-color-primary-light",
+						"colour": "rgb(186,153,54)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(232,160,163)",
+					"token": "--hx-color-error-line",
+					"replacement": "rgb(222,180,183)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(161,24,31)",
+					"token": "--hx-color-error-ink"
+				}
+			],
+			"picture": "main-5.png",
+			"phone": {
+				"width": 390,
+				"height": 1200,
+				"rows": [
+					{
+						"id": "p34",
+						"kind": "text",
+						"value": "Deny",
+						"box": {
+							"x": 176,
+							"y": 1082,
+							"width": 38,
+							"height": 18
+						}
+					},
+					{
+						"id": "p34",
+						"kind": "control",
+						"role": "button",
+						"value": "Deny",
+						"box": {
+							"x": 16,
+							"y": 1067,
+							"width": 358,
+							"height": 48
+						}
+					}
+				],
+				"absent": [
+					"e89"
+				]
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 500,
+				"y": 96,
+				"width": 680,
+				"height": 938
+			},
+			"rows": [
+				{
+					"id": "e36",
+					"box": {
+						"x": 525,
+						"y": 121,
+						"width": 145,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Review request",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e37",
+					"box": {
+						"x": 1119,
+						"y": 115,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 36,
+							"height": 36
+						},
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 1240
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 500,
+					"y": 170,
+					"width": 680,
+					"height": 864
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e38",
+					"box": {
+						"x": 1129,
+						"y": 125,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
+					"by": "Review request"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e34",
+					"box": {
+						"x": 500,
+						"y": 96,
+						"width": 680,
+						"height": 938
+					},
+					"rows": [
+						"e36",
+						"e37"
+					]
+				}
+			],
+			"style": {
+				"id": "e34",
+				"width": 680,
+				"height": 938,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(182,200,219)"
+				},
+				"radius": 16
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 501,
+				"y": 97,
+				"width": 678,
+				"height": 73
+			},
+			"rows": [
+				{
+					"id": "e36",
+					"box": {
+						"x": 525,
+						"y": 121,
+						"width": 145,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Review request",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e37",
+					"box": {
+						"x": 1119,
+						"y": 115,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 36,
+							"height": 36
+						},
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 1240
+			},
+			"icons": [
+				{
+					"id": "e38",
+					"box": {
+						"x": 1129,
+						"y": 125,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e35",
+				"width": 678,
+				"height": 73,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					18,
+					24,
+					18,
+					24
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "layout-2.png"
+		},
+		{
+			"part": "Close icon button",
+			"box": {
+				"x": 1119,
+				"y": 115,
+				"width": 36,
+				"height": 36
+			},
+			"rows": [
+				{
+					"id": "e37",
+					"box": {
+						"x": 1119,
+						"y": 115,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 36,
+							"height": 36
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e38",
+					"box": {
+						"x": 1129,
+						"y": 125,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						2,
+						0,
+						11,
+						9,
+						20,
+						17,
+						28,
+						26,
+						37,
+						35,
+						46,
+						43,
+						54,
+						52,
+						63,
+						61,
+						72,
+						70,
+						80,
+						78,
+						89,
+						87,
+						98,
+						96,
+						98,
+						4,
+						89,
+						13,
+						80,
+						22,
+						72,
+						30,
+						63,
+						39,
+						54,
+						48,
+						46,
+						57,
+						37,
+						65,
+						28,
+						74,
+						20,
+						83,
+						11,
+						91,
+						2,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e37",
+				"width": 36,
+				"height": 36,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Section heading",
+			"box": {
+				"x": 525,
+				"y": 190,
+				"width": 630,
+				"height": 16
+			},
+			"rows": [
+				{
+					"id": "e41",
+					"box": {
+						"x": 525,
+						"y": 190,
+						"width": 630,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Request",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e41",
+				"colour": "rgb(13,26,38)",
+				"fontSize": 13,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Detail list",
+			"box": {
+				"x": 525,
+				"y": 218,
+				"width": 630,
+				"height": 143
+			},
+			"rows": [
+				{
+					"id": "e44",
+					"box": {
+						"x": 525,
+						"y": 218,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Broker",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 525,
+						"y": 235,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Atlas-Mac",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e47",
+					"box": {
+						"x": 852,
+						"y": 218,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Service",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e48",
+					"box": {
+						"x": 852,
+						"y": 235,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "github.com",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e50",
+					"box": {
+						"x": 525,
+						"y": 264,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Action",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e51",
+					"box": {
+						"x": 525,
+						"y": 281,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Sign in",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e53",
+					"box": {
+						"x": 852,
+						"y": 264,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Account",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 852,
+						"y": 281,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "daniel@github",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e55",
+					"box": {
+						"x": 852,
+						"y": 300,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Comes from the vault item 'GitHub'.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e57",
+					"box": {
+						"x": 525,
+						"y": 327,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Tracker item",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e58",
+					"box": {
+						"x": 525,
+						"y": 344,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "TRK-2041",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 852,
+						"y": 327,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Session",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 852,
+						"y": 344,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "s-7f3a",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Detail list row",
+			"box": {
+				"x": 852,
+				"y": 264,
+				"width": 303,
+				"height": 51
+			},
+			"rows": [
+				{
+					"id": "e53",
+					"box": {
+						"x": 852,
+						"y": 264,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Account",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 852,
+						"y": 281,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "daniel@github",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e55",
+					"box": {
+						"x": 852,
+						"y": 300,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Comes from the vault item 'GitHub'.",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Label-value pair",
+			"box": {
+				"x": 525,
+				"y": 218,
+				"width": 303,
+				"height": 34
+			},
+			"rows": [
+				{
+					"id": "e44",
+					"box": {
+						"x": 525,
+						"y": 218,
+						"width": 303,
+						"height": 15
+					},
+					"kind": "text",
+					"value": "Broker",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 525,
+						"y": 235,
+						"width": 303,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "Atlas-Mac",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Command panel button",
+			"box": {
+				"x": 525,
+				"y": 611,
+				"width": 630,
+				"height": 39
+			},
+			"rows": [
+				{
+					"id": "e70",
+					"box": {
+						"x": 525,
+						"y": 611,
+						"width": 630,
+						"height": 39
+					},
+					"kind": "text",
+					"value": "Command details",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e70",
+					"box": {
+						"x": 525,
+						"y": 611,
+						"width": 630,
+						"height": 39
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Command details",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 630,
+							"height": 39
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e71",
+					"box": {
+						"x": 538,
+						"y": 622,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						27,
+						9,
+						36,
+						18,
+						45,
+						27,
+						55,
+						36,
+						64,
+						45,
+						73,
+						55,
+						73,
+						64,
+						64,
+						73,
+						55,
+						82,
+						45,
+						91,
+						36,
+						100,
+						27
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 9l6 6 6-6\"/></svg>"
+				}
+			],
+			"style": {
+				"id": "e70",
+				"width": 630,
+				"height": 39,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					10,
+					12,
+					10,
+					12
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 14,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Command line list",
+			"box": {
+				"x": 538,
+				"y": 671,
+				"width": 604,
+				"height": 76
+			},
+			"rows": [
+				{
+					"id": "e74",
+					"box": {
+						"x": 538,
+						"y": 671,
+						"width": 604,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "git",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 538,
+						"y": 690,
+						"width": 604,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "push",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e76",
+					"box": {
+						"x": 538,
+						"y": 709,
+						"width": 604,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "origin",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 538,
+						"y": 728,
+						"width": 604,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "design/j8xn9q-missing-screens",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Verification code input",
+			"box": {
+				"x": 525,
+				"y": 884,
+				"width": 630,
+				"height": 44
+			},
+			"rows": [
+				{
+					"id": "e87",
+					"box": {
+						"x": 525,
+						"y": 884,
+						"width": 630,
+						"height": 44
+					},
+					"kind": "control",
+					"role": "textbox",
+					"value": "One-time code",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 630,
+							"height": 44
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e87",
+				"width": 630,
+				"height": 44,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(182,200,219)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					12,
+					0,
+					12
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-info-line",
+					"replacement": "rgb(182,200,219)"
+				}
+			],
+			"picture": "shared-7.png"
+		},
+		{
+			"part": "Approve button",
+			"box": {
+				"x": 525,
+				"y": 969,
+				"width": 541,
+				"height": 44
+			},
+			"rows": [
+				{
+					"id": "e89",
+					"box": {
+						"x": 525,
+						"y": 969,
+						"width": 541,
+						"height": 44
+					},
+					"kind": "text",
+					"value": "Approve with Touch ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						]
+					}
+				},
+				{
+					"id": "e89",
+					"box": {
+						"x": 525,
+						"y": 969,
+						"width": 541,
+						"height": 44
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Approve with Touch ID",
+					"look": {
+						"border": "solid",
+						"fill": {
+							"hue": 44
+						},
+						"shape": {
+							"width": 541,
+							"height": 44
+						},
+						"paint": [
+							"--hx-color-primary-fill"
+						]
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e90",
+					"box": {
+						"x": 706,
+						"y": 983,
+						"width": 17,
+						"height": 16
+					},
+					"points": [
+						0,
+						51,
+						7,
+						58,
+						15,
+						65,
+						22,
+						73,
+						30,
+						80,
+						37,
+						85,
+						44,
+						77,
+						51,
+						69,
+						58,
+						62,
+						65,
+						54,
+						72,
+						46,
+						79,
+						38,
+						86,
+						31,
+						93,
+						23,
+						100,
+						15
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M5 12l5 5 9-10\"/></svg>"
+				}
+			],
+			"paints": [
+				{
+					"id": "e89",
+					"hue": 44,
+					"colour": "rgb(243,195,59)",
+					"box": {
+						"x": 525,
+						"y": 969,
+						"width": 541,
+						"height": 44
+					}
+				}
+			],
+			"style": {
+				"id": "e89",
+				"width": 541,
+				"height": 44,
+				"background": "rgb(243,195,59)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(226,194,98)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					20,
+					0,
+					20
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 14,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(226,194,98)",
+					"design": "--hx-color-primary-line",
+					"nearest": {
+						"token": "--hx-color-primary-light",
+						"colour": "rgb(186,153,54)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-8.png"
+		},
+		{
+			"part": "Deny button",
+			"box": {
+				"x": 1077,
+				"y": 969,
+				"width": 78,
+				"height": 44
+			},
+			"rows": [
+				{
+					"id": "e92",
+					"box": {
+						"x": 1077,
+						"y": 969,
+						"width": 78,
+						"height": 44
+					},
+					"kind": "text",
+					"value": "Deny",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e92",
+					"box": {
+						"x": 1077,
+						"y": 969,
+						"width": 78,
+						"height": 44
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Deny",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 77,
+							"height": 44
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e92",
+				"width": 77,
+				"height": 44,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(222,180,183)"
+				},
+				"radius": 8,
+				"padding": [
+					0,
+					20,
+					0,
+					20
+				],
+				"colour": "rgb(161,24,31)",
+				"fontSize": 14,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(232,160,163)",
+					"token": "--hx-color-error-line",
+					"replacement": "rgb(222,180,183)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(161,24,31)",
+					"token": "--hx-color-error-ink"
+				}
+			],
+			"picture": "shared-9.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Vault request API client",
+			"description": "Fetches the pending vault request for review and submits the approve or deny decision over the signed-in browser's same-origin session.",
+			"usedBy": [
+				"VaultRequestReviewDialog request details",
+				"Approve and deny actions"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Pending vault request store",
+			"description": "Holds the vault request under review, its loading and error state, and the latest refreshed copy of its details.",
+			"usedBy": [
+				"VaultRequestReviewDialog request details",
+				"Approval form"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Request detail formatter",
+			"description": "Pure helper that groups request fields into broker, service, account, tracker, and session rows and formats the key fingerprint, directory, and Linux UID for display.",
+			"usedBy": [
+				"VaultRequestReviewDialog request details",
+				"Command details disclosure"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Request expiry countdown",
+			"description": "Controller that counts down the seconds left on the request and marks it expired, which disables approval when time runs out.",
+			"usedBy": [
+				"VaultRequestReviewDialog time left",
+				"Approval form"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Approval form state",
+			"description": "Controller for the one-time verification code: validates entry, tracks whether approval is allowed, and toggles the command details disclosure.",
+			"usedBy": [
+				"Required verification code section",
+				"Command details disclosure",
+				"Approve and deny actions"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Approve and deny actions",
+			"description": "Mutation actions that approve the request with Touch ID or a verification code, or deny it, and report success, failure, or expiry back to the dialog.",
+			"usedBy": [
+				"VaultRequestReviewDialog approval buttons"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "0202afafd68a742b25c89f964188d258ccb9b42c",
+		"viewport": {
+			"width": 1440,
+			"height": 1240
+		},
+		"elements": 92,
+		"scheme": "body-document-order"
+	},
+	"pageName": "VaultRequestReviewDialog",
+	"viewport": {
+		"width": 1440,
+		"height": 1240
+	}
+}
