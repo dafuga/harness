@@ -15,7 +15,8 @@ const baseMigrations = [
 	'0008-sealed-sync',
 	'0010-sealed-recoveries',
 	'0011-sealed-device-sessions',
-	'0012-approval-push'
+	'0012-approval-push',
+	'0013-sealed-enrollment-decisions'
 ];
 
 async function bundle(entry: string, external: string[]): Promise<string> {

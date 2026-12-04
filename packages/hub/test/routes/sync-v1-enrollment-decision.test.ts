@@ -72,6 +72,7 @@ test('an approved device can deny a request and prevent its concurrent publicati
 		requests: []
 	});
 
+	await verifyRollback(candidate, denial);
 	const competing = await requestEnrollment(candidate);
 	await refuseUnsignedChanges(competing.publication);
 	const [published, denied] = await Promise.all([
@@ -86,7 +87,55 @@ test('an approved device can deny a request and prevent its concurrent publicati
 		entries: unknown[];
 	};
 	expect(entries.slice(1)).toEqual(published.status === 201 ? [entry] : []);
+	const committed = published.status === 201 ? competing : await requestEnrollment(candidate);
+	await verifyCommittedReceipt(committed, published.status === 201);
 }, 60_000);
+
+async function verifyCommittedReceipt(
+	request: Awaited<ReturnType<typeof requestEnrollment>>,
+	published: boolean
+) {
+	const { headers, body } = request.publication;
+	const entryHash = await chainEntryHash(body.entries[0]);
+	const receipt = { headers, body: { entryHash } };
+	if (!published) {
+		expect((await fixture.call(approver, 'POST', request.path, receipt)).status).toBe(409);
+		expect((await fixture.call(approver, 'POST', 'devices', request.publication)).status).toBe(201);
+	}
+	expect((await fixture.call(approver, 'POST', 'devices', request.publication)).status).toBe(200);
+	const saved = await fixture.call(approver, 'POST', request.path, receipt);
+	expect(saved.status).toBe(200);
+	const expected = { n: 3, by: body.entries[0].by, body: JSON.stringify({ entryHash }) };
+	await expect(saved.json()).resolves.toEqual(expected);
+	const reply = await fixture.call(requester, 'GET', request.path, { headers: request.headers });
+	const { steps } = (await reply.json()) as { steps: unknown[] };
+	expect(steps.at(-1)).toEqual(expected);
+}
+
+async function verifyRollback(
+	candidate: Awaited<ReturnType<typeof bootstrapCandidate>>,
+	denial: { body: { deny: boolean }; headers: Record<string, string> }
+) {
+	const pending = await requestEnrollment(candidate);
+	await fixture.db
+		.prepare(
+			`CREATE TRIGGER reject_test_grant
+		BEFORE INSERT ON sealed_grants BEGIN
+		  SELECT RAISE(ABORT, 'UNIQUE constraint failed: test grant');
+		END`
+		)
+		.run();
+	try {
+		const result = await fixture.call(approver, 'POST', 'devices', pending.publication);
+		expect(result.status).toBe(409);
+	} finally {
+		await fixture.db.prepare('DROP TRIGGER reject_test_grant').run();
+	}
+	expect((await fixture.call(approver, 'POST', pending.path, denial)).status).toBe(201);
+	await expect(
+		(await fixture.call(requester, 'GET', pending.path, { headers: pending.headers })).json()
+	).resolves.toMatchObject({ denied: true });
+}
 
 async function refuseUnsignedChanges(
 	publication: Awaited<ReturnType<typeof requestEnrollment>>['publication']
@@ -130,13 +179,9 @@ async function requestEnrollment(candidate: Awaited<ReturnType<typeof bootstrapC
 	const other = 'session-a-secondary';
 	expect((await fixture.call(other, 'GET', path, { headers })).status).toBe(404);
 	const nonceFields = { nonce: toBase64Url(nonce) };
-	expect((await fixture.call(other, 'POST', path, { headers, body: nonceFields })).status).toBe(
-		409
-	);
-	expect(
-		(await fixture.call(requester, 'POST', path, { headers, body: { nonce: toBase64Url(nonce) } }))
-			.status
-	).toBe(201);
+	const reveal = { headers, body: nonceFields };
+	expect((await fixture.call(other, 'POST', path, reveal)).status).toBe(409);
+	expect((await fixture.call(requester, 'POST', path, reveal)).status).toBe(201);
 	const device = sealedDevicePublic(pending, 'admin', [toBase64Url(key.scopeId)]);
 	const entry = await sealedChainEntry(admin, {
 		seq: 1,

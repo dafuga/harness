@@ -5,7 +5,13 @@ import { notifyApprovalDevices } from './syncApprovalPush';
 import { requireEnrollmentApprover } from './syncDeviceSession';
 import { fromBase64Url, toBase64Url } from './syncBase64';
 import { isRecoverableAccount } from './syncRecovery';
-import { readSyncJson, syncProblem } from './syncHttp';
+import { readSyncJson, syncJson, syncProblem } from './syncHttp';
+import {
+	denyEnrollment,
+	enrollmentReceipt,
+	readEnrollmentDecision,
+	unavailableEnrollment
+} from './syncEnrollmentDecision';
 
 const stepBytes = 4 * 1024;
 const utf8 = new TextEncoder();
@@ -16,10 +22,10 @@ export async function enroll(call: SyncCall): Promise<Response> {
 	if (id !== undefined && !isEnrollmentId(id)) return syncProblem(400, 'invalid-input');
 	const path = id === undefined ? '/enroll' : `/enroll/${id}`;
 	if (call.request.method === 'GET')
-		return id === undefined ? forward(call, path) : readOne(call, path);
+		return id === undefined ? readInbox(call, path) : readOne(call, path, id);
 	const value = await readSyncJson(call.request, stepBytes);
 	if (!isObject(value)) return syncProblem(400, 'invalid-input');
-	return id === undefined ? openEnrollment(call, path, value) : writeStep(call, path, value);
+	return id === undefined ? openEnrollment(call, path, value) : writeStep(call, id, path, value);
 }
 
 async function openEnrollment(call: SyncCall, path: string, value: Record<string, unknown>) {
@@ -40,19 +46,32 @@ async function openEnrollment(call: SyncCall, path: string, value: Record<string
 	return response;
 }
 
-async function writeStep(call: SyncCall, path: string, value: Record<string, unknown>) {
+async function writeStep(call: SyncCall, id: string, path: string, value: Record<string, unknown>) {
 	if (!isStep(value, call.device)) return syncProblem(400, 'invalid-input');
 	const denied = value.deny === true;
 	if ('approver' in value || 'entryHash' in value || denied) {
 		const refusal = await requireEnrollmentApprover(call, denied);
 		if (refusal) return refusal;
 	}
+	if (denied) return denyEnrollment(call, id);
+	if (typeof value.entryHash === 'string' && (await isRecoverableAccount(call)))
+		return readCommittedReceipt(call, id, value.entryHash);
+	return appendStep(call, path, value);
+}
+
+async function appendStep(call: SyncCall, path: string, value: Record<string, unknown>) {
 	// Give retried openings and claims the same wire representation.
 	const body = 'approver' in value ? { approver: value.approver, nonce: value.nonce } : value;
 	return postEnrollment(call, path, body, {
-		owner: typeof value.nonce === 'string' ? await requesterBinding(call) : undefined,
-		decision: denied ? { kind: 'deny' } : undefined
+		owner: typeof value.nonce === 'string' ? await requesterBinding(call) : undefined
 	});
+}
+
+async function readCommittedReceipt(call: SyncCall, id: string, hash: string): Promise<Response> {
+	const stored = await readEnrollmentDecision(call, id);
+	if (stored?.approver !== call.device || stored.entry_hash !== hash)
+		return unavailableEnrollment();
+	return syncJson(enrollmentReceipt(stored.approver, hash));
 }
 
 function postEnrollment(
@@ -67,14 +86,29 @@ function postEnrollment(
 	});
 }
 
-async function readOne(call: SyncCall, path: string): Promise<Response> {
+async function readInbox(call: SyncCall, path: string): Promise<Response> {
+	const response = await forward(call, path);
+	if (!response.ok) return response;
+	const { requests } = (await response.json()) as { requests: { id: string }[] };
+	const saved = await Promise.all(requests.map(({ id }) => readEnrollmentDecision(call, id)));
+	return syncJson({ requests: requests.filter((_, position) => !saved[position]) });
+}
+
+async function readOne(call: SyncCall, path: string, id: string): Promise<Response> {
 	const approved = !(await requireEnrollmentApprover(call, true));
-	return forward(call, path, {
+	const response = await forward(call, path, {
 		headers: {
 			'X-Harness-Enrollment-Owner': await requesterBinding(call),
 			'X-Harness-Enrollment-Reviewer': approved ? 'active' : 'none'
 		}
 	});
+	if (!response.ok) return response;
+	const decision = await readEnrollmentDecision(call, id);
+	if (!decision) return response;
+	const view = (await response.json()) as { steps: unknown[] };
+	if (decision.entry_hash === null) return syncJson({ ...view, denied: true });
+	const receipt = enrollmentReceipt(decision.approver, decision.entry_hash);
+	return syncJson({ ...view, steps: [...view.steps.slice(0, 3), receipt] });
 }
 
 /** The relay receives a derived requester binding, never a Google credential or session hash. */
