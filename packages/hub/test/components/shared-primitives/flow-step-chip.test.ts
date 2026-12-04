@@ -10,7 +10,10 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('FlowStepChip shows its design', () => {
-	const { body } = render(FlowStepChip, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('FlowStepChip shows each step name it is given', () => {
+	const session = render(FlowStepChip, { props: { label: 'Session' } });
+	expect(visibleText(session.body)).toBe('Session');
+
+	const phone = render(FlowStepChip, { props: { label: 'Phone' } });
+	expect(visibleText(phone.body)).toBe('Phone');
 });
