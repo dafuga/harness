@@ -55,6 +55,15 @@ test('literal style directives and SVG paints use the same admission rule', () =
 		1
 	);
 	expect(styleTokenViolations('<svg><path fill="#fff" /></svg>', 'fixture.svelte')).toHaveLength(1);
+	expect(
+		styleTokenViolations('<h4 style:line-height="21px">Flow</h4>', 'fixture.svelte')
+	).toHaveLength(1);
+	expect(
+		styleTokenViolations(
+			'<h4 style:line-height="calc(var(--hx-type-size-sm) * var(--hx-style-leading-normal))">Flow</h4>',
+			'fixture.svelte'
+		)
+	).toEqual([]);
 });
 
 test('literal inline component colors use the same admission rule', () => {
