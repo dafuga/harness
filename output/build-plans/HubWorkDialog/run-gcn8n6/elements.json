@@ -1,0 +1,1158 @@
+[
+  {
+    "id": "e190",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "Work in progress",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "680x712",
+    "rect": {
+      "x": 380,
+      "y": 126,
+      "width": 680,
+      "height": 708
+    }
+  },
+  {
+    "id": "e191",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "680x72",
+    "rect": {
+      "x": 381,
+      "y": 127,
+      "width": 678,
+      "height": 69
+    }
+  },
+  {
+    "id": "e192",
+    "parent": "e191",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "176x40",
+    "rect": {
+      "x": 401,
+      "y": 145,
+      "width": 174,
+      "height": 39
+    }
+  },
+  {
+    "id": "e193",
+    "parent": "e192",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Work in progress",
+    "painted": false,
+    "trimmed": false,
+    "size": "176x24",
+    "rect": {
+      "x": 401,
+      "y": 145,
+      "width": 174,
+      "height": 21
+    }
+  },
+  {
+    "id": "e194",
+    "parent": "e192",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "12 tasks across 6 projects",
+    "painted": false,
+    "trimmed": false,
+    "size": "176x16",
+    "rect": {
+      "x": 401,
+      "y": 170,
+      "width": 174,
+      "height": 14
+    }
+  },
+  {
+    "id": "e195",
+    "parent": "e191",
+    "tag": "button",
+    "role": "",
+    "label": "×",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 1007,
+      "y": 145,
+      "width": 32,
+      "height": 32
+    }
+  },
+  {
+    "id": "e196",
+    "parent": "e195",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1016,
+      "y": 154,
+      "width": 14,
+      "height": 14
+    }
+  },
+  {
+    "id": "e198",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "680x48",
+    "rect": {
+      "x": 381,
+      "y": 196,
+      "width": 678,
+      "height": 44
+    }
+  },
+  {
+    "id": "e199",
+    "parent": "e198",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "200x32",
+    "rect": {
+      "x": 401,
+      "y": 196,
+      "width": 199,
+      "height": 32
+    }
+  },
+  {
+    "id": "e200",
+    "parent": "e199",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Soonest first",
+    "painted": true,
+    "trimmed": false,
+    "size": "104x24",
+    "rect": {
+      "x": 404,
+      "y": 199,
+      "width": 102,
+      "height": 26
+    }
+  },
+  {
+    "id": "e201",
+    "parent": "e199",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "By project",
+    "painted": false,
+    "trimmed": false,
+    "size": "88x24",
+    "rect": {
+      "x": 509,
+      "y": 199,
+      "width": 88,
+      "height": 26
+    }
+  },
+  {
+    "id": "e202",
+    "parent": "e198",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Show done",
+    "painted": true,
+    "trimmed": false,
+    "size": "104x32",
+    "rect": {
+      "x": 938,
+      "y": 198,
+      "width": 101,
+      "height": 28
+    }
+  },
+  {
+    "id": "e203",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x576",
+    "rect": {
+      "x": 401,
+      "y": 240,
+      "width": 638,
+      "height": 573
+    }
+  },
+  {
+    "id": "e204",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "640x48",
+    "rect": {
+      "x": 402,
+      "y": 241,
+      "width": 636,
+      "height": 51
+    }
+  },
+  {
+    "id": "e205",
+    "parent": "e204",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "288x32",
+    "rect": {
+      "x": 416,
+      "y": 251,
+      "width": 287,
+      "height": 31
+    }
+  },
+  {
+    "id": "e206",
+    "parent": "e205",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Approve the Nudge production window",
+    "painted": false,
+    "trimmed": false,
+    "size": "288x16",
+    "rect": {
+      "x": 416,
+      "y": 251,
+      "width": 287,
+      "height": 15
+    }
+  },
+  {
+    "id": "e207",
+    "parent": "e205",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Nudge · Chief of Staff · Needs you",
+    "painted": false,
+    "trimmed": false,
+    "size": "288x16",
+    "rect": {
+      "x": 416,
+      "y": 269,
+      "width": 287,
+      "height": 13
+    }
+  },
+  {
+    "id": "e208",
+    "parent": "e204",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "overdue 20m",
+    "painted": true,
+    "trimmed": false,
+    "size": "104x16",
+    "rect": {
+      "x": 924,
+      "y": 257,
+      "width": 100,
+      "height": 19
+    }
+  },
+  {
+    "id": "e209",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 292,
+      "width": 636,
+      "height": 52
+    }
+  },
+  {
+    "id": "e210",
+    "parent": "e209",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "232x32",
+    "rect": {
+      "x": 416,
+      "y": 303,
+      "width": 235,
+      "height": 31
+    }
+  },
+  {
+    "id": "e211",
+    "parent": "e210",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Nudge real-call tests on staging",
+    "painted": false,
+    "trimmed": false,
+    "size": "232x16",
+    "rect": {
+      "x": 416,
+      "y": 303,
+      "width": 235,
+      "height": 15
+    }
+  },
+  {
+    "id": "e212",
+    "parent": "e210",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Nudge · Grok Bot · In progress",
+    "painted": false,
+    "trimmed": false,
+    "size": "232x16",
+    "rect": {
+      "x": 416,
+      "y": 321,
+      "width": 235,
+      "height": 13
+    }
+  },
+  {
+    "id": "e213",
+    "parent": "e209",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "in 25m",
+    "painted": true,
+    "trimmed": false,
+    "size": "64x16",
+    "rect": {
+      "x": 963,
+      "y": 309,
+      "width": 61,
+      "height": 19
+    }
+  },
+  {
+    "id": "e214",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 344,
+      "width": 636,
+      "height": 52
+    }
+  },
+  {
+    "id": "e215",
+    "parent": "e214",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "280x32",
+    "rect": {
+      "x": 416,
+      "y": 355,
+      "width": 283,
+      "height": 31
+    }
+  },
+  {
+    "id": "e216",
+    "parent": "e215",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Replay spoke queues after hub restart",
+    "painted": false,
+    "trimmed": false,
+    "size": "280x16",
+    "rect": {
+      "x": 416,
+      "y": 355,
+      "width": 283,
+      "height": 15
+    }
+  },
+  {
+    "id": "e217",
+    "parent": "e215",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Tracker · Tracker keeper · In progress",
+    "painted": false,
+    "trimmed": false,
+    "size": "280x16",
+    "rect": {
+      "x": 416,
+      "y": 373,
+      "width": 283,
+      "height": 13
+    }
+  },
+  {
+    "id": "e218",
+    "parent": "e214",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "in 1h",
+    "painted": true,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 975,
+      "y": 361,
+      "width": 49,
+      "height": 19
+    }
+  },
+  {
+    "id": "e219",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 396,
+      "width": 636,
+      "height": 52
+    }
+  },
+  {
+    "id": "e220",
+    "parent": "e219",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x32",
+    "rect": {
+      "x": 416,
+      "y": 407,
+      "width": 214,
+      "height": 31
+    }
+  },
+  {
+    "id": "e221",
+    "parent": "e220",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Hub home redesign mockups",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x16",
+    "rect": {
+      "x": 416,
+      "y": 407,
+      "width": 214,
+      "height": 15
+    }
+  },
+  {
+    "id": "e222",
+    "parent": "e220",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Harness · Harness builder · In progress",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x16",
+    "rect": {
+      "x": 416,
+      "y": 425,
+      "width": 214,
+      "height": 13
+    }
+  },
+  {
+    "id": "e223",
+    "parent": "e219",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "in 6h",
+    "painted": true,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 975,
+      "y": 413,
+      "width": 49,
+      "height": 19
+    }
+  },
+  {
+    "id": "e224",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 448,
+      "width": 636,
+      "height": 52
+    }
+  },
+  {
+    "id": "e225",
+    "parent": "e224",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "232x32",
+    "rect": {
+      "x": 416,
+      "y": 459,
+      "width": 229,
+      "height": 31
+    }
+  },
+  {
+    "id": "e226",
+    "parent": "e225",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Morning brief template refresh",
+    "painted": false,
+    "trimmed": false,
+    "size": "232x16",
+    "rect": {
+      "x": 416,
+      "y": 459,
+      "width": 229,
+      "height": 15
+    }
+  },
+  {
+    "id": "e227",
+    "parent": "e225",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Chief of Staff · Chief of Staff · In progress",
+    "painted": false,
+    "trimmed": false,
+    "size": "232x16",
+    "rect": {
+      "x": 416,
+      "y": 477,
+      "width": 229,
+      "height": 13
+    }
+  },
+  {
+    "id": "e228",
+    "parent": "e224",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "tomorrow 07:00",
+    "painted": true,
+    "trimmed": false,
+    "size": "120x16",
+    "rect": {
+      "x": 906,
+      "y": 465,
+      "width": 118,
+      "height": 19
+    }
+  },
+  {
+    "id": "e229",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 500,
+      "width": 636,
+      "height": 52
+    }
+  },
+  {
+    "id": "e230",
+    "parent": "e229",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "184x32",
+    "rect": {
+      "x": 416,
+      "y": 511,
+      "width": 180,
+      "height": 31
+    }
+  },
+  {
+    "id": "e231",
+    "parent": "e230",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Tunnel health check",
+    "painted": false,
+    "trimmed": false,
+    "size": "184x16",
+    "rect": {
+      "x": 416,
+      "y": 511,
+      "width": 180,
+      "height": 15
+    }
+  },
+  {
+    "id": "e232",
+    "parent": "e230",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Grok box · Grok Bot · In progress",
+    "painted": false,
+    "trimmed": false,
+    "size": "184x16",
+    "rect": {
+      "x": 416,
+      "y": 529,
+      "width": 180,
+      "height": 13
+    }
+  },
+  {
+    "id": "e233",
+    "parent": "e229",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "tomorrow",
+    "painted": true,
+    "trimmed": false,
+    "size": "80x16",
+    "rect": {
+      "x": 945,
+      "y": 517,
+      "width": 79,
+      "height": 19
+    }
+  },
+  {
+    "id": "e234",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 552,
+      "width": 636,
+      "height": 52
+    }
+  },
+  {
+    "id": "e235",
+    "parent": "e234",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "240x32",
+    "rect": {
+      "x": 416,
+      "y": 563,
+      "width": 236,
+      "height": 31
+    }
+  },
+  {
+    "id": "e236",
+    "parent": "e235",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Signed desktop release pipeline",
+    "painted": false,
+    "trimmed": false,
+    "size": "240x16",
+    "rect": {
+      "x": 416,
+      "y": 563,
+      "width": 236,
+      "height": 15
+    }
+  },
+  {
+    "id": "e237",
+    "parent": "e235",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Harness · Release bot · Blocked",
+    "painted": false,
+    "trimmed": false,
+    "size": "240x16",
+    "rect": {
+      "x": 416,
+      "y": 581,
+      "width": 236,
+      "height": 13
+    }
+  },
+  {
+    "id": "e238",
+    "parent": "e234",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Mon",
+    "painted": true,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 979,
+      "y": 569,
+      "width": 45,
+      "height": 19
+    }
+  },
+  {
+    "id": "e239",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 604,
+      "width": 636,
+      "height": 52
+    }
+  },
+  {
+    "id": "e240",
+    "parent": "e239",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "176x32",
+    "rect": {
+      "x": 416,
+      "y": 615,
+      "width": 177,
+      "height": 31
+    }
+  },
+  {
+    "id": "e241",
+    "parent": "e240",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Pricing FAQ copy review",
+    "painted": false,
+    "trimmed": false,
+    "size": "176x16",
+    "rect": {
+      "x": 416,
+      "y": 615,
+      "width": 177,
+      "height": 15
+    }
+  },
+  {
+    "id": "e242",
+    "parent": "e240",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Website · Research · In progress",
+    "painted": false,
+    "trimmed": false,
+    "size": "176x16",
+    "rect": {
+      "x": 416,
+      "y": 633,
+      "width": 177,
+      "height": 13
+    }
+  },
+  {
+    "id": "e243",
+    "parent": "e239",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Mon",
+    "painted": true,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 979,
+      "y": 621,
+      "width": 45,
+      "height": 19
+    }
+  },
+  {
+    "id": "e244",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 656,
+      "width": 636,
+      "height": 52
+    }
+  },
+  {
+    "id": "e245",
+    "parent": "e244",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x32",
+    "rect": {
+      "x": 416,
+      "y": 667,
+      "width": 167,
+      "height": 31
+    }
+  },
+  {
+    "id": "e246",
+    "parent": "e245",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Carrier busy retry",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x16",
+    "rect": {
+      "x": 416,
+      "y": 667,
+      "width": 167,
+      "height": 15
+    }
+  },
+  {
+    "id": "e247",
+    "parent": "e245",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Nudge · Grok Bot · In progress",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x16",
+    "rect": {
+      "x": 416,
+      "y": 685,
+      "width": 167,
+      "height": 13
+    }
+  },
+  {
+    "id": "e248",
+    "parent": "e244",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Tue",
+    "painted": true,
+    "trimmed": false,
+    "size": "40x16",
+    "rect": {
+      "x": 984,
+      "y": 673,
+      "width": 40,
+      "height": 19
+    }
+  },
+  {
+    "id": "e249",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 708,
+      "width": 636,
+      "height": 52
+    }
+  },
+  {
+    "id": "e250",
+    "parent": "e249",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "200x32",
+    "rect": {
+      "x": 416,
+      "y": 719,
+      "width": 203,
+      "height": 31
+    }
+  },
+  {
+    "id": "e251",
+    "parent": "e250",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Tracker check command",
+    "painted": false,
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 416,
+      "y": 719,
+      "width": 203,
+      "height": 15
+    }
+  },
+  {
+    "id": "e252",
+    "parent": "e250",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Tracker · Tracker keeper · In progress",
+    "painted": false,
+    "trimmed": false,
+    "size": "200x16",
+    "rect": {
+      "x": 416,
+      "y": 737,
+      "width": 203,
+      "height": 13
+    }
+  },
+  {
+    "id": "e253",
+    "parent": "e249",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Wed",
+    "painted": true,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 978,
+      "y": 725,
+      "width": 46,
+      "height": 19
+    }
+  },
+  {
+    "id": "e254",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x56",
+    "rect": {
+      "x": 402,
+      "y": 760,
+      "width": 636,
+      "height": 52
+    }
+  },
+  {
+    "id": "e255",
+    "parent": "e254",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x32",
+    "rect": {
+      "x": 416,
+      "y": 771,
+      "width": 214,
+      "height": 31
+    }
+  },
+  {
+    "id": "e256",
+    "parent": "e255",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "iOS paired overview checks",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x16",
+    "rect": {
+      "x": 416,
+      "y": 771,
+      "width": 214,
+      "height": 15
+    }
+  },
+  {
+    "id": "e257",
+    "parent": "e255",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Harness · Harness builder · In progress",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x16",
+    "rect": {
+      "x": 416,
+      "y": 789,
+      "width": 214,
+      "height": 13
+    }
+  },
+  {
+    "id": "e258",
+    "parent": "e254",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Thu",
+    "painted": true,
+    "trimmed": false,
+    "size": "40x16",
+    "rect": {
+      "x": 982,
+      "y": 777,
+      "width": 42,
+      "height": 19
+    }
+  }
+]

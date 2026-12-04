@@ -1,0 +1,103 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Ignore the app shell around the page: the sidebar, workspace name, global navigation and account links. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubBlockersPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x800\ne2|e1|aside||||72x800\ne3|e2|svg||||24x24\ne5|e1|main||||1368x800\ne6|e5|header||||1288x80\ne7|e6|p|heading||Blockers|1288x16\ne8|e6|h1|||8 blockers|1288x32\ne9|e6|p|||3 need you · 2 wait on another item · duplicates merged|1288x24\ne10|e5|div|group|Blocker type||1288x32\ne11|e10|svg||||16x16\ne13|e10|button|||All|48x32\ne14|e10|button|||Decision|88x32\ne15|e10|button|||Cost|64x32\ne16|e10|button|||Access|72x32\ne17|e10|button|||Waiting|80x32\ne18|e10|button|||Person|72x32\ne19|e10|button|||Technical|88x32\ne20|e5|div||||1288x496\ne21|e20|section||||640x176\ne22|e21|h2|||Your decision · 2|632x48\ne23|e21|div||||632x64\ne24|e23|div||||600x24\ne25|e24|span|||Approve the notification service spec|296x24\ne26|e23|p|||Notes Coder · Needs you · 46m|600x16\ne27|e21|div||||632x64\ne28|e27|div||||600x24\ne29|e28|span|||Choose the canvas opening layout|272x24\ne30|e27|p|||Harness Coder · Needs you · 2h|600x16\ne31|e20|section||||640x112\ne32|e31|h2|||Payment / cost · 1|632x48\ne33|e31|div||||632x64\ne34|e33|div||||600x24\ne35|e34|span|||Allow up to $5 of live checkout tests|288x24\ne36|e33|p|||Shop Coder · Needs you · 12m|600x16\ne37|e20|section||||640x112\ne38|e37|h2|||Credential / access · 1|632x48\ne39|e37|div||||632x64\ne40|e39|div||||600x24\ne41|e40|span|||Add a script-only sign-in for the payment dashboard|416x24\ne42|e40|span|||2 duplicates merged|144x24\ne43|e39|p|||Shop Coder · Orchestrator · 1d|600x16\ne44|e20|section||||640x176\ne45|e44|h2|||Waiting on another item · 2|632x48\ne46|e44|div||||632x64\ne47|e46|div||||600x24\ne48|e47|span|||Blocked, waiting on “Secret-safe sign-in”: create the live webhook|528x24\ne49|e46|p|||Shop Coder · Waits on item · 2d|600x16\ne50|e44|div||||632x64\ne51|e50|div||||600x24\ne52|e51|span|||Blocked, waiting on “Blockers API”: build the iPhone view|456x24\ne53|e51|span|||Rechecking|88x24\ne54|e50|p|||Harness Coder · Waits on item · 5h|600x16\ne55|e20|section||||640x112\ne56|e55|h2|||External person · 1|632x48\ne57|e55|div||||632x64\ne58|e57|div||||600x24\ne59|e58|span|||Wait for the vendor to enable test mode|320x24\ne60|e57|p|||Shop Coder · Owner · 3d|600x16\ne61|e20|section||||640x112\ne62|e61|h2|||Technical · 1|632x48\ne63|e61|div||||632x64\ne64|e63|div||||600x24\ne65|e64|span|||Repair the failing browser test on main|312x24\ne66|e64|span|||3 duplicates merged|144x24\ne67|e63|p|||Harness Coder · Orchestrator · 4h|600x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Blockers: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|header||||392x128\\ne2|e1|p|||Blockers|360x16\\ne3|e1|h1|||8 blockers|360x32\\ne4|e1|p|||3 need you · 2 wait on another item · duplicates merged|360x40\\ne5|-|div||||392x120\\ne6|e5|button|||All|56x48\\ne7|e5|button|||Decision|104x48\\ne8|e5|button|||Cost|72x48\\ne9|e5|button|||Access|88x48\\ne10|e5|button|||Waiting|96x48\\ne11|e5|button|||Person|88x48\\ne12|e5|button|||Technical|112x48\\ne13|-|main||||392x1128\\ne14|e13|section||||360x200\\ne15|e14|h2||||360x48\\ne16|e15|svg||||8x8\\ne18|e15|span|||Your decision · 2|152x24\\ne19|e14|ul||||360x152\\ne20|e19|li||||360x88\\ne21|e20|div||||296x64\\ne22|e21|p|||Approve the notification service spec|296x40\\ne23|e21|p|||Notes Coder · · 46m|296x16\\nt22|e23|text|||Notes Coder ·|96x16\\nt23|e23|text|||· 46m|40x16\\ne24|e23|span|||Needs you|80x16\\ne25|e20|svg||||24x24\\ne27|e19|li||||360x64\\ne28|e27|div||||296x40\\ne29|e28|p|||Choose the canvas opening layout|296x24\\ne30|e28|p|||Harness Coder · · 2h|296x16\\nt30|e30|text|||Harness Coder ·|112x16\\nt31|e30|text|||· 2h|32x16\\ne31|e30|span|||Needs you|80x16\\ne32|e27|svg||||24x24\\ne34|e13|section||||360x136\\ne35|e34|h2||||360x48\\ne36|e35|svg||||8x8\\ne38|e35|span|||Payment / cost · 1|160x24\\ne39|e34|ul||||360x88\\ne40|e39|li||||360x88\\ne41|e40|div||||296x64\\ne42|e41|p|||Allow up to $5 of live checkout tests|296x40\\ne43|e41|p|||Shop Coder · · 12m|296x16\\nt43|e43|text|||Shop Coder ·|88x16\\nt44|e43|text|||· 12m|40x16\\ne44|e43|span|||Needs you|80x16\\ne45|e40|svg||||24x24\\ne47|e13|section||||360x168\\ne48|e47|h2||||360x48\\ne49|e48|svg||||8x8\\ne51|e48|span|||Credential / access · 1|200x24\\ne52|e47|ul||||360x112\\ne53|e52|li||||360x112\\ne54|e53|div||||296x88\\ne55|e54|p|||Add a script-only sign-in for the payment dashboard|296x40\\ne56|e54|p|||2 duplicates merged|152x24\\ne57|e54|p|||Shop Coder · Orchestrator · 1d|296x16\\ne58|e53|svg||||24x24\\ne60|e13|section||||360x248\\ne61|e60|h2||||360x48\\ne62|e61|svg||||8x8\\ne64|e61|span|||Waiting on another item · 2|248x24\\ne65|e60|ul||||360x200\\ne66|e65|li||||360x88\\ne67|e66|div||||296x64\\ne68|e67|p|||Blocked, waiting on “Secret-safe sign-in”: create the live webhook|296x40\\ne69|e67|p|||Shop Coder · Waits on item · 2d|296x16\\ne70|e66|svg||||24x24\\ne72|e65|li||||360x112\\ne73|e72|div||||296x88\\ne74|e73|p|||Blocked, waiting on “Blockers API”: build the iPhone view|296x40\\ne75|e73|p|||Rechecking|96x24\\ne76|e73|p|||Harness Coder · Waits on item · 5h|296x16\\ne77|e72|svg||||24x24\\ne79|e13|section||||360x136\\ne80|e79|h2||||360x48\\ne81|e80|svg||||8x8\\ne83|e80|span|||External person · 1|176x24\\ne84|e79|ul||||360x88\\ne85|e84|li||||360x88\\ne86|e85|div||||296x64\\ne87|e86|p|||Wait for the vendor to enable test mode|296x40\\ne88|e86|p|||Shop Coder · Owner · 3d|296x16\\ne89|e85|svg||||24x24\\ne91|e13|section||||360x168\\ne92|e91|h2||||360x48\\ne93|e92|svg||||8x8\\ne95|e92|span|||Technical · 1|112x24\\ne96|e91|ul||||360x112\\ne97|e96|li||||360x112\\ne98|e97|div||||296x88\\ne99|e98|p|||Repair the failing browser test on main|296x40\\ne100|e98|p|||3 duplicates merged|152x24\\ne101|e98|p|||Harness Coder · Orchestrator · 4h|296x16\\ne102|e97|svg||||24x24\\ne104|-|div||||136x8\"}]\nPage sections [\"HubBlockersPage\",\"Page header\",\"Blocker type filter\",\"Blocker type groups\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0044136,
+    "minutes": 0.5946554166666668,
+    "usage": {
+      "input_tokens": 5071,
+      "output_tokens": 7813,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Card frame",
+        "description": "Box surface that encloses one group's heading and blocker rows. Used as the base for each blocker group card.",
+        "usedBy": [
+          "Blocker group card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Blocker group card",
+        "description": "A specific card built from the card frame, holding a group heading and its blocker list. Six appear under Blocker type groups: Your decision · 2, Payment / cost · 1, Credential / access · 1, Waiting on another item · 2, External person · 1, Technical · 1.",
+        "usedBy": [
+          "Blocker type groups"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Section heading",
+        "description": "Heading text at the top of a blocker group card, such as 'Your decision · 2' or 'Technical · 1'.",
+        "usedBy": [
+          "Blocker group card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Blocker list",
+        "description": "Set of blocker rows shown beneath a group's section heading inside its group card.",
+        "usedBy": [
+          "Blocker group card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Blocker row",
+        "description": "One repeated blocker entry. Its title line shows the blocker text, and its meta line shows owner, state, and age, such as 'Notes Coder · Needs you · 46m'.",
+        "usedBy": [
+          "Blocker list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Duplicate count tag",
+        "description": "Small text label on a blocker title line reading '2 duplicates merged' or '3 duplicates merged'.",
+        "usedBy": [
+          "Blocker row"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Recheck status badge",
+        "description": "Small labeled status element reading 'Rechecking' on the title line of a waiting blocker.",
+        "usedBy": [
+          "Blocker row"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Filter option button",
+        "description": "Labeled button for one blocker type: All, Decision, Cost, Access, Waiting, Person, Technical. Shown in the Blocker type filter row, with no icon-only buttons present.",
+        "usedBy": [
+          "Blocker type filter"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

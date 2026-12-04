@@ -1,0 +1,1107 @@
+[
+  {
+    "id": "e1",
+    "parent": "-",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "1440x800",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 800
+    }
+  },
+  {
+    "id": "e2",
+    "parent": "e1",
+    "tag": "aside",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "72x800",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 72,
+      "height": 800
+    }
+  },
+  {
+    "id": "e3",
+    "parent": "e2",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "24x24",
+    "rect": {
+      "x": 25,
+      "y": 22,
+      "width": 21,
+      "height": 20
+    }
+  },
+  {
+    "id": "e5",
+    "parent": "e1",
+    "tag": "main",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1368x800",
+    "rect": {
+      "x": 72,
+      "y": 0,
+      "width": 1368,
+      "height": 800
+    }
+  },
+  {
+    "id": "e6",
+    "parent": "e5",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1288x80",
+    "rect": {
+      "x": 112,
+      "y": 28,
+      "width": 1288,
+      "height": 82
+    }
+  },
+  {
+    "id": "e7",
+    "parent": "e6",
+    "tag": "p",
+    "role": "heading",
+    "label": "",
+    "text": "Blockers",
+    "painted": false,
+    "trimmed": false,
+    "size": "1288x16",
+    "rect": {
+      "x": 112,
+      "y": 28,
+      "width": 1288,
+      "height": 16
+    }
+  },
+  {
+    "id": "e8",
+    "parent": "e6",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "8 blockers",
+    "painted": false,
+    "trimmed": false,
+    "size": "1288x32",
+    "rect": {
+      "x": 112,
+      "y": 50,
+      "width": 1288,
+      "height": 34
+    }
+  },
+  {
+    "id": "e9",
+    "parent": "e6",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "3 need you · 2 wait on another item · duplicates merged",
+    "painted": false,
+    "trimmed": false,
+    "size": "1288x24",
+    "rect": {
+      "x": 112,
+      "y": 90,
+      "width": 1288,
+      "height": 20
+    }
+  },
+  {
+    "id": "e10",
+    "parent": "e5",
+    "tag": "div",
+    "role": "group",
+    "label": "Blocker type",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1288x32",
+    "rect": {
+      "x": 112,
+      "y": 134,
+      "width": 1288,
+      "height": 32
+    }
+  },
+  {
+    "id": "e11",
+    "parent": "e10",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 112,
+      "y": 142,
+      "width": 16,
+      "height": 16
+    }
+  },
+  {
+    "id": "e13",
+    "parent": "e10",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "All",
+    "painted": true,
+    "trimmed": false,
+    "size": "48x32",
+    "rect": {
+      "x": 140,
+      "y": 134,
+      "width": 49,
+      "height": 32
+    }
+  },
+  {
+    "id": "e14",
+    "parent": "e10",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Decision",
+    "painted": true,
+    "trimmed": false,
+    "size": "88x32",
+    "rect": {
+      "x": 196,
+      "y": 134,
+      "width": 87,
+      "height": 32
+    }
+  },
+  {
+    "id": "e15",
+    "parent": "e10",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Cost",
+    "painted": true,
+    "trimmed": false,
+    "size": "64x32",
+    "rect": {
+      "x": 290,
+      "y": 134,
+      "width": 60,
+      "height": 32
+    }
+  },
+  {
+    "id": "e16",
+    "parent": "e10",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Access",
+    "painted": true,
+    "trimmed": false,
+    "size": "72x32",
+    "rect": {
+      "x": 357,
+      "y": 134,
+      "width": 75,
+      "height": 32
+    }
+  },
+  {
+    "id": "e17",
+    "parent": "e10",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Waiting",
+    "painted": true,
+    "trimmed": false,
+    "size": "80x32",
+    "rect": {
+      "x": 439,
+      "y": 134,
+      "width": 80,
+      "height": 32
+    }
+  },
+  {
+    "id": "e18",
+    "parent": "e10",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Person",
+    "painted": true,
+    "trimmed": false,
+    "size": "72x32",
+    "rect": {
+      "x": 526,
+      "y": 134,
+      "width": 75,
+      "height": 32
+    }
+  },
+  {
+    "id": "e19",
+    "parent": "e10",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Technical",
+    "painted": true,
+    "trimmed": false,
+    "size": "88x32",
+    "rect": {
+      "x": 608,
+      "y": 134,
+      "width": 90,
+      "height": 32
+    }
+  },
+  {
+    "id": "e20",
+    "parent": "e5",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1288x496",
+    "rect": {
+      "x": 112,
+      "y": 190,
+      "width": 1288,
+      "height": 499
+    }
+  },
+  {
+    "id": "e21",
+    "parent": "e20",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x176",
+    "rect": {
+      "x": 112,
+      "y": 190,
+      "width": 636,
+      "height": 176
+    }
+  },
+  {
+    "id": "e22",
+    "parent": "e21",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Your decision · 2",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 113,
+      "y": 191,
+      "width": 634,
+      "height": 45
+    }
+  },
+  {
+    "id": "e23",
+    "parent": "e21",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x64",
+    "rect": {
+      "x": 113,
+      "y": 236,
+      "width": 634,
+      "height": 64
+    }
+  },
+  {
+    "id": "e24",
+    "parent": "e23",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x24",
+    "rect": {
+      "x": 129,
+      "y": 248,
+      "width": 602,
+      "height": 20
+    }
+  },
+  {
+    "id": "e25",
+    "parent": "e24",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Approve the notification service spec",
+    "painted": false,
+    "trimmed": false,
+    "size": "296x24",
+    "rect": {
+      "x": 129,
+      "y": 248,
+      "width": 295,
+      "height": 20
+    }
+  },
+  {
+    "id": "e26",
+    "parent": "e23",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Notes Coder · Needs you · 46m",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x16",
+    "rect": {
+      "x": 129,
+      "y": 272,
+      "width": 602,
+      "height": 16
+    }
+  },
+  {
+    "id": "e27",
+    "parent": "e21",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "632x64",
+    "rect": {
+      "x": 113,
+      "y": 300,
+      "width": 634,
+      "height": 65
+    }
+  },
+  {
+    "id": "e28",
+    "parent": "e27",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x24",
+    "rect": {
+      "x": 129,
+      "y": 313,
+      "width": 602,
+      "height": 20
+    }
+  },
+  {
+    "id": "e29",
+    "parent": "e28",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Choose the canvas opening layout",
+    "painted": false,
+    "trimmed": false,
+    "size": "272x24",
+    "rect": {
+      "x": 129,
+      "y": 313,
+      "width": 271,
+      "height": 20
+    }
+  },
+  {
+    "id": "e30",
+    "parent": "e27",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Harness Coder · Needs you · 2h",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x16",
+    "rect": {
+      "x": 129,
+      "y": 337,
+      "width": 602,
+      "height": 16
+    }
+  },
+  {
+    "id": "e31",
+    "parent": "e20",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x112",
+    "rect": {
+      "x": 764,
+      "y": 190,
+      "width": 636,
+      "height": 111
+    }
+  },
+  {
+    "id": "e32",
+    "parent": "e31",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Payment / cost · 1",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 765,
+      "y": 191,
+      "width": 634,
+      "height": 45
+    }
+  },
+  {
+    "id": "e33",
+    "parent": "e31",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x64",
+    "rect": {
+      "x": 765,
+      "y": 236,
+      "width": 634,
+      "height": 64
+    }
+  },
+  {
+    "id": "e34",
+    "parent": "e33",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x24",
+    "rect": {
+      "x": 781,
+      "y": 248,
+      "width": 602,
+      "height": 20
+    }
+  },
+  {
+    "id": "e35",
+    "parent": "e34",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Allow up to $5 of live checkout tests",
+    "painted": false,
+    "trimmed": false,
+    "size": "288x24",
+    "rect": {
+      "x": 781,
+      "y": 248,
+      "width": 288,
+      "height": 20
+    }
+  },
+  {
+    "id": "e36",
+    "parent": "e33",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Shop Coder · Needs you · 12m",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x16",
+    "rect": {
+      "x": 781,
+      "y": 272,
+      "width": 602,
+      "height": 16
+    }
+  },
+  {
+    "id": "e37",
+    "parent": "e20",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x112",
+    "rect": {
+      "x": 112,
+      "y": 382,
+      "width": 636,
+      "height": 113
+    }
+  },
+  {
+    "id": "e38",
+    "parent": "e37",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Credential / access · 1",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 113,
+      "y": 383,
+      "width": 634,
+      "height": 45
+    }
+  },
+  {
+    "id": "e39",
+    "parent": "e37",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x64",
+    "rect": {
+      "x": 113,
+      "y": 428,
+      "width": 634,
+      "height": 66
+    }
+  },
+  {
+    "id": "e40",
+    "parent": "e39",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x24",
+    "rect": {
+      "x": 129,
+      "y": 440,
+      "width": 602,
+      "height": 22
+    }
+  },
+  {
+    "id": "e41",
+    "parent": "e40",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Add a script-only sign-in for the payment dashboard",
+    "painted": false,
+    "trimmed": false,
+    "size": "416x24",
+    "rect": {
+      "x": 129,
+      "y": 441,
+      "width": 414,
+      "height": 20
+    }
+  },
+  {
+    "id": "e42",
+    "parent": "e40",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "2 duplicates merged",
+    "painted": true,
+    "trimmed": false,
+    "size": "144x24",
+    "rect": {
+      "x": 550,
+      "y": 440,
+      "width": 147,
+      "height": 22
+    }
+  },
+  {
+    "id": "e43",
+    "parent": "e39",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Shop Coder · Orchestrator · 1d",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x16",
+    "rect": {
+      "x": 129,
+      "y": 466,
+      "width": 602,
+      "height": 16
+    }
+  },
+  {
+    "id": "e44",
+    "parent": "e20",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x176",
+    "rect": {
+      "x": 764,
+      "y": 382,
+      "width": 636,
+      "height": 178
+    }
+  },
+  {
+    "id": "e45",
+    "parent": "e44",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Waiting on another item · 2",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 765,
+      "y": 383,
+      "width": 634,
+      "height": 45
+    }
+  },
+  {
+    "id": "e46",
+    "parent": "e44",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x64",
+    "rect": {
+      "x": 765,
+      "y": 428,
+      "width": 634,
+      "height": 64
+    }
+  },
+  {
+    "id": "e47",
+    "parent": "e46",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x24",
+    "rect": {
+      "x": 781,
+      "y": 440,
+      "width": 602,
+      "height": 20
+    }
+  },
+  {
+    "id": "e48",
+    "parent": "e47",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Blocked, waiting on “Secret-safe sign-in”: create the live webhook",
+    "painted": false,
+    "trimmed": false,
+    "size": "528x24",
+    "rect": {
+      "x": 781,
+      "y": 440,
+      "width": 528,
+      "height": 20
+    }
+  },
+  {
+    "id": "e49",
+    "parent": "e46",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Shop Coder · Waits on item · 2d",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x16",
+    "rect": {
+      "x": 781,
+      "y": 464,
+      "width": 602,
+      "height": 16
+    }
+  },
+  {
+    "id": "e50",
+    "parent": "e44",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "632x64",
+    "rect": {
+      "x": 765,
+      "y": 492,
+      "width": 634,
+      "height": 67
+    }
+  },
+  {
+    "id": "e51",
+    "parent": "e50",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x24",
+    "rect": {
+      "x": 781,
+      "y": 505,
+      "width": 602,
+      "height": 22
+    }
+  },
+  {
+    "id": "e52",
+    "parent": "e51",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Blocked, waiting on “Blockers API”: build the iPhone view",
+    "painted": false,
+    "trimmed": false,
+    "size": "456x24",
+    "rect": {
+      "x": 781,
+      "y": 506,
+      "width": 458,
+      "height": 20
+    }
+  },
+  {
+    "id": "e53",
+    "parent": "e51",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Rechecking",
+    "painted": true,
+    "trimmed": false,
+    "size": "88x24",
+    "rect": {
+      "x": 1246,
+      "y": 505,
+      "width": 91,
+      "height": 22
+    }
+  },
+  {
+    "id": "e54",
+    "parent": "e50",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Harness Coder · Waits on item · 5h",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x16",
+    "rect": {
+      "x": 781,
+      "y": 531,
+      "width": 602,
+      "height": 16
+    }
+  },
+  {
+    "id": "e55",
+    "parent": "e20",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x112",
+    "rect": {
+      "x": 112,
+      "y": 576,
+      "width": 636,
+      "height": 111
+    }
+  },
+  {
+    "id": "e56",
+    "parent": "e55",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "External person · 1",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 113,
+      "y": 577,
+      "width": 634,
+      "height": 45
+    }
+  },
+  {
+    "id": "e57",
+    "parent": "e55",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x64",
+    "rect": {
+      "x": 113,
+      "y": 622,
+      "width": 634,
+      "height": 64
+    }
+  },
+  {
+    "id": "e58",
+    "parent": "e57",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x24",
+    "rect": {
+      "x": 129,
+      "y": 634,
+      "width": 602,
+      "height": 20
+    }
+  },
+  {
+    "id": "e59",
+    "parent": "e58",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Wait for the vendor to enable test mode",
+    "painted": false,
+    "trimmed": false,
+    "size": "320x24",
+    "rect": {
+      "x": 129,
+      "y": 634,
+      "width": 319,
+      "height": 20
+    }
+  },
+  {
+    "id": "e60",
+    "parent": "e57",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Shop Coder · Owner · 3d",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x16",
+    "rect": {
+      "x": 129,
+      "y": 658,
+      "width": 602,
+      "height": 16
+    }
+  },
+  {
+    "id": "e61",
+    "parent": "e20",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x112",
+    "rect": {
+      "x": 764,
+      "y": 576,
+      "width": 636,
+      "height": 113
+    }
+  },
+  {
+    "id": "e62",
+    "parent": "e61",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Technical · 1",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 765,
+      "y": 577,
+      "width": 634,
+      "height": 45
+    }
+  },
+  {
+    "id": "e63",
+    "parent": "e61",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x64",
+    "rect": {
+      "x": 765,
+      "y": 622,
+      "width": 634,
+      "height": 66
+    }
+  },
+  {
+    "id": "e64",
+    "parent": "e63",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x24",
+    "rect": {
+      "x": 781,
+      "y": 634,
+      "width": 602,
+      "height": 22
+    }
+  },
+  {
+    "id": "e65",
+    "parent": "e64",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Repair the failing browser test on main",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x24",
+    "rect": {
+      "x": 781,
+      "y": 635,
+      "width": 311,
+      "height": 20
+    }
+  },
+  {
+    "id": "e66",
+    "parent": "e64",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "3 duplicates merged",
+    "painted": true,
+    "trimmed": false,
+    "size": "144x24",
+    "rect": {
+      "x": 1099,
+      "y": 634,
+      "width": 146,
+      "height": 22
+    }
+  },
+  {
+    "id": "e67",
+    "parent": "e63",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Harness Coder · Orchestrator · 4h",
+    "painted": false,
+    "trimmed": false,
+    "size": "600x16",
+    "rect": {
+      "x": 781,
+      "y": 660,
+      "width": 602,
+      "height": 16
+    }
+  }
+]

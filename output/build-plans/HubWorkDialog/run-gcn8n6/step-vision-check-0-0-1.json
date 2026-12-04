@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubWorkDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h1: Work in progress\",\"div: 12 tasks across 6 projects\",\"svg\",\"button: Soonest first\",\"button: By project\",\"span: Show done\",\"div: Approve the Nudge production window\",\"div: Nudge · Chief of Staff · Needs you\",\"span: overdue 20m\",\"div: Nudge real-call tests on staging\",\"div: Nudge · Grok Bot · In progress\",\"span: in 25m\",\"div: Replay spoke queues after hub restart\",\"div: Tracker · Tracker keeper · In progress\"],\"holdsWhole\":[]},{\"name\":\"Sort controls\",\"description\":\"Top-bar group (e199) with two sibling buttons, \\\"Soonest first\\\" and \\\"By project\\\", that switch the order of the task list. Sits inside the dialog's top bar and is ordinary page content, not the dialog header.\",\"contains\":[\"button: Soonest first\",\"button: By project\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":3},{\"name\":\"Show done toggle\",\"description\":\"Top-bar span (e202) labeled \\\"Show done\\\" at the right end of the same top bar. Toggles whether completed tasks appear in the task list.\",\"contains\":[\"span: Show done\"],\"holdsWhole\":[\"span\"],\"section\":true,\"enlarged\":4},{\"name\":\"Task list\",\"description\":\"Main 640x576 content area (e203) holding 11 repeated task rows (e204, e209, e214, e219, e224, e229, e234, e239, e244, e249, e254) in a single vertical stack. Each row has a left block with a bold task title and a secondary project · owner · status line, plus a right-aligned due label. The first row (e204) is the overdue item, shown with the \\\"overdue 20m\\\" label; the remaining rows show relative or clock due labels such as \\\"in 25m\\\", \\\"tomorrow 07:00\\\", \\\"Mon\\\", \\\"Tue\\\", \\\"Wed\\\", and \\\"Thu\\\". Rows are grouped by repeated structure only; no day-section headers exist in the inventory.\",\"contains\":[\"div: Approve the Nudge production window\",\"div: Nudge · Chief of Staff · Needs you\",\"span: overdue 20m\",\"div: Nudge real-call tests on staging\",\"div: Nudge · Grok Bot · In progress\",\"span: in 25m\",\"div: Replay spoke queues after hub restart\",\"div: Tracker · Tracker keeper · In progress\",\"span: in 1h\",\"div: Hub home redesign mockups\",\"div: Harness · Harness builder · In progress\",\"span: in 6h\",\"div: Morning brief template refresh\",\"div: Chief of Staff · Chief of Staff · In progress\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Close icon button\",\"description\":\"Icon-only action button in the dialog header, 32x32, accessible label \\\"×\\\", containing a 16x16 svg glyph. It has no visible text.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":4}]",
+    "images": [
+      "63cd66ee35b19c81cd961c156391437372edeca88a2e57d6df005a7d3303996f",
+      "b76ac2b6e9453ae945036a544c33fe37fe243fb646c7c054d6b0d2f18acdf127",
+      "9a9a2ffb316c4220fd4b2e1a3cb61330703a75892e10b988ecac44580d45779c",
+      "aaba6f47638bc79795fea9c781011da0be887617da80877e8b8f2b75f52953fc",
+      "fe59cbdc5a76a3ed93f20db707ec719cc574658caec3c584fb09346e8b23a0bb"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010544,
+    "minutes": 0.1101066816999999,
+    "usage": {
+      "input_tokens": 4739,
+      "output_tokens": 1161,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubWorkDialog",
+        "problem": "none",
+        "reason": "The full screenshot shows the sidebar, top bar, dashboard cards and the complete Work in progress dialog with its header, sort controls, Show done toggle and all task rows."
+      },
+      {
+        "name": "Sort controls",
+        "problem": "none",
+        "reason": "The crop shows the whole grey segmented group with both \"Soonest first\" (selected) and \"By project\" buttons, with no other content beside it."
+      },
+      {
+        "name": "Show done toggle",
+        "problem": "none",
+        "reason": "The crop shows the complete \"Show done\" pill with its full label and border, and no neighbouring top-bar content."
+      },
+      {
+        "name": "Task list",
+        "problem": "none",
+        "reason": "The crop shows all 11 task rows from \"Approve the Nudge production window\" through \"iOS paired overview checks\" inside the card, with no header or other page content beside it."
+      },
+      {
+        "name": "Close icon button",
+        "problem": "none",
+        "reason": "The crop shows the complete rounded square button with its border and the × glyph centred inside, with no other content."
+      }
+    ]
+  },
+  "validation": "passed"
+}

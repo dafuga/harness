@@ -1,0 +1,148 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e7 text "Blockers"
+- e8 text "8 blockers"
+- e9 text "3 need you · 2 wait on another item · duplicates merged"
+- e13 text "All"
+- e13 button "All"
+- e14 text "Decision"
+- e14 button "Decision"
+- e15 text "Cost"
+- e15 button "Cost"
+- e16 text "Access"
+- e16 button "Access"
+- e17 text "Waiting"
+- e17 button "Waiting"
+- e18 text "Person"
+- e18 button "Person"
+- e19 text "Technical"
+- e19 button "Technical"
+- e22 text "Your decision · 2"
+- e25 text "Approve the notification service spec"
+- e26 text "Notes Coder · Needs you · 46m"
+- e29 text "Choose the canvas opening layout"
+- e30 text "Harness Coder · Needs you · 2h"
+- e32 text "Payment / cost · 1"
+- e35 text "Allow up to $5 of live checkout tests"
+- e36 text "Shop Coder · Needs you · 12m"
+- e38 text "Credential / access · 1"
+- e41 text "Add a script-only sign-in for the payment dashboard"
+- e42 text "2 duplicates merged"
+- e43 text "Shop Coder · Orchestrator · 1d"
+- e45 text "Waiting on another item · 2"
+- e48 text "Blocked, waiting on “Secret-safe sign-in”: create the live webhook"
+- e49 text "Shop Coder · Waits on item · 2d"
+- e52 text "Blocked, waiting on “Blockers API”: build the iPhone view"
+- e53 text "Rechecking"
+- e54 text "Harness Coder · Waits on item · 5h"
+- e56 text "External person · 1"
+- e59 text "Wait for the vendor to enable test mode"
+- e60 text "Shop Coder · Owner · 3d"
+- e62 text "Technical · 1"
+- e65 text "Repair the failing browser test on main"
+- e66 text "3 duplicates merged"
+- e67 text "Harness Coder · Orchestrator · 4h"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "2 duplicates merged" (e42): background var(--hx-color-info-soft)
+- text "Rechecking" (e53): background var(--hx-color-warning-soft)
+- text "3 duplicates merged" (e66): background var(--hx-color-info-soft)
+- one box (e21) around the 5 rows from text "Your decision · 2" (e22) to text "Harness Coder · Needs you · 2h" (e30)
+- one box (e31) around the 3 rows from text "Payment / cost · 1" (e32) to text "Shop Coder · Needs you · 12m" (e36)
+- one box (e37) around the 4 rows from text "Credential / access · 1" (e38) to text "Shop Coder · Orchestrator · 1d" (e43)
+- one box (e44) around the 6 rows from text "Waiting on another item · 2" (e45) to text "Harness Coder · Waits on item · 5h" (e54)
+- one box (e55) around the 3 rows from text "External person · 1" (e56) to text "Shop Coder · Owner · 3d" (e60)
+- one box (e61) around the 4 rows from text "Technical · 1" (e62) to text "Harness Coder · Orchestrator · 4h" (e67)
+- icon beside "All Decision Cost Access Waiting Person Techn..." (e11): <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 3h12l-4.5 5.5V13l-3-1.5V8.5z" fill="currentColor"/></svg>
+- 28px text: "8 blockers"
+- 14px text: "3 need you · 2 wait on anothe...", "Your decision · 2", "Approve the notification serv...", "Choose the canvas opening layout", "Payment / cost · 1", "Allow up to $5 of live checko..." and 9 more
+- 13px text: "All", "Decision", "Cost", "Access", "Waiting", "Person" and 1 more
+- 12px text: "Blockers", "Notes Coder · Needs you · 46m", "Harness Coder · Needs you · 2h", "Shop Coder · Needs you · 12m", "Shop Coder · Orchestrator · 1d", "Shop Coder · Waits on item · 2d" and 3 more
+- 11px text: "2 duplicates merged", "Rechecking", "3 duplicates merged"
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "All" (e13): 49x32px, background rgb(224,230,239), border 1px solid rgb(183,193,207), radius pill, padding 6px 14px 6px 14px, text rgb(13,26,38) 13px bold
+- text "Cost" (e15): 59x32px, background rgb(242,245,250), border 1px solid rgb(212,218,227), radius pill, padding 6px 14px 6px 14px, text rgb(51,65,79) 13px regular
+- text "Rechecking" (e53): 89x22px, background rgb(243,228,192), border 1px solid rgb(232,154,44), radius pill, padding 2px 8px 2px 8px, text rgb(110,76,18) 11px bold
+- text "Access" (e16): 75x32px, background rgb(242,245,250), border 1px solid rgb(212,218,227), radius pill, padding 6px 14px 6px 14px, text rgb(51,65,79) 13px regular
+- text "Person" (e18): 74x32px, background rgb(242,245,250), border 1px solid rgb(212,218,227), radius pill, padding 6px 14px 6px 14px, text rgb(51,65,79) 13px regular
+- text "Waiting" (e17): 79x32px, background rgb(242,245,250), border 1px solid rgb(212,218,227), radius pill, padding 6px 14px 6px 14px, text rgb(51,65,79) 13px regular
+- text "Decision" (e14): 85x32px, background rgb(242,245,250), border 1px solid rgb(212,218,227), radius pill, padding 6px 14px 6px 14px, text rgb(51,65,79) 13px regular
+- text "Technical" (e19): 90x32px, background rgb(242,245,250), border 1px solid rgb(212,218,227), radius pill, padding 6px 14px 6px 14px, text rgb(51,65,79) 13px regular
+- text "3 duplicates merged" (e66): 145x22px, background rgb(215,231,248), border 1px solid rgb(156,194,232), radius pill, padding 2px 8px 2px 8px, text rgb(27,90,153) 11px bold
+- text "2 duplicates merged" (e42): 145x22px, background rgb(215,231,248), border 1px solid rgb(156,194,232), radius pill, padding 2px 8px 2px 8px, text rgb(27,90,153) 11px bold
+- and 25 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+
+Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
+- text #5a6674: no theme token has this value
+- text: var(--hx-color-text) = #0d1a26
+- text: var(--hx-color-chip-grey-text) = #33414f
+- background: var(--hx-color-chip-grey) = #e0e6ef
+- border: var(--hx-color-indirect) = #b7c1cf
+- background: var(--hx-color-surface) = #f2f5fa
+- border: var(--hx-color-surface-card-line) = #d4dae3
+- background #d7e7f8: no theme token has this value
+- border #9cc2e8: no theme token has this value
+- text: var(--hx-color-info-ink) = #1b5a99
+- background #f3e4c0: no theme token has this value
+- border #e89a2c: no theme token has this value
+- text: var(--hx-color-warning-ink) = #6e4c12
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1500: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Blockers" (p1) at 16,17, 57x14px
+- text "8 blockers" (p2) at 16,36, 162x33px
+- text "3 need you · 2 wait on another item · duplica..." (p3) at 16,75, 313x33px
+- text "All" (p4) at 33,151, 20x16px
+- text "Decision" (p5) at 95,151, 67x16px
+- text "Cost" (p6) at 204,151, 35x16px
+- text "Access" (p7) at 281,151, 54x16px
+- text "Waiting" (p8) at 33,203, 61x16px
+- text "Person" (p9) at 136,203, 54x16px
+- text "Technical" (p10) at 232,203, 73x16px
+- text "Your decision · 2" (p11) at 51,273, 149x19px
+- text "Approve the notification service spec" (p12) at 33,320, 272x38px
+- text "Notes Coder ·" (p13) at 33,364, 93x15px
+- text "Needs you" (p14) at 126,364, 76x15px
+- text "· 46m" (p15) at 202,364, 42x15px
+- text "Choose the canvas opening layout" (p16) at 33,407, 290x18px
+- text "Harness Coder ·" (p17) at 33,431, 108x15px
+- text "· 2h" (p19) at 218,431, 28x15px
+- text "Payment / cost · 1" (p20) at 51,488, 162x19px
+- text "Allow up to $5 of live checkout tests" (p21) at 33,535, 261x38px
+- text "Shop Coder ·" (p22) at 33,579, 88x15px
+- text "· 12m" (p24) at 198,579, 41x15px
+- text "Credential / access · 1" (p25) at 51,636, 199x19px
+- text "Add a script-only sign-in for the payment das..." (p26) at 33,683, 270x38px
+- text "2 duplicates merged" (p27) at 41,732, 139x14px
+- text "Shop Coder · Orchestrator · 1d" (p28) at 33,755, 199x15px
+- text "Waiting on another item · 2" (p29) at 51,812, 248x19px
+- text "Blocked, waiting on “Secret-safe sign-in”: cr..." (p30) at 33,859, 283x38px
+- text "Shop Coder · Waits on item · 2d" (p31) at 33,903, 206x15px
+- text "Blocked, waiting on “Blockers API”: build the..." (p32) at 33,946, 253x38px
+- text "Rechecking" (p33) at 41,995, 78x14px
+- text "Harness Coder · Waits on item · 5h" (p34) at 33,1018, 226x15px
+- text "External person · 1" (p35) at 51,1075, 171x19px
+- text "Wait for the vendor to enable test mode" (p36) at 33,1122, 289x38px
+- text "Shop Coder · Owner · 3d" (p37) at 33,1166, 159x15px
+- text "Technical · 1" (p38) at 51,1223, 112x19px
+- text "Repair the failing browser test on main" (p39) at 33,1270, 286x38px
+- text "3 duplicates merged" (p40) at 41,1319, 139x14px
+- text "Harness Coder · Orchestrator · 4h" (p41) at 33,1342, 219x15px
+- button "All" (p4) at 16,137, 54x44px
+- button "Decision" (p5) at 78,137, 101x44px
+- button "Cost" (p6) at 187,137, 69x44px
+- button "Access" (p7) at 264,137, 88x44px
+- button "Waiting" (p8) at 16,189, 95x44px
+- button "Person" (p9) at 119,189, 88x44px
+- button "Technical" (p10) at 215,189, 107x44px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Notes Coder · Needs you · 46m" (e26)
+- text "Harness Coder · Needs you · 2h" (e30)
+- text "Shop Coder · Needs you · 12m" (e36)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Page header: p1, p2, p3
+- Blocker type filter: p4, p5, p6, p7, p8, p9, p10
+- Blocker type groups: p11, p12, p16, p17, p20, p21, p22, p25, p26, p27, p28, p29, p30, p31, p32, p33, p34, p35, p36, p37, p38, p39, p40, p41
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

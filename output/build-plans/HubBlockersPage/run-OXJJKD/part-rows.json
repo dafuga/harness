@@ -1,0 +1,5830 @@
+{
+	"parts": [
+		{
+			"part": "HubBlockersPage",
+			"rows": [
+				{
+					"id": "e7",
+					"box": {
+						"x": 112,
+						"y": 28,
+						"width": 1288,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Blockers",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e8",
+					"box": {
+						"x": 112,
+						"y": 50,
+						"width": 1288,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "8 blockers",
+					"look": {
+						"struck": false,
+						"size": 28,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 28,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e9",
+					"box": {
+						"x": 112,
+						"y": 90,
+						"width": 1288,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "3 need you · 2 wait on another item · duplicates merged",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e13",
+					"box": {
+						"x": 140,
+						"y": 134,
+						"width": 49,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "All",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 49,
+							"height": 32,
+							"background": "rgb(224,230,239)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e13",
+					"box": {
+						"x": 140,
+						"y": 134,
+						"width": 49,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "All",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 49,
+							"height": 32
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 196,
+						"y": 134,
+						"width": 87,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Decision",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 85,
+							"height": 32,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 196,
+						"y": 134,
+						"width": 87,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Decision",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 85,
+							"height": 32
+						}
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 290,
+						"y": 134,
+						"width": 60,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Cost",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 59,
+							"height": 32,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 290,
+						"y": 134,
+						"width": 60,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Cost",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 59,
+							"height": 32
+						}
+					}
+				},
+				{
+					"id": "e16",
+					"box": {
+						"x": 357,
+						"y": 134,
+						"width": 75,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Access",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 75,
+							"height": 32,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e16",
+					"box": {
+						"x": 357,
+						"y": 134,
+						"width": 75,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Access",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 75,
+							"height": 32
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 439,
+						"y": 134,
+						"width": 80,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Waiting",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 79,
+							"height": 32,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 439,
+						"y": 134,
+						"width": 80,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Waiting",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 79,
+							"height": 32
+						}
+					}
+				},
+				{
+					"id": "e18",
+					"box": {
+						"x": 526,
+						"y": 134,
+						"width": 75,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Person",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 74,
+							"height": 32,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e18",
+					"box": {
+						"x": 526,
+						"y": 134,
+						"width": 75,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Person",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 74,
+							"height": 32
+						}
+					}
+				},
+				{
+					"id": "e19",
+					"box": {
+						"x": 608,
+						"y": 134,
+						"width": 90,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Technical",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 90,
+							"height": 32,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e19",
+					"box": {
+						"x": 608,
+						"y": 134,
+						"width": 90,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Technical",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 90,
+							"height": 32
+						}
+					}
+				},
+				{
+					"id": "e22",
+					"box": {
+						"x": 113,
+						"y": 191,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Your decision · 2",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 129,
+						"y": 248,
+						"width": 295,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Approve the notification service spec",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 129,
+						"y": 272,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Notes Coder · Needs you · 46m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e29",
+					"box": {
+						"x": 129,
+						"y": 313,
+						"width": 271,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Choose the canvas opening layout",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 129,
+						"y": 337,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Harness Coder · Needs you · 2h",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e32",
+					"box": {
+						"x": 765,
+						"y": 191,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Payment / cost · 1",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e35",
+					"box": {
+						"x": 781,
+						"y": 248,
+						"width": 288,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Allow up to $5 of live checkout tests",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e36",
+					"box": {
+						"x": 781,
+						"y": 272,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Shop Coder · Needs you · 12m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e38",
+					"box": {
+						"x": 113,
+						"y": 383,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Credential / access · 1",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e41",
+					"box": {
+						"x": 129,
+						"y": 441,
+						"width": 414,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Add a script-only sign-in for the payment dashboard",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e42",
+					"box": {
+						"x": 550,
+						"y": 440,
+						"width": 147,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "2 duplicates merged",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-info-soft"
+						],
+						"style": {
+							"width": 145,
+							"height": 22,
+							"background": "rgb(215,231,248)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(156,194,232)"
+							},
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(27,90,153)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e43",
+					"box": {
+						"x": 129,
+						"y": 466,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Shop Coder · Orchestrator · 1d",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 765,
+						"y": 383,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Waiting on another item · 2",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e48",
+					"box": {
+						"x": 781,
+						"y": 440,
+						"width": 528,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Blocked, waiting on “Secret-safe sign-in”: create the live webhook",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e49",
+					"box": {
+						"x": 781,
+						"y": 464,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Shop Coder · Waits on item · 2d",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e52",
+					"box": {
+						"x": 781,
+						"y": 506,
+						"width": 458,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Blocked, waiting on “Blockers API”: build the iPhone view",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e53",
+					"box": {
+						"x": 1246,
+						"y": 505,
+						"width": 91,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Rechecking",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-warning-soft"
+						],
+						"style": {
+							"width": 89,
+							"height": 22,
+							"background": "rgb(243,228,192)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(232,154,44)"
+							},
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(110,76,18)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 781,
+						"y": 531,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Harness Coder · Waits on item · 5h",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e56",
+					"box": {
+						"x": 113,
+						"y": 577,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "External person · 1",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 129,
+						"y": 634,
+						"width": 319,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Wait for the vendor to enable test mode",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 129,
+						"y": 658,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Shop Coder · Owner · 3d",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 765,
+						"y": 577,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Technical · 1",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 781,
+						"y": 635,
+						"width": 311,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Repair the failing browser test on main",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 1099,
+						"y": 634,
+						"width": 146,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "3 duplicates merged",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-info-soft"
+						],
+						"style": {
+							"width": 145,
+							"height": 22,
+							"background": "rgb(215,231,248)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(156,194,232)"
+							},
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(27,90,153)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e67",
+					"box": {
+						"x": 781,
+						"y": 660,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Harness Coder · Orchestrator · 4h",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e11",
+					"box": {
+						"x": 112,
+						"y": 142,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						9,
+						8,
+						9,
+						17,
+						9,
+						25,
+						9,
+						33,
+						9,
+						42,
+						9,
+						50,
+						9,
+						59,
+						9,
+						67,
+						9,
+						75,
+						9,
+						84,
+						9,
+						92,
+						9,
+						100,
+						9,
+						95,
+						16,
+						89,
+						22,
+						84,
+						29,
+						79,
+						35,
+						74,
+						42,
+						68,
+						48,
+						63,
+						55,
+						63,
+						63,
+						63,
+						71,
+						63,
+						79,
+						63,
+						88,
+						59,
+						91,
+						52,
+						87,
+						44,
+						83,
+						38,
+						79,
+						38,
+						71,
+						38,
+						63,
+						37,
+						54,
+						32,
+						48,
+						26,
+						41,
+						21,
+						35,
+						16,
+						29,
+						11,
+						22,
+						5,
+						16,
+						0,
+						9
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M2 3h12l-4.5 5.5V13l-3-1.5V8.5z\" fill=\"currentColor\"/></svg>",
+					"by": "All Decision Cost Access Waiting Person Techn..."
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e21",
+					"box": {
+						"x": 112,
+						"y": 190,
+						"width": 636,
+						"height": 176
+					},
+					"rows": [
+						"e22",
+						"e25",
+						"e26",
+						"e29",
+						"e30"
+					]
+				},
+				{
+					"id": "e31",
+					"box": {
+						"x": 764,
+						"y": 190,
+						"width": 636,
+						"height": 111
+					},
+					"rows": [
+						"e32",
+						"e35",
+						"e36"
+					]
+				},
+				{
+					"id": "e37",
+					"box": {
+						"x": 112,
+						"y": 382,
+						"width": 636,
+						"height": 113
+					},
+					"rows": [
+						"e38",
+						"e41",
+						"e42",
+						"e43"
+					]
+				},
+				{
+					"id": "e44",
+					"box": {
+						"x": 764,
+						"y": 382,
+						"width": 636,
+						"height": 178
+					},
+					"rows": [
+						"e45",
+						"e48",
+						"e49",
+						"e52",
+						"e53",
+						"e54"
+					]
+				},
+				{
+					"id": "e55",
+					"box": {
+						"x": 112,
+						"y": 576,
+						"width": 636,
+						"height": 111
+					},
+					"rows": [
+						"e56",
+						"e59",
+						"e60"
+					]
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 764,
+						"y": 576,
+						"width": 636,
+						"height": 113
+					},
+					"rows": [
+						"e62",
+						"e65",
+						"e66",
+						"e67"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"design": "--hx-color-text-muted",
+					"nearest": {
+						"token": "--hx-color-text-muted",
+						"colour": "rgb(86,96,106)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-chip-grey"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-indirect"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(215,231,248)",
+					"design": "--hx-color-info-soft",
+					"nearest": {
+						"token": "--hx-color-surface-raised",
+						"colour": "rgb(228,232,237)"
+					}
+				},
+				{
+					"use": "border",
+					"colour": "rgb(156,194,232)",
+					"design": "--hx-color-info-line",
+					"nearest": {
+						"token": "--hx-color-info-line",
+						"colour": "rgb(182,200,219)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(27,90,153)",
+					"token": "--hx-color-info-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,228,192)",
+					"design": "--hx-color-warning-soft",
+					"nearest": {
+						"token": "--hx-color-primary-tint",
+						"colour": "rgb(251,235,188)"
+					}
+				},
+				{
+					"use": "border",
+					"colour": "rgb(232,154,44)",
+					"design": "--hx-color-warning",
+					"nearest": {
+						"token": "--hx-color-warning-fill",
+						"colour": "rgb(243,173,65)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(110,76,18)",
+					"token": "--hx-color-warning-ink"
+				}
+			],
+			"region": {
+				"x": 72,
+				"y": 0,
+				"width": 1368,
+				"height": 800
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1500,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Blockers",
+						"box": {
+							"x": 16,
+							"y": 17,
+							"width": 57,
+							"height": 14
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "8 blockers",
+						"box": {
+							"x": 16,
+							"y": 36,
+							"width": 162,
+							"height": 33
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "3 need you · 2 wait on another item · duplicates merged",
+						"box": {
+							"x": 16,
+							"y": 75,
+							"width": 313,
+							"height": 33
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "All",
+						"box": {
+							"x": 33,
+							"y": 151,
+							"width": 20,
+							"height": 16
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Decision",
+						"box": {
+							"x": 95,
+							"y": 151,
+							"width": 67,
+							"height": 16
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Cost",
+						"box": {
+							"x": 204,
+							"y": 151,
+							"width": 35,
+							"height": 16
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Access",
+						"box": {
+							"x": 281,
+							"y": 151,
+							"width": 54,
+							"height": 16
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Waiting",
+						"box": {
+							"x": 33,
+							"y": 203,
+							"width": 61,
+							"height": 16
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Person",
+						"box": {
+							"x": 136,
+							"y": 203,
+							"width": 54,
+							"height": 16
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Technical",
+						"box": {
+							"x": 232,
+							"y": 203,
+							"width": 73,
+							"height": 16
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Your decision · 2",
+						"box": {
+							"x": 51,
+							"y": 273,
+							"width": 149,
+							"height": 19
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Approve the notification service spec",
+						"box": {
+							"x": 33,
+							"y": 320,
+							"width": 272,
+							"height": 38
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "Notes Coder ·",
+						"box": {
+							"x": 33,
+							"y": 364,
+							"width": 93,
+							"height": 15
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "Needs you",
+						"box": {
+							"x": 126,
+							"y": 364,
+							"width": 76,
+							"height": 15
+						},
+						"times": 3
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "· 46m",
+						"box": {
+							"x": 202,
+							"y": 364,
+							"width": 42,
+							"height": 15
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Choose the canvas opening layout",
+						"box": {
+							"x": 33,
+							"y": 407,
+							"width": 290,
+							"height": 18
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Harness Coder ·",
+						"box": {
+							"x": 33,
+							"y": 431,
+							"width": 108,
+							"height": 15
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "· 2h",
+						"box": {
+							"x": 218,
+							"y": 431,
+							"width": 28,
+							"height": 15
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Payment / cost · 1",
+						"box": {
+							"x": 51,
+							"y": 488,
+							"width": 162,
+							"height": 19
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "Allow up to $5 of live checkout tests",
+						"box": {
+							"x": 33,
+							"y": 535,
+							"width": 261,
+							"height": 38
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Shop Coder ·",
+						"box": {
+							"x": 33,
+							"y": 579,
+							"width": 88,
+							"height": 15
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "· 12m",
+						"box": {
+							"x": 198,
+							"y": 579,
+							"width": 41,
+							"height": 15
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "Credential / access · 1",
+						"box": {
+							"x": 51,
+							"y": 636,
+							"width": 199,
+							"height": 19
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "Add a script-only sign-in for the payment dashboard",
+						"box": {
+							"x": 33,
+							"y": 683,
+							"width": 270,
+							"height": 38
+						}
+					},
+					{
+						"id": "p27",
+						"kind": "text",
+						"value": "2 duplicates merged",
+						"box": {
+							"x": 41,
+							"y": 732,
+							"width": 139,
+							"height": 14
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "Shop Coder · Orchestrator · 1d",
+						"box": {
+							"x": 33,
+							"y": 755,
+							"width": 199,
+							"height": 15
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "text",
+						"value": "Waiting on another item · 2",
+						"box": {
+							"x": 51,
+							"y": 812,
+							"width": 248,
+							"height": 19
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "text",
+						"value": "Blocked, waiting on “Secret-safe sign-in”: create the live webhook",
+						"box": {
+							"x": 33,
+							"y": 859,
+							"width": 283,
+							"height": 38
+						}
+					},
+					{
+						"id": "p31",
+						"kind": "text",
+						"value": "Shop Coder · Waits on item · 2d",
+						"box": {
+							"x": 33,
+							"y": 903,
+							"width": 206,
+							"height": 15
+						}
+					},
+					{
+						"id": "p32",
+						"kind": "text",
+						"value": "Blocked, waiting on “Blockers API”: build the iPhone view",
+						"box": {
+							"x": 33,
+							"y": 946,
+							"width": 253,
+							"height": 38
+						}
+					},
+					{
+						"id": "p33",
+						"kind": "text",
+						"value": "Rechecking",
+						"box": {
+							"x": 41,
+							"y": 995,
+							"width": 78,
+							"height": 14
+						}
+					},
+					{
+						"id": "p34",
+						"kind": "text",
+						"value": "Harness Coder · Waits on item · 5h",
+						"box": {
+							"x": 33,
+							"y": 1018,
+							"width": 226,
+							"height": 15
+						}
+					},
+					{
+						"id": "p35",
+						"kind": "text",
+						"value": "External person · 1",
+						"box": {
+							"x": 51,
+							"y": 1075,
+							"width": 171,
+							"height": 19
+						}
+					},
+					{
+						"id": "p36",
+						"kind": "text",
+						"value": "Wait for the vendor to enable test mode",
+						"box": {
+							"x": 33,
+							"y": 1122,
+							"width": 289,
+							"height": 38
+						}
+					},
+					{
+						"id": "p37",
+						"kind": "text",
+						"value": "Shop Coder · Owner · 3d",
+						"box": {
+							"x": 33,
+							"y": 1166,
+							"width": 159,
+							"height": 15
+						}
+					},
+					{
+						"id": "p38",
+						"kind": "text",
+						"value": "Technical · 1",
+						"box": {
+							"x": 51,
+							"y": 1223,
+							"width": 112,
+							"height": 19
+						}
+					},
+					{
+						"id": "p39",
+						"kind": "text",
+						"value": "Repair the failing browser test on main",
+						"box": {
+							"x": 33,
+							"y": 1270,
+							"width": 286,
+							"height": 38
+						}
+					},
+					{
+						"id": "p40",
+						"kind": "text",
+						"value": "3 duplicates merged",
+						"box": {
+							"x": 41,
+							"y": 1319,
+							"width": 139,
+							"height": 14
+						}
+					},
+					{
+						"id": "p41",
+						"kind": "text",
+						"value": "Harness Coder · Orchestrator · 4h",
+						"box": {
+							"x": 33,
+							"y": 1342,
+							"width": 219,
+							"height": 15
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "control",
+						"role": "button",
+						"value": "All",
+						"box": {
+							"x": 16,
+							"y": 137,
+							"width": 54,
+							"height": 44
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "control",
+						"role": "button",
+						"value": "Decision",
+						"box": {
+							"x": 78,
+							"y": 137,
+							"width": 101,
+							"height": 44
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "control",
+						"role": "button",
+						"value": "Cost",
+						"box": {
+							"x": 187,
+							"y": 137,
+							"width": 69,
+							"height": 44
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "control",
+						"role": "button",
+						"value": "Access",
+						"box": {
+							"x": 264,
+							"y": 137,
+							"width": 88,
+							"height": 44
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "control",
+						"role": "button",
+						"value": "Waiting",
+						"box": {
+							"x": 16,
+							"y": 189,
+							"width": 95,
+							"height": 44
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "control",
+						"role": "button",
+						"value": "Person",
+						"box": {
+							"x": 119,
+							"y": 189,
+							"width": 88,
+							"height": 44
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "control",
+						"role": "button",
+						"value": "Technical",
+						"box": {
+							"x": 215,
+							"y": 189,
+							"width": 107,
+							"height": 44
+						}
+					}
+				],
+				"absent": [
+					"e26",
+					"e30",
+					"e36"
+				],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 33,
+							"y": 278,
+							"width": 10,
+							"height": 10
+						},
+						"points": [
+							100,
+							50,
+							100,
+							56,
+							99,
+							62,
+							97,
+							68,
+							94,
+							74,
+							90,
+							80,
+							86,
+							85,
+							81,
+							89,
+							75,
+							93,
+							69,
+							96,
+							63,
+							98,
+							57,
+							99,
+							51,
+							100,
+							46,
+							100,
+							40,
+							99,
+							33,
+							97,
+							27,
+							95,
+							22,
+							91,
+							16,
+							87,
+							12,
+							82,
+							8,
+							77,
+							5,
+							71,
+							2,
+							65,
+							1,
+							59,
+							0,
+							53,
+							0,
+							47,
+							1,
+							41,
+							2,
+							35,
+							5,
+							29,
+							8,
+							23,
+							12,
+							18,
+							16,
+							13,
+							22,
+							9,
+							27,
+							5,
+							33,
+							3,
+							40,
+							1,
+							46,
+							0,
+							51,
+							0,
+							57,
+							1,
+							63,
+							2,
+							69,
+							4,
+							75,
+							7,
+							81,
+							11,
+							86,
+							15,
+							90,
+							20,
+							94,
+							26,
+							97,
+							32,
+							99,
+							38,
+							100,
+							44,
+							100,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"5\" fill=\"currentColor\"/></svg>",
+						"by": "Your decision · 2"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 337,
+							"y": 340,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+						"by": "Approve the notification service spec Notes C..."
+					},
+					{
+						"id": "pi3",
+						"box": {
+							"x": 337,
+							"y": 417,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+						"by": "Choose the canvas opening layout Harness Code..."
+					},
+					{
+						"id": "pi4",
+						"box": {
+							"x": 33,
+							"y": 493,
+							"width": 10,
+							"height": 10
+						},
+						"points": [
+							100,
+							50,
+							100,
+							56,
+							99,
+							62,
+							97,
+							68,
+							94,
+							74,
+							90,
+							80,
+							86,
+							85,
+							81,
+							89,
+							75,
+							93,
+							69,
+							96,
+							63,
+							98,
+							57,
+							99,
+							51,
+							100,
+							46,
+							100,
+							40,
+							99,
+							33,
+							97,
+							27,
+							95,
+							22,
+							91,
+							16,
+							87,
+							12,
+							82,
+							8,
+							77,
+							5,
+							71,
+							2,
+							65,
+							1,
+							59,
+							0,
+							53,
+							0,
+							47,
+							1,
+							41,
+							2,
+							35,
+							5,
+							29,
+							8,
+							23,
+							12,
+							18,
+							16,
+							13,
+							22,
+							9,
+							27,
+							5,
+							33,
+							3,
+							40,
+							1,
+							46,
+							0,
+							51,
+							0,
+							57,
+							1,
+							63,
+							2,
+							69,
+							4,
+							75,
+							7,
+							81,
+							11,
+							86,
+							15,
+							90,
+							20,
+							94,
+							26,
+							97,
+							32,
+							99,
+							38,
+							100,
+							44,
+							100,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"5\" fill=\"currentColor\"/></svg>",
+						"by": "Payment / cost · 1"
+					},
+					{
+						"id": "pi5",
+						"box": {
+							"x": 337,
+							"y": 555,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+						"by": "Allow up to $5 of live checkout tests Shop Co..."
+					},
+					{
+						"id": "pi6",
+						"box": {
+							"x": 33,
+							"y": 641,
+							"width": 10,
+							"height": 10
+						},
+						"points": [
+							100,
+							50,
+							100,
+							56,
+							99,
+							62,
+							97,
+							68,
+							94,
+							74,
+							90,
+							80,
+							86,
+							85,
+							81,
+							89,
+							75,
+							93,
+							69,
+							96,
+							63,
+							98,
+							57,
+							99,
+							51,
+							100,
+							46,
+							100,
+							40,
+							99,
+							33,
+							97,
+							27,
+							95,
+							22,
+							91,
+							16,
+							87,
+							12,
+							82,
+							8,
+							77,
+							5,
+							71,
+							2,
+							65,
+							1,
+							59,
+							0,
+							53,
+							0,
+							47,
+							1,
+							41,
+							2,
+							35,
+							5,
+							29,
+							8,
+							23,
+							12,
+							18,
+							16,
+							13,
+							22,
+							9,
+							27,
+							5,
+							33,
+							3,
+							40,
+							1,
+							46,
+							0,
+							51,
+							0,
+							57,
+							1,
+							63,
+							2,
+							69,
+							4,
+							75,
+							7,
+							81,
+							11,
+							86,
+							15,
+							90,
+							20,
+							94,
+							26,
+							97,
+							32,
+							99,
+							38,
+							100,
+							44,
+							100,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"5\" fill=\"currentColor\"/></svg>",
+						"by": "Credential / access · 1"
+					},
+					{
+						"id": "pi7",
+						"box": {
+							"x": 337,
+							"y": 717,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+						"by": "Add a script-only sign-in for the payment das..."
+					},
+					{
+						"id": "pi8",
+						"box": {
+							"x": 33,
+							"y": 817,
+							"width": 10,
+							"height": 10
+						},
+						"points": [
+							100,
+							50,
+							100,
+							56,
+							99,
+							62,
+							97,
+							68,
+							94,
+							74,
+							90,
+							80,
+							86,
+							85,
+							81,
+							89,
+							75,
+							93,
+							69,
+							96,
+							63,
+							98,
+							57,
+							99,
+							51,
+							100,
+							46,
+							100,
+							40,
+							99,
+							33,
+							97,
+							27,
+							95,
+							22,
+							91,
+							16,
+							87,
+							12,
+							82,
+							8,
+							77,
+							5,
+							71,
+							2,
+							65,
+							1,
+							59,
+							0,
+							53,
+							0,
+							47,
+							1,
+							41,
+							2,
+							35,
+							5,
+							29,
+							8,
+							23,
+							12,
+							18,
+							16,
+							13,
+							22,
+							9,
+							27,
+							5,
+							33,
+							3,
+							40,
+							1,
+							46,
+							0,
+							51,
+							0,
+							57,
+							1,
+							63,
+							2,
+							69,
+							4,
+							75,
+							7,
+							81,
+							11,
+							86,
+							15,
+							90,
+							20,
+							94,
+							26,
+							97,
+							32,
+							99,
+							38,
+							100,
+							44,
+							100,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"5\" fill=\"currentColor\"/></svg>",
+						"by": "Waiting on another item · 2"
+					},
+					{
+						"id": "pi9",
+						"box": {
+							"x": 337,
+							"y": 879,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+						"by": "Blocked, waiting on “Secret-safe sign-in”: cr..."
+					},
+					{
+						"id": "pi10",
+						"box": {
+							"x": 337,
+							"y": 980,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+						"by": "Blocked, waiting on “Blockers API”: build the..."
+					},
+					{
+						"id": "pi11",
+						"box": {
+							"x": 33,
+							"y": 1080,
+							"width": 10,
+							"height": 10
+						},
+						"points": [
+							100,
+							50,
+							100,
+							56,
+							99,
+							62,
+							97,
+							68,
+							94,
+							74,
+							90,
+							80,
+							86,
+							85,
+							81,
+							89,
+							75,
+							93,
+							69,
+							96,
+							63,
+							98,
+							57,
+							99,
+							51,
+							100,
+							46,
+							100,
+							40,
+							99,
+							33,
+							97,
+							27,
+							95,
+							22,
+							91,
+							16,
+							87,
+							12,
+							82,
+							8,
+							77,
+							5,
+							71,
+							2,
+							65,
+							1,
+							59,
+							0,
+							53,
+							0,
+							47,
+							1,
+							41,
+							2,
+							35,
+							5,
+							29,
+							8,
+							23,
+							12,
+							18,
+							16,
+							13,
+							22,
+							9,
+							27,
+							5,
+							33,
+							3,
+							40,
+							1,
+							46,
+							0,
+							51,
+							0,
+							57,
+							1,
+							63,
+							2,
+							69,
+							4,
+							75,
+							7,
+							81,
+							11,
+							86,
+							15,
+							90,
+							20,
+							94,
+							26,
+							97,
+							32,
+							99,
+							38,
+							100,
+							44,
+							100,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"5\" fill=\"currentColor\"/></svg>",
+						"by": "External person · 1"
+					},
+					{
+						"id": "pi12",
+						"box": {
+							"x": 337,
+							"y": 1142,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+						"by": "Wait for the vendor to enable test mode Shop ..."
+					},
+					{
+						"id": "pi13",
+						"box": {
+							"x": 33,
+							"y": 1228,
+							"width": 10,
+							"height": 10
+						},
+						"points": [
+							100,
+							50,
+							100,
+							56,
+							99,
+							62,
+							97,
+							68,
+							94,
+							74,
+							90,
+							80,
+							86,
+							85,
+							81,
+							89,
+							75,
+							93,
+							69,
+							96,
+							63,
+							98,
+							57,
+							99,
+							51,
+							100,
+							46,
+							100,
+							40,
+							99,
+							33,
+							97,
+							27,
+							95,
+							22,
+							91,
+							16,
+							87,
+							12,
+							82,
+							8,
+							77,
+							5,
+							71,
+							2,
+							65,
+							1,
+							59,
+							0,
+							53,
+							0,
+							47,
+							1,
+							41,
+							2,
+							35,
+							5,
+							29,
+							8,
+							23,
+							12,
+							18,
+							16,
+							13,
+							22,
+							9,
+							27,
+							5,
+							33,
+							3,
+							40,
+							1,
+							46,
+							0,
+							51,
+							0,
+							57,
+							1,
+							63,
+							2,
+							69,
+							4,
+							75,
+							7,
+							81,
+							11,
+							86,
+							15,
+							90,
+							20,
+							94,
+							26,
+							97,
+							32,
+							99,
+							38,
+							100,
+							44,
+							100,
+							50
+						],
+						"mark": "<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"5\" fill=\"currentColor\"/></svg>",
+						"by": "Technical · 1"
+					},
+					{
+						"id": "pi14",
+						"box": {
+							"x": 337,
+							"y": 1304,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							27,
+							0,
+							36,
+							9,
+							45,
+							18,
+							55,
+							27,
+							64,
+							36,
+							73,
+							45,
+							73,
+							55,
+							64,
+							64,
+							55,
+							73,
+							45,
+							82,
+							36,
+							91,
+							27,
+							100
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+						"by": "Repair the failing browser test on main 3 dup..."
+					}
+				],
+				"shares": [
+					{
+						"part": "Page header",
+						"rows": [
+							"p1",
+							"p2",
+							"p3"
+						]
+					},
+					{
+						"part": "Blocker type filter",
+						"rows": [
+							"p4",
+							"p5",
+							"p6",
+							"p7",
+							"p8",
+							"p9",
+							"p10"
+						]
+					},
+					{
+						"part": "Blocker type groups",
+						"rows": [
+							"p11",
+							"p12",
+							"p16",
+							"p17",
+							"p20",
+							"p21",
+							"p22",
+							"p25",
+							"p26",
+							"p27",
+							"p28",
+							"p29",
+							"p30",
+							"p31",
+							"p32",
+							"p33",
+							"p34",
+							"p35",
+							"p36",
+							"p37",
+							"p38",
+							"p39",
+							"p40",
+							"p41"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 112,
+				"y": 28,
+				"width": 1288,
+				"height": 82
+			},
+			"rows": [
+				{
+					"id": "e7",
+					"box": {
+						"x": 112,
+						"y": 28,
+						"width": 1288,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Blockers",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e8",
+					"box": {
+						"x": 112,
+						"y": 50,
+						"width": 1288,
+						"height": 34
+					},
+					"kind": "text",
+					"value": "8 blockers",
+					"look": {
+						"struck": false,
+						"size": 28,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 28,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e9",
+					"box": {
+						"x": 112,
+						"y": 90,
+						"width": 1288,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "3 need you · 2 wait on another item · duplicates merged",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 14,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"design": "--hx-color-text-muted",
+					"nearest": {
+						"token": "--hx-color-text-muted",
+						"colour": "rgb(86,96,106)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1500,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Blockers",
+						"box": {
+							"x": 16,
+							"y": 17,
+							"width": 57,
+							"height": 14
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "8 blockers",
+						"box": {
+							"x": 16,
+							"y": 36,
+							"width": 162,
+							"height": 33
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "3 need you · 2 wait on another item · duplicates merged",
+						"box": {
+							"x": 16,
+							"y": 75,
+							"width": 313,
+							"height": 33
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Blocker type filter",
+			"box": {
+				"x": 112,
+				"y": 134,
+				"width": 1288,
+				"height": 32
+			},
+			"rows": [
+				{
+					"id": "e13",
+					"box": {
+						"x": 140,
+						"y": 134,
+						"width": 49,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "All",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 49,
+							"height": 32,
+							"background": "rgb(224,230,239)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(183,193,207)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e13",
+					"box": {
+						"x": 140,
+						"y": 134,
+						"width": 49,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "All",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 49,
+							"height": 32
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 196,
+						"y": 134,
+						"width": 87,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Decision",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 85,
+							"height": 32,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e14",
+					"box": {
+						"x": 196,
+						"y": 134,
+						"width": 87,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Decision",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 85,
+							"height": 32
+						}
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 290,
+						"y": 134,
+						"width": 60,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Cost",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 59,
+							"height": 32,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e15",
+					"box": {
+						"x": 290,
+						"y": 134,
+						"width": 60,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Cost",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 59,
+							"height": 32
+						}
+					}
+				},
+				{
+					"id": "e16",
+					"box": {
+						"x": 357,
+						"y": 134,
+						"width": 75,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Access",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 75,
+							"height": 32,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e16",
+					"box": {
+						"x": 357,
+						"y": 134,
+						"width": 75,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Access",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 75,
+							"height": 32
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 439,
+						"y": 134,
+						"width": 80,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Waiting",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 79,
+							"height": 32,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 439,
+						"y": 134,
+						"width": 80,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Waiting",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 79,
+							"height": 32
+						}
+					}
+				},
+				{
+					"id": "e18",
+					"box": {
+						"x": 526,
+						"y": 134,
+						"width": 75,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Person",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 74,
+							"height": 32,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e18",
+					"box": {
+						"x": 526,
+						"y": 134,
+						"width": 75,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Person",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 74,
+							"height": 32
+						}
+					}
+				},
+				{
+					"id": "e19",
+					"box": {
+						"x": 608,
+						"y": 134,
+						"width": 90,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "Technical",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 90,
+							"height": 32,
+							"background": "rgb(242,245,250)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(212,218,227)"
+							},
+							"radius": "pill",
+							"padding": [
+								6,
+								14,
+								6,
+								14
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e19",
+					"box": {
+						"x": 608,
+						"y": 134,
+						"width": 90,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Technical",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 90,
+							"height": 32
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e11",
+					"box": {
+						"x": 112,
+						"y": 142,
+						"width": 16,
+						"height": 16
+					},
+					"points": [
+						0,
+						9,
+						8,
+						9,
+						17,
+						9,
+						25,
+						9,
+						33,
+						9,
+						42,
+						9,
+						50,
+						9,
+						59,
+						9,
+						67,
+						9,
+						75,
+						9,
+						84,
+						9,
+						92,
+						9,
+						100,
+						9,
+						95,
+						16,
+						89,
+						22,
+						84,
+						29,
+						79,
+						35,
+						74,
+						42,
+						68,
+						48,
+						63,
+						55,
+						63,
+						63,
+						63,
+						71,
+						63,
+						79,
+						63,
+						88,
+						59,
+						91,
+						52,
+						87,
+						44,
+						83,
+						38,
+						79,
+						38,
+						71,
+						38,
+						63,
+						37,
+						54,
+						32,
+						48,
+						26,
+						41,
+						21,
+						35,
+						16,
+						29,
+						11,
+						22,
+						5,
+						16,
+						0,
+						9
+					],
+					"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M2 3h12l-4.5 5.5V13l-3-1.5V8.5z\" fill=\"currentColor\"/></svg>"
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-chip-grey"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-indirect"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 1500,
+				"rows": [
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "All",
+						"box": {
+							"x": 33,
+							"y": 151,
+							"width": 20,
+							"height": 16
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Decision",
+						"box": {
+							"x": 95,
+							"y": 151,
+							"width": 67,
+							"height": 16
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Cost",
+						"box": {
+							"x": 204,
+							"y": 151,
+							"width": 35,
+							"height": 16
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Access",
+						"box": {
+							"x": 281,
+							"y": 151,
+							"width": 54,
+							"height": 16
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Waiting",
+						"box": {
+							"x": 33,
+							"y": 203,
+							"width": 61,
+							"height": 16
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Person",
+						"box": {
+							"x": 136,
+							"y": 203,
+							"width": 54,
+							"height": 16
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Technical",
+						"box": {
+							"x": 232,
+							"y": 203,
+							"width": 73,
+							"height": 16
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "control",
+						"role": "button",
+						"value": "All",
+						"box": {
+							"x": 16,
+							"y": 137,
+							"width": 54,
+							"height": 44
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "control",
+						"role": "button",
+						"value": "Decision",
+						"box": {
+							"x": 78,
+							"y": 137,
+							"width": 101,
+							"height": 44
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "control",
+						"role": "button",
+						"value": "Cost",
+						"box": {
+							"x": 187,
+							"y": 137,
+							"width": 69,
+							"height": 44
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "control",
+						"role": "button",
+						"value": "Access",
+						"box": {
+							"x": 264,
+							"y": 137,
+							"width": 88,
+							"height": 44
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "control",
+						"role": "button",
+						"value": "Waiting",
+						"box": {
+							"x": 16,
+							"y": 189,
+							"width": 95,
+							"height": 44
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "control",
+						"role": "button",
+						"value": "Person",
+						"box": {
+							"x": 119,
+							"y": 189,
+							"width": 88,
+							"height": 44
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "control",
+						"role": "button",
+						"value": "Technical",
+						"box": {
+							"x": 215,
+							"y": 189,
+							"width": 107,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Blocker type groups",
+			"box": {
+				"x": 112,
+				"y": 190,
+				"width": 1288,
+				"height": 499
+			},
+			"rows": [
+				{
+					"id": "e22",
+					"box": {
+						"x": 113,
+						"y": 191,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Your decision · 2",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 129,
+						"y": 248,
+						"width": 295,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Approve the notification service spec",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 129,
+						"y": 272,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Notes Coder · Needs you · 46m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e29",
+					"box": {
+						"x": 129,
+						"y": 313,
+						"width": 271,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Choose the canvas opening layout",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 129,
+						"y": 337,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Harness Coder · Needs you · 2h",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e32",
+					"box": {
+						"x": 765,
+						"y": 191,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Payment / cost · 1",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e35",
+					"box": {
+						"x": 781,
+						"y": 248,
+						"width": 288,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Allow up to $5 of live checkout tests",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e36",
+					"box": {
+						"x": 781,
+						"y": 272,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Shop Coder · Needs you · 12m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e38",
+					"box": {
+						"x": 113,
+						"y": 383,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Credential / access · 1",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e41",
+					"box": {
+						"x": 129,
+						"y": 441,
+						"width": 414,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Add a script-only sign-in for the payment dashboard",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e42",
+					"box": {
+						"x": 550,
+						"y": 440,
+						"width": 147,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "2 duplicates merged",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-info-soft"
+						],
+						"style": {
+							"width": 145,
+							"height": 22,
+							"background": "rgb(215,231,248)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(156,194,232)"
+							},
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(27,90,153)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e43",
+					"box": {
+						"x": 129,
+						"y": 466,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Shop Coder · Orchestrator · 1d",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e45",
+					"box": {
+						"x": 765,
+						"y": 383,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Waiting on another item · 2",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e48",
+					"box": {
+						"x": 781,
+						"y": 440,
+						"width": 528,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Blocked, waiting on “Secret-safe sign-in”: create the live webhook",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e49",
+					"box": {
+						"x": 781,
+						"y": 464,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Shop Coder · Waits on item · 2d",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e52",
+					"box": {
+						"x": 781,
+						"y": 506,
+						"width": 458,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Blocked, waiting on “Blockers API”: build the iPhone view",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e53",
+					"box": {
+						"x": 1246,
+						"y": 505,
+						"width": 91,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Rechecking",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-warning-soft"
+						],
+						"style": {
+							"width": 89,
+							"height": 22,
+							"background": "rgb(243,228,192)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(232,154,44)"
+							},
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(110,76,18)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 781,
+						"y": 531,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Harness Coder · Waits on item · 5h",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e56",
+					"box": {
+						"x": 113,
+						"y": 577,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "External person · 1",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 129,
+						"y": 634,
+						"width": 319,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Wait for the vendor to enable test mode",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 129,
+						"y": 658,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Shop Coder · Owner · 3d",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 765,
+						"y": 577,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Technical · 1",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 781,
+						"y": 635,
+						"width": 311,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Repair the failing browser test on main",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 1099,
+						"y": 634,
+						"width": 146,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "3 duplicates merged",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-info-soft"
+						],
+						"style": {
+							"width": 145,
+							"height": 22,
+							"background": "rgb(215,231,248)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(156,194,232)"
+							},
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(27,90,153)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e67",
+					"box": {
+						"x": 781,
+						"y": 660,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Harness Coder · Orchestrator · 4h",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e21",
+					"box": {
+						"x": 112,
+						"y": 190,
+						"width": 636,
+						"height": 176
+					},
+					"rows": [
+						"e22",
+						"e25",
+						"e26",
+						"e29",
+						"e30"
+					]
+				},
+				{
+					"id": "e31",
+					"box": {
+						"x": 764,
+						"y": 190,
+						"width": 636,
+						"height": 111
+					},
+					"rows": [
+						"e32",
+						"e35",
+						"e36"
+					]
+				},
+				{
+					"id": "e37",
+					"box": {
+						"x": 112,
+						"y": 382,
+						"width": 636,
+						"height": 113
+					},
+					"rows": [
+						"e38",
+						"e41",
+						"e42",
+						"e43"
+					]
+				},
+				{
+					"id": "e44",
+					"box": {
+						"x": 764,
+						"y": 382,
+						"width": 636,
+						"height": 178
+					},
+					"rows": [
+						"e45",
+						"e48",
+						"e49",
+						"e52",
+						"e53",
+						"e54"
+					]
+				},
+				{
+					"id": "e55",
+					"box": {
+						"x": 112,
+						"y": 576,
+						"width": 636,
+						"height": 111
+					},
+					"rows": [
+						"e56",
+						"e59",
+						"e60"
+					]
+				},
+				{
+					"id": "e61",
+					"box": {
+						"x": 764,
+						"y": 576,
+						"width": 636,
+						"height": 113
+					},
+					"rows": [
+						"e62",
+						"e65",
+						"e66",
+						"e67"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"design": "--hx-color-text-muted",
+					"nearest": {
+						"token": "--hx-color-text-muted",
+						"colour": "rgb(86,96,106)"
+					}
+				},
+				{
+					"use": "background",
+					"colour": "rgb(215,231,248)",
+					"design": "--hx-color-info-soft",
+					"nearest": {
+						"token": "--hx-color-surface-raised",
+						"colour": "rgb(228,232,237)"
+					}
+				},
+				{
+					"use": "border",
+					"colour": "rgb(156,194,232)",
+					"design": "--hx-color-info-line",
+					"nearest": {
+						"token": "--hx-color-info-line",
+						"colour": "rgb(182,200,219)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(27,90,153)",
+					"token": "--hx-color-info-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,228,192)",
+					"design": "--hx-color-warning-soft",
+					"nearest": {
+						"token": "--hx-color-primary-tint",
+						"colour": "rgb(251,235,188)"
+					}
+				},
+				{
+					"use": "border",
+					"colour": "rgb(232,154,44)",
+					"design": "--hx-color-warning",
+					"nearest": {
+						"token": "--hx-color-warning-fill",
+						"colour": "rgb(243,173,65)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(110,76,18)",
+					"token": "--hx-color-warning-ink"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 1500,
+				"rows": [
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Your decision · 2",
+						"box": {
+							"x": 51,
+							"y": 273,
+							"width": 149,
+							"height": 19
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Approve the notification service spec",
+						"box": {
+							"x": 33,
+							"y": 320,
+							"width": 272,
+							"height": 38
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "Choose the canvas opening layout",
+						"box": {
+							"x": 33,
+							"y": 407,
+							"width": 290,
+							"height": 18
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Harness Coder ·",
+						"box": {
+							"x": 33,
+							"y": 431,
+							"width": 108,
+							"height": 15
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Payment / cost · 1",
+						"box": {
+							"x": 51,
+							"y": 488,
+							"width": 162,
+							"height": 19
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "Allow up to $5 of live checkout tests",
+						"box": {
+							"x": 33,
+							"y": 535,
+							"width": 261,
+							"height": 38
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Shop Coder ·",
+						"box": {
+							"x": 33,
+							"y": 579,
+							"width": 88,
+							"height": 15
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "Credential / access · 1",
+						"box": {
+							"x": 51,
+							"y": 636,
+							"width": 199,
+							"height": 19
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "Add a script-only sign-in for the payment dashboard",
+						"box": {
+							"x": 33,
+							"y": 683,
+							"width": 270,
+							"height": 38
+						}
+					},
+					{
+						"id": "p27",
+						"kind": "text",
+						"value": "2 duplicates merged",
+						"box": {
+							"x": 41,
+							"y": 732,
+							"width": 139,
+							"height": 14
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "Shop Coder · Orchestrator · 1d",
+						"box": {
+							"x": 33,
+							"y": 755,
+							"width": 199,
+							"height": 15
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "text",
+						"value": "Waiting on another item · 2",
+						"box": {
+							"x": 51,
+							"y": 812,
+							"width": 248,
+							"height": 19
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "text",
+						"value": "Blocked, waiting on “Secret-safe sign-in”: create the live webhook",
+						"box": {
+							"x": 33,
+							"y": 859,
+							"width": 283,
+							"height": 38
+						}
+					},
+					{
+						"id": "p31",
+						"kind": "text",
+						"value": "Shop Coder · Waits on item · 2d",
+						"box": {
+							"x": 33,
+							"y": 903,
+							"width": 206,
+							"height": 15
+						}
+					},
+					{
+						"id": "p32",
+						"kind": "text",
+						"value": "Blocked, waiting on “Blockers API”: build the iPhone view",
+						"box": {
+							"x": 33,
+							"y": 946,
+							"width": 253,
+							"height": 38
+						}
+					},
+					{
+						"id": "p33",
+						"kind": "text",
+						"value": "Rechecking",
+						"box": {
+							"x": 41,
+							"y": 995,
+							"width": 78,
+							"height": 14
+						}
+					},
+					{
+						"id": "p34",
+						"kind": "text",
+						"value": "Harness Coder · Waits on item · 5h",
+						"box": {
+							"x": 33,
+							"y": 1018,
+							"width": 226,
+							"height": 15
+						}
+					},
+					{
+						"id": "p35",
+						"kind": "text",
+						"value": "External person · 1",
+						"box": {
+							"x": 51,
+							"y": 1075,
+							"width": 171,
+							"height": 19
+						}
+					},
+					{
+						"id": "p36",
+						"kind": "text",
+						"value": "Wait for the vendor to enable test mode",
+						"box": {
+							"x": 33,
+							"y": 1122,
+							"width": 289,
+							"height": 38
+						}
+					},
+					{
+						"id": "p37",
+						"kind": "text",
+						"value": "Shop Coder · Owner · 3d",
+						"box": {
+							"x": 33,
+							"y": 1166,
+							"width": 159,
+							"height": 15
+						}
+					},
+					{
+						"id": "p38",
+						"kind": "text",
+						"value": "Technical · 1",
+						"box": {
+							"x": 51,
+							"y": 1223,
+							"width": 112,
+							"height": 19
+						}
+					},
+					{
+						"id": "p39",
+						"kind": "text",
+						"value": "Repair the failing browser test on main",
+						"box": {
+							"x": 33,
+							"y": 1270,
+							"width": 286,
+							"height": 38
+						}
+					},
+					{
+						"id": "p40",
+						"kind": "text",
+						"value": "3 duplicates merged",
+						"box": {
+							"x": 41,
+							"y": 1319,
+							"width": 139,
+							"height": 14
+						}
+					},
+					{
+						"id": "p41",
+						"kind": "text",
+						"value": "Harness Coder · Orchestrator · 4h",
+						"box": {
+							"x": 33,
+							"y": 1342,
+							"width": 219,
+							"height": 15
+						}
+					}
+				],
+				"absent": [
+					"e26",
+					"e30",
+					"e36"
+				]
+			}
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 112,
+				"y": 190,
+				"width": 636,
+				"height": 176
+			},
+			"rows": [
+				{
+					"id": "e22",
+					"box": {
+						"x": 113,
+						"y": 191,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Your decision · 2",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 129,
+						"y": 248,
+						"width": 295,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Approve the notification service spec",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 129,
+						"y": 272,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Notes Coder · Needs you · 46m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e29",
+					"box": {
+						"x": 129,
+						"y": 313,
+						"width": 271,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Choose the canvas opening layout",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 129,
+						"y": 337,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Harness Coder · Needs you · 2h",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e21",
+					"box": {
+						"x": 112,
+						"y": 190,
+						"width": 636,
+						"height": 176
+					},
+					"rows": [
+						"e22",
+						"e25",
+						"e26",
+						"e29",
+						"e30"
+					]
+				}
+			],
+			"style": {
+				"id": "e21",
+				"width": 636,
+				"height": 176,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(212,218,227)"
+				},
+				"radius": 10
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"design": "--hx-color-text-muted",
+					"nearest": {
+						"token": "--hx-color-text-muted",
+						"colour": "rgb(86,96,106)"
+					}
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Blocker group card",
+			"box": {
+				"x": 112,
+				"y": 190,
+				"width": 636,
+				"height": 176
+			},
+			"rows": [
+				{
+					"id": "e22",
+					"box": {
+						"x": 113,
+						"y": 191,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Your decision · 2",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 634,
+							"height": 45,
+							"border": {
+								"bottom": {
+									"width": 1,
+									"line": "solid",
+									"colour": "rgb(212,218,227)"
+								}
+							},
+							"padding": [
+								12,
+								16,
+								12,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e25",
+					"box": {
+						"x": 129,
+						"y": 248,
+						"width": 295,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Approve the notification service spec",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 129,
+						"y": 272,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Notes Coder · Needs you · 46m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e29",
+					"box": {
+						"x": 129,
+						"y": 313,
+						"width": 271,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Choose the canvas opening layout",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 129,
+						"y": 337,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Harness Coder · Needs you · 2h",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e21",
+					"box": {
+						"x": 112,
+						"y": 190,
+						"width": 636,
+						"height": 176
+					},
+					"rows": [
+						"e22",
+						"e25",
+						"e26",
+						"e29",
+						"e30"
+					]
+				}
+			],
+			"style": {
+				"id": "e21",
+				"width": 636,
+				"height": 176,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(212,218,227)"
+				},
+				"radius": 10
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"design": "--hx-color-text-muted",
+					"nearest": {
+						"token": "--hx-color-text-muted",
+						"colour": "rgb(86,96,106)"
+					}
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Section heading",
+			"box": {
+				"x": 113,
+				"y": 191,
+				"width": 634,
+				"height": 45
+			},
+			"rows": [
+				{
+					"id": "e22",
+					"box": {
+						"x": 113,
+						"y": 191,
+						"width": 634,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Your decision · 2",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e22",
+				"width": 634,
+				"height": 45,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(212,218,227)"
+					}
+				},
+				"padding": [
+					12,
+					16,
+					12,
+					16
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 14,
+				"fontWeight": 700,
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Blocker list",
+			"box": {
+				"x": 113,
+				"y": 236,
+				"width": 634,
+				"height": 129
+			},
+			"rows": [
+				{
+					"id": "e25",
+					"box": {
+						"x": 129,
+						"y": 248,
+						"width": 295,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Approve the notification service spec",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 129,
+						"y": 272,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Notes Coder · Needs you · 46m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e29",
+					"box": {
+						"x": 129,
+						"y": 313,
+						"width": 271,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Choose the canvas opening layout",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e30",
+					"box": {
+						"x": 129,
+						"y": 337,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Harness Coder · Needs you · 2h",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"design": "--hx-color-text-muted",
+					"nearest": {
+						"token": "--hx-color-text-muted",
+						"colour": "rgb(86,96,106)"
+					}
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Blocker row",
+			"box": {
+				"x": 113,
+				"y": 236,
+				"width": 634,
+				"height": 64
+			},
+			"rows": [
+				{
+					"id": "e25",
+					"box": {
+						"x": 129,
+						"y": 248,
+						"width": 295,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Approve the notification service spec",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 129,
+						"y": 272,
+						"width": 602,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "Notes Coder · Needs you · 46m",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(90,102,116)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"design": "--hx-color-text-muted",
+					"nearest": {
+						"token": "--hx-color-text-muted",
+						"colour": "rgb(86,96,106)"
+					}
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Duplicate count tag",
+			"box": {
+				"x": 550,
+				"y": 440,
+				"width": 147,
+				"height": 22
+			},
+			"rows": [
+				{
+					"id": "e42",
+					"box": {
+						"x": 550,
+						"y": 440,
+						"width": 147,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "2 duplicates merged",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-info-soft"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e42",
+				"width": 145,
+				"height": 22,
+				"background": "rgb(215,231,248)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(156,194,232)"
+				},
+				"radius": "pill",
+				"padding": [
+					2,
+					8,
+					2,
+					8
+				],
+				"colour": "rgb(27,90,153)",
+				"fontSize": 11,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(215,231,248)",
+					"design": "--hx-color-info-soft",
+					"nearest": {
+						"token": "--hx-color-surface-raised",
+						"colour": "rgb(228,232,237)"
+					}
+				},
+				{
+					"use": "border",
+					"colour": "rgb(156,194,232)",
+					"design": "--hx-color-info-line",
+					"nearest": {
+						"token": "--hx-color-info-line",
+						"colour": "rgb(182,200,219)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(27,90,153)",
+					"token": "--hx-color-info-ink"
+				}
+			],
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Recheck status badge",
+			"box": {
+				"x": 1246,
+				"y": 505,
+				"width": 91,
+				"height": 22
+			},
+			"rows": [
+				{
+					"id": "e53",
+					"box": {
+						"x": 1246,
+						"y": 505,
+						"width": 91,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Rechecking",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-warning-soft"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e53",
+				"width": 89,
+				"height": 22,
+				"background": "rgb(243,228,192)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(232,154,44)"
+				},
+				"radius": "pill",
+				"padding": [
+					2,
+					8,
+					2,
+					8
+				],
+				"colour": "rgb(110,76,18)",
+				"fontSize": 11,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(243,228,192)",
+					"design": "--hx-color-warning-soft",
+					"nearest": {
+						"token": "--hx-color-primary-tint",
+						"colour": "rgb(251,235,188)"
+					}
+				},
+				{
+					"use": "border",
+					"colour": "rgb(232,154,44)",
+					"design": "--hx-color-warning",
+					"nearest": {
+						"token": "--hx-color-warning-fill",
+						"colour": "rgb(243,173,65)"
+					}
+				},
+				{
+					"use": "text",
+					"colour": "rgb(110,76,18)",
+					"token": "--hx-color-warning-ink"
+				}
+			],
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Filter option button",
+			"box": {
+				"x": 140,
+				"y": 134,
+				"width": 49,
+				"height": 32
+			},
+			"rows": [
+				{
+					"id": "e13",
+					"box": {
+						"x": 140,
+						"y": 134,
+						"width": 49,
+						"height": 32
+					},
+					"kind": "text",
+					"value": "All",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e13",
+					"box": {
+						"x": 140,
+						"y": 134,
+						"width": 49,
+						"height": 32
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "All",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 49,
+							"height": 32
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e13",
+				"width": 49,
+				"height": 32,
+				"background": "rgb(224,230,239)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(183,193,207)"
+				},
+				"radius": "pill",
+				"padding": [
+					6,
+					14,
+					6,
+					14
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-chip-grey"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(183,193,207)",
+					"token": "--hx-color-indirect"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-7.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Blockers store / API",
+			"description": "Loads the signed-in account's blocker list and summary counts, keeps the last complete snapshot, and refreshes it for the blockers page.",
+			"usedBy": [
+				"HubBlockersPage"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Hub API request helper",
+			"description": "Sends the blockers read requests to the hub API using the existing same-origin session cookie.",
+			"usedBy": [
+				"Blockers store / API"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Blocker grouping helper",
+			"description": "Groups blockers into type sections, merges duplicates into a single row with a merged count, orders rows, and computes per-type counts for the filter.",
+			"usedBy": [
+				"HubBlockersPage",
+				"Blocker type filter controller"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Blocker type filter controller",
+			"description": "Holds the selected blocker type (defaulting to all), applies it to the grouped sections, and updates the filter selection state.",
+			"usedBy": [
+				"HubBlockersPage"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Blocker summary and age formatter",
+			"description": "Formats the page heading count, the breakdown summary line, and each row's relative age from blocker timestamps.",
+			"usedBy": [
+				"HubBlockersPage"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "87726237b72b3cb3e57fc80dc08a8eda795e6527",
+		"viewport": {
+			"width": 1440,
+			"height": 800
+		},
+		"elements": 67,
+		"scheme": "body-document-order"
+	},
+	"viewport": {
+		"width": 1440,
+		"height": 800
+	}
+}

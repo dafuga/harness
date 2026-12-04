@@ -1,0 +1,954 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubBlockersPage",
+    "designRevision": "d9a7007c5b712642cfab28a2a7df100fab33e4aa",
+    "approvalItem": "bbvcxw8j54",
+    "imageFolder": "output/build-plans/HubBlockersPage/run-OXJJKD",
+    "pictures": [
+      {
+        "name": "HubBlockersPage",
+        "file": "artboard-0.png",
+        "sha256": "6a3bdf9c0ac1469e3de24bffa15c35f4714df84af38acf02d533f10336c07e99",
+        "width": 1440,
+        "height": 800,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "main-0.png",
+        "sha256": "538600fc0ba4f13ec1d2f2669a8b392234a7eddd8bfe4f7937356f3384d46903",
+        "width": 1296,
+        "height": 90,
+        "x": 108,
+        "y": 24
+      },
+      {
+        "name": "Blocker type filter",
+        "file": "main-1.png",
+        "sha256": "9532c74b9fe1a0423ac4ae3965894484fea4982041291728bd73d303bc19637a",
+        "width": 1296,
+        "height": 40,
+        "x": 108,
+        "y": 130
+      },
+      {
+        "name": "Blocker type groups",
+        "file": "main-2.png",
+        "sha256": "7ddcd5f9b8fd827075e29800808d38d5d3279aedfb5cc726b47c9818af45ae74",
+        "width": 1296,
+        "height": 507,
+        "x": 108,
+        "y": 186
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "20d17ebcb35cda555c9d79aeda1eed5e6c0f9e6b21f95737c433c2e0720c922f",
+        "width": 644,
+        "height": 184,
+        "x": 108,
+        "y": 186
+      },
+      {
+        "name": "Blocker group card",
+        "file": "shared-1.png",
+        "sha256": "20d17ebcb35cda555c9d79aeda1eed5e6c0f9e6b21f95737c433c2e0720c922f",
+        "width": 644,
+        "height": 184,
+        "x": 108,
+        "y": 186
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-2.png",
+        "sha256": "407930007a51cd7af8b156019dc0cec13cb146a33dee8af1cb08d5ddcf275d9f",
+        "width": 634,
+        "height": 49,
+        "x": 113,
+        "y": 191
+      },
+      {
+        "name": "Blocker list",
+        "file": "shared-3.png",
+        "sha256": "346bbac861644affeb29f05a29553fc0cc9933375b92501c72258dc709a6f201",
+        "width": 634,
+        "height": 129,
+        "x": 113,
+        "y": 236
+      },
+      {
+        "name": "Blocker row",
+        "file": "shared-4.png",
+        "sha256": "c3747def7a664c533266206e3443c242c9f535d7c6f1835145f34763cc6ce1a1",
+        "width": 634,
+        "height": 64,
+        "x": 113,
+        "y": 236
+      },
+      {
+        "name": "Duplicate count tag",
+        "file": "shared-5.png",
+        "sha256": "25b1a0df15b0bb0dc40bc07b4cb58f4020cdbfee9fdee3e9474c7a81ee62529c",
+        "width": 155,
+        "height": 30,
+        "x": 546,
+        "y": 436
+      },
+      {
+        "name": "Recheck status badge",
+        "file": "shared-6.png",
+        "sha256": "d0c6100e76689ca227df822a190001138615efa35206228257da222149b3e567",
+        "width": 99,
+        "height": 30,
+        "x": 1242,
+        "y": 501
+      },
+      {
+        "name": "Filter option button",
+        "file": "shared-7.png",
+        "sha256": "3f0764c25500f10eb07ac45aaf81e336db41efc6114f5237f930ed798d6258be",
+        "width": 57,
+        "height": 40,
+        "x": 136,
+        "y": 130
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0027564,
+          "minutes": 0.34072516501666666,
+          "usage": {
+            "input_tokens": 7709,
+            "output_tokens": 3971,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011976,
+          "minutes": 0.12872481916666662,
+          "usage": {
+            "input_tokens": 5086,
+            "output_tokens": 1378,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0044136,
+          "minutes": 0.5946554166666668,
+          "usage": {
+            "input_tokens": 5071,
+            "output_tokens": 7813,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0015898,
+          "minutes": 0.18260124413333323,
+          "usage": {
+            "input_tokens": 4108,
+            "output_tokens": 2358,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0004753,
+          "minutes": 0.05792958170000008,
+          "usage": {
+            "input_tokens": 2558,
+            "output_tokens": 439,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001033,
+          "minutes": 0.09767457368333343,
+          "usage": {
+            "input_tokens": 5120,
+            "output_tokens": 1042,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008273,
+          "minutes": 0.10887300863333342,
+          "usage": {
+            "input_tokens": 3388,
+            "output_tokens": 977,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 1.511183809,
+      "costUsd": 0.012292999999999998,
+      "artboard": "designs/hub-blockers-page/Desktop.html",
+      "artboardBlob": "87726237b72b3cb3e57fc80dc08a8eda795e6527"
+    },
+    "main": [
+      {
+        "name": "HubBlockersPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Page header",
+        "description": "Shows the \"Blockers\" title, the total count heading \"8 blockers\", and the summary line \"3 need you · 2 wait on another item · duplicates merged\".",
+        "usedBy": [
+          "HubBlockersPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Blocker type filter",
+        "description": "A row of filter buttons labeled All, Decision, Cost, Access, Waiting, Person, and Technical, with a leading icon. Used to select which blocker type is shown.",
+        "usedBy": [
+          "HubBlockersPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Blocker type groups",
+        "description": "A stacked list of six type groups, each with a heading and a count: Your decision (2), Payment / cost (1), Credential / access (1), Waiting on another item (2), External person (1), and Technical (1). Each group lists its blockers as rows showing the blocker text, an optional status or merged-duplicates note, the owner and status line with relative age, and an icon. Rows are merged when duplicates exist.",
+        "usedBy": [
+          "HubBlockersPage"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "Box surface that encloses one group's heading and blocker rows. Used as the base for each blocker group card.",
+        "usedBy": [
+          "Blocker group card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Blocker group card",
+        "description": "A specific card built from the card frame, holding a group heading and its blocker list. Six appear under Blocker type groups: Your decision · 2, Payment / cost · 1, Credential / access · 1, Waiting on another item · 2, External person · 1, Technical · 1.",
+        "usedBy": [
+          "Blocker type groups"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "Heading text at the top of a blocker group card, such as 'Your decision · 2' or 'Technical · 1'.",
+        "usedBy": [
+          "Blocker group card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Blocker list",
+        "description": "Set of blocker rows shown beneath a group's section heading inside its group card.",
+        "usedBy": [
+          "Blocker group card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Blocker row",
+        "description": "One repeated blocker entry. Its title line shows the blocker text, and its meta line shows owner, state, and age, such as 'Notes Coder · Needs you · 46m'.",
+        "usedBy": [
+          "Blocker list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Duplicate count tag",
+        "description": "Small text label on a blocker title line reading '2 duplicates merged' or '3 duplicates merged'.",
+        "usedBy": [
+          "Blocker row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Recheck status badge",
+        "description": "Small labeled status element reading 'Rechecking' on the title line of a waiting blocker.",
+        "usedBy": [
+          "Blocker row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Filter option button",
+        "description": "Labeled button for one blocker type: All, Decision, Cost, Access, Waiting, Person, Technical. Shown in the Blocker type filter row, with no icon-only buttons present.",
+        "usedBy": [
+          "Blocker type filter"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Blockers store / API",
+        "description": "Loads the signed-in account's blocker list and summary counts, keeps the last complete snapshot, and refreshes it for the blockers page.",
+        "usedBy": [
+          "HubBlockersPage"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Hub API request helper",
+        "description": "Sends the blockers read requests to the hub API using the existing same-origin session cookie.",
+        "usedBy": [
+          "Blockers store / API"
+        ],
+        "repoPath": "packages/hub/src/utils/browserApi.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Blocker grouping helper",
+        "description": "Groups blockers into type sections, merges duplicates into a single row with a merged count, orders rows, and computes per-type counts for the filter.",
+        "usedBy": [
+          "HubBlockersPage",
+          "Blocker type filter controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Blocker type filter controller",
+        "description": "Holds the selected blocker type (defaulting to all), applies it to the grouped sections, and updates the filter selection state.",
+        "usedBy": [
+          "HubBlockersPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Blocker summary and age formatter",
+        "description": "Formats the page heading count, the breakdown summary line, and each row's relative age from blocker timestamps.",
+        "usedBy": [
+          "HubBlockersPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": []
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubBlockersPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full page: sidebar icon, header, filter row, all six blocker groups, and the bottom edge of the last cards, with no part cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6a3bdf9c0ac1469e3de24bffa15c35f4714df84af38acf02d533f10336c07e99",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Page header",
+        "image": "main-0.png",
+        "elementIds": [
+          "e6"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Blockers label, the 8 blockers heading, and the summary line, with nothing beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "538600fc0ba4f13ec1d2f2669a8b392234a7eddd8bfe4f7937356f3384d46903",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Blocker type filter",
+        "image": "main-1.png",
+        "elementIds": [
+          "e10"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the filter icon and all seven buttons (All through Technical) with nothing beyond them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9532c74b9fe1a0423ac4ae3965894484fea4982041291728bd73d303bc19637a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Blocker type groups",
+        "image": "main-2.png",
+        "elementIds": [
+          "e20"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all six type groups (Your decision, Payment / cost, Credential / access, Waiting on another item, External person, Technical) with their rows and no header or filter included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7ddcd5f9b8fd827075e29800808d38d5d3279aedfb5cc726b47c9818af45ae74",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e21"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete Your decision · 2 card, with its heading, both rows, and the bottom border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "20d17ebcb35cda555c9d79aeda1eed5e6c0f9e6b21f95737c433c2e0720c922f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Blocker group card",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e21"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full card frame with its heading 'Your decision · 2' and both blocker rows with their meta lines, with no missing or extra parts.",
+        "model": "claude-haiku-5-5",
+        "sha256": "20d17ebcb35cda555c9d79aeda1eed5e6c0f9e6b21f95737c433c2e0720c922f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e22"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows only the 'Your decision · 2' heading inside the card background, with no blocker rows or other neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "407930007a51cd7af8b156019dc0cec13cb146a33dee8af1cb08d5ddcf275d9f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Blocker list",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e23",
+          "e27"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows both blocker rows beneath the group heading, each with its title and meta line, and does not include the heading.",
+        "model": "claude-haiku-5-5",
+        "sha256": "346bbac861644affeb29f05a29553fc0cc9933375b92501c72258dc709a6f201",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Blocker row",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e23"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete blocker entry, with the title 'Approve the notification service spec' and meta line 'Notes Coder · Needs you · 46m'.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c3747def7a664c533266206e3443c242c9f535d7c6f1835145f34763cc6ce1a1",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Duplicate count tag",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e42"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete '2 duplicates merged' pill with its border and text, and no surrounding title or other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "25b1a0df15b0bb0dc40bc07b4cb58f4020cdbfee9fdee3e9474c7a81ee62529c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Recheck status badge",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e53"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole pill-shaped badge with its 'Rechecking' label, with only a small margin of free space around it and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d0c6100e76689ca227df822a190001138615efa35206228257da222149b3e567",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter option button",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e13"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one intact labeled button reading 'All', which is a representative instance of the filter option buttons, with no other parts beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3f0764c25500f10eb07ac45aaf81e336db41efc6114f5237f930ed798d6258be",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 12,
+    "layout": 0,
+    "main": 4,
+    "shared": 8,
+    "behaviors": 5,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubBlockersPage.json",
+    "artboards": [
+      {
+        "name": "Blockers: desktop",
+        "path": "designs/hub-blockers-page/Desktop.html",
+        "blob": "87726237b72b3cb3e57fc80dc08a8eda795e6527"
+      },
+      {
+        "name": "Blockers: phone",
+        "path": "designs/hub-blockers-page/Phone.html",
+        "blob": "b263713bdb656d192f839e23419c7bc07a5dfe28"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Blockers store / API",
+          "description": "Loads the signed-in account's blocker list and summary counts, keeps the last complete snapshot, and refreshes it for the blockers page.",
+          "usedBy": [
+            "HubBlockersPage"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Hub API request helper",
+          "description": "Sends the blockers read requests to the hub API using the existing same-origin session cookie.",
+          "usedBy": [
+            "Blockers store / API"
+          ],
+          "repoPath": "packages/hub/src/utils/browserApi.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Blocker grouping helper",
+          "description": "Groups blockers into type sections, merges duplicates into a single row with a merged count, orders rows, and computes per-type counts for the filter.",
+          "usedBy": [
+            "HubBlockersPage",
+            "Blocker type filter controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Blocker type filter controller",
+          "description": "Holds the selected blocker type (defaulting to all), applies it to the grouped sections, and updates the filter selection state.",
+          "usedBy": [
+            "HubBlockersPage"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Blocker summary and age formatter",
+          "description": "Formats the page heading count, the breakdown summary line, and each row's relative age from blocker timestamps.",
+          "usedBy": [
+            "HubBlockersPage"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Page header",
+          "description": "Shows the \"Blockers\" title, the total count heading \"8 blockers\", and the summary line \"3 need you · 2 wait on another item · duplicates merged\"."
+        },
+        {
+          "name": "Blocker type filter",
+          "description": "A row of filter buttons labeled All, Decision, Cost, Access, Waiting, Person, and Technical, with a leading icon. Used to select which blocker type is shown."
+        },
+        {
+          "name": "Blocker type groups",
+          "description": "A stacked list of six type groups, each with a heading and a count: Your decision (2), Payment / cost (1), Credential / access (1), Waiting on another item (2), External person (1), and Technical (1). Each group lists its blockers as rows showing the blocker text, an optional status or merged-duplicates note, the owner and status line with relative age, and an icon. Rows are merged when duplicates exist."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "Box surface that encloses one group's heading and blocker rows. Used as the base for each blocker group card.",
+          "usedBy": [
+            "Blocker group card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Blocker group card",
+          "description": "A specific card built from the card frame, holding a group heading and its blocker list. Six appear under Blocker type groups: Your decision · 2, Payment / cost · 1, Credential / access · 1, Waiting on another item · 2, External person · 1, Technical · 1.",
+          "usedBy": [
+            "Blocker type groups"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "Heading text at the top of a blocker group card, such as 'Your decision · 2' or 'Technical · 1'.",
+          "usedBy": [
+            "Blocker group card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Blocker list",
+          "description": "Set of blocker rows shown beneath a group's section heading inside its group card.",
+          "usedBy": [
+            "Blocker group card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Blocker row",
+          "description": "One repeated blocker entry. Its title line shows the blocker text, and its meta line shows owner, state, and age, such as 'Notes Coder · Needs you · 46m'.",
+          "usedBy": [
+            "Blocker list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Duplicate count tag",
+          "description": "Small text label on a blocker title line reading '2 duplicates merged' or '3 duplicates merged'.",
+          "usedBy": [
+            "Blocker row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Recheck status badge",
+          "description": "Small labeled status element reading 'Rechecking' on the title line of a waiting blocker.",
+          "usedBy": [
+            "Blocker row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter option button",
+          "description": "Labeled button for one blocker type: All, Decision, Cost, Access, Waiting, Person, Technical. Shown in the Blocker type filter row, with no icon-only buttons present.",
+          "usedBy": [
+            "Blocker type filter"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubBlockersPage",
+      "file": "artboard-0.png",
+      "sha256": "6a3bdf9c0ac1469e3de24bffa15c35f4714df84af38acf02d533f10336c07e99",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "main-0.png",
+      "sha256": "538600fc0ba4f13ec1d2f2669a8b392234a7eddd8bfe4f7937356f3384d46903",
+      "width": 1296,
+      "height": 90,
+      "x": 108,
+      "y": 24
+    },
+    {
+      "name": "Blocker type filter",
+      "file": "main-1.png",
+      "sha256": "9532c74b9fe1a0423ac4ae3965894484fea4982041291728bd73d303bc19637a",
+      "width": 1296,
+      "height": 40,
+      "x": 108,
+      "y": 130
+    },
+    {
+      "name": "Blocker type groups",
+      "file": "main-2.png",
+      "sha256": "7ddcd5f9b8fd827075e29800808d38d5d3279aedfb5cc726b47c9818af45ae74",
+      "width": 1296,
+      "height": 507,
+      "x": 108,
+      "y": 186
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "20d17ebcb35cda555c9d79aeda1eed5e6c0f9e6b21f95737c433c2e0720c922f",
+      "width": 644,
+      "height": 184,
+      "x": 108,
+      "y": 186
+    },
+    {
+      "name": "Blocker group card",
+      "file": "shared-1.png",
+      "sha256": "20d17ebcb35cda555c9d79aeda1eed5e6c0f9e6b21f95737c433c2e0720c922f",
+      "width": 644,
+      "height": 184,
+      "x": 108,
+      "y": 186
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-2.png",
+      "sha256": "407930007a51cd7af8b156019dc0cec13cb146a33dee8af1cb08d5ddcf275d9f",
+      "width": 634,
+      "height": 49,
+      "x": 113,
+      "y": 191
+    },
+    {
+      "name": "Blocker list",
+      "file": "shared-3.png",
+      "sha256": "346bbac861644affeb29f05a29553fc0cc9933375b92501c72258dc709a6f201",
+      "width": 634,
+      "height": 129,
+      "x": 113,
+      "y": 236
+    },
+    {
+      "name": "Blocker row",
+      "file": "shared-4.png",
+      "sha256": "c3747def7a664c533266206e3443c242c9f535d7c6f1835145f34763cc6ce1a1",
+      "width": 634,
+      "height": 64,
+      "x": 113,
+      "y": 236
+    },
+    {
+      "name": "Duplicate count tag",
+      "file": "shared-5.png",
+      "sha256": "25b1a0df15b0bb0dc40bc07b4cb58f4020cdbfee9fdee3e9474c7a81ee62529c",
+      "width": 155,
+      "height": 30,
+      "x": 546,
+      "y": 436
+    },
+    {
+      "name": "Recheck status badge",
+      "file": "shared-6.png",
+      "sha256": "d0c6100e76689ca227df822a190001138615efa35206228257da222149b3e567",
+      "width": 99,
+      "height": 30,
+      "x": 1242,
+      "y": 501
+    },
+    {
+      "name": "Filter option button",
+      "file": "shared-7.png",
+      "sha256": "3f0764c25500f10eb07ac45aaf81e336db41efc6114f5237f930ed798d6258be",
+      "width": 57,
+      "height": 40,
+      "x": 136,
+      "y": 130
+    }
+  ]
+}
