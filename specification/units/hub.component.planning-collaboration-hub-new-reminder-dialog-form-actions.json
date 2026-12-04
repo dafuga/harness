@@ -3,14 +3,13 @@
 	"id": "hub.component.planning-collaboration-hub-new-reminder-dialog-form-actions",
 	"kind": "component",
 	"title": "HubNewReminderDialogFormActions",
-	"responsibility": "Owns the HubNewReminderDialogFormActions Svelte component.",
+	"responsibility": "Renders the reminder form's Cancel and Add reminder controls, forwards cancellation, and prevents submission while the form is disabled or pending.",
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"hub.component.shared-primitives-add-reminder-button",
-			"hub.component.shared-primitives-cancel-button",
+			"hub.component.shared-primitives-text-button",
 			"reports.component.shared-primitives-atoms-html-div"
 		]
 	},
@@ -32,6 +31,21 @@
 				"name": "HubNewReminderDialogFormActions.addLabel",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "HubNewReminderDialogFormActions.disabled",
+				"type": "boolean",
+				"required": false
+			},
+			{
+				"name": "HubNewReminderDialogFormActions.busy",
+				"type": "boolean",
+				"required": false
+			},
+			{
+				"name": "HubNewReminderDialogFormActions.oncancel",
+				"type": "(event: MouseEvent) => void",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -51,12 +65,7 @@
 	},
 	"dependencies": [
 		{
-			"unit": "hub.component.shared-primitives-add-reminder-button",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.component.shared-primitives-cancel-button",
+			"unit": "hub.component.shared-primitives-text-button",
 			"via": "import",
 			"origin": "derived"
 		},
