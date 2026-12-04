@@ -12,12 +12,14 @@ export async function verifyAbandonedRunEscalation(
 	const queued = 'abandoned2';
 	const recovered = 'abandoned3';
 	const closed = 'abandoned4';
+	const stopped = 'abandoned5';
+	const seeded = [lost, queued, recovered, closed, stopped];
 	const now = runtime.now();
 	const insert = runtime.store.database.prepare(
 		`INSERT INTO remote_runs (node,id,item_id,state,outcome,failure_reason,queued_at,started_at,ended_at)
 		VALUES ('harbor-mbp-2',?,?,?,?,?,?,?,?)`
 	);
-	for (const [index, itemId] of [lost, queued, recovered, closed].entries()) {
+	for (const [index, itemId] of seeded.entries()) {
 		runtime.store.appendLocal({
 			itemId,
 			fields: {
@@ -31,7 +33,7 @@ export async function verifyAbandonedRunEscalation(
 			itemId,
 			'finished',
 			'abandoned',
-			'Final report: idle at composer',
+			itemId === stopped ? 'stopped by operator' : 'Final report: idle at composer',
 			now - 120_000,
 			now - 60_000,
 			now
@@ -40,7 +42,9 @@ export async function verifyAbandonedRunEscalation(
 	insert.run(50, queued, 'queued', null, null, now + 1, null, null);
 	insert.run(51, recovered, 'running', null, null, now + 1, now + 1, null);
 
-	const alerts = () => runtime.watchdog!.alerts().filter(({ kind }) => kind === 'abandoned-run');
+	const isFixtureAlert = ({ item_id, kind }: { item_id: string; kind: string }) =>
+		kind === 'abandoned-run' && seeded.includes(item_id);
+	const alerts = () => runtime.watchdog!.alerts().filter(isFixtureAlert);
 	advance(4 * 60_000);
 	await runtime.watchdog!.tick(signal);
 	expect(alerts()).toEqual([]);
@@ -58,7 +62,7 @@ export async function verifyAbandonedRunEscalation(
 		.split('\n')
 		.filter(Boolean)
 		.flatMap((line) => JSON.parse(line).alerts ?? [])
-		.filter(({ kind }) => kind === 'abandoned-run');
+		.filter(isFixtureAlert);
 	expect(delivered.map(({ item_id, host }) => [item_id, host]).sort()).toEqual([
 		[lost, 'harbor-mbp-2'],
 		[queued, 'harbor-mbp-2']
