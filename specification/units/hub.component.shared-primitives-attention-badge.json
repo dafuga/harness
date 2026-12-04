@@ -1,0 +1,82 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-attention-badge",
+	"uid": "u_z3qk7sxpxv",
+	"kind": "component",
+	"title": "AttentionBadge",
+	"responsibility": "Shows an attention label and decorative diamond in the approved Hub Pill.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-span"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/AttentionBadge.svelte"],
+		"symbols": ["AttentionBadge", "example", "AttentionBadge.children"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "AttentionBadge.text",
+				"type": "string",
+				"required": true,
+				"description": "Visible attention count or label."
+			}
+		],
+		"outputs": [
+			{
+				"name": "AttentionBadge",
+				"type": "markup",
+				"description": "A shared Pill with a decorative diamond and an attributable text label."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Representative label and state from the approved-design tester."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "AttentionBadge.children",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "AttentionBadge.children",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/AttentionBadge.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/AttentionBadge.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

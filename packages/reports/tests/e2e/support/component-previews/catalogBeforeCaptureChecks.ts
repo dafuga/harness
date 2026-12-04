@@ -44,6 +44,20 @@ export async function assertCatalogBeforeCapture({
 }
 
 async function assertHubWorkBeforeCapture(component: Locator, id: string) {
+	if (id === 'hub.component.shared-primitives-answer-action')
+		await expect(component.getByRole('button', { name: 'Answer', exact: true })).toBeVisible();
+	if (id === 'hub.component.shared-primitives-attention-badge') {
+		const label = component.locator('[data-harness-component="attention-badge"]');
+		await expect(label).toHaveText('1 needs you');
+		await expect(label).toBeVisible();
+	}
+	if (id === 'hub.component.shared-primitives-filter-pill') {
+		const filter = component.getByRole('button', { name: 'All projects', exact: true });
+		await expect(filter).toHaveAttribute('aria-pressed', 'true');
+		await expect(filter.getByText('17', { exact: true })).toBeVisible();
+	}
+	if (id === 'hub.component.shared-primitives-initials-avatar')
+		await expect(component.getByText('HC', { exact: true })).toBeVisible();
 	if (id === 'hub.component.shared-primitives-row-list') await assertHubRowListTones(component);
 	if (id === 'hub.component.planning-collaboration-hub-task-detail-task-header') {
 		await expect(component.getByRole('heading', { name: 'Ship the Delta importer' })).toBeVisible();

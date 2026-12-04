@@ -43,6 +43,8 @@ export function hubWorkCases(): PreviewCases {
 		'hub.component.planning-collaboration-hub-blockers-blocker-type-filter': blockersFilterPreview,
 		'hub.component.planning-collaboration-hub-blockers-page-header': blockersHeaderPreview,
 		'hub.component.planning-collaboration-hub-task-detail-task-header': taskDetailHeaderPreview,
+		'hub.component.shared-primitives-answer-action': { label: 'Answer' },
+		'hub.component.shared-primitives-attention-badge': { text: '1 needs you' },
 		'hub.component.shared-primitives-close-icon-button': { label: 'Close' },
 		'hub.component.shared-primitives-dialog-frame': {
 			title: 'Scheduled tasks',
@@ -52,6 +54,12 @@ export function hubWorkCases(): PreviewCases {
 			children: childContent
 		},
 		'hub.component.shared-primitives-filter-option-button': { label: 'All', selected: true },
+		'hub.component.shared-primitives-filter-pill': {
+			label: 'All projects',
+			count: 17,
+			selected: true
+		},
+		'hub.component.shared-primitives-initials-avatar': { initials: 'HC' },
 		'hub.component.shared-primitives-page-header': {
 			title: 'Scheduled tasks',
 			subtitle: '6 upcoming · 5 routines'

@@ -1,0 +1,68 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-answer-action",
+	"uid": "u_zyghbq5di5",
+	"kind": "component",
+	"title": "AnswerAction",
+	"responsibility": "Displays the labeled Answer control on Needs You task cards.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-button"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/AnswerAction.svelte"],
+		"symbols": ["AnswerAction", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "AnswerAction.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible and accessible name for the native button."
+			}
+		],
+		"outputs": [
+			{
+				"name": "AnswerAction",
+				"type": "markup",
+				"description": "A native button with the approved Answer appearance."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Representative Answer label used by the approved-design tester."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/AnswerAction.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/AnswerAction.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

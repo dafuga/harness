@@ -164,9 +164,13 @@
 		"hub.component.public-site-home-hero",
 		"hub.component.public-site-home-page",
 		"hub.component.public-site-home-steps",
+		"hub.component.shared-primitives-answer-action",
+		"hub.component.shared-primitives-attention-badge",
 		"hub.component.shared-primitives-close-icon-button",
 		"hub.component.shared-primitives-dialog-frame",
 		"hub.component.shared-primitives-filter-option-button",
+		"hub.component.shared-primitives-filter-pill",
+		"hub.component.shared-primitives-initials-avatar",
 		"hub.component.shared-primitives-page-header",
 		"hub.component.shared-primitives-page-header-toolbar",
 		"hub.component.shared-primitives-phone-tab-bar",
@@ -2554,6 +2558,18 @@
 			"units": ["hub.component.public-site-home-steps"]
 		},
 		{
+			"id": "hub-component-shared-primitives-answer-action",
+			"title": "AnswerAction",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-answer-action"]
+		},
+		{
+			"id": "hub-component-shared-primitives-attention-badge",
+			"title": "AttentionBadge",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-attention-badge"]
+		},
+		{
 			"id": "hub-component-shared-primitives-close-icon-button",
 			"title": "CloseIconButton",
 			"coverage": "required",
@@ -2570,6 +2586,18 @@
 			"title": "FilterOptionButton",
 			"coverage": "required",
 			"units": ["hub.component.shared-primitives-filter-option-button"]
+		},
+		{
+			"id": "hub-component-shared-primitives-filter-pill",
+			"title": "FilterPill",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-filter-pill"]
+		},
+		{
+			"id": "hub-component-shared-primitives-initials-avatar",
+			"title": "InitialsAvatar",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-initials-avatar"]
 		},
 		{
 			"id": "hub-component-shared-primitives-page-header",
@@ -9649,9 +9677,13 @@
 				"hub-component-public-site-home-hero",
 				"hub-component-public-site-home-page",
 				"hub-component-public-site-home-steps",
+				"hub-component-shared-primitives-answer-action",
+				"hub-component-shared-primitives-attention-badge",
 				"hub-component-shared-primitives-close-icon-button",
 				"hub-component-shared-primitives-dialog-frame",
 				"hub-component-shared-primitives-filter-option-button",
+				"hub-component-shared-primitives-filter-pill",
+				"hub-component-shared-primitives-initials-avatar",
 				"hub-component-shared-primitives-page-header",
 				"hub-component-shared-primitives-page-header-toolbar",
 				"hub-component-shared-primitives-phone-tab-bar",

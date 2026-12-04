@@ -68,6 +68,12 @@
 	],
 	"references": [
 		{
+			"from": "packages/hub/src/components/shared-primitives/AttentionBadge.svelte",
+			"specifier": "$shared/explorer-ui/explorer-kit/Pill.svelte",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+			"reason": "The Needs You badge reuses the shared label container."
+		},
+		{
 			"from": "packages/hub/src/components/planning-collaboration/HubTaskDetailTaskHeader.svelte",
 			"specifier": "../shared-primitives/StatusChip.svelte",
 			"to": "packages/hub/src/components/shared-primitives/StatusChip.svelte",

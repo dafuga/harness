@@ -1,0 +1,88 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-filter-pill",
+	"uid": "u_el4afmyuaq",
+	"kind": "component",
+	"title": "FilterPill",
+	"responsibility": "Shows a project filter, task count and selected state on the Hub board.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/FilterPill.svelte"],
+		"symbols": ["FilterPill", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "FilterPill.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible label and accessible button name."
+			},
+			{
+				"name": "FilterPill.count",
+				"type": "string | number",
+				"required": true,
+				"description": "Task count displayed beside the project label."
+			},
+			{
+				"name": "FilterPill.selected",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether the project filter is selected."
+			}
+		],
+		"outputs": [
+			{
+				"name": "FilterPill",
+				"type": "markup",
+				"description": "Native button with a count and pressed semantics for the supplied selected state."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Representative label and state from the approved-design tester."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/FilterPill.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/FilterPill.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
