@@ -1,0 +1,276 @@
+{
+	"id": "54dee6cca330da02096029db3fe21dc798429e94bd9ccdbc98502623d8716c25",
+	"schemaVersion": 1,
+	"componentSchemaVersion": 2,
+	"repository": "/home/harness/.local/state/tracker/managed/41b8de335806855bcd91f2a04679fae33c1330d21335a88d09d099daf984b715/eqgpe2-catalog-proof",
+	"source": {
+		"commit": "f41e97568e14868c234220031d66443c47ea29d6",
+		"tree": "7480d0316cbf2b3d370edf584e75d74d47262d20",
+		"base": null
+	},
+	"profile": {
+		"id": "b1ac200134b5ecb6",
+		"platform": "linux",
+		"arch": "x64",
+		"cpu": "Intel(R) Core(TM) i7-8559U CPU @ 2.70GHz",
+		"cores": 8,
+		"memoryBytes": 67284983808,
+		"runtime": "bun 1.2.18"
+	},
+	"tools": [
+		{
+			"id": "harness",
+			"version": "0.1.5"
+		},
+		{
+			"id": "ffmpeg",
+			"version": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers"
+		},
+		{
+			"id": "ffprobe",
+			"version": "ffprobe version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2007-2024 the FFmpeg developers"
+		},
+		{
+			"id": "node",
+			"version": "v24.22.3"
+		},
+		{
+			"id": "git",
+			"version": "git version 2.53.0"
+		},
+		{
+			"id": "git-lfs",
+			"version": "git-lfs/3.7.1 (GitHub; linux amd64; go 1.25.0)"
+		},
+		{
+			"id": "cargo",
+			"version": "cargo 1.99.0 (5f94df478 2026-08-27)"
+		},
+		{
+			"id": "rustc",
+			"version": "rustc 1.99.0 (b940084d7 2026-09-28)"
+		},
+		{
+			"id": "playwright",
+			"version": "Version 1.63.0"
+		},
+		{
+			"id": "chromium",
+			"version": "chromium 153.0.8010.12 revision 1243"
+		},
+		{
+			"id": "wrangler",
+			"version": "4.149.0"
+		}
+	],
+	"startedAt": "2026-12-04T11:33:05.205Z",
+	"finishedAt": "2026-12-04T11:35:57.117Z",
+	"status": "failed",
+	"tests": [
+		{
+			"id": "component-catalog-previews:previews",
+			"kind": "e2e",
+			"runner": "command",
+			"target": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts explorer-shell-component-catalog.spec.ts",
+			"status": "passed",
+			"durationMs": 17163,
+			"log": {
+				"path": "logs/component-catalog-previews-previews.log",
+				"bytes": 441,
+				"sha256": "b45c072ef371f5c1b69e7c39057ab34e42ec75098c19314437c887318e95c349"
+			}
+		}
+	],
+	"scenarios": [
+		{
+			"id": "component-catalog-previews",
+			"status": "passed",
+			"testedRevision": "f41e97568e14868c234220031d66443c47ea29d6",
+			"states": [
+				{
+					"id": "hub-component-shared-primitives-add-button",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-shared-primitives-add-button",
+							"viewport": "desktop",
+							"clip": {
+								"x": 12,
+								"y": 56,
+								"width": 107,
+								"height": 56
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-add-button-desktop.png",
+							"sha256": "71961af7dbeec8d1e7b2c8ff544eab0fc9714b2c9dfe3ceed1ac2e9fddb9adf0",
+							"bytes": 1773,
+							"capturedAt": "2026-12-04T11:35:54.638Z",
+							"server": {
+								"buildId": "d56fd717c798063c14814370a23c56a9fffd526652653f27def14c4a2187f959",
+								"revision": "f41e97568e14868c234220031d66443c47ea29d6"
+							}
+						},
+						{
+							"evidence": "profiles",
+							"kind": "benchmark",
+							"state": "hub-component-shared-primitives-add-button",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-add-button-profile.json",
+							"sha256": "fb9bf359d021d34fb89c19b75f0309d2bc56bfed0ecbf544117896ef722988f6",
+							"bytes": 753,
+							"capturedAt": "2026-12-04T11:35:54.638Z"
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-shared-primitives-add-button",
+							"viewport": "tablet",
+							"clip": {
+								"x": 12,
+								"y": 56,
+								"width": 107,
+								"height": 56
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-add-button-tablet.png",
+							"sha256": "71961af7dbeec8d1e7b2c8ff544eab0fc9714b2c9dfe3ceed1ac2e9fddb9adf0",
+							"bytes": 1773,
+							"capturedAt": "2026-12-04T11:35:54.639Z",
+							"server": {
+								"buildId": "d56fd717c798063c14814370a23c56a9fffd526652653f27def14c4a2187f959",
+								"revision": "f41e97568e14868c234220031d66443c47ea29d6"
+							}
+						},
+						{
+							"evidence": "screens",
+							"kind": "screenshot",
+							"state": "hub-component-shared-primitives-add-button",
+							"viewport": "mobile",
+							"clip": {
+								"x": 12,
+								"y": 56,
+								"width": 107,
+								"height": 56
+							},
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"note": "Rendered component bounds with an 8px edge allowance, excluding preview-only headings and canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.",
+							"status": "passed",
+							"path": "evidence/f41e97568e14868c234220031d66443c47ea29d6/component-catalog-previews/previews/hub-component-shared-primitives-add-button-mobile.png",
+							"sha256": "71961af7dbeec8d1e7b2c8ff544eab0fc9714b2c9dfe3ceed1ac2e9fddb9adf0",
+							"bytes": 1773,
+							"capturedAt": "2026-12-04T11:35:54.640Z",
+							"server": {
+								"buildId": "d56fd717c798063c14814370a23c56a9fffd526652653f27def14c4a2187f959",
+								"revision": "f41e97568e14868c234220031d66443c47ea29d6"
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"gates": {
+		"snapshot": "passed",
+		"registry": "passed",
+		"ledger": "passed",
+		"tests": "passed",
+		"scenarios": "failed",
+		"reasons": "passed",
+		"budgets": "passed"
+	},
+	"failures": [
+		"Scoped to hub.component.shared-primitives-add-button: only its scenario states ran, so this record is partial and never a full pass."
+	],
+	"components": [
+		{
+			"unit": "hub.component.shared-primitives-add-button",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "7c51c1c5baf50f61f2e682489cd3610282b921ee36c25a801bbb6cc785e09e71",
+			"source": "74903bc110abe7e25ddb5489a750a0ef4561bda27ea00010d8029108be370a0f",
+			"contract": "6fbd739e93346eca0a211e260165fdc846b2fb9cefc7248b16f5fa74bbe87644",
+			"runtime": "749d456418479ecd1b49633a455b4d75b0b9f59256bf61698994163e9161b429",
+			"files": [
+				{
+					"path": "packages/hub/src/components/shared-primitives/AddButton.svelte",
+					"hash": "928f73dd361f6ba45bdb59b2b4ea40177d7802a2"
+				}
+			]
+		}
+	],
+	"measurements": [
+		{
+			"unit": "hub.component.shared-primitives-add-button",
+			"metric": "latency-warm-ms",
+			"unitOfMeasure": "ms",
+			"value": 84.35192400000051,
+			"method": "Median of five real Chromium remounts after one warmup. Includes fixture, settling and browser-protocol overhead; not isolated component latency.",
+			"workload": "representative-browser-mount",
+			"target": "module",
+			"samples": 5,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "f41e97568e14868c234220031d66443c47ea29d6",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.component.shared-primitives-add-button",
+			"metric": "memory-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 27376600,
+			"method": "Chromium used JavaScript heap after the representative render and explicit garbage collection. Includes the fixture and Svelte runtime; not incremental allocation or peak RSS.",
+			"workload": "representative-browser-mount",
+			"target": "module",
+			"samples": 1,
+			"profile": "b1ac200134b5ecb6",
+			"testedRevision": "f41e97568e14868c234220031d66443c47ea29d6",
+			"artifacts": []
+		}
+	],
+	"impact": {
+		"runtime": "module",
+		"expanded": false,
+		"changed": [],
+		"units": {
+			"direct": [],
+			"indirect": [],
+			"added": [],
+			"removed": []
+		},
+		"uncertain": []
+	},
+	"skippedBuilds": [
+		"reports",
+		"hub",
+		"planning",
+		"desktop-renderer",
+		"desktop-main",
+		"entity-preview"
+	],
+	"builds": [
+		{
+			"id": "shell-fixture",
+			"directory": "packages/reports/output/shell-fixture",
+			"buildId": "d56fd717c798063c14814370a23c56a9fffd526652653f27def14c4a2187f959",
+			"files": 13
+		}
+	],
+	"budgets": {
+		"status": "passed",
+		"findings": []
+	},
+	"reasons": {
+		"status": "passed",
+		"entries": [],
+		"missing": []
+	}
+}
