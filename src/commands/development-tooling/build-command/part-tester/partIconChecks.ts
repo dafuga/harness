@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { ContractRow } from '../buildPartRows.types';
+import { iconPaintSaid } from './iconPaintChecks';
 import { iconGap, sameIcon } from './iconShape';
 import type { PartIcon, SeenIcon } from './partIcon.types';
 import type { LookSaid, SeenLook } from './partLook.types';
@@ -19,6 +20,20 @@ export function tokenSaid(row: ContractRow, seen: SeenLook): LookSaid {
 		`${rowLabel(row)} on a background of ${wanted[0]}, as the design has it`,
 		ground ? `its background is ${ground}` : 'no background painted on it'
 	];
+}
+
+/**
+ * The built icon that stands for a design icon: among those not yet taken that draw its outline,
+ * the nearest one painted as the design paints it, else the nearest; none when no outline is its.
+ */
+function standsFor(icon: PartIcon, built: SeenIcon[], taken: Set<number>): number | undefined {
+	const same = built
+		.flatMap(({ points }, at) =>
+			points && !taken.has(at) ? [{ at, gap: iconGap(icon.points, points) }] : []
+		)
+		.filter(({ gap }) => gap <= sameIcon)
+		.sort((one, other) => one.gap - other.gap);
+	return (same.find(({ at }) => !iconPaintSaid(icon, built[at])) ?? same[0])?.at;
 }
 
 /** The built icon nearest to a design icon among those not yet taken, with how far it is. */
@@ -43,8 +58,9 @@ function iconFailure(icon: PartIcon, other: SeenIcon | undefined, drawn: [number
 
 /**
  * Pure: the icons the design draws against the icons a person sees in the build. One built icon
- * stands for one design icon. An icon is the same when its outline is: the box it is drawn in
- * and its line width do not count. A built icon whose outline was not read stands for any.
+ * stands for one design icon. An icon is the same when its outline is: its line width does not
+ * count. Where the contract names the icon's colour, size or tile, the built icon of that outline
+ * is held against them too. A built icon whose outline was not read stands for any.
  */
 export function iconFailures(
 	icons: PartIcon[] | undefined,
@@ -53,10 +69,13 @@ export function iconFailures(
 ): RowFailure[] {
 	if (!icons?.length || !built) return [];
 	const taken = new Set<number>();
+	const painted: RowFailure[] = [];
 	const open = icons.filter((icon) => {
-		const near = nearest(icon, built, taken);
-		if (!near || near.gap > sameIcon) return true;
-		taken.add(near.at);
+		const at = standsFor(icon, built, taken);
+		if (at === undefined) return true;
+		taken.add(at);
+		const said = iconPaintSaid(icon, built[at]);
+		if (said) painted.push({ row: icon.id, ...place, expected: said[0], seen: said[1] });
 		return false;
 	});
 	const failures: RowFailure[] = [];
@@ -68,5 +87,5 @@ export function iconFailures(
 		const said = iconFailure(icon, built[other ?? -1], [built.length, icons.length]);
 		failures.push({ row: icon.id, ...place, ...said });
 	}
-	return failures.slice(0, most);
+	return [...failures, ...painted].slice(0, most);
 }

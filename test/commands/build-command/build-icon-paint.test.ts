@@ -11,8 +11,8 @@ import { marks, seen } from './iconPaintFixture';
 
 const page = 'HubAccountMenuDialog';
 const part = (name: string, usedBy: string[]) => ({ name, description: name, usedBy, image: null });
-const el = (id: string, parent: string, tag: string, text = '', label = ''): DesignElement => ({
-	...{ id, parent, tag, role: '', label, text },
+const el = (id: string, parent: string, tag: string, text = ''): DesignElement => ({
+	...{ id, parent, tag, role: '', label: '', text },
 	rect: { x: 0, y: 0, width: 20, height: 20 }
 });
 const look = (more: object = {}) => ({ struck: false, border: 'none', surface: false, ...more });
@@ -94,7 +94,7 @@ describe('the icons a contract names', () => {
 			...[undefined, undefined]
 		]);
 		// An icon-only button is a control row: its box is judged as that row's style.
-		const button = [pair[0], el('e2', 'e1', 'button', '', 'Close'), pair[2]];
+		const button = [pair[0], { ...el('e2', 'e1', 'button'), label: 'Close' }, pair[2]];
 		expect(iconsOf('Bar', fixed(button, both, { Bar: ['e1'] }))[0].tile).toBeUndefined();
 		const worded = [pair[0], el('e2', 'e1', 'span', 'New'), pair[2]];
 		expect(iconsOf('Bar', fixed(worded, both, { Bar: ['e1'] }))[0].tile).toBeUndefined();
