@@ -138,11 +138,7 @@ export async function proveTrackerLandingCli(repo: string) {
 				'PR must target the repository default branch dev'
 			);
 			expect(existsSync(join(root, 'check.json'))).toBe(false);
-			if (repo === 'dafuga/fluora') {
-				expect(land().stderr).toContain('fluora:smoke failed');
-				expect(existsSync(join(root, 'merged'))).toBe(false);
-				writeFileSync(join(root, 'pass-fluora'), '');
-			}
+			if (repo === 'dafuga/fluora') assertFailedFluoraCheck(root, land);
 			const output = land();
 			expect(output.stderr).toBe('');
 			expect(output.status).toBe(0);
@@ -152,6 +148,12 @@ export async function proveTrackerLandingCli(repo: string) {
 			await server.stop();
 		}
 	});
+}
+
+function assertFailedFluoraCheck(root: string, land: () => { stderr: string }) {
+	expect(land().stderr).toContain('fluora:smoke failed');
+	expect(existsSync(join(root, 'merged'))).toBe(false);
+	writeFileSync(join(root, 'pass-fluora'), '');
 }
 
 function assertLandingResult(root: string, checkout: ReturnType<typeof prepare>, stdout: string) {
