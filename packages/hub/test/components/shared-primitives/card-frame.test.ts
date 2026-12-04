@@ -1,3 +1,4 @@
+import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import CardFrame from '../../../src/components/shared-primitives/CardFrame.svelte';
@@ -10,7 +11,15 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('CardFrame shows its design', () => {
-	const { body } = render(CardFrame, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+/** A caller-owned snippet holding the given text. */
+const content = (text: string) => createRawSnippet(() => ({ render: () => `<p>${text}</p>` }));
+
+test('CardFrame shows the content its caller passes', () => {
+	const first = render(CardFrame, { props: { children: content('Needs you') } });
+	expect(visibleText(first.body)).toBe('Needs you');
+
+	const second = render(CardFrame, {
+		props: { tone: 'error', flush: true, children: content('Oldest waiting 40 min') }
+	});
+	expect(visibleText(second.body)).toBe('Oldest waiting 40 min');
 });
