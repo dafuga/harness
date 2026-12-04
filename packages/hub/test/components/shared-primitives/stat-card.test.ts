@@ -10,7 +10,16 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('StatCard shows its design', () => {
-	const { body } = render(StatCard, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('StatCard shows its status, value and caption', () => {
+	const { body } = render(StatCard, {
+		props: { status: 'Blocked', value: '4', caption: '2 waiting on you' } as never
+	});
+	expect(visibleText(body)).toBe('Blocked 4 2 waiting on you');
+});
+
+test('StatCard shows its label, value and caption for the Quota tile', () => {
+	const { body } = render(StatCard, {
+		props: { label: 'Quota', value: '95%', caption: 'Resets 21:00' } as never
+	});
+	expect(visibleText(body)).toBe('Quota 95% Resets 21:00');
 });
