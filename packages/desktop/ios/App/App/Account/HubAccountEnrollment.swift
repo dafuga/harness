@@ -2,6 +2,35 @@ import Foundation
 
 enum HubEnrollmentPlatform: String { case iphone, mac }
 
+extension HubAccountSession {
+    func loadLoginDevice(_ credential: HubAccountCredential) throws -> SealedDevice {
+        let store = try HubLoginDeviceStore(credential, base: loginKeys)
+        if let kept = try SealedDeviceStore.load(from: store) { return kept }
+        let device = try makeLoginDevice()
+        try SealedDeviceStore.save(device, to: store)
+        return device
+    }
+
+    func bootstrapDevice(_ device: SealedDevice, credential: HubAccountCredential, origin: URL,
+                         _ done: @escaping Status) {
+        guard #available(iOS 17.0, macOS 14.0, *) else { return done(.failure(.refused)) }
+        let attempt = deviceCheck
+        do {
+            let pins = try HubLoginDeviceStore(credential, base: loginPins)
+            guard pins.load(HubLoginAdmission.pinName) == nil else { return done(.failure(.refused)) }
+            let store = try HubLoginDeviceStore(credential, base: loginKeys)
+            let ledger = HubLoginLedger(session: self, credential: credential, device: device)
+            try HubLoginBootstrap.prepare(ledger, store: store).publish(ledger) { result in
+                guard self.deviceCheck == attempt, self.live() == credential else { return done(.failure(.superseded)) }
+                switch result {
+                case .success: self.checkDevice(credential, origin, done, allowBootstrap: false)
+                case .failure(let failure): done(.failure(failure))
+                }
+            }
+        } catch { done(.failure(error as? HubAccountFailure ?? .unkept)) }
+    }
+}
+
 /// This installation keeps its pending genesis and recovery secret together before publishing.
 struct HubLoginBootstrap: Codable {
     static let record = "sealed-account-bootstrap"

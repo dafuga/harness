@@ -44,9 +44,10 @@ signature against the account's enrolled devices and records the result.
    field. Keep the code out of responses, URLs, notifications, logs and captured
    live evidence.
 4. The enrolled device checks the typed code locally, then asks for biometric
-   approval. A wrong code or cancelled biometric prompt yields no grant.
-   Exhaustion or expiry requires a fresh request. The native approver must check
-   the request and its reviewed chain head again after the biometric prompt.
+   approval. A wrong code or cancelled biometric prompt yields no grant. Five
+   wrong entries exhaust the claimed request. Exhaustion or expiry requires a
+   fresh request. The native approver checks the request and its reviewed chain
+   head again after the biometric prompt.
    Reuse the existing Vault broker inbox, native biometric gate and signed
    decision flow (`yedhbr`). Give enrollment its own signed purpose and bind the
    decision to the mailbox, account, new keys, current chain head and exact

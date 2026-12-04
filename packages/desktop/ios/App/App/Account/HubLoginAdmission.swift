@@ -20,12 +20,13 @@ struct HubLoginAdmission {
             do {
                 let entries = try result.get()
                 let state = try SealedChain.verify(entries, account: ledger.credential.subject, pin: pin)
+                let chain = (entries: entries, state: state)
                 let approved = try approval(entries)
                 guard let approved, (pin?.seq ?? -1) < approved.entry.seq else {
-                    return try openGrants(entries, state: state, approval: approved, published: [], done)
+                    return try openGrants(chain, approval: approved, published: [], done)
                 }
                 try readPublication(approved) { result in
-                    do { try openGrants(entries, state: state, approval: approved, published: result.get(), done) }
+                    do { try openGrants(chain, approval: approved, published: result.get(), done) }
                     catch { done(.failure(error as? HubAccountFailure ?? .failed)) }
                 }
             } catch { done(.failure(error as? HubAccountFailure ?? .failed)) }
@@ -33,16 +34,16 @@ struct HubLoginAdmission {
     }
 
     @available(iOS 17.0, macOS 14.0, *)
-    private func openGrants(_ entries: [SealedChainEntry], state: SealedChainState, approval: HubLoginApproval?,
+    private func openGrants(_ chain: (entries: [SealedChainEntry], state: SealedChainState), approval: HubLoginApproval?,
                             published: [SealedGrant], _ done: @escaping (Result<EnrolledDevice, HubAccountFailure>) -> Void) throws {
         try ledger.grants { result in
             do {
                 let grants = try result.get()
                 guard published.allSatisfy(grants.contains) else { return done(.failure(.refused)) }
                 if let approval {
-                    done(.success(try approval.request.accept(entries: entries, grants: grants, approval: approval.receipt)))
+                    done(.success(try approval.request.accept(entries: chain.entries, grants: grants, approval: approval.receipt)))
                 } else {
-                    done(.success(try EnrolledDevice.open(state, grants: grants, as: ledger.device)))
+                    done(.success(try EnrolledDevice.open(chain.state, grants: grants, as: ledger.device)))
                 }
             } catch { done(.failure(error as? HubAccountFailure ?? .failed)) }
         }

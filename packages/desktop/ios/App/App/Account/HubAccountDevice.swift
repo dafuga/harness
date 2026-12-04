@@ -63,17 +63,8 @@ extension HubAccountSession {
         deviceStage = .checking
         enrolledDevice = nil
         let device: SealedDevice
-        do {
-            let store = try HubLoginDeviceStore(credential, base: loginKeys)
-            if let kept = try SealedDeviceStore.load(from: store) { device = kept }
-            else {
-                device = try makeLoginDevice()
-                try SealedDeviceStore.save(device, to: store)
-            }
-        } catch {
-            deviceStage = .checking
-            return done(.failure(.unkept))
-        }
+        do { device = try loadLoginDevice(credential) }
+        catch { return done(.failure(.unkept)) }
         let attempt = deviceCheck
         var call = HubAccountCall(method: "GET", path: Self.devicePath)
         call.device = device.deviceId
@@ -96,25 +87,6 @@ extension HubAccountSession {
                 self.finishDevice(reply, device: device, done)
             }
         }
-    }
-
-    private func bootstrapDevice(_ device: SealedDevice, credential: HubAccountCredential, origin: URL,
-                                 _ done: @escaping Status) {
-        guard #available(iOS 17.0, macOS 14.0, *) else { return done(.failure(.refused)) }
-        let attempt = deviceCheck
-        do {
-            let pins = try HubLoginDeviceStore(credential, base: loginPins)
-            guard pins.load(HubLoginAdmission.pinName) == nil else { return done(.failure(.refused)) }
-            let store = try HubLoginDeviceStore(credential, base: loginKeys)
-            let ledger = HubLoginLedger(session: self, credential: credential, device: device)
-            try HubLoginBootstrap.prepare(ledger, store: store).publish(ledger) { result in
-                guard self.deviceCheck == attempt, self.live() == credential else { return done(.failure(.superseded)) }
-                switch result {
-                case .success: self.checkDevice(credential, origin, done, allowBootstrap: false)
-                case .failure(let failure): done(.failure(failure))
-                }
-            }
-        } catch { done(.failure(error as? HubAccountFailure ?? .unkept)) }
     }
 
     private func waitForApproval(_ device: SealedDevice, attempt: Int, _ done: @escaping Status) {

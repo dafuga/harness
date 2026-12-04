@@ -68,8 +68,23 @@ private func checkApprovalReview(_ bench: AccountBench, mailbox: ApprovalMailbox
     check(decline?.refusal != nil && bench.hub.asked(changesPath).isEmpty, "approval: declining local authentication cannot publish any grant")
     let wrong = awaited { bench.session.approveDevice(approvalID, code: "mismatch", authenticate: { $0(true) }, done: $0) }
     check(wrong?.refusal != nil && bench.hub.asked(changesPath).isEmpty, "approval: a different comparison code cannot publish")
+    let expired = refusesExpiredBiometrics(bench, code: expected)
+    check(expired, "approval: biometrics completing after the review expires cannot sign enrollment")
+    guard expired else { return }
     let success = try awaited { bench.session.approveDevice(approvalID, code: expected, authenticate: { $0(true) }, done: $0) }?.get()
     try mailbox.checkPublished(success)
+}
+
+private func refusesExpiredBiometrics(_ bench: AccountBench, code: String) -> Bool {
+    let before = bench.time
+    defer { bench.time = before }
+    let result = awaited { done in
+        bench.session.approveDevice(approvalID, code: code, authenticate: { approved in
+            bench.time += 601
+            approved(true)
+        }, done: done)
+    }
+    return result?.refusal != nil && bench.hub.asked(changesPath).isEmpty
 }
 
 private final class ApprovalMailbox {

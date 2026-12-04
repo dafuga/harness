@@ -10,6 +10,8 @@ final class HubLoginReview {
     private var claim: EnrollClaim?
     private var reveal: Data?
     private var code: String?
+    private var reviewedPin: SealedChainPin?
+    private var wrongAttempts = 0
     private var publication: HubApprovalPublication?
     private var busy = false
 
@@ -55,23 +57,30 @@ final class HubLoginReview {
         reveal = nonce
         code = try SealedEnroll.code(request: received.keys, requestNonce: nonce,
                                      approverSigningPublic: device.signingPublic, approverNonce: claim.nonce)
+        reviewedPin = transport.admitted.pin
         done(.success(["state": "ready"]))
     }
 
     @available(iOS 17.0, macOS 14.0, *)
     func approve(code expected: String, via transport: HubApprovalTransport,
                  authenticate: Authentication, _ done: @escaping HubAccountSession.Status) {
-        guard !busy, let opening, code == expected, reveal != nil else { return done(.failure(.refused)) }
+        guard !busy, let opening, let code, reveal != nil, wrongAttempts < 5
+        else { return done(.failure(.refused)) }
+        guard code == expected else {
+            wrongAttempts += 1
+            return done(.failure(.refused))
+        }
         busy = true
         let finish: HubAccountSession.Status = { self.busy = false; done($0) }
         if let publication { return publication.publish(id, via: transport, finish) }
+        guard reviewedPin == transport.admitted.pin else { return finish(.failure(.refused)) }
 
         let session = transport.ledger.session
         let generation = session.generation
         authenticate { accepted in
             session.queue.async {
                 guard accepted, generation == session.generation, session.deviceStage == .approved,
-                    session.live() == transport.ledger.credential
+                    session.live() == transport.ledger.credential, self.expires > session.now()
                 else { return finish(.failure(.refused)) }
                 self.prepare(opening, via: transport, finish)
             }
@@ -86,6 +95,8 @@ final class HubLoginReview {
                 do {
                     let chain = try SealedChain.verify(result.get(), account: transport.ledger.credential.subject,
                                                        pin: transport.admitted.pin)
+                    guard chain.head == self.reviewedPin?.head, self.expires > transport.ledger.session.now()
+                    else { return done(.failure(.refused)) }
                     let publication = try HubApprovalPublication(id: self.id, opening: opening, chain: chain, via: transport)
                     self.publication = publication
                     publication.publish(self.id, via: transport, done)

@@ -26,7 +26,7 @@ func verifyLoginGrants(_ bench: AccountBench, admin: SealedDevice, genesis: Seal
         "device": own, "enc": grant.enc, "ct": grant.ct]
     bench.hub.routes["GET " + route] = { _ in hubJSON(200, ["grants": [envelope]]) }
     check(bench.status()?.refusal != nil, "grants: a signed chain entry alone cannot authorize this mailbox")
-    try installPublication(bench, admin: admin, actor: actor, entry: entry, grant: grant)
+    try installPublication(bench, admin: admin, entry: entry, grant: grant)
     let admitted = try bench.status()?.get()
     let recovered = bench.session.queue.sync { bench.session.enrolledDevice?.keys[RemoteCoding.base64url(scope.scopeId)] }
     check(recovered?.dataKey == SealedBytes.key(scope.dataKey) && admitted?["state"] as? String == "signed-in" && bench.hub.asked(route).last?.value(forHTTPHeaderField: "X-Harness-Device") == own,
@@ -34,11 +34,12 @@ func verifyLoginGrants(_ bench: AccountBench, admin: SealedDevice, genesis: Seal
     try verifyRetainedAdmission(bench, admin: admin, genesis: genesis, device: device)
 }
 
-private func installPublication(_ bench: AccountBench, admin: SealedDevice, actor: String,
+private func installPublication(_ bench: AccountBench, admin: SealedDevice,
                                 entry: SealedChainEntry, grant: SealedGrant) throws {
     let id = String(repeating: "a", count: 32)
     let path = "GET /api/sync/v1/enroll/" + id
-    guard let previous = bench.hub.routes[path] else { throw HubAccountFailure.failed }
+    guard let previous = bench.hub.routes[path], let actor = bench.vault.credential?.subject
+    else { throw HubAccountFailure.failed }
     let fields = SealedJson.object(["account": .string(actor), "enrollment": .string(id),
         "entries": .array([entry.json]), "grants": .array([grant.enrollmentJson])])
     let data = Data(("harness/enrollment/publication/v1\0" + fields.canonical).utf8)
