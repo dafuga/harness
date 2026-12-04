@@ -1,0 +1,39 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Card frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e255"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "The bubble box is shown whole, but the crop also includes the 22:26 timestamp below it, which is a separate time label outside the card frame.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3c8e6767a3689206bfa9cd873d830a7d181bf59acc8b3ad4647f872c4b1ac1df",
+      "priorFailures": [
+        "extra: The bubble box is shown whole, but the crop also includes the 22:26 timestamp below it, which is a separate time label outside the card frame."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Message text field",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e271"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "clipped",
+      "reason": "Crop shows only the placeholder text 'Message Chief of Staff...' and none of the input box or its border, so the named input is missing.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c6d5bcff0827eb03cf0b17876aa793bdf2dee1df9026c537f954b0340d1be8c1",
+      "priorFailures": [
+        "clipped: Crop shows only the placeholder text 'Message Chief of Staff...' and none of the input box or its border, so the named input is missing."
+      ],
+      "retries": []
+    }
+  ]
+}
