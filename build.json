@@ -3312,7 +3312,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "registering-target",
+  "status": "build-blocked",
   "costUsd": 0,
   "inventoryMinutes": 0.1038192094,
   "taskBuild": {
@@ -3639,6 +3639,9 @@
       }
     ],
     "reserveUsd": 0.25,
-    "featureAdded": true
+    "featureAdded": true,
+    "sheet": {
+      "path": "/home/harness/.local/state/tracker/managed/8f33016f3fa37f09e0e2c5b5f1253be7b3805fbf0248d803de2f34289ead21fc/pages/reminders/.cache/harness/part-tester/HubRemindersPage/run-8Va46D/sheet.png"
+    }
   }
 }
