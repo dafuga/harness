@@ -161,6 +161,17 @@
 		"hub.component.public-site-home-hero",
 		"hub.component.public-site-home-page",
 		"hub.component.public-site-home-steps",
+		"hub.component.shared-primitives-add-button",
+		"hub.component.shared-primitives-close-icon-button",
+		"hub.component.shared-primitives-column-heading",
+		"hub.component.shared-primitives-dialog-frame",
+		"hub.component.shared-primitives-page-header",
+		"hub.component.shared-primitives-phone-tab-bar",
+		"hub.component.shared-primitives-schedule-button",
+		"hub.component.shared-primitives-sidebar",
+		"hub.component.shared-primitives-status-tag",
+		"hub.component.shared-primitives-task-list-item",
+		"hub.component.shared-primitives-toggle-switch",
 		"hub.page.accounts-access-devices",
 		"hub.page.invite-project-id-invitation-id",
 		"hub.page.native-handoff-id",
@@ -2521,6 +2532,72 @@
 			"title": "HomeSteps",
 			"coverage": "required",
 			"units": ["hub.component.public-site-home-steps"]
+		},
+		{
+			"id": "hub-component-shared-primitives-add-button",
+			"title": "AddButton",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-add-button"]
+		},
+		{
+			"id": "hub-component-shared-primitives-close-icon-button",
+			"title": "CloseIconButton",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-close-icon-button"]
+		},
+		{
+			"id": "hub-component-shared-primitives-column-heading",
+			"title": "ColumnHeading",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-column-heading"]
+		},
+		{
+			"id": "hub-component-shared-primitives-dialog-frame",
+			"title": "DialogFrame",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-dialog-frame"]
+		},
+		{
+			"id": "hub-component-shared-primitives-page-header",
+			"title": "PageHeader",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-page-header"]
+		},
+		{
+			"id": "hub-component-shared-primitives-phone-tab-bar",
+			"title": "PhoneTabBar",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-phone-tab-bar"]
+		},
+		{
+			"id": "hub-component-shared-primitives-schedule-button",
+			"title": "ScheduleButton",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-schedule-button"]
+		},
+		{
+			"id": "hub-component-shared-primitives-sidebar",
+			"title": "Sidebar",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-sidebar"]
+		},
+		{
+			"id": "hub-component-shared-primitives-status-tag",
+			"title": "StatusTag",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-status-tag"]
+		},
+		{
+			"id": "hub-component-shared-primitives-task-list-item",
+			"title": "TaskListItem",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-task-list-item"]
+		},
+		{
+			"id": "hub-component-shared-primitives-toggle-switch",
+			"title": "ToggleSwitch",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-toggle-switch"]
 		},
 		{
 			"id": "hub-page-accounts-access-devices",
