@@ -1,0 +1,204 @@
+[
+  {
+    "name": "HubInviteDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Full-page screenshot shows the whole primary page, including the dialog and the surrounding page content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5c89f3cddd1174b0cdc12393a7f3f745743eab92e5fa51234034eb6fceb8336a",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e3.",
+    "sha256": "5127e6f243536753606b497a1d7b1d83a992c8c903876fc88f29cadce6490494"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e67"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e67.",
+    "sha256": "fdc0f2e55caedb226925f35e3dc5b054324b845b9e253853f4f1cab7596768a6"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e68"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e68.",
+    "sha256": "81abd9dd5c37ada43a3c0ecd16f16c55937a4058b9c1de327fc8cc6eedd8bb0c"
+  },
+  {
+    "name": "Email field",
+    "image": "main-0.png",
+    "elementIds": [
+      "e74"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the Email label with its red asterisk and the complete input box with rounded edges, with no cut-off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6e7960acbea9c88aa5ce4943151dd053f1c0bc856ee5f1e6c35251848e27c109",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Role selector",
+    "image": "main-1.png",
+    "elementIds": [
+      "e78"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the Role label, the trigger with its current value and chevron, and all three listbox options with the listbox border intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "cc2d5ef855599d2d2907a51ae3bc649544562e37a16a5cb5e6f475701cc1ca4e",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Create invitation footer",
+    "image": "main-2.png",
+    "elementIds": [
+      "e90"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the footer background with the full Create invitation button and the footer's bottom corner, with nothing else beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "522d033b91e308bf582bdcd113fcd48a3fb9e49fc3e99377e81989104e01129b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Invite title heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e69"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Enlarged crop shows the full text 'Invite someone' with no clipped letters and no extra content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4f51e183f98480dd3f0346cec4d6293413c48929144a4066c17e27672a6b3f55",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Close icon button",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e70"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole X icon centred on a plain background; the transparent 32x32 button has no other visible parts, so nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "262ba47f1ed4f90296020d9f342c599ddd8e2d745956e8fe5827c079966063a6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Email text input",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e77"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete single-line input box with its rounded border on all sides and no label or other content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "32ca76cb0c502986f20773a042c62906b1101b55ae0d709c4acdc83acb1d0d2c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Role dropdown trigger",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e80"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full trigger box with the 'Comment · read and leave comments' text and the chevron icon, with its border intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "fc11f6d07702544abc94e0a8e00babf6338346a3382f5f4230520f4d427e020f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Role option list",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e84"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole listbox with its rounded border, holding the Write, Comment (with check) and Read options.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b0b390ecfcdb80606cb59fbbe0ff5a2ede837436d1890bf345015af8d06dca57",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Role option row",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e86"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the single highlighted Comment row with its text and check icon, with no neighbouring rows included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5138708c2204c0a3249ae80520d0142da763ba2c67b9bf3add028dc6ab533aba",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Create invitation button",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e91"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full rounded button with its label 'Create invitation' fully visible and all four edges intact. No other content is in the crop.",
+    "model": "claude-haiku-5-5",
+    "sha256": "858fe0b7eaeefe85c5405a699739003aafb0054257d5908bb7961c720093841a",
+    "priorFailures": [],
+    "retries": []
+  }
+]

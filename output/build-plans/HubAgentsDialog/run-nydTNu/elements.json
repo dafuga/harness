@@ -1,0 +1,1396 @@
+[
+  {
+    "id": "e191",
+    "parent": "-",
+    "tag": "section",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "1120x832",
+    "rect": {
+      "x": 160,
+      "y": 64,
+      "width": 1120,
+      "height": 832
+    }
+  },
+  {
+    "id": "e192",
+    "parent": "e191",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "1120x64",
+    "rect": {
+      "x": 161,
+      "y": 65,
+      "width": 1118,
+      "height": 65
+    }
+  },
+  {
+    "id": "e193",
+    "parent": "e192",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "304x24",
+    "rect": {
+      "x": 185,
+      "y": 85,
+      "width": 302,
+      "height": 24
+    }
+  },
+  {
+    "id": "e194",
+    "parent": "e193",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Agents",
+    "painted": false,
+    "trimmed": false,
+    "size": "64x24",
+    "rect": {
+      "x": 185,
+      "y": 85,
+      "width": 67,
+      "height": 24
+    }
+  },
+  {
+    "id": "e195",
+    "parent": "e193",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "3 working · 6 agents on 3 computers",
+    "painted": false,
+    "trimmed": false,
+    "size": "224x16",
+    "rect": {
+      "x": 265,
+      "y": 91,
+      "width": 222,
+      "height": 16
+    }
+  },
+  {
+    "id": "e196",
+    "parent": "e192",
+    "tag": "button",
+    "role": "",
+    "label": "Close",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 1227,
+      "y": 81,
+      "width": 32,
+      "height": 32
+    }
+  },
+  {
+    "id": "e197",
+    "parent": "e196",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1236,
+      "y": 90,
+      "width": 14,
+      "height": 14
+    }
+  },
+  {
+    "id": "e199",
+    "parent": "e191",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1120x768",
+    "rect": {
+      "x": 161,
+      "y": 130,
+      "width": 1118,
+      "height": 765
+    }
+  },
+  {
+    "id": "e200",
+    "parent": "e199",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "360x768",
+    "rect": {
+      "x": 161,
+      "y": 130,
+      "width": 360,
+      "height": 765
+    }
+  },
+  {
+    "id": "e201",
+    "parent": "e200",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "336x120",
+    "rect": {
+      "x": 171,
+      "y": 136,
+      "width": 339,
+      "height": 122
+    }
+  },
+  {
+    "id": "e202",
+    "parent": "e201",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "NEEDS YOU 1",
+    "painted": false,
+    "trimmed": false,
+    "size": "336x32",
+    "rect": {
+      "x": 171,
+      "y": 136,
+      "width": 339,
+      "height": 34
+    }
+  },
+  {
+    "id": "e203",
+    "parent": "e201",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "336x88",
+    "rect": {
+      "x": 171,
+      "y": 171,
+      "width": 339,
+      "height": 87
+    }
+  },
+  {
+    "id": "e204",
+    "parent": "e203",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x24",
+    "rect": {
+      "x": 183,
+      "y": 182,
+      "width": 315,
+      "height": 22
+    }
+  },
+  {
+    "id": "e205",
+    "parent": "e204",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Chief of Staff",
+    "painted": false,
+    "trimmed": false,
+    "size": "88x16",
+    "rect": {
+      "x": 183,
+      "y": 184,
+      "width": 90,
+      "height": 18
+    }
+  },
+  {
+    "id": "e206",
+    "parent": "e204",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Needs you",
+    "painted": true,
+    "trimmed": false,
+    "size": "80x24",
+    "rect": {
+      "x": 422,
+      "y": 182,
+      "width": 76,
+      "height": 22
+    }
+  },
+  {
+    "id": "e207",
+    "parent": "e203",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Asks: approve the Nudge production window, S...",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x16",
+    "rect": {
+      "x": 183,
+      "y": 207,
+      "width": 315,
+      "height": 19
+    }
+  },
+  {
+    "id": "e208",
+    "parent": "e203",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "primary Mac · Opus 5.5 · 4m",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x16",
+    "rect": {
+      "x": 183,
+      "y": 229,
+      "width": 315,
+      "height": 18
+    }
+  },
+  {
+    "id": "e209",
+    "parent": "e200",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "336x296",
+    "rect": {
+      "x": 171,
+      "y": 259,
+      "width": 339,
+      "height": 299
+    }
+  },
+  {
+    "id": "e210",
+    "parent": "e209",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "WORKING 3",
+    "painted": false,
+    "trimmed": false,
+    "size": "336x32",
+    "rect": {
+      "x": 171,
+      "y": 259,
+      "width": 339,
+      "height": 34
+    }
+  },
+  {
+    "id": "e211",
+    "parent": "e209",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "336x88",
+    "rect": {
+      "x": 171,
+      "y": 294,
+      "width": 339,
+      "height": 88
+    }
+  },
+  {
+    "id": "e212",
+    "parent": "e211",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x24",
+    "rect": {
+      "x": 183,
+      "y": 305,
+      "width": 315,
+      "height": 23
+    }
+  },
+  {
+    "id": "e213",
+    "parent": "e212",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Grok Bot",
+    "painted": false,
+    "trimmed": false,
+    "size": "64x16",
+    "rect": {
+      "x": 183,
+      "y": 307,
+      "width": 60,
+      "height": 18
+    }
+  },
+  {
+    "id": "e214",
+    "parent": "e212",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Working",
+    "painted": true,
+    "trimmed": false,
+    "size": "64x24",
+    "rect": {
+      "x": 434,
+      "y": 305,
+      "width": 64,
+      "height": 23
+    }
+  },
+  {
+    "id": "e215",
+    "parent": "e211",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Running Nudge real-call tests on staging",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x16",
+    "rect": {
+      "x": 183,
+      "y": 331,
+      "width": 315,
+      "height": 19
+    }
+  },
+  {
+    "id": "e216",
+    "parent": "e211",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "the box · Sol 6.2 · 12m",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x16",
+    "rect": {
+      "x": 183,
+      "y": 353,
+      "width": 315,
+      "height": 18
+    }
+  },
+  {
+    "id": "e217",
+    "parent": "e209",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "336x88",
+    "rect": {
+      "x": 171,
+      "y": 383,
+      "width": 339,
+      "height": 87
+    }
+  },
+  {
+    "id": "e218",
+    "parent": "e217",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x24",
+    "rect": {
+      "x": 183,
+      "y": 394,
+      "width": 315,
+      "height": 22
+    }
+  },
+  {
+    "id": "e219",
+    "parent": "e218",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Harness builder",
+    "painted": false,
+    "trimmed": false,
+    "size": "104x16",
+    "rect": {
+      "x": 183,
+      "y": 396,
+      "width": 107,
+      "height": 18
+    }
+  },
+  {
+    "id": "e220",
+    "parent": "e218",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Working",
+    "painted": true,
+    "trimmed": false,
+    "size": "64x24",
+    "rect": {
+      "x": 434,
+      "y": 394,
+      "width": 64,
+      "height": 22
+    }
+  },
+  {
+    "id": "e221",
+    "parent": "e217",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Hub home redesign mockups",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x16",
+    "rect": {
+      "x": 183,
+      "y": 419,
+      "width": 315,
+      "height": 19
+    }
+  },
+  {
+    "id": "e222",
+    "parent": "e217",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "M82 · Opus 5.5 · 38m",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x16",
+    "rect": {
+      "x": 183,
+      "y": 441,
+      "width": 315,
+      "height": 18
+    }
+  },
+  {
+    "id": "e223",
+    "parent": "e209",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "336x88",
+    "rect": {
+      "x": 171,
+      "y": 471,
+      "width": 339,
+      "height": 87
+    }
+  },
+  {
+    "id": "e224",
+    "parent": "e223",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x24",
+    "rect": {
+      "x": 183,
+      "y": 482,
+      "width": 315,
+      "height": 22
+    }
+  },
+  {
+    "id": "e225",
+    "parent": "e224",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Tracker keeper",
+    "painted": false,
+    "trimmed": false,
+    "size": "104x16",
+    "rect": {
+      "x": 183,
+      "y": 484,
+      "width": 101,
+      "height": 18
+    }
+  },
+  {
+    "id": "e226",
+    "parent": "e224",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Working",
+    "painted": true,
+    "trimmed": false,
+    "size": "64x24",
+    "rect": {
+      "x": 434,
+      "y": 482,
+      "width": 64,
+      "height": 22
+    }
+  },
+  {
+    "id": "e227",
+    "parent": "e223",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Replaying spoke queues after the hub restart",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x24",
+    "rect": {
+      "x": 183,
+      "y": 507,
+      "width": 315,
+      "height": 20
+    }
+  },
+  {
+    "id": "e228",
+    "parent": "e223",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "the box · Terra 6.1 · 1h",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x16",
+    "rect": {
+      "x": 183,
+      "y": 530,
+      "width": 315,
+      "height": 17
+    }
+  },
+  {
+    "id": "e229",
+    "parent": "e200",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "336x120",
+    "rect": {
+      "x": 171,
+      "y": 559,
+      "width": 339,
+      "height": 123
+    }
+  },
+  {
+    "id": "e230",
+    "parent": "e229",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "IDLE 1",
+    "painted": false,
+    "trimmed": false,
+    "size": "336x32",
+    "rect": {
+      "x": 171,
+      "y": 559,
+      "width": 339,
+      "height": 35
+    }
+  },
+  {
+    "id": "e231",
+    "parent": "e229",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "336x88",
+    "rect": {
+      "x": 171,
+      "y": 595,
+      "width": 339,
+      "height": 87
+    }
+  },
+  {
+    "id": "e232",
+    "parent": "e231",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x24",
+    "rect": {
+      "x": 183,
+      "y": 606,
+      "width": 315,
+      "height": 22
+    }
+  },
+  {
+    "id": "e233",
+    "parent": "e232",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Research",
+    "painted": false,
+    "trimmed": false,
+    "size": "64x16",
+    "rect": {
+      "x": 183,
+      "y": 608,
+      "width": 63,
+      "height": 18
+    }
+  },
+  {
+    "id": "e234",
+    "parent": "e232",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Idle",
+    "painted": true,
+    "trimmed": false,
+    "size": "40x24",
+    "rect": {
+      "x": 459,
+      "y": 606,
+      "width": 39,
+      "height": 22
+    }
+  },
+  {
+    "id": "e235",
+    "parent": "e231",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Last: compared voice model latency",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x16",
+    "rect": {
+      "x": 183,
+      "y": 631,
+      "width": 315,
+      "height": 19
+    }
+  },
+  {
+    "id": "e236",
+    "parent": "e231",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "primary Mac · Sonnet 5.5 · 2h",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x16",
+    "rect": {
+      "x": 183,
+      "y": 653,
+      "width": 315,
+      "height": 18
+    }
+  },
+  {
+    "id": "e237",
+    "parent": "e200",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "336x120",
+    "rect": {
+      "x": 171,
+      "y": 683,
+      "width": 339,
+      "height": 122
+    }
+  },
+  {
+    "id": "e238",
+    "parent": "e237",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "OFFLINE 1",
+    "painted": false,
+    "trimmed": false,
+    "size": "336x32",
+    "rect": {
+      "x": 171,
+      "y": 683,
+      "width": 339,
+      "height": 34
+    }
+  },
+  {
+    "id": "e239",
+    "parent": "e237",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "336x88",
+    "rect": {
+      "x": 171,
+      "y": 718,
+      "width": 339,
+      "height": 87
+    }
+  },
+  {
+    "id": "e240",
+    "parent": "e239",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x24",
+    "rect": {
+      "x": 183,
+      "y": 729,
+      "width": 315,
+      "height": 23
+    }
+  },
+  {
+    "id": "e241",
+    "parent": "e240",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Release bot",
+    "painted": false,
+    "trimmed": false,
+    "size": "80x16",
+    "rect": {
+      "x": 183,
+      "y": 731,
+      "width": 79,
+      "height": 18
+    }
+  },
+  {
+    "id": "e242",
+    "parent": "e240",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Offline",
+    "painted": true,
+    "trimmed": false,
+    "size": "56x24",
+    "rect": {
+      "x": 442,
+      "y": 729,
+      "width": 56,
+      "height": 23
+    }
+  },
+  {
+    "id": "e243",
+    "parent": "e239",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Last seen yesterday 18:40",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x16",
+    "rect": {
+      "x": 183,
+      "y": 755,
+      "width": 315,
+      "height": 19
+    }
+  },
+  {
+    "id": "e244",
+    "parent": "e239",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "M82 · Haiku 5.5 · 1d",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x16",
+    "rect": {
+      "x": 183,
+      "y": 777,
+      "width": 315,
+      "height": 17
+    }
+  },
+  {
+    "id": "e245",
+    "parent": "e199",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "760x768",
+    "rect": {
+      "x": 521,
+      "y": 130,
+      "width": 758,
+      "height": 765
+    }
+  },
+  {
+    "id": "e246",
+    "parent": "e245",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "760x72",
+    "rect": {
+      "x": 521,
+      "y": 130,
+      "width": 758,
+      "height": 74
+    }
+  },
+  {
+    "id": "e247",
+    "parent": "e246",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "136x40",
+    "rect": {
+      "x": 545,
+      "y": 146,
+      "width": 132,
+      "height": 41
+    }
+  },
+  {
+    "id": "e248",
+    "parent": "e247",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "Chief of Staff",
+    "painted": false,
+    "trimmed": false,
+    "size": "136x24",
+    "rect": {
+      "x": 545,
+      "y": 146,
+      "width": 132,
+      "height": 21
+    }
+  },
+  {
+    "id": "e249",
+    "parent": "e247",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "primary Mac · Opus 5.5",
+    "painted": false,
+    "trimmed": false,
+    "size": "136x16",
+    "rect": {
+      "x": 545,
+      "y": 169,
+      "width": 132,
+      "height": 18
+    }
+  },
+  {
+    "id": "e250",
+    "parent": "e246",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Needs you",
+    "painted": true,
+    "trimmed": false,
+    "size": "80x24",
+    "rect": {
+      "x": 1179,
+      "y": 155,
+      "width": 76,
+      "height": 22
+    }
+  },
+  {
+    "id": "e251",
+    "parent": "e245",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "760x560",
+    "rect": {
+      "x": 521,
+      "y": 203,
+      "width": 758,
+      "height": 559
+    }
+  },
+  {
+    "id": "e252",
+    "parent": "e251",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "392x64",
+    "rect": {
+      "x": 545,
+      "y": 223,
+      "width": 389,
+      "height": 64
+    }
+  },
+  {
+    "id": "e253",
+    "parent": "e252",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Morning brief is out. One thing needs you before 09:00.",
+    "painted": true,
+    "trimmed": false,
+    "size": "392x48",
+    "rect": {
+      "x": 545,
+      "y": 223,
+      "width": 389,
+      "height": 46
+    }
+  },
+  {
+    "id": "e254",
+    "parent": "e252",
+    "tag": "time",
+    "role": "",
+    "label": "",
+    "text": "22:04",
+    "painted": false,
+    "trimmed": false,
+    "size": "40x16",
+    "rect": {
+      "x": 545,
+      "y": 273,
+      "width": 39,
+      "height": 14
+    }
+  },
+  {
+    "id": "e255",
+    "parent": "e251",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "512x88",
+    "rect": {
+      "x": 545,
+      "y": 300,
+      "width": 512,
+      "height": 85
+    }
+  },
+  {
+    "id": "e256",
+    "parent": "e255",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Grok Bot finished the staging call tests: 6 of 6 passed. Approve the Nudge production window for Sat 09:00? Rollback is the previous deploy.",
+    "painted": true,
+    "trimmed": false,
+    "size": "512x64",
+    "rect": {
+      "x": 545,
+      "y": 300,
+      "width": 512,
+      "height": 67
+    }
+  },
+  {
+    "id": "e257",
+    "parent": "e255",
+    "tag": "time",
+    "role": "",
+    "label": "",
+    "text": "22:26",
+    "painted": false,
+    "trimmed": false,
+    "size": "40x16",
+    "rect": {
+      "x": 545,
+      "y": 371,
+      "width": 39,
+      "height": 14
+    }
+  },
+  {
+    "id": "e258",
+    "parent": "e251",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "344x64",
+    "rect": {
+      "x": 913,
+      "y": 398,
+      "width": 342,
+      "height": 64
+    }
+  },
+  {
+    "id": "e259",
+    "parent": "e258",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "What changed since the last production deploy?",
+    "painted": true,
+    "trimmed": false,
+    "size": "344x48",
+    "rect": {
+      "x": 913,
+      "y": 398,
+      "width": 342,
+      "height": 46
+    }
+  },
+  {
+    "id": "e260",
+    "parent": "e258",
+    "tag": "time",
+    "role": "",
+    "label": "",
+    "text": "22:27",
+    "painted": false,
+    "trimmed": false,
+    "size": "40x16",
+    "rect": {
+      "x": 1217,
+      "y": 448,
+      "width": 38,
+      "height": 14
+    }
+  },
+  {
+    "id": "e261",
+    "parent": "e251",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "512x88",
+    "rect": {
+      "x": 545,
+      "y": 475,
+      "width": 512,
+      "height": 85
+    }
+  },
+  {
+    "id": "e262",
+    "parent": "e261",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Two commits: carrier-busy retry and a copy fix. Both have passing tests and staging call recordings.",
+    "painted": true,
+    "trimmed": false,
+    "size": "512x64",
+    "rect": {
+      "x": 545,
+      "y": 475,
+      "width": 512,
+      "height": 67
+    }
+  },
+  {
+    "id": "e263",
+    "parent": "e261",
+    "tag": "time",
+    "role": "",
+    "label": "",
+    "text": "22:28",
+    "painted": false,
+    "trimmed": false,
+    "size": "40x16",
+    "rect": {
+      "x": 545,
+      "y": 546,
+      "width": 39,
+      "height": 14
+    }
+  },
+  {
+    "id": "e264",
+    "parent": "e245",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "760x48",
+    "rect": {
+      "x": 521,
+      "y": 762,
+      "width": 758,
+      "height": 50
+    }
+  },
+  {
+    "id": "e265",
+    "parent": "e264",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Approve Sat 09:00",
+    "painted": true,
+    "trimmed": false,
+    "size": "152x40",
+    "rect": {
+      "x": 545,
+      "y": 762,
+      "width": 154,
+      "height": 36
+    }
+  },
+  {
+    "id": "e266",
+    "parent": "e264",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Not yet",
+    "painted": true,
+    "trimmed": false,
+    "size": "80x40",
+    "rect": {
+      "x": 708,
+      "y": 762,
+      "width": 81,
+      "height": 36
+    }
+  },
+  {
+    "id": "e267",
+    "parent": "e245",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "760x80",
+    "rect": {
+      "x": 521,
+      "y": 812,
+      "width": 758,
+      "height": 83
+    }
+  },
+  {
+    "id": "e268",
+    "parent": "e267",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "712x48",
+    "rect": {
+      "x": 545,
+      "y": 827,
+      "width": 710,
+      "height": 50
+    }
+  },
+  {
+    "id": "e269",
+    "parent": "e268",
+    "tag": "div",
+    "role": "listbox",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "104x32",
+    "rect": {
+      "x": 552,
+      "y": 838,
+      "width": 101,
+      "height": 28
+    }
+  },
+  {
+    "id": "e270",
+    "parent": "e269",
+    "tag": "span",
+    "role": "option",
+    "label": "",
+    "text": "Chief of Staff",
+    "painted": false,
+    "trimmed": false,
+    "size": "104x32",
+    "rect": {
+      "x": 552,
+      "y": 838,
+      "width": 101,
+      "height": 28
+    }
+  },
+  {
+    "id": "e271",
+    "parent": "e268",
+    "tag": "input",
+    "role": "",
+    "label": "Message Chief of Staff...",
+    "text": "Message Chief of Staff...",
+    "painted": false,
+    "trimmed": false,
+    "size": "544x40",
+    "rect": {
+      "x": 662,
+      "y": 834,
+      "width": 540,
+      "height": 36
+    }
+  },
+  {
+    "id": "e272",
+    "parent": "e268",
+    "tag": "button",
+    "role": "",
+    "label": "Send",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "40x40",
+    "rect": {
+      "x": 1212,
+      "y": 834,
+      "width": 36,
+      "height": 36
+    }
+  },
+  {
+    "id": "e273",
+    "parent": "e272",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1222,
+      "y": 844,
+      "width": 16,
+      "height": 16
+    }
+  }
+]

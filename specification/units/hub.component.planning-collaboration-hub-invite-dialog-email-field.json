@@ -1,0 +1,101 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-invite-dialog-email-field",
+	"kind": "component",
+	"title": "HubInviteDialogEmailField",
+	"responsibility": "Owns the HubInviteDialogEmailField Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-email-text-input",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-label",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubInviteDialogEmailField.svelte"
+		],
+		"symbols": ["HubInviteDialogEmailField", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubInviteDialogEmailField.value",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubInviteDialogEmailField.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubInviteDialogEmailField.marker",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubInviteDialogEmailField.required",
+				"type": "boolean",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubInviteDialogEmailField",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-email-text-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubInviteDialogEmailField.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubInviteDialogEmailField.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

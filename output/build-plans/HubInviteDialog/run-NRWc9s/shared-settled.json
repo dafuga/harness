@@ -1,0 +1,68 @@
+{
+  "components": [
+    {
+      "name": "Invite title heading",
+      "description": "Section heading h2 reading 'Invite someone' at the top of the dialog, 136x24.",
+      "usedBy": [
+        "HubInviteDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "Icon-only button with accessible label 'Close', 32x32, containing a 16x16 icon, placed in the dialog's top bar.",
+      "usedBy": [
+        "HubInviteDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Email text input",
+      "description": "Single-line text input, 472x48, below the 'Email' label with a required asterisk, used to enter the invitee's email address.",
+      "usedBy": [
+        "Email field"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Role dropdown trigger",
+      "description": "Button-styled dropdown trigger, 472x48, showing the currently selected role text 'Comment · read and leave comments' with a 16x16 icon, and controlling the role listbox.",
+      "usedBy": [
+        "Role selector"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Role option list",
+      "description": "Listbox, 472x136, holding the selectable role options Write, Comment and Read.",
+      "usedBy": [
+        "Role selector"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Role option row",
+      "description": "Repeated option item, 464x40, showing a role name and its description text, such as 'Write · read, comment and ask AI', 'Comment · read and leave comments' and 'Read · browse only'. The Comment row also shows a 16x16 icon.",
+      "usedBy": [
+        "Role option list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Create invitation button",
+      "description": "Primary action button labeled 'Create invitation', 152x40, sitting in the dialog's footer.",
+      "usedBy": [
+        "Create invitation footer"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

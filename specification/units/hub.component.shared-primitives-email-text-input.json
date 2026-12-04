@@ -1,0 +1,80 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-email-text-input",
+	"kind": "component",
+	"title": "EmailTextInput",
+	"responsibility": "Owns the EmailTextInput Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-input-email"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/EmailTextInput.svelte"],
+		"symbols": ["EmailTextInput"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "EmailTextInput.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "EmailTextInput.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "EmailTextInput.value",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "EmailTextInput.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "EmailTextInput.required",
+				"type": "boolean",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "EmailTextInput",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-input-email",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/EmailTextInput.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/EmailTextInput.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

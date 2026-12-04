@@ -1,0 +1,109 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/routes/api/hub-home/agents/+server.ts: Owns the /api/hub-home/agents HTTP endpoint.\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, a\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/chat/+server.ts: Owns the /api/hub-home/chat HTTP endpoint.\n- packages/hub/src/services/networking-security/linkedHomeChat.ts: Owns the linkedHomeChat service workflow.\n- packages/hub/src/routes/downloads/[asset]/+server.ts: Stream the single vetted Mac archive at /downloads/Harness-mac-arm64.zip from a dedicated private R2 binding.\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\n- packages/hub/src/repositories/projects-sessions/SessionRepository.ts: Owns the SessionRepository persistence boundary.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/hub-home/+server.ts: Owns the /api/hub-home HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/doc/+server.ts: Owns the /api/hub-home/doc HTTP endpoint.\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/routes/api/sync/v1/[...path]/+server.ts: Owns the /api/sync/v1/[...path] HTTP endpoint.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/networking-security/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/x-feed/+page.server.ts: Owns the /x-feed route page.\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/lib/networking-security/hubLiveUpdates.ts: Owns the hubLiveUpdates library module.\n- packages/hub/src/routes/api/[...path]/+server.ts: Owns the /api/[...path] HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/api/hub-home/homeChatStore.ts: home Chat Store\n- packages/hub/src/routes/api/hub-personal/+server.ts: Owns the /api/hub-personal HTTP endpoint.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\n- packages/hub/src/routes/api/push/subscription/+server.ts: Saves or removes the owner browser's push subscription.\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/tracker-overview/overviewClient.ts: Owns the /tracker-overview route page.\n- packages/hub/src/utils/networking-security/d1EmailStores.ts: Provide email proof, send-rate and verified-address storage methods.\n- packages/hub/src/utils/networking-security/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.\n- packages/hub/src/utils/networking-security/hub-catalog/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\nApproved primary design for HubAgentsPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|aside||Primary||224x904\ne2|e1|div||||120x16\ne3|e2|span||||16x16\ne4|e2|span|||Harness Hub|96x16\ne5|e1|nav||||192x336\ne6|e5|div||||192x40\ne7|e6|svg||||16x16\ne9|e6|span|||Home|136x24\ne10|e5|div||||192x40\ne11|e10|svg||||16x16\ne14|e10|span|||Tasks|120x24\ne15|e10|span|||3|16x24\ne16|e5|div||||192x40\ne17|e16|svg||||16x16\ne20|e16|span|||Reminders|120x24\ne21|e16|span|||2|16x24\ne22|e5|div||||192x40\ne23|e22|svg||||16x16\ne26|e22|span|||Agents|192x40\ne27|e5|div||||192x40\ne28|e27|svg||||16x16\ne30|e27|span|||Projects|136x24\ne31|e5|div||||192x40\ne32|e31|svg||||16x16\ne35|e31|span|||Scheduled|136x24\ne36|e5|div||||192x40\ne37|e36|svg||||16x16\ne40|e36|span|||Plans|136x24\ne41|e1|div||||192x40\ne42|e41|svg||||16x16\ne46|e41|span|||Settings|136x24\ne47|-|main||||1224x960\ne48|e47|header||||1224x64\ne49|e48|h1|||Agents|56x24\ne50|e48|div||||560x32\ne51|e50|span|||Laptop overloaded|160x32\nt36|e51|text|||Laptop overloaded|160x32\ne52|e51|svg||||16x16\ne55|e50|span|||3 need you|104x32\nt39|e55|text|||3 need you|104x32\ne56|e55|span||||8x8\ne57|e50|span|||2 reminders due|144x32\nt42|e57|text|||2 reminders due|144x32\ne58|e57|svg||||16x16\ne61|e50|span|||1 login needed|136x32\nt45|e61|text|||1 login needed|136x32\ne62|e61|svg||||16x16\ne65|e47|section||||1224x408\ne66|e65|div||||1160x40\ne67|e66|div|||6 · 1 needs you · 3 working|160x16\ne68|e66|button|||Add agent|96x40\ne69|e65|div||||1160x272\ne70|e69|article||||376x128\ne71|e70|div||||344x40\ne72|e71|span|||CS|40x40\ne73|e71|div||||296x40\ne74|e73|div||||296x16\ne75|e74|span|||Chief of Staff|88x16\ne76|e74|span|||Working|72x16\ne77|e73|div|||Watching 9 sessions · Studio Mac|296x16\ne78|e70|button|||Open chat|344x40\ne79|e69|article||||376x128\ne80|e79|div||||344x40\ne81|e80|span|||AT|40x40\ne82|e80|div||||296x40\ne83|e82|div||||296x16\ne84|e83|span|||Atlas|32x16\ne85|e83|span|||Needs you|80x16\ne86|e82|div|||Asked: approve the release candidate?|296x16\ne87|e79|button|||Open chat|344x40\ne88|e69|article||||376x128\ne89|e88|div||||344x40\ne90|e89|span|||BI|40x40\ne91|e89|div||||296x40\ne92|e91|div||||296x16\ne93|e92|span|||Birch|32x16\ne94|e92|span|||Working|72x16\ne95|e91|div|||Writing the onboarding · Laptop|296x16\ne96|e88|button|||Open chat|344x40\ne97|e69|article||||376x128\ne98|e97|div||||344x40\ne99|e98|span|||CE|40x40\ne100|e98|div||||296x40\ne101|e100|div||||296x16\ne102|e101|span|||Cedar|40x16\ne103|e101|span|||Working|72x16\ne104|e100|div|||Fixing the sync error · Server|296x16\ne105|e97|button|||Open chat|344x40\ne106|e69|article||||376x128\ne107|e106|div||||344x40\ne108|e107|span|||DE|40x40\ne109|e107|div||||296x40\ne110|e109|div||||296x16\ne111|e110|span|||Delta|32x16\ne112|e110|span|||Idle|48x16\ne113|e109|div|||Last active 2 h ago|296x16\ne114|e106|button|||Open chat|344x40\ne115|e69|article||||376x128\ne116|e115|div||||344x40\ne117|e116|span|||RE|40x40\ne118|e116|div||||296x40\ne119|e118|div||||296x16\ne120|e119|span|||Research|56x16\ne121|e119|span|||Offline|64x16\ne122|e118|div|||Laptop is asleep|296x16\ne123|e115|button|||Open chat|344x40\ne124|e65|p|||Chief of Staff first, then agents that need you, working, idle, offline. Open chat opens the chat dock in the bottom-right corner; Add agent|1160x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Agents: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x848\\ne2|e1|div|||Agents|64x24\\ne3|e1|div||||24x24\\ne4|e3|svg||||24x24\\ne7|e3|span|||1|16x16\\ne8|e1|div||||24x24\\ne9|e8|svg||||24x24\\ne13|e8|span|||3|16x16\\ne14|e1|div||||24x24\\ne15|e14|svg||||24x24\\ne18|e14|span|||2|16x16\\ne19|e1|div||||24x24\\ne20|e19|svg||||24x24\\ne24|e19|span|||1|16x16\\ne25|e1|div||||392x8\\ne26|e1|div|||6 · 1 needs you · 3 working|160x16\\ne27|e1|div|||Add agent|96x48\\ne28|e1|div||||360x128\\ne29|e28|div|||CS|40x40\\ne30|e28|div||||184x24\\ne31|e30|span|||Chief of Staff|96x24\\ne32|e30|span|||Working|80x24\\nt22|e32|text|||Working|80x24\\ne33|e32|i||||8x8\\ne34|e28|div|||Watching 9 sessions · Studio Mac|208x16\\ne35|e28|div|||Open chat|328x48\\ne36|e1|div||||360x128\\ne37|e36|div|||AT|40x40\\ne38|e36|div||||136x24\\ne39|e38|span|||Atlas|40x24\\ne40|e38|span|||Needs you|96x24\\nt31|e40|text|||Needs you|96x24\\ne41|e40|i||||8x8\\ne42|e36|div|||Asked: approve the release candidate?|232x16\\ne43|e36|div|||Open chat|328x48\\ne44|e1|div||||360x128\\ne45|e44|div|||BI|40x40\\ne46|e44|div||||128x24\\ne47|e46|span|||Birch|40x24\\ne48|e46|span|||Working|80x24\\nt40|e48|text|||Working|80x24\\ne49|e48|i||||8x8\\ne50|e44|div|||Writing the onboarding · Laptop|192x16\\ne51|e44|div|||Open chat|328x48\\ne52|e1|div||||360x128\\ne53|e52|div|||CE|40x40\\ne54|e52|div||||128x24\\ne55|e54|span|||Cedar|48x24\\ne56|e54|span|||Working|80x24\\nt49|e56|text|||Working|80x24\\ne57|e56|i||||8x8\\ne58|e52|div|||Fixing the sync error · Server|176x16\\ne59|e52|div|||Open chat|328x48\\ne60|e1|div||||392x80\\ne61|e60|div||||80x48\\ne62|e61|div||||24x24\\ne63|e62|svg||||24x24\\ne66|e61|div|||Home|80x16\\ne67|e60|div||||80x48\\ne68|e67|div||||24x24\\ne69|e68|svg||||24x24\\ne73|e68|span|||3|16x16\\ne74|e67|div|||Tasks|80x16\\ne75|e60|div||||80x48\\ne76|e75|div||||24x24\\ne77|e76|svg||||24x24\\ne80|e76|span|||2|16x16\\ne81|e75|div|||Reminders|80x16\\ne82|e60|div||||80x48\\ne83|e82|div||||24x24\\ne84|e83|svg||||24x24\\ne89|e82|div|||Agents|80x16\\ne90|e60|div||||80x48\\ne91|e90|div||||24x24\\ne92|e91|svg||||24x24\\ne96|e90|div|||More|80x16\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0030025,
+    "minutes": 0.34350305070000003,
+    "usage": {
+      "input_tokens": 7750,
+      "output_tokens": 4455,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Agent roster endpoint",
+        "description": "Serves the signed-in account's agent list, including each agent's status, current activity, and last-active details.",
+        "usedBy": [
+          "Agents page roster section",
+          "Agent cards list"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-home/agents/+server.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home reading store",
+        "description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot for the agents roster and header counts.",
+        "usedBy": [
+          "Agents page data load",
+          "Header attention counts"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home shared source",
+        "description": "Provides the shared Hub Home reading and snapshot cache to the Agents page through Svelte context.",
+        "usedBy": [
+          "Agents page context provider",
+          "Agent cards list"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Live agent status updates",
+        "description": "Pushes agent status and activity changes into the roster so working, needs-you, and offline states stay current.",
+        "usedBy": [
+          "Agent cards list",
+          "Agents page roster section"
+        ],
+        "repoPath": "packages/hub/src/lib/networking-security/hubLiveUpdates.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Agent grouping and summary helper",
+        "description": "Pure helper that orders agents (Chief of Staff first, then needs you, working, idle, offline) and builds the summary counts line.",
+        "usedBy": [
+          "Agent cards list",
+          "Agents page summary line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Needs-you link target",
+        "description": "Resolves a needs-you chip or agent alert to the matching ask's chat or the needs-you list.",
+        "usedBy": [
+          "Header attention chips",
+          "Agent card needs-you alert"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Agent chat dock state",
+        "description": "Tracks which agent chat is open in the bottom-right chat dock and opens it from an agent card's Open chat button.",
+        "usedBy": [
+          "Open chat action on agent cards"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-home/homeChatStore.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Add agent action",
+        "description": "Creates a new agent for the account from the Add agent button and refreshes the roster when it succeeds.",
+        "usedBy": [
+          "Add agent button in roster toolbar"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}
