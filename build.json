@@ -3413,6 +3413,15 @@
             "costUsd": 0.18107861,
             "cause": "code",
             "minutes": 3.7128070958333335
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 0972db107f21c6fb3666d3ad6115e2652e6c7c564bed9359a2e63c792091a59a: e72 expected background rgb(221,233,229), as the design draws \"CS\"; seen background rgb(218,247,237) (+2 more)",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 8.471666563612719e-8
           }
         ],
         "module": "hub.component.shared-primitives-card-frame",
