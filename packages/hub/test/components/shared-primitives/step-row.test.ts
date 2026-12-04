@@ -10,7 +10,10 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('StepRow shows its design', () => {
-	const { body } = render(StepRow, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('StepRow shows each step title it is given', () => {
+	const first = render(StepRow, { props: { rows: ['Read the plan', 'Check the units'] } });
+	expect(visibleText(first.body)).toBe('Read the plan Check the units');
+
+	const second = render(StepRow, { props: { rows: ['Publish the page'] } });
+	expect(visibleText(second.body)).toBe('Publish the page');
 });
