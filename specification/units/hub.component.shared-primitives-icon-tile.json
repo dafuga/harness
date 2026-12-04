@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-icon-tile",
+	"uid": "u_bsmd7hf65u",
 	"kind": "component",
 	"title": "IconTile",
 	"responsibility": "Displays the decorative canvas icon on a Hub Designs list row.",
@@ -16,13 +17,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/IconTile.svelte"
-		],
-		"symbols": [
-			"IconTile",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/IconTile.svelte"],
+		"symbols": ["IconTile", "example"]
 	},
 	"contract": {
 		"origin": "declared",

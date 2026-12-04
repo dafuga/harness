@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-milestone-item",
+	"uid": "u_ybkajs6q73",
 	"kind": "component",
 	"title": "MilestoneItem",
 	"responsibility": "Displays the status text for a completed plan milestone.",
@@ -17,13 +18,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/MilestoneItem.svelte"
-		],
-		"symbols": [
-			"MilestoneItem",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/MilestoneItem.svelte"],
+		"symbols": ["MilestoneItem", "example"]
 	},
 	"contract": {
 		"origin": "declared",

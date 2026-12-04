@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-add-design-button",
+	"uid": "u_aicdufr5vt",
 	"kind": "component",
 	"title": "AddDesignButton",
 	"responsibility": "Renders the labeled New design button for the Hub Designs interface.",
@@ -16,13 +17,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/AddDesignButton.svelte"
-		],
-		"symbols": [
-			"AddDesignButton",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/AddDesignButton.svelte"],
+		"symbols": ["AddDesignButton", "example"]
 	},
 	"contract": {
 		"origin": "declared",

@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-view-spec-dialog-out-of-scope",
+	"uid": "u_aik7h4nscp",
 	"kind": "component",
 	"title": "HubViewSpecDialogOutOfScope",
 	"responsibility": "Displays the Out of scope heading and exclusion list in the Hub Spec dialog.",
@@ -18,10 +19,7 @@
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubViewSpecDialogOutOfScope.svelte"
 		],
-		"symbols": [
-			"HubViewSpecDialogOutOfScope",
-			"example"
-		]
+		"symbols": ["HubViewSpecDialogOutOfScope", "example"]
 	},
 	"contract": {
 		"origin": "declared",

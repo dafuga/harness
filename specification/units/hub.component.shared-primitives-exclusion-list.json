@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-exclusion-list",
+	"uid": "u_jfneyy2vgg",
 	"kind": "component",
 	"title": "ExclusionList",
 	"responsibility": "Displays the ordered exclusions supplied to a Hub specification section.",
@@ -14,13 +15,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/ExclusionList.svelte"
-		],
-		"symbols": [
-			"ExclusionList",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/ExclusionList.svelte"],
+		"symbols": ["ExclusionList", "example"]
 	},
 	"contract": {
 		"origin": "declared",

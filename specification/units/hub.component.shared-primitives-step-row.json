@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-step-row",
+	"uid": "u_ekvkrurw3w",
 	"kind": "component",
 	"title": "StepRow",
 	"responsibility": "Shows the titles of completed steps in a Hub plan detail list.",
@@ -18,13 +19,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/StepRow.svelte"
-		],
-		"symbols": [
-			"StepRow",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/StepRow.svelte"],
+		"symbols": ["StepRow", "example"]
 	},
 	"contract": {
 		"origin": "declared",
