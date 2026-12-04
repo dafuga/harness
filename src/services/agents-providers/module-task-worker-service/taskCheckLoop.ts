@@ -18,8 +18,9 @@ export async function taskCheckLoop(
 	task: ModuleTask,
 	input: TaskRunInput,
 	result: NonNullable<ModuleTask['result']>,
-	{ turn, allowed = maxCheckRounds }: CheckTurns
+	turns: CheckTurns
 ): Promise<string | undefined> {
+	const { turn, allowed = maxCheckRounds } = turns;
 	const limit = Math.min(Math.max(1, allowed), maxCheckRounds);
 	if (!task.check) {
 		await turn(input);
