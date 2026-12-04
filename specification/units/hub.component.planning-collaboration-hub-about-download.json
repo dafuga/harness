@@ -1,0 +1,127 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-about-download",
+	"kind": "component",
+	"title": "HubAboutDownload",
+	"responsibility": "Owns the HubAboutDownload Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-card-frame",
+			"hub.component.shared-primitives-coming-soon-button",
+			"hub.component.shared-primitives-section-heading",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/planning-collaboration/HubAboutDownload.svelte"],
+		"symbols": ["HubAboutDownload", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubAboutDownload.eyebrow",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubAboutDownload.heading",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubAboutDownload.intro",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubAboutDownload.macLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubAboutDownload.iphoneStatus",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubAboutDownload.closingNote",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubAboutDownload",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-card-frame",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-coming-soon-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-section-heading",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubAboutDownload.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubAboutDownload.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
