@@ -11,6 +11,11 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('LabeledIconButton shows its design', () => {
-	const { body } = render(LabeledIconButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const { body } = render(LabeledIconButton, { props: { label: 'Open viewer' } });
+	expect(visibleText(body)).toBe('Open viewer');
+});
+
+test('LabeledIconButton shows the label it is given', () => {
+	const { body } = render(LabeledIconButton, { props: { label: 'Open replay' } });
+	expect(visibleText(body)).toBe('Open replay');
 });

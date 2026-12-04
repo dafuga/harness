@@ -10,7 +10,14 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('LabelValuePair shows its design', () => {
-	const { body } = render(LabelValuePair, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('LabelValuePair shows its label and value', () => {
+	const task = render(LabelValuePair, {
+		props: { label: 'Task', value: 'Rotate OpenAI key' }
+	});
+	expect(visibleText(task.body)).toBe('Task Rotate OpenAI key');
+
+	const session = render(LabelValuePair, {
+		props: { label: 'Session for', value: 'Harness UI Work' }
+	});
+	expect(visibleText(session.body)).toBe('Session for Harness UI Work');
 });
