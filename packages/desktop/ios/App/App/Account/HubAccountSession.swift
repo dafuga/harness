@@ -76,21 +76,6 @@ final class HubAccountSession {
         }
     }
 
-    var snapshot: [String: Any] {
-        var status: [String: Any] = ["configured": origin != nil, "state": "signed-out"]
-        if let handoff = handoff {
-            status["state"] = "pending"
-            status["handoff"] = handoff.object
-        } else if let credential = credential {
-            status["state"] = deviceStage == .approved ? "signed-in" : deviceStage.rawValue
-            if deviceStage == .waiting { status["verificationCode"] = enrollment.verificationCode }
-            if deviceStage == .approved {
-                status["actor"] = ["id": credential.subject, "name": credential.name, "email": credential.email]
-            }
-        }
-        return status
-    }
-
     /// Expired credentials and credentials for another Hub are erased.
     func live() -> HubAccountCredential? {
         if !loaded {
@@ -131,6 +116,21 @@ final class HubAccountSession {
 /// What the Hub says of a kept session, asked each time the page asks for the status.
 extension HubAccountSession {
     static let statusCall = HubAccountCall(method: "GET", path: "/api/auth/status")
+
+    var snapshot: [String: Any] {
+        var status: [String: Any] = ["configured": origin != nil, "state": "signed-out"]
+        if let handoff = handoff {
+            status["state"] = "pending"
+            status["handoff"] = handoff.object
+        } else if let credential = credential {
+            status["state"] = deviceStage == .approved ? "signed-in" : deviceStage.rawValue
+            if deviceStage == .waiting { status["verificationCode"] = enrollment.verificationCode }
+            if deviceStage == .approved {
+                status["actor"] = ["id": credential.subject, "name": credential.name, "email": credential.email]
+            }
+        }
+        return status
+    }
 
     /// A kept session holds only while the Hub names the same verified person for it. One the
     /// Hub no longer knows is erased; one it names another person for is erased and ended.
