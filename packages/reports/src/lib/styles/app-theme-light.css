@@ -1,37 +1,75 @@
 /* @harness-uid u_54hxqc6nkm */
-/* The light theme, chosen per device on Settings. Dark is the default in app-tokens.css. Colours
-   are assigned here on the same root, so every treatment the catalog mixes from a base follows.
-   The accents are darkened until they read as text on paper and carry white as a fill. The page,
-   panels, cards, chips and the soft primary button hold the values the approved page designs
-   draw, each under one name, so a built part can match its design by exact value. */
+/* The light theme, chosen per device on Settings. Dark is the default in app-tokens.css. It is the
+   one shared palette of the approved page designs: each colour name holds the value most boards
+   draw, so a built part matches its design by exact value. Primary, warning and tertiary are
+   bright fills that carry dark text; as text an accent is its -ink. Soft fills, lines, hover and
+   selected are translucent (eight digit hex) and take the tone of the paper under them. */
 :root[data-theme='light'] {
 	color-scheme: light;
-	--hx-color-primary: #755200;
-	--hx-color-primary-contrast: #ffffff;
-	--hx-color-primary-soft: #f6e7b4;
-	--hx-color-primary-line: #e2c262;
+	--hx-color-primary: #f3c33b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-primary-soft: #f3c33b38;
+	--hx-color-primary-line: #6e612f73;
 	--hx-color-primary-ink: #6b4a00;
-	--hx-color-secondary: #a9b1bb;
-	--hx-color-tertiary: #1b5a99;
+	--hx-color-primary-tint: #f3c33b57;
+	--hx-color-primary-wash: #f3c33b24;
+	--hx-color-primary-light: #ba9936;
+	--hx-color-direct: #f2e0a8;
+	--hx-color-accent: #6e612f;
+	--hx-color-on-accent: #ffffff;
+	--hx-color-chip-rec: #ecdfb4;
+	--hx-color-chip-rec-text: #5e4500;
+	--hx-color-secondary: #b2b8bf;
+	--hx-color-tertiary: #73b7ff;
 	--hx-color-success: #0c6645;
-	--hx-color-warning: #8f4300;
+	--hx-color-success-soft: #34d3992e;
+	--hx-color-success-line: #22806566;
+	--hx-color-success-ink: #0c6645;
+	--hx-color-added: #a9c8b7;
+	--hx-color-chip-run: #d4eee2;
+	--hx-color-chip-run-text: #0c6645;
+	--hx-color-warning: #f3ad41;
+	--hx-color-warning-soft: #f3ad4124;
+	--hx-color-warning-line: #f3ad4166;
 	--hx-color-warning-ink: #6e4c12;
-	--hx-color-error: #ad1f28;
+	--hx-color-error: #ad434b;
+	--hx-color-error-soft: #f2545b1f;
+	--hx-color-error-line: #ad434b66;
 	--hx-color-error-ink: #a1181f;
+	--hx-color-on-error: #ffffff;
+	--hx-color-removed: #dab3ae;
+	--hx-color-chip-need: #f3dde1;
+	--hx-color-chip-need-text: #2a1a20;
 	--hx-color-info: #1b5a99;
+	--hx-color-info-soft: #73b7ff29;
+	--hx-color-info-line: #4875a466;
+	--hx-color-info-ink: #1b5a99;
+	--hx-color-indirect: #b7c4cd;
 	--hx-color-background: #f2efe3;
+	--hx-color-scrim: #f2efe3db;
+	--hx-color-scrim-strong: #f2efe3db;
+	--hx-color-shadow: #0d1a2629;
+	--hx-color-shadow-ring: #0d1a2629;
 	--hx-color-surface: #f2f5fa;
-	--hx-color-surface-raised: #eceef2;
+	--hx-color-surface-raised: #e4e8ed;
 	--hx-color-surface-card: #fafcfe;
 	--hx-color-surface-card-line: #cfd6e0;
-	--hx-color-selected: #e0e6ef;
+	--hx-color-control: #ffffff;
+	--hx-color-option: #f6f5ef;
+	--hx-color-option-line: #c9c4ac;
+	--hx-color-ask: #f1eede;
+	--hx-color-ask-line: #cdc6a2;
+	--hx-color-ask-head: #6e5a1f;
+	--hx-color-hover: #0d1a260d;
+	--hx-color-selected: #0d1a2614;
+	--hx-color-chip-grey: #e3e6eb;
+	--hx-color-chip-grey-text: #33414f;
+	--hx-color-badge-slate: #5d6f8c;
 	--hx-color-text: #0d1a26;
-	--hx-color-text-supporting: #33414f;
-	--hx-color-text-muted: #505c69;
+	--hx-color-text-supporting: #3b4650;
+	--hx-color-text-muted: #56606a;
 	--hx-color-text-dialog: #1a2330;
 	--hx-color-text-paused: #444d58;
-	--hx-color-border: #d5d9de;
-	--hx-color-border-strong: #a9b1bb;
-	--hx-color-chip-grey: #e3e6eb;
-	--hx-color-shadow: color-mix(in srgb, #0d1a26 18%, transparent);
+	--hx-color-border: #d2d6dc;
+	--hx-color-border-strong: #b2b8bf;
 }
