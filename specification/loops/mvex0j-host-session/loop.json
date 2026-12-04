@@ -2,27 +2,31 @@
 	"name": "mvex0j-host-session",
 	"goal": "Cloud pilot model steps use the existing subscription session via an opt-in local queue; tests use synthetic replies.",
 	"createdAt": "2026-12-04T09:27:25.157Z",
-	"updatedAt": "2026-12-04T09:27:25.157Z",
+	"updatedAt": "2026-12-04T09:51:26.981Z",
 	"template": "feature",
-	"templateLineage": [
-		"feature"
-	],
+	"templateLineage": ["feature"],
 	"enforceOrder": false,
 	"steps": [
 		{
 			"id": "spec",
 			"title": "Confirm scope, success criteria, constraints, and proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T09:51:22.869Z",
+			"evidence": "Use the provider subscription already bound to the outer cloud session. Require an opt-in private queue and retain actual model labels. Synthetic queue tests run offline."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest complete feature slice.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T09:51:25.986Z",
+			"evidence": "The build worker and structured design entry point send prompts, request metadata and image files across an atomic local file exchange with cancellation and cleanup."
 		},
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T09:51:26.981Z",
+			"evidence": "Focused host queue cases cover image and schema delivery, task result and resume identity, decline and cancellation. The two worker regression cases and the MB2 tester preflight were also exercised."
 		},
 		{
 			"id": "verify",
