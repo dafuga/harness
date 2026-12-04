@@ -97,19 +97,19 @@ Look, read from the approved design by script and judged by the shared tester:
 - one box (e273) around the 9 rows from text "Signed desktop releases" (e276) to button "Discuss" (e298)
 - one box (e301) around the 9 rows from text "Nudge billing v2" (e304) to button "Discuss" (e325)
 - one box (e328) around the 9 rows from text "iOS pairing polish" (e331) to button "Discuss" (e355)
-- icon beside "Agree the five sections — Done Agree the five..." (e228) and 6 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5.2 8.2l2 2 3.6-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-- icon beside "Mockups at four widths — Not done Mockups at ..." (e232) and 7 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
-- icon beside "Open plan Open plan" (e239) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M6 4h6v6M12 4L4 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-- icon beside "Discuss Discuss" (e242) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M3 4h10v6H7l-3 2.5V10H3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>
-- icon beside "New plan New plan" (e197): <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
-- icon beside "New plan New plan" (e200): <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+- icon beside "Agree the five sections — Done Agree the five..." (e228) and 6 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5.2 8.2l2 2 3.6-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>; 14x14px; colour var(--hx-color-success-ink) = #0c6645
+- icon beside "Mockups at four widths — Not done Mockups at ..." (e232) and 7 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>; 14x14px; colour var(--hx-color-text-muted) = #56606a
+- icon beside "Open plan Open plan" (e239) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M6 4h6v6M12 4L4 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>; 14x14px; colour var(--hx-color-text) = #0d1a26
+- icon beside "Discuss Discuss" (e242) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M3 4h10v6H7l-3 2.5V10H3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>; 14x14px; colour var(--hx-color-text) = #0d1a26
+- icon beside "New plan New plan" (e197): <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>; 14x14px; colour var(--hx-color-text) = #0d1a26
+- icon beside "New plan New plan" (e200): <svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>; 14x14px; colour var(--hx-color-chip-grey-text) = #33414f
 - 20px text: "Plans"
 - 15px text: "Hub home redesign", "Tracker hub failover", "Signed desktop releases", "Nudge billing v2", "iOS pairing polish"
 - 13px text: "All", "5", "Draft", "1", "In review", "Approved" and 8 more
 - 12px text: "In review", "Harness · updated 20m", "2/5", "Agree the five sections — Done", "Mockups at four widths — Not ...", "Design review — Not done" and 34 more
 - button "Close" (e199): its box is drawn 34x34px
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
 - button "Close" (e199): 34x34px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px
@@ -140,7 +140,8 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-color-chip-run) = #d4eee2 (board #d2efe1)
 - text: var(--hx-color-success-ink) = #0c6645
 - background: var(--hx-color-primary-fill) = #f3c33b
-- border #e2c262: no theme token has this value
+- border: var(--hx-color-primary-line-strong) = #e2c262
+- icon: var(--hx-color-success-ink) = #0c6645
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1700: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
 - text "Plans" (p1) at 16,24, 67x25px

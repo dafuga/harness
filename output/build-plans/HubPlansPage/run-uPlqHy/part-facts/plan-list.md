@@ -67,14 +67,14 @@ Look, read from the approved design by script and judged by the shared tester:
 - one box (e273) around the 9 rows from text "Signed desktop releases" (e276) to button "Discuss" (e298)
 - one box (e301) around the 9 rows from text "Nudge billing v2" (e304) to button "Discuss" (e325)
 - one box (e328) around the 9 rows from text "iOS pairing polish" (e331) to button "Discuss" (e355)
-- icon beside "Agree the five sections — Done Agree the five..." (e228) and 6 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5.2 8.2l2 2 3.6-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-- icon beside "Mockups at four widths — Not done Mockups at ..." (e232) and 7 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
-- icon beside "Open plan Open plan" (e239) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M6 4h6v6M12 4L4 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-- icon beside "Discuss Discuss" (e242) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M3 4h10v6H7l-3 2.5V10H3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>
+- icon beside "Agree the five sections — Done Agree the five..." (e228) and 6 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5.2 8.2l2 2 3.6-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>; 14x14px; colour var(--hx-color-success-ink) = #0c6645
+- icon beside "Mockups at four widths — Not done Mockups at ..." (e232) and 7 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>; 14x14px; colour var(--hx-color-text-muted) = #56606a
+- icon beside "Open plan Open plan" (e239) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M6 4h6v6M12 4L4 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>; 14x14px; colour var(--hx-color-text) = #0d1a26
+- icon beside "Discuss Discuss" (e242) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M3 4h10v6H7l-3 2.5V10H3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>; 14x14px; colour var(--hx-color-text) = #0d1a26
 - 15px text: "Hub home redesign", "Tracker hub failover", "Signed desktop releases", "Nudge billing v2", "iOS pairing polish"
 - 12px text: "In review", "Harness · updated 20m", "2/5", "Agree the five sections — Done", "Mockups at four widths — Not ...", "Design review — Not done" and 34 more
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
 - this part (e215): 878x664px, background rgb(242,239,227), square corners, padding 16px 24px 20px 24px
@@ -105,6 +105,8 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-color-surface-raised) = #e4e8ed (board #e0e6ef)
 - background: var(--hx-color-primary-fill) = #f3c33b
 - background #1fa06e: no theme token has this value
+- icon: var(--hx-color-success-ink) = #0c6645
+- icon: var(--hx-color-text-muted) = #56606a (board #5a6674)
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1700: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
 - text "Hub home redesign" (p10) at 31,230, 187x20px

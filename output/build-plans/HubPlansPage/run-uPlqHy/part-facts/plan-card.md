@@ -15,14 +15,14 @@ Look, read from the approved design by script and judged by the shared tester:
 - text "In review" (e220): background var(--hx-color-chip-rec)
 - e224, about 614x7px: painted yellow (hue 44)
 - one box (e216) around the 9 rows from text "Hub home redesign" (e219) to button "Discuss" (e241)
-- icon beside "Agree the five sections — Done Agree the five..." (e228): <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5.2 8.2l2 2 3.6-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-- icon beside "Mockups at four widths — Not done Mockups at ..." (e232) and 1 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
-- icon beside "Open plan Open plan" (e239): <svg viewBox="0 0 16 16"><path d="M6 4h6v6M12 4L4 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-- icon beside "Discuss Discuss" (e242): <svg viewBox="0 0 16 16"><path d="M3 4h10v6H7l-3 2.5V10H3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>
+- icon beside "Agree the five sections — Done Agree the five..." (e228): <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5.2 8.2l2 2 3.6-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>; 14x14px; colour var(--hx-color-success-ink) = #0c6645
+- icon beside "Mockups at four widths — Not done Mockups at ..." (e232) and 1 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>; 14x14px; colour var(--hx-color-text-muted) = #56606a
+- icon beside "Open plan Open plan" (e239): <svg viewBox="0 0 16 16"><path d="M6 4h6v6M12 4L4 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>; 14x14px; colour var(--hx-color-text) = #0d1a26
+- icon beside "Discuss Discuss" (e242): <svg viewBox="0 0 16 16"><path d="M3 4h10v6H7l-3 2.5V10H3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>; 14x14px; colour var(--hx-color-text) = #0d1a26
 - 15px text: "Hub home redesign"
 - 12px text: "In review", "Harness · updated 20m", "2/5", "Agree the five sections — Done", "Mockups at four widths — Not ...", "Design review — Not done" and 2 more
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
 - this part (e216): 830x118px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 12px, padding 14px 16px 14px 16px
@@ -48,3 +48,6 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-color-background) = #f2efe3
 - border: var(--hx-color-info-line) = #b6c8db (board #b7c1cf)
 - background: var(--hx-color-primary-fill) = #f3c33b
+- icon: var(--hx-color-success-ink) = #0c6645
+- icon: var(--hx-color-text-muted) = #56606a (board #5a6674)
+- icon: var(--hx-color-text) = #0d1a26
