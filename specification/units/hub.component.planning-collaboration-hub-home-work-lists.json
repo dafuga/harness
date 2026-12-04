@@ -9,28 +9,46 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-item-list",
+			"reports.component.shared-primitives-atoms-html-div"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/planning-collaboration/HubHomeWorkLists.svelte"],
-		"symbols": ["HubHomeWorkLists"]
+		"symbols": ["HubHomeWorkLists", "WorkRow", "WorkPanel", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubHomeWorkLists.label",
-				"type": "string",
-				"required": false,
-				"default": "HubHomeWorkLists"
+				"name": "HubHomeWorkLists.needs",
+				"type": "WorkPanel",
+				"required": true
+			},
+			{
+				"name": "HubHomeWorkLists.blocked",
+				"type": "WorkPanel",
+				"required": true
+			},
+			{
+				"name": "HubHomeWorkLists.reminders",
+				"type": "WorkPanel",
+				"required": true
+			},
+			{
+				"name": "HubHomeWorkLists.computers",
+				"type": "WorkPanel",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeWorkLists",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "{ needs: WorkPanel; blocked: WorkPanel; reminders: WorkPanel; computers: WorkPanel; }"
 			}
 		],
 		"errors": [],
@@ -40,12 +58,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-item-list",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		}
