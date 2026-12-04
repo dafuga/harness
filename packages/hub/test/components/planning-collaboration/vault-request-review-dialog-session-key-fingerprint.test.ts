@@ -10,7 +10,14 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('VaultRequestReviewDialogSessionKeyFingerprint shows its design', () => {
-	const { body } = render(VaultRequestReviewDialogSessionKeyFingerprint, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('VaultRequestReviewDialogSessionKeyFingerprint shows its heading and fingerprint from props', () => {
+	const design = render(VaultRequestReviewDialogSessionKeyFingerprint, {
+		props: { heading: 'Session key fingerprint', fingerprint: 'SHA256:4f:9a:1c:7e:22:b0' }
+	});
+	expect(visibleText(design.body)).toBe('Session key fingerprint SHA256:4f:9a:1c:7e:22:b0');
+
+	const other = render(VaultRequestReviewDialogSessionKeyFingerprint, {
+		props: { heading: 'Device key', fingerprint: 'SHA256:aa:bb:cc:dd:ee:ff' }
+	});
+	expect(visibleText(other.body)).toBe('Device key SHA256:aa:bb:cc:dd:ee:ff');
 });

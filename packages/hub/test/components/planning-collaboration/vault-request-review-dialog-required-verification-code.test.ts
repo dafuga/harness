@@ -11,6 +11,15 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('VaultRequestReviewDialogRequiredVerificationCode shows its design', () => {
-	const { body } = render(VaultRequestReviewDialogRequiredVerificationCode, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const first = render(VaultRequestReviewDialogRequiredVerificationCode, {
+		props: { heading: 'Required verification code', inputLabel: 'One-time code' }
+	});
+	expect(visibleText(first.body)).toBe('Required verification code One-time code');
+	expect(first.body).toContain('aria-label="One-time code"');
+
+	const second = render(VaultRequestReviewDialogRequiredVerificationCode, {
+		props: { heading: 'Approval code', inputLabel: 'Verification code' }
+	});
+	expect(visibleText(second.body)).toBe('Approval code Verification code');
+	expect(second.body).toContain('aria-label="Verification code"');
 });
