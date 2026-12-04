@@ -3278,7 +3278,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.02773503,
+  "costUsd": 0.04260081,
   "inventoryMinutes": 0.09817401795000001,
   "taskBuild": {
     "plan": "output/build-plans/HubDesignsPage/run-1Yf6Zw",
@@ -3400,11 +3400,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.11902597508333371
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed c2339c27656ca015b8010bd3b80ada6e47d0c9e6",
+            "costUsd": 0.01486578,
+            "turns": 1,
+            "result": "pass",
+            "minutes": 1.4330948518500004
           }
         ],
         "module": "hub.component.shared-primitives-add-design-button",
         "registered": "38ba1648227a8e5748ea3bd57bb2a84c9e39c880",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "c2339c27656ca015b8010bd3b80ada6e47d0c9e6"
       },
       {
         "name": "Status badge",
