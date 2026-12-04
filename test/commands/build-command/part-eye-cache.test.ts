@@ -27,7 +27,8 @@ describe('the key a review is kept under', () => {
 		['another failed row', { ...pair(), rows: [...strictRows(), failed('style')] }, sonnet],
 		['a row seen differently', { ...pair(), rows: [failed('look'), strictRows()[1]] }, sonnet],
 		['another model', pair(), { ...sonnet, model: 'claude-opus-5-5' }],
-		['another effort', pair(), { ...sonnet, effort: 'medium' }]
+		['another effort', pair(), { ...sonnet, effort: 'medium' }],
+		['a reviewer that is shown the rows', pair(), { ...sonnet, rows: true }]
 	])('%s gives another key', (_name, shown, model) => {
 		expect(eyeReviewKey(shown, model)).not.toBe(eyeReviewKey(pair(), sonnet));
 	});

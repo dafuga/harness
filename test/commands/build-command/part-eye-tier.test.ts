@@ -18,10 +18,10 @@ vi.mock(
 );
 
 /** A tier-1 fail with its picture pair on disk, and a reviewer that answers one scripted reply. */
-const reviewed = (reply: unknown, rows = strictRows(), costUsd?: number) =>
+const reviewed = (reply: unknown, rows = strictRows(), more: Parameters<typeof scripted>[1] = {}) =>
 	withTempDir('part-eye-tier-', async (folder) => {
 		const report = await pictured(folder, tierOne(rows));
-		const { reviewer, calls } = scripted(reply, { costUsd });
+		const { reviewer, calls } = scripted(reply, more);
 		const outcome = await eyeTier(report, { reviewer: () => reviewer });
 		return { report, outcome, calls };
 	});
@@ -74,7 +74,7 @@ describe('which tier-1 verdicts reach the eye review', () => {
 
 describe('what the eye review decides', () => {
 	test('TOO STRICT passes the part and keeps the tier-1 rows apart from the failures', async () => {
-		const { report, outcome } = await reviewed(tooStrict, strictRows(), 0.021);
+		const { report, outcome } = await reviewed(tooStrict, strictRows(), { costUsd: 0.021 });
 		expect(outcome).toBe('too-strict');
 		expect(report).toMatchObject({ verdict: 'pass', failures: [], tolerated: strictRows() });
 		expect(report.eyeReview).toMatchObject({
@@ -88,9 +88,9 @@ describe('what the eye review decides', () => {
 		]);
 	});
 
-	test('REAL keeps the fail, narrowed to the rows the reviewer holds real', async () => {
+	test('REAL from a reviewer shown the rows is narrowed to the rows it holds real', async () => {
 		const rows = [failed('example', 'e36'), failed('style', 'e37'), failed('picture', 'p.png')];
-		const { report, outcome } = await reviewed(real(1, 3), rows);
+		const { report, outcome } = await reviewed(real(1, 3), rows, { rows: true });
 		expect(outcome).toBe('real');
 		expect(report).toMatchObject({ verdict: 'fail', failures: [rows[0], rows[2]] });
 		expect(report.tolerated).toEqual([rows[1]]);
@@ -98,8 +98,8 @@ describe('what the eye review decides', () => {
 		expect(report.notes).toEqual([expect.stringContaining('tolerated by eye review: e37')]);
 	});
 
-	test('REAL that names no row keeps every row', async () => {
-		const { report, outcome } = await reviewed(real());
+	test('REAL from a blind reviewer keeps every row, whatever it numbers', async () => {
+		const { report, outcome } = await reviewed(real(2));
 		expect(outcome).toBe('real');
 		expect(report.failures).toEqual(strictRows());
 		expect(report.tolerated).toBeUndefined();
@@ -155,7 +155,6 @@ describe('the eye review fails closed', () => {
 		['no object', 'TOO STRICT'],
 		['an unknown verdict', { ...tooStrict, verdict: 'fine' }],
 		['no reason', { verdict: 'too-strict', realRows: [] }],
-		['a row that was not asked', real(3)],
 		['too strict with real rows', { ...tooStrict, realRows: [1] }]
 	])('an unparsable answer (%s): the fail stands', async (_name, reply) => {
 		const { report, outcome } = await reviewed(reply);
@@ -211,9 +210,10 @@ describe('mock mode', () => {
 			expect(cwd).toBe(folder);
 			expect(request).toMatchObject({ model: 'claude-opus-5-5', effort: 'high' });
 			expect(request.images.map((image: Buffer) => image.readUInt32BE(16))).toEqual([42, 40]);
-			expect(request.prompt).toContain('1. [look 1440x960] e212');
+			for (const word of ['Failed rows', 'e212', 'another icon', '[look'])
+				expect(request.prompt).not.toContain(word);
 			expect(report.eyeReview).toMatchObject({ model: 'claude-opus-5-5', costUsd: 0.09 });
 			expect(report.eyeReview?.mock).toBeUndefined();
-			expect(report.failures).toEqual([strictRows()[1]]);
+			expect(report.failures).toEqual(strictRows());
 		}));
 });

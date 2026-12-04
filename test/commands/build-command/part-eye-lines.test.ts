@@ -96,7 +96,8 @@ describe('the receipt line after the eye review', () => {
 });
 
 describe('what the reviewer is told', () => {
-	const prompt = eyePrompt(strictRows());
+	const prompt = eyePrompt();
+	const shown = eyePrompt(strictRows());
 
 	test('REAL and TOO STRICT are defined in the owner’s words', () => {
 		for (const word of [
@@ -111,14 +112,23 @@ describe('what the reviewer is told', () => {
 		])
 			expect(prompt).toContain(word);
 		expect(prompt.indexOf('REAL')).toBeLessThan(prompt.indexOf('TOO STRICT'));
+		expect(shown.startsWith(prompt.split('\n').slice(0, 3).join('\n'))).toBe(true);
 	});
 
-	test('the failed rows are numbered, each with its check, expected and seen', () => {
-		expect(prompt).toContain(
+	test('it judges blind at normal viewing size: no tier-1 row is shown by default', () => {
+		for (const word of ['normal viewing size', 'Do not zoom', 'only find by enlarging'])
+			expect(prompt).toContain(word);
+		for (const word of ['Failed rows', 'e212', 'another icon', '[look', 'shared-5.png', 'tester'])
+			expect(prompt).not.toContain(word);
+	});
+
+	test('asked to, the failed rows are numbered, each with its check, expected and seen', () => {
+		expect(shown).toContain(
 			'1. [look 1440x960] e212 expected: the icon (e212) drawn as the design has it; seen: another icon'
 		);
-		expect(prompt).toContain('2. [picture 1440x960] shared-5.png expected: ');
-		expect(prompt).not.toContain('3. [');
+		expect(shown).toContain('2. [picture 1440x960] shared-5.png expected: ');
+		expect(shown).not.toContain('3. [');
+		expect(shown).toContain('normal viewing size');
 	});
 });
 

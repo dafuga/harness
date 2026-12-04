@@ -58,7 +58,7 @@ async function bundles(root: string) {
 function byRows() {
 	const seen: string[][] = [];
 	const reviewer: EyeReviewer = {
-		...{ model: 'claude-sonnet-5-5', effort: 'high' },
+		...{ model: 'claude-sonnet-5-5', effort: 'high', rows: true },
 		review: async ({ rows }) => {
 			seen.push(rows.map((row) => row.check));
 			const missing = rows.some((row) => row.check === 'example');
@@ -198,7 +198,7 @@ describe('the re-judge command', () => {
 		const build = program.commands.find((command) => command.name() === 'build')!;
 		const named = (name: string) => build.commands.find((command) => command.name() === name)!;
 		expect(named('eye-review').options.map((option) => option.long)).toEqual([
-			...['--out', '--cache', '--model', '--disputed', '--budget-usd', '--mock']
+			...['--out', '--cache', '--model', '--disputed', '--rows', '--budget-usd', '--mock']
 		]);
 		expect(named('page').options.map((option) => option.long)).toContain('--eye-model');
 		const guide = [...buildGuide.steps, ...buildGuide.rules, ...buildGuide.exampleCommands];
