@@ -3254,7 +3254,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.061001029999999984,
+  "costUsd": 0.4473625,
   "inventoryMinutes": 0.031098825700000002,
   "taskBuild": {
     "plan": "output/build-plans/HubNotificationSettingsDialog/run-uYNK9c",
@@ -3454,11 +3454,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.04439500625000001
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Declared task check failed after 4 rounds.",
+            "result": "fail",
+            "costUsd": 0.38636147,
+            "cause": "code",
+            "minutes": 13.856801877083331
           }
         ],
         "module": "hub.component.shared-primitives-quiet-hours-toggle",
         "registered": "09697b137b0aa20022a74c8c13f7aaa5ab509b7f",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "33073fa8e6678c08e0f96ef62f268619fcd8b61f"
       },
       {
         "name": "Time input",
