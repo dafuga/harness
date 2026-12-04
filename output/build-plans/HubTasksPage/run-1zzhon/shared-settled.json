@@ -1,0 +1,157 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Bordered or filled box that groups related content. Shown as the outer box around the two count tiles, the Computers entries, and the Quota entries.",
+      "usedBy": [
+        "Count tile",
+        "Computers card",
+        "Quota card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Count tile",
+      "description": "Button-role card in the Overview row. Shows a label line (for example Sessions running or Needs you), a count value (7 or 3), and a caption line below (4 Claude · 3 Codex, or Oldest waiting 2h 14m).",
+      "usedBy": [
+        "Overview counts"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Computers card",
+      "description": "Card built on the card frame. Holds the Computers heading and two device entries. Each entry shows a device name (Primary Mac, MacBook 2), a status tag (Healthy, High load), a usage meter, and a session line with a load percentage.",
+      "usedBy": [
+        "Computers panel"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Quota card",
+      "description": "Card built on the card frame. Holds the Quota heading and two quota entries, one for Claude (5 hour window) and one for Codex (weekly). Each entry shows a provider and window label, a usage meter, a left-with-reset caption, and a percentage value.",
+      "usedBy": [
+        "Quota panel"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Heading text at the top of a panel or column. Shown as the Computers and Quota panel titles and as the four task column headings (To do, In progress, Blocked, Done). Some headings have a count beside the title.",
+      "usedBy": [
+        "Computers panel",
+        "Quota panel",
+        "Task board columns"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label value pair",
+      "description": "A short text label paired with a value text, such as a count or a percentage. Shown as the label and count inside each count tile and as the provider label and percentage in each quota entry.",
+      "usedBy": [
+        "Count tile",
+        "Quota card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Tag chip",
+      "description": "Short labeled item with a fixed height of about 24px. Carries a status word (Healthy, High load, Offline, Needs you, Merged) or an identifier (Primary Mac, MacBook 2, Sol 6.2, Queued #1, PR #452, 3 need you).",
+      "usedBy": [
+        "Computers panel",
+        "Task item"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Usage meter",
+      "description": "Thin bar with a track and a fill element inside it. Shown beneath each device load line and beside each quota entry. The percentage or load text next to it is separate text and is not part of the meter.",
+      "usedBy": [
+        "Computers card",
+        "Quota card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter pill",
+      "description": "Button labeled with a project name (All projects, Harness, Notes app, Shop site) with a count shown beside the name. Lets the user filter the task board by project.",
+      "usedBy": [
+        "Project filter chips"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Search input",
+      "description": "Search field showing the Search tasks text and a 16px icon inside a box about 40px tall. Sits on the search row.",
+      "usedBy": [
+        "Task search"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Add button",
+      "description": "Button labeled New task at the right edge of the toolbar row. Starts a new task.",
+      "usedBy": [
+        "New task button"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Show more button",
+      "description": "Full-width button under a task list labeled Show 3 more (To do) or Show 9 more from this week (Done). Reveals more task items in its column.",
+      "usedBy": [
+        "Show more controls",
+        "Task board columns"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Task list",
+      "description": "Unordered list of task items inside each board column. Each column holds one list of stacked task items.",
+      "usedBy": [
+        "Task board columns"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Task item",
+      "description": "Repeated list row. Full-width button inside a list item. Shows a top line with a project name and a time or status text, a title line (for example Show the design canvas on iPhone), and a bottom line of tags such as a model name or device name. Some items also show a Needs you status tag and an answer action. Heights vary across items.",
+      "usedBy": [
+        "Task list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Agent launcher button",
+      "description": "Full-width button labeled Agents, 3 have questions. Shows the Agents text, a group of three initials avatars, a 3 have questions text, and a 16px trailing icon.",
+      "usedBy": [
+        "Agents dock"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Initials avatar",
+      "description": "32px square avatar showing two-letter initials (HC, NC, ST). Three of them form a group inside the agent launcher button.",
+      "usedBy": [
+        "Agent launcher button"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

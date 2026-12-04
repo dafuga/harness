@@ -1,0 +1,195 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Overview counts\",\"description\":\"Strip of two stat buttons near the top: Sessions running (7, with 4 Claude and 3 Codex) and Needs you (3, with oldest waiting 2h 14m).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Computers panel\",\"description\":\"Panel titled Computers listing three linked machines: Primary Mac (Healthy, 4 sessions, 62% load), MacBook 2 (High load, 3 sessions, 91% load), and Box (Offline, last seen 16:40).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Quota panel\",\"description\":\"Panel titled Quota showing remaining usage per provider: Claude 5 hour window (64% left, resets 21:10) and Codex weekly window (22% left, resets Mon).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Project filter chips\",\"description\":\"Row of project filter buttons: All projects (17), Harness (8), Notes app (5), and Shop site (4). Each chip shows its task count.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Task search\",\"description\":\"Search field with the placeholder text Search tasks and a search icon, placed in the filter row.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"New task button\",\"description\":\"Primary button labeled New task in the filter row, used to start a new task.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Task board columns\",\"description\":\"Four side-by-side task columns with headings and counts: To do (7), In progress (5), Blocked (5), and Done (14 this week). Each column holds task cards with project, status, and metadata. Blocked cards show waiting durations and Answer buttons. Done cards show merged PR labels.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Show more controls\",\"description\":\"Buttons at the bottom of columns that reveal more cards: Show 3 more in To do and Show 9 more from this week in Done.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Live status line\",\"description\":\"Status text at the bottom of the page reading Live · updated 12 seconds ago, with a small live indicator dot.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Agents dock\",\"description\":\"Floating dock at the bottom of the page labeled Agents, with three avatar initials (HC, NC, ST), a 3 have questions badge, and a chevron to open the question list.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Bordered or filled box that groups related content. Shown as the outer box around the two count tiles, the Computers entries, and the Quota entries.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Count tile\",\"description\":\"Button-role card in the Overview row. Shows a label line (for example Sessions running or Needs you), a count value (7 or 3), and a caption line below (4 Claude · 3 Codex, or Oldest waiting 2h 14m).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Computers card\",\"description\":\"Card built on the card frame. Holds the Computers heading and two device entries. Each entry shows a device name (Primary Mac, MacBook 2), a status tag (Healthy, High load), a usage meter, and a session line with a load percentage.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Quota card\",\"description\":\"Card built on the card frame. Holds the Quota heading and two quota entries, one for Claude (5 hour window) and one for Codex (weekly). Each entry shows a provider and window label, a usage meter, a left-with-reset caption, and a percentage value.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"Heading text at the top of a panel or column. Shown as the Computers and Quota panel titles and as the four task column headings (To do, In progress, Blocked, Done). Some headings have a count beside the title.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label value pair\",\"description\":\"A short text label paired with a value text, such as a count or a percentage. Shown as the label and count inside each count tile and as the provider label and percentage in each quota entry.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Tag chip\",\"description\":\"Short labeled item with a fixed height of about 24px. Carries a status word (Healthy, High load, Offline, Needs you, Merged) or an identifier (Primary Mac, MacBook 2, Sol 6.2, Queued #1, PR #452, 3 need you).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Usage meter\",\"description\":\"Thin bar with a track and a fill element inside it. Shown beneath each device load line and beside each quota entry. The percentage or load text next to it is separate text and is not part of the meter.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Filter pill\",\"description\":\"Button labeled with a project name (All projects, Harness, Notes app, Shop site) with a count shown beside the name. Lets the user filter the task board by project.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Search input\",\"description\":\"Search field showing the Search tasks text and a 16px icon inside a box about 40px tall. Sits on the search row.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Add button\",\"description\":\"Button labeled New task at the right edge of the toolbar row. Starts a new task.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Show more button\",\"description\":\"Full-width button under a task list labeled Show 3 more (To do) or Show 9 more from this week (Done). Reveals more task items in its column.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Task list\",\"description\":\"Unordered list of task items inside each board column. Each column holds one list of stacked task items.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Task item\",\"description\":\"Repeated list row. Full-width button inside a list item. Shows a top line with a project name and a time or status text, a title line (for example Show the design canvas on iPhone), and a bottom line of tags such as a model name or device name. Some items also show a Needs you status tag and an answer action. Heights vary across items.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Agent launcher button\",\"description\":\"Full-width button labeled Agents, 3 have questions. Shows the Agents text, a group of three initials avatars, a 3 have questions text, and a 16px trailing icon.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Initials avatar\",\"description\":\"32px square avatar showing two-letter initials (HC, NC, ST). Three of them form a group inside the agent launcher button.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|main||||1440x848\ne2|e1|section||Overview||1376x112\ne3|e2|button||||192x112\ne4|e3|span|||Sessions running|152x16\ne5|e3|span|||7|152x40\ne6|e3|span|||4 Claude · 3 Codex|152x24\ne7|e2|button||||192x112\ne8|e7|span|||Needs you|152x16\ne9|e7|span|||3|152x40\ne10|e7|span|||Oldest waiting 2h 14m|152x24\ne11|e2|div||||608x112\ne12|e11|span|||Computers|568x16\ne13|e11|div||||568x56\ne14|e13|div||||176x56\ne15|e14|div||||176x24\ne16|e15|span||||8x24\ne17|e16|span||||8x8\ne18|e15|span|||Primary Mac|96x24\ne19|e15|span|||Healthy|56x24\ne20|e14|div||||176x8\ne21|e20|i||||176x8\ne22|e14|span|||4 sessions · 62% load|176x16\ne23|e13|div||||176x56\ne24|e23|div||||176x24\ne25|e24|span||||8x24\ne26|e25|span||||8x8\ne27|e24|span|||MacBook 2|88x24\ne28|e24|span|||High load|64x24\ne29|e23|div||||176x8\ne30|e29|i||||176x8\ne31|e23|span|||3 sessions · 91% load|176x16\ne32|e13|div||||176x56\ne33|e32|div||||176x24\ne34|e33|span||||8x24\ne35|e34|span||||8x8\ne36|e33|span|||Box|32x24\ne37|e33|span|||Offline|48x24\ne38|e32|div||||176x8\ne39|e38|i||||176x8\ne40|e32|span|||Last seen 16:40|176x16\ne41|e2|div||||360x112\ne42|e41|span|||Quota|328x16\ne43|e41|div||||328x56\ne44|e43|div||||152x56\ne45|e44|div||||152x24\ne46|e45|span|||Claude|56x24\ne47|e45|span|||5 hour|48x24\ne48|e44|div||||152x8\ne49|e48|i||||152x8\ne50|e44|span|||left · resets 21:10|152x16\nt50|e50|text|||left · resets 21:10|112x16\ne51|e50|span|||64%|24x16\ne52|e43|div||||152x56\ne53|e52|div||||152x24\ne54|e53|span|||Codex|48x24\ne55|e53|span|||weekly|48x24\ne56|e52|div||||152x8\ne57|e56|i||||152x8\ne58|e52|span|||left · resets Mon|152x16\nt59|e58|text|||left · resets Mon|104x16\ne59|e58|span|||22%|24x16\ne60|e1|div||||1376x40\ne61|e60|button|||All projects|136x32\nt63|e61|text|||All projects|88x16\ne62|e61|span|||17|16x24\ne63|e60|button|||Harness|96x32\nt66|e63|text|||Harness|56x16\ne64|e63|span|||8|8x24\ne65|e60|button|||Notes app|112x32\nt69|e65|text|||Notes app|64x16\ne66|e65|span|||5|8x24\ne67|e60|button|||Shop site|104x32\nt72|e67|text|||Shop site|64x16\ne68|e67|span|||4|8x24\ne70|e60|div|search||Search tasks|224x40\nt75|e70|text|||Search tasks|224x40\ne71|e70|svg||||16x16\ne74|e60|button|||New task|104x40\ne75|e1|div||||1376x576\ne76|e75|section||To do||336x576\ne77|e76|h2|||To do|320x40\nt81|e77|text|||To do|40x16\ne78|e77|span||||8x8\ne79|e77|span|||7|8x24\ne80|e76|ul||||320x480\ne81|e80|li||||320x88\ne82|e81|button||||320x88\ne83|e82|span||||296x16\ne84|e83|span|||Harness|56x16\ne85|e83|span|||Queued #1|72x16\ne86|e82|span|||Show the design canvas on iPhone|296x24\ne87|e82|span||||296x24\ne88|e87|span|||Sol 6.2|56x24\ne89|e87|span|||MacBook 2|80x24\ne90|e80|li||||320x88\ne91|e90|button||||320x88\ne92|e91|span||||296x16\ne93|e92|span|||Harness|56x16\ne94|e92|span|||Queued #2|72x16\ne95|e91|span|||Search across task notes|296x24\ne96|e91|span||||296x24\ne97|e96|span|||Opus 5.5|72x24\ne98|e96|span|||Primary Mac|96x24\ne99|e80|li||||320x112\ne100|e99|button||||320x112\ne101|e100|span||||296x16\ne102|e101|span|||Notes app|72x16\ne103|e101|span|||Due today 18:00|104x16\ne104|e100|span|||Offline drafts sync when the phone reconnects|296x40\ne105|e100|span||||296x24\ne106|e105|span|||Fable 5.2|72x24\ne107|e80|li||||320x88\ne108|e107|button||||320x88\ne109|e108|span||||296x16\ne110|e109|span|||Shop site|64x16\ne111|e108|span|||Gift card balance on the checkout page|296x24\ne112|e108|span||||296x24\ne113|e112|span|||Not scheduled|88x16\ne114|e76|button|||Show 3 more|320x32\ne115|e75|section||In progress||336x576\ne116|e115|h2|||In progress|320x40\nt121|e116|text|||In progress|88x16\ne117|e116|span||||8x8\ne118|e116|span|||5|8x24\ne119|e115|ul||||320x520\ne120|e119|li||||320x88\ne121|e120|button||||320x88\ne122|e121|span||||296x16\ne123|e122|span|||Harness|56x16\ne124|e122|span|||ETA 19:40|64x16\ne125|e121|span|||Board view as the Hub home page|296x24\ne126|e121|span||||296x24\ne127|e126|span|||Fable 5.2|72x24\ne128|e126|span|||Primary Mac|88x24\ne129|e119|li||||320x88\ne130|e129|button||||320x88\ne131|e130|span||||296x16\ne132|e131|span|||Harness|56x16\ne133|e131|span|||ETA 20:15|64x16\ne134|e130|span|||Realtime inbox on iPhone|296x24\ne135|e130|span||||296x24\ne136|e135|span|||Sol 6.2|56x24\ne137|e135|span|||MacBook 2|80x24\ne138|e119|li||||320x88\ne139|e138|button||||320x88\ne140|e139|span||||296x16\ne141|e140|span|||Notes app|72x16\ne142|e140|span|||ETA 18:50|64x16\ne143|e139|span|||Notification service: delivery retries|296x24\ne144|e139|span||||296x24\ne145|e144|span|||Opus 5.5|72x24\ne146|e144|span|||Primary Mac|96x24\ne147|e119|li||||320x88\ne148|e147|button||||320x88\ne149|e148|span||||296x16\ne150|e149|span|||Shop site|64x16\ne151|e149|span|||ETA 19:05|64x16\ne152|e148|span|||Checkout tests in mock mode|296x24\ne153|e148|span||||296x24\ne154|e153|span|||Terra 6.1|72x24\ne155|e153|span|||MacBook 2|80x24\ne156|e119|li||||320x88\ne157|e156|button||||320x88\ne158|e157|span||||296x16\ne159|e158|span|||Harness|56x16\ne160|e158|span|||ETA 18:30|64x16\ne161|e157|span|||Release check for the weekly release|296x24\ne162|e157|span||||296x24\ne163|e162|span|||Sonnet 5.5|80x24\ne164|e162|span|||Primary Mac|88x24\ne165|e75|section||Blocked||336x576\ne166|e165|h2|||Blocked|320x40\nt172|e166|text|||Blocked|56x16\ne167|e166|span||||8x8\ne168|e166|span|||5|8x24\ne169|e166|span||||104x24\ne170|e169|span|||3 need you|104x24\nt177|e170|text|||3 need you|104x24\ne171|e170|span||||16x16\ne172|e165|ul||||320x520\ne173|e172|li||||320x104\ne174|e173|button||||320x104\ne175|e174|span||||296x24\ne176|e175|span|||Harness|56x16\ne177|e175|span|||waiting 2h 14m|104x16\ne178|e175|span||||104x24\ne179|e178|span|||Needs you|104x24\nt187|e179|text|||Needs you|104x24\ne180|e179|span||||16x16\ne181|e174|span|||Design canvas viewer|296x24\ne182|e174|span||||296x32\ne183|e182|span|||Which layout should it open with?|216x24\ne184|e182|span|||Answer|72x32\ne185|e172|li||||320x104\ne186|e185|button||||320x104\ne187|e186|span||||296x24\ne188|e187|span|||Notes app|72x16\ne189|e187|span|||waiting 46m|80x16\ne190|e187|span||||104x24\ne191|e190|span|||Needs you|104x24\nt200|e191|text|||Needs you|104x24\ne192|e191|span||||16x16\ne193|e186|span|||Notification service build|296x24\ne194|e186|span||||296x32\ne195|e194|span|||Approve the spec before building?|216x24\ne196|e194|span|||Answer|72x32\ne197|e172|li||||320x104\ne198|e197|button||||320x104\ne199|e198|span||||296x24\ne200|e199|span|||Shop site|64x16\ne201|e199|span|||waiting 12m|80x16\ne202|e199|span||||104x24\ne203|e202|span|||Needs you|104x24\nt213|e203|text|||Needs you|104x24\ne204|e203|span||||16x16\ne205|e198|span|||Live checkout tests|296x24\ne206|e198|span||||296x32\ne207|e206|span|||Spend up to $5 on live tests today?|216x24\ne208|e206|span|||Answer|72x32\ne209|e172|li||||320x88\ne210|e209|button||||320x88\ne211|e210|span||||296x16\ne212|e211|span|||Harness|56x16\ne213|e211|span|||since Thu|56x16\ne214|e210|span|||iPhone app update 1.8|296x24\ne215|e210|span||||296x24\ne216|e215|span||||8x8\ne217|e215|span|||Waiting on App Store review|184x24\ne218|e172|li||||320x88\ne219|e218|button||||320x88\ne220|e219|span||||296x16\ne221|e220|span|||Notes app|72x16\ne222|e220|span|||since 14:20|72x16\ne223|e219|span|||Import from the old notes export|296x24\ne224|e219|span||||296x24\ne225|e224|span||||8x8\ne226|e224|span|||Waiting on: Offline drafts sync|200x24\ne227|e75|section||Done||336x576\ne228|e227|h2|||Done|320x40\nt239|e228|text|||Done|40x16\ne229|e228|span||||8x8\ne230|e228|span|||14 this week|88x24\ne231|e227|ul||||320x480\ne232|e231|li||||320x112\ne233|e232|button||||320x112\ne234|e233|span||||296x16\ne235|e234|span|||Harness|56x16\ne236|e234|span|||16:05|32x16\ne237|e233|span|||Header quota pills show Claude and Codex|296x40\ne238|e233|span||||296x24\ne239|e238|span||||8x16\ne240|e239|span||||8x8\ne241|e238|span|||Merged|48x16\ne242|e238|span|||PR #452|56x16\ne243|e231|li||||320x88\ne244|e243|button||||320x88\ne245|e244|span||||296x16\ne246|e245|span|||Shop site|64x16\ne247|e245|span|||14:32|32x16\ne248|e244|span|||Order confirmation email|296x24\ne249|e244|span||||296x24\ne250|e249|span||||8x16\ne251|e250|span||||8x8\ne252|e249|span|||Merged|48x16\ne253|e249|span|||PR #88|48x16\ne254|e231|li||||320x88\ne255|e254|button||||320x88\ne256|e255|span||||296x16\ne257|e256|span|||Harness|56x16\ne258|e256|span|||13:10|32x16\ne259|e255|span|||Share device rows between Hub and Mac|296x24\ne260|e255|span||||296x24\ne261|e260|span||||8x16\ne262|e261|span||||8x8\ne263|e260|span|||Merged|48x16\ne264|e260|span|||PR #472|56x16\ne265|e231|li||||320x88\ne266|e265|button||||320x88\ne267|e266|span||||296x16\ne268|e267|span|||Notes app|72x16\ne269|e267|span|||11:47|32x16\ne270|e266|span|||Dark mode for the editor|296x24\ne271|e266|span||||296x24\ne272|e271|span||||8x16\ne273|e272|span||||8x8\ne274|e271|span|||Merged|48x16\ne275|e271|span|||PR #131|56x16\ne276|e231|li||||320x72\ne277|e276|button||||320x72\ne278|e277|span||||296x16\ne279|e278|span|||Harness|56x16\ne280|e278|span|||Yesterday|56x16\ne281|e277|span|||Digest delivery proof|296x24\ne282|e277|span||||296x16\ne283|e282|span||||8x8\ne284|e283|span||||8x8\ne285|e282|span|||Merged|48x8\ne286|e282|span|||PR #447|56x8\ne287|e227|button|||Show 9 more from this week|320x32\ne288|-|p|||Live · updated 12 seconds ago|216x24\nt300|e288|text|||Live · updated 12 seconds ago|200x16\ne289|e288|span||||8x8\ne290|-|button||Agents, 3 have questions|Agents|344x48\nt303|e290|text|||Agents|56x16\ne291|e290|span||||96x32\ne292|e291|span|||HC|32x32\ne293|e291|span|||NC|32x32\ne294|e291|span|||ST|32x32\ne295|e290|span|||3 have questions|152x24\nt309|e295|text|||3 have questions|152x24\ne296|e295|span||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.003631,
+    "minutes": 0.3928403781000001,
+    "usage": {
+      "input_tokens": 9180,
+      "output_tokens": 5426,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Overview counts",
+        "ids": [
+          "e3",
+          "e7"
+        ]
+      },
+      {
+        "name": "Computers panel",
+        "ids": [
+          "e11"
+        ]
+      },
+      {
+        "name": "Quota panel",
+        "ids": [
+          "e41"
+        ]
+      },
+      {
+        "name": "Project filter chips",
+        "ids": [
+          "e61",
+          "e63",
+          "e65",
+          "e67"
+        ]
+      },
+      {
+        "name": "Task search",
+        "ids": [
+          "e70"
+        ]
+      },
+      {
+        "name": "New task button",
+        "ids": [
+          "e74"
+        ]
+      },
+      {
+        "name": "Task board columns",
+        "ids": [
+          "e75"
+        ]
+      },
+      {
+        "name": "Show more controls",
+        "ids": [
+          "e114",
+          "e287"
+        ],
+        "separate": true
+      },
+      {
+        "name": "Live status line",
+        "ids": [
+          "e288"
+        ]
+      },
+      {
+        "name": "Agents dock",
+        "ids": [
+          "e290"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e11"
+        ]
+      },
+      {
+        "name": "Count tile",
+        "ids": [
+          "e3"
+        ]
+      },
+      {
+        "name": "Computers card",
+        "ids": [
+          "e11"
+        ]
+      },
+      {
+        "name": "Quota card",
+        "ids": [
+          "e41"
+        ]
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e77"
+        ]
+      },
+      {
+        "name": "Label value pair",
+        "ids": [
+          "e4",
+          "e5"
+        ]
+      },
+      {
+        "name": "Tag chip",
+        "ids": [
+          "e19"
+        ]
+      },
+      {
+        "name": "Usage meter",
+        "ids": [
+          "e20",
+          "e21"
+        ]
+      },
+      {
+        "name": "Filter pill",
+        "ids": [
+          "e61"
+        ]
+      },
+      {
+        "name": "Search input",
+        "ids": [
+          "e70"
+        ]
+      },
+      {
+        "name": "Add button",
+        "ids": [
+          "e74"
+        ]
+      },
+      {
+        "name": "Show more button",
+        "ids": [
+          "e114"
+        ]
+      },
+      {
+        "name": "Task list",
+        "ids": [
+          "e80"
+        ]
+      },
+      {
+        "name": "Task item",
+        "ids": [
+          "e82"
+        ]
+      },
+      {
+        "name": "Agent launcher button",
+        "ids": [
+          "e290"
+        ]
+      },
+      {
+        "name": "Initials avatar",
+        "ids": [
+          "e292"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
