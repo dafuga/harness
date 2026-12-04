@@ -3420,7 +3420,8 @@
         "module": "hub.component.shared-primitives-text-input",
         "registered": "0b17c570ba2f14471805485e2f9f13f6f739a3e8",
         "scaffold": "atomic",
-        "checkpoint": "2766a9b429769004e25b5b4871f4cb5974131855"
+        "checkpoint": "2766a9b429769004e25b5b4871f4cb5974131855",
+        "landed": "fecbdac6fb5b1ce3b7413cb653736c01e83a0473"
       },
       {
         "name": "Primary action button",
