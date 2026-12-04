@@ -32,6 +32,7 @@
 			"examples",
 			"Sidebar.navIcon",
 			"Sidebar.vaultNavIcon",
+			"Sidebar.reviewNavIcon",
 			"Sidebar.navLink",
 			"SidebarItem"
 		]
@@ -119,6 +120,24 @@
 				"outputs": [
 					{
 						"name": "Sidebar.vaultNavIcon",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "Sidebar.reviewNavIcon",
+				"inputs": [
+					{
+						"name": "Sidebar.reviewNavIcon.index",
+						"type": "number | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "Sidebar.reviewNavIcon",
 						"type": "markup"
 					}
 				],
