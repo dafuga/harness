@@ -61,11 +61,11 @@ describe('handing a failed part to the failure doctor', () => {
 		const sent = await handOffPart(request, { env, call: async (args) => void calls.push(args) });
 		expect(sent.doctor).toBe('4rmvc7hszr');
 		expect(sent.evidence).toBe(join(root, 'evidence', 'zv81my49pj', 'shared-1'));
-		expect((await readdir(sent.evidence!)).sort()).toEqual([
+		expect((await readdir(sent.evidence)).sort()).toEqual([
 			...['brief.md', 'built.png', 'contract.json', 'design.png'],
 			...['failure.json', 'verdict.json', 'worker.diff']
 		]);
-		const read = (name: string) => readFile(join(sent.evidence!, name), 'utf8');
+		const read = (name: string) => readFile(join(sent.evidence, name), 'utf8');
 		expect(await read('worker.diff')).toContain('+<span>haiku</span>');
 		expect(await read('brief.md')).toBe('Build the Pill.');
 		expect(JSON.parse(await read('failure.json'))).toMatchObject({
