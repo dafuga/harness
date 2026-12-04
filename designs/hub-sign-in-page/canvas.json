@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubSignInPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Sign in: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Sign in: phone"
+		}
+	]
+}
