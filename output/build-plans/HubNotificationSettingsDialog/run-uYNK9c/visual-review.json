@@ -1,0 +1,295 @@
+[
+  {
+    "name": "HubNotificationSettingsDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop is the full screenshot showing the sidebar, dashboard, and the notifications dialog with heading, intro, quiet hours group, status line, and footer buttons. Nothing of the page is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "aaf6b6a0ec1a2970045d8741197fbfc9fe9c50a79007946757dc45478c4b2abf",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e3.",
+    "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e190"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+    "sha256": "f086e981bf599921ad2010f898df81cfb6e7d4f876e02f33f75c045d319a5f80"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e191"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e191.",
+    "sha256": "19baf0a1c9ee11bdf0995c01c3a6d837cbccc682b68b0fcf54e88758a1a045b9"
+  },
+  {
+    "name": "Intro description",
+    "image": "main-0.png",
+    "elementIds": [
+      "e198"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete two-line paragraph, from 'One notification covers' to 'while any stays open.' with nothing cut off or extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9a8081168a2f91e4ef656d18f3e22aae853ae87023ce0147b8fefdc337f74433",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Quiet hours",
+    "image": "main-1.png",
+    "elementIds": [
+      "e199"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole group: the bordered card, the checked 'Quiet hours (Lisbon time)' checkbox, and both From and Until time fields.",
+    "model": "claude-haiku-5-5",
+    "sha256": "398cee1a05c7901b04b9488b4fc31e461e1cae950413590846d1f9a6e4cebc42",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Quiet hours time field",
+    "image": "main-2.png",
+    "elementIds": [
+      "e205"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete From field: required-marked label, the 22:00 value, and the trailing clock icon inside the bordered input, with only a small margin.",
+    "model": "claude-haiku-5-5",
+    "sha256": "bcb5df40111dcaf609638b9d022db039a76fbde500289cd752f568bc877cdd2e",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Last delivery status",
+    "image": "main-3.png",
+    "elementIds": [
+      "e219"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full status line with its leading send icon and the complete wording inside the shaded box.",
+    "model": "claude-haiku-5-5",
+    "sha256": "918889d5fe3c052caea33c24b2349213d867b375e828ff2da5c441cd82d0b991",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Turn off on this device action",
+    "image": "main-4.png",
+    "elementIds": [
+      "e225"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole bordered button with its icon and the full 'Turn off on this device' span, with no cut-off text. The icon is on the leading side, but the layout word in the description is not grounds for rejection.",
+    "model": "claude-haiku-5-5",
+    "sha256": "eeefff1add94d34d4fe5c381c9c9c4c9248b3b65af176271c553ad5434858506",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Save action",
+    "image": "main-5.png",
+    "elementIds": [
+      "e232"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete primary Save button with its 'Save' label fully inside the rounded edges.",
+    "model": "claude-haiku-5-5",
+    "sha256": "518b98191c0390fc5c12e947b8f939692c61f5d3abfe45455514765660589cbf",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e199"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one complete bordered box holding the quiet hours settings, with all four edges visible and its contents inside. The generic frame need not also show the delivery status box.",
+    "model": "claude-haiku-5-5",
+    "sha256": "398cee1a05c7901b04b9488b4fc31e461e1cae950413590846d1f9a6e4cebc42",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Quiet hours card",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e199"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole quiet hours card: the checkbox heading, the From and Until labels, both time fields and the card border. Nothing belonging to the card is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "398cee1a05c7901b04b9488b4fc31e461e1cae950413590846d1f9a6e4cebc42",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Delivery status card",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e219"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete status box with its leading icon and the full status text line inside the rounded border. No part of the card is missing.",
+    "model": "claude-haiku-5-5",
+    "sha256": "918889d5fe3c052caea33c24b2349213d867b375e828ff2da5c441cd82d0b991",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Quiet hours settings list",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e200",
+      "e204"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the checkbox toggle row with its label and the From/Until time range row with both value boxes, all within the crop.",
+    "model": "claude-haiku-5-5",
+    "sha256": "0041e33df11052d6821c90448b3fe69b5b586d0a9c5980ea5de11288ac779783",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Settings row",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e200"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the single toggle row: the checkbox and the 'Quiet hours (Lisbon time)' label, with nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "cfedf8ba4c20fc7b57deb6a3d493ffe6d4bbac49b3ba8f63660a3fae566e4149",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Quiet hours toggle",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e201"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole checkbox with its check icon at magnified size, with a small margin around the box.",
+    "model": "claude-haiku-5-5",
+    "sha256": "054e7d3fde4f29713e67cd0e6ad1c14c86574444a1c785f4540865b8409c29c0",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Label value pair",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e205"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the From label with its asterisk, the 22:00 value box with its clock icon, and the full rounded box border.",
+    "model": "claude-haiku-5-5",
+    "sha256": "bcb5df40111dcaf609638b9d022db039a76fbde500289cd752f568bc877cdd2e",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Time input",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e208"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full 22:00 value box with its trailing clock icon and all four borders visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7b8f3aa474b085393a9e90db6271c3640f4e944483b890dddcf62e154e927d80",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Turn off button",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e225"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full 200x40 text button with its border, the 16x16 bell-off icon, and the whole 'Turn off on this device' label, with only small margin around it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "eeefff1add94d34d4fe5c381c9c9c4c9248b3b65af176271c553ad5434858506",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Save button",
+    "image": "shared-9.png",
+    "elementIds": [
+      "e232"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole brown 'Save' button with its rounded edges and the complete 'Save' label, with no other content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "518b98191c0390fc5c12e947b8f939692c61f5d3abfe45455514765660589cbf",
+    "priorFailures": [],
+    "retries": []
+  }
+]

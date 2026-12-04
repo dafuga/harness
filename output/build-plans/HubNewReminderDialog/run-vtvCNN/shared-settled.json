@@ -1,0 +1,81 @@
+{
+  "components": [
+    {
+      "name": "Text input",
+      "description": "Input field, about 40px tall, with its visible label paired to it. Used for the reminder title (424 wide) and for the date and optional time entries (each 208 wide). No other visible styling is specified in the inventory.",
+      "usedBy": [
+        "Reminder title field",
+        "Date and time fields"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Area option button",
+      "description": "One of two buttons in the Area group, labeled Work and Personal, each about 208x40. Both share the same size and sit in a group.",
+      "usedBy": [
+        "Area selector"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Plain heading text, about 16px tall, that names a group of fields: Area above the area options and When above the date and time fields.",
+      "usedBy": [
+        "Area selector",
+        "Date and time fields"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Form field list",
+      "description": "Vertical list of label and control rows in the dialog body, holding the reminder title, the area options, and the when date and time group.",
+      "usedBy": [
+        "HubNewReminderDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Labeled form row",
+      "description": "Repeated row that pairs a field label or section heading with its control, such as the Reminder title input, the Area option group, or the Date and Time inputs.",
+      "usedBy": [
+        "Reminder title field",
+        "Area selector",
+        "Date and time fields"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Date and time list",
+      "description": "Group of two label and input rows, Date and Time (optional), placed within the When section.",
+      "usedBy": [
+        "Date and time fields"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Cancel button",
+      "description": "Button labeled Cancel, about 88x40, in the form action row.",
+      "usedBy": [
+        "Form actions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Add reminder button",
+      "description": "Button labeled Add reminder, about 128x40, in the form action row.",
+      "usedBy": [
+        "Form actions"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubNewReminderDialog",
+  "decision": "approved",
+  "approvalItem": "f6tw28d2fc",
+  "revision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+  "artboards": [
+    {
+      "name": "New reminder dialog: desktop",
+      "path": "designs/hub-new-reminder-dialog/Desktop.html",
+      "blob": "50e718f03bed2bc967fe5aa787503422a9ddf10b"
+    },
+    {
+      "name": "New reminder: phone sheet",
+      "path": "designs/hub-new-reminder-dialog/Phone.html",
+      "blob": "e6f1fcb3b646db1f85afdda05a87035e1315d05a"
+    }
+  ],
+  "library": []
+}

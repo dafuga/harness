@@ -1,0 +1,38 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Labeled form row\",\"description\":\"Repeated row that pairs a field label or section heading with its control, such as the Reminder title input, the Area option group, or the Date and Time inputs.\",\"priorIds\":[\"e243\"],\"failed\":[\"unrelated: Labeled form row has the same picture as Text input: each part must picture its own element.\"]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne240|-|div|dialog|||480x408\ne241|e240|h2|||New reminder|424x32\ne242|e240|div||||424x248\ne243|e242|div||||424x64\ne244|e243|label|||Reminder|424x16\ne245|e243|input||||424x40\ne246|e242|div||||424x64\ne247|e246|div|||Area|424x16\ne248|e246|div|group|||424x40\ne249|e248|button|||Work|208x40\ne250|e248|button|||Personal|208x40\ne251|e242|div||||424x88\ne252|e251|div|||When|424x16\ne253|e251|div|group|||424x64\ne254|e253|div||||208x64\ne255|e254|label|||Date|208x16\ne256|e254|input||||208x40\ne257|e253|div||||208x64\ne258|e257|label|||Time (optional)|208x16\ne259|e257|input||||208x40\ne260|e240|div||||424x40\ne261|e260|button|||Cancel|88x40\ne262|e260|button|||Add reminder|128x40",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0005211,
+    "minutes": 1.6448318708333343,
+    "usage": {
+      "input_tokens": 2276,
+      "output_tokens": 587,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Labeled form row",
+        "ids": [
+          "e246"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}
