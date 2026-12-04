@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "CatalogPage",
+  "decision": "approved",
+  "approvalItem": "ph8hz14xxm",
+  "revision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+  "artboards": [
+    {
+      "name": "Catalog: Components desktop",
+      "path": "designs/catalog-page/Desktop.html",
+      "blob": "eb6efbbd04c03238b3bc2bce16292105bbfb40f0"
+    },
+    {
+      "name": "Components catalog: phone",
+      "path": "designs/catalog-page/Phone.html",
+      "blob": "fa06a01f4de93c69c11ce77a861fc72f1af017ec"
+    }
+  ],
+  "library": []
+}

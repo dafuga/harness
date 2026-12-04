@@ -1,0 +1,43 @@
+{
+  "inputs": {
+    "prompt": "Step 2. Identify the main page-specific content sections using ONLY elements present in the inventory below. One section per contiguous group. Group repeated instances. Exclude the root, shared controls, and anything inside the shared layout components (never create a section for sidebar nav or a dialog/page header that is already in Layout components; top-bar elements ARE ordinary page content).\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for FilterDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne91|-|div|dialog|||560x464\ne97|e91|div||||560x328\ne98|e97|div||||512x48\ne99|e98|span|||Changed only|512x48\ne100|e98|span|switch|||40x24\ne101|e100|span||||40x24\ne102|e97|div||||512x64\ne103|e102|span|||Verification|512x16\ne104|e102|div||||512x40\ne105|e104|span|||All verification|512x40\ne106|e104|svg||||16x16\ne108|e97|div||||512x64\ne109|e108|span|||Planning|512x16\ne110|e108|div||||512x40\ne111|e110|span|||All planning|512x40\ne112|e110|svg||||16x16\ne114|e97|div||||512x64\ne115|e114|span|||Order|512x16\ne116|e114|div||||512x40\ne117|e116|span|||Name|512x40\ne118|e116|svg||||16x16\ne120|e91|footer||||560x72\ne121|e120|button|||Reset filters|120x40\ne122|e120|button|||Done|72x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Filters: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|section|dialog|||392x640\\ne2|e1|div||||392x24\\ne3|e2|span||||40x8\\ne4|e1|header||||392x56\\ne5|e4|h1|||Filters|64x32\\ne6|e4|button||Close||48x48\\ne7|e6|svg||||24x24\\ne9|e1|div||||360x256\\ne10|e9|button|switch|||360x64\\ne11|e10|span|||Changed only|104x24\\ne12|e10|span||||48x32\\ne13|e9|button||||360x64\\ne14|e13|span||||112x40\\ne15|e14|span|||Verification|112x16\\ne16|e14|span|||All verification|112x24\\ne17|e13|svg||||24x24\\ne19|e9|button||||360x64\\ne20|e19|span||||88x40\\ne21|e20|span|||Planning|88x16\\ne22|e20|span|||All planning|88x24\\ne23|e19|svg||||24x24\\ne25|e9|button||||360x64\\ne26|e25|span||||48x40\\ne27|e26|span|||Order|48x16\\ne28|e26|span|||Name|48x24\\ne29|e25|svg||||24x24\\ne31|e1|footer||||392x96\\ne32|e31|button|||Reset filters|176x48\\ne33|e31|button|||Done|176x48\"}]\n[{\"name\":\"Filter state store\",\"description\":\"Holds the applied and draft values for the changed-only switch, verification filter, planning filter and order, with their default values and per-field setters.\",\"usedBy\":[\"FilterDialog changed-only switch\",\"FilterDialog verification select\",\"FilterDialog planning select\",\"FilterDialog order select\",\"Filter dialog controller\"],\"repoPath\":\"NEW\",\"status\":\"new\"},{\"name\":\"Filter and sort helper\",\"description\":\"Pure function that applies the changed-only, verification and planning filters and then orders the list by name.\",\"usedBy\":[\"Filter dialog controller (Done)\",\"Filtered list shown on the page\"],\"repoPath\":\"NEW\",\"status\":\"new\"},{\"name\":\"Reset filters action\",\"description\":\"Restores every filter field and the order to its default value in the filter state store.\",\"usedBy\":[\"FilterDialog Reset filters button\"],\"repoPath\":\"NEW\",\"status\":\"new\"},{\"name\":\"Filter dialog controller\",\"description\":\"Controls opening and closing the dialog, commits the draft filters on Done, discards draft changes on Close, and hands the applied result to the page.\",\"usedBy\":[\"FilterDialog Done button\",\"FilterDialog Close button\",\"Filter state store\",\"Filter and sort helper\"],\"repoPath\":\"NEW\",\"status\":\"new\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "main",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0014843,
+    "minutes": 0.21068573888333333,
+    "usage": {
+      "input_tokens": 2863,
+      "output_tokens": 2396,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "sections": [
+      {
+        "name": "Changed-only switch row",
+        "description": "A single 512x48 row with the visible label \"Changed only\" and an on/off switch (40x24) that sets the changed-only filter. Inventory e98 to e101."
+      },
+      {
+        "name": "Filter select rows",
+        "description": "Three stacked 512x64 rows, one each for Verification, Planning, and Order, grouped as one repeated section. Each row has a visible label (16px high) above a 512x40 selector that shows its current value (\"All verification\", \"All planning\", \"Name\") with a 16x16 icon. Inventory e102 to e104, e108 to e110, and e114 to e116."
+      },
+      {
+        "name": "Filter actions footer",
+        "description": "A 560x72 footer with two buttons: \"Reset filters\" (120x40), which restores the filter defaults, and \"Done\" (72x40), which applies the draft filters. Inventory e120 to e122."
+      }
+    ]
+  },
+  "validation": "passed"
+}

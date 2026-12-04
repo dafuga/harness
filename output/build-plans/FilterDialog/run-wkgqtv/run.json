@@ -1,0 +1,1312 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "FilterDialog",
+    "designRevision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+    "approvalItem": "n80eknkkfs",
+    "imageFolder": "output/build-plans/FilterDialog/run-wkgqtv",
+    "pictures": [
+      {
+        "name": "FilterDialog",
+        "file": "artboard-0.png",
+        "sha256": "e804b52aa0e524c588388e6201a8a07cf7aca1b0bed61063b08acc45bda140c7",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "d78caa876300ff81471c99b972b5d522affc949f50ce3baeac36eb0a5ebe6eaf",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "42f2b6fd25194e3d08168ee028fd17e31bfa0f84daa7bdf10f50db5492ceecc6",
+        "width": 560,
+        "height": 466,
+        "x": 440,
+        "y": 217
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "60d41997d2f4ccc1984b21bfce4df0d9ee6f13218f5344cac0929b82c131c44a",
+        "width": 558,
+        "height": 71,
+        "x": 441,
+        "y": 218
+      },
+      {
+        "name": "Changed-only switch row",
+        "file": "main-0.png",
+        "sha256": "0f9d6732e6716d9541b31a4bb52307172723fc3d8c4790dee30c4d1c65f865cd",
+        "width": 518,
+        "height": 57,
+        "x": 461,
+        "y": 286
+      },
+      {
+        "name": "Filter select rows",
+        "file": "main-1.png",
+        "sha256": "88ed54ed1981a1ee137a36a2daf1b2873ca2822322fcc421334ee4eaeb72206b",
+        "width": 518,
+        "height": 237,
+        "x": 461,
+        "y": 352
+      },
+      {
+        "name": "Filter actions footer",
+        "file": "main-2.png",
+        "sha256": "e1cc2758fb5fb885faf9c9acb8d7d86365d61ed0821920c8933e54fe59254b57",
+        "width": 558,
+        "height": 78,
+        "x": 441,
+        "y": 604
+      },
+      {
+        "name": "Filter settings list",
+        "file": "shared-0.png",
+        "sha256": "88ed54ed1981a1ee137a36a2daf1b2873ca2822322fcc421334ee4eaeb72206b",
+        "width": 518,
+        "height": 237,
+        "x": 461,
+        "y": 352
+      },
+      {
+        "name": "Filter setting row",
+        "file": "shared-1.png",
+        "sha256": "8f036ae02f91143ccb2fcba9185f61d2bce0d187360283010386194a0166481a",
+        "width": 518,
+        "height": 73,
+        "x": 461,
+        "y": 434
+      },
+      {
+        "name": "Filter select control",
+        "file": "shared-2.png",
+        "sha256": "0aab338919d1e3236c5815f6e4729a3b9002b2164224c92136fc6146fc538156",
+        "width": 518,
+        "height": 51,
+        "x": 461,
+        "y": 374
+      },
+      {
+        "name": "Filter label value pair",
+        "file": "shared-3.png",
+        "sha256": "b9aa8e27937c56ece7b2711b39fade9f97137506fb0284cbdfc32cd625d3d618",
+        "width": 518,
+        "height": 73,
+        "x": 461,
+        "y": 352
+      },
+      {
+        "name": "Changed-only toggle",
+        "file": "shared-4.png",
+        "sha256": "7b67e77c5ce2cd628f9071c353290e9b2f090f2277dbcd037eb1d101720a08be",
+        "width": 48,
+        "height": 31,
+        "x": 916,
+        "y": 299
+      },
+      {
+        "name": "Close icon button",
+        "file": "shared-5.png",
+        "sha256": "6d451d31336df099fa468aedfb1e8934b0705ff7afa7fd7710638058f2e33f5c",
+        "width": 40,
+        "height": 41,
+        "x": 939,
+        "y": 234
+      },
+      {
+        "name": "Reset filters button",
+        "file": "shared-6.png",
+        "sha256": "8f1f57bfffa2b80351e28df6ad4ec0a48b09b77f9141c375486496e11797a69c",
+        "width": 128,
+        "height": 49,
+        "x": 461,
+        "y": 621
+      },
+      {
+        "name": "Done button",
+        "file": "shared-7.png",
+        "sha256": "4f5ec12e05c333b649fad9cc2870cf7fec126ac80064f926e7a90c79423de1d2",
+        "width": 82,
+        "height": 49,
+        "x": 897,
+        "y": 621
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0016887,
+          "minutes": 0.20857012778333334,
+          "usage": {
+            "input_tokens": 5832,
+            "output_tokens": 2211,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0014843,
+          "minutes": 0.21068573888333333,
+          "usage": {
+            "input_tokens": 2863,
+            "output_tokens": 2396,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0023946,
+          "minutes": 0.3225391708333333,
+          "usage": {
+            "input_tokens": 2931,
+            "output_tokens": 4203,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0031877,
+          "minutes": 0.4325622743,
+          "usage": {
+            "input_tokens": 3147,
+            "output_tokens": 5746,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0020658,
+          "minutes": 0.2813588743,
+          "usage": {
+            "input_tokens": 3223,
+            "output_tokens": 3487,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 3,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.012774,
+          "minutes": 0.5821437458333332,
+          "usage": {
+            "input_tokens": 3202,
+            "output_tokens": 637,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0004098,
+          "minutes": 0.9882870972333333,
+          "usage": {
+            "input_tokens": 2408,
+            "output_tokens": 338,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008841,
+          "minutes": 1.0676261291666667,
+          "usage": {
+            "input_tokens": 2871,
+            "output_tokens": 1194,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012946000000000001,
+          "minutes": 1.1642836208333331,
+          "usage": {
+            "input_tokens": 3911,
+            "output_tokens": 1807,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011285,
+          "minutes": 1.2746781632,
+          "usage": {
+            "input_tokens": 2375,
+            "output_tokens": 1782,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.00040780000000000005,
+          "minutes": 1.343279052083334,
+          "usage": {
+            "input_tokens": 2193,
+            "output_tokens": 377,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.007844,
+          "minutes": 1.1676626604166667,
+          "usage": {
+            "input_tokens": 2357,
+            "output_tokens": 313,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-2-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.006886,
+          "minutes": 0.9646313597166668,
+          "usage": {
+            "input_tokens": 2318,
+            "output_tokens": 225,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.0216,
+          "minutes": 1.128151919433333,
+          "usage": {
+            "input_tokens": 2390,
+            "output_tokens": 602,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-3-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.011084,
+          "minutes": 0.5891553645833337,
+          "usage": {
+            "input_tokens": 2176,
+            "output_tokens": 119,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 11.725615298600001,
+      "costUsd": 0.07513389999999999,
+      "artboard": "designs/filter-dialog/Desktop.html",
+      "artboardBlob": "3e219dac79998359ffdfe539b1907cf9e9c21e6b"
+    },
+    "main": [
+      {
+        "name": "FilterDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Changed-only switch row",
+        "description": "A single 512x48 row with the visible label \"Changed only\" and an on/off switch (40x24) that sets the changed-only filter. Inventory e98 to e101.",
+        "usedBy": [
+          "FilterDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Filter select rows",
+        "description": "Three stacked 512x64 rows, one each for Verification, Planning, and Order, grouped as one repeated section. Each row has a visible label (16px high) above a 512x40 selector that shows its current value (\"All verification\", \"All planning\", \"Name\") with a 16x16 icon. Inventory e102 to e104, e108 to e110, and e114 to e116.",
+        "usedBy": [
+          "FilterDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Filter actions footer",
+        "description": "A 560x72 footer with two buttons: \"Reset filters\" (120x40), which restores the filter defaults, and \"Done\" (72x40), which applies the draft filters. Inventory e120 to e122.",
+        "usedBy": [
+          "FilterDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Filter settings list",
+        "description": "Settings list of label and control rows in the FilterDialog body, holding three filter rows: Verification, Planning, and Order.",
+        "usedBy": [
+          "Filter select rows"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Filter setting row",
+        "description": "Repeated row in the filter settings list. Each instance pairs a filter label (Verification, Planning, Order) with a select control showing its current value.",
+        "usedBy": [
+          "Filter select rows"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Filter select control",
+        "description": "Dropdown-style field inside each filter setting row. It shows the current selection (All verification, All planning, Name) and has a small arrow icon. It is a select trigger, not a text input.",
+        "usedBy": [
+          "Filter setting row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Filter label value pair",
+        "description": "Label and value pair inside each filter setting row. The label text (Verification, Planning, Order) names the filter, and the value text (All verification, All planning, Name) shows its current selection.",
+        "usedBy": [
+          "Filter setting row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Changed-only toggle",
+        "description": "On/off switch with role switch, labeled Changed only. It shows a track and a knob, and it sits in the changed-only row of the dialog.",
+        "usedBy": [
+          "Changed-only switch row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only button with accessible label Close. It shows a close (X) glyph and sits in the dialog's top bar.",
+        "usedBy": [
+          "FilterDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Reset filters button",
+        "description": "Text button labeled Reset filters in the actions footer.",
+        "usedBy": [
+          "Filter actions footer"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Done button",
+        "description": "Text button labeled Done in the actions footer.",
+        "usedBy": [
+          "Filter actions footer"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Filter state store",
+        "description": "Holds the applied and draft values for the changed-only switch, verification filter, planning filter and order, with their default values and per-field setters.",
+        "usedBy": [
+          "FilterDialog changed-only switch",
+          "FilterDialog verification select",
+          "FilterDialog planning select",
+          "FilterDialog order select",
+          "Filter dialog controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Filter and sort helper",
+        "description": "Pure function that applies the changed-only, verification and planning filters and then orders the list by name.",
+        "usedBy": [
+          "Filter dialog controller (Done)",
+          "Filtered list shown on the page"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Reset filters action",
+        "description": "Restores every filter field and the order to its default value in the filter state store.",
+        "usedBy": [
+          "FilterDialog Reset filters button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Filter dialog controller",
+        "description": "Controls opening and closing the dialog, commits the draft filters on Done, discards draft changes on Close, and hands the applied result to the page.",
+        "usedBy": [
+          "FilterDialog Done button",
+          "FilterDialog Close button",
+          "Filter state store",
+          "Filter and sort helper"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "FilterDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/filter-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 900
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "FilterDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e91",
+        "rect": {
+          "x": 440,
+          "y": 217,
+          "width": 560,
+          "height": 466
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/filter-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 440,
+          "y": 285,
+          "width": 560,
+          "height": 398
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "FilterDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e92",
+        "rect": {
+          "x": 441,
+          "y": 218,
+          "width": 558,
+          "height": 67
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/filter-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "FilterDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full primary page: sidebar, Components table, and the Filters dialog with its header, Changed only switch, three filter selectors, and the Reset filters and Done footer. Nothing of the page is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e804b52aa0e524c588388e6201a8a07cf7aca1b0bed61063b08acc45bda140c7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "d78caa876300ff81471c99b972b5d522affc949f50ce3baeac36eb0a5ebe6eaf"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e91"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e91.",
+        "sha256": "42f2b6fd25194e3d08168ee028fd17e31bfa0f84daa7bdf10f50db5492ceecc6"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e92"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e92.",
+        "sha256": "60d41997d2f4ccc1984b21bfce4df0d9ee6f13218f5344cac0929b82c131c44a"
+      },
+      {
+        "name": "Changed-only switch row",
+        "image": "main-0.png",
+        "elementIds": [
+          "e98"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole 'Changed only' row with its label and the off-state switch on the right, with no part cut off and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0f9d6732e6716d9541b31a4bb52307172723fc3d8c4790dee30c4d1c65f865cd",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter select rows",
+        "image": "main-1.png",
+        "elementIds": [
+          "e102",
+          "e108",
+          "e114"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all three stacked rows: Verification, Planning, and Order, each with its label above a selector showing 'All verification', 'All planning', and 'Name' with a chevron icon. No row is cut off and no other part is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "88ed54ed1981a1ee137a36a2daf1b2873ca2822322fcc421334ee4eaeb72206b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter actions footer",
+        "image": "main-2.png",
+        "elementIds": [
+          "e120"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the footer's top border with the 'Reset filters' outlined button on the left and the filled 'Done' button on the right. Both buttons are complete, and nothing beside the footer is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e1cc2758fb5fb885faf9c9acb8d7d86365d61ed0821920c8933e54fe59254b57",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter settings list",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e102",
+          "e108",
+          "e114"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the three filter rows, Verification, Planning, and Order, each with its label and selector. All three are complete and no other part of the dialog is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "88ed54ed1981a1ee137a36a2daf1b2873ca2822322fcc421334ee4eaeb72206b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter setting row",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e108"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Shows one complete instance: the 'Planning' label above a full select control reading 'All planning' with its chevron. Nothing else is included.",
+        "model": "claude-opus-5-5",
+        "sha256": "8f036ae02f91143ccb2fcba9185f61d2bce0d187360283010386194a0166481a",
+        "priorFailures": [
+          "unrelated: Filter setting row has the same picture as Filter label value pair: pick a container showing multiple items instead of a single item.",
+          "unrelated: Filter setting row has the same picture as Filter settings list: each part must picture its own element."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Filter select control",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e104"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete select trigger with the All verification value and the arrow icon.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0aab338919d1e3236c5815f6e4729a3b9002b2164224c92136fc6146fc538156",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter label value pair",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e103",
+          "e105"
+        ],
+        "separate": true,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows the full label 'Verification' above the complete value field 'All verification' with its chevron. Both spans are whole, and nothing from neighbouring filter rows appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b9aa8e27937c56ece7b2711b39fade9f97137506fb0284cbdfc32cd625d3d618",
+        "priorFailures": [
+          "extra: Shows the Verification label and the select box with its border and arrow icon; the arrow belongs to the select control, not to the label and value spans."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Changed-only toggle",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e100"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full switch track with rounded ends and the knob in the off position, enlarged 5 times.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7b67e77c5ce2cd628f9071c353290e9b2f090f2277dbcd037eb1d101720a08be",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Close icon button",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e94"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete close X glyph with surrounding margin, enlarged 4 times.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6d451d31336df099fa468aedfb1e8934b0705ff7afa7fd7710638058f2e33f5c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Reset filters button",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e121"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full outlined button with its rounded border and the complete label 'Reset filters', with only free space around it and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8f1f57bfffa2b80351e28df6ad4ec0a48b09b77f9141c375486496e11797a69c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Done button",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e122"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole filled brown button with its rounded edges and the complete label 'Done', with only free space around it and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4f5ec12e05c333b649fad9cc2870cf7fec126ac80064f926e7a90c79423de1d2",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 15,
+    "layout": 3,
+    "main": 4,
+    "shared": 8,
+    "behaviors": 4,
+    "chargedAttempts": 15
+  },
+  "inputs": {
+    "manifest": "designs/pages/FilterDialog.json",
+    "artboards": [
+      {
+        "name": "Filters dialog over Components: desktop",
+        "path": "designs/filter-dialog/Desktop.html",
+        "blob": "3e219dac79998359ffdfe539b1907cf9e9c21e6b"
+      },
+      {
+        "name": "Filters: phone",
+        "path": "designs/filter-dialog/Phone.html",
+        "blob": "949dc0ebb25cc5d41aedeb221000cbb3ec63a445"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Filter state store",
+          "description": "Holds the applied and draft values for the changed-only switch, verification filter, planning filter and order, with their default values and per-field setters.",
+          "usedBy": [
+            "FilterDialog changed-only switch",
+            "FilterDialog verification select",
+            "FilterDialog planning select",
+            "FilterDialog order select",
+            "Filter dialog controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Filter and sort helper",
+          "description": "Pure function that applies the changed-only, verification and planning filters and then orders the list by name.",
+          "usedBy": [
+            "Filter dialog controller (Done)",
+            "Filtered list shown on the page"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Reset filters action",
+          "description": "Restores every filter field and the order to its default value in the filter state store.",
+          "usedBy": [
+            "FilterDialog Reset filters button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Filter dialog controller",
+          "description": "Controls opening and closing the dialog, commits the draft filters on Done, discards draft changes on Close, and hands the applied result to the page.",
+          "usedBy": [
+            "FilterDialog Done button",
+            "FilterDialog Close button",
+            "Filter state store",
+            "Filter and sort helper"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Changed-only switch row",
+          "description": "A single 512x48 row with the visible label \"Changed only\" and an on/off switch (40x24) that sets the changed-only filter. Inventory e98 to e101."
+        },
+        {
+          "name": "Filter select rows",
+          "description": "Three stacked 512x64 rows, one each for Verification, Planning, and Order, grouped as one repeated section. Each row has a visible label (16px high) above a 512x40 selector that shows its current value (\"All verification\", \"All planning\", \"Name\") with a 16x16 icon. Inventory e102 to e104, e108 to e110, and e114 to e116."
+        },
+        {
+          "name": "Filter actions footer",
+          "description": "A 560x72 footer with two buttons: \"Reset filters\" (120x40), which restores the filter defaults, and \"Done\" (72x40), which applies the draft filters. Inventory e120 to e122."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Filter settings list",
+          "description": "Settings list of label and control rows in the FilterDialog body, holding three filter rows: Verification, Planning, and Order.",
+          "usedBy": [
+            "Filter select rows"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter setting row",
+          "description": "Repeated row in the filter settings list. Each instance pairs a filter label (Verification, Planning, Order) with a select control showing its current value.",
+          "usedBy": [
+            "Filter select rows"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter select control",
+          "description": "Dropdown-style field inside each filter setting row. It shows the current selection (All verification, All planning, Name) and has a small arrow icon. It is a select trigger, not a text input.",
+          "usedBy": [
+            "Filter setting row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter label value pair",
+          "description": "Label and value pair inside each filter setting row. The label text (Verification, Planning, Order) names the filter, and the value text (All verification, All planning, Name) shows its current selection.",
+          "usedBy": [
+            "Filter setting row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Changed-only toggle",
+          "description": "On/off switch with role switch, labeled Changed only. It shows a track and a knob, and it sits in the changed-only row of the dialog.",
+          "usedBy": [
+            "Changed-only switch row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Close icon button",
+          "description": "Icon-only button with accessible label Close. It shows a close (X) glyph and sits in the dialog's top bar.",
+          "usedBy": [
+            "FilterDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Reset filters button",
+          "description": "Text button labeled Reset filters in the actions footer.",
+          "usedBy": [
+            "Filter actions footer"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Done button",
+          "description": "Text button labeled Done in the actions footer.",
+          "usedBy": [
+            "Filter actions footer"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "FilterDialog",
+      "file": "artboard-0.png",
+      "sha256": "e804b52aa0e524c588388e6201a8a07cf7aca1b0bed61063b08acc45bda140c7",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "d78caa876300ff81471c99b972b5d522affc949f50ce3baeac36eb0a5ebe6eaf",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "42f2b6fd25194e3d08168ee028fd17e31bfa0f84daa7bdf10f50db5492ceecc6",
+      "width": 560,
+      "height": 466,
+      "x": 440,
+      "y": 217
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "60d41997d2f4ccc1984b21bfce4df0d9ee6f13218f5344cac0929b82c131c44a",
+      "width": 558,
+      "height": 71,
+      "x": 441,
+      "y": 218
+    },
+    {
+      "name": "Changed-only switch row",
+      "file": "main-0.png",
+      "sha256": "0f9d6732e6716d9541b31a4bb52307172723fc3d8c4790dee30c4d1c65f865cd",
+      "width": 518,
+      "height": 57,
+      "x": 461,
+      "y": 286
+    },
+    {
+      "name": "Filter select rows",
+      "file": "main-1.png",
+      "sha256": "88ed54ed1981a1ee137a36a2daf1b2873ca2822322fcc421334ee4eaeb72206b",
+      "width": 518,
+      "height": 237,
+      "x": 461,
+      "y": 352
+    },
+    {
+      "name": "Filter actions footer",
+      "file": "main-2.png",
+      "sha256": "e1cc2758fb5fb885faf9c9acb8d7d86365d61ed0821920c8933e54fe59254b57",
+      "width": 558,
+      "height": 78,
+      "x": 441,
+      "y": 604
+    },
+    {
+      "name": "Filter settings list",
+      "file": "shared-0.png",
+      "sha256": "88ed54ed1981a1ee137a36a2daf1b2873ca2822322fcc421334ee4eaeb72206b",
+      "width": 518,
+      "height": 237,
+      "x": 461,
+      "y": 352
+    },
+    {
+      "name": "Filter setting row",
+      "file": "shared-1.png",
+      "sha256": "8f036ae02f91143ccb2fcba9185f61d2bce0d187360283010386194a0166481a",
+      "width": 518,
+      "height": 73,
+      "x": 461,
+      "y": 434
+    },
+    {
+      "name": "Filter select control",
+      "file": "shared-2.png",
+      "sha256": "0aab338919d1e3236c5815f6e4729a3b9002b2164224c92136fc6146fc538156",
+      "width": 518,
+      "height": 51,
+      "x": 461,
+      "y": 374
+    },
+    {
+      "name": "Filter label value pair",
+      "file": "shared-3.png",
+      "sha256": "b9aa8e27937c56ece7b2711b39fade9f97137506fb0284cbdfc32cd625d3d618",
+      "width": 518,
+      "height": 73,
+      "x": 461,
+      "y": 352
+    },
+    {
+      "name": "Changed-only toggle",
+      "file": "shared-4.png",
+      "sha256": "7b67e77c5ce2cd628f9071c353290e9b2f090f2277dbcd037eb1d101720a08be",
+      "width": 48,
+      "height": 31,
+      "x": 916,
+      "y": 299
+    },
+    {
+      "name": "Close icon button",
+      "file": "shared-5.png",
+      "sha256": "6d451d31336df099fa468aedfb1e8934b0705ff7afa7fd7710638058f2e33f5c",
+      "width": 40,
+      "height": 41,
+      "x": 939,
+      "y": 234
+    },
+    {
+      "name": "Reset filters button",
+      "file": "shared-6.png",
+      "sha256": "8f1f57bfffa2b80351e28df6ad4ec0a48b09b77f9141c375486496e11797a69c",
+      "width": 128,
+      "height": 49,
+      "x": 461,
+      "y": 621
+    },
+    {
+      "name": "Done button",
+      "file": "shared-7.png",
+      "sha256": "4f5ec12e05c333b649fad9cc2870cf7fec126ac80064f926e7a90c79423de1d2",
+      "width": 82,
+      "height": 49,
+      "x": 897,
+      "y": 621
+    }
+  ]
+}

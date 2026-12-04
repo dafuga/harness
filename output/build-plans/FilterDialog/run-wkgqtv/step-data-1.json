@@ -1,0 +1,75 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/utils/verification-evidence/authConfig.ts: Validate supplied authentication settings and disable unavailable integrations without fallback credentials.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubArtifactCommit.ts: Report a creation commit only when bounded artifact history shows one complete introduction.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPngChunks.ts: Validate PNG headers, chunk checksums and ordering and collect compressed image data.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/[...path]/hubCache.ts: Provide disposable projection caching in R2 or an in-memory fallback.\n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/services/installation-token-service/githubAppJwt.ts: Import an RSA app key and sign a short-lived GitHub App JWT.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubEvidenceFile.ts: Read one declared evidence file, verify its stored identity and content, and release memoized source bytes aft\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubPinnedSource.ts: Build a source context pinned to an exact commit and recognize safe stored evidence paths.\n- packages/hub/src/utils/networking-security/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/verification-evidence/composeHubAuth.ts: Wire configured session, sign-in, email proof, native handoff and optional GitHub services.\n- packages/hub/src/utils/verification-evidence/githubAppJwt.ts: Import an RSA app key and sign a short-lived GitHub App JWT.\n- packages/hub/src/utils/verification-evidence/hubEvidenceFile.ts: Read one declared evidence file, verify its stored identity and content, and release memoized source bytes aft\n- packages/hub/src/utils/verification-evidence/hubPinnedSource.ts: Build a source context pinned to an exact commit and recognize safe stored evidence paths.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/services/accounts-access/LoginChallengeService.ts: Owns the LoginChallengeService service workflow.\n- packages/hub/src/services/installation-token-service/InstallationTokenService.ts: Owns the InstallationTokenService service workflow.\n- packages/hub/src/services/verification-evidence/email-proof-service/authSecrets.ts: Derive separate lookup and encryption keys and generate opaque or human-entered codes.\n- packages/hub/src/services/verification-evidence/email-proof-service/EmailProofService.ts: Owns the EmailProofService service workflow.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubAttachedRecord.ts: Validate the original record and its manifest identity and file declarations before projecting it.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/HubAttachedService.ts: Owns the HubAttachedService service workflow.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/HubRecordStatusService.ts: Owns the HubRecordStatusService service workflow.\n- packages/hub/src/utils/browser-bridge/browserArtifact.ts: Accept only supported, intact evidence media and explain refused content.\n- packages/hub/src/utils/development-tooling/hubJson.ts: Decode committed JSON, calculate hashes and reject invalid artifact names.\n- packages/hub/src/utils/networking-security/hubPngChunks.ts: Validate PNG headers, chunk checksums and ordering and collect compressed image data.\n- packages/hub/src/utils/networking-security/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/utils/verification-evidence/authHttp.ts: Build uncached auth responses and validate bounded JSON requests and authentication headers.\n- packages/hub/src/utils/verification-evidence/authSecrets.ts: Derive separate lookup and encryption keys and generate opaque or human-entered codes.\n- packages/hub/src/utils/verification-evidence/hub-evidence-revision/hubEvidenceRegistry.ts: Read unit and scenario manifests and budget history at the pinned revision.\n- packages/hub/src/utils/verification-evidence/hub-evidence-revision/hubEvidenceRevision.ts: Build evidence detail and judgment for an exact commit from pinned records and notes.\n- packages/hub/src/utils/verification-evidence/hub-evidence-revision/hubEvidenceViews.ts: Resolve record captures and inherited origins into displayable evidence views with explicit gaps.\n- packages/hub/src/utils/verification-evidence/hubAttachedRecord.ts: Validate the original record and its manifest identity and file declarations before projecting it.\n- packages/hub/src/utils/verification-evidence/hubEvidenceViews.ts: Resolve record captures and inherited origins into displayable evidence views with explicit gaps.\n- packages/hub/src/adapters/d1-auth-store-adapter/D1AuthStoreAdapter.ts: Owns the D1AuthStoreAdapter integration boundary.\n- packages/hub/src/adapters/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/adapters/GithubApiAdapter.ts: Owns the GithubApiAdapter integration boundary.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\nApproved primary design for FilterDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne91|-|div|dialog|||560x464\ne92|e91|header||||560x64\ne93|e92|h2|||Filters|56x24\ne94|e92|button||Close||32x32\ne95|e94|svg||||16x16\ne97|e91|div||||560x328\ne98|e97|div||||512x48\ne99|e98|span|||Changed only|512x48\ne100|e98|span|switch|||40x24\ne101|e100|span||||40x24\ne102|e97|div||||512x64\ne103|e102|span|||Verification|512x16\ne104|e102|div||||512x40\ne105|e104|span|||All verification|512x40\ne106|e104|svg||||16x16\ne108|e97|div||||512x64\ne109|e108|span|||Planning|512x16\ne110|e108|div||||512x40\ne111|e110|span|||All planning|512x40\ne112|e110|svg||||16x16\ne114|e97|div||||512x64\ne115|e114|span|||Order|512x16\ne116|e114|div||||512x40\ne117|e116|span|||Name|512x40\ne118|e116|svg||||16x16\ne120|e91|footer||||560x72\ne121|e120|button|||Reset filters|120x40\ne122|e120|button|||Done|72x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Filters: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|section|dialog|||392x640\\ne2|e1|div||||392x24\\ne3|e2|span||||40x8\\ne4|e1|header||||392x56\\ne5|e4|h1|||Filters|64x32\\ne6|e4|button||Close||48x48\\ne7|e6|svg||||24x24\\ne9|e1|div||||360x256\\ne10|e9|button|switch|||360x64\\ne11|e10|span|||Changed only|104x24\\ne12|e10|span||||48x32\\ne13|e9|button||||360x64\\ne14|e13|span||||112x40\\ne15|e14|span|||Verification|112x16\\ne16|e14|span|||All verification|112x24\\ne17|e13|svg||||24x24\\ne19|e9|button||||360x64\\ne20|e19|span||||88x40\\ne21|e20|span|||Planning|88x16\\ne22|e20|span|||All planning|88x24\\ne23|e19|svg||||24x24\\ne25|e9|button||||360x64\\ne26|e25|span||||48x40\\ne27|e26|span|||Order|48x16\\ne28|e26|span|||Name|48x24\\ne29|e25|svg||||24x24\\ne31|e1|footer||||392x96\\ne32|e31|button|||Reset filters|176x48\\ne33|e31|button|||Done|176x48\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0016887,
+    "minutes": 0.20857012778333334,
+    "usage": {
+      "input_tokens": 5832,
+      "output_tokens": 2211,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Filter state store",
+        "description": "Holds the applied and draft values for the changed-only switch, verification filter, planning filter and order, with their default values and per-field setters.",
+        "usedBy": [
+          "FilterDialog changed-only switch",
+          "FilterDialog verification select",
+          "FilterDialog planning select",
+          "FilterDialog order select",
+          "Filter dialog controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Filter and sort helper",
+        "description": "Pure function that applies the changed-only, verification and planning filters and then orders the list by name.",
+        "usedBy": [
+          "Filter dialog controller (Done)",
+          "Filtered list shown on the page"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Reset filters action",
+        "description": "Restores every filter field and the order to its default value in the filter state store.",
+        "usedBy": [
+          "FilterDialog Reset filters button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Filter dialog controller",
+        "description": "Controls opening and closing the dialog, commits the draft filters on Done, discards draft changes on Close, and hands the applied result to the page.",
+        "usedBy": [
+          "FilterDialog Done button",
+          "FilterDialog Close button",
+          "Filter state store",
+          "Filter and sort helper"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

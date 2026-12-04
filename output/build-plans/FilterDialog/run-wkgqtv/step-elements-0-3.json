@@ -1,0 +1,103 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Changed-only switch row\",\"description\":\"A single 512x48 row with the visible label \\\"Changed only\\\" and an on/off switch (40x24) that sets the changed-only filter. Inventory e98 to e101.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Filter select rows\",\"description\":\"Three stacked 512x64 rows, one each for Verification, Planning, and Order, grouped as one repeated section. Each row has a visible label (16px high) above a 512x40 selector that shows its current value (\\\"All verification\\\", \\\"All planning\\\", \\\"Name\\\") with a 16x16 icon. Inventory e102 to e104, e108 to e110, and e114 to e116.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Filter actions footer\",\"description\":\"A 560x72 footer with two buttons: \\\"Reset filters\\\" (120x40), which restores the filter defaults, and \\\"Done\\\" (72x40), which applies the draft filters. Inventory e120 to e122.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Filter settings list\",\"description\":\"Settings list of label and control rows in the FilterDialog body, holding three filter rows: Verification, Planning, and Order.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Filter setting row\",\"description\":\"Repeated row in the filter settings list. Each instance pairs a filter label (Verification, Planning, Order) with a select control showing its current value.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Filter select control\",\"description\":\"Dropdown-style field inside each filter setting row. It shows the current selection (All verification, All planning, Name) and has a small arrow icon. It is a select trigger, not a text input.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Filter label value pair\",\"description\":\"Label and value pair inside each filter setting row. The label text (Verification, Planning, Order) names the filter, and the value text (All verification, All planning, Name) shows its current selection.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Changed-only toggle\",\"description\":\"On/off switch with role switch, labeled Changed only. It shows a track and a knob, and it sits in the changed-only row of the dialog.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Close icon button\",\"description\":\"Icon-only button with accessible label Close. It shows a close (X) glyph and sits in the dialog's top bar.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Reset filters button\",\"description\":\"Text button labeled Reset filters in the actions footer.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Done button\",\"description\":\"Text button labeled Done in the actions footer.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne91|-|div|dialog|||560x464\ne92|e91|header||||560x64\ne93|e92|h2|||Filters|56x24\ne94|e92|button||Close||32x32\ne95|e94|svg||||16x16\ne97|e91|div||||560x328\ne98|e97|div||||512x48\ne99|e98|span|||Changed only|512x48\ne100|e98|span|switch|||40x24\ne101|e100|span||||40x24\ne102|e97|div||||512x64\ne103|e102|span|||Verification|512x16\ne104|e102|div||||512x40\ne105|e104|span|||All verification|512x40\ne106|e104|svg||||16x16\ne108|e97|div||||512x64\ne109|e108|span|||Planning|512x16\ne110|e108|div||||512x40\ne111|e110|span|||All planning|512x40\ne112|e110|svg||||16x16\ne114|e97|div||||512x64\ne115|e114|span|||Order|512x16\ne116|e114|div||||512x40\ne117|e116|span|||Name|512x40\ne118|e116|svg||||16x16\ne120|e91|footer||||560x72\ne121|e120|button|||Reset filters|120x40\ne122|e120|button|||Done|72x40\nCorrect the measured validation failure: Filter settings list holds whole sections: Changed-only switch row, Filter select rows. Select one component, not their wrapper.",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 3,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "costUsd": 0.012774,
+    "minutes": 0.5821437458333332,
+    "usage": {
+      "input_tokens": 3202,
+      "output_tokens": 637,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Changed-only switch row",
+        "ids": [
+          "e98"
+        ]
+      },
+      {
+        "name": "Filter select rows",
+        "ids": [
+          "e102",
+          "e108",
+          "e114"
+        ]
+      },
+      {
+        "name": "Filter actions footer",
+        "ids": [
+          "e120"
+        ]
+      },
+      {
+        "name": "Filter settings list",
+        "ids": [
+          "e102",
+          "e108",
+          "e114"
+        ]
+      },
+      {
+        "name": "Filter setting row",
+        "ids": [
+          "e102"
+        ]
+      },
+      {
+        "name": "Filter select control",
+        "ids": [
+          "e104"
+        ]
+      },
+      {
+        "name": "Filter label value pair",
+        "ids": [
+          "e103",
+          "e105"
+        ],
+        "separate": true
+      },
+      {
+        "name": "Changed-only toggle",
+        "ids": [
+          "e100"
+        ]
+      },
+      {
+        "name": "Close icon button",
+        "ids": [
+          "e94"
+        ]
+      },
+      {
+        "name": "Reset filters button",
+        "ids": [
+          "e121"
+        ]
+      },
+      {
+        "name": "Done button",
+        "ids": [
+          "e122"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
