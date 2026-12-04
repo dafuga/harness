@@ -1,0 +1,111 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/utils/networking-security/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/services/installation-token-service/InstallationTokenService.ts: Owns the InstallationTokenService service workflow.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubAttachedRecord.ts: Validate the original record and its manifest identity and file declarations before projecting it.\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubArtifactCommit.ts: Report a creation commit only when bounded artifact history shows one complete introduction.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts: Check PNG structure and bounded decompressed scanlines before exposing dimensions.\n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/tracker-overview/overviewClient.ts: Owns the /tracker-overview route page.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubEvidenceFile.ts: Read one declared evidence file, verify its stored identity and content, and release memoized source bytes aft\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/routes/downloads/[asset]/+server.ts: Stream the single vetted Mac archive at /downloads/Harness-mac-arm64.zip from a dedicated private R2 binding.\n- packages/hub/src/services/accounts-access/LoginChallengeService.ts: Owns the LoginChallengeService service workflow.\n- packages/hub/src/services/native-handoff-service/NativeHandoffService.ts: Owns the NativeHandoffService service workflow.\n- packages/hub/src/utils/networking-security/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/utils/verification-evidence/hubAttachedRecord.ts: Validate the original record and its manifest identity and file declarations before projecting it.\n- packages/hub/src/adapters/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/lib/networking-security/hubLiveUpdates.ts: Owns the hubLiveUpdates library module.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceRead.ts: Route authenticated evidence reads to JSON or attested media responses.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/HubEvidenceService.ts: Owns the HubEvidenceService service workflow.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntityContract.ts: Prefer the plan contract, otherwise hash the registered unit contract.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/HubProjectionService.ts: Owns the HubProjectionService service workflow.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSize.ts: Summarize the sizes recorded in the source tree without reading file content.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewPolicy.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cookie.\n- packages/hub/src/routes/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/services/installation-token-service/githubAppJwt.ts: Import an RSA app key and sign a short-lived GitHub App JWT.\n- packages/hub/src/services/networking-security/linkedHomeChat.ts: Owns the linkedHomeChat service workflow.\nApproved primary design for HubScheduledPage\nid|parent|tag|role|accessible label|visible text|rough size\ne85|-|section|dialog|||880x800\ne86|e85|div||||880x96\ne87|e86|div||||200x56\ne88|e87|h2|||Scheduled tasks|200x32\ne89|e87|p|||6 upcoming · 5 routines|200x24\ne90|e86|div||||176x40\ne91|e90|button||||128x40\ne92|e91|svg||||16x16\ne94|e91|span|||Schedule|128x40\ne95|e90|button||Close||40x40\ne96|e95|svg||||16x16\ne98|e85|div||||880x64\ne99|e98|button||||64x32\ne100|e99|span|||All|16x16\ne101|e99|span|||6|8x16\ne102|e98|button||||104x32\ne103|e102|span|||Routines|56x16\ne104|e102|span|||5|8x16\ne105|e98|button||||96x32\ne106|e105|span|||One-off|48x16\ne107|e105|span|||1|8x16\ne108|e98|button||||96x32\ne109|e108|span|||Paused|48x16\ne110|e108|span|||1|8x16\ne111|e85|div||||880x640\ne112|e111|section||||832x104\ne113|e112|h3|||TODAY|832x32\ne114|e112|div||||832x72\ne115|e114|a||||832x72\ne116|e115|span|||23:00|64x24\ne117|e115|span||||624x40\ne118|e117|span|||Nightly tracker backup|624x24\ne119|e117|span|||Tracker keeper · the box|624x24\ne120|e115|span||||72x24\ne121|e120|svg||||16x16\ne126|e120|span|||Daily|72x24\ne127|e111|section||||832x176\ne128|e127|h3|||TOMORROW|832x32\ne129|e127|div||||832x144\ne130|e129|a||||832x72\ne131|e130|span|||07:30|64x24\ne132|e130|span||||592x40\ne133|e132|span|||Morning brief for Daniel|592x24\ne134|e132|span|||Chief of Staff · primary Mac|592x24\ne135|e130|span||||104x24\ne136|e135|svg||||16x16\ne141|e135|span|||Every day|104x24\ne142|e129|a||||832x72\ne143|e142|span|||09:00|64x24\ne144|e142|span||||632x40\ne145|e144|span|||Nudge production call test|632x24\ne146|e144|span|||Grok Bot · the box|632x16\ne147|e142|span||||72x24\ne148|e147|span|||One-off|72x24\ne149|e111|section||||832x176\ne150|e149|h3|||MON 23 NOV|832x32\ne151|e149|div||||832x144\ne152|e151|a||||832x72\ne153|e152|span|||10:00|64x24\ne154|e152|span||||608x40\ne155|e154|span|||Dependency update sweep|608x24\ne156|e154|span|||Harness builder · MB2|608x16\ne157|e152|span||||88x24\ne158|e157|svg||||16x16\ne163|e157|span|||Weekly|88x24\ne164|e151|a||||832x72\ne165|e164|span|||12:00|64x24\ne166|e164|span||||608x40\ne167|e166|span|||Weekly cost report|608x24\ne168|e166|span|||Chief of Staff · primary Mac|608x16\ne169|e164|span||||88x24\ne170|e169|svg||||16x16\ne175|e169|span|||Weekly|88x24\ne176|e111|section||||832x104\ne177|e176|h3|||TUE 1 DEC|832x32\ne178|e176|div||||832x72\ne179|e178|a||||832x72\ne180|e179|span|||09:00|64x24\ne181|e179|span||||616x40\ne182|e181|span|||Rotate service tokens reminder|616x24\ne183|e181|span|||Chief of Staff · primary Mac|616x16\ne184|e179|span||||88x24\ne185|e184|svg||||16x16\ne188|e184|span|||Paused|88x24\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Scheduled tasks: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div|dialog|||392x1104\\ne2|e1|div||||40x8\\ne3|e1|header||||360x104\\ne4|e3|div||||360x48\\ne5|e4|div||||304x48\\ne6|e5|h1|||Scheduled tasks|304x32\\ne7|e5|p|||6 upcoming · 5 routines|304x16\\ne8|e4|button||Close||48x48\\ne9|e8|svg||||24x24\\ne11|e3|button|||Schedule|360x48\\ne12|e1|div|listbox|||360x96\\ne13|e12|button|option||All|176x48\\nt12|e13|text|||All|24x16\\ne14|e13|span|||6|32x24\\ne15|e12|button|option||Routines|176x48\\nt15|e15|text|||Routines|72x16\\ne16|e15|span|||5|32x24\\ne17|e12|button|option||One-off|176x48\\nt18|e17|text|||One-off|64x16\\ne18|e17|span|||1|32x24\\ne19|e12|button|option||Paused|176x48\\nt21|e19|text|||Paused|64x16\\ne20|e19|span|||1|32x24\\ne21|e1|section||||360x120\\ne22|e21|h2|||TODAY|352x16\\ne23|e21|div||||360x96\\ne24|e23|a||Nightly tracker backup||360x96\\ne25|e24|span|||23:00|56x72\\ne26|e24|span||||264x72\\ne27|e26|span|||Nightly tracker backup|264x24\\ne28|e26|span|||Tracker keeper · the box|264x16\\ne29|e26|span|||Daily|72x24\\nt32|e29|text|||Daily|72x24\\ne30|e29|svg||||16x16\\ne35|e1|section||||360x208\\ne36|e35|h2|||TOMORROW|352x16\\ne37|e35|div||||360x184\\ne38|e37|a||Morning brief for Daniel||360x96\\ne39|e38|span|||07:30|56x72\\ne40|e38|span||||264x72\\ne41|e40|span|||Morning brief for Daniel|264x24\\ne42|e40|span|||Chief of Staff · primary Mac|264x16\\ne43|e40|span|||Every day|104x24\\nt43|e43|text|||Every day|104x24\\ne44|e43|svg||||16x16\\ne49|e37|a||Nudge production call test||360x96\\ne50|e49|span|||09:00|56x72\\ne51|e49|span||||264x72\\ne52|e51|span|||Nudge production call test|264x24\\ne53|e51|span|||Grok Bot · the box|264x16\\ne54|e51|span|||One-off|64x24\\ne55|e1|section||||360x208\\ne56|e55|h2|||MON 23 NOV|352x16\\ne57|e55|div||||360x184\\ne58|e57|a||Dependency update sweep||360x96\\ne59|e58|span|||10:00|56x72\\ne60|e58|span||||264x72\\ne61|e60|span|||Dependency update sweep|264x24\\ne62|e60|span|||Harness builder · MB2|264x16\\ne63|e60|span|||Weekly|88x24\\nt60|e63|text|||Weekly|88x24\\ne64|e63|svg||||16x16\\ne69|e57|a||Weekly cost report||360x96\\ne70|e69|span|||12:00|56x72\\ne71|e69|span||||264x72\\ne72|e71|span|||Weekly cost report|264x24\\ne73|e71|span|||Chief of Staff · primary Mac|264x16\\ne74|e71|span|||Weekly|88x24\\nt68|e74|text|||Weekly|88x24\\ne75|e74|svg||||16x16\\ne80|e1|section||||360x136\\ne81|e80|h2|||TUE 1 DEC|352x16\\ne82|e80|div||||360x112\\ne83|e82|a||Rotate service tokens reminder||360x112\\ne84|e83|span|||09:00|56x88\\ne85|e83|span||||264x88\\ne86|e85|span|||Rotate service tokens reminder|264x40\\ne87|e85|span|||Chief of Staff · primary Mac|264x16\\ne88|e85|span|||Paused|88x24\\nt79|e88|text|||Paused|88x24\\ne89|e88|svg||||16x16\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0023608,
+    "minutes": 0.2929165195833333,
+    "usage": {
+      "input_tokens": 7793,
+      "output_tokens": 3163,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Scheduled tasks store / API",
+        "description": "Loads the upcoming routines and one-off tasks for the signed-in workspace and holds the snapshot, loading state and errors for the page.",
+        "usedBy": [
+          "Header count line",
+          "Filter tabs",
+          "Day sections",
+          "Schedule rows"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Browser request helpers",
+        "description": "Sends the scheduled tasks list and create requests to the hub API using the existing same-origin session cookie.",
+        "usedBy": [
+          "Scheduled tasks store / API",
+          "Create-schedule action"
+        ],
+        "repoPath": "packages/hub/src/routes/browserApi.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Page API context",
+        "description": "Retrieves the page-scoped API service from Svelte context so the page store and actions share one client.",
+        "usedBy": [
+          "Scheduled tasks store / API",
+          "Create-schedule action"
+        ],
+        "repoPath": "packages/hub/src/routes/browserContext.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Day grouping and ordering helper",
+        "description": "Pure helper that sorts tasks by time and groups them under day headings (today, tomorrow, then dated days), dropping empty days.",
+        "usedBy": [
+          "Day sections"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Filter state and counts",
+        "description": "Holds the selected filter (All, Routines, One-off, Paused), applies it to the task list and computes the count shown on each tab.",
+        "usedBy": [
+          "Filter tabs",
+          "Day sections",
+          "Header count line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Schedule row formatting helper",
+        "description": "Formats each row's start time, recurrence label (Daily, Every day, Weekly, One-off, Paused) and owning computer line.",
+        "usedBy": [
+          "Schedule rows"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Create-schedule action",
+        "description": "Submits a new scheduled task through the API and refreshes the list when it succeeds.",
+        "usedBy": [
+          "Schedule button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Schedule dialog open/close controller",
+        "description": "Tracks whether the create-schedule dialog and the page are open and handles the Schedule and Close actions.",
+        "usedBy": [
+          "Schedule button",
+          "Close button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

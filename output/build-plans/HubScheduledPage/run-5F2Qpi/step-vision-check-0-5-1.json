@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Schedule rows\",\"description\":\"Repeated clickable task rows inside each day section. Each row shows the start time, the task name, the owning computer line, and a recurrence label (Daily, Every day, Weekly, One-off, or Paused) with an optional repeat icon.\",\"contains\":[\"span: 23:00\",\"span: Nightly tracker backup\",\"span: Tracker keeper · the box\",\"svg\",\"span: Daily\",\"span: 07:30\",\"span: Morning brief for Daniel\",\"span: Chief of Staff · primary Mac\",\"span: Every day\",\"span: 09:00\",\"span: Nudge production call test\",\"span: Grok Bot · the box\",\"span: One-off\",\"span: 10:00\"],\"holdsWhole\":[\"a\",\"a\",\"a\",\"a\",\"a\",\"a\"],\"section\":true},{\"name\":\"Day heading\",\"description\":\"Section heading (h3) that labels each day group with uppercase text: TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC. Sits above that day's list of schedule items.\",\"contains\":[\"h3: TODAY\"],\"holdsWhole\":[\"h3\"]},{\"name\":\"Schedule list\",\"description\":\"Container that stacks the schedule task cards for one day group. In TODAY it holds one item; in TOMORROW, MON 23 NOV, and TUE 1 DEC it holds one or two items.\",\"contains\":[\"span: 07:30\",\"span: Morning brief for Daniel\",\"span: Chief of Staff · primary Mac\",\"svg\",\"span: Every day\",\"span: 09:00\",\"span: Nudge production call test\",\"span: Grok Bot · the box\",\"span: One-off\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Schedule task card\",\"description\":\"Repeated clickable row (link) for one scheduled task. Shows a time at the left, a task title with a subtitle line (owner or host, such as 'Tracker keeper · the box'), and a trailing frequency chip or status badge.\",\"contains\":[\"span: 23:00\",\"span: Nightly tracker backup\",\"span: Tracker keeper · the box\",\"svg\",\"span: Daily\"],\"holdsWhole\":[\"a\"]},{\"name\":\"Card frame\",\"description\":\"Bordered box that surrounds a single schedule item's content. Each schedule task card is built on this frame.\",\"contains\":[\"span: 23:00\",\"span: Nightly tracker backup\",\"span: Tracker keeper · the box\",\"svg\",\"span: Daily\"],\"holdsWhole\":[\"a\"]}]",
+    "images": [
+      "f7268a689824deba949f4c8a1fe5c2ff21659c7c526d229e36b20ff1dd7cf6ec",
+      "e06a4349679b0bc211dcb4730cb63dc36fe0e9545628a8d7da1259e6300d31ec",
+      "bc2450d9c6d71178ec85fe213210260215113673862c544f9ec632b5a7e82f3e",
+      "49590bc9e062e227ed4858007abef74026654c74e91d76027ad0ad9e48700b50",
+      "49590bc9e062e227ed4858007abef74026654c74e91d76027ad0ad9e48700b50"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0016212000000000002,
+    "minutes": 0.28492804961666673,
+    "usage": {
+      "input_tokens": 3892,
+      "output_tokens": 2464,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Schedule rows",
+        "problem": "none",
+        "reason": "Crop shows six complete task rows across the day groups, each with time, task name, owner line and recurrence label (Daily, Every day, One-off, Weekly, Paused). Nothing is cut off and no headings are included."
+      },
+      {
+        "name": "Day heading",
+        "problem": "none",
+        "reason": "Crop shows only the uppercase heading TODAY with margin around it. The text is complete and no list content is included."
+      },
+      {
+        "name": "Schedule list",
+        "problem": "none",
+        "reason": "Crop shows one bordered container holding two complete task items (07:30 Morning brief for Daniel and 09:00 Nudge production call test). No heading or other day group is included."
+      },
+      {
+        "name": "Schedule task card",
+        "problem": "none",
+        "reason": "Crop shows one complete task card: 23:00 time, 'Nightly tracker backup' title, 'Tracker keeper · the box' subtitle and the Daily chip with its repeat icon. Nothing is missing or extra."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Crop shows the full bordered box around the single 23:00 'Nightly tracker backup' item, with its border visible on all sides and only the card's own contents inside."
+      }
+    ]
+  },
+  "validation": "passed"
+}

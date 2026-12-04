@@ -1,0 +1,95 @@
+{
+  "components": [
+    {
+      "name": "Day heading",
+      "description": "Section heading (h3) that labels each day group with uppercase text: TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC. Sits above that day's list of schedule items.",
+      "usedBy": [
+        "Day sections"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Schedule list",
+      "description": "Container that stacks the schedule task cards for one day group. In TODAY it holds one item; in TOMORROW, MON 23 NOV, and TUE 1 DEC it holds one or two items.",
+      "usedBy": [
+        "Day sections"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Schedule task card",
+      "description": "Repeated clickable row (link) for one scheduled task. Shows a time at the left, a task title with a subtitle line (owner or host, such as 'Tracker keeper · the box'), and a trailing frequency chip or status badge.",
+      "usedBy": [
+        "Schedule list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Bordered box that surrounds a single schedule item's content. Each schedule task card is built on this frame.",
+      "usedBy": [
+        "Schedule task card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Frequency chip",
+      "description": "Small tag (72–104px wide, 24px tall) showing a recurrence label such as Daily, Every day, One-off, or Weekly. Some chips include a 16px leading icon; the One-off chip shows text only.",
+      "usedBy": [
+        "Schedule task card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small badge (88px wide, 24px tall) showing the Paused state, with a 16px leading icon and the text 'Paused'.",
+      "usedBy": [
+        "Schedule task card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter option button",
+      "description": "Button (64–104px wide, 32px tall) with a text label and a trailing count. Four are shown: All, Routines, One-off, and Paused.",
+      "usedBy": [
+        "Filter tabs"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Count badge",
+      "description": "Small numeric label (8px wide, 16px tall) inside a filter option button, showing the item count for that option: 6, 5, 1, and 1.",
+      "usedBy": [
+        "Filter option button"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Labeled icon button",
+      "description": "Button (128x40) with a 16x16 icon at the start and the visible text 'Schedule'. It sits in the top bar actions.",
+      "usedBy": [
+        "Top bar actions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Icon-only close button",
+      "description": "Square 40x40 button with no visible text, showing a 16x16 icon. Its accessible label is 'Close'. It sits in the top bar actions.",
+      "usedBy": [
+        "Top bar actions"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
