@@ -1,0 +1,87 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubBrowserViewerDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|Browser viewer||520x960\ne191|e190|div||||520x72\ne192|e191|h1|||Browser viewer|136x24\ne193|e191|div||Close||32x32\ne194|e193|svg||||16x16\ne196|e190|div||||520x888\ne197|e196|div||Embedded browser view of the ask's web address||472x432\ne198|e197|div||||472x48\ne199|e198|svg||||56x16\ne203|e198|div||||384x24\ne204|e203|svg||||16x16\ne207|e197|div||||472x384\ne208|e207|div||||216x32\ne209|e207|div||||432x120\ne210|e207|div||||432x16\ne211|e207|div||||368x16\ne212|e207|div||||280x16\ne213|e207|div||||128x40\ne214|e196|div||||472x168\ne215|e214|p|||The agent's question for the person|440x24\ne216|e214|textarea||Reply to the Chief of Staff||440x96\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Browser viewer: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|main||||392x720\\ne2|e1|div||||40x8\\ne3|e1|div||||360x48\\ne4|e3|h1|||Browser viewer|144x32\\ne5|e3|button||Close||48x48\\ne6|e5|svg||||24x24\\ne8|e1|section||||360x240\\ne9|e8|div||||360x40\\ne10|e9|svg||||16x16\\ne13|e9|span|||Embedded browser view of the ask's web address|360x40\\ne14|e8|div||||360x200\\ne15|e14|svg||||48x48\\ne18|e1|section|||The agent's question for the person|360x80\\nt13|e18|text|||The agent's question for the person|256x16\\ne19|e18|span|||The agent's question for the person|328x16\\ne20|e1|section||||360x152\\ne21|e20|div|||Reply to the Chief of Staff|360x96\\ne22|e20|button||Send||48x48\\ne23|e22|svg||||16x16\"}]\nPage sections [\"HubBrowserViewerDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Embedded browser view\",\"Agent question\",\"Reply composer\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0024975,
+    "minutes": 1.3782217618,
+    "usage": {
+      "input_tokens": 2710,
+      "output_tokens": 4453,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Viewer title heading",
+        "description": "Heading at the top of the dialog's top bar, showing the text \"Browser viewer\" (136x24).",
+        "usedBy": [
+          "HubBrowserViewerDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only action at the right of the top bar: a 32x32 control with a 16x16 close icon and the accessible label \"Close\".",
+        "usedBy": [
+          "HubBrowserViewerDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Card frame",
+        "description": "Generic bordered or filled box that wraps a group of content, shown as the container for the embedded browser content and for the question and reply area.",
+        "usedBy": [
+          "Browser content frame",
+          "Question card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Browser content frame",
+        "description": "Specific card built from the card frame, 472x432, that holds the embedded browser view's web address bar and page content, labeled as the embedded view of the ask's web address.",
+        "usedBy": [
+          "Embedded browser view"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Question card",
+        "description": "Specific card built from the card frame, 472x168, that holds the agent's question text and the reply text input beneath it.",
+        "usedBy": [
+          "Agent question",
+          "Reply composer"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Reply text input",
+        "description": "Multi-line text input, 440x96, with the accessible label \"Reply to the Chief of Staff\", where the person types a reply.",
+        "usedBy": [
+          "Reply composer"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubBrowserViewerDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h1: Browser viewer\",\"svg\",\"p: The agent's question for the person\",\"textarea\"],\"holdsWhole\":[]},{\"name\":\"Embedded browser view\",\"description\":\"The main viewing area for the ask's web address. Its top row (e198) holds a small icon and an address display line above the embedded browser content. The content area (e207) holds a group of stacked placeholder bars of varying widths, with a one-row block at the bottom. Labeled \\\"Embedded browser view of the ask's web address\\\".\",\"contains\":[\"svg\"],\"holdsWhole\":[\"div\",\"div\"],\"section\":true},{\"name\":\"Agent question\",\"description\":\"A single-line paragraph (e215, about 440x24) showing the agent's question to the person. It sits above the reply composer in the same content block.\",\"contains\":[\"p: The agent's question for the person\"],\"holdsWhole\":[\"p\"],\"section\":true},{\"name\":\"Reply composer\",\"description\":\"A multi-line text input (e216, about 440x96) labeled \\\"Reply to the Chief of Staff\\\", where the person types a reply. It sits below the agent question.\",\"contains\":[\"textarea\"],\"holdsWhole\":[\"textarea\"],\"section\":true},{\"name\":\"Viewer title heading\",\"description\":\"Heading at the top of the dialog's top bar, showing the text \\\"Browser viewer\\\" (136x24).\",\"contains\":[\"h1: Browser viewer\"],\"holdsWhole\":[\"h1\"],\"enlarged\":5}]",
+    "images": [
+      "e7f9a4431db52009abad6bdce2c7415c40da5877b43caaa9d2a3ab56cc5833ba",
+      "499871ceee875e85b75557581ee30ae9eb3d273654f1a462106fd3a0a80bfa95",
+      "d714c321d689e4e0d6e2c6f027d2ad2b765348bf183f0b619d8f7de4eba3b94c",
+      "609591983faf5333aae12868e3ed026aac302190371d8ddbfbb5cb59a4a1da22",
+      "a1baab8f19b9ece5207edc83ae0548862884cd0a7f4eedd3146dbda282804114"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0011849,
+    "minutes": 0.9873243916666659,
+    "usage": {
+      "input_tokens": 3954,
+      "output_tokens": 1579,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubBrowserViewerDialog",
+        "problem": "none",
+        "reason": "The crop shows the full primary page screen, including the sidebar, dashboard, and open browser viewer dialog. Nothing is cut off."
+      },
+      {
+        "name": "Embedded browser view",
+        "problem": "none",
+        "reason": "The crop shows the whole browser view: the top row with dots, globe icon and address bar, the stacked placeholder bars, and the bottom block, all within the frame."
+      },
+      {
+        "name": "Agent question",
+        "problem": "none",
+        "reason": "The crop shows the single-line question paragraph \"The agent's question for the person\" in full, with no neighbouring content."
+      },
+      {
+        "name": "Reply composer",
+        "problem": "none",
+        "reason": "The crop shows the full multi-line textarea with its \"Reply to the Chief of Staff\" label and rounded border, with nothing extra."
+      },
+      {
+        "name": "Viewer title heading",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete \"Browser viewer\" heading text with no letters cut off and no other content."
+      }
+    ]
+  },
+  "validation": "passed"
+}
