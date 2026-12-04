@@ -129,10 +129,10 @@
 			],
 			"owner": "xy6k6y",
 			"status": "EXISTING",
-			"branch": "share/vaaasht8aj-agents-dialog-sections",
-			"commit": "4609f9014c084b9f7640cfe7fa4434559c725b57",
+			"branch": "build/integration-4dec",
+			"commit": "f0fb795e07a603c6af8fdaee259b001be856d98e",
 			"at": "2026-12-04T16:15:00.000Z",
-			"note": "REGISTRY v1; 17px"
+			"note": "REGISTRY v1; 17px; on the integration branch since PR #859"
 		},
 		{
 			"component": "SessionCard",

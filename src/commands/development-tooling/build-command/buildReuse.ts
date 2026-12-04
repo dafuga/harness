@@ -11,6 +11,9 @@ export const sharedKit = [
 /** Shared primitives of the part's own package a brief names besides the kit; the rest stand in the file. */
 export const reuseBriefLimit = 12;
 
+/** Characters the named components of a brief may take; the package's own give way first. */
+export const reuseBriefBudget = 5_000;
+
 const packageRoot = (target: string) => /^(packages\/[^/]+)\//.exec(target)?.[1] ?? '.';
 
 /** Pure: the aliases a package's svelte.config.js declares, read from its text and never run. */
@@ -105,8 +108,10 @@ export function reuseUnits(
 }
 
 /**
- * Pure: the units a brief names: the kit, then the first few shared primitives of the target's
- * own package, which earlier builds add to. Feature components stand only in the committed list.
+ * Pure: the units a brief names when its plan carries no marks: the kit, then the first few
+ * shared primitives of the target's own package, for as long as their lines fit the budget, so
+ * a brief does not grow with every component an earlier build adds. Feature components and
+ * what does not fit stand only in the committed list.
  */
 export function briefReuse(target: string, units: ReuseUnit[]): ReuseUnit[] {
 	const own = packageRoot(target) + '/';
@@ -114,7 +119,9 @@ export function briefReuse(target: string, units: ReuseUnit[]): ReuseUnit[] {
 		(unit) =>
 			!unit.kit && unit.source.startsWith(own) && unit.source.includes('/shared-primitives/')
 	);
-	return [...units.filter((unit) => unit.kit), ...local.slice(0, reuseBriefLimit)];
+	const named = [...units.filter((unit) => unit.kit), ...local.slice(0, reuseBriefLimit)];
+	let left = reuseBriefBudget;
+	return named.filter((unit) => (left -= reuseLine(unit, target).length + 1) >= 0);
 }
 
 /** Pure: one reusable component as the file `from` imports it, for a brief or the committed list. */

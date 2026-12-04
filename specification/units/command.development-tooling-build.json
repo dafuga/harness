@@ -271,6 +271,7 @@
 			"buildPlanInput",
 			"sharedKit",
 			"reuseBriefLimit",
+			"reuseBriefBudget",
 			"configAliases",
 			"reuseImport",
 			"reuseSpecifier",
@@ -285,6 +286,7 @@
 			"BuildReuse",
 			"sourcesRule",
 			"scaffoldBrief",
+			"markedFor",
 			"reuseBrief",
 			"shapeBrief",
 			"slotBrief",
@@ -1488,6 +1490,18 @@
 				"description": "The planned part; its scaffold field says how its files were seeded."
 			},
 			{
+				"name": "markedFor.parts",
+				"type": "BuildPart[]",
+				"required": true,
+				"description": "Every part of the build."
+			},
+			{
+				"name": "markedFor.part",
+				"type": "BuildPart",
+				"required": true,
+				"description": "The part whose brief is written."
+			},
+			{
 				"name": "reuseBrief.reuse",
 				"type": "BuildReuse | undefined",
 				"required": true,
@@ -1504,6 +1518,12 @@
 				"type": "boolean",
 				"required": true,
 				"description": "True when the brief is too long to hold the list and names only the file."
+			},
+			{
+				"name": "reuseBrief.marked",
+				"type": "string[] | undefined",
+				"required": false,
+				"description": "Shared components the plan marked for this part to reuse; undefined for a plan without marks."
 			},
 			{
 				"name": "shapeBrief.rows",
@@ -6576,6 +6596,32 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "markedFor",
+				"inputs": [
+					{
+						"name": "markedFor.parts",
+						"type": "BuildPart[]",
+						"required": true,
+						"description": "Every part of the build."
+					},
+					{
+						"name": "markedFor.part",
+						"type": "BuildPart",
+						"required": true,
+						"description": "The part whose brief is written."
+					}
+				],
+				"outputs": [
+					{
+						"name": "markedFor",
+						"type": "string[] | undefined",
+						"description": "Names of the parts it composes that the plan marked reuse-existing or reuse-planned; undefined for a plan without marks."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "reuseBrief",
 				"inputs": [
 					{
@@ -6595,6 +6641,12 @@
 						"type": "boolean",
 						"required": true,
 						"description": "True when the brief is too long to hold the list and names only the file."
+					},
+					{
+						"name": "reuseBrief.marked",
+						"type": "string[] | undefined",
+						"required": false,
+						"description": "Shared components the plan marked for this part to reuse; undefined for a plan without marks."
 					}
 				],
 				"outputs": [
