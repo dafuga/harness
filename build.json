@@ -365,6 +365,15 @@
             "result": "fail",
             "cause": "code",
             "minutes": 0.026854225683333333
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 25fd5aa558a5464729bb85cb34bd6a8d014037f930d166bfba90fcea021885ca: e212 expected the icon (e212) drawn as the design has it; seen another icon (+1 more)",
+            "costUsd": 0,
+            "cause": "code",
+            "minutes": 8.471666666688786e-8
           }
         ]
       },
