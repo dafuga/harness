@@ -9,13 +9,16 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-circle",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/LabeledIconButton.svelte"],
-		"symbols": ["LabeledIconButton"]
+		"symbols": ["LabeledIconButton", "example"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -23,14 +26,17 @@
 			{
 				"name": "LabeledIconButton.label",
 				"type": "string",
-				"required": false,
-				"default": "LabeledIconButton"
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "LabeledIconButton",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +46,27 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "reports.component.shared-primitives-atoms-html-button",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-circle",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
 			"via": "import",
 			"origin": "derived"
 		}
