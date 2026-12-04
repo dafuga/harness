@@ -246,12 +246,17 @@ describe('phone layout boxes excluded from section phone row counts', () => {
 		expect(whole.phone?.rows.map((row) => row.value)).toEqual(['2']);
 	});
 
-	test('phone-only layouts are checked for stray copies on phone, not on desktop', async () => {
+	test('a bottom-aligned shared layout keeps its approved phone position', async () => {
 		const fixed = {
 			page: [],
 			parts: [
 				{ part: 'Sidebar', view: { width: 1440, height: 960 }, rows: [text('e1', 'Home')] },
-				{ part: 'Phone tab bar', view: { width: 390, height: 844 }, rows: [text('e2', 'Home')] }
+				{
+					part: 'Phone tab bar',
+					view: { width: 390, height: 844 },
+					box: at(0, 763, 390, 81),
+					rows: [text('e2', 'Home')]
+				}
 			]
 		};
 		const layouts = askedLayouts(
@@ -271,27 +276,55 @@ describe('phone layout boxes excluded from section phone row counts', () => {
 			part: async () => ({ html: () => ({ head: '', body: '' }) }),
 			styles: async () => ''
 		};
-		const page = {
-			look: async (call: { viewport: { width: number }; layouts?: { name: string }[] }) => {
-				if (call.layouts) asked.push([call.viewport.width, call.layouts.map((l) => l.name)]);
-				return { rows: [], values: [], built: [0, 0, 100, 100], texts: [] };
-			}
+		const judge = (bottom: number) => {
+			const page = {
+				look: async (call: {
+					viewport: { width: number };
+					layouts?: { name: string; target: string; bottom?: number }[];
+				}) => {
+					if (call.layouts) asked.push([call.viewport.width, call.layouts.map((l) => l.name)]);
+					const copies = call.layouts?.map((layout) => ({
+						...layout,
+						rows: 1,
+						marked: true,
+						copies: [],
+						...(layout.bottom === undefined
+							? {}
+							: { edge: { expected: layout.bottom, seen: bottom } })
+					}));
+					return { rows: [], values: [], built: [0, 0, 100, 100], texts: [], copies };
+				}
+			};
+			return judgePart(
+				{
+					repo: '.',
+					kind: 'page',
+					target: 'Page.svelte',
+					rows: {
+						part: 'Page',
+						rows: [],
+						phone: { width: 390, height: 844, rows: [], absent: [] }
+					},
+					layouts,
+					out: '.',
+					stem: 'page'
+				} as never,
+				{ renderer, page } as unknown as PartTools
+			);
 		};
-		await judgePart(
-			{
-				repo: '.',
-				kind: 'page',
-				target: 'Page.svelte',
-				rows: { part: 'Page', rows: [], phone: { width: 390, height: 844, rows: [], absent: [] } },
-				layouts,
-				out: '.',
-				stem: 'page'
-			} as never,
-			{ renderer, page } as unknown as PartTools
-		);
+		expect((await judge(844)).failures).toEqual([]);
 		expect(asked).toEqual([
 			[1440, ['Sidebar']],
 			[390, ['Phone tab bar']]
+		]);
+		expect((await judge(804)).failures).toEqual([
+			{
+				row: 'PhoneTabBar.svelte',
+				check: 'phone',
+				viewport: '390x844',
+				expected: 'Phone tab bar ends at the bottom of the viewport (844px)',
+				seen: 'ends at 804px'
+			}
 		]);
 	});
 
