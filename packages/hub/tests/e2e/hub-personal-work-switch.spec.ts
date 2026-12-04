@@ -8,6 +8,7 @@ test.setTimeout(90_000);
 
 const SIZES = {
 	desktop: { width: 1440, height: 900 },
+	tablet: { width: 820, height: 1180 },
 	phone: { width: 390, height: 844 }
 } as const;
 
@@ -74,7 +75,7 @@ async function assertNoOverflow(page: Page) {
 	expect(overflow).toBeLessThanOrEqual(2);
 }
 
-for (const size of ['desktop', 'phone'] as const) {
+for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	for (const scheme of ['light', 'dark'] as const) {
 		test(`PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (${size}, ${scheme})`, async ({
 			page
@@ -82,7 +83,17 @@ for (const size of ['desktop', 'phone'] as const) {
 			await page.setViewportSize(SIZES[size]);
 			await chooseTheme(page, scheme);
 			await page.emulateMedia({ reducedMotion: 'reduce' });
-			await hubHomeFixture(page, 'default');
+			const { snapshot } = await hubHomeFixture(page, 'default');
+			const chief = snapshot.agents.find((agent) => agent.id === 'cos')!;
+			chief.messages = [
+				{ id: 'owner-update', from: 'you', text: 'How is the release going?', at: chief.since },
+				{
+					id: 'chief-update',
+					from: 'agent',
+					text: 'The release is ready for review.',
+					at: chief.since
+				}
+			];
 			await mountPersonalMock(page);
 
 			await page.goto('/');
@@ -135,10 +146,22 @@ for (const size of ['desktop', 'phone'] as const) {
 			await assertNoOverflow(page);
 			await shot(page, `agents-both-${size}-${scheme}`);
 
+			// The live Chief of Staff card can show Tracker history even with an empty personal thread.
+			await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
+			const chiefChat = page.getByRole('complementary', { name: 'Chief of Staff chat' });
+			await expect(chiefChat.locator('.hp-chat-text')).toHaveText([
+				'How is the release going?',
+				'The release is ready for review.'
+			]);
+			await assertNoOverflow(page);
+			await shot(page, `chat-chief-of-staff-${size}-${scheme}`, false);
+			await chiefChat.getByRole('button', { name: 'Close Chief of Staff chat' }).click();
+
 			// Open Dad chat overlay -> chess board visible -> send move Nf3 -> Draft Send card appears.
 			await dadCard.click();
 			const overlay = page.locator('[data-harness-component="personal-chat-overlay"]');
 			await expect(overlay).toBeVisible();
+			await expect(overlay.getByText('The release is ready for review.')).toHaveCount(0);
 			await expect(overlay.getByText(/Board after.*Bf5/)).toBeVisible();
 			await shot(page, `chat-chess-${size}-${scheme}`, false);
 
