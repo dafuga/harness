@@ -4,6 +4,7 @@ import { turnsLeft } from '../../../src/commands/development-tooling/build-comma
 import { built } from '../../../src/commands/development-tooling/build-command/buildTaskWaves';
 import type { BuildPart } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import { partTesterEntry } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
+import { adoptKeptPart } from '../../../src/commands/development-tooling/build-command/buildAdopt';
 import { adopt, judge, kept, rig } from './buildAdoptFixture';
 
 describe('adopting a kept candidate', () => {
@@ -45,6 +46,33 @@ describe('the check of an adoption', () => {
 			made.run.plan,
 			expect.objectContaining({ parts: ['Pill'] })
 		);
+	});
+});
+
+describe('what the check of an adoption reads and names', () => {
+	test('a verdict an earlier run left is dropped before the check, so only its own is read', async () => {
+		const made = rig('pass');
+		await adopt(made);
+		expect(made.calls.slice(0, 3)).toEqual([
+			expect.stringMatching(/^restore c/),
+			'forget',
+			'check'
+		]);
+		expect(made.ports.forget).toHaveBeenCalledWith(judge, made.pill);
+	});
+
+	test('a child the design does not draw here is not asked of the check, built or not', async () => {
+		const made = rig('pass');
+		const parts = made.run.receipt.taskBuild!.parts;
+		const listRow = parts.find((part) => part.name === 'List row')!;
+		Object.assign(listRow, { checkpoint: kept, stages: [...made.pill.stages] });
+		const fixed = { parts: [{ part: 'List row', unshown: ['Pill'] }] };
+		vi.mocked(made.ports.source).mockResolvedValue(JSON.stringify(fixed));
+		const result = await adoptKeptPart(made.run, { part: 'List row' });
+		expect(result.result).toBe('pass');
+		expect(made.ports.source).toHaveBeenCalledWith(judge.rows);
+		const [argv] = vi.mocked(made.effects.check).mock.calls[0];
+		expect(argv).not.toContain('--uses');
 	});
 
 	test('the reviewer asked for is the one the check names', async () => {

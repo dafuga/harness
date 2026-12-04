@@ -54,6 +54,8 @@ export function rig(verdict: PartReport['verdict'] = 'pass', over: Partial<Adopt
 	const ports = {
 		...coders,
 		judge: vi.fn(async () => judge),
+		forget: vi.fn(async () => void calls.push('forget')),
+		source: vi.fn(async () => undefined as string | undefined),
 		land: vi.fn(async () => 'landed1'),
 		now: () => 0
 	} as unknown as TaskBuildPorts;
@@ -61,7 +63,7 @@ export function rig(verdict: PartReport['verdict'] = 'pass', over: Partial<Adopt
 		has: async () => true,
 		changed: async () => [],
 		restore: async (source, files) => void calls.push(`restore ${source} ${files.join(' ')}`),
-		check: vi.fn(async () => verdict === 'pass'),
+		check: vi.fn(async () => (calls.push('check'), verdict === 'pass')),
 		report: async () => report(verdict),
 		...over
 	};
