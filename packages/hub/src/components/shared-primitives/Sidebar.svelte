@@ -76,8 +76,28 @@
 			],
 			settings: { label: 'Settings', href: '/settings' },
 			variant: 'private-browsers-page'
+		},
+		PrivateBrowserViewerPage: {
+			brand: 'Harness Hub',
+			items: [
+				{ label: 'Home', href: '/' },
+				{ label: 'Tasks', href: '/tracker-overview', count: '3', tone: 'error' },
+				{ label: 'Reminders', href: '/tracker-overview', count: '2', tone: 'primary' },
+				{ label: 'Agents', href: '/devices' },
+				{ label: 'Projects', href: '/projects' },
+				{ label: 'Scheduled', href: '/tracker-overview' },
+				{ label: 'Plans', href: '/projects' }
+			],
+			settings: { label: 'Settings', href: '/settings' },
+			variant: 'private-browser-viewer-page'
 		}
 	} satisfies {
+		PrivateBrowserViewerPage: {
+			brand: string;
+			items: SidebarItem[];
+			settings: SidebarItem;
+			variant: SidebarVariant;
+		};
 		PrivateBrowsersPage: {
 			brand: string;
 			items: SidebarItem[];
@@ -128,7 +148,11 @@
 	const vault = $derived(variant === 'vault-requests');
 	const review = $derived(variant === 'vault-request-review-dialog');
 	const members = $derived(variant === 'hub-members-page');
-	const privateBrowsers = $derived(variant === 'private-browsers-page');
+	const viewer = $derived(variant === 'private-browser-viewer-page');
+	const privateBrowsers = $derived(variant === 'private-browsers-page' || viewer);
+	const privateClass = $derived(
+		viewer ? 'sidebar sidebar-private sidebar-viewer' : 'sidebar sidebar-private'
+	);
 </script>
 
 <!-- Nav icons are fixed design markup chosen by nav position (0-6 in order, 7 for Settings). -->
@@ -367,7 +391,7 @@
 			: members
 				? 'sidebar sidebar-members'
 				: privateBrowsers
-					? 'sidebar sidebar-private'
+					? privateClass
 					: 'sidebar'}
 	data-harness-component="sidebar"
 >
@@ -639,8 +663,12 @@
 
 	/* The PrivateBrowsersPage variant: 220x760 with a card-line border, 1.4 line height labels and a primary-contrast error count. */
 	.sidebar-private {
-		height: 760px;
+		height: var(--sidebar-height, 760px);
 		border-right: 1px solid var(--hx-color-surface-card-line);
+	}
+	/* The PrivateBrowserViewerPage variant: the same rail at 220x800, so its page-content slot is 800 tall too. */
+	.sidebar-viewer {
+		--sidebar-height: 800px;
 	}
 	.sidebar-private .sidebar-item {
 		line-height: 1.4;
@@ -654,7 +682,7 @@
 	.sidebar-private .sidebar-slot {
 		left: 220px;
 		width: 1220px;
-		height: 760px;
+		height: var(--sidebar-height, 760px);
 	}
 	@media (max-width: 600px) {
 		.sidebar-private {
