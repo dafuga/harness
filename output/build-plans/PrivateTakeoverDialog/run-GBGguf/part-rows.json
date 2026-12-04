@@ -1,0 +1,2761 @@
+{
+	"parts": [
+		{
+			"part": "PrivateTakeoverDialog",
+			"rows": [
+				{
+					"id": "e194",
+					"box": {
+						"x": 465,
+						"y": 373,
+						"width": 510,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "for openai.com on daniel-primary-mbp",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e196",
+					"box": {
+						"x": 482,
+						"y": 423,
+						"width": 138,
+						"height": 28
+					},
+					"kind": "text",
+					"value": "Rotate OpenAI key",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 137,
+							"height": 26,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								4,
+								10,
+								4,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e203",
+					"box": {
+						"x": 510,
+						"y": 462,
+						"width": 222,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Password for Personal account",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 488,
+						"y": 512,
+						"width": 487,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Nothing you type is recorded or logged; the agent sees only that the step finished.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 656,
+						"y": 589,
+						"width": 90,
+						"height": 40
+					},
+					"kind": "text",
+					"value": "Not now",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 90,
+							"height": 39,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 10,
+							"padding": [
+								10,
+								16,
+								10,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 656,
+						"y": 589,
+						"width": 90,
+						"height": 40
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Not now",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 90,
+							"height": 39
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 755,
+						"y": 588,
+						"width": 220,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Take over with Touch ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 219,
+							"height": 40,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 10,
+							"padding": [
+								10,
+								16,
+								10,
+								16
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e192",
+					"box": {
+						"x": 465,
+						"y": 335,
+						"width": 510,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "The agent needs you to enter a password",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 20,
+							"fontWeight": 650
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 482,
+						"y": 463,
+						"width": 18,
+						"height": 19
+					},
+					"points": [
+						50,
+						75,
+						48,
+						84,
+						43,
+						93,
+						34,
+						98,
+						25,
+						100,
+						16,
+						98,
+						7,
+						93,
+						2,
+						84,
+						0,
+						75,
+						2,
+						66,
+						7,
+						57,
+						16,
+						52,
+						25,
+						50,
+						34,
+						52,
+						43,
+						57,
+						48,
+						66,
+						50,
+						75,
+						44,
+						56,
+						51,
+						49,
+						58,
+						42,
+						65,
+						35,
+						72,
+						28,
+						79,
+						21,
+						86,
+						14,
+						93,
+						7,
+						100,
+						0,
+						81,
+						19,
+						88,
+						25,
+						94,
+						31,
+						100,
+						38,
+						63,
+						38,
+						69,
+						44,
+						75,
+						50
+					],
+					"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9\"/><path d=\"M17 6l3 3\"/><path d=\"M14 9l2 2\"/></svg>",
+					"by": "Password for Personal account"
+				},
+				{
+					"id": "e205",
+					"box": {
+						"x": 465,
+						"y": 513,
+						"width": 15,
+						"height": 16
+					},
+					"points": [
+						50,
+						0,
+						58,
+						3,
+						65,
+						7,
+						73,
+						10,
+						81,
+						13,
+						88,
+						16,
+						89,
+						24,
+						89,
+						33,
+						89,
+						41,
+						89,
+						49,
+						87,
+						58,
+						85,
+						65,
+						81,
+						73,
+						76,
+						80,
+						70,
+						86,
+						64,
+						91,
+						57,
+						96,
+						50,
+						100,
+						43,
+						96,
+						36,
+						91,
+						30,
+						86,
+						24,
+						80,
+						19,
+						73,
+						15,
+						65,
+						13,
+						58,
+						11,
+						49,
+						11,
+						41,
+						11,
+						33,
+						11,
+						24,
+						12,
+						16,
+						19,
+						13,
+						27,
+						10,
+						35,
+						7,
+						42,
+						3,
+						50,
+						0,
+						33,
+						50,
+						39,
+						56,
+						44,
+						61,
+						50,
+						56,
+						56,
+						50,
+						61,
+						44,
+						67,
+						39
+					],
+					"mark": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg>",
+					"by": "Nothing you type is recorded or logged; the a..."
+				},
+				{
+					"id": "e212",
+					"box": {
+						"x": 772,
+						"y": 599,
+						"width": 19,
+						"height": 19
+					},
+					"points": [
+						8,
+						44,
+						9,
+						34,
+						11,
+						26,
+						16,
+						18,
+						22,
+						11,
+						30,
+						6,
+						38,
+						2,
+						47,
+						0,
+						56,
+						0,
+						65,
+						2,
+						73,
+						6,
+						81,
+						11,
+						87,
+						18,
+						92,
+						26,
+						94,
+						34,
+						95,
+						44,
+						20,
+						44,
+						22,
+						34,
+						26,
+						25,
+						33,
+						18,
+						42,
+						14,
+						51,
+						12,
+						61,
+						14,
+						70,
+						18,
+						77,
+						25,
+						81,
+						34,
+						83,
+						43,
+						83,
+						53,
+						33,
+						94,
+						36,
+						85,
+						37,
+						77,
+						38,
+						68,
+						39,
+						59,
+						39,
+						50,
+						52,
+						100,
+						52,
+						91,
+						52,
+						82,
+						52,
+						72,
+						52,
+						63,
+						54,
+						54,
+						62,
+						50,
+						71,
+						52,
+						76,
+						59,
+						77,
+						69,
+						5,
+						69,
+						7,
+						60,
+						7,
+						52,
+						8,
+						44
+					],
+					"by": "Take over with Touch ID"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e190",
+					"box": {
+						"x": 440,
+						"y": 310,
+						"width": 560,
+						"height": 340
+					},
+					"rows": [
+						"e194",
+						"e196",
+						"e203",
+						"e208",
+						"e210",
+						"e218",
+						"e192"
+					]
+				},
+				{
+					"id": "e195",
+					"box": {
+						"x": 465,
+						"y": 408,
+						"width": 510,
+						"height": 91
+					},
+					"rows": [
+						"e196",
+						"e203"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,235)",
+					"token": "--hx-color-chip-grey"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"region": {
+				"x": 440,
+				"y": 310,
+				"width": 560,
+				"height": 340
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 620,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "The agent needs you to enter a password",
+						"box": {
+							"x": 66,
+							"y": 34,
+							"width": 289,
+							"height": 48
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "for openai.com on daniel-primary-mbp",
+						"box": {
+							"x": 18,
+							"y": 102,
+							"width": 265,
+							"height": 18
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Rotate OpenAI key",
+						"box": {
+							"x": 33,
+							"y": 148,
+							"width": 133,
+							"height": 18
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Password for Personal account",
+						"box": {
+							"x": 73,
+							"y": 213,
+							"width": 221,
+							"height": 18
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Nothing you type is recorded or logged; the agent sees only that the step finished.",
+						"box": {
+							"x": 20,
+							"y": 264,
+							"width": 334,
+							"height": 35
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Take over with Touch ID",
+						"box": {
+							"x": 120,
+							"y": 498,
+							"width": 178,
+							"height": 18
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Not now",
+						"box": {
+							"x": 164,
+							"y": 560,
+							"width": 62,
+							"height": 18
+						}
+					},
+					{
+						"id": "p1",
+						"kind": "control",
+						"role": "dialog",
+						"value": "The agent needs you to enter a password",
+						"box": {
+							"x": 0,
+							"y": 0,
+							"width": 390,
+							"height": 620
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "control",
+						"role": "button",
+						"value": "Take over with Touch ID",
+						"box": {
+							"x": 18,
+							"y": 482,
+							"width": 354,
+							"height": 52
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "control",
+						"role": "button",
+						"value": "Not now",
+						"box": {
+							"x": 18,
+							"y": 544,
+							"width": 354,
+							"height": 52
+						}
+					}
+				],
+				"absent": [],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 26,
+							"y": 39,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							22,
+							44,
+							31,
+							44,
+							39,
+							44,
+							47,
+							44,
+							55,
+							44,
+							64,
+							44,
+							72,
+							44,
+							80,
+							45,
+							88,
+							50,
+							89,
+							59,
+							89,
+							67,
+							89,
+							76,
+							89,
+							84,
+							88,
+							92,
+							82,
+							99,
+							74,
+							100,
+							65,
+							100,
+							57,
+							100,
+							49,
+							100,
+							40,
+							100,
+							32,
+							100,
+							24,
+							100,
+							15,
+							98,
+							11,
+							90,
+							11,
+							81,
+							11,
+							73,
+							11,
+							65,
+							11,
+							56,
+							14,
+							48,
+							22,
+							44,
+							28,
+							44,
+							28,
+							36,
+							28,
+							28,
+							28,
+							20,
+							30,
+							12,
+							35,
+							6,
+							42,
+							1,
+							50,
+							0,
+							58,
+							1,
+							65,
+							6,
+							70,
+							12,
+							72,
+							20,
+							72,
+							28,
+							72,
+							36,
+							72,
+							44
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/></svg>",
+						"by": "The agent needs you to enter a password"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 37,
+							"y": 212,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							50,
+							74,
+							49,
+							83,
+							43,
+							92,
+							35,
+							97,
+							25,
+							99,
+							16,
+							97,
+							7,
+							92,
+							2,
+							83,
+							0,
+							74,
+							2,
+							65,
+							7,
+							56,
+							16,
+							51,
+							25,
+							49,
+							35,
+							51,
+							43,
+							56,
+							49,
+							65,
+							50,
+							74,
+							44,
+							55,
+							51,
+							48,
+							58,
+							42,
+							65,
+							35,
+							71,
+							28,
+							78,
+							21,
+							85,
+							14,
+							92,
+							8,
+							99,
+							1,
+							86,
+							22,
+							93,
+							28,
+							100,
+							35,
+							69,
+							42,
+							76,
+							49
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9M17 6l3 3M14 9l2 2\"/></svg>",
+						"by": "Password for Personal account"
+					},
+					{
+						"id": "pi3",
+						"box": {
+							"x": 92,
+							"y": 498,
+							"width": 20,
+							"height": 20
+						},
+						"points": [
+							14,
+							42,
+							16,
+							32,
+							21,
+							22,
+							28,
+							14,
+							38,
+							9,
+							48,
+							7,
+							59,
+							8,
+							69,
+							12,
+							77,
+							19,
+							83,
+							28,
+							85,
+							39,
+							86,
+							50,
+							0,
+							50,
+							1,
+							39,
+							5,
+							29,
+							10,
+							20,
+							17,
+							12,
+							26,
+							6,
+							36,
+							2,
+							46,
+							0,
+							57,
+							0,
+							67,
+							3,
+							77,
+							8,
+							85,
+							14,
+							92,
+							23,
+							97,
+							32,
+							99,
+							43,
+							100,
+							53,
+							100,
+							64,
+							29,
+							60,
+							30,
+							50,
+							35,
+							41,
+							44,
+							36,
+							55,
+							36,
+							64,
+							40,
+							70,
+							49,
+							71,
+							59,
+							71,
+							69,
+							71,
+							80,
+							70,
+							90,
+							67,
+							100,
+							50,
+							42,
+							50,
+							54,
+							50,
+							66,
+							50,
+							77,
+							49,
+							89,
+							44,
+							99
+						],
+						"mark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M7 11a5 5 0 0 1 10 0v1\"/><path d=\"M5 12a7 7 0 0 1 14 0v2\"/><path d=\"M9 13.5V13a3 3 0 0 1 6 0v3.5a6 6 0 0 1-.6 2.6\"/><path d=\"M12 11v5.5a4 4 0 0 1-.9 2.5\"/></svg>",
+						"by": "Take over with Touch ID"
+					}
+				],
+				"ground": {
+					"width": 390,
+					"height": 620,
+					"background": [
+						242,
+						245,
+						250
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								242,
+								245,
+								250
+							],
+							"share": 0.801
+						},
+						{
+							"rgb": [
+								241,
+								238,
+								222
+							],
+							"share": 0.076
+						},
+						{
+							"rgb": [
+								117,
+								82,
+								0
+							],
+							"share": 0.071
+						}
+					],
+					"frame": {
+						"sides": []
+					},
+					"content": {
+						"x": 18,
+						"y": 10,
+						"width": 354,
+						"height": 586
+					},
+					"ink": 22755.6
+				},
+				"shares": [
+					{
+						"part": "Request summary",
+						"rows": [
+							"p2",
+							"p3",
+							"p4"
+						]
+					},
+					{
+						"part": "Privacy note",
+						"rows": [
+							"p5"
+						]
+					},
+					{
+						"part": "Decision actions",
+						"rows": [
+							"p6",
+							"p7"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Request summary",
+			"box": {
+				"x": 465,
+				"y": 373,
+				"width": 510,
+				"height": 126
+			},
+			"rows": [
+				{
+					"id": "e194",
+					"box": {
+						"x": 465,
+						"y": 373,
+						"width": 510,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "for openai.com on daniel-primary-mbp",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e196",
+					"box": {
+						"x": 482,
+						"y": 423,
+						"width": 138,
+						"height": 28
+					},
+					"kind": "text",
+					"value": "Rotate OpenAI key",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 137,
+							"height": 26,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								4,
+								10,
+								4,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e203",
+					"box": {
+						"x": 510,
+						"y": 462,
+						"width": 222,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Password for Personal account",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 482,
+						"y": 463,
+						"width": 18,
+						"height": 19
+					},
+					"points": [
+						50,
+						75,
+						48,
+						84,
+						43,
+						93,
+						34,
+						98,
+						25,
+						100,
+						16,
+						98,
+						7,
+						93,
+						2,
+						84,
+						0,
+						75,
+						2,
+						66,
+						7,
+						57,
+						16,
+						52,
+						25,
+						50,
+						34,
+						52,
+						43,
+						57,
+						48,
+						66,
+						50,
+						75,
+						44,
+						56,
+						51,
+						49,
+						58,
+						42,
+						65,
+						35,
+						72,
+						28,
+						79,
+						21,
+						86,
+						14,
+						93,
+						7,
+						100,
+						0,
+						81,
+						19,
+						88,
+						25,
+						94,
+						31,
+						100,
+						38,
+						63,
+						38,
+						69,
+						44,
+						75,
+						50
+					],
+					"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9\"/><path d=\"M17 6l3 3\"/><path d=\"M14 9l2 2\"/></svg>",
+					"by": "Password for Personal account"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e195",
+					"box": {
+						"x": 465,
+						"y": 408,
+						"width": 510,
+						"height": 91
+					},
+					"rows": [
+						"e196",
+						"e203"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,235)",
+					"token": "--hx-color-chip-grey"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 620,
+				"rows": [
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "for openai.com on daniel-primary-mbp",
+						"box": {
+							"x": 18,
+							"y": 102,
+							"width": 265,
+							"height": 18
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Rotate OpenAI key",
+						"box": {
+							"x": 33,
+							"y": 148,
+							"width": 133,
+							"height": 18
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Password for Personal account",
+						"box": {
+							"x": 73,
+							"y": 213,
+							"width": 221,
+							"height": 18
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Privacy note",
+			"box": {
+				"x": 465,
+				"y": 512,
+				"width": 510,
+				"height": 38
+			},
+			"rows": [
+				{
+					"id": "e208",
+					"box": {
+						"x": 488,
+						"y": 512,
+						"width": 487,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Nothing you type is recorded or logged; the agent sees only that the step finished.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e205",
+					"box": {
+						"x": 465,
+						"y": 513,
+						"width": 15,
+						"height": 16
+					},
+					"points": [
+						50,
+						0,
+						58,
+						3,
+						65,
+						7,
+						73,
+						10,
+						81,
+						13,
+						88,
+						16,
+						89,
+						24,
+						89,
+						33,
+						89,
+						41,
+						89,
+						49,
+						87,
+						58,
+						85,
+						65,
+						81,
+						73,
+						76,
+						80,
+						70,
+						86,
+						64,
+						91,
+						57,
+						96,
+						50,
+						100,
+						43,
+						96,
+						36,
+						91,
+						30,
+						86,
+						24,
+						80,
+						19,
+						73,
+						15,
+						65,
+						13,
+						58,
+						11,
+						49,
+						11,
+						41,
+						11,
+						33,
+						11,
+						24,
+						12,
+						16,
+						19,
+						13,
+						27,
+						10,
+						35,
+						7,
+						42,
+						3,
+						50,
+						0,
+						33,
+						50,
+						39,
+						56,
+						44,
+						61,
+						50,
+						56,
+						56,
+						50,
+						61,
+						44,
+						67,
+						39
+					],
+					"mark": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z\"/><path d=\"M9 12l2 2 4-4\"/></svg>"
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 620,
+				"rows": [
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Nothing you type is recorded or logged; the agent sees only that the step finished.",
+						"box": {
+							"x": 20,
+							"y": 264,
+							"width": 334,
+							"height": 35
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Decision actions",
+			"box": {
+				"x": 441,
+				"y": 569,
+				"width": 558,
+				"height": 80
+			},
+			"rows": [
+				{
+					"id": "e210",
+					"box": {
+						"x": 656,
+						"y": 589,
+						"width": 90,
+						"height": 40
+					},
+					"kind": "text",
+					"value": "Not now",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 90,
+							"height": 39,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(178,184,191)"
+							},
+							"radius": 10,
+							"padding": [
+								10,
+								16,
+								10,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 656,
+						"y": 589,
+						"width": 90,
+						"height": 40
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Not now",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 90,
+							"height": 39
+						}
+					}
+				},
+				{
+					"id": "e218",
+					"box": {
+						"x": 755,
+						"y": 588,
+						"width": 220,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Take over with Touch ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 219,
+							"height": 40,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 10,
+							"padding": [
+								10,
+								16,
+								10,
+								16
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e212",
+					"box": {
+						"x": 772,
+						"y": 599,
+						"width": 19,
+						"height": 19
+					},
+					"points": [
+						8,
+						44,
+						9,
+						34,
+						11,
+						26,
+						16,
+						18,
+						22,
+						11,
+						30,
+						6,
+						38,
+						2,
+						47,
+						0,
+						56,
+						0,
+						65,
+						2,
+						73,
+						6,
+						81,
+						11,
+						87,
+						18,
+						92,
+						26,
+						94,
+						34,
+						95,
+						44,
+						20,
+						44,
+						22,
+						34,
+						26,
+						25,
+						33,
+						18,
+						42,
+						14,
+						51,
+						12,
+						61,
+						14,
+						70,
+						18,
+						77,
+						25,
+						81,
+						34,
+						83,
+						43,
+						83,
+						53,
+						33,
+						94,
+						36,
+						85,
+						37,
+						77,
+						38,
+						68,
+						39,
+						59,
+						39,
+						50,
+						52,
+						100,
+						52,
+						91,
+						52,
+						82,
+						52,
+						72,
+						52,
+						63,
+						54,
+						54,
+						62,
+						50,
+						71,
+						52,
+						76,
+						59,
+						77,
+						69,
+						5,
+						69,
+						7,
+						60,
+						7,
+						52,
+						8,
+						44
+					],
+					"by": "Take over with Touch ID"
+				}
+			],
+			"paints": [
+				{
+					"id": "e211",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 755,
+						"y": 588,
+						"width": 220,
+						"height": 41
+					}
+				}
+			],
+			"style": {
+				"id": "e209",
+				"width": 558,
+				"height": 79,
+				"border": {
+					"top": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(210,214,220)"
+					}
+				},
+				"padding": [
+					18,
+					24,
+					20,
+					24
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(213,217,222)",
+					"token": "--hx-color-border",
+					"replacement": "rgb(210,214,220)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 620,
+				"rows": [
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Take over with Touch ID",
+						"box": {
+							"x": 120,
+							"y": 498,
+							"width": 178,
+							"height": 18
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Not now",
+						"box": {
+							"x": 164,
+							"y": 560,
+							"width": 62,
+							"height": 18
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "control",
+						"role": "button",
+						"value": "Take over with Touch ID",
+						"box": {
+							"x": 18,
+							"y": 482,
+							"width": 354,
+							"height": 52
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "control",
+						"role": "button",
+						"value": "Not now",
+						"box": {
+							"x": 18,
+							"y": 544,
+							"width": 354,
+							"height": 52
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 440,
+				"y": 310,
+				"width": 560,
+				"height": 340
+			},
+			"rows": [
+				{
+					"id": "e192",
+					"box": {
+						"x": 465,
+						"y": 335,
+						"width": 510,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "The agent needs you to enter a password",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 20,
+							"fontWeight": 650
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 440,
+					"y": 362,
+					"width": 560,
+					"height": 288
+				},
+				"from": "plan"
+			},
+			"style": {
+				"id": "e190",
+				"width": 560,
+				"height": 340,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(210,214,220)"
+				},
+				"radius": 16
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(213,217,222)",
+					"token": "--hx-color-border",
+					"replacement": "rgb(210,214,220)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 441,
+				"y": 311,
+				"width": 558,
+				"height": 51
+			},
+			"rows": [
+				{
+					"id": "e192",
+					"box": {
+						"x": 465,
+						"y": 335,
+						"width": 510,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "The agent needs you to enter a password",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 20,
+							"fontWeight": 650
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "layout-2.png"
+		},
+		{
+			"part": "Section heading",
+			"box": {
+				"x": 465,
+				"y": 335,
+				"width": 510,
+				"height": 27
+			},
+			"rows": [
+				{
+					"id": "e192",
+					"box": {
+						"x": 465,
+						"y": 335,
+						"width": 510,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "The agent needs you to enter a password",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e192",
+				"colour": "rgb(13,26,38)",
+				"fontSize": 20,
+				"fontWeight": 650
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 465,
+				"y": 408,
+				"width": 510,
+				"height": 91
+			},
+			"rows": [
+				{
+					"id": "e196",
+					"box": {
+						"x": 482,
+						"y": 423,
+						"width": 138,
+						"height": 28
+					},
+					"kind": "text",
+					"value": "Rotate OpenAI key",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 137,
+							"height": 26,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								4,
+								10,
+								4,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e203",
+					"box": {
+						"x": 510,
+						"y": 462,
+						"width": 222,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Password for Personal account",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 482,
+						"y": 463,
+						"width": 18,
+						"height": 19
+					},
+					"points": [
+						50,
+						75,
+						48,
+						84,
+						43,
+						93,
+						34,
+						98,
+						25,
+						100,
+						16,
+						98,
+						7,
+						93,
+						2,
+						84,
+						0,
+						75,
+						2,
+						66,
+						7,
+						57,
+						16,
+						52,
+						25,
+						50,
+						34,
+						52,
+						43,
+						57,
+						48,
+						66,
+						50,
+						75,
+						44,
+						56,
+						51,
+						49,
+						58,
+						42,
+						65,
+						35,
+						72,
+						28,
+						79,
+						21,
+						86,
+						14,
+						93,
+						7,
+						100,
+						0,
+						81,
+						19,
+						88,
+						25,
+						94,
+						31,
+						100,
+						38,
+						63,
+						38,
+						69,
+						44,
+						75,
+						50
+					],
+					"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9\"/><path d=\"M17 6l3 3\"/><path d=\"M14 9l2 2\"/></svg>",
+					"by": "Password for Personal account"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e195",
+					"box": {
+						"x": 465,
+						"y": 408,
+						"width": 510,
+						"height": 91
+					},
+					"rows": [
+						"e196",
+						"e203"
+					]
+				}
+			],
+			"style": {
+				"id": "e195",
+				"width": 510,
+				"height": 89,
+				"background": "rgb(252,242,212)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(205,198,162)"
+				},
+				"radius": 12,
+				"padding": [
+					14,
+					16,
+					14,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,235)",
+					"token": "--hx-color-chip-grey"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Request card",
+			"box": {
+				"x": 465,
+				"y": 408,
+				"width": 510,
+				"height": 91
+			},
+			"rows": [
+				{
+					"id": "e196",
+					"box": {
+						"x": 482,
+						"y": 423,
+						"width": 138,
+						"height": 28
+					},
+					"kind": "text",
+					"value": "Rotate OpenAI key",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 137,
+							"height": 26,
+							"background": "rgb(227,230,235)",
+							"radius": "pill",
+							"padding": [
+								4,
+								10,
+								4,
+								10
+							],
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e203",
+					"box": {
+						"x": 510,
+						"y": 462,
+						"width": 222,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Password for Personal account",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 482,
+						"y": 463,
+						"width": 18,
+						"height": 19
+					},
+					"points": [
+						50,
+						75,
+						48,
+						84,
+						43,
+						93,
+						34,
+						98,
+						25,
+						100,
+						16,
+						98,
+						7,
+						93,
+						2,
+						84,
+						0,
+						75,
+						2,
+						66,
+						7,
+						57,
+						16,
+						52,
+						25,
+						50,
+						34,
+						52,
+						43,
+						57,
+						48,
+						66,
+						50,
+						75,
+						44,
+						56,
+						51,
+						49,
+						58,
+						42,
+						65,
+						35,
+						72,
+						28,
+						79,
+						21,
+						86,
+						14,
+						93,
+						7,
+						100,
+						0,
+						81,
+						19,
+						88,
+						25,
+						94,
+						31,
+						100,
+						38,
+						63,
+						38,
+						69,
+						44,
+						75,
+						50
+					],
+					"mark": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l9-9\"/><path d=\"M17 6l3 3\"/><path d=\"M14 9l2 2\"/></svg>",
+					"by": "Password for Personal account"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e195",
+					"box": {
+						"x": 465,
+						"y": 408,
+						"width": 510,
+						"height": 91
+					},
+					"rows": [
+						"e196",
+						"e203"
+					]
+				}
+			],
+			"style": {
+				"id": "e195",
+				"width": 510,
+				"height": 89,
+				"background": "rgb(252,242,212)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(205,198,162)"
+				},
+				"radius": 12,
+				"padding": [
+					14,
+					16,
+					14,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(227,230,235)",
+					"token": "--hx-color-chip-grey"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Not now button",
+			"box": {
+				"x": 656,
+				"y": 589,
+				"width": 90,
+				"height": 40
+			},
+			"rows": [
+				{
+					"id": "e210",
+					"box": {
+						"x": 656,
+						"y": 589,
+						"width": 90,
+						"height": 40
+					},
+					"kind": "text",
+					"value": "Not now",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				},
+				{
+					"id": "e210",
+					"box": {
+						"x": 656,
+						"y": 589,
+						"width": 90,
+						"height": 40
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Not now",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 90,
+							"height": 39
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e210",
+				"width": 90,
+				"height": 39,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(178,184,191)"
+				},
+				"radius": 10,
+				"padding": [
+					10,
+					16,
+					10,
+					16
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 14,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(169,177,187)",
+					"token": "--hx-color-border-strong",
+					"replacement": "rgb(178,184,191)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Touch ID button",
+			"box": {
+				"x": 755,
+				"y": 588,
+				"width": 220,
+				"height": 41
+			},
+			"rows": [
+				{
+					"id": "e218",
+					"box": {
+						"x": 755,
+						"y": 588,
+						"width": 220,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Take over with Touch ID",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary"
+						],
+						"style": {
+							"width": 219,
+							"height": 40,
+							"background": "rgb(117,82,0)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(117,82,0)"
+							},
+							"radius": 10,
+							"padding": [
+								10,
+								16,
+								10,
+								16
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e212",
+					"box": {
+						"x": 772,
+						"y": 599,
+						"width": 19,
+						"height": 19
+					},
+					"points": [
+						8,
+						44,
+						9,
+						34,
+						11,
+						26,
+						16,
+						18,
+						22,
+						11,
+						30,
+						6,
+						38,
+						2,
+						47,
+						0,
+						56,
+						0,
+						65,
+						2,
+						73,
+						6,
+						81,
+						11,
+						87,
+						18,
+						92,
+						26,
+						94,
+						34,
+						95,
+						44,
+						20,
+						44,
+						22,
+						34,
+						26,
+						25,
+						33,
+						18,
+						42,
+						14,
+						51,
+						12,
+						61,
+						14,
+						70,
+						18,
+						77,
+						25,
+						81,
+						34,
+						83,
+						43,
+						83,
+						53,
+						33,
+						94,
+						36,
+						85,
+						37,
+						77,
+						38,
+						68,
+						39,
+						59,
+						39,
+						50,
+						52,
+						100,
+						52,
+						91,
+						52,
+						82,
+						52,
+						72,
+						52,
+						63,
+						54,
+						54,
+						62,
+						50,
+						71,
+						52,
+						76,
+						59,
+						77,
+						69,
+						5,
+						69,
+						7,
+						60,
+						7,
+						52,
+						8,
+						44
+					]
+				}
+			],
+			"paints": [
+				{
+					"id": "e211",
+					"hue": 42,
+					"colour": "rgb(117,82,0)",
+					"box": {
+						"x": 755,
+						"y": 588,
+						"width": 220,
+						"height": 41
+					}
+				}
+			],
+			"style": {
+				"id": "e211",
+				"width": 219,
+				"height": 40,
+				"background": "rgb(117,82,0)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(117,82,0)"
+				},
+				"radius": 10,
+				"padding": [
+					10,
+					16,
+					10,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(117,82,0)",
+					"token": "--hx-gold"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"picture": "shared-4.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Pending takeover request store",
+			"description": "Holds the agent's pending password-step request for one account and computer, and keeps it current while the agent waits for the user.",
+			"usedBy": [
+				"PrivateTakeoverDialog",
+				"Dialog open/close controller",
+				"Takeover decision action"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Agent request feed",
+			"description": "Delivers permitted agent requests, including takeover requests, to the signed-in browser on Web and native devices.",
+			"usedBy": [
+				"Pending takeover request store"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Takeover API client",
+			"description": "Sends takeover decisions to the hub API using the existing same-origin session cookie.",
+			"usedBy": [
+				"Takeover decision action"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Device key for approval",
+			"description": "Supplies the per-account, per-computer device key that identifies the Touch ID approval to the computer that asked for the password.",
+			"usedBy": [
+				"Takeover decision action"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Secret input controller",
+			"description": "Holds the typed password only in memory, never records or logs it, and clears it after submit, decline, or dismissal.",
+			"usedBy": [
+				"PrivateTakeoverDialog",
+				"Takeover decision action"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Takeover decision action",
+			"description": "Runs Touch ID approval and submits the takeover, or declines the request so the agent stops waiting.",
+			"usedBy": [
+				"PrivateTakeoverDialog"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Dialog open/close controller",
+			"description": "Opens the takeover dialog while a request is pending and closes it on Not now, completion, or expiry.",
+			"usedBy": [
+				"PrivateTakeoverDialog"
+			],
+			"status": "new"
+		}
+	],
+	"read": {
+		"blob": "9f12fb243533447d213baf368519126cff0a5c3e",
+		"viewport": {
+			"width": 1440,
+			"height": 960
+		},
+		"elements": 218,
+		"scheme": "body-document-order"
+	},
+	"pageName": "PrivateTakeoverDialog",
+	"viewport": {
+		"width": 1440,
+		"height": 960
+	}
+}
