@@ -25,6 +25,8 @@ export async function assertCatalogBeforeCapture({
 	await assertAudioIconState(component, unit.id);
 	await assertAccountAndLayoutPreviews(component, unit.id);
 	await assertRequiredShellState(component, unit.id, variant);
+	if (unit.id === 'hub.component.shared-primitives-row-list')
+		await assertHubRowListTones(component);
 	await assertCatalogNames(component, unit.id, variant);
 	await assertCatalogState(component, unit.id, variant, viewport.id);
 	await assertPluginKitPreview(component, unit.id, variant);
@@ -40,6 +42,30 @@ export async function assertCatalogBeforeCapture({
 		await assertPermissionPanelStyles(component);
 	if (unit.id === 'desktop.component.project-agent')
 		await assertAgentPreview(page, component, variant);
+}
+
+async function assertHubRowListTones(component: Locator) {
+	const list = component.getByRole('list');
+	await expect(list.getByRole('listitem')).toHaveCount(3);
+	const tones = [
+		{ label: 'Needs you', token: '--hx-color-chip-need' },
+		{ label: 'Running', token: '--hx-color-chip-run' },
+		{ label: 'Queued', token: '--hx-color-chip-grey' }
+	];
+	for (const { label, token } of tones) {
+		const chip = list.getByText(label, { exact: true });
+		await expect(chip).toBeVisible();
+		const fill = await chip.evaluate((node, colorToken) => {
+			const probe = document.createElement('span');
+			probe.style.backgroundColor = `var(${colorToken})`;
+			node.append(probe);
+			const paint = getComputedStyle(probe).backgroundColor;
+			probe.remove();
+			return paint;
+		}, token);
+		expect(fill).not.toBe('rgba(0, 0, 0, 0)');
+		await expect(chip).toHaveCSS('background-color', fill);
+	}
 }
 
 async function assertAgentPreview(page: Page, component: Locator, variant: string) {
