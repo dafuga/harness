@@ -1,0 +1,1041 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubNewProjectDialog",
+    "designRevision": "22d3280a664900ee78d936529cc3b0df091925bd",
+    "approvalItem": "a1e3xqx22x",
+    "imageFolder": "output/build-plans/HubNewProjectDialog/run-b3zjIg",
+    "pictures": [
+      {
+        "name": "HubNewProjectDialog",
+        "file": "artboard-0.png",
+        "sha256": "459fcc389d324ba5ab2fe5dbe87652a6747ad04e0de1f824b53344f44476f5c9",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "63fe4db22e542a564f7b43d7ff862a71b61296d485c6470608c2f09ae7eb108e",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "f36ec53ed8e72ad965202b900e8cc699d084a8f39d2949566bb67256c55f2d21",
+        "width": 520,
+        "height": 412,
+        "x": 460,
+        "y": 244
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "78318fe83ea525e46563b1debeb585c6109e3042f9d1d8648cdcf78c1236df85",
+        "width": 518,
+        "height": 74,
+        "x": 461,
+        "y": 245
+      },
+      {
+        "name": "Repository picker",
+        "file": "main-0.png",
+        "sha256": "56b3d663711bdbd91b41b7e868fa0a77aace93ccbe2331fdc6a56ae9ad51494d",
+        "width": 478,
+        "height": 75,
+        "x": 481,
+        "y": 334
+      },
+      {
+        "name": "Project name field",
+        "file": "main-1.png",
+        "sha256": "c84a41d8ae8d552374b73c51ee29e6de65f3e7f61333bc953d9cd60278aee5ae",
+        "width": 478,
+        "height": 75,
+        "x": 481,
+        "y": 420
+      },
+      {
+        "name": "Create project button",
+        "file": "main-2.png",
+        "sha256": "d85eae3bec03e06720bded92da82338fea54d52a4d301936f8efe4b6b901d118",
+        "width": 478,
+        "height": 53,
+        "x": 481,
+        "y": 510
+      },
+      {
+        "name": "Connected account note",
+        "file": "main-3.png",
+        "sha256": "c2a971991a516679d5b5e8bb5473df8f986f806b053679deb9ee86d3da666df7",
+        "width": 478,
+        "height": 48,
+        "x": 481,
+        "y": 595
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "4ef667da0a231517b01549b61ea954dcaf9efab0c1fbd8fab876d08c340af154",
+        "width": 111,
+        "height": 29,
+        "x": 481,
+        "y": 265
+      },
+      {
+        "name": "Icon-only close button",
+        "file": "shared-1.png",
+        "sha256": "b9651d9ab3328098bc566f3d95470593b967491141d9089d4f6f4eda380277cf",
+        "width": 40,
+        "height": 41,
+        "x": 919,
+        "y": 259
+      },
+      {
+        "name": "Select field button",
+        "file": "shared-2.png",
+        "sha256": "d838c7c47b3d0613a25cb7fe9899141c41e5914f8b37d29660ade7b153b0bed6",
+        "width": 478,
+        "height": 51,
+        "x": 481,
+        "y": 358
+      },
+      {
+        "name": "Text input",
+        "file": "shared-3.png",
+        "sha256": "ccd5500c7ffc0e0ac279ba2c700566efffd90dd4a093518a616985f742168c7e",
+        "width": 478,
+        "height": 51,
+        "x": 481,
+        "y": 444
+      },
+      {
+        "name": "Primary action button",
+        "file": "shared-4.png",
+        "sha256": "d85eae3bec03e06720bded92da82338fea54d52a4d301936f8efe4b6b901d118",
+        "width": 478,
+        "height": 53,
+        "x": 481,
+        "y": 510
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0018296000000000002,
+          "minutes": 0.23258069653333333,
+          "usage": {
+            "input_tokens": 5416,
+            "output_tokens": 2576,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008730000000000001,
+          "minutes": 0.12649193611666662,
+          "usage": {
+            "input_tokens": 2710,
+            "output_tokens": 1204,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0021893999999999998,
+          "minutes": 0.30934603055,
+          "usage": {
+            "input_tokens": 2624,
+            "output_tokens": 3854,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0006288999999999999,
+          "minutes": 0.07849550208333336,
+          "usage": {
+            "input_tokens": 2699,
+            "output_tokens": 718,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007478000000000001,
+          "minutes": 0.09207966318333334,
+          "usage": {
+            "input_tokens": 3453,
+            "output_tokens": 805,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008075999999999999,
+          "minutes": 0.11907091943333326,
+          "usage": {
+            "input_tokens": 2786,
+            "output_tokens": 1058,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 0.9580647479,
+      "costUsd": 0.007076300000000001,
+      "artboard": "designs/hub-new-project-dialog/Desktop.html",
+      "artboardBlob": "d5afe17700b33dd8a0faca0c00968afac39965d5"
+    },
+    "main": [
+      {
+        "name": "HubNewProjectDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Repository picker",
+        "description": "Labeled \"Repository\" field in the upper form group. A button showing the placeholder \"Choose a repository\" with a trailing chevron icon, full width (472x40).",
+        "usedBy": [
+          "HubNewProjectDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Project name field",
+        "description": "Labeled \"Project name\" text input below the repository picker, full width (472x40), in the same form group.",
+        "usedBy": [
+          "HubNewProjectDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Create project button",
+        "description": "Full-width primary action button labeled \"Create project\" (472x48) below the form fields.",
+        "usedBy": [
+          "HubNewProjectDialog"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Connected account note",
+        "description": "Footer text stating \"Connected as ada-example. The server checks again that you administer the repository.\" Sits at the bottom of the dialog body (472x40 text block).",
+        "usedBy": [
+          "HubNewProjectDialog"
+        ],
+        "image": "main-3.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Heading text \"New project\" (h2, about 104x24) that titles the dialog.",
+        "usedBy": [
+          "HubNewProjectDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Icon-only close button",
+        "description": "Button labeled Close with no visible text, holding a 16x16 icon, about 32x32.",
+        "usedBy": [
+          "HubNewProjectDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Select field button",
+        "description": "Full-width button (about 472x40) that shows the placeholder text \"Choose a repository\" and carries a 16x16 icon. It works as the picker trigger for the repository field.",
+        "usedBy": [
+          "Repository picker"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Text input",
+        "description": "Single-line text input field, about 472x40, with no visible value in the approved design.",
+        "usedBy": [
+          "Project name field"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Primary action button",
+        "description": "Full-width button labeled \"Create project\", about 472x48.",
+        "usedBy": [
+          "Create project button"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "New project form state",
+        "description": "Holds the chosen repository, typed project name, pending and error state for the dialog, and resets them when the dialog closes.",
+        "usedBy": [
+          "Repository picker",
+          "Project name field",
+          "Create project button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Dialog open/close controller",
+        "description": "Opens and closes the New project dialog from the close control and dismissal, and signals the parent when a project is created.",
+        "usedBy": [
+          "New project dialog",
+          "Close button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Project name validation helper",
+        "description": "Pure helper that validates the project name, suggests a default name from the chosen repository, and decides when Create project is enabled.",
+        "usedBy": [
+          "Project name field",
+          "Create project button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Browser projects API client",
+        "description": "Exposes the signed-in browser's calls to list the repositories the account can use and to create a project in the selected repository.",
+        "usedBy": [
+          "Repository picker",
+          "Create project action"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Create project action",
+        "description": "Submits the selected repository and project name to the server, tracks the in-flight request, surfaces failures, and hands off to the new project on success.",
+        "usedBy": [
+          "Create project button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Signed-in account source",
+        "description": "Supplies the signed-in browser session so the footer can show which account is connected.",
+        "usedBy": [
+          "Connected account note"
+        ],
+        "repoPath": "packages/hub/src/routes/+layout.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubNewProjectDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-new-project-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 900
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubNewProjectDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e105",
+        "rect": {
+          "x": 460,
+          "y": 244,
+          "width": 520,
+          "height": 412
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-new-project-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 460,
+          "y": 315,
+          "width": 520,
+          "height": 341
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubNewProjectDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e106",
+        "rect": {
+          "x": 461,
+          "y": 245,
+          "width": 518,
+          "height": 70
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/hub-new-project-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubNewProjectDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop is the full screenshot, showing the sidebar, the Shared projects cards, and the whole New project dialog with its heading, fields, button and footer note, with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "459fcc389d324ba5ab2fe5dbe87652a6747ad04e0de1f824b53344f44476f5c9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "63fe4db22e542a564f7b43d7ff862a71b61296d485c6470608c2f09ae7eb108e"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e105"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e105.",
+        "sha256": "f36ec53ed8e72ad965202b900e8cc699d084a8f39d2949566bb67256c55f2d21"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e106"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e106.",
+        "sha256": "78318fe83ea525e46563b1debeb585c6109e3042f9d1d8648cdcf78c1236df85"
+      },
+      {
+        "name": "Repository picker",
+        "image": "main-0.png",
+        "elementIds": [
+          "e112"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the Repository label and the full-width select with the 'Choose a repository' placeholder and trailing chevron, with no other part included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "56b3d663711bdbd91b41b7e868fa0a77aace93ccbe2331fdc6a56ae9ad51494d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project name field",
+        "image": "main-1.png",
+        "elementIds": [
+          "e118"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'Project name' label and the full-width empty text input, with nothing cut off and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c84a41d8ae8d552374b73c51ee29e6de65f3e7f61333bc953d9cd60278aee5ae",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Create project button",
+        "image": "main-2.png",
+        "elementIds": [
+          "e121"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full-width disabled-style 'Create project' button in its entirety, with no extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d85eae3bec03e06720bded92da82338fea54d52a4d301936f8efe4b6b901d118",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Connected account note",
+        "image": "main-3.png",
+        "elementIds": [
+          "e123"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete two-line footer text 'Connected as ada-example. The server checks again that you administer the repository.' with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c2a971991a516679d5b5e8bb5473df8f986f806b053679deb9ee86d3da666df7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e107"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full heading text \"New project\" with no cut-off letters and no neighbouring elements.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4ef667da0a231517b01549b61ea954dcaf9efab0c1fbd8fab876d08c340af154",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon-only close button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e108"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole X icon centred with free space around it, and no other element is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b9651d9ab3328098bc566f3d95470593b967491141d9089d4f6f4eda380277cf",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Select field button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e114"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full border, the \"Choose a repository\" placeholder and the chevron icon, with nothing beside the field.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d838c7c47b3d0613a25cb7fe9899141c41e5914f8b37d29660ade7b153b0bed6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text input",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e120"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete empty input box with its rounded border and fill, which matches an input with no value.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ccd5500c7ffc0e0ac279ba2c700566efffd90dd4a093518a616985f742168c7e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Primary action button",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e121"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full grey button with its \"Create project\" label and rounded edges, with nothing extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d85eae3bec03e06720bded92da82338fea54d52a4d301936f8efe4b6b901d118",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 13,
+    "layout": 3,
+    "main": 5,
+    "shared": 5,
+    "behaviors": 6,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubNewProjectDialog.json",
+    "artboards": [
+      {
+        "name": "Shared projects: New project dialog, desktop",
+        "path": "designs/hub-new-project-dialog/Desktop.html",
+        "blob": "d5afe17700b33dd8a0faca0c00968afac39965d5"
+      },
+      {
+        "name": "New project: phone",
+        "path": "designs/hub-new-project-dialog/Phone.html",
+        "blob": "0ed93a1780502695e9c14560318450934ffeecb5"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "New project form state",
+          "description": "Holds the chosen repository, typed project name, pending and error state for the dialog, and resets them when the dialog closes.",
+          "usedBy": [
+            "Repository picker",
+            "Project name field",
+            "Create project button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Dialog open/close controller",
+          "description": "Opens and closes the New project dialog from the close control and dismissal, and signals the parent when a project is created.",
+          "usedBy": [
+            "New project dialog",
+            "Close button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Project name validation helper",
+          "description": "Pure helper that validates the project name, suggests a default name from the chosen repository, and decides when Create project is enabled.",
+          "usedBy": [
+            "Project name field",
+            "Create project button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Browser projects API client",
+          "description": "Exposes the signed-in browser's calls to list the repositories the account can use and to create a project in the selected repository.",
+          "usedBy": [
+            "Repository picker",
+            "Create project action"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Create project action",
+          "description": "Submits the selected repository and project name to the server, tracks the in-flight request, surfaces failures, and hands off to the new project on success.",
+          "usedBy": [
+            "Create project button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Signed-in account source",
+          "description": "Supplies the signed-in browser session so the footer can show which account is connected.",
+          "usedBy": [
+            "Connected account note"
+          ],
+          "repoPath": "packages/hub/src/routes/+layout.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Repository picker",
+          "description": "Labeled \"Repository\" field in the upper form group. A button showing the placeholder \"Choose a repository\" with a trailing chevron icon, full width (472x40)."
+        },
+        {
+          "name": "Project name field",
+          "description": "Labeled \"Project name\" text input below the repository picker, full width (472x40), in the same form group."
+        },
+        {
+          "name": "Create project button",
+          "description": "Full-width primary action button labeled \"Create project\" (472x48) below the form fields."
+        },
+        {
+          "name": "Connected account note",
+          "description": "Footer text stating \"Connected as ada-example. The server checks again that you administer the repository.\" Sits at the bottom of the dialog body (472x40 text block)."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Heading text \"New project\" (h2, about 104x24) that titles the dialog.",
+          "usedBy": [
+            "HubNewProjectDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Icon-only close button",
+          "description": "Button labeled Close with no visible text, holding a 16x16 icon, about 32x32.",
+          "usedBy": [
+            "HubNewProjectDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Select field button",
+          "description": "Full-width button (about 472x40) that shows the placeholder text \"Choose a repository\" and carries a 16x16 icon. It works as the picker trigger for the repository field.",
+          "usedBy": [
+            "Repository picker"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Text input",
+          "description": "Single-line text input field, about 472x40, with no visible value in the approved design.",
+          "usedBy": [
+            "Project name field"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Primary action button",
+          "description": "Full-width button labeled \"Create project\", about 472x48.",
+          "usedBy": [
+            "Create project button"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubNewProjectDialog",
+      "file": "artboard-0.png",
+      "sha256": "459fcc389d324ba5ab2fe5dbe87652a6747ad04e0de1f824b53344f44476f5c9",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "63fe4db22e542a564f7b43d7ff862a71b61296d485c6470608c2f09ae7eb108e",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "f36ec53ed8e72ad965202b900e8cc699d084a8f39d2949566bb67256c55f2d21",
+      "width": 520,
+      "height": 412,
+      "x": 460,
+      "y": 244
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "78318fe83ea525e46563b1debeb585c6109e3042f9d1d8648cdcf78c1236df85",
+      "width": 518,
+      "height": 74,
+      "x": 461,
+      "y": 245
+    },
+    {
+      "name": "Repository picker",
+      "file": "main-0.png",
+      "sha256": "56b3d663711bdbd91b41b7e868fa0a77aace93ccbe2331fdc6a56ae9ad51494d",
+      "width": 478,
+      "height": 75,
+      "x": 481,
+      "y": 334
+    },
+    {
+      "name": "Project name field",
+      "file": "main-1.png",
+      "sha256": "c84a41d8ae8d552374b73c51ee29e6de65f3e7f61333bc953d9cd60278aee5ae",
+      "width": 478,
+      "height": 75,
+      "x": 481,
+      "y": 420
+    },
+    {
+      "name": "Create project button",
+      "file": "main-2.png",
+      "sha256": "d85eae3bec03e06720bded92da82338fea54d52a4d301936f8efe4b6b901d118",
+      "width": 478,
+      "height": 53,
+      "x": 481,
+      "y": 510
+    },
+    {
+      "name": "Connected account note",
+      "file": "main-3.png",
+      "sha256": "c2a971991a516679d5b5e8bb5473df8f986f806b053679deb9ee86d3da666df7",
+      "width": 478,
+      "height": 48,
+      "x": 481,
+      "y": 595
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "4ef667da0a231517b01549b61ea954dcaf9efab0c1fbd8fab876d08c340af154",
+      "width": 111,
+      "height": 29,
+      "x": 481,
+      "y": 265
+    },
+    {
+      "name": "Icon-only close button",
+      "file": "shared-1.png",
+      "sha256": "b9651d9ab3328098bc566f3d95470593b967491141d9089d4f6f4eda380277cf",
+      "width": 40,
+      "height": 41,
+      "x": 919,
+      "y": 259
+    },
+    {
+      "name": "Select field button",
+      "file": "shared-2.png",
+      "sha256": "d838c7c47b3d0613a25cb7fe9899141c41e5914f8b37d29660ade7b153b0bed6",
+      "width": 478,
+      "height": 51,
+      "x": 481,
+      "y": 358
+    },
+    {
+      "name": "Text input",
+      "file": "shared-3.png",
+      "sha256": "ccd5500c7ffc0e0ac279ba2c700566efffd90dd4a093518a616985f742168c7e",
+      "width": 478,
+      "height": 51,
+      "x": 481,
+      "y": 444
+    },
+    {
+      "name": "Primary action button",
+      "file": "shared-4.png",
+      "sha256": "d85eae3bec03e06720bded92da82338fea54d52a4d301936f8efe4b6b901d118",
+      "width": 478,
+      "height": 53,
+      "x": 481,
+      "y": 510
+    }
+  ]
+}
