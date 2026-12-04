@@ -1,0 +1,1498 @@
+[
+  {
+    "id": "e1",
+    "parent": "-",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1440x680",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 680
+    }
+  },
+  {
+    "id": "e2",
+    "parent": "e1",
+    "tag": "aside",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "224x680",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 220,
+      "height": 680
+    }
+  },
+  {
+    "id": "e3",
+    "parent": "e2",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Harness Hub",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 20,
+      "width": 195,
+      "height": 43
+    }
+  },
+  {
+    "parent": "e3",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Harness Hub",
+    "trimmed": false,
+    "id": "t3",
+    "size": "88x16",
+    "rect": {
+      "x": 40,
+      "y": 27,
+      "width": 84,
+      "height": 16
+    }
+  },
+  {
+    "id": "e4",
+    "parent": "e3",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "8x8",
+    "rect": {
+      "x": 22,
+      "y": 30,
+      "width": 10,
+      "height": 11
+    }
+  },
+  {
+    "id": "e5",
+    "parent": "e2",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Home",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x32",
+    "rect": {
+      "x": 12,
+      "y": 64,
+      "width": 195,
+      "height": 35
+    }
+  },
+  {
+    "parent": "e5",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Home",
+    "trimmed": false,
+    "id": "t6",
+    "size": "40x16",
+    "rect": {
+      "x": 48,
+      "y": 73,
+      "width": 36,
+      "height": 17
+    }
+  },
+  {
+    "id": "e6",
+    "parent": "e5",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 22,
+      "y": 73,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e8",
+    "parent": "e2",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Tasks",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x32",
+    "rect": {
+      "x": 12,
+      "y": 100,
+      "width": 195,
+      "height": 35
+    }
+  },
+  {
+    "parent": "e8",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Tasks",
+    "trimmed": false,
+    "id": "t9",
+    "size": "32x16",
+    "rect": {
+      "x": 48,
+      "y": 109,
+      "width": 35,
+      "height": 17
+    }
+  },
+  {
+    "id": "e9",
+    "parent": "e8",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 22,
+      "y": 109,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e13",
+    "parent": "e2",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Reminders",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x32",
+    "rect": {
+      "x": 12,
+      "y": 136,
+      "width": 195,
+      "height": 35
+    }
+  },
+  {
+    "parent": "e13",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Reminders",
+    "trimmed": false,
+    "id": "t12",
+    "size": "64x16",
+    "rect": {
+      "x": 48,
+      "y": 145,
+      "width": 65,
+      "height": 17
+    }
+  },
+  {
+    "id": "e14",
+    "parent": "e13",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 22,
+      "y": 145,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e17",
+    "parent": "e2",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Agents",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x32",
+    "rect": {
+      "x": 12,
+      "y": 172,
+      "width": 195,
+      "height": 35
+    }
+  },
+  {
+    "parent": "e17",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Agents",
+    "trimmed": false,
+    "id": "t15",
+    "size": "40x16",
+    "rect": {
+      "x": 48,
+      "y": 181,
+      "width": 43,
+      "height": 17
+    }
+  },
+  {
+    "id": "e18",
+    "parent": "e17",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 22,
+      "y": 181,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e21",
+    "parent": "e2",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Projects",
+    "painted": true,
+    "trimmed": false,
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 208,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "parent": "e21",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Projects",
+    "trimmed": false,
+    "id": "t18",
+    "size": "192x40",
+    "rect": {
+      "x": 12,
+      "y": 208,
+      "width": 195,
+      "height": 36
+    }
+  },
+  {
+    "id": "e22",
+    "parent": "e21",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 22,
+      "y": 218,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e24",
+    "parent": "e2",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Scheduled",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x32",
+    "rect": {
+      "x": 12,
+      "y": 245,
+      "width": 195,
+      "height": 35
+    }
+  },
+  {
+    "parent": "e24",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Scheduled",
+    "trimmed": false,
+    "id": "t21",
+    "size": "64x16",
+    "rect": {
+      "x": 48,
+      "y": 254,
+      "width": 65,
+      "height": 17
+    }
+  },
+  {
+    "id": "e25",
+    "parent": "e24",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 22,
+      "y": 254,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e28",
+    "parent": "e2",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Plans",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x32",
+    "rect": {
+      "x": 12,
+      "y": 281,
+      "width": 195,
+      "height": 35
+    }
+  },
+  {
+    "parent": "e28",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Plans",
+    "trimmed": false,
+    "id": "t24",
+    "size": "32x16",
+    "rect": {
+      "x": 48,
+      "y": 290,
+      "width": 33,
+      "height": 17
+    }
+  },
+  {
+    "id": "e29",
+    "parent": "e28",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 22,
+      "y": 290,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e32",
+    "parent": "e2",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Settings",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x32",
+    "rect": {
+      "x": 12,
+      "y": 625,
+      "width": 195,
+      "height": 35
+    }
+  },
+  {
+    "parent": "e32",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Settings",
+    "trimmed": false,
+    "id": "t27",
+    "size": "48x16",
+    "rect": {
+      "x": 48,
+      "y": 634,
+      "width": 51,
+      "height": 17
+    }
+  },
+  {
+    "id": "e33",
+    "parent": "e32",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 22,
+      "y": 634,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e37",
+    "parent": "e1",
+    "tag": "main",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1224x680",
+    "rect": {
+      "x": 220,
+      "y": 0,
+      "width": 1220,
+      "height": 680
+    }
+  },
+  {
+    "id": "e38",
+    "parent": "e37",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "← Back to project",
+    "painted": false,
+    "trimmed": false,
+    "size": "104x16",
+    "rect": {
+      "x": 252,
+      "y": 28,
+      "width": 107,
+      "height": 19
+    }
+  },
+  {
+    "id": "e39",
+    "parent": "e37",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1160x32",
+    "rect": {
+      "x": 252,
+      "y": 60,
+      "width": 1156,
+      "height": 35
+    }
+  },
+  {
+    "id": "e40",
+    "parent": "e39",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Game Views",
+    "painted": false,
+    "trimmed": false,
+    "size": "128x32",
+    "rect": {
+      "x": 252,
+      "y": 61,
+      "width": 125,
+      "height": 32
+    }
+  },
+  {
+    "id": "e41",
+    "parent": "e39",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "+ Add checkpoint",
+    "painted": true,
+    "trimmed": false,
+    "size": "144x32",
+    "rect": {
+      "x": 1267,
+      "y": 60,
+      "width": 141,
+      "height": 35
+    }
+  },
+  {
+    "id": "e42",
+    "parent": "e37",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "1160x456",
+    "rect": {
+      "x": 252,
+      "y": 114,
+      "width": 1156,
+      "height": 453
+    }
+  },
+  {
+    "id": "e43",
+    "parent": "e42",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1120x24",
+    "rect": {
+      "x": 269,
+      "y": 131,
+      "width": 1122,
+      "height": 22
+    }
+  },
+  {
+    "id": "e44",
+    "parent": "e43",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "of 7 checkpoints complete",
+    "painted": false,
+    "trimmed": false,
+    "size": "184x24",
+    "rect": {
+      "x": 269,
+      "y": 131,
+      "width": 185,
+      "height": 22
+    }
+  },
+  {
+    "parent": "e44",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "of 7 checkpoints complete",
+    "trimmed": false,
+    "id": "t37",
+    "size": "176x16",
+    "rect": {
+      "x": 279,
+      "y": 133,
+      "width": 175,
+      "height": 18
+    }
+  },
+  {
+    "id": "e45",
+    "parent": "e44",
+    "tag": "strong",
+    "role": "",
+    "label": "",
+    "text": "0",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x16",
+    "rect": {
+      "x": 269,
+      "y": 132,
+      "width": 11,
+      "height": 19
+    }
+  },
+  {
+    "id": "e46",
+    "parent": "e43",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Select a checkpoint to edit it",
+    "painted": false,
+    "trimmed": false,
+    "size": "176x16",
+    "rect": {
+      "x": 465,
+      "y": 133,
+      "width": 174,
+      "height": 19
+    }
+  },
+  {
+    "id": "e47",
+    "parent": "e42",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "1120x344",
+    "rect": {
+      "x": 269,
+      "y": 166,
+      "width": 1122,
+      "height": 341
+    }
+  },
+  {
+    "id": "e48",
+    "parent": "e47",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "32x112",
+    "rect": {
+      "x": 286,
+      "y": 381,
+      "width": 32,
+      "height": 109
+    }
+  },
+  {
+    "id": "e49",
+    "parent": "e48",
+    "tag": "button",
+    "role": "",
+    "label": "Zoom in",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 286,
+      "y": 381,
+      "width": 32,
+      "height": 33
+    }
+  },
+  {
+    "id": "e50",
+    "parent": "e49",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 294,
+      "y": 389,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e52",
+    "parent": "e48",
+    "tag": "button",
+    "role": "",
+    "label": "Zoom out",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 286,
+      "y": 419,
+      "width": 32,
+      "height": 33
+    }
+  },
+  {
+    "id": "e53",
+    "parent": "e52",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 294,
+      "y": 427,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e55",
+    "parent": "e48",
+    "tag": "button",
+    "role": "",
+    "label": "Fit view",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 286,
+      "y": 457,
+      "width": 32,
+      "height": 33
+    }
+  },
+  {
+    "id": "e56",
+    "parent": "e55",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 294,
+      "y": 465,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e58",
+    "parent": "e47",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1048x304",
+    "rect": {
+      "x": 330,
+      "y": 183,
+      "width": 1044,
+      "height": 307
+    }
+  },
+  {
+    "id": "e59",
+    "parent": "e58",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1040x120",
+    "rect": {
+      "x": 332,
+      "y": 277,
+      "width": 1040,
+      "height": 118
+    }
+  },
+  {
+    "id": "e60",
+    "parent": "e59",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "128x120",
+    "rect": {
+      "x": 332,
+      "y": 277,
+      "width": 128,
+      "height": 118
+    }
+  },
+  {
+    "id": "e61",
+    "parent": "e60",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x56",
+    "rect": {
+      "x": 341,
+      "y": 286,
+      "width": 110,
+      "height": 57
+    }
+  },
+  {
+    "id": "e66",
+    "parent": "e60",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Title screen",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 341,
+      "y": 348,
+      "width": 110,
+      "height": 18
+    }
+  },
+  {
+    "id": "e67",
+    "parent": "e60",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "saved 09:12",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 341,
+      "y": 371,
+      "width": 110,
+      "height": 15
+    }
+  },
+  {
+    "id": "e68",
+    "parent": "e59",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "24x8",
+    "rect": {
+      "x": 460,
+      "y": 313,
+      "width": 24,
+      "height": 3
+    }
+  },
+  {
+    "id": "e69",
+    "parent": "e59",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "128x120",
+    "rect": {
+      "x": 484,
+      "y": 277,
+      "width": 128,
+      "height": 118
+    }
+  },
+  {
+    "id": "e70",
+    "parent": "e69",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x56",
+    "rect": {
+      "x": 493,
+      "y": 286,
+      "width": 110,
+      "height": 57
+    }
+  },
+  {
+    "id": "e75",
+    "parent": "e69",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Tutorial: jump",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 493,
+      "y": 348,
+      "width": 110,
+      "height": 18
+    }
+  },
+  {
+    "id": "e76",
+    "parent": "e69",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "saved 09:48",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 493,
+      "y": 371,
+      "width": 110,
+      "height": 15
+    }
+  },
+  {
+    "id": "e77",
+    "parent": "e59",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "24x8",
+    "rect": {
+      "x": 612,
+      "y": 313,
+      "width": 24,
+      "height": 3
+    }
+  },
+  {
+    "id": "e78",
+    "parent": "e59",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "128x120",
+    "rect": {
+      "x": 636,
+      "y": 277,
+      "width": 128,
+      "height": 118
+    }
+  },
+  {
+    "id": "e79",
+    "parent": "e78",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x56",
+    "rect": {
+      "x": 645,
+      "y": 286,
+      "width": 110,
+      "height": 57
+    }
+  },
+  {
+    "id": "e84",
+    "parent": "e78",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Level 1 start",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 645,
+      "y": 348,
+      "width": 110,
+      "height": 18
+    }
+  },
+  {
+    "id": "e85",
+    "parent": "e78",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "saved 10:20",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 645,
+      "y": 371,
+      "width": 110,
+      "height": 15
+    }
+  },
+  {
+    "id": "e86",
+    "parent": "e59",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "24x8",
+    "rect": {
+      "x": 764,
+      "y": 313,
+      "width": 24,
+      "height": 3
+    }
+  },
+  {
+    "id": "e87",
+    "parent": "e59",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "128x120",
+    "rect": {
+      "x": 788,
+      "y": 277,
+      "width": 128,
+      "height": 118
+    }
+  },
+  {
+    "id": "e88",
+    "parent": "e87",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x56",
+    "rect": {
+      "x": 797,
+      "y": 286,
+      "width": 110,
+      "height": 57
+    }
+  },
+  {
+    "id": "e93",
+    "parent": "e87",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Collect the key",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 797,
+      "y": 348,
+      "width": 110,
+      "height": 18
+    }
+  },
+  {
+    "id": "e94",
+    "parent": "e87",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "saved 11:05",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 797,
+      "y": 371,
+      "width": 110,
+      "height": 15
+    }
+  },
+  {
+    "id": "e95",
+    "parent": "e59",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "24x8",
+    "rect": {
+      "x": 916,
+      "y": 313,
+      "width": 24,
+      "height": 3
+    }
+  },
+  {
+    "id": "e96",
+    "parent": "e59",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "128x120",
+    "rect": {
+      "x": 940,
+      "y": 277,
+      "width": 128,
+      "height": 118
+    }
+  },
+  {
+    "id": "e97",
+    "parent": "e96",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x56",
+    "rect": {
+      "x": 949,
+      "y": 286,
+      "width": 110,
+      "height": 57
+    }
+  },
+  {
+    "id": "e103",
+    "parent": "e96",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Mid-level save",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 949,
+      "y": 348,
+      "width": 110,
+      "height": 18
+    }
+  },
+  {
+    "id": "e104",
+    "parent": "e96",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "saved 12:31",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 949,
+      "y": 371,
+      "width": 110,
+      "height": 15
+    }
+  },
+  {
+    "id": "e105",
+    "parent": "e59",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "24x8",
+    "rect": {
+      "x": 1068,
+      "y": 313,
+      "width": 24,
+      "height": 3
+    }
+  },
+  {
+    "id": "e106",
+    "parent": "e59",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "128x120",
+    "rect": {
+      "x": 1092,
+      "y": 277,
+      "width": 128,
+      "height": 118
+    }
+  },
+  {
+    "id": "e107",
+    "parent": "e106",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x56",
+    "rect": {
+      "x": 1101,
+      "y": 286,
+      "width": 110,
+      "height": 57
+    }
+  },
+  {
+    "id": "e112",
+    "parent": "e106",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Boss intro",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 1101,
+      "y": 348,
+      "width": 110,
+      "height": 18
+    }
+  },
+  {
+    "id": "e113",
+    "parent": "e106",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "saved 13:57",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 1101,
+      "y": 371,
+      "width": 110,
+      "height": 15
+    }
+  },
+  {
+    "id": "e114",
+    "parent": "e59",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "24x8",
+    "rect": {
+      "x": 1220,
+      "y": 313,
+      "width": 24,
+      "height": 3
+    }
+  },
+  {
+    "id": "e115",
+    "parent": "e59",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "128x120",
+    "rect": {
+      "x": 1244,
+      "y": 277,
+      "width": 128,
+      "height": 118
+    }
+  },
+  {
+    "id": "e116",
+    "parent": "e115",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x56",
+    "rect": {
+      "x": 1253,
+      "y": 286,
+      "width": 110,
+      "height": 57
+    }
+  },
+  {
+    "id": "e122",
+    "parent": "e115",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Level 1 complete",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 1253,
+      "y": 348,
+      "width": 110,
+      "height": 18
+    }
+  },
+  {
+    "id": "e123",
+    "parent": "e115",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "saved 14:20",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 1253,
+      "y": 371,
+      "width": 110,
+      "height": 15
+    }
+  },
+  {
+    "id": "e124",
+    "parent": "e42",
+    "tag": "details",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "1120x32",
+    "rect": {
+      "x": 269,
+      "y": 520,
+      "width": 1122,
+      "height": 30
+    }
+  },
+  {
+    "id": "e125",
+    "parent": "e124",
+    "tag": "summary",
+    "role": "",
+    "label": "",
+    "text": "Execution trace (0)",
+    "painted": false,
+    "trimmed": false,
+    "size": "1120x16",
+    "rect": {
+      "x": 269,
+      "y": 531,
+      "width": 1122,
+      "height": 19
+    }
+  },
+  {
+    "parent": "e125",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Execution trace (0)",
+    "trimmed": false,
+    "id": "t86",
+    "size": "120x16",
+    "rect": {
+      "x": 291,
+      "y": 532,
+      "width": 121,
+      "height": 17
+    }
+  },
+  {
+    "id": "e126",
+    "parent": "e125",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 269,
+      "y": 533,
+      "width": 14,
+      "height": 15
+    }
+  }
+]

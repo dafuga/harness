@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Checkpoint list row",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e60"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Checkpoint list row has the same picture as Card frame: each part must picture its own element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "35042835217f8a5b623213aa772bc2e9c3a0df0333b280687dac86bd349c6a48",
+      "priorFailures": [
+        "unrelated: Checkpoint list row has the same picture as Card frame: each part must picture its own element."
+      ],
+      "retries": []
+    }
+  ]
+}

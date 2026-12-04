@@ -1,0 +1,1218 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "GameCheckpointsPage",
+    "designRevision": "839a9ffcb0a959320059dface3325686aa136be8",
+    "approvalItem": "72ghtjtcw6",
+    "imageFolder": "output/build-plans/GameCheckpointsPage/run-TqvqHA",
+    "pictures": [
+      {
+        "name": "GameCheckpointsPage",
+        "file": "artboard-0.png",
+        "sha256": "0ad731fea0df7399e00eb117855cb6952cf1bbedd1d723f278d730c8df695a42",
+        "width": 1440,
+        "height": 680,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "d8db237fa79fec2e1480e82a147d6b61b4c33d7d720423783a067d5f1a2e0955",
+        "width": 1440,
+        "height": 680,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Top bar",
+        "file": "main-0.png",
+        "sha256": "1ad4df2e6496d5688fe8fcdadcb4b3cd34d5d72b7fe9c6f84a6c108788bc8509",
+        "width": 1164,
+        "height": 75,
+        "x": 248,
+        "y": 24
+      },
+      {
+        "name": "Checkpoint progress summary",
+        "file": "main-1.png",
+        "sha256": "29ec14a48201bc17996a727f1a46aca563505ec2c7d6e17f6ccab2618db6c997",
+        "width": 1130,
+        "height": 30,
+        "x": 265,
+        "y": 127
+      },
+      {
+        "name": "Canvas zoom controls",
+        "file": "main-2.png",
+        "sha256": "118657f7e56b2f32294c45a8b8df8f109df64bdfd09b4d3cbdb8327bcf9203ae",
+        "width": 40,
+        "height": 117,
+        "x": 282,
+        "y": 377
+      },
+      {
+        "name": "Checkpoint grid cards",
+        "file": "main-3.png",
+        "sha256": "6d7136b97824011fe19837bed065017ee08cd5bc2f01ab62eb8e21fa363679d8",
+        "width": 1048,
+        "height": 126,
+        "x": 328,
+        "y": 273
+      },
+      {
+        "name": "Execution trace panel",
+        "file": "main-4.png",
+        "sha256": "12f476648de7ab63f165a8edb069f4d795ed4d8b176c69ff13374c3bb1d07e95",
+        "width": 1130,
+        "height": 38,
+        "x": 265,
+        "y": 516
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "a3726bd9629c87ae78b8b07bd3edeba4c677f5a9e68ca64ac411fbb2395c3c49",
+        "width": 133,
+        "height": 40,
+        "x": 248,
+        "y": 57
+      },
+      {
+        "name": "Add button",
+        "file": "shared-1.png",
+        "sha256": "4b11a35130f1ed2c35474cc2bce2233f125efed2fb559cf99dc9f5e53eeca315",
+        "width": 149,
+        "height": 43,
+        "x": 1263,
+        "y": 56
+      },
+      {
+        "name": "Icon-only button",
+        "file": "shared-2.png",
+        "sha256": "d067cbe96ef155d15ef21529c7c94e9c457ba26e6fe3d22076c3130b6f6f363b",
+        "width": 40,
+        "height": 41,
+        "x": 282,
+        "y": 377
+      },
+      {
+        "name": "Collapsible panel header",
+        "file": "shared-3.png",
+        "sha256": "31ad66f6ee4413224a81d8f16e062ed0ac88b01a8b39b0e5a8ae2199244196ee",
+        "width": 1130,
+        "height": 23,
+        "x": 265,
+        "y": 531
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-4.png",
+        "sha256": "35042835217f8a5b623213aa772bc2e9c3a0df0333b280687dac86bd349c6a48",
+        "width": 132,
+        "height": 126,
+        "x": 328,
+        "y": 273
+      },
+      {
+        "name": "Checkpoint card",
+        "file": "shared-5.png",
+        "sha256": "35042835217f8a5b623213aa772bc2e9c3a0df0333b280687dac86bd349c6a48",
+        "width": 132,
+        "height": 126,
+        "x": 328,
+        "y": 273
+      },
+      {
+        "name": "Checkpoint list",
+        "file": "shared-6.png",
+        "sha256": "6d7136b97824011fe19837bed065017ee08cd5bc2f01ab62eb8e21fa363679d8",
+        "width": 1048,
+        "height": 126,
+        "x": 328,
+        "y": 273
+      },
+      {
+        "name": "Checkpoint list row",
+        "file": "shared-7.png",
+        "sha256": "66153d68787c0edcb1089451dc706a16bcd9171fdfaca4c5fcf3e7cea7db6891",
+        "width": 118,
+        "height": 108,
+        "x": 337,
+        "y": 282
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0021487,
+          "minutes": 0.23588048471666664,
+          "usage": {
+            "input_tokens": 7447,
+            "output_tokens": 2808,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0020788,
+          "minutes": 0.3064480020833334,
+          "usage": {
+            "input_tokens": 4303,
+            "output_tokens": 3297,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0057415999999999995,
+          "minutes": 1.456318875,
+          "usage": {
+            "input_tokens": 4626,
+            "output_tokens": 10558,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0024041,
+          "minutes": 1.422649836816667,
+          "usage": {
+            "input_tokens": 4471,
+            "output_tokens": 3914,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008288,
+          "minutes": 1.52599923055,
+          "usage": {
+            "input_tokens": 2953,
+            "output_tokens": 1067,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009285000000000001,
+          "minutes": 1.543304265966666,
+          "usage": {
+            "input_tokens": 4335,
+            "output_tokens": 990,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008717,
+          "minutes": 1.6151124131999997,
+          "usage": {
+            "input_tokens": 3142,
+            "output_tokens": 1115,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009841,
+          "minutes": 0.9146714895833332,
+          "usage": {
+            "input_tokens": 3366,
+            "output_tokens": 1295,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0006147,
+          "minutes": 0.8717323111166673,
+          "usage": {
+            "input_tokens": 2347,
+            "output_tokens": 760,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.011748,
+          "minutes": 1.0703323152833337,
+          "usage": {
+            "input_tokens": 3434,
+            "output_tokens": 488,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-2-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.005863999999999999,
+          "minutes": 0.542818734033333,
+          "usage": {
+            "input_tokens": 2312,
+            "output_tokens": 124,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 11.50526795835,
+      "costUsd": 0.034213,
+      "artboard": "designs/game-checkpoints-page/Desktop.html",
+      "artboardBlob": "86f2708c5e443ec8b28174a22559f83254f3443d"
+    },
+    "main": [
+      {
+        "name": "GameCheckpointsPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Top bar",
+        "description": "Page-level top row under the main area: a '← Back to project' link (104x16), the 'Game Views' heading (h1, 128x32), and a '+ Add checkpoint' button (144x32) that sits at the right of the row.",
+        "usedBy": [
+          "GameCheckpointsPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Checkpoint progress summary",
+        "description": "Line above the canvas reading 'of 7 checkpoints complete', with the completed count '0' in bold and the hint text 'Select a checkpoint to edit it' beside it (1120x24).",
+        "usedBy": [
+          "GameCheckpointsPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Canvas zoom controls",
+        "description": "Vertical group of three icon-only buttons (each 32x32 with a 16x16 icon) labeled Zoom in, Zoom out, and Fit view, stacked at the top-left of the checkpoint canvas (32x112).",
+        "usedBy": [
+          "GameCheckpointsPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Checkpoint grid cards",
+        "description": "Grid of seven repeated checkpoint cards (each 128x120), separated by small 24x8 spacers. Each card has a 112x56 canvas thumbnail icon, a title, and a 'saved' timestamp. Titles in order: Title screen (saved 09:12), Tutorial: jump (saved 09:48), Level 1 start (saved 10:20), Collect the key (saved 11:05), Mid-level save (saved 12:31), Boss intro (saved 13:57), Level 1 complete (saved 14:20).",
+        "usedBy": [
+          "GameCheckpointsPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Execution trace panel",
+        "description": "Collapsed disclosure panel at the bottom of the page (1120x32) with a summary row reading 'Execution trace (0)' and a chevron icon (16x16).",
+        "usedBy": [
+          "GameCheckpointsPage"
+        ],
+        "image": "main-4.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Heading text \"Game Views\" at the top of the page, in the top bar row, about 128x32.",
+        "usedBy": [
+          "Top bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Add button",
+        "description": "Text button labeled \"+ Add checkpoint\" in the top bar, about 144x32.",
+        "usedBy": [
+          "Top bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Icon-only button",
+        "description": "Button with no visible text that shows a single icon. Used three times for zoom in, zoom out and fit view, each about 32x32.",
+        "usedBy": [
+          "Canvas zoom controls"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Collapsible panel header",
+        "description": "Summary row of a collapsible panel showing the label \"Execution trace (0)\" and a small icon, about 1120x16.",
+        "usedBy": [
+          "Execution trace panel"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Box that wraps a group of content and forms the outer shell of a checkpoint card.",
+        "usedBy": [
+          "Checkpoint card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Checkpoint card",
+        "description": "Card-style button, about 128x120, holding a preview image (about 112x56) and two text lines: a checkpoint title and a \"saved HH:MM\" line. Seven instances are shown: Title screen, Tutorial: jump, Level 1 start, Collect the key, Mid-level save, Boss intro, Level 1 complete.",
+        "usedBy": [
+          "Checkpoint list row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Checkpoint list",
+        "description": "List container that holds the checkpoint entries in the grid. Contains seven entries.",
+        "usedBy": [
+          "Checkpoint grid cards"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Checkpoint list row",
+        "description": "Repeated entry of the checkpoint list, one per checkpoint, each holding one checkpoint card.",
+        "usedBy": [
+          "Checkpoint list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Game checkpoints store / API",
+        "description": "Loads the game project's checkpoint list with each checkpoint's saved time and canvas image, and keeps it in one reactive store that the page reads and refreshes.",
+        "usedBy": [
+          "Game Views checkpoint grid",
+          "Checkpoint progress summary",
+          "Add checkpoint action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Checkpoint progress helper",
+        "description": "Pure helper that counts completed checkpoints against the seven-checkpoint total and returns the progress figure shown in the summary line.",
+        "usedBy": [
+          "Checkpoint progress summary"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Checkpoint selection controller",
+        "description": "Tracks which checkpoint is currently selected for editing and whether a selection exists, so the summary hint and the selected card stay in sync.",
+        "usedBy": [
+          "Checkpoint grid cards",
+          "Checkpoint progress summary"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Canvas viewport controller",
+        "description": "Holds the checkpoint canvas zoom state and applies zoom in, zoom out, and fit-view changes.",
+        "usedBy": [
+          "Canvas zoom controls"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Add checkpoint action",
+        "description": "Mutation that creates a new checkpoint for the game project and then refreshes the checkpoint store.",
+        "usedBy": [
+          "Add checkpoint button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Execution trace reader",
+        "description": "Reads the execution trace entries for the game and exposes their count and open or closed disclosure state for the trace panel.",
+        "usedBy": [
+          "Execution trace panel"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "GameCheckpointsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 680
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 680
+        },
+        "artboard": "designs/game-checkpoints-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 680
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "GameCheckpointsPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full page: sidebar, top bar, summary line, canvas with all seven cards, and the Execution trace footer.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0ad731fea0df7399e00eb117855cb6952cf1bbedd1d723f278d730c8df695a42",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "d8db237fa79fec2e1480e82a147d6b61b4c33d7d720423783a067d5f1a2e0955"
+      },
+      {
+        "name": "Top bar",
+        "image": "main-0.png",
+        "elementIds": [
+          "e38",
+          "e40",
+          "e41"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the back link, the Game Views heading, and the Add checkpoint button at the right, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1ad4df2e6496d5688fe8fcdadcb4b3cd34d5d72b7fe9c6f84a6c108788bc8509",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Checkpoint progress summary",
+        "image": "main-1.png",
+        "elementIds": [
+          "e43"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full summary line: bold 0, 'of 7 checkpoints complete', and the 'Select a checkpoint to edit it' hint.",
+        "model": "claude-haiku-5-5",
+        "sha256": "29ec14a48201bc17996a727f1a46aca563505ec2c7d6e17f6ccab2618db6c997",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Canvas zoom controls",
+        "image": "main-2.png",
+        "elementIds": [
+          "e48"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all three stacked icon buttons (zoom in, zoom out, fit view) with no other content, at 4x enlargement.",
+        "model": "claude-haiku-5-5",
+        "sha256": "118657f7e56b2f32294c45a8b8df8f109df64bdfd09b4d3cbdb8327bcf9203ae",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Checkpoint grid cards",
+        "image": "main-3.png",
+        "elementIds": [
+          "e59"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all seven checkpoint cards with their thumbnails, titles, and saved timestamps, with the arrow connectors between them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6d7136b97824011fe19837bed065017ee08cd5bc2f01ab62eb8e21fa363679d8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Execution trace panel",
+        "image": "main-4.png",
+        "elementIds": [
+          "e124"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full collapsed summary row with the 'Execution trace (0)' label and chevron, which is the whole visible panel.",
+        "model": "claude-haiku-5-5",
+        "sha256": "12f476648de7ab63f165a8edb069f4d795ed4d8b176c69ff13374c3bb1d07e95",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e40"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows only the 'Game Views' heading text, complete, with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a3726bd9629c87ae78b8b07bd3edeba4c677f5a9e68ca64ac411fbb2395c3c49",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Add button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e41"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete '+ Add checkpoint' button with its full rounded shape and no extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4b11a35130f1ed2c35474cc2bce2233f125efed2fb559cf99dc9f5e53eeca315",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon-only button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e49"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows a single plus icon inside a complete rounded button, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d067cbe96ef155d15ef21529c7c94e9c457ba26e6fe3d22076c3130b6f6f363b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Collapsible panel header",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e125"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full summary row with the 'Execution trace (0)' label and chevron icon, nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "31ad66f6ee4413224a81d8f16e062ed0ac88b01a8b39b0e5a8ae2199244196ee",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e60"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full rounded border is visible on all sides, and the card's own preview, title and saved line sit inside it as its contents.",
+        "model": "claude-haiku-5-5",
+        "sha256": "35042835217f8a5b623213aa772bc2e9c3a0df0333b280687dac86bd349c6a48",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Checkpoint card",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e60"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "One intact card is shown with its preview, 'Title screen' title and 'saved 09:12' line, and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "35042835217f8a5b623213aa772bc2e9c3a0df0333b280687dac86bd349c6a48",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Checkpoint list",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e59"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "All seven entries are shown in order (Title screen through Level 1 complete), and the outer edges of the first and last cards are whole.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6d7136b97824011fe19837bed065017ee08cd5bc2f01ab62eb8e21fa363679d8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Checkpoint list row",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e61",
+          "e67"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Crop shows one full checkpoint card with thumbnail, title 'Title screen' and 'saved 09:12' caption, nothing extra.",
+        "model": "claude-sonnet-5-5",
+        "sha256": "66153d68787c0edcb1089451dc706a16bcd9171fdfaca4c5fcf3e7cea7db6891",
+        "priorFailures": [
+          "unrelated: Checkpoint list row has the same picture as Card frame: each part must picture its own element.",
+          "extra: The crop shows the full checkpoint card with its title and saved time, but also an arrow connector sticking out past the card's right edge. That connector is a neighbouring flow element, not part of the row."
+        ],
+        "retries": []
+      }
+    ],
+    "pictures": 15,
+    "layout": 1,
+    "main": 6,
+    "shared": 8,
+    "behaviors": 6,
+    "chargedAttempts": 11
+  },
+  "inputs": {
+    "manifest": "designs/pages/GameCheckpointsPage.json",
+    "artboards": [
+      {
+        "name": "Game Views: desktop",
+        "path": "designs/game-checkpoints-page/Desktop.html",
+        "blob": "86f2708c5e443ec8b28174a22559f83254f3443d"
+      },
+      {
+        "name": "Game Views: phone",
+        "path": "designs/game-checkpoints-page/Phone.html",
+        "blob": "e8311d7bb410358916c758a95f289b0903c7fd0b"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Game checkpoints store / API",
+          "description": "Loads the game project's checkpoint list with each checkpoint's saved time and canvas image, and keeps it in one reactive store that the page reads and refreshes.",
+          "usedBy": [
+            "Game Views checkpoint grid",
+            "Checkpoint progress summary",
+            "Add checkpoint action"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Checkpoint progress helper",
+          "description": "Pure helper that counts completed checkpoints against the seven-checkpoint total and returns the progress figure shown in the summary line.",
+          "usedBy": [
+            "Checkpoint progress summary"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Checkpoint selection controller",
+          "description": "Tracks which checkpoint is currently selected for editing and whether a selection exists, so the summary hint and the selected card stay in sync.",
+          "usedBy": [
+            "Checkpoint grid cards",
+            "Checkpoint progress summary"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Canvas viewport controller",
+          "description": "Holds the checkpoint canvas zoom state and applies zoom in, zoom out, and fit-view changes.",
+          "usedBy": [
+            "Canvas zoom controls"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Add checkpoint action",
+          "description": "Mutation that creates a new checkpoint for the game project and then refreshes the checkpoint store.",
+          "usedBy": [
+            "Add checkpoint button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Execution trace reader",
+          "description": "Reads the execution trace entries for the game and exposes their count and open or closed disclosure state for the trace panel.",
+          "usedBy": [
+            "Execution trace panel"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Top bar",
+          "description": "Page-level top row under the main area: a '← Back to project' link (104x16), the 'Game Views' heading (h1, 128x32), and a '+ Add checkpoint' button (144x32) that sits at the right of the row."
+        },
+        {
+          "name": "Checkpoint progress summary",
+          "description": "Line above the canvas reading 'of 7 checkpoints complete', with the completed count '0' in bold and the hint text 'Select a checkpoint to edit it' beside it (1120x24)."
+        },
+        {
+          "name": "Canvas zoom controls",
+          "description": "Vertical group of three icon-only buttons (each 32x32 with a 16x16 icon) labeled Zoom in, Zoom out, and Fit view, stacked at the top-left of the checkpoint canvas (32x112)."
+        },
+        {
+          "name": "Checkpoint grid cards",
+          "description": "Grid of seven repeated checkpoint cards (each 128x120), separated by small 24x8 spacers. Each card has a 112x56 canvas thumbnail icon, a title, and a 'saved' timestamp. Titles in order: Title screen (saved 09:12), Tutorial: jump (saved 09:48), Level 1 start (saved 10:20), Collect the key (saved 11:05), Mid-level save (saved 12:31), Boss intro (saved 13:57), Level 1 complete (saved 14:20)."
+        },
+        {
+          "name": "Execution trace panel",
+          "description": "Collapsed disclosure panel at the bottom of the page (1120x32) with a summary row reading 'Execution trace (0)' and a chevron icon (16x16)."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Heading text \"Game Views\" at the top of the page, in the top bar row, about 128x32.",
+          "usedBy": [
+            "Top bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Add button",
+          "description": "Text button labeled \"+ Add checkpoint\" in the top bar, about 144x32.",
+          "usedBy": [
+            "Top bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Icon-only button",
+          "description": "Button with no visible text that shows a single icon. Used three times for zoom in, zoom out and fit view, each about 32x32.",
+          "usedBy": [
+            "Canvas zoom controls"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Collapsible panel header",
+          "description": "Summary row of a collapsible panel showing the label \"Execution trace (0)\" and a small icon, about 1120x16.",
+          "usedBy": [
+            "Execution trace panel"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Box that wraps a group of content and forms the outer shell of a checkpoint card.",
+          "usedBy": [
+            "Checkpoint card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Checkpoint card",
+          "description": "Card-style button, about 128x120, holding a preview image (about 112x56) and two text lines: a checkpoint title and a \"saved HH:MM\" line. Seven instances are shown: Title screen, Tutorial: jump, Level 1 start, Collect the key, Mid-level save, Boss intro, Level 1 complete.",
+          "usedBy": [
+            "Checkpoint list row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Checkpoint list",
+          "description": "List container that holds the checkpoint entries in the grid. Contains seven entries.",
+          "usedBy": [
+            "Checkpoint grid cards"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Checkpoint list row",
+          "description": "Repeated entry of the checkpoint list, one per checkpoint, each holding one checkpoint card.",
+          "usedBy": [
+            "Checkpoint list"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "GameCheckpointsPage",
+      "file": "artboard-0.png",
+      "sha256": "0ad731fea0df7399e00eb117855cb6952cf1bbedd1d723f278d730c8df695a42",
+      "width": 1440,
+      "height": 680,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "d8db237fa79fec2e1480e82a147d6b61b4c33d7d720423783a067d5f1a2e0955",
+      "width": 1440,
+      "height": 680,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Top bar",
+      "file": "main-0.png",
+      "sha256": "1ad4df2e6496d5688fe8fcdadcb4b3cd34d5d72b7fe9c6f84a6c108788bc8509",
+      "width": 1164,
+      "height": 75,
+      "x": 248,
+      "y": 24
+    },
+    {
+      "name": "Checkpoint progress summary",
+      "file": "main-1.png",
+      "sha256": "29ec14a48201bc17996a727f1a46aca563505ec2c7d6e17f6ccab2618db6c997",
+      "width": 1130,
+      "height": 30,
+      "x": 265,
+      "y": 127
+    },
+    {
+      "name": "Canvas zoom controls",
+      "file": "main-2.png",
+      "sha256": "118657f7e56b2f32294c45a8b8df8f109df64bdfd09b4d3cbdb8327bcf9203ae",
+      "width": 40,
+      "height": 117,
+      "x": 282,
+      "y": 377
+    },
+    {
+      "name": "Checkpoint grid cards",
+      "file": "main-3.png",
+      "sha256": "6d7136b97824011fe19837bed065017ee08cd5bc2f01ab62eb8e21fa363679d8",
+      "width": 1048,
+      "height": 126,
+      "x": 328,
+      "y": 273
+    },
+    {
+      "name": "Execution trace panel",
+      "file": "main-4.png",
+      "sha256": "12f476648de7ab63f165a8edb069f4d795ed4d8b176c69ff13374c3bb1d07e95",
+      "width": 1130,
+      "height": 38,
+      "x": 265,
+      "y": 516
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "a3726bd9629c87ae78b8b07bd3edeba4c677f5a9e68ca64ac411fbb2395c3c49",
+      "width": 133,
+      "height": 40,
+      "x": 248,
+      "y": 57
+    },
+    {
+      "name": "Add button",
+      "file": "shared-1.png",
+      "sha256": "4b11a35130f1ed2c35474cc2bce2233f125efed2fb559cf99dc9f5e53eeca315",
+      "width": 149,
+      "height": 43,
+      "x": 1263,
+      "y": 56
+    },
+    {
+      "name": "Icon-only button",
+      "file": "shared-2.png",
+      "sha256": "d067cbe96ef155d15ef21529c7c94e9c457ba26e6fe3d22076c3130b6f6f363b",
+      "width": 40,
+      "height": 41,
+      "x": 282,
+      "y": 377
+    },
+    {
+      "name": "Collapsible panel header",
+      "file": "shared-3.png",
+      "sha256": "31ad66f6ee4413224a81d8f16e062ed0ac88b01a8b39b0e5a8ae2199244196ee",
+      "width": 1130,
+      "height": 23,
+      "x": 265,
+      "y": 531
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-4.png",
+      "sha256": "35042835217f8a5b623213aa772bc2e9c3a0df0333b280687dac86bd349c6a48",
+      "width": 132,
+      "height": 126,
+      "x": 328,
+      "y": 273
+    },
+    {
+      "name": "Checkpoint card",
+      "file": "shared-5.png",
+      "sha256": "35042835217f8a5b623213aa772bc2e9c3a0df0333b280687dac86bd349c6a48",
+      "width": 132,
+      "height": 126,
+      "x": 328,
+      "y": 273
+    },
+    {
+      "name": "Checkpoint list",
+      "file": "shared-6.png",
+      "sha256": "6d7136b97824011fe19837bed065017ee08cd5bc2f01ab62eb8e21fa363679d8",
+      "width": 1048,
+      "height": 126,
+      "x": 328,
+      "y": 273
+    },
+    {
+      "name": "Checkpoint list row",
+      "file": "shared-7.png",
+      "sha256": "66153d68787c0edcb1089451dc706a16bcd9171fdfaca4c5fcf3e7cea7db6891",
+      "width": 118,
+      "height": 108,
+      "x": 337,
+      "y": 282
+    }
+  ]
+}
