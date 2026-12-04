@@ -12,25 +12,40 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import PageHeader from './PageHeader.svelte';
+	import ScheduleButton from './ScheduleButton.svelte';
+	import CloseIconButton from './CloseIconButton.svelte';
 
 	let {
 		title,
+		subtitle,
+		actions,
 		summary,
 		scheduleLabel,
 		closeLabel,
 		children
 	}: {
 		title: string;
-		summary: string;
-		scheduleLabel: string;
-		closeLabel: string;
+		subtitle?: string;
+		actions?: Snippet;
+		summary?: string;
+		scheduleLabel?: string;
+		closeLabel?: string;
 		children?: Snippet;
 	} = $props();
 </script>
 
+{#snippet scheduledActions()}
+	{#if scheduleLabel}<ScheduleButton label={scheduleLabel} />{/if}
+	{#if closeLabel}<CloseIconButton label={closeLabel} />{/if}
+{/snippet}
+
 <hx-section class="dialog-frame" data-harness-component="dialog-frame">
 	<hx-div class="dialog-frame-grab" aria-hidden="true"></hx-div>
-	<PageHeader {title} {summary} {scheduleLabel} {closeLabel} />
+	<PageHeader
+		{title}
+		subtitle={subtitle ?? summary}
+		actions={actions ?? (scheduleLabel || closeLabel ? scheduledActions : undefined)}
+	/>
 	<hx-div class="dialog-frame-body">
 		{@render children?.()}
 	</hx-div>
