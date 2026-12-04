@@ -7,7 +7,8 @@ function measureRendered() {
 	const doc = globalThis.document;
 	const bodyIndex = new Map(Array.from(doc.body.querySelectorAll('*')).map((el, i) => [el, i]));
 	// A dialog open over the page is the screen's subject: what it covers cannot be cut clean and is left out.
-	const dialogs = '[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"]';
+	const dialogs =
+		'[role="dialog"],[role="alertdialog"],dialog[open],[aria-modal="true"],[data-harness-landmark="dialog"]';
 	const open = Array.from(doc.body.querySelectorAll(dialogs)).filter((el) => el.checkVisibility());
 	const root = open.at(-1) ?? doc.body;
 	const all = [...(root === doc.body ? [] : [root]), ...root.querySelectorAll('*')];
