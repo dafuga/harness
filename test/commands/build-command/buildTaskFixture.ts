@@ -113,7 +113,11 @@ export function partSourceFixture(path: string) {
 }
 
 /** These plans hold no design tree: the build fixes no rows and a part's own test is its check. */
-const noJudge = { judge: async () => undefined, verdict: async () => undefined };
+const noJudge = {
+	judge: async () => undefined,
+	forget: async () => undefined,
+	verdict: async () => undefined
+};
 
 const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
 

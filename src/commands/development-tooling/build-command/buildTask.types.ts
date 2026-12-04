@@ -202,6 +202,8 @@ export interface TaskBuildPorts extends SheetPort, LayoutPort, HandoffPort {
 	retry(task: string): Promise<void>;
 	/** Fix and commit every part's rows; undefined when the plan holds no design tree. */
 	judge(plan: PublishedPlan, scope?: JudgeScope): Promise<BuildJudge | undefined>;
+	/** Before a part's worker runs: drop the verdict an earlier build left where its own will lie. */
+	forget(judge: BuildJudge, part: BuildPart): Promise<void>;
 	/** The shared tester's latest verdict on a part, in one line; undefined when it left none. */
 	verdict(judge: BuildJudge, part: BuildPart): Promise<string | undefined>;
 	/** The change check's latest report on an edited part; undefined when it left none. */

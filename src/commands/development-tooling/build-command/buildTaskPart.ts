@@ -111,14 +111,20 @@ const attempted = (part: BuildPart) =>
 		(row) => row.result === 'fail' && row.stage !== 'contracts' && row.cause !== 'budget'
 	);
 
+/** Start the worker. A verdict an earlier build of the plan run left is dropped first. */
+async function work({ build, ports }: TaskRun, part: BuildPart) {
+	if (attempted(part)) await ports.retry(part.task);
+	if (build.judge) await ports.forget(build.judge, part);
+	return ports.work(build.worker, part.module!, [part.test], turnsLeft(part));
+}
+
 /** One worker run: true when the tester passed, 'retry' when only the tester failed. */
 async function code(run: TaskRun, part: BuildPart) {
 	const { build, ports } = run;
 	const started = ports.now();
 	let outcome;
 	try {
-		if (attempted(part)) await ports.retry(part.task);
-		outcome = await ports.work(build.worker, part.module!, [part.test], turnsLeft(part));
+		outcome = await work(run, part);
 	} catch (error) {
 		return run.record(part, failure('code', build.codeModel, error), started);
 	}
