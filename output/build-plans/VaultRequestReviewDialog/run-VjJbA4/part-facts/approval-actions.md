@@ -19,14 +19,14 @@ The tester reads the same values from the built part and fails a difference: col
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - background: var(--hx-color-primary-fill) = #f3c33b
-- border #e2c262: no theme token has this value
+- border: var(--hx-color-primary-line-strong) = #e2c262
 - text: var(--hx-color-text) = #0d1a26
 - background: var(--hx-color-surface) = #f2f5fa
 - border: var(--hx-color-error-line) = #deb4b7 (board #e8a0a3)
 - text: var(--hx-color-error-ink) = #a1181f
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1200: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
-- text "Deny" (p34) at 176,1082, 38x18px
+- text "Deny" (p34) at 175,1081, 40x20px
 - button "Deny" (p34) at 16,1067, 358x48px
 It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
 - text "Approve with Touch ID" (e89)

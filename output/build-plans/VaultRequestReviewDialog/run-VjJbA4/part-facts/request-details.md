@@ -45,20 +45,20 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - text: var(--hx-color-chip-grey-text) = #33414f
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1200: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
-- text "Request" (p2) at 33,101, 60x18px
-- text "Broker" (p3) at 33,135, 42x17px
-- text "Atlas-Mac" (p4) at 288,135, 69x17px
-- text "Service" (p5) at 33,175, 48x17px
-- text "github.com" (p6) at 281,175, 76x17px
-- text "Action" (p7) at 33,215, 41x17px
+- text "Request" (p2) at 33,100, 60x19px
+- text "Broker" (p3) at 33,135, 43x17px
+- text "Atlas-Mac" (p4) at 287,135, 70x17px
+- text "Service" (p5) at 33,175, 50x17px
+- text "github.com" (p6) at 280,175, 77x17px
+- text "Action" (p7) at 33,215, 42x17px
 - text "Sign in" (p8) at 311,215, 46x17px
-- text "Account" (p9) at 33,255, 53x17px
-- text "daniel@github" (p10) at 260,255, 97x17px
+- text "Account" (p9) at 33,255, 55x17px
+- text "daniel@github" (p10) at 259,255, 98x17px
 - text "Comes from the vault item 'GitHub'." (p11) at 155,276, 202x15px
-- text "Tracker item" (p12) at 33,312, 80x17px
-- text "TRK-2041" (p13) at 290,312, 67x17px
-- text "Session" (p14) at 33,352, 50x17px
-- text "s-7f3a" (p15) at 312,352, 45x17px
-- text "Push the design branch for Harness UI Work" (p16) at 33,392, 316x18px
-- text "Verification code only · No password is sent" (p17) at 33,430, 264x16px
+- text "Tracker item" (p12) at 33,312, 82x17px
+- text "TRK-2041" (p13) at 291,312, 66x17px
+- text "Session" (p14) at 33,352, 52x17px
+- text "s-7f3a" (p15) at 313,352, 44x17px
+- text "Push the design branch for Harness UI Work" (p16) at 33,392, 321x19px
+- text "Verification code only · No password is sent" (p17) at 33,430, 270x16px
 At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

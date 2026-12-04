@@ -43,9 +43,9 @@ Phone, read from the approved phone artboard by script and judged by the shared 
 - text "push" (p24) at 46,664, 31x15px
 - text "origin" (p25) at 46,684, 47x15px
 - text "design/j8xn9q-missing-screens" (p26) at 46,704, 227x15px
-- text "Directory" (p27) at 33,744, 60x17px
+- text "Directory" (p27) at 33,744, 61x17px
 - text "/home/harness/projects/harness" (p28) at 33,767, 235x15px
-- text "Linux UID" (p29) at 33,805, 62x17px
-- text "1001" (p30) at 325,805, 32x17px
+- text "Linux UID" (p29) at 33,805, 64x17px
+- text "1001" (p30) at 327,805, 30x17px
 - button "Command details" (p22) at 33,583, 324x44px
 At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

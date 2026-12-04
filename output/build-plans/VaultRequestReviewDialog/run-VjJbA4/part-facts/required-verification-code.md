@@ -18,7 +18,7 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - border: var(--hx-color-info-line) = #b6c8db (board #b7c1cf)
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1200: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
-- text "Required verification code" (p31) at 33,877, 192x18px
+- text "Required verification code" (p31) at 33,876, 193x19px
 - text "One-time code" (p32) at 33,907, 94x16px
-- textbox "One-time code" (p38) at 34,931, 322x46px
+- textbox "One-time code" (p38) at 48,931, 294x46px
 At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

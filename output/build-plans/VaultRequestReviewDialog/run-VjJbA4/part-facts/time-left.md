@@ -23,6 +23,6 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - text: var(--hx-color-warning-ink) = #6e4c12
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1200: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
-- text "Time left" (p18) at 33,458, 57x17px
+- text "Time left" (p18) at 33,458, 58x17px
 - text "42s" (p19) at 331,458, 26x17px
 At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

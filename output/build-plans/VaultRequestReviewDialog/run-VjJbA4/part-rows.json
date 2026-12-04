@@ -877,17 +877,7 @@
 						"height": 24
 					},
 					"kind": "text",
-					"value": "Review request",
-					"look": {
-						"struck": false,
-						"size": 20,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(13,26,38)",
-							"fontSize": 20,
-							"fontWeight": 700
-						}
-					}
+					"value": "Review request"
 				},
 				{
 					"id": "e37",
@@ -1137,6 +1127,12 @@
 					]
 				}
 			],
+			"unread": {
+				"ids": [
+					"e36"
+				],
+				"why": "e36 is at 525,121 145x24 in the plan and at 525,121 151x24 in the approved artboard as it renders now"
+			},
 			"colours": [
 				{
 					"use": "text",
@@ -1195,11 +1191,7 @@
 				{
 					"use": "border",
 					"colour": "rgb(226,194,98)",
-					"design": "--hx-color-primary-line",
-					"nearest": {
-						"token": "--hx-color-primary-light",
-						"colour": "rgb(186,153,54)"
-					}
+					"token": "--hx-color-primary-line-strong"
 				},
 				{
 					"use": "border",
@@ -1231,8 +1223,8 @@
 						"box": {
 							"x": 16,
 							"y": 39,
-							"width": 144,
-							"height": 23
+							"width": 150,
+							"height": 24
 						}
 					},
 					{
@@ -1241,9 +1233,9 @@
 						"value": "Request",
 						"box": {
 							"x": 33,
-							"y": 101,
+							"y": 100,
 							"width": 60,
-							"height": 18
+							"height": 19
 						}
 					},
 					{
@@ -1253,7 +1245,7 @@
 						"box": {
 							"x": 33,
 							"y": 135,
-							"width": 42,
+							"width": 43,
 							"height": 17
 						}
 					},
@@ -1262,9 +1254,9 @@
 						"kind": "text",
 						"value": "Atlas-Mac",
 						"box": {
-							"x": 288,
+							"x": 287,
 							"y": 135,
-							"width": 69,
+							"width": 70,
 							"height": 17
 						}
 					},
@@ -1275,7 +1267,7 @@
 						"box": {
 							"x": 33,
 							"y": 175,
-							"width": 48,
+							"width": 50,
 							"height": 17
 						}
 					},
@@ -1284,9 +1276,9 @@
 						"kind": "text",
 						"value": "github.com",
 						"box": {
-							"x": 281,
+							"x": 280,
 							"y": 175,
-							"width": 76,
+							"width": 77,
 							"height": 17
 						}
 					},
@@ -1297,7 +1289,7 @@
 						"box": {
 							"x": 33,
 							"y": 215,
-							"width": 41,
+							"width": 42,
 							"height": 17
 						}
 					},
@@ -1319,7 +1311,7 @@
 						"box": {
 							"x": 33,
 							"y": 255,
-							"width": 53,
+							"width": 55,
 							"height": 17
 						}
 					},
@@ -1328,9 +1320,9 @@
 						"kind": "text",
 						"value": "daniel@github",
 						"box": {
-							"x": 260,
+							"x": 259,
 							"y": 255,
-							"width": 97,
+							"width": 98,
 							"height": 17
 						}
 					},
@@ -1352,7 +1344,7 @@
 						"box": {
 							"x": 33,
 							"y": 312,
-							"width": 80,
+							"width": 82,
 							"height": 17
 						}
 					},
@@ -1361,9 +1353,9 @@
 						"kind": "text",
 						"value": "TRK-2041",
 						"box": {
-							"x": 290,
+							"x": 291,
 							"y": 312,
-							"width": 67,
+							"width": 66,
 							"height": 17
 						}
 					},
@@ -1374,7 +1366,7 @@
 						"box": {
 							"x": 33,
 							"y": 352,
-							"width": 50,
+							"width": 52,
 							"height": 17
 						}
 					},
@@ -1383,9 +1375,9 @@
 						"kind": "text",
 						"value": "s-7f3a",
 						"box": {
-							"x": 312,
+							"x": 313,
 							"y": 352,
-							"width": 45,
+							"width": 44,
 							"height": 17
 						}
 					},
@@ -1396,8 +1388,8 @@
 						"box": {
 							"x": 33,
 							"y": 392,
-							"width": 316,
-							"height": 18
+							"width": 321,
+							"height": 19
 						}
 					},
 					{
@@ -1407,7 +1399,7 @@
 						"box": {
 							"x": 33,
 							"y": 430,
-							"width": 264,
+							"width": 270,
 							"height": 16
 						}
 					},
@@ -1418,7 +1410,7 @@
 						"box": {
 							"x": 33,
 							"y": 458,
-							"width": 57,
+							"width": 58,
 							"height": 17
 						}
 					},
@@ -1439,9 +1431,9 @@
 						"value": "Session key fingerprint",
 						"box": {
 							"x": 33,
-							"y": 530,
-							"width": 169,
-							"height": 18
+							"y": 529,
+							"width": 170,
+							"height": 19
 						}
 					},
 					{
@@ -1517,7 +1509,7 @@
 						"box": {
 							"x": 33,
 							"y": 744,
-							"width": 60,
+							"width": 61,
 							"height": 17
 						}
 					},
@@ -1539,7 +1531,7 @@
 						"box": {
 							"x": 33,
 							"y": 805,
-							"width": 62,
+							"width": 64,
 							"height": 17
 						}
 					},
@@ -1548,9 +1540,9 @@
 						"kind": "text",
 						"value": "1001",
 						"box": {
-							"x": 325,
+							"x": 327,
 							"y": 805,
-							"width": 32,
+							"width": 30,
 							"height": 17
 						}
 					},
@@ -1560,9 +1552,9 @@
 						"value": "Required verification code",
 						"box": {
 							"x": 33,
-							"y": 877,
-							"width": 192,
-							"height": 18
+							"y": 876,
+							"width": 193,
+							"height": 19
 						}
 					},
 					{
@@ -1581,10 +1573,10 @@
 						"kind": "text",
 						"value": "Approve with Face ID",
 						"box": {
-							"x": 113,
-							"y": 1025,
-							"width": 164,
-							"height": 18
+							"x": 112,
+							"y": 1024,
+							"width": 166,
+							"height": 20
 						}
 					},
 					{
@@ -1592,10 +1584,10 @@
 						"kind": "text",
 						"value": "Deny",
 						"box": {
-							"x": 176,
-							"y": 1082,
-							"width": 38,
-							"height": 18
+							"x": 175,
+							"y": 1081,
+							"width": 40,
+							"height": 20
 						}
 					},
 					{
@@ -1640,9 +1632,9 @@
 						"role": "textbox",
 						"value": "One-time code",
 						"box": {
-							"x": 34,
+							"x": 48,
 							"y": 931,
-							"width": 322,
+							"width": 294,
 							"height": 46
 						}
 					},
@@ -1794,7 +1786,7 @@
 								245,
 								250
 							],
-							"share": 0.561
+							"share": 0.562
 						},
 						{
 							"rgb": [
@@ -1802,7 +1794,7 @@
 								239,
 								227
 							],
-							"share": 0.341
+							"share": 0.342
 						},
 						{
 							"rgb": [
@@ -1818,15 +1810,7 @@
 								218,
 								227
 							],
-							"share": 0.021
-						},
-						{
-							"rgb": [
-								13,
-								26,
-								38
-							],
-							"share": 0.011
+							"share": 0.022
 						}
 					],
 					"frame": {
@@ -1838,7 +1822,7 @@
 						"width": 358,
 						"height": 1107
 					},
-					"ink": 47214.2
+					"ink": 46421.2
 				},
 				"shares": [
 					{
@@ -2308,9 +2292,9 @@
 						"value": "Request",
 						"box": {
 							"x": 33,
-							"y": 101,
+							"y": 100,
 							"width": 60,
-							"height": 18
+							"height": 19
 						}
 					},
 					{
@@ -2320,7 +2304,7 @@
 						"box": {
 							"x": 33,
 							"y": 135,
-							"width": 42,
+							"width": 43,
 							"height": 17
 						}
 					},
@@ -2329,9 +2313,9 @@
 						"kind": "text",
 						"value": "Atlas-Mac",
 						"box": {
-							"x": 288,
+							"x": 287,
 							"y": 135,
-							"width": 69,
+							"width": 70,
 							"height": 17
 						}
 					},
@@ -2342,7 +2326,7 @@
 						"box": {
 							"x": 33,
 							"y": 175,
-							"width": 48,
+							"width": 50,
 							"height": 17
 						}
 					},
@@ -2351,9 +2335,9 @@
 						"kind": "text",
 						"value": "github.com",
 						"box": {
-							"x": 281,
+							"x": 280,
 							"y": 175,
-							"width": 76,
+							"width": 77,
 							"height": 17
 						}
 					},
@@ -2364,7 +2348,7 @@
 						"box": {
 							"x": 33,
 							"y": 215,
-							"width": 41,
+							"width": 42,
 							"height": 17
 						}
 					},
@@ -2386,7 +2370,7 @@
 						"box": {
 							"x": 33,
 							"y": 255,
-							"width": 53,
+							"width": 55,
 							"height": 17
 						}
 					},
@@ -2395,9 +2379,9 @@
 						"kind": "text",
 						"value": "daniel@github",
 						"box": {
-							"x": 260,
+							"x": 259,
 							"y": 255,
-							"width": 97,
+							"width": 98,
 							"height": 17
 						}
 					},
@@ -2419,7 +2403,7 @@
 						"box": {
 							"x": 33,
 							"y": 312,
-							"width": 80,
+							"width": 82,
 							"height": 17
 						}
 					},
@@ -2428,9 +2412,9 @@
 						"kind": "text",
 						"value": "TRK-2041",
 						"box": {
-							"x": 290,
+							"x": 291,
 							"y": 312,
-							"width": 67,
+							"width": 66,
 							"height": 17
 						}
 					},
@@ -2441,7 +2425,7 @@
 						"box": {
 							"x": 33,
 							"y": 352,
-							"width": 50,
+							"width": 52,
 							"height": 17
 						}
 					},
@@ -2450,9 +2434,9 @@
 						"kind": "text",
 						"value": "s-7f3a",
 						"box": {
-							"x": 312,
+							"x": 313,
 							"y": 352,
-							"width": 45,
+							"width": 44,
 							"height": 17
 						}
 					},
@@ -2463,8 +2447,8 @@
 						"box": {
 							"x": 33,
 							"y": 392,
-							"width": 316,
-							"height": 18
+							"width": 321,
+							"height": 19
 						}
 					},
 					{
@@ -2474,7 +2458,7 @@
 						"box": {
 							"x": 33,
 							"y": 430,
-							"width": 264,
+							"width": 270,
 							"height": 16
 						}
 					}
@@ -2608,7 +2592,7 @@
 						"box": {
 							"x": 33,
 							"y": 458,
-							"width": 57,
+							"width": 58,
 							"height": 17
 						}
 					},
@@ -2726,9 +2710,9 @@
 						"value": "Session key fingerprint",
 						"box": {
 							"x": 33,
-							"y": 530,
-							"width": 169,
-							"height": 18
+							"y": 529,
+							"width": 170,
+							"height": 19
 						}
 					},
 					{
@@ -3130,7 +3114,7 @@
 						"box": {
 							"x": 33,
 							"y": 744,
-							"width": 60,
+							"width": 61,
 							"height": 17
 						}
 					},
@@ -3152,7 +3136,7 @@
 						"box": {
 							"x": 33,
 							"y": 805,
-							"width": 62,
+							"width": 64,
 							"height": 17
 						}
 					},
@@ -3161,9 +3145,9 @@
 						"kind": "text",
 						"value": "1001",
 						"box": {
-							"x": 325,
+							"x": 327,
 							"y": 805,
-							"width": 32,
+							"width": 30,
 							"height": 17
 						}
 					},
@@ -3280,9 +3264,9 @@
 						"value": "Required verification code",
 						"box": {
 							"x": 33,
-							"y": 877,
-							"width": 192,
-							"height": 18
+							"y": 876,
+							"width": 193,
+							"height": 19
 						}
 					},
 					{
@@ -3302,9 +3286,9 @@
 						"role": "textbox",
 						"value": "One-time code",
 						"box": {
-							"x": 34,
+							"x": 48,
 							"y": 931,
-							"width": 322,
+							"width": 294,
 							"height": 46
 						}
 					}
@@ -3509,11 +3493,7 @@
 				{
 					"use": "border",
 					"colour": "rgb(226,194,98)",
-					"design": "--hx-color-primary-line",
-					"nearest": {
-						"token": "--hx-color-primary-light",
-						"colour": "rgb(186,153,54)"
-					}
+					"token": "--hx-color-primary-line-strong"
 				},
 				{
 					"use": "text",
@@ -3547,10 +3527,10 @@
 						"kind": "text",
 						"value": "Deny",
 						"box": {
-							"x": 176,
-							"y": 1082,
-							"width": 38,
-							"height": 18
+							"x": 175,
+							"y": 1081,
+							"width": 40,
+							"height": 20
 						}
 					},
 					{
@@ -3589,17 +3569,7 @@
 						"height": 24
 					},
 					"kind": "text",
-					"value": "Review request",
-					"look": {
-						"struck": false,
-						"size": 20,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(13,26,38)",
-							"fontSize": 20,
-							"fontWeight": 700
-						}
-					}
+					"value": "Review request"
 				},
 				{
 					"id": "e37",
@@ -3725,6 +3695,12 @@
 					]
 				}
 			],
+			"unread": {
+				"ids": [
+					"e36"
+				],
+				"why": "e36 is at 525,121 145x24 in the plan and at 525,121 151x24 in the approved artboard as it renders now"
+			},
 			"style": {
 				"id": "e34",
 				"width": 680,
@@ -3748,11 +3724,6 @@
 					"colour": "rgb(183,193,207)",
 					"token": "--hx-color-info-line",
 					"replacement": "rgb(182,200,219)"
-				},
-				{
-					"use": "text",
-					"colour": "rgb(13,26,38)",
-					"token": "--hx-color-text"
 				},
 				{
 					"use": "border",
@@ -3781,17 +3752,7 @@
 						"height": 24
 					},
 					"kind": "text",
-					"value": "Review request",
-					"look": {
-						"struck": false,
-						"size": 20,
-						"lines": 1,
-						"style": {
-							"colour": "rgb(13,26,38)",
-							"fontSize": 20,
-							"fontWeight": 700
-						}
-					}
+					"value": "Review request"
 				},
 				{
 					"id": "e37",
@@ -3891,6 +3852,12 @@
 					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>"
 				}
 			],
+			"unread": {
+				"ids": [
+					"e36"
+				],
+				"why": "e36 is at 525,121 145x24 in the plan and at 525,121 151x24 in the approved artboard as it renders now"
+			},
 			"style": {
 				"id": "e35",
 				"width": 678,
@@ -3921,11 +3888,6 @@
 					"colour": "rgb(212,218,227)",
 					"token": "--hx-color-surface-card-line",
 					"replacement": "rgb(207,214,224)"
-				},
-				{
-					"use": "text",
-					"colour": "rgb(13,26,38)",
-					"token": "--hx-color-text"
 				}
 			],
 			"picture": "layout-2.png"
@@ -4975,11 +4937,7 @@
 				{
 					"use": "border",
 					"colour": "rgb(226,194,98)",
-					"design": "--hx-color-primary-line",
-					"nearest": {
-						"token": "--hx-color-primary-light",
-						"colour": "rgb(186,153,54)"
-					}
+					"token": "--hx-color-primary-line-strong"
 				},
 				{
 					"use": "text",
@@ -5131,6 +5089,23 @@
 				"VaultRequestReviewDialog approval buttons"
 			],
 			"status": "new"
+		}
+	],
+	"moved": [
+		{
+			"id": "e36",
+			"plan": {
+				"x": 525,
+				"y": 121,
+				"width": 145,
+				"height": 24
+			},
+			"now": {
+				"x": 525,
+				"y": 121,
+				"width": 151,
+				"height": 24
+			}
 		}
 	],
 	"read": {

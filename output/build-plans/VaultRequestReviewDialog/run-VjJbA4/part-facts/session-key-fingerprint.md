@@ -18,6 +18,6 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - border: var(--hx-color-surface-card-line) = #cfd6e0 (board #d4dae3)
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1200: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
-- text "Session key fingerprint" (p20) at 33,530, 169x18px
+- text "Session key fingerprint" (p20) at 33,529, 170x19px
 - text "SHA256:4f:9a:1c:7e:22:b0" (p21) at 33,557, 202x16px
 At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
