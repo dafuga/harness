@@ -3401,7 +3401,12 @@
         "module": "hub.component.planning-collaboration-hub-confirm-answer-dialog-decision-summary",
         "registered": "62ae46082ad60ded3a3c381e014e3c0813a59dd7",
         "scaffold": "atomic",
-        "checkpoint": "b0447e6a91a91251d7789477f642bde352a0ea27"
+        "checkpoint": "b0447e6a91a91251d7789477f642bde352a0ea27",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/4a3pagyq4y/main-0",
+          "doctor": "4rmvc7hszr",
+          "rows": 3
+        }
       },
       {
         "name": "Answer actions",
