@@ -3359,7 +3359,16 @@
         "task": "build-2vg2xqt0rc-coming-soon-button",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-2vg2xqt0rc-coming-soon-button for hub.component.shared-primitives-coming-soon-button at 505a7e7332cad95a5925271df316faf93020c54e",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.19225654653333318
+          }
+        ],
         "module": "hub.component.shared-primitives-coming-soon-button",
         "registered": "505a7e7332cad95a5925271df316faf93020c54e",
         "scaffold": "atomic"
