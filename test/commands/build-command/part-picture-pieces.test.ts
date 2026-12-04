@@ -15,6 +15,7 @@ import type {
 	DesignProof,
 	Picture
 } from '../../../src/commands/development-tooling/build-command/part-tester/partPicture.types';
+import type { PartPage } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import { withTempDir } from '../../support/temporary';
 
 type Rgb = [number, number, number];
@@ -43,8 +44,9 @@ function region(picture: Picture, { x, y, width, height }: DesignBox): Picture {
 	}
 	return out;
 }
-const pixel = (picture: Picture, x: number, y: number) =>
-	[...picture.data.subarray((y * picture.width + x) * 4, (y * picture.width + x) * 4 + 3)];
+const pixel = (picture: Picture, x: number, y: number) => [
+	...picture.data.subarray((y * picture.width + x) * 4, (y * picture.width + x) * 4 + 3)
+];
 
 /** Two buttons on a light yellow page, as HubAboutPage draws its Mac app button twice. */
 const buttons = [
@@ -90,10 +92,12 @@ async function planFolder(folder: string, separate = true) {
 	return crop;
 }
 /** The browser of this computer: it renders the whole artboard, nothing left white. */
-const browser = {
+const browser: PartPage = {
 	async board({ clip, shot }: BoardShot) {
 		await writeFile(shot, pngBytes(region(page(), clip)));
-	}
+	},
+	look: () => Promise.reject(new Error('the drift check looks at no part')),
+	close: () => Promise.resolve()
 };
 async function proofOf(folder: string, crop: string): Promise<DesignProof> {
 	await mkdir(join(folder, 'out'), { recursive: true });

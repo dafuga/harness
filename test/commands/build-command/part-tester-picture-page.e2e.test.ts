@@ -106,8 +106,10 @@ describe('a part that cannot be proven against a design picture', () => {
 		writeFileSync(plan('proof-badge.png'), crop);
 		writeFileSync(plan('part-rows.json'), JSON.stringify(before));
 	}, 180_000);
+});
 
-	test("a crop this computer renders otherwise: the part is held against this computer's render", async () => {
+describe('a design crop this computer renders otherwise', () => {
+	test("the part is held against this computer's render of the same artboard", async () => {
 		// A plan made on a computer with other fonts (HubHomePage Card frame): its crop matches no
 		// part built here, so the part is held against the same saved artboard as drawn here.
 		const drawnHere = (notes: string[]) =>
