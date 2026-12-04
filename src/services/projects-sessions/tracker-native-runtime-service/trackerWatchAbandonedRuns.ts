@@ -30,7 +30,9 @@ export function overdueAbandonedRuns(
 		const history = runs.list({ itemId: id });
 		if (history.some((run) => run.started_at != null && liveLaunchRun(run, store.node, now)))
 			return [];
-		const latest = history.findLast((run) => run.started_at != null || run.outcome === 'abandoned');
+		const latest = history
+			.filter((run) => run.started_at != null || run.outcome === 'abandoned')
+			.at(-1);
 		if (
 			latest?.state !== 'finished' ||
 			latest.outcome !== 'abandoned' ||

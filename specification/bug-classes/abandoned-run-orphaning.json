@@ -1,0 +1,90 @@
+{
+	"schemaVersion": 1,
+	"revision": "2c088fdb048a5978d842e69df1b7d246568100b9",
+	"bugClass": {
+		"id": "abandoned-run-orphaning",
+		"title": "Abandoned runs can leave open work without recovery",
+		"cause": "A terminal abandoned outcome stops automatic retries, but the completion path neither starts a replacement attempt nor ensures a bounded alert for the still-open item. Monitoring that recognizes only queued or missing launches can miss this state. Intentional operator stops and closed tasks are outside the cause.",
+		"criteria": "Include a site if its runtime can mark an open task attempt terminal-abandoned and, on that path, retries stop while the task remains open without a replacement attempt or bounded alert. Also include a site if monitoring fails to detect this combination because it checks only queued or missing launches. Exclude intentional operator stops and already-closed tasks.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "outcome: 'abandoned'",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "outcome = 'abandoned'",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "outcome === 'abandoned'",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "outcome !== 'abandoned'",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "launch-queue-stuck",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "launch-without-run",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "finalReportHold",
+				"weight": 5
+			}
+		],
+		"contextTerms": [
+			"abandoned",
+			"attempt",
+			"open",
+			"retry",
+			"queued",
+			"launch",
+			"alert"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	}
+}

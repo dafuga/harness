@@ -2,7 +2,7 @@
 	"name": "tracker-abandoned-run-alert",
 	"goal": "Alert Chief of Staff within ten minutes when an open Tracker task has an abandoned run and no replacement starts.",
 	"createdAt": "2026-12-04T01:53:54.073Z",
-	"updatedAt": "2026-12-04T01:58:59.831Z",
+	"updatedAt": "2026-12-04T02:04:25.595Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -39,7 +39,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T02:04:25.595Z",
+			"evidence": "Same fixture bytes, Node command, and environment: red d2c4bbdac1 failed and green 2c088fdb04 passed the two standard host watchdog tests."
 		},
 		{
 			"id": "siblings",
