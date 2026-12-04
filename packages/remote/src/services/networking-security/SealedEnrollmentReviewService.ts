@@ -81,15 +81,14 @@ export class SealedEnrollmentReviewService {
 			throw new SealedError('Compare this request on both devices before approving.');
 		this.deciding = true;
 		try {
-			if ((await this.comparison()) !== displayed) throw new SealedError('The comparison changed.');
+			await this.assertComparison(displayed);
 			if (!this.publication) {
 				if (!(await authenticate())) return null;
-				if ((await this.comparison()) !== displayed)
-					throw new SealedError('The comparison changed.');
+				await this.assertComparison(displayed);
 				this.publication = await preparePublication(this.hub, this.options, this.opening);
 			}
-			const { entry, grants, pin } = this.publication;
-			const result = await this.hub.publish(entry, grants);
+			const { signed, pin } = this.publication;
+			const result = await this.hub.publish(signed);
 			if (result.seq !== pin.seq || result.hash !== pin.head)
 				throw new SealedError('The published enrollment does not match.');
 			await this.hub.append(3, { entryHash: pin.head });
@@ -108,6 +107,10 @@ export class SealedEnrollmentReviewService {
 		} finally {
 			this.deciding = false;
 		}
+	}
+
+	private async assertComparison(displayed: string): Promise<void> {
+		if ((await this.comparison()) !== displayed) throw new SealedError('The comparison changed.');
 	}
 
 	private matchesClaim(step: MailboxStep): boolean {
@@ -151,7 +154,8 @@ async function preparePublication(
 		by: signer.deviceId,
 		body: { type: 'enroll', device }
 	});
-	return { entry, grants, pin: { seq: entry.seq, head: await chainEntryHash(entry) } };
+	const signed = await hub.signPublication(entry, grants);
+	return { signed, pin: { seq: entry.seq, head: await chainEntryHash(entry) } };
 }
 
 function assertAdmin(

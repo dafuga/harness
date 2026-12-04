@@ -5,12 +5,19 @@ import type {
 	SealedGrant
 } from '../../../models/networking-security/Sealed.types';
 import { sealedChain } from '../../../utils/networking-security/sealedChain';
+import { sealedCanonical } from '../../../utils/networking-security/sealedChainEntry';
+import {
+	cryptoSource,
+	remoteBytes,
+	toBase64Url
+} from '../../../utils/networking-security/remoteBytes';
 import type {
 	EnrollmentWrite,
 	EnrollmentMailbox,
 	EnrollmentReviewOptions,
 	EnrollmentTransportOptions,
-	MailboxStep
+	MailboxStep,
+	SignedEnrollmentPublication
 } from '../SealedEnrollmentReviewService.types';
 
 export class ReviewTransport {
@@ -36,12 +43,25 @@ export class ReviewTransport {
 		if (response.denied !== true) throw new SealedError('The Hub did not confirm denial.');
 	}
 
-	publish(entry: SealedChainEntry, grants: SealedGrant[]) {
-		return readEnrollment<{ seq: number; hash: string }>(this.options, 'devices', {
-			entries: [entry],
-			grants,
-			enrollment: this.id
-		});
+	async signPublication(
+		entry: SealedChainEntry,
+		grants: SealedGrant[]
+	): Promise<SignedEnrollmentPublication> {
+		const { account, device } = this.options;
+		const fields = { enrollment: this.id, entries: [entry], grants };
+		const bytes = remoteBytes(
+			'harness/enrollment/publication/v1\0' + sealedCanonical({ account, ...fields })
+		);
+		const signature = await crypto.subtle.sign(
+			{ name: 'ECDSA', hash: 'SHA-256' },
+			device.signing.privateKey,
+			cryptoSource(bytes)
+		);
+		return { ...fields, signature: toBase64Url(new Uint8Array(signature)) };
+	}
+
+	publish(signed: SignedEnrollmentPublication) {
+		return readEnrollment<{ seq: number; hash: string }>(this.options, 'devices', signed);
 	}
 
 	async append(n: number, fields: Record<string, string>): Promise<void> {
