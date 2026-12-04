@@ -1,0 +1,266 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "TrackerQueuedWritesDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop is the full page: sidebar nav, the Your writes card with all four rows, and the discard side panel, with every listed text item visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "129dc981fa960bead3130bae0cc0d9e91ed76b865c3fe1a2a14f1e12d8e00be6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "8bfc6fa20eba260d7f71ca1b63c001cc40d26af8e5f0352ac98a9de780feab08"
+    },
+    {
+      "name": "Your writes list",
+      "image": "main-0.png",
+      "elementIds": [
+        "e47"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole Your writes card with its heading and all four write rows, including the Pending and Conflict rows' Review and discard buttons and the conflict due-date wording.",
+      "model": "claude-haiku-5-5",
+      "sha256": "db0e2ac7ff75e9b93b79d3db489cbbb2b210fb0e85a0fd2e0a8740552d80aea9",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status pill",
+      "image": "main-1.png",
+      "elementIds": [
+        "e53",
+        "e59",
+        "e64",
+        "e70"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the four status pills (Pending, Acknowledged, Conflict, Rejected), each whole and enlarged, with no other content beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "79b042dc1fd7a0432702480f9bf146f15bb9ea1591373f06f4038612f2abeba4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Review and discard button",
+      "image": "main-2.png",
+      "elementIds": [
+        "e55",
+        "e66"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows both Review and discard buttons whole, with no heading, status pill, or other row content included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4e67a8bf1f3e49ef165ed848985c7b68eef28d92995418559f97ca54c8a4ce15",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Discard confirmation panel",
+      "image": "main-3.png",
+      "elementIds": [
+        "e72"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole side panel card with the prompt text, Confirm discard button, and Keep it button beneath it, with no clipping at its edges.",
+      "model": "claude-haiku-5-5",
+      "sha256": "96448a228eba41d56977e0fc7213760688843267928d95973b4f5be30b323a38",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Confirm discard button",
+      "image": "main-4.png",
+      "elementIds": [
+        "e76"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole pink 'Confirm discard' button with its rounded edges and only a small margin, and no other part.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4001edfb1a6ae9a690941f4e0729705877fe637d9a004506e6cc0d565712619a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Keep it button",
+      "image": "main-5.png",
+      "elementIds": [
+        "e77"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole outlined 'Keep it' button, including its top and bottom borders, with no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3fa41ada9369870223988a6eaca08de609f49ebb8311616da318dee81862229b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e73"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole rounded card, including the discard sentence and both buttons, with its border intact on all sides.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e5d190a08d85d91340fdcb440bec569e67633c01dcd5a5056201ac053bb9d4ec",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Discard prompt card",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e73"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole 384x120 card with its border, the sentence 'Discard it? It will not reach the Tracker.', and both buttons.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e5d190a08d85d91340fdcb440bec569e67633c01dcd5a5056201ac053bb9d4ec",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e48"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full 'Your writes' heading text on its beige strip, with no other content beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "89ce07a560f56853e918e30f1a215a6f605157a1d5303ca37ed81a3494d02c71",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Write queue list",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e49"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows all four queued writes with their badges and review action, and the list is complete within the crop.",
+      "model": "claude-haiku-5-5",
+      "sha256": "bbd2071035c9d66610f136cee741dcf597bbd9132140cf573aae661cc4c42e89",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Write queue row",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e50"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one complete Pending row with its description, badge, and Review and discard button, with no neighbouring rows.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d054e2095f92720584f0a1612d461636275527fc9e37bf6b45aabbdbe966646b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status badge",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e53"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete Pending badge with its outline and label, enlarged 4 times.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d05951f4398d4f7e3c1f7f8b55ac275db009af5a62ba7341bf5b08f26037d2e2",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Row review action",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e55"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete Review and discard button with its border and label, enlarged 4 times.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c306ef30e4af3356e0f1cb89cafdfef5dd1a846125b43b0266e094523a805cb4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Confirm action button",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e76"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete red Confirm discard button with its label and rounded edges, enlarged 3 times.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4001edfb1a6ae9a690941f4e0729705877fe637d9a004506e6cc0d565712619a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Keep action button",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e77"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole rounded button with its border and the full label 'Keep it'. Nothing beside it is included, and the magnified rendering is blocky but readable.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3fa41ada9369870223988a6eaca08de609f49ebb8311616da318dee81862229b",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 17,
+  "layout": 1,
+  "main": 7,
+  "shared": 9,
+  "behaviors": 5,
+  "chargedAttempts": 8
+}

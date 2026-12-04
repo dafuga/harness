@@ -1,0 +1,82 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubAttachedRecord.ts: Validate the original record and its manifest identity and file declarations before projecting it.\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/verification-evidence/authConfig.ts: Validate supplied authentication settings and disable unavailable integrations without fallback credentials.\n- packages/hub/src/utils/verification-evidence/hubAttachedRecord.ts: Validate the original record and its manifest identity and file declarations before projecting it.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/lib/networking-security/hubPush.ts: Turns browser notifications on and off and keeps the Hub's subscription in step.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/verification-evidence/hub-evidence-revision/hubEvidenceRevision.ts: Build evidence detail and judgment for an exact commit from pinned records and notes.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubEvidenceScope.ts: Bind authorized evidence reads to a project, branch and immutable notes/evidence revisions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts: Check PNG structure and bounded decompressed scanlines before exposing dimensions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/routes/api/hub-home/agents/+server.ts: Owns the /api/hub-home/agents HTTP endpoint.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewPolicy.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/services/request-session-service/authHttp.ts: Build uncached auth responses and validate bounded JSON requests and authentication headers.\n- packages/hub/src/utils/hub-catalog/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/utils/networking-security/hub-catalog/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/controllers/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/downloads/[asset]/+server.ts: Stream the single vetted Mac archive at /downloads/Harness-mac-arm64.zip from a dedicated private R2 binding.\n- packages/hub/src/services/hub-evidence-service/hubEvidenceScope.ts: Bind authorized evidence reads to a project, branch and immutable notes/evidence revisions.\n- packages/hub/src/utils/authHttp.ts: Build uncached auth responses and validate bounded JSON requests and authentication headers.\n- packages/hub/src/utils/browser-bridge/browserEvidenceReads.ts: Use the project permission guard for evidence and verified artifact requests.\n- packages/hub/src/utils/development-tooling/hubRecords.ts: Load and validate committed unit manifests at the pinned revision.\n- packages/hub/src/utils/hubEvidenceScope.ts: Bind authorized evidence reads to a project, branch and immutable notes/evidence revisions.\n- packages/hub/src/utils/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconnects as the same devi\nApproved primary design for TrackerQueuedWritesDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x720\ne2|e1|aside||||224x720\ne3|e2|div||||192x48\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x16\ne7|e2|nav||||192x272\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x16\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne16|e12|span|||Tasks|192x40\ne17|e7|div||||192x40\ne18|e17|svg||||16x16\ne21|e17|span|||Reminders|72x16\ne22|e7|div||||192x40\ne23|e22|svg||||16x16\ne26|e22|span|||Agents|48x16\ne27|e7|div||||192x40\ne28|e27|svg||||16x16\ne30|e27|span|||Projects|56x16\ne31|e7|div||||192x40\ne32|e31|svg||||16x16\ne35|e31|span|||Scheduled|72x16\ne36|e7|div||||192x40\ne37|e36|svg||||16x16\ne40|e36|span|||Plans|32x16\ne41|e2|div||||192x40\ne42|e41|svg||||16x16\ne45|e41|span|||Settings|56x16\ne46|e1|main||||784x720\ne47|e46|section||||720x312\ne48|e47|h2|||Your writes|664x24\ne49|e47|ul||||664x232\ne50|e49|li||||664x64\ne51|e50|span|||Move 'Renew car insurance' to Done|344x24\ne52|e50|span||||120x24\ne53|e52|span|||Pending|72x24\ne54|e50|span||||160x32\ne55|e54|button|||Review and discard|144x32\ne56|e49|li||||664x56\ne57|e56|span|||Add note to 'Office move checklist'|344x24\ne58|e56|span||||120x24\ne59|e58|span|||Acknowledged|112x24\ne60|e56|span||||160x8\ne61|e49|li||||664x72\ne62|e61|span|||Set due date for 'Quarterly budget review' to 14 Dec|344x40\ne63|e61|span||||120x24\ne64|e63|span|||Conflict|72x24\ne65|e61|span||||160x32\ne66|e65|button|||Review and discard|144x32\ne67|e49|li||||664x56\ne68|e67|span|||Rename 'Garden plan' to 'Garden plan 2027'|344x24\ne69|e67|span||||120x24\ne70|e69|span|||Rejected|72x24\ne71|e67|span||||160x8\ne72|e1|aside||||440x720\ne73|e72|div||||384x120\ne74|e73|p|||Discard it? It will not reach the Tracker.|344x24\ne75|e73|div||||344x40\ne76|e75|button|||Confirm discard|136x40\ne77|e75|button|||Keep it|80x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Tracker queued writes: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|main||||392x960\\ne2|e1|section||||360x608\\ne3|e2|div||||40x8\\ne4|e2|h1|||Your writes|328x32\\ne5|e2|ul||||328x512\\ne6|e5|li||||328x136\\ne7|e6|span|||Pending|72x24\\ne8|e6|p|||Move 'Renew car insurance' to Done|296x24\\ne9|e6|button|||Review and discard|168x48\\ne10|e5|li||||328x80\\ne11|e10|span|||Acknowledged|104x24\\ne12|e10|p|||Add note to 'Office move checklist'|296x24\\ne13|e5|li||||328x160\\ne14|e13|span|||Conflict|64x24\\ne15|e13|p|||Set due date for 'Quarterly budget review' to 14 Dec|296x40\\ne16|e13|button|||Review and discard|168x48\\ne17|e5|li||||328x104\\ne18|e17|span|||Rejected|72x24\\ne19|e17|p|||Rename 'Garden plan' to 'Garden plan 2027'|296x40\\ne20|e1|div||||392x328\\ne21|e20|section||||392x200\\ne22|e21|div||||40x8\\ne23|e21|p|||Discard it? It will not reach the Tracker.|352x24\\ne24|e21|button|||Confirm discard|352x48\\ne25|e21|button|||Keep it|352x48\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0019373000000000003,
+    "minutes": 2.0322010958333334,
+    "usage": {
+      "input_tokens": 6328,
+      "output_tokens": 2609,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Queued writes API client",
+        "description": "Fetches the owner's queued Tracker writes and sends discard requests for a single write.",
+        "usedBy": [
+          "Your writes list",
+          "Review and discard buttons",
+          "Confirm discard button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Queued writes store",
+        "description": "Holds the current list of queued writes, loading and error state, and the last complete list, and replaces an item when its status changes.",
+        "usedBy": [
+          "Your writes list",
+          "Pending, acknowledged, conflict and rejected status pills"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Write status and text helper",
+        "description": "Pure formatting for each write's status label, its quoted target description, and due-date wording.",
+        "usedBy": [
+          "Your writes list",
+          "Discard confirmation panel"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Discard write action",
+        "description": "Runs the confirmed discard for the selected write, then removes it from the store or reports a failure.",
+        "usedBy": [
+          "Confirm discard button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Discard confirmation controller",
+        "description": "Tracks which write is awaiting discard, opens and closes the confirmation panel, and keeps the write when the user chooses to keep it.",
+        "usedBy": [
+          "Review and discard buttons",
+          "Discard confirmation panel",
+          "Keep it button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}
