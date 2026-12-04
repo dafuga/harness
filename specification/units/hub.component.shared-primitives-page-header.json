@@ -63,6 +63,13 @@
 				"description": "Caller controls rendered before the title in the toolbar variant."
 			},
 			{
+				"name": "PageHeader.closeLabel",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Accessible label for the Agents dialog example's close control. Live callers supply actions through the actions snippet."
+			},
+			{
 				"name": "PageHeader.variant",
 				"type": "PageHeaderVariant",
 				"required": false,
