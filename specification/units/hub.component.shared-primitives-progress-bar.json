@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-progress-bar",
+	"uid": "u_kgmxudlrag",
 	"kind": "component",
 	"title": "ProgressBar",
 	"responsibility": "Renders labelled progress with a rounded track and proportional fill.",
@@ -14,8 +15,13 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/ProgressBar.svelte"],
-		"symbols": ["ProgressBar", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/ProgressBar.svelte"
+		],
+		"symbols": [
+			"ProgressBar",
+			"example"
+		]
 	},
 	"contract": {
 		"origin": "declared",

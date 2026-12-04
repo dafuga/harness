@@ -1,5 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_kgmxudlrag -->
 <script module lang="ts">
 	export const example = { label: 'Plan progress', value: 2, max: 5 };
 </script>
