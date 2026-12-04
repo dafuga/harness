@@ -3382,7 +3382,8 @@
         "module": "hub.component.shared-primitives-add-agent-button",
         "registered": "4b5ac5cbce79f825efb94f5b05bd970a6b7ef439",
         "scaffold": "atomic",
-        "checkpoint": "af49a3d32397ef84a84498b142a90187b82ed77c"
+        "checkpoint": "af49a3d32397ef84a84498b142a90187b82ed77c",
+        "landed": "3ca43cd294d7999c41cc10c3e28b836315fa56c9"
       },
       {
         "name": "Card frame",
@@ -3470,7 +3471,8 @@
         "module": "hub.component.shared-primitives-open-chat-button",
         "registered": "4b5ac5cbce79f825efb94f5b05bd970a6b7ef439",
         "scaffold": "atomic",
-        "checkpoint": "65c377684794c4b6d8f6c01aa97595fafe234acf"
+        "checkpoint": "65c377684794c4b6d8f6c01aa97595fafe234acf",
+        "landed": "3ca43cd294d7999c41cc10c3e28b836315fa56c9"
       },
       {
         "name": "Agent status card",
