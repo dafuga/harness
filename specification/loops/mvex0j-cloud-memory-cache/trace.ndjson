@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-04T10:20:30.018Z","name":"mvex0j-cloud-memory-cache","goal":"Cloud resource admission counts reclaimable Linux cgroup cache separately while preserving the reserve, host limits, and cgroup hierarchy.","template":"bug-fix","templateLineage":["bug-fix"]}
