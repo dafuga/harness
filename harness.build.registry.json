@@ -205,6 +205,20 @@
 			"note": "REGISTRY v1"
 		},
 		{
+			"component": "LoopStepList",
+			"target": "packages/hub/src/components/shared-primitives/LoopStepList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/LoopStepList.svelte",
+				"packages/hub/test/components/shared-primitives/loop-step-list.test.ts"
+			],
+			"owner": "HubAboutPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "820864caf1dc4d3cd325687c09eff7e57db7c011",
+			"receipt": "87efc254038d3a5c08351bd24cd9a63c5519dd0e749e5521964513aed0f78390",
+			"at": "2026-12-04T23:52:17.445Z"
+		},
+		{
 			"component": "LoopStepRow",
 			"target": "packages/hub/src/components/shared-primitives/LoopStepRow.svelte",
 			"files": [
