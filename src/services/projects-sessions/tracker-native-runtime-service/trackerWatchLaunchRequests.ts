@@ -22,6 +22,7 @@ import {
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert, urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
+import { abandonedRunAlertKind, overdueAbandonedRuns } from './trackerWatchAbandonedRuns';
 
 export const launchWithoutRunKind = 'launch-without-run';
 const requestGrace = 60_000;
@@ -122,16 +123,19 @@ export function watchLaunchRequests(
 			return [];
 		const attempts = history.filter((run) => run.auto_token === request.auto);
 		const alert = classifyLaunchWait(request, attempts);
-		return alert ? [{ ...request, ...alert }] : [];
+		const { id, computer, clock } = request;
+		return alert ? [{ id, computer, clock, ...alert }] : [];
 	});
+	due.push(...overdueAbandonedRuns(store, runs, now));
 	const keyFor = ({ id, kind }: (typeof due)[number]) => `${id}:${kind}`;
 	const active = new Set(due.map(keyFor));
 	retainLaunchAlerts(store, launchWithoutRunKind, active);
 	retainLaunchAlerts(store, launchQueueStuckKind, active);
+	retainLaunchAlerts(store, abandonedRunAlertKind, active);
 	const previous = retainLaunchAlerts(store, urgentQueueAlertKind, active);
 	let added = false;
 	for (const request of due) {
-		const { id, computer, clock, kind, minutes } = request;
+		const { id, computer, clock, kind, reason } = request;
 		const key = keyFor(request);
 		if (previous[key]?.identity === clock) continue;
 		recordWatchdogAlert(
@@ -142,10 +146,7 @@ export function watchLaunchRequests(
 				kind,
 				key,
 				identity: clock,
-				reason:
-					kind !== launchWithoutRunKind
-						? `Launch on ${computer} has been queued for more than ${minutes} minutes without a started run.`
-						: `Launch request has had no run on ${computer} for at least 60 seconds.`
+				reason
 			},
 			now
 		);
@@ -164,10 +165,13 @@ function classifyLaunchWait(
 	if (request.age > wait && stillQueued && !attempts.some((run) => run.started_at != null))
 		return {
 			kind: urgent ? urgentQueueAlertKind : launchQueueStuckKind,
-			minutes: wait / requestGrace
+			reason: `Launch on ${request.computer} has been queued for more than ${wait / requestGrace} minutes without a started run.`
 		};
 	if (request.source === 'manual' && !attempts.length)
-		return { kind: launchWithoutRunKind, minutes: 1 };
+		return {
+			kind: launchWithoutRunKind,
+			reason: `Launch request has had no run on ${request.computer} for at least 60 seconds.`
+		};
 	return undefined;
 }
 

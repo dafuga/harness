@@ -1,6 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
 import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trackerWorkstream';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
+import { abandonedRunAlertKind } from './trackerWatchAbandonedRuns';
 
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { trackerCosInboxKinds } from './trackerCosInbox';
@@ -18,6 +19,7 @@ export function isChiefReviewAlert(kind: string): boolean {
 export function isOutageAlert(kind: string): boolean {
 	return (
 		kind === urgentQueueAlertKind ||
+		kind === abandonedRunAlertKind ||
 		kind === urgentWorkstreamAlertKind ||
 		kind === 'chief-review-emergency' ||
 		kind === staleDispatchHeartbeatKind ||
