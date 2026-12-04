@@ -11,17 +11,27 @@
 		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-close-icon-button",
+			"hub.component.shared-primitives-page-header-actions",
+			"hub.component.shared-primitives-page-header-base-styles",
+			"hub.component.shared-primitives-page-header-dialog-styles",
+			"hub.component.shared-primitives-page-header-page-styles",
 			"hub.component.shared-primitives-page-header-toolbar",
 			"hub.component.shared-primitives-schedule-button",
+			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h1",
 			"reports.component.shared-primitives-atoms-html-h2",
 			"reports.component.shared-primitives-atoms-html-p",
-			"reports.component.shared-primitives-atoms-html-section"
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/PageHeader.svelte"],
+		"source": [
+			"packages/hub/src/components/shared-primitives/PageHeader.svelte",
+			"packages/hub/src/components/shared-primitives/PageHeader.types.ts"
+		],
 		"symbols": [
 			"PageHeader",
 			"example",
@@ -30,59 +40,18 @@
 			"PageHeader.inviteActions",
 			"PageHeader.reviewActions",
 			"PageHeader.planDetailActions",
-			"PageHeader.viewerActions"
+			"PageHeader.viewerActions",
+			"PageHeaderVariant",
+			"PageHeaderProps"
 		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
-				"name": "PageHeader.title",
-				"type": "string",
-				"required": true,
-				"description": "The primary visible heading."
-			},
-			{
-				"name": "PageHeader.subtitle",
-				"type": "string",
-				"required": false,
-				"default": "undefined (omitted)",
-				"description": "A second line of supporting text. Empty values omit the line."
-			},
-			{
-				"name": "PageHeader.actions",
-				"type": "Snippet",
-				"required": false,
-				"default": "undefined (omitted)",
-				"description": "A Svelte snippet with the actions supplied by the caller."
-			},
-			{
-				"name": "PageHeader.leading",
-				"type": "Snippet",
-				"required": false,
-				"default": "undefined (omitted)",
-				"description": "Caller controls rendered before the title in the toolbar variant."
-			},
-			{
-				"name": "PageHeader.closeLabel",
-				"type": "string",
-				"required": false,
-				"default": "undefined (omitted)",
-				"description": "Accessible label for the close control in the Agents and Plans examples. Live callers supply actions through the actions snippet."
-			},
-			{
-				"name": "PageHeader.primaryLabel",
-				"type": "string",
-				"required": false,
-				"default": "undefined (omitted)",
-				"description": "Visible label of the Plans example's primary action."
-			},
-			{
-				"name": "PageHeader.variant",
-				"type": "PageHeaderVariant",
-				"required": false,
-				"default": "panel",
-				"description": "Selects the header layout, including toolbar and page-specific dialog variants. Defaults to the panel layout."
+				"name": "PageHeader.props",
+				"type": "PageHeaderProps",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -176,12 +145,37 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.component.shared-primitives-page-header-actions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-base-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-dialog-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-page-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.component.shared-primitives-page-header-toolbar",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "hub.component.shared-primitives-schedule-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -207,6 +201,16 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
 			"via": "import",
 			"origin": "derived"
 		}
