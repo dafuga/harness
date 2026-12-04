@@ -67,28 +67,28 @@ Look, read from the approved design by script and judged by the shared tester:
 - one box (e273) around the 9 rows from text "Signed desktop releases" (e276) to button "Discuss" (e298)
 - one box (e301) around the 9 rows from text "Nudge billing v2" (e304) to button "Discuss" (e325)
 - one box (e328) around the 9 rows from text "iOS pairing polish" (e331) to button "Discuss" (e355)
-- icon beside "Agree the five sections — Done Agree the five..." (e228) and 6 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5.2 8.2l2 2 3.6-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-- icon beside "Mockups at four widths — Not done Mockups at ..." (e232) and 7 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
-- icon beside "Open plan Open plan" (e239) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M6 4h6v6M12 4L4 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-- icon beside "Discuss Discuss" (e242) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M3 4h10v6H7l-3 2.5V10H3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>
+- icon beside "Agree the five sections — Done Agree the five..." (e228) and 6 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5.2 8.2l2 2 3.6-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>; 14x14px; colour var(--hx-color-success-ink) = #0c6645
+- icon beside "Mockups at four widths — Not done Mockups at ..." (e232) and 7 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>; 14x14px; colour var(--hx-color-text-muted) = #56606a
+- icon beside "Open plan Open plan" (e239) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M6 4h6v6M12 4L4 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>; 14x14px; colour var(--hx-color-text) = #0d1a26
+- icon beside "Discuss Discuss" (e242) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M3 4h10v6H7l-3 2.5V10H3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>; 14x14px; colour var(--hx-color-text) = #0d1a26
 - 15px text: "Hub home redesign", "Tracker hub failover", "Signed desktop releases", "Nudge billing v2", "iOS pairing polish"
 - 12px text: "In review", "Harness · updated 20m", "2/5", "Agree the five sections — Done", "Mockups at four widths — Not ...", "Design review — Not done" and 34 more
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- this part (e215): 878x664px, background rgb(242,239,227), square corners, padding 16px 24px 20px 24px
-- text "Draft" (e305): 53x22px, background rgb(228,232,237), radius pill, padding 0px 9px 0px 9px, text rgb(51,65,79) 12px bold
-- text "Done" (e332): 53x22px, background rgb(212,238,226), radius pill, padding 0px 9px 0px 9px, text rgb(12,102,69) 12px bold
-- text "In review" (e220): 80x22px, background rgb(236,223,180), radius pill, padding 0px 9px 0px 9px, text rgb(110,76,18) 12px bold
-- text "Approved" (e277): 83x22px, background rgb(212,238,226), radius pill, padding 0px 9px 0px 9px, text rgb(12,102,69) 12px bold
-- text "In progress" (e248): 95x22px, background rgb(232,243,255), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px bold
-- text "Open plan" (e238): 124x32px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px bold
-- text "Discuss" (e241): 124x32px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px bold
-- text "Open plan" (e267): 124x32px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px bold
-- text "Discuss" (e270): 124x32px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px bold
+- this part (e215): 878x669px, background rgb(242,239,227), square corners, padding 16px 24px 20px 24px
+- text "Draft" (e305): 48x22px, background rgb(228,232,237), radius pill, padding 0px 9px 0px 9px, text rgb(51,65,79) 12px, font-weight 600, letter-spacing normal, line-height normal
+- text "Done" (e332): 49x22px, background rgb(212,238,226), radius pill, padding 0px 9px 0px 9px, text rgb(12,102,69) 12px, font-weight 600, letter-spacing normal, line-height normal
+- text "In review" (e220): 71x22px, background rgb(236,223,180), radius pill, padding 0px 9px 0px 9px, text rgb(110,76,18) 12px, font-weight 600, letter-spacing normal, line-height normal
+- text "Approved" (e277): 75x22px, background rgb(212,238,226), radius pill, padding 0px 9px 0px 9px, text rgb(12,102,69) 12px, font-weight 600, letter-spacing normal, line-height normal
+- text "In progress" (e248): 85x22px, background rgb(232,243,255), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px, font-weight 600, letter-spacing normal, line-height normal
+- text "Open plan" (e238): 124x32px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px, font-weight 600, letter-spacing normal, line-height normal
+- text "Discuss" (e241): 124x32px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px, font-weight 600, letter-spacing normal, line-height normal
+- text "Open plan" (e267): 124x32px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px, font-weight 600, letter-spacing normal, line-height normal
+- text "Discuss" (e270): 124x32px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px, font-weight 600, letter-spacing normal, line-height normal
 - and 36 more elements, judged the same way
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse, a painted box within 2px or 4 percent of its size. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. Use the --hx-* design token specified for each colour; never write a literal colour.
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - background: var(--hx-color-background) = #f2efe3
@@ -105,46 +105,47 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-color-surface-raised) = #e4e8ed (board #e0e6ef)
 - background: var(--hx-color-primary-fill) = #f3c33b
 - background #1fa06e: no theme token has this value
+- icon: var(--hx-color-success-ink) = #0c6645
+- icon: var(--hx-color-text-muted) = #56606a (board #5a6674)
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1700: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
-- text "Hub home redesign" (p10) at 31,230, 187x20px
-- text "Harness · updated 20m" (p11) at 31,254, 152x15px
-- text "2/5" (p13) at 336,282, 23x15px
-- text "Agree the five sections" (p14) at 59,315, 161x16px
-- text "Mockups at four widths" (p16) at 59,349, 163x16px
-- text "Not done" (p17) at 297,350, 62x14px
-- text "Design review" (p18) at 59,383, 99x16px
-- text "Open plan" (p20) at 71,430, 80x16px
-- text "Discuss" (p21) at 261,430, 60x16px
-- text "Tracker hub failover" (p22) at 31,502, 192x20px
-- text "Tracker · updated 1h" (p23) at 31,527, 134x15px
-- text "5/7" (p25) at 336,554, 23x15px
-- text "Standby hub on the box" (p26) at 59,587, 168x16px
-- text "Queue replay test" (p28) at 59,621, 125x16px
-- text "Promote drill" (p30) at 59,655, 89x16px
-- text "Signed desktop releases" (p34) at 31,775, 149x41px
-- text "Harness · updated 3h" (p35) at 31,820, 140x15px
-- text "4/9" (p37) at 336,848, 23x15px
-- text "Apple notarisation" (p38) at 59,881, 128x16px
-- text "Update feed" (p40) at 59,915, 86x16px
-- text "Release checklist" (p42) at 59,949, 121x16px
-- text "Nudge billing v2" (p46) at 31,1068, 157x20px
-- text "Nudge · updated yesterday" (p47) at 31,1092, 178x15px
-- text "0/6" (p49) at 336,1120, 23x15px
-- text "Price table" (p50) at 59,1153, 74x16px
-- text "Stripe test mode" (p52) at 59,1187, 117x16px
-- text "Sign-up checks" (p54) at 59,1221, 106x16px
-- text "iOS pairing polish" (p58) at 31,1341, 170x20px
-- text "Harness · updated Tue" (p59) at 31,1365, 145x15px
-- text "6/6" (p61) at 336,1392, 23x15px
-- text "QR pairing" (p62) at 59,1425, 74x16px
-- text "Retry on hub restart" (p64) at 59,1459, 141x16px
-- text "Paired acceptance" (p66) at 59,1493, 128x16px
+- text "Hub home redesign" (p10) at 31,230, 159x20px: 17px, font-weight 700, letter-spacing normal, line-height 21.3px (1.25)
+- text "Harness · updated 20m" (p11) at 31,253, 142x16px: 13px, font-weight 400, letter-spacing normal, line-height 17.6px (1.35)
+- text "2/5" (p13) at 338,281, 21x16px: 13px, font-weight 600, letter-spacing normal, line-height 17.6px (1.35)
+- text "Agree the five sections" (p14) at 59,314, 148x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "Mockups at four widths" (p16) at 59,348, 151x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "Not done" (p17) at 305,349, 54x15px: 12px, font-weight 600, letter-spacing normal, line-height 16.2px (1.35)
+- text "Design review" (p18) at 59,382, 91x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "Open plan" (p20) at 77,429, 68x17px: 14px, font-weight 600, letter-spacing normal, line-height 18.9px (1.35)
+- text "Discuss" (p21) at 265,429, 52x17px: 14px, font-weight 600, letter-spacing normal, line-height 18.9px (1.35)
+- text "Tracker hub failover" (p22) at 31,502, 161x20px: 17px, font-weight 700, letter-spacing normal, line-height 21.3px (1.25)
+- text "Tracker · updated 1h" (p23) at 31,526, 124x16px: 13px, font-weight 400, letter-spacing normal, line-height 17.6px (1.35)
+- text "5/7" (p25) at 339,553, 20x16px: 13px, font-weight 600, letter-spacing normal, line-height 17.6px (1.35)
+- text "Standby hub on the box" (p26) at 59,586, 154x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "Queue replay test" (p28) at 59,620, 114x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "Promote drill" (p30) at 59,654, 82x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "Signed desktop releases" (p34) at 31,775, 200x20px: 17px, font-weight 700, letter-spacing normal, line-height 21.3px (1.25)
+- text "Harness · updated 3h" (p35) at 31,798, 130x16px: 13px, font-weight 400, letter-spacing normal, line-height 17.6px (1.35)
+- text "4/9" (p37) at 338,825, 21x16px: 13px, font-weight 600, letter-spacing normal, line-height 17.6px (1.35)
+- text "Apple notarisation" (p38) at 59,859, 117x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "Update feed" (p40) at 59,893, 80x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "Release checklist" (p42) at 59,927, 112x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "Nudge billing v2" (p46) at 31,1047, 131x20px: 17px, font-weight 700, letter-spacing normal, line-height 21.3px (1.25)
+- text "Nudge · updated yesterday" (p47) at 31,1070, 164x16px: 13px, font-weight 400, letter-spacing normal, line-height 17.6px (1.35)
+- text "0/6" (p49) at 338,1098, 21x16px: 13px, font-weight 600, letter-spacing normal, line-height 17.6px (1.35)
+- text "Price table" (p50) at 59,1131, 69x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "Stripe test mode" (p52) at 59,1165, 107x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "Sign-up checks" (p54) at 59,1199, 101x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "iOS pairing polish" (p58) at 31,1319, 142x20px: 17px, font-weight 700, letter-spacing normal, line-height 21.3px (1.25)
+- text "Harness · updated Tue" (p59) at 31,1343, 137x16px: 13px, font-weight 400, letter-spacing normal, line-height 17.6px (1.35)
+- text "6/6" (p61) at 338,1370, 21x16px: 13px, font-weight 600, letter-spacing normal, line-height 17.6px (1.35)
+- text "QR pairing" (p62) at 59,1403, 68x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "Retry on hub restart" (p64) at 59,1437, 129x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
+- text "Paired acceptance" (p66) at 59,1471, 120x17px: 14px, font-weight 400, letter-spacing normal, line-height 18.9px (1.35)
 - button "Open plan" (p20) at 31,416, 160x44px
 - button "Discuss" (p21) at 199,416, 160x44px
+Each text listed with a size is set at the phone size exactly as written here, not as on the desktop: the shared tester reads the same values from the built part there. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. The tester fails a text size more than 2px off, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse.
 It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
-- text "Agree the five sections — Done" (e227)
-- text "Mockups at four widths — Not done" (e231)
 - text "Design review — Not done" (e234)
 - text "Standby hub on the box — Done" (e255)
 - text "Queue replay test — Done" (e259)
