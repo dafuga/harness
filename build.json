@@ -3254,7 +3254,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.03985281,
+  "costUsd": 0.11217147999999999,
   "inventoryMinutes": 0.025698274999999996,
   "taskBuild": {
     "plan": "output/build-plans/HubSignInPage/run-2ez9ot",
@@ -3377,11 +3377,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.0665500826333333
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 700214a41990c5c0e10d4adc880867366a8e05ac",
+            "result": "pass",
+            "costUsd": 0.07231866999999999,
+            "minutes": 4.949643579866668
           }
         ],
         "module": "hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text",
         "registered": "11af310e114c09a30facee41f98f792010aadbc0",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "700214a41990c5c0e10d4adc880867366a8e05ac"
       },
       {
         "name": "HubSignInPage",
