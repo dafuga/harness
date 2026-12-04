@@ -3429,7 +3429,16 @@
         "task": "build-g74e4swssc-quiet-hours-toggle",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-g74e4swssc-quiet-hours-toggle for hub.component.shared-primitives-quiet-hours-toggle at 09697b137b0aa20022a74c8c13f7aaa5ab509b7f",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.04439500625000001
+          }
+        ],
         "module": "hub.component.shared-primitives-quiet-hours-toggle",
         "registered": "09697b137b0aa20022a74c8c13f7aaa5ab509b7f",
         "scaffold": "atomic"
