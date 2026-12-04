@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "VaultBackupDialog",
+  "decision": "approved",
+  "approvalItem": "acx4nj0cn0",
+  "revision": "1c0462d7db50a438cc733c49613e668fbfd0adab",
+  "artboards": [
+    {
+      "name": "Export backup: desktop",
+      "path": "designs/vault-backup-dialog/Desktop.html",
+      "blob": "98b5bd20e231ea21e66299c2b532e563bf886f62"
+    },
+    {
+      "name": "Vault backup dialog: phone",
+      "path": "designs/vault-backup-dialog/Phone.html",
+      "blob": "1678b84ae49729c4631d1b3881eb10f384f1f258"
+    }
+  ],
+  "library": []
+}
