@@ -17,13 +17,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/NewListButton.svelte"
-		],
-		"symbols": [
-			"NewListButton",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/NewListButton.svelte"],
+		"symbols": ["NewListButton", "example"]
 	},
 	"contract": {
 		"origin": "declared",

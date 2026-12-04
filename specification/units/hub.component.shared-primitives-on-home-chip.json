@@ -16,13 +16,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/OnHomeChip.svelte"
-		],
-		"symbols": [
-			"OnHomeChip",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/OnHomeChip.svelte"],
+		"symbols": ["OnHomeChip", "example"]
 	},
 	"contract": {
 		"origin": "declared",

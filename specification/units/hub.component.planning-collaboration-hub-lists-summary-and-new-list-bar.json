@@ -22,10 +22,7 @@
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubListsSummaryAndNewListBar.svelte"
 		],
-		"symbols": [
-			"HubListsSummaryAndNewListBar",
-			"example"
-		]
+		"symbols": ["HubListsSummaryAndNewListBar", "example"]
 	},
 	"contract": {
 		"origin": "declared",
