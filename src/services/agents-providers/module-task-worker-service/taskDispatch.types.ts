@@ -2,9 +2,15 @@
 import type { ProviderPreferenceReader } from '../../../adapters/agents-providers/TrackerProviderPreferenceAdapter';
 import type { QuotaFallback } from './QuotaFallback';
 import type { taskWorkspace } from './taskWorkspace';
+import type {
+	TaskExecution,
+	TaskRunInput
+} from '../../../repositories/agents-providers/ModuleTaskRepository.types';
 
 export interface ModuleTaskWorkerOptions {
 	allowTaskChecks?: boolean;
+	/** Judged turns a declared check may take, repairs included; four unless set. */
+	checkRounds?: number;
 	/** Remove the detached task worktree after a successful review checkpoint is committed. */
 	pruneWorktree?: boolean;
 	/** Whether auto tasks must stay on Claude; defaults to the local Tracker's preference. */
@@ -22,4 +28,10 @@ export interface TaskDispatch {
 export interface CheckedTask {
 	result: Awaited<ReturnType<typeof taskWorkspace>>;
 	quota: QuotaFallback;
+}
+
+/** One provider turn of a checked task, and how many judged turns it may take. */
+export interface CheckTurns {
+	turn: (input: TaskRunInput) => Promise<TaskExecution>;
+	allowed?: number;
 }

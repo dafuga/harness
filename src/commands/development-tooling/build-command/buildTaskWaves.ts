@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { turnsLeft } from './buildRetry';
 import type { BuildPart, TaskBuildStage } from './buildTask.types';
 import type { WaveNote } from './buildTaskRun.types';
 import { unreadSeen } from './part-tester/partUnread';
@@ -60,16 +61,28 @@ export const passed = (part: BuildPart, stage: TaskBuildStage['stage']) =>
 /** A part is built when its file was there before the build or its own tester passed. */
 export const built = (part: BuildPart) => part.reused || passed(part, 'tester');
 
-/** Pure: the parts of one wave that can start: not built yet, and everything below them is. */
+/**
+ * Pure: the parts of one wave that can start: not built yet, not waiting for another page's
+ * build of a shared component, and everything below them is built.
+ */
 export function readyParts(wave: BuildPart[], earlier: BuildPart[]) {
 	const below = new Map(earlier.map((part) => [part.name, part]));
 	return wave.filter(
-		(part) => !built(part) && part.uses.every((name) => !below.has(name) || built(below.get(name)!))
+		(part) =>
+			!built(part) &&
+			part.registry?.state !== 'wait' &&
+			part.uses.every((name) => !below.has(name) || built(below.get(name)!))
 	);
 }
 
 const sum = (rows: TaskBuildStage[], key: 'minutes' | 'costUsd') =>
 	rows.reduce((total, row) => total + row[key], 0);
+
+/** What a wave left of one part: its last row, or why it ran none. */
+function partResult(part: BuildPart, last?: TaskBuildStage) {
+	if (last) return `${last.stage} ${last.result}${last.cause ? ` (${last.cause})` : ''}`;
+	return turnsLeft(part) ? 'not started' : 'retry spent';
+}
 
 /** Pure: one tracker note for a finished wave: a summary line, then one line per part. */
 export function waveNote({ item, label, limit, minutes, parts }: WaveNote) {
@@ -82,9 +95,7 @@ export function waveNote({ item, label, limit, minutes, parts }: WaveNote) {
 	const lines = parts.map(({ part, rows }) => {
 		const last = rows.at(-1);
 		const coder = rows.filter((row) => row.stage === 'code').at(-1) ?? last;
-		const result = last
-			? `${last.stage} ${last.result}${last.cause ? ` (${last.cause})` : ''}`
-			: 'not started';
+		const result = partResult(part, last);
 		// A look the tester could not read stands beside the part: its failure is the plan's defect.
 		const unread = unreadTail.exec(last?.detail ?? '')?.[0];
 		return `${part.component} | ${coder?.actor ?? 'none'} | ${result} | ${sum(rows, 'minutes').toFixed(2)} min | USD ${sum(rows, 'costUsd').toFixed(3)}${unread ? ` | ${unread}` : ''}`;
