@@ -3409,7 +3409,8 @@
         "module": "hub.component.shared-primitives-status-chip",
         "registered": "4eeaf8534f3a1eed60803e137033439b11a415bb",
         "scaffold": "atomic",
-        "checkpoint": "3d333b7eb7fd04ea8fa8b62c63d9848d165e07d8"
+        "checkpoint": "3d333b7eb7fd04ea8fa8b62c63d9848d165e07d8",
+        "landed": "c7967d4607b766d549d8a5d817998dc5ef2c70b9"
       },
       {
         "name": "Recommended tag",
