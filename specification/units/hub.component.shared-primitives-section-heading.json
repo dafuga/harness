@@ -15,7 +15,7 @@
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/SectionHeading.svelte"],
-		"symbols": ["SectionHeading"]
+		"symbols": ["SectionHeading", "example"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -23,14 +23,17 @@
 			{
 				"name": "SectionHeading.label",
 				"type": "string",
-				"required": false,
-				"default": "SectionHeading"
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "SectionHeading",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
