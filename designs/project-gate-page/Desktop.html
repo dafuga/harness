@@ -11,104 +11,131 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1440px;height:640px;overflow:hidden}
-body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);font-size:14px;line-height:1.4}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased}
 .app{display:flex;width:1440px;height:640px}
-
-/* Sidebar */
-.side{width:220px;flex:0 0 220px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);display:flex;flex-direction:column;padding:20px 12px}
-.side-mark{display:flex;align-items:center;padding:4px 10px 20px}
-.nav{display:flex;flex-direction:column;gap:2px}
-.nav-item{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;border:0;border-radius:8px;background:none;font:inherit;font-size:14px;color:var(--hx-color-text-supporting);text-align:left;cursor:pointer}
-.nav-item.active{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
-.nav-item svg,.btn svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav-settings{margin-top:auto}
-.mark{fill:var(--hx-color-primary);width:16px;height:16px}
 
 /* Main */
 .main{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 32px 32px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:32px 0 24px}
-.brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700;letter-spacing:-0.01em;line-height:1.2}
-.brand-mark{width:22px;height:22px}
+.gate-title{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700;letter-spacing:-0.01em;line-height:1.2}
+.gate-mark{width:22px;height:22px;flex:0 0 22px;fill:var(--hx-color-primary)}
 .tagline{margin-top:4px;font-size:15px;color:var(--hx-color-text-supporting)}
 .actions{display:flex;gap:10px;flex:0 0 auto}
 
 .btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn svg,.device-icon svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn-primary{background:var(--hx-color-primary);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-contrast)}
 .btn-quiet{background:transparent;border-color:var(--hx-color-border);color:var(--hx-color-text-supporting);font-weight:500}
-.btn-small{height:28px;padding:0 10px;font-size:13px}
+.btn-small,.clone{height:28px;padding:0 10px;font-size:13px}
+.clone{flex:0 0 auto;border-radius:8px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 
-/* Content grid */
+/* Content: the tile grid is the main piece, the device card sits beside it */
 .content{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
-.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;overflow:hidden}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px}
-.card-head h2{font-size:15px;font-weight:700}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:16px;height:24px;margin-bottom:12px}
+.sec-head h2{font-size:15px;font-weight:700}
 .link{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--hx-color-info-ink);text-decoration:underline;cursor:pointer}
+.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px}
 
-/* Project rows */
-.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;border-top:1px solid var(--hx-color-border)}
-.row-open{flex:1 1 auto;min-width:0;background:none;border:0;padding:0;font:inherit;text-align:left;color:var(--hx-color-text);cursor:pointer}
-.row-name{display:block;font-size:15px;font-weight:600}
-.row-path{display:block;margin-top:2px;font-size:13px;color:var(--hx-color-text-muted)}
-.row-side{display:flex;align-items:center;gap:14px;flex:0 0 auto}
-.state{min-width:140px;display:block}
-.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--hx-color-success-soft);color:var(--hx-color-success-ink);white-space:nowrap}
-.state-muted{font-size:13px;color:var(--hx-color-text-muted);white-space:nowrap}
-.opened{min-width:120px;font-size:13px;color:var(--hx-color-text-supporting);text-align:right;white-space:nowrap}
-.clone-slot{min-width:64px;display:flex;justify-content:flex-end}
+/* Recent projects: square tiles, as on the approved Projects overview */
+.tile{aspect-ratio:1/1;align-self:start;min-width:0;display:flex;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px}
+.tile-hit{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;padding:16px;background:none;border:0;border-radius:inherit;font:inherit;color:inherit;text-align:left}
+button.tile-hit{cursor:pointer}
+.tile-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:36px}
+.mark{width:36px;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:15px;font-weight:700;background:var(--hx-color-primary-soft);color:var(--hx-color-primary-ink)}
+.info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.name{font-size:15px;line-height:20px;font-weight:600;color:var(--hx-color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:flex;align-items:center;font-size:12px;line-height:17px;font-weight:500;color:var(--hx-color-success-ink);white-space:nowrap}
+.dot{width:7px;height:7px;flex:0 0 7px;margin-right:8px;border-radius:50%;background:var(--hx-color-success)}
+.meta{font-size:12px;line-height:17px;color:var(--hx-color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.quiet .mark{background:var(--hx-color-selected);color:var(--hx-color-text-muted)}
+.tile.quiet .name{color:var(--hx-color-text-supporting);font-weight:500}
 
-/* Phone card */
-.phone-body{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:18px}
-.phone-icon{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--hx-color-selected);color:var(--hx-color-text-supporting)}
-.phone-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.phone-body p{font-size:14px;line-height:1.5;color:var(--hx-color-text-supporting)}
+/* Linked devices card */
+.device{margin-top:36px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:18px}
+.device-icon{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--hx-color-selected);color:var(--hx-color-text-supporting)}
+.device-icon svg{width:18px;height:18px;flex:0 0 18px}
+.device p{font-size:14px;line-height:1.5;color:var(--hx-color-text-supporting)}
+.device-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.acct{font-size:13px;color:var(--hx-color-text-muted);white-space:nowrap}
 
 /* More */
 .more{margin-top:20px;display:flex;justify-content:flex-start}
 </style>
+<style data-shared="Sidebar">
+/* Shared Sidebar layout: copied from the approved HubHomePage board. */
+.sidebar { --hx-color-border: #d4dae3; --hx-color-error: #d9373f; --hx-color-on-error: #ffffff; --hx-color-primary: #f3c33b; --hx-color-primary-contrast: #0d1a26; --hx-color-selected: #e0e6ef; --hx-color-surface: #f2f5fa; --hx-color-text: #0d1a26; color: var(--hx-color-text); font-family: var(--hx-font-family-body); font-size: 13px; line-height: 1.4; }
+:root[data-theme="dark"] .sidebar { --hx-color-border: #1f3144; --hx-color-error: #f2545b; --hx-color-on-error: #0d1a26; --hx-color-primary: #f3c33b; --hx-color-primary-contrast: #0d1a26; --hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent); --hx-color-surface: #101f2d; --hx-color-text: #f2f5fa; }
+.sidebar, .sidebar * { box-sizing: border-box; }
+.sidebar svg { color: inherit; stroke: none; }
+.sidebar { width: 220px; flex: 0 0 220px; background: var(--hx-color-surface); border-right: 1px solid var(--hx-color-border); display: flex; flex-direction: column; padding: 18px 12px 20px 12px; }
+.sidebar .brand { display: flex; align-items: center; gap: 14px; height: 24px; padding: 0 12px; font-size: 15px; font-weight: 600; color: var(--hx-color-text); white-space: nowrap; }
+.sidebar .logo { width: 14px; height: 14px; flex: none; fill: var(--hx-color-primary); }
+.sidebar .ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sidebar .knob { fill: var(--hx-color-surface); stroke: none; }
+.sidebar .nav { display: flex; flex-direction: column; gap: 11px; margin-top: 20px; }
+.sidebar .nav-item { display: flex; align-items: center; gap: 14px; height: 37px; padding: 0 12px 0 13px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--hx-color-text); white-space: nowrap; }
+.sidebar .nav-item.is-active { background: var(--hx-color-selected); }
+.sidebar .nav-count { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.sidebar .nav-count--error { background: var(--hx-color-error); color: var(--hx-color-on-error); }
+.sidebar .nav-count--primary { background: var(--hx-color-primary); color: var(--hx-color-primary-contrast); }
+.sidebar .sidebar-foot { margin-top: auto; }
+</style>
 </head>
 <body>
 <div class="app">
+    <aside class="sidebar">
+		<div class="brand">
+			<svg class="logo" viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="4"/></svg>
+			<span>Harness Hub</span>
+		</div>
 
-  <aside class="side">
-    <div class="side-mark">
-      <svg class="mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="1" y="1" width="14" height="14" rx="4"/></svg>
-    </div>
-    <nav class="nav" aria-label="Main">
-      <button class="nav-item" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg>Home
-      </button>
-      <button class="nav-item" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="4" height="14" rx="1"/><rect x="10" y="5" width="4" height="9" rx="1"/><rect x="16" y="5" width="4" height="11" rx="1"/></svg>Tasks
-      </button>
-      <button class="nav-item" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20h4"/></svg>Reminders
-      </button>
-      <button class="nav-item" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V5M9 13h.01M15 13h.01"/></svg>Agents
-      </button>
-      <button class="nav-item active" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>Projects
-      </button>
-      <button class="nav-item" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Scheduled
-      </button>
-      <button class="nav-item" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Plans
-      </button>
-    </nav>
-    <div class="nav nav-settings">
-      <button class="nav-item" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings
-      </button>
-    </div>
-  </aside>
+		<nav class="nav">
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z"/></svg>
+				<span>Home</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="3" height="10" rx=".6"/><rect x="6.5" y="3" width="3" height="6.5" rx=".6"/><rect x="10.5" y="3" width="3" height="8" rx=".6"/></svg>
+				<span>Tasks</span>
+				<span class="nav-count nav-count--error">3</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10.5V7a4 4 0 0 1 8 0v3.5l1.2 1.5H2.8z"/><path d="M6.5 14h3"/></svg>
+				<span>Reminders</span>
+				<span class="nav-count nav-count--primary">2</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01"/></svg>
+				<span>Agents</span>
+			</div>
+			<div class="nav-item is-active" aria-current="page">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v6.3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
+				<span>Projects</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg>
+				<span>Scheduled</span>
+			</div>
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h5.2L12.5 5.8v7.7H4z"/><path d="M6.5 8.5h3.5M6.5 11h3.5"/></svg>
+				<span>Plans</span>
+			</div>
+		</nav>
+
+		<div class="sidebar-foot">
+			<div class="nav-item">
+				<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5h11M2.5 11h11"/><circle class="knob" cx="6" cy="5" r="1.6"/><circle class="knob" cx="10.5" cy="11" r="1.6"/></svg>
+				<span>Settings</span>
+			</div>
+		</div>
+	</aside>
 
   <main class="main">
 
     <header class="top">
       <div>
-        <h1 class="brand">
-          <svg class="mark brand-mark" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="18" height="18" rx="5"/></svg>Harness
+        <h1 class="gate-title">
+          <svg class="gate-mark" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect x="2" y="2" width="18" height="18" rx="5"/></svg>Harness
         </h1>
         <p class="tagline">Understand your project. Design what comes next.</p>
       </div>
@@ -124,76 +151,53 @@ body{font-family:var(--hx-font-family-body);background:var(--hx-color-background
 
     <div class="content">
 
-      <section class="card" aria-labelledby="recent-heading">
-        <div class="card-head">
+      <section aria-labelledby="recent-heading">
+        <div class="sec-head">
           <h2 id="recent-heading">Recent projects</h2>
           <button class="link" type="button">Project Overview</button>
         </div>
-
-        <div class="row">
-          <button class="row-open" type="button">
-            <span class="row-name">Harness</span>
-            <span class="row-path">~/projects/harness</span>
-          </button>
-          <div class="row-side">
-            <span class="state"></span>
-            <span class="opened">opened 23:40</span>
-            <span class="clone-slot"></span>
-          </div>
-        </div>
-
-        <div class="row">
-          <button class="row-open" type="button">
-            <span class="row-name">Fluora</span>
-          </button>
-          <div class="row-side">
-            <span class="state"><span class="chip">On this device</span></span>
-            <span class="opened">opened yesterday</span>
-            <span class="clone-slot"></span>
-          </div>
-        </div>
-
-        <div class="row">
-          <button class="row-open" type="button">
-            <span class="row-name">BuildFlexity</span>
-          </button>
-          <div class="row-side">
-            <span class="state"><span class="chip">On this device</span></span>
-            <span class="opened">opened 1 Dec</span>
-            <span class="clone-slot"></span>
-          </div>
-        </div>
-
-        <div class="row">
-          <button class="row-open" type="button">
-            <span class="row-name">Elan</span>
-          </button>
-          <div class="row-side">
-            <span class="state"><span class="state-muted">Not on this device</span></span>
-            <span class="opened"></span>
-            <span class="clone-slot"><button class="btn btn-small" type="button">Clone</button></span>
-          </div>
-        </div>
-
-        <div class="row">
-          <button class="row-open" type="button">
-            <span class="row-name">Nudge</span>
-          </button>
-          <div class="row-side">
-            <span class="state"><span class="state-muted">Not on this device</span></span>
-            <span class="opened"></span>
-            <span class="clone-slot"><button class="btn btn-small" type="button">Clone</button></span>
-          </div>
-        </div>
+        <ul class="grid">
+          <li class="tile">
+            <button class="tile-hit" type="button">
+              <span class="tile-top"><span class="mark">H</span></span>
+              <span class="info"><span class="name">Harness</span><span class="meta">~/projects/harness</span><span class="meta">opened 23:40</span></span>
+            </button>
+          </li>
+          <li class="tile">
+            <button class="tile-hit" type="button">
+              <span class="tile-top"><span class="mark">F</span></span>
+              <span class="info"><span class="name">Fluora</span><span class="status"><i class="dot"></i>On this device</span><span class="meta">opened yesterday</span></span>
+            </button>
+          </li>
+          <li class="tile">
+            <button class="tile-hit" type="button">
+              <span class="tile-top"><span class="mark">B</span></span>
+              <span class="info"><span class="name">BuildFlexity</span><span class="status"><i class="dot"></i>On this device</span><span class="meta">opened 1 Dec</span></span>
+            </button>
+          </li>
+          <li class="tile quiet">
+            <div class="tile-hit">
+              <span class="tile-top"><span class="mark">E</span><button class="clone" type="button">Clone</button></span>
+              <span class="info"><span class="name">Elan</span><span class="meta" role="status">Not on this device</span></span>
+            </div>
+          </li>
+          <li class="tile quiet">
+            <div class="tile-hit">
+              <span class="tile-top"><span class="mark">N</span><button class="clone" type="button">Clone</button></span>
+              <span class="info"><span class="name">Nudge</span><span class="meta" role="status">Not on this device</span></span>
+            </div>
+          </li>
+        </ul>
       </section>
 
-      <section class="card">
-        <div class="phone-body">
-          <div class="phone-icon">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>
-          </div>
-          <p>Open Harness on your iPhone or the web and sign in with the same Google account.</p>
+      <section class="device" aria-label="Linked devices">
+        <div class="device-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>
+        </div>
+        <p>Open Harness on your iPhone or the web and sign in with the same Google account.</p>
+        <div class="device-foot">
           <button class="btn btn-quiet" type="button">Linked devices</button>
+          <span class="acct">Personal account</span>
         </div>
       </section>
 
