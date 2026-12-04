@@ -9,28 +9,78 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"reports.component.shared-primitives-atoms-html-article",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-circle",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-rect",
+			"reports.component.shared-primitives-atoms-svg-svg"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/CardFrame.svelte"],
-		"symbols": ["CardFrame"]
+		"symbols": ["CardFrame", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "CardFrame.label",
+				"name": "CardFrame.site",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "CardFrame.device",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "CardFrame.taskLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "CardFrame.task",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "CardFrame.status",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "CardFrame.startedLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "CardFrame.started",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "CardFrame.viewerLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "CardFrame.onopen",
+				"type": "() => void",
 				"required": false,
-				"default": "CardFrame"
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
 			{
 				"name": "CardFrame",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -40,12 +90,42 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "reports.component.shared-primitives-atoms-html-article",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-circle",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-rect",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
 			"via": "import",
 			"origin": "derived"
 		}
