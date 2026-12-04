@@ -1,42 +1,50 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_laftdpmrbz -->
 <script module lang="ts">
 	export const example = {
 		title: 'Scheduled tasks',
-		summary: '6 upcoming · 5 routines',
-		scheduleLabel: 'Schedule',
-		closeLabel: 'Close'
+		subtitle: '6 upcoming · 5 routines',
+		get actions() {
+			return exampleActions;
+		}
 	};
 </script>
 
 <script lang="ts">
-	let {
-		title,
-		summary,
-		scheduleLabel,
-		closeLabel
-	}: { title: string; summary: string; scheduleLabel: string; closeLabel: string } = $props();
+	import type { Snippet } from 'svelte';
+
+	let { title, subtitle, actions }: { title: string; subtitle?: string; actions?: Snippet } =
+		$props();
 </script>
 
-<hx-section class="page-header" data-harness-component="page-header">
-	<hx-div class="page-header-title">
-		<hx-h2 class="page-header-heading">{title}</hx-h2>
-		<hx-span class="page-header-summary">{summary}</hx-span>
+{#snippet exampleActions()}
+	<hx-button type="button" class="page-header-schedule">Schedule</hx-button>
+	<hx-button type="button" class="page-header-close" aria-label="Close">
+		<hx-svg class="page-header-close-icon" viewBox="0 0 14 14" aria-hidden="true">
+			<hx-svg-path
+				d="M3 3l8 8M11 3l-8 8"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.6"
+				stroke-linecap="round"
+			/>
+		</hx-svg>
+	</hx-button>
+{/snippet}
+
+<hx-section data-harness-component="page-header" class="page-header">
+	<hx-div class="page-header-copy">
+		<hx-h2 class="page-header-title">{title}</hx-h2>
+		{#if subtitle}
+			<hx-p class="page-header-subtitle">{subtitle}</hx-p>
+		{/if}
 	</hx-div>
-	<hx-div class="page-header-actions">
-		<hx-button class="page-header-schedule" type="button">{scheduleLabel}</hx-button>
-		<hx-button class="page-header-close" type="button" aria-label={closeLabel}>
-			<hx-svg class="page-header-icon" viewBox="0 0 14 14" aria-hidden="true">
-				<hx-svg-path
-					d="M3 3l8 8M11 3l-8 8"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.6"
-					stroke-linecap="round"
-				/>
-			</hx-svg>
-		</hx-button>
-	</hx-div>
+	{#if actions}
+		<hx-div class="page-header-actions">
+			{@render actions()}
+		</hx-div>
+	{/if}
 </hx-section>
 
 <style>
@@ -47,44 +55,43 @@
 		justify-content: space-between;
 		gap: 16px;
 		width: 100%;
-		max-width: 519px;
 		margin: 0;
-		padding: 22px 24px 18px;
+		padding: 22px 24px 18px 24px;
+		background: var(--hx-color-surface);
 		border-bottom: 1px solid var(--hx-color-border);
 		border-radius: 0;
-		background: var(--hx-color-surface);
 		color: var(--hx-color-text);
 	}
 
-	.page-header-title {
+	.page-header-copy {
 		display: flex;
+		flex: 1 1 auto;
 		flex-direction: column;
 		min-width: 0;
 	}
 
-	.page-header-heading {
+	.page-header-title {
 		margin: 0;
 		font-size: 18px;
-		font-weight: 650;
-		line-height: 26px;
+		font-weight: 700;
+		line-height: 25px;
 		color: var(--hx-color-text);
 		white-space: nowrap;
 	}
 
-	.page-header-summary {
-		display: block;
-		margin-top: 3px;
+	.page-header-subtitle {
+		margin: 4px 0 0 0;
 		font-size: 13px;
 		font-weight: 400;
-		line-height: 19px;
+		line-height: 18px;
 		color: var(--hx-color-text-muted);
 		white-space: nowrap;
 	}
 
 	.page-header-actions {
 		display: flex;
-		flex-shrink: 0;
-		align-items: flex-start;
+		flex: 0 0 auto;
+		align-items: center;
 		gap: 8px;
 	}
 
@@ -95,16 +102,17 @@
 		justify-content: center;
 		width: 102px;
 		height: 34px;
-		min-width: 102px;
+		min-width: 0;
+		min-height: 0;
 		margin: 0;
 		padding: 0 14px;
+		background: var(--hx-color-primary-soft);
 		border: 1px solid var(--hx-color-primary-line);
 		border-radius: 8px;
-		background: var(--hx-color-primary-soft);
 		color: var(--hx-color-primary-ink);
 		font-family: inherit;
 		font-size: 14px;
-		font-weight: 600;
+		font-weight: 700;
 		line-height: 1;
 		white-space: nowrap;
 		cursor: pointer;
@@ -117,35 +125,20 @@
 		justify-content: center;
 		width: 34px;
 		height: 34px;
-		min-width: 34px;
+		min-width: 0;
+		min-height: 0;
 		margin: 0;
 		padding: 0;
+		background: var(--hx-color-surface-card);
 		border: 1px solid var(--hx-color-surface-card-line);
 		border-radius: 8px;
-		background: var(--hx-color-surface-card);
 		color: var(--hx-color-text-muted);
 		cursor: pointer;
 	}
 
-	.page-header-icon {
+	.page-header-close-icon {
 		display: block;
 		width: 14px;
 		height: 14px;
-	}
-
-	@media (max-width: 600px) {
-		.page-header {
-			padding: 18px 16px 14px;
-		}
-
-		.page-header-schedule {
-			height: 44px;
-		}
-
-		.page-header-close {
-			width: 44px;
-			height: 44px;
-			min-width: 44px;
-		}
 	}
 </style>

@@ -1,3 +1,4 @@
+import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import PageHeader, { example } from '../../../src/components/shared-primitives/PageHeader.svelte';
@@ -10,19 +11,14 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('PageHeader shows the design text for its example props', () => {
-	const { body } = render(PageHeader, { props: example });
-	expect(visibleText(body)).toBe('Scheduled tasks 6 upcoming · 5 routines Schedule');
-});
+const exportAction = createRawSnippet(() => ({
+	render: () => '<button type="button">Export</button>'
+}));
 
-test('PageHeader shows other props in the same places', () => {
-	const { body } = render(PageHeader, {
-		props: {
-			title: 'Approvals',
-			summary: '2 waiting · 1 blocked',
-			scheduleLabel: 'New request',
-			closeLabel: 'Dismiss'
-		}
-	});
-	expect(visibleText(body)).toBe('Approvals 2 waiting · 1 blocked New request');
+test('PageHeader shows its title, subtitle and caller actions', () => {
+	const scheduled = render(PageHeader, { props: example });
+	expect(visibleText(scheduled.body)).toBe('Scheduled tasks 6 upcoming · 5 routines Schedule');
+
+	const invoices = render(PageHeader, { props: { title: 'Invoices', actions: exportAction } });
+	expect(visibleText(invoices.body)).toBe('Invoices Export');
 });

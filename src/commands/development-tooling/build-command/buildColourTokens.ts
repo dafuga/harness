@@ -1,8 +1,10 @@
 // @harness-uid u_kw7hf3onif
+import { applyColourFacts } from './buildColourFacts';
 import type { BuildRows, PartRows } from './buildPartRows.types';
+import type { Rgb } from './part-tester/partPicture.types';
 import type { ColourToken, ColourUse, StyleFacts } from './part-tester/partStyle.types';
-import { sameColour } from './part-tester/partStyleChecks';
 import { borderSides } from './part-tester/partStyleWords';
+import { rgbGap } from './part-tester/pictureColour';
 
 /** The words in a token's name that say what it paints: a fill, a line, or text. */
 const roles: Record<ColourUse, RegExp> = {
@@ -12,8 +14,22 @@ const roles: Record<ColourUse, RegExp> = {
 };
 const uses = Object.keys(roles) as ColourUse[];
 const channels = (colour: string) => (colour.match(/\d+/g) ?? []).map(Number);
-const gap = (one: string, other: string) =>
-	channels(one).reduce((sum, part, at) => sum + Math.abs(part - channels(other)[at]), 0);
+const rgb = (colour: string) => channels(colour) as Rgb;
+const fallbackRoles: [ColourUse, RegExp][] = [
+	['text', /(?:^|-)(?:text|ink|contrast|head|on)(?:-|$)/],
+	['border', /(?:^|-)(?:border|line|secondary)(?:-|$)/],
+	[
+		'background',
+		/(?:^|-)(?:background|surface|soft|tint|fill|chip|selected|option|added|removed|wash|control|ask|hover|badge)(?:-|$)/
+	]
+];
+
+/** Read compound token names from their most specific purpose, e.g. surface-card-line. */
+const role = (name: string): ColourUse | undefined =>
+	fallbackRoles.find(([, words]) => words.test(name))?.[0];
+
+/** CIE76 distance, kept below the pixel matcher's own colour reach. */
+const roleDistance = 16;
 
 /** Pure: a colour as the worker reads it in a style sheet: `#rrggbb`. */
 export const hex = (colour: string) =>
@@ -47,26 +63,31 @@ function drawn(style: StyleFacts = {}): [ColourUse, string][] {
 	];
 }
 
-/**
- * One colour with the theme token of its value: the exact value first, else the nearest within
- * what the tester takes for the same colour. Without one, the token the design itself draws it
- * with and the theme token of the nearest value say what is missing.
- */
+/** Exact matches retain priority; approximation is reserved for nearby shared tokens of the same role. */
 function named(
 	[use, colour]: [ColourUse, string],
 	theme: Record<string, string>,
 	design: Record<string, string>
 ): ColourToken {
 	const names = Object.keys(theme);
-	const nearest = (list: string[]) =>
-		list.filter((name) => gap(theme[name], colour) === gap(theme[list[0]], colour));
-	const byGap = [...names].sort(
-		(one, other) => gap(theme[one], colour) - gap(theme[other], colour)
+	const exact = pick(
+		names.filter((name) => theme[name] === colour),
+		use
 	);
-	const exact = names.filter((name) => theme[name] === colour);
-	const close = nearest(byGap.filter((name) => sameColour(theme[name], colour)));
-	const token = pick(exact.length ? exact : close, use);
-	if (token) return { use, colour, token };
+	if (exact) return { use, colour, token: exact };
+
+	const board = rgb(colour);
+	const byGap = names
+		.map((name) => ({ name, distance: rgbGap(rgb(theme[name]), board) }))
+		.sort((a, b) => a.distance - b.distance);
+	const nearest = (list: typeof byGap) =>
+		list.filter((entry) => entry.distance === list[0]?.distance).map(({ name }) => name);
+	const close = byGap.filter(
+		({ name, distance }) =>
+			name.startsWith('--hx-color-') && role(name) === use && distance <= roleDistance
+	);
+	const token = pick(nearest(close), use);
+	if (token) return { use, colour, token, replacement: theme[token] };
 	const own = pick(
 		Object.keys(design).filter((name) => design[name] === colour),
 		use
@@ -94,18 +115,38 @@ export function partColours(
 	return [...once.values()].map((entry) => named(entry, theme, design));
 }
 
+/** Remap a board paint token when the app light theme holds that shade under another name (e.g. -fill). */
+function remapPaint(
+	paint: string[] | undefined,
+	background: string | undefined,
+	theme: Record<string, string>,
+	design: Record<string, string>
+): string[] | undefined {
+	if (!paint?.length) return paint;
+	return paint.map((name) => {
+		const drawn = design[name] ?? background;
+		if (!drawn || theme[name] === drawn) return name;
+		return named(['background', drawn], theme, design).token ?? name;
+	});
+}
+
 /**
  * Pure: every part with the theme token of each colour it draws, so the worker writes tokens of
- * the design's own values: a hue word never stands for a token.
+ * the design's own values: a hue word never stands for a token. Row paint tokens whose artboard
+ * shade moved to a different app token (such as -fill) are remapped to the app's token name.
  */
 export function withColourTokens<Rows extends BuildRows>(
 	rows: Rows,
 	theme: Record<string, string>,
-	design?: Record<string, string>
+	design: Record<string, string> = {}
 ): Rows {
 	const parts = rows.parts.map((part) => {
 		const colours = partColours(part, theme, design);
-		return colours.length ? { ...part, colours } : part;
+		const mapped = part.rows.map((row) => {
+			const paint = remapPaint(row.look?.paint, row.look?.style?.background, theme, design);
+			return paint && row.look ? { ...row, look: { ...row.look, paint } } : row;
+		});
+		return applyColourFacts({ ...part, rows: mapped }, colours);
 	});
 	return { ...rows, parts };
 }

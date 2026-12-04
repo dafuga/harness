@@ -24,6 +24,8 @@ export function swapProps(example: unknown, shown: Set<string>) {
 	const markers: PropMarker[] = [];
 	let next = 211;
 	const swap = (value: unknown, path: string): unknown => {
+		// An example snippet draws caller-owned content. Leave an empty callable in its place.
+		if (typeof value === 'function') return () => undefined;
 		if (Array.isArray(value)) return value.map((item, index) => swap(item, `${path}[${index}]`));
 		if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype)
 			return Object.fromEntries(

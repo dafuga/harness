@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-phone-tab-bar",
+	"uid": "u_adnylrvfra",
 	"kind": "component",
 	"title": "PhoneTabBar",
 	"responsibility": "Owns the PhoneTabBar Svelte component.",

@@ -30,9 +30,10 @@ describe('swapping example props for markers', () => {
 		]);
 	});
 
-	test('only values the example render showed are replaced, each by its own marker', () => {
+	test('shown values get markers and example actions are removed for the swap render', () => {
 		const shown = new Set(['example.title', 'example.count', 'example.items[1].name']);
-		const { props, markers } = swapProps(example, shown);
+		const actions = () => 'Example action';
+		const { props, markers } = swapProps({ ...example, actions }, shown);
 		expect(markers.map((row) => [row.path, row.value])).toEqual([
 			['example.title', 'To do'],
 			['example.count', '7'],
@@ -43,6 +44,9 @@ describe('swapping example props for markers', () => {
 		expect(typeof props.count).toBe('number');
 		expect(props.count).not.toBe(7);
 		expect(props.title).toBe(markers[0].marker);
+		expect(props.actions).not.toBe(actions);
+		expect(props.actions).toEqual(expect.any(Function));
+		expect((props.actions as () => unknown)()).toBeUndefined();
 	});
 
 	test('a number marker never repeats a value the example already holds', () => {

@@ -1,3 +1,4 @@
+import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import DialogFrame, { example } from '../../../src/components/shared-primitives/DialogFrame.svelte';
@@ -25,4 +26,13 @@ test('DialogFrame shows the text it is given', () => {
 		}
 	});
 	expect(visibleText(body)).toBe('Routines 3 upcoming · 1 routine Plan');
+	expect(body).toContain('aria-label="Dismiss"');
+});
+
+test('DialogFrame passes generic header actions through to its caller', () => {
+	const actions = createRawSnippet(() => ({ render: () => '<button>Save</button>' }));
+	const { body } = render(DialogFrame, {
+		props: { title: 'Project', subtitle: 'Settings', actions }
+	});
+	expect(visibleText(body)).toBe('Project Settings Save');
 });
