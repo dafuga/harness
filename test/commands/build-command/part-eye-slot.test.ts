@@ -80,8 +80,10 @@ describe('a layout with a slot under the eye review', () => {
 		expect([pixel(design, 9, 20), pixel(design, 10, 70)]).toEqual([tones.page, tones.page]);
 		expect([pixel(shown, 10, 30), pixel(shown, 11, 29)]).toEqual([tones.page, tones.page]);
 	});
+});
 
-	test('a re-judge of a stored bundle covers the slot too', () =>
+describe('a stored bundle of a layout with a slot', () => {
+	test('a re-judge covers the slot too', () =>
 		withTempDir('eye-rejudge-slot-', async (root) => {
 			const folder = join(root, 'HubMembersPage/layout-0');
 			await mkdir(folder, { recursive: true });
