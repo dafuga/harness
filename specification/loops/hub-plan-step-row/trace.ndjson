@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-04T16:01:40.971Z","name":"hub-plan-step-row","goal":"Recover the original PlanStepRow submission, reproduce the approved crop failure, and prove the same tester passes after the visual repair.","template":"bug-fix","templateLineage":["bug-fix"]}
