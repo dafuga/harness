@@ -27,7 +27,8 @@
 			"example",
 			"examples",
 			"PageHeader.exampleActions",
-			"PageHeader.inviteActions"
+			"PageHeader.inviteActions",
+			"PageHeader.viewerActions"
 		]
 	},
 	"contract": {
@@ -62,7 +63,7 @@
 			},
 			{
 				"name": "PageHeader.variant",
-				"type": "'panel' | 'dialog' | 'page' | 'title' | 'toolbar' | 'takeover'",
+				"type": "'panel' | 'dialog' | 'page' | 'title' | 'toolbar' | 'takeover' | 'docked'",
 				"required": false,
 				"default": "panel",
 				"description": "Page, dialog, panel, title-only crop, or a toolbar with leading and trailing controls. Defaults to panel."
@@ -108,6 +109,18 @@
 				"outputs": [
 					{
 						"name": "PageHeader.inviteActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.viewerActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.viewerActions",
 						"type": "markup"
 					}
 				],
