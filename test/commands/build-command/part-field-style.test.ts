@@ -101,6 +101,24 @@ describe('the style of a built field against its design', () => {
 	test('a contract without the facts judges a field as before', () => {
 		expect(styleMisses({}, { placeholder: 'rgb(13,26,38)', ring })).toEqual([]);
 	});
+
+	test("a focused field: the browser's own outline over the design's ring fails", () => {
+		// Candidate 3c17303522, focused as the design draws it, showed the browser's blue outline.
+		const outline = 'auto 1px rgb(0,95,204)';
+		const focused = { ...design, outline: 'none' };
+		expect(styleMisses(focused, focused)).toEqual([]);
+		expect(styleMisses(focused, { ...design, outline })).toEqual([
+			['no outline', `outline ${outline}`]
+		]);
+		expect(styleMisses({ ...design, outline }, focused)).toEqual([
+			[`outline ${outline}`, 'no outline']
+		]);
+		expect(styleMisses({ ...design, outline }, { ...design, outline: 'solid 2px red' })).toEqual(
+			[]
+		);
+		// A field the design does not draw focused, or an older contract, names no outline: none is judged.
+		expect(styleMisses(design, { ...design, outline })).toEqual([]);
+	});
 });
 
 describe('what the worker of a field is told', () => {
@@ -116,6 +134,18 @@ describe('what the worker of a field is told', () => {
 		);
 		expect(colours).toContain(
 			'- ring: color-mix(in srgb, var(--hx-color-primary) 16%, transparent)'
+		);
+	});
+
+	test('a field drawn focused: the worker is told that the outline counts', () => {
+		const row = { ...answer.rows[0], look: { focused: true as const } };
+		const style = { id: 'e198', ...drawn, outline: 'none' };
+		const focused = { ...answer, style, rows: [row] };
+		const [part] = withColourTokens({ parts: [focused], page: [] }, theme).parts;
+		const brief = styleBrief(part).join('\n');
+		expect(brief).toContain('ring 3px rgb(233,227,214), no outline');
+		expect(brief).toContain(
+			"The browser's own focus outline is read and pictured too: write `outline: none` on the focused field unless the style above names an outline."
 		);
 	});
 
@@ -144,5 +174,19 @@ describe('the facts of a field that is not the crop root', () => {
 			source as never
 		);
 		expect(part.rows[0].look?.style).toEqual({ placeholder: 'rgb(86,96,106)', ring });
+	});
+
+	test('with the outline of one the design draws focused', () => {
+		const element = { id: 'e2', parent: 'e1', tag: 'input', role: '', label: 'Search', text: '' };
+		const elements = [{ ...element, id: 'e1', parent: '', tag: 'div', rect: box }];
+		const looks = new Map([['e2', { style: { ring, outline: 'none' } }]]);
+		const tree = designTree([...elements, { ...element, rect: box }]);
+		const row = { id: 'e2', kind: 'control' as const, role: 'textbox', value: 'Search', box };
+		const part = partStyles<PartRows>({ part: 'Search', box, rows: [row] }, ['e1'], {
+			looks,
+			tree,
+			gone: new Map()
+		} as never);
+		expect(part.rows[0].look?.style).toEqual({ ring, outline: 'none' });
 	});
 });

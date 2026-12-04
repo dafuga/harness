@@ -31,7 +31,8 @@ textarea,input{display:block;width:300px;border:1px solid #e2c262;border-radius:
 .onfocus:focus{box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent)}
 .soft{box-shadow:0 2px 8px rgba(0,0,0,.2), inset 0 0 0 2px red}
 ::placeholder{color:var(--muted);opacity:1}
-.faint::placeholder{color:#000;opacity:.5}`;
+.faint::placeholder{color:#000;opacity:.5}
+.loud:focus{outline:2px solid #2563eb}`;
 const ring = { width: 3, colour: 'rgb(233,227,214)', solid: 'rgb(117,82,0)', share: 16 };
 
 async function load(body: string) {
@@ -76,6 +77,17 @@ describe('what the tester reads of a built field', () => {
 		expect((await built(onFocus))?.ring).toBeUndefined();
 		expect((await built(onFocus, { focused: true }))?.ring).toEqual(ring);
 		expect(await page.evaluate(() => document.activeElement?.localName)).toBe('textarea');
+	});
+});
+
+describe('the outline of a built field', () => {
+	const quiet = '<textarea class="onfocus" placeholder="Write your answer…"></textarea>';
+	const loud = '<textarea class="onfocus loud" placeholder="Write your answer…"></textarea>';
+
+	test('is read while the field holds the focus: none, or the one drawn around it', async () => {
+		expect((await built(quiet))?.outline).toBeUndefined();
+		expect((await built(quiet, { focused: true }))?.outline).toBe('none');
+		expect((await built(loud, { focused: true }))?.outline).toBe('solid 2px rgb(37,99,235)');
 	});
 });
 
