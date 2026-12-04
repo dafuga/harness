@@ -77,11 +77,6 @@
 		font-size: 14px;
 	}
 
-	/* The design draws the placeholder at full opacity, so the shared field's secondary opacity is reset here. */
-	.composer-field :global(.message-text-field::placeholder) {
-		opacity: 1;
-	}
-
 	.composer-send {
 		flex: 0 0 auto;
 		display: flex;
@@ -113,6 +108,11 @@
 
 		.composer-field :global(.message-text-field) {
 			height: 42px;
+		}
+
+		/* The phone artboard draws the placeholder at full opacity; the desktop artboard uses the shared secondary opacity. */
+		.composer-field :global(.message-text-field::placeholder) {
+			opacity: 1;
 		}
 
 		.composer-send :global(.send-icon-button) {
