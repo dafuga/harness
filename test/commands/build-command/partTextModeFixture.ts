@@ -21,14 +21,14 @@ ${css}
 </style></head><body>${body}</body></html>`;
 
 /**
- * The badge inside a rounded dialog on a layer of its own, as a dialog centred with a 3D
- * transform is and as the dialogs of HubPlansDialog and HubWorkDialog are above their fixed
- * scrim. The layer is not opaque at its corners, so Chromium on Linux draws its text in gray;
- * the text of a plain page it draws with LCD edges.
+ * The badge inside a dialog that is about to move, on a layer of its own (`will-change`), as the
+ * dialogs of HubPlansDialog and HubWorkDialog lie on their own layer above a fixed scrim.
+ * Chromium on Linux draws the text of such a layer in gray and the text of a plain page with
+ * LCD edges.
  */
 export const dialogArtboard = page(
-	`.dialog { position: absolute; top: 80px; left: 50%; box-sizing: border-box; width: 400px;
-	padding: 24px; border-radius: 12px; background: #e0e6ef; transform: translate3d(-50%, 0, 0); }`,
+	`.dialog { box-sizing: border-box; width: 400px; margin: 80px auto; padding: 24px;
+	background: #e0e6ef; will-change: transform; }`,
 	`<section class="dialog"><span class="count">${word}</span></section>`
 );
 
