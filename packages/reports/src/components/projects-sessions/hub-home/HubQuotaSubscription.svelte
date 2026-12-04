@@ -103,10 +103,14 @@
 				{/if}
 				{#each meters as limit (limit.id)}
 					{@const level = warningFor(limit.left)}
+					{@const label =
+						subscription.provider === 'gemini' && limit.id.endsWith('-claude-gpt')
+							? `${limit.id.startsWith('weekly') ? 'Weekly' : '5-hour'} · Antigravity Claude and GPT`
+							: limit.label}
 					<hx-div class="hh-q-meter" data-level={level ?? undefined}>
 						<hx-div class="hh-q-line">
 							<hx-span class="hh-q-label"
-								>{limit.label}
+								>{label}
 								{#if level}<hx-span class="hh-q-flag" data-level={level}
 										><hx-span class="hh-q-mark" aria-hidden="true"></hx-span>{warningLabel(
 											limit
@@ -118,7 +122,7 @@
 						<hx-div
 							class="hh-q-bar"
 							role="meter"
-							aria-label={`${limit.label} remaining`}
+							aria-label={`${label} remaining`}
 							aria-valuemin={0}
 							aria-valuemax={100}
 							aria-valuenow={limit.left}

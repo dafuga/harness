@@ -28,8 +28,13 @@ function switchRequest(mode: string, rest: string[]): NativeTrackerRequest | und
 }
 
 function clearQuotaRequest([provider, ...trailing]: string[]): NativeTrackerRequest {
-	if (trailing.length || !['codex', 'claude', 'gemini'].includes(provider))
-		throw new TypeError('usage: tracker autolaunch clear-quota <codex|claude|gemini>');
+	if (
+		trailing.length ||
+		!['codex', 'claude', 'gemini', 'antigravity-claude-gpt'].includes(provider)
+	)
+		throw new TypeError(
+			'usage: tracker autolaunch clear-quota <codex|claude|gemini|antigravity-claude-gpt>'
+		);
 	return { method: 'POST', path: '/autolaunch/clear-quota', body: { provider } };
 }
 

@@ -14,6 +14,7 @@
 		],
 		"symbols": [
 			"solEfforts",
+			"isAntigravityClaude",
 			"ladderFrom",
 			"parseTrackerModelSpec",
 			"TrackerFlatPrice",
@@ -27,6 +28,11 @@
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "isAntigravityClaude.model",
+				"type": "string | null",
+				"required": false
+			},
 			{
 				"name": "ladderFrom.config",
 				"type": "TrackerLadderConfig",
@@ -72,6 +78,24 @@
 		],
 		"errorStatus": "declared",
 		"operations": [
+			{
+				"name": "isAntigravityClaude",
+				"inputs": [
+					{
+						"name": "isAntigravityClaude.model",
+						"type": "string | null",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "isAntigravityClaude",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "ladderFrom",
 				"inputs": [

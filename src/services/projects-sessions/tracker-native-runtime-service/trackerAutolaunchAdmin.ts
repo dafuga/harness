@@ -5,7 +5,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import {
 	clearTrackerQuotaHold,
 	trackerProviderHold,
-	trackerProviders
+	trackerQuotaPools
 } from './trackerProviderHolds';
 import {
 	activeTrackerProviderPreference,
@@ -42,9 +42,9 @@ export function trackerAutolaunchAdmin(
 			};
 		},
 		clearQuota(provider: unknown) {
-			const cli = trackerProviders.find((name) => name === provider);
+			const cli = trackerQuotaPools.find((name) => name === provider);
 			if (!cli)
-				throw trackerItemError(`quota provider must be ${trackerProviders.join(', ')}`, 400);
+				throw trackerItemError(`quota provider must be ${trackerQuotaPools.join(', ')}`, 400);
 			clearTrackerQuotaHold(store, cli);
 			return {
 				provider: cli,

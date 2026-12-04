@@ -11,6 +11,7 @@ const metaKey = 'tracker_task_table';
 const model = z.string().min(1).max(160).optional();
 const stored = z.object({
 	table: z.object({
+		defaultAntigravity: z.literal(true).optional(),
 		defaultGemini: z.literal('neon').optional(),
 		coordinator: model,
 		design: model,

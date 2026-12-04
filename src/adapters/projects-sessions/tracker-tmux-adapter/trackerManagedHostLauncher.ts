@@ -148,7 +148,7 @@ async function managedProviderRejection(
 	if (await trackerGeminiModelAvailable(command, environment, signal)) return undefined;
 	return {
 		status: 'rejected',
-		detail: 'Antigravity sign-in or the requested Gemini model is unavailable on this host'
+		detail: 'Antigravity sign-in or the requested model is unavailable on this host'
 	};
 }
 

@@ -6,10 +6,11 @@ import type {
 	TrackerDispatchPolicy
 } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { trackerProviderHold } from './trackerProviderHolds';
+import { trackerProviderHold, trackerRunQuotaPool } from './trackerProviderHolds';
 import type {
 	TrackerHostAdapterConfig,
-	TrackerHostLaunchConfig
+	TrackerHostLaunchConfig,
+	TrackerHostRepository
 } from './nativeTrackerHostEffects.types';
 import type { TrackerHostRoute, TrackerHostTarget } from './trackerHostLaunch.types';
 import type { TrackerOccupiedRun } from './trackerHostAdmission.types';
@@ -20,6 +21,8 @@ import {
 	trackerMachineRole,
 	trackerMacRole
 } from '../../../utils/projects-sessions/trackerMachineStatus';
+import { trackerAntigravityRemaining } from './trackerQuotaReading';
+import { trackerTaskTable } from './trackerTaskTable';
 
 export const trackerHostCapacityHold = 'Tracker host is at session capacity';
 
@@ -49,7 +52,7 @@ export function trackerHostAdmission(
 		if (!route || !configuredLane(config, route))
 			return 'no approved Tracker repository or platform for this node';
 		if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
-		const unavailable = providerAdmissionHold(store, rung?.cli, now(), { config, route, item });
+		const unavailable = providerAdmissionHold(store, rung, now(), { config, route, item });
 		if (unavailable) return unavailable;
 		const shortage = hostHold(item, route);
 		if (shortage) return shortage;
@@ -73,7 +76,7 @@ export function freeHostSessionSlots(
 
 function providerAdmissionHold(
 	store: TrackerPersistenceService,
-	cli: string | undefined,
+	rung: { cli: string; model: string } | null | undefined,
 	now: number,
 	{
 		config,
@@ -81,11 +84,22 @@ function providerAdmissionHold(
 		item
 	}: { config: TrackerHostLaunchConfig; route: TrackerHostTarget; item: TrackerDispatchItem }
 ) {
-	if (!cli) return null;
+	if (!rung) return null;
+	const { cli, model } = rung;
 	if (cli === 'gemini')
-		return geminiAdmissionHold(config, route, item) ?? trackerProviderHold(store, cli, now);
+		return geminiAdmissionHold(config, route, item) ?? geminiQuotaHold(store, model, now);
 	if (cli !== 'codex' && cli !== 'claude') return 'no supported Tracker provider';
 	return trackerProviderHold(store, cli, now);
+}
+
+function geminiQuotaHold(store: TrackerPersistenceService, model: string, now: number) {
+	const pool = trackerRunQuotaPool('gemini', model);
+	const held = trackerProviderHold(store, pool, now);
+	if (held || pool !== 'gemini' || !trackerTaskTable(store, undefined, now)?.defaultAntigravity)
+		return held;
+	return trackerAntigravityRemaining(store, pool, now) === null
+		? `Gemini quota is unknown on ${store.node}`
+		: null;
 }
 
 function geminiAdmissionHold(
@@ -166,4 +180,35 @@ function adapterDueDiskHold({
 	const repoHold = trackerAdapterDiskHold('workdir' in route ? route.workdir : route.repo, dueDisk);
 	if (repoHold || 'driver' in config) return repoHold;
 	return trackerAdapterDiskHold(config.managed.stateDirectory, dueDisk);
+}
+
+export function adapterProjectCapacity(
+	config: TrackerHostLaunchConfig,
+	repositories: ReadonlyMap<string, TrackerHostRepository>
+) {
+	const projects: Record<string, { freePct: number; freeGB: number }> = {};
+	if (!('managed' in config)) return projects;
+	for (const [project, route] of repositories) {
+		if (!canAdvertiseAdapterRoute(config.managed, route)) continue;
+		try {
+			const disks = [statfsSync(route.repo), statfsSync(config.managed.stateDirectory)];
+			projects[project] = {
+				freeGB: Math.floor(Math.min(...disks.map(({ bavail, bsize }) => (bavail * bsize) / 1e9))),
+				freePct: Math.floor(Math.min(...disks.map(({ bavail, blocks }) => (100 * bavail) / blocks)))
+			};
+		} catch {
+			// A host without its checkout or worktree filesystem cannot take the task.
+		}
+	}
+	return projects;
+}
+
+function canAdvertiseAdapterRoute(
+	config: Extract<TrackerHostLaunchConfig, { managed: unknown }>['managed'],
+	route: TrackerHostRepository
+) {
+	return trackerRouteBackend(route) === 'native'
+		? process.platform === (route.platform === 'macos' ? 'darwin' : 'linux') &&
+				Boolean(config.native)
+		: process.platform === 'linux' && Boolean(config.docker);
 }

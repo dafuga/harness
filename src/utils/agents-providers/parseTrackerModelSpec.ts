@@ -3,6 +3,11 @@ import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelS
 
 export const solEfforts = ['low', 'medium', 'high', 'xhigh'];
 const geminiEfforts = [...solEfforts, 'max'];
+const antigravityClaude = /^antigravity-claude-(?:sonnet|opus)-5-5$/;
+
+export function isAntigravityClaude(model?: string | null): boolean {
+	return antigravityClaude.test(model ?? '');
+}
 
 // Tracker's flat transcript estimates, in USD per million tokens.
 const defaultLadder: readonly TrackerModelRung[] = [
@@ -90,6 +95,11 @@ function pinnedProviderModel(
 	effort: string | undefined,
 	ladder: readonly TrackerModelRung[]
 ): TrackerModelRung {
+	if (isAntigravityClaude(name)) {
+		if (effort && !['low', 'medium', 'high'].includes(effort))
+			throw new RangeError('Antigravity Claude effort must be low, medium, or high');
+		return geminiPin(name, effort);
+	}
 	if (/^gemini-[a-z0-9]+(?:[.-][a-z0-9]+)*$/i.test(name)) return geminiPin(name, effort);
 	const codex = /^(gpt|o\d|codex)/i.test(name);
 	if (!codex && !/^claude-/.test(name))

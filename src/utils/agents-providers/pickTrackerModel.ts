@@ -31,7 +31,12 @@ import type {
 import type { TrackerModelItem } from './classifyTrackerTask.types';
 import { climbedStep, geminiOverflowPick, trackerEscalation } from './trackerEscalation';
 import { trackerExplicitModel } from './trackerExplicitModel';
-import { geminiTaskHold, trackerModelRoute } from './trackerModelRoute';
+import {
+	fixedModuleRouteReason,
+	geminiTaskHold,
+	subscriptionRouteReason,
+	trackerModelRoute
+} from './trackerModelRoute';
 import { trackerTaskType } from './trackerTaskType';
 
 const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
@@ -44,6 +49,7 @@ export function trackerSelectionContext(
 	const preferred = activePreferenceEnd(options.claudePreferredUntil, options.now);
 	const geminiPreferred = activePreferenceEnd(options.geminiPreferredUntil, options.now);
 	return {
+		allowanceOrder: options.allowanceOrder,
 		preferred,
 		geminiPreferred,
 		geminiPreferredFallback: options.geminiPreferredFallback,
@@ -120,6 +126,10 @@ function automaticSelection(
 			kind,
 			reason: plan.why
 		};
+	if ([subscriptionRouteReason, fixedModuleRouteReason].includes(plan.why)) {
+		const rung = plan.steps[climbedStep(plan.steps, evidence)];
+		return { rung, kind, reason: `${kind}/${size}: ${rung.id}. ${plan.why}` };
+	}
 	const learned =
 		preferred || geminiPreferred
 			? { index: 0, why: [] }

@@ -2,6 +2,7 @@
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import { z } from 'zod';
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
+import { TrackerDispatchRepository } from '../../../repositories/projects-sessions/TrackerDispatchRepository';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
@@ -13,19 +14,38 @@ import {
 } from './trackerProviderPreference';
 import { trackerDueItemPreview } from './readTrackerDuePreview';
 import { trackerTaskTable } from './trackerTaskTable';
+import type { TrackerDispatchPolicy } from '../../agents-providers/TrackerDispatcherService.types';
 
 const machineSample = z.object({ node: z.string().min(1), at: z.string(), runner: z.unknown() });
 
 /** Both the show route and the supervisor status describe a waiting request from here. */
-export function trackerItemViews(runtime: TrackerNativeRuntimeService) {
+export function trackerItemViews(
+	runtime: TrackerNativeRuntimeService,
+	pickModel?: TrackerDispatchPolicy['pickModel']
+) {
 	return {
 		schedulePreview: (item: TrackerItem) => trackerDueItemPreview(runtime, item),
 		claudePreferredUntil: () => trackerClaudePreferredUntil(runtime.store, runtime.now()),
 		geminiPreferredUntil: () => trackerGeminiPreferredUntil(runtime.store, runtime.now()),
 		taskTable: () => currentTaskTable(runtime),
+		previewModel: pickModel && ((item: TrackerItem) => localModelPreview(runtime, item, pickModel)),
 		claudePreferredSince: () => trackerClaudePreferredSince(runtime.store, runtime.now()),
 		launchWait: runtime.scheduler && ((item: TrackerItem) => trackerLaunchWait(runtime, item))
 	};
+}
+
+function localModelPreview(
+	runtime: TrackerNativeRuntimeService,
+	item: TrackerItem,
+	pickModel: TrackerDispatchPolicy['pickModel']
+) {
+	if (!currentTaskTable(runtime)?.defaultAntigravity) return undefined;
+	const { store } = runtime;
+	const target = canonicalNode(item.launch_target ?? item.computer ?? store.node, {});
+	if (target !== store.node && target !== 'auto') return undefined;
+	const { item: dispatchItem } = new TrackerDispatchRepository(store).readSnapshot(item.id);
+	const pick = dispatchItem && pickModel(dispatchItem, store.node);
+	return pick && !('error' in pick) ? pick : undefined;
 }
 
 function currentTaskTable({ store, ladderConfig, now }: TrackerNativeRuntimeService) {
