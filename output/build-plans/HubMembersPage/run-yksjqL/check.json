@@ -180,10 +180,25 @@
       "sha256": "a6c1983e1a7bf11bbc214e9a12123392fca22226f8a4512a7d63d0095bb8fea6",
       "priorFailures": [],
       "retries": []
+    },
+    {
+      "name": "Page header",
+      "image": "layout-page-header.png",
+      "elementIds": [
+        "e42"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The measured approved desktop crop isolates the Members project heading.",
+      "model": "manual",
+      "sha256": "d146f3dd183ea06b6fe6283a2ad4bfa1a118517298b3592c18456daf9bb902a8",
+      "priorFailures": [],
+      "retries": []
     }
   ],
-  "pictures": 12,
-  "layout": 1,
+  "pictures": 13,
+  "layout": 2,
   "main": 4,
   "shared": 7,
   "behaviors": 8,

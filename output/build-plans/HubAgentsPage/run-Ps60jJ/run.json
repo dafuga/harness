@@ -619,7 +619,7 @@
         "layoutRole": "page-header",
         "kind": "layout",
         "name": "Page header",
-        "description": "Reuse the shared PageHeader page variant with the Agents title.",
+        "description": "Reuse the shared PageHeader title variant with the Agents title.",
         "usedBy": [
           "HubAgentsPage"
         ],

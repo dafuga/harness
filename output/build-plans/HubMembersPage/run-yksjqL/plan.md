@@ -2,12 +2,13 @@ Layout components
 | Part | ID | What it does | Used by | Decision | Existing match | Image |
 | --- | --- | --- | --- | --- | --- | --- |
 | Sidebar | Sidebar | Shared sidebar navigation shell with a page-content slot. | HubMembersPage | reuse | packages/hub/src/components/shared-primitives/Sidebar.svelte | [View](./layout-0.png) |
+| Page header | PageHeader | Reuse the shared PageHeader for the project members title, passing the existing Invite action in its caller-owned actions slot. | HubMembersPage | reuse | packages/hub/src/components/shared-primitives/PageHeader.svelte | [View](./layout-page-header.png) |
 
 Main page components
 | Part | What it does | Used by | Image |
 | --- | --- | --- | --- |
 | Hub Members Page | The complete approved page. | — | [View](./artboard-0.png) |
-| Invite someone button | Reusable control in the page top bar, labeled 'Invite someone' with a leading icon. It opens the invite dialog. Covers e43, its text, and its icon (e44). | HubMembersPage | [View](./main-0.png) |
+| Invite someone button | Reusable control in the PageHeader actions slot, labeled 'Invite someone' with a leading icon. It opens the invite dialog. Covers e43, its text, and its icon (e44). | HubMembersPage | [View](./main-0.png) |
 | Member list heading | Heading row above the member list with the 'People' title and a project scope filter labeled 'All projects' with a trailing icon. Covers e47, its heading (e48), and the filter (e49, t44, e50). | HubMembersPage | [View](./main-1.png) |
 | Member row | Repeated row for each member in the list (three instances on the primary design). Each row has a circular avatar icon, the member's name with a detail line (such as 'Signed in with Google', 'Joined 12 Nov', or 'Invited 2 days ago'), and a role label on the right (Owner, Maintainer, or Viewer). A pending invitation also shows a 'Pending' status tag next to the name. Covers e52, e62, and e72 with their children. | HubMembersPage | [View](./main-2.png) |
 
