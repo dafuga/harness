@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubScheduledDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h2: Scheduled tasks\",\"p: 6 upcoming · 5 routines\",\"button: Schedule\",\"svg\",\"button: All\",\"span: 6\",\"button: Routines\",\"span: 5\",\"button: One-off\",\"span: 1\",\"button: Paused\",\"h3: TODAY\",\"span: 23:00\",\"span: Nightly tracker backup\"],\"holdsWhole\":[]},{\"name\":\"Filter chips\",\"description\":\"Top row of four toggle buttons for filtering the list: All (6), Routines (5), One-off (1), and Paused (1). Each chip shows its label and a count. Sits in the 520x72 bar directly under the dialog header.\",\"contains\":[\"button: All\",\"span: 6\",\"button: Routines\",\"span: 5\",\"button: One-off\",\"span: 1\",\"button: Paused\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Day groups\",\"description\":\"Stacked list of four day sections under the chips, each with an uppercase heading and a list of scheduled task buttons. Each button shows a time, the task title, a subtitle line, and a recurrence label with an icon. The groups are: TODAY (Nightly tracker backup at 23:00, Daily), TOMORROW (Morning brief for Daniel at 07:30, Every day; Nudge production call test at 09:00, One-off), MON 23 NOV (Dependency update sweep at 10:00, Weekly; Weekly cost report at 12:00, Weekly), and TUE 1 DEC (Rotate service tokens reminder at 09:00, Paused).\",\"contains\":[\"h3: TODAY\",\"span: 23:00\",\"span: Nightly tracker backup\",\"span: Tracker keeper · the box\",\"span: Daily\",\"svg\",\"h3: TOMORROW\",\"span: 07:30\",\"span: Morning brief for Daniel\",\"span: Chief of Staff · primary Mac\",\"span: Every day\",\"span: 09:00\",\"span: Nudge production call test\",\"span: Grok Bot · the box\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Schedule button\",\"description\":\"Button with the visible text \\\"Schedule\\\" in the dialog header, about 104x32. It is the only text-labeled action in that header.\",\"contains\":[\"button: Schedule\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Close icon button\",\"description\":\"Icon-only button with the accessible label \\\"Close\\\" that wraps a 16x16 svg glyph, about 32x32, in the dialog header.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":4}]",
+    "images": [
+      "5af94bb5e8e4cd0bd95c2f18ab7e5de55b7b52fbe5f711a166fb08e89f89b281",
+      "db011cbb6d0e3b978d1ad4d1b80d7d306038b134e336cdcf6890944ee907b37a",
+      "73b184f7709001a24eb2bbf6da3eaf96ceba01d35387040b0bfeb5e0fd6fcd34",
+      "f2699e9b5f2a02207d0ef6c8c4bf199cb014e6675851dc3b8067b805036203ea",
+      "cc1828ecb29f3f4196116f281066bf0f4422937a86a637710d1891e3d8897a25"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010322,
+    "minutes": 0.10742973696666668,
+    "usage": {
+      "input_tokens": 4587,
+      "output_tokens": 1147,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubScheduledDialog",
+        "problem": "none",
+        "reason": "The full screenshot shows the whole dialog: header, chips, day groups and the underlying page. Nothing of the dialog is cut off."
+      },
+      {
+        "name": "Filter chips",
+        "problem": "none",
+        "reason": "The crop shows all four chips (All 6, Routines 5, One-off 1, Paused 1) with complete borders and no content beside them."
+      },
+      {
+        "name": "Day groups",
+        "problem": "none",
+        "reason": "The crop shows all four day headings (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC) with every task button and its time, title, subtitle and recurrence label."
+      },
+      {
+        "name": "Schedule button",
+        "problem": "none",
+        "reason": "The enlarged crop shows the whole Schedule button with its full rounded border and label, and no other header content."
+      },
+      {
+        "name": "Close icon button",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete rounded button outline around the X glyph, with nothing else beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

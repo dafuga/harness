@@ -1,0 +1,251 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubScheduledDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full screenshot shows the whole dialog: header, chips, day groups and the underlying page. Nothing of the dialog is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "dd57f6e18d6f25848a4e81ef4e758773ce004514780f3c280ac2b0da752da2ba",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e3.",
+      "sha256": "7850aa9911dd09fa2b061313af357c2b6c45eee22db13e23e4a2ecabb1e98b80"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e190"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+      "sha256": "daa40bc643d58700af3995243632c0e85c798ba6fa7cf158573313899ab81a61"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-2.png",
+      "elementIds": [
+        "e191"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e191.",
+      "sha256": "3535be8bd0a17aff2a18443d595dec27bcd9e885e50198cedf54eef2356984e6"
+    },
+    {
+      "name": "Filter chips",
+      "image": "main-0.png",
+      "elementIds": [
+        "e200"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows all four chips (All 6, Routines 5, One-off 1, Paused 1) with complete borders and no content beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "95710d0725284b684072fd51530b4bf1001118e7acf1c8047cdb39c3396a4c37",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Day groups",
+      "image": "main-1.png",
+      "elementIds": [
+        "e209"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows all four day headings (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC) with every task button and its time, title, subtitle and recurrence label.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7bdfad3eb846c117026f48f4863c42682fd683b371c488f51a44e708b12cd296",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Schedule button",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e196"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The enlarged crop shows the whole Schedule button with its full rounded border and label, and no other header content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "90ea14b45f211e75e3dfbf8917496850307de1f93f45684baeea561e8e6a6b73",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Close icon button",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e197"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The enlarged crop shows the complete rounded button outline around the X glyph, with nothing else beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b52721c913130602267a5b6e6be03e29e2792b38118fe7c572b8c3728420f968",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Filter chip",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e201"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole pill chip with its border and the 'All' label and '6' count, all within the chip edges.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8f3456a35eec71296bb42da70e7dda0bc46cf62ef3ca82223fd8299c0621b831",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e211"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows only the 'TODAY' heading, fully visible with no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "375de22574b81a939b2c4d1110b1aa35c522aea98d975270f0e94b64bd6c995f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Task list",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e224"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "Shows both task items (Morning brief and Nudge production call test) in full, with both card borders visible. Matches the two-item day group.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2e02d254a0a0c74be8ec2e64fafb42793c7b74189aaf94dc38e4df3da67d018f",
+      "priorFailures": [
+        "unrelated: Task list has the same picture as Task list row: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Task list row",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e225"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "Shows a single complete card (Morning brief for Daniel) with all its edges and content inside the crop. Matches one list item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1f510eec1b0b49cf73b01f18813be14b9fe074b876241228803322f043a319f8",
+      "priorFailures": [
+        "unrelated: Task list row has the same picture as Scheduled task card: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e214"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "Shows one complete card button (23:00, Nightly tracker backup, Tracker keeper · the box, Daily with icon) with its full border. Nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "02e30f666d3a46b8dfdd9dbe28b66ec25faaada145cc428c2689522b880f9781",
+      "priorFailures": [
+        "unrelated: Card frame has the same picture as Task list: each part must picture its own element."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Scheduled task card",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e235"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "Shows one complete card (09:00, Nudge production call test, Grok Bot · the box, One-off tag) with its full border. Nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "810eda39989b321d1e4638ebe7e435ffaa58d92a5b1176ce047ad30805f1df93",
+      "priorFailures": [
+        "unrelated: Scheduled task card has the same picture as Task list: each part must picture its own element."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Frequency tag",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e219"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete tag: the 16x16 refresh icon and the full Daily label, with nothing cut off at either end.",
+      "model": "claude-haiku-5-5",
+      "sha256": "36224ea92fa2d578f7164e9b872e05a2a6d8399ad32cd5167fb0e86c22103049",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Paused status badge",
+      "image": "shared-9.png",
+      "elementIds": [
+        "e271"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole pill-shaped badge with its outline on every side, the pause icon, and the full Paused label.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a08d5b18809bd20bd4e620a8e40796f0be8c6ad95032d3bbc44ac919f8f4fa1c",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 16,
+  "layout": 3,
+  "main": 3,
+  "shared": 10,
+  "behaviors": 8,
+  "chargedAttempts": 9
+}

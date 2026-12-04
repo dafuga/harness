@@ -1,0 +1,73 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Task list",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e212"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Task list has the same picture as Task list row: pick a container showing multiple items instead of a single item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "02e30f666d3a46b8dfdd9dbe28b66ec25faaada145cc428c2689522b880f9781",
+      "priorFailures": [
+        "unrelated: Task list has the same picture as Task list row: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Task list row",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e213"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Task list row has the same picture as Scheduled task card: pick a container showing multiple items instead of a single item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "02e30f666d3a46b8dfdd9dbe28b66ec25faaada145cc428c2689522b880f9781",
+      "priorFailures": [
+        "unrelated: Task list row has the same picture as Scheduled task card: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e214"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Card frame has the same picture as Task list: each part must picture its own element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "02e30f666d3a46b8dfdd9dbe28b66ec25faaada145cc428c2689522b880f9781",
+      "priorFailures": [
+        "unrelated: Card frame has the same picture as Task list: each part must picture its own element."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Scheduled task card",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e214"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Scheduled task card has the same picture as Task list: each part must picture its own element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "02e30f666d3a46b8dfdd9dbe28b66ec25faaada145cc428c2689522b880f9781",
+      "priorFailures": [
+        "unrelated: Scheduled task card has the same picture as Task list: each part must picture its own element."
+      ],
+      "retries": []
+    }
+  ]
+}

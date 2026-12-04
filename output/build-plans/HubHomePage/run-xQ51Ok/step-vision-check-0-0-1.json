@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"HubHomePage\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"span: Harness Hub\",\"span: Home\",\"span: Tasks\",\"span: 3\",\"span: Reminders\",\"span: 2\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"h1: Home\",\"span: Laptop overloaded\"],\"holdsWhole\":[]},{\"name\":\"Top bar status chips\",\"description\":\"Top bar of the main column with the Home title and four status chips: Laptop overloaded, 3 need you, 2 reminders due, and 1 login needed. Each chip has a small icon and a text label.\",\"contains\":[\"h1: Home\",\"svg\",\"span: Laptop overloaded\",\"span: 3 need you\",\"span: 2 reminders due\",\"span: 1 login needed\"],\"holdsWhole\":[\"header\"],\"section\":true},{\"name\":\"Summary tiles\",\"description\":\"Single row of six summary tiles. Needs you shows 3 with oldest waiting 40 min. Blocked shows 4 with 2 waiting on you. In progress shows 7 with 5 projects. Running sessions shows 9 on 3 computers. Computers shows 3 with 1 overloaded. Quota shows 95% with resets at 21:00. Blocked and In progress tiles include a small status icon and pill label.\",\"contains\":[\"div: Needs you\",\"div: 3\",\"div: Oldest waiting 40 min\",\"svg\",\"span: Blocked\",\"div: 4\",\"div: 2 waiting on you\",\"span: In progress\",\"div: 7\",\"div: 5 projects\",\"div: Running sessions\",\"div: 9\",\"div: On 3 computers\",\"span: Computers\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Work lists\",\"description\":\"Two-by-two grid of four list panels. Needs you has 3 open asks, Blocked has 4 open tasks, Reminders due has 2 open reminders, and Computers has 3 open computers. Each panel has a title row with a count and an Open label, followed by repeated rows. Ask and blocked rows show a title, a detail line, and a status label on the right. Reminder rows show a title, a work or project detail line, and a Due now label. Computer rows show a name, a session detail line, and a status label. Rows are clickable.\",\"contains\":[\"div: Needs you\",\"span: 3\",\"div: Open Tasks\",\"div: Approve the Atlas release candidate\",\"div: Atlas · asked 40 min ago\",\"span: Needs you\",\"div: Pick a name for the Birch beta\",\"div: Birch · asked 12 min ago\",\"div: Sign in to the Cedar store account\",\"div: Cedar · asked 5 min ago\",\"div: Blocked\",\"span: 4\",\"div: Ship the Delta importer\",\"div: Delta · waiting on your answer above\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Page note\",\"description\":\"Full-width footnote line at the bottom of the content area with an info icon and the text: Home is the dashboard: each tile opens its page. The board now lives on Tasks, reminders on Reminders and agents on Agents.\",\"contains\":[\"span: Home is the dashboard: each tile opens its page.\"],\"holdsWhole\":[\"div\"],\"section\":true}]",
+    "images": [
+      "98fd00c9030fa50003bb6fce5c38d005b23b20a1d4f6a0a0f3ffadb68df3e264",
+      "0173a2c4b81b12e574a313d27258e1bfa31b10cf9cae7af3c5573d1f004dbbb8",
+      "b1cdd142afb06d002f65d0880d86a64027161197f5774038249bb8e4b22efb7c",
+      "4a91e9d41948fe58df9ec6b731f8a1a719093b35738993d3c27ed002c88d3f52",
+      "71cfdb8732cd4fdbeedcf919a70c82977c6f0b279bcabbf2708a624c61df6b0e"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010394000000000002,
+    "minutes": 0.11297476033333345,
+    "usage": {
+      "input_tokens": 5064,
+      "output_tokens": 1066,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubHomePage",
+        "problem": "none",
+        "reason": "Full-page crop shows the sidebar, top bar, summary tiles, work lists and page note; the entire primary page is present with nothing cut off."
+      },
+      {
+        "name": "Top bar status chips",
+        "problem": "none",
+        "reason": "Crop shows the Home heading and all four chips (Laptop overloaded, 3 need you, 2 reminders due, 1 login needed) with their icons and labels intact; the heading is part of the named section."
+      },
+      {
+        "name": "Summary tiles",
+        "problem": "none",
+        "reason": "Crop shows all six summary tiles in one row, each with its label, number and caption fully visible, with no tile clipped at the edges."
+      },
+      {
+        "name": "Work lists",
+        "problem": "none",
+        "reason": "Crop shows the full 2x2 grid of Needs you, Blocked, Reminders due and Computers panels, including all their rows, count labels and Open links."
+      },
+      {
+        "name": "Page note",
+        "problem": "none",
+        "reason": "Crop shows the full-width footnote line with its left accent marker and the complete sentence; nothing is cut off and no neighbouring content is included."
+      }
+    ]
+  },
+  "validation": "passed"
+}

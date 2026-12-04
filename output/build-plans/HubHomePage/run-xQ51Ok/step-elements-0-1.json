@@ -1,0 +1,116 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Top bar status chips\",\"description\":\"Top bar of the main column with the Home title and four status chips: Laptop overloaded, 3 need you, 2 reminders due, and 1 login needed. Each chip has a small icon and a text label.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Summary tiles\",\"description\":\"Single row of six summary tiles. Needs you shows 3 with oldest waiting 40 min. Blocked shows 4 with 2 waiting on you. In progress shows 7 with 5 projects. Running sessions shows 9 on 3 computers. Computers shows 3 with 1 overloaded. Quota shows 95% with resets at 21:00. Blocked and In progress tiles include a small status icon and pill label.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Work lists\",\"description\":\"Two-by-two grid of four list panels. Needs you has 3 open asks, Blocked has 4 open tasks, Reminders due has 2 open reminders, and Computers has 3 open computers. Each panel has a title row with a count and an Open label, followed by repeated rows. Ask and blocked rows show a title, a detail line, and a status label on the right. Reminder rows show a title, a work or project detail line, and a Due now label. Computer rows show a name, a session detail line, and a status label. Rows are clickable.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Page note\",\"description\":\"Full-width footnote line at the bottom of the content area with an info icon and the text: Home is the dashboard: each tile opens its page. The board now lives on Tasks, reminders on Reminders and agents on Agents.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Bounded box that wraps a group of content and gives it a visible boundary (a border or filled background). Used as the outer shell for each summary tile and each work group panel.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Stat card\",\"description\":\"Summary tile built on the Card frame, about 184x112. It holds a status dot label at the top (Blocked, In progress, Computers, where present), a label and value pair, and a caption line. The Quota tile shows the label Quota, the value 95%, and the caption Resets 21:00.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label value pair\",\"description\":\"Label text stacked above a larger value line, such as Needs you over 3, Oldest waiting 40 min as its caption, Running sessions over 9, and Quota over 95%. The caption beneath it is separate text.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status dot label\",\"description\":\"Small row with an 8x8 dot followed by one status word, shown at the top of a stat card: Blocked, In progress, or Computers.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status chip\",\"description\":\"Pill-shaped chip about 32px tall in the top bar with a leading icon or dot and a short text label, such as Laptop overloaded, 3 need you, 2 reminders due, and 1 login needed.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Item list\",\"description\":\"Bounded group box about 568 wide that holds a group heading strip (about 40px tall) above a stack of item rows. Four instances appear: Needs you, Blocked, Reminders due, and Computers.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Group heading\",\"description\":\"Strip at the top of an item list, about 40px tall, showing a group name with its count (Needs you 3, Blocked 4, Reminders due 2, Computers 3) and a text action beside it.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Item row\",\"description\":\"Repeated row inside an item list, about 64px tall. It shows a title line and a meta line of text, plus one status badge (for example Approve the Atlas release candidate with Atlas · asked 40 min ago and Needs you).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small text-only pill about 24px tall, with no icon, reading Needs you, Blocked, Due now, Overloaded, or Fine.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Text action\",\"description\":\"Text-only control with no icon, reading Open Tasks, Open Reminders, or Open Computers, placed in a group heading strip.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x896\ne2|e1|aside||||224x896\ne3|e2|div||||192x24\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|112x24\ne7|e2|nav||||192x328\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|192x40\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne17|e12|span|||Tasks|40x24\ne18|e12|span|||3|24x24\ne19|e7|div||||192x40\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|72x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x40\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|48x24\ne30|e7|div||||192x40\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|56x24\ne34|e7|div||||192x40\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|72x24\ne39|e7|div||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|40x24\ne44|e2|div||||192x40\ne45|e44|div||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|56x24\ne51|e1|main||||1224x896\ne52|e51|header||||1224x56\ne53|e52|h1|||Home|56x24\ne54|e52|div||||576x32\ne55|e54|div||||160x32\ne56|e55|svg||||16x16\ne59|e55|span|||Laptop overloaded|160x32\ne60|e54|div||||112x32\ne61|e60|svg||||8x8\ne63|e60|span|||3 need you|112x32\ne64|e54|div||||144x32\ne65|e64|svg||||16x16\ne68|e64|span|||2 reminders due|144x32\ne69|e54|div||||136x32\ne70|e69|svg||||16x16\ne73|e69|span|||1 login needed|136x32\ne74|e51|section||||1224x696\ne75|e74|div||||1152x112\ne76|e75|div||||184x112\ne77|e76|div|||Needs you|152x16\ne78|e76|div|||3|152x32\ne79|e76|div|||Oldest waiting 40 min|152x16\ne80|e75|div||||184x112\ne81|e80|div||||152x16\ne82|e81|svg||||8x8\ne84|e81|span|||Blocked|48x16\ne85|e80|div|||4|152x32\ne86|e80|div|||2 waiting on you|152x16\ne87|e75|div||||184x112\ne88|e87|div||||152x16\ne89|e88|svg||||8x8\ne91|e88|span|||In progress|72x16\ne92|e87|div|||7|152x32\ne93|e87|div|||5 projects|152x16\ne94|e75|div||||184x112\ne95|e94|div|||Running sessions|152x16\ne96|e94|div|||9|152x32\ne97|e94|div|||On 3 computers|152x16\ne98|e75|div||||184x112\ne99|e98|div||||152x16\ne100|e99|svg||||8x8\ne102|e99|span|||Computers|64x16\ne103|e98|div|||3|152x32\ne104|e98|div|||1 overloaded|152x16\ne105|e75|div||||184x112\ne106|e105|div|||Quota|152x16\ne107|e105|div|||95%|152x32\ne108|e105|div|||Resets 21:00|152x16\ne109|e74|div||||1152x496\ne110|e109|div||||568x232\ne111|e110|div||||568x40\ne112|e111|div|||Needs you|96x24\nt85|e112|text|||Needs you|80x16\ne113|e112|span|||3|8x16\ne114|e111|div|||Open Tasks|64x16\ne115|e110|div||||568x64\ne116|e115|div||||240x40\ne117|e116|div|||Approve the Atlas release candidate|240x16\ne118|e116|div|||Atlas · asked 40 min ago|240x16\ne119|e115|span|||Needs you|80x24\ne120|e110|div||||568x64\ne121|e120|div||||200x40\ne122|e121|div|||Pick a name for the Birch beta|200x24\ne123|e121|div|||Birch · asked 12 min ago|200x16\ne124|e120|span|||Needs you|80x24\ne125|e110|div||||568x64\ne126|e125|div||||224x40\ne127|e126|div|||Sign in to the Cedar store account|224x24\ne128|e126|div|||Cedar · asked 5 min ago|224x16\ne129|e125|span|||Needs you|80x24\ne130|e109|div||||568x232\ne131|e130|div||||568x40\ne132|e131|div|||Blocked|80x24\nt106|e132|text|||Blocked|64x16\ne133|e132|span|||4|8x16\ne134|e131|div|||Open Tasks|64x16\ne135|e130|div||||568x64\ne136|e135|div||||208x40\ne137|e136|div|||Ship the Delta importer|208x16\ne138|e136|div|||Delta · waiting on your answer above|208x16\ne139|e135|span|||Blocked|64x24\ne140|e130|div||||568x64\ne141|e140|div||||144x40\ne142|e141|div|||Publish the Birch beta|144x24\ne143|e141|div|||Birch · waiting on a name|144x16\ne144|e140|span|||Blocked|64x24\ne145|e130|div||||568x64\ne146|e145|div||||184x40\ne147|e146|div|||Renew the Cedar certificate|184x24\ne148|e146|div|||Cedar · waiting on the store login|184x16\ne149|e145|span|||Blocked|64x24\ne150|e109|div||||568x232\ne151|e150|div||||568x40\ne152|e151|div|||Reminders due|128x24\nt127|e152|text|||Reminders due|112x16\ne153|e152|span|||2|8x16\ne154|e151|div|||Open Reminders|96x16\ne155|e150|div||||568x64\ne156|e155|div||||168x40\ne157|e156|div|||Run the weekly approvals|168x16\ne158|e156|div|||Work · Atlas · Weekly|168x16\ne159|e155|span|||Due now|64x24\ne160|e150|div||||568x64\ne161|e160|div||||224x40\ne162|e161|div|||Check the Birch payment balance|224x24\ne163|e161|div|||Work · Birch · Daily|224x16\ne164|e160|span|||Due now|64x24\ne165|e109|div||||568x232\ne166|e165|div||||568x40\ne167|e166|div|||Computers|96x24\nt143|e167|text|||Computers|88x16\ne168|e167|span|||3|8x16\ne169|e166|div|||Open Computers|96x16\ne170|e165|div||||568x64\ne171|e170|div||||176x40\ne172|e171|div|||Laptop|176x16\ne173|e171|div|||4 sessions · memory almost full|176x16\ne174|e170|span|||Overloaded|80x24\ne175|e165|div||||568x64\ne176|e175|div||||72x40\ne177|e176|div|||Studio Mac|72x24\ne178|e176|div|||3 sessions|72x16\ne179|e175|span|||Fine|40x24\ne180|e165|div||||568x64\ne181|e180|div||||56x40\ne182|e181|div|||Server|56x24\ne183|e181|div|||2 sessions|56x16\ne184|e180|span|||Fine|40x24\ne185|e74|div||||1152x16\ne186|e185|span||||8x16\ne187|e185|span|||Home is the dashboard: each tile opens its page. The board now lives on Tasks, reminders on Reminders and agents on Agents.|704x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0023062,
+    "minutes": 0.2723824042666667,
+    "usage": {
+      "input_tokens": 6077,
+      "output_tokens": 3397,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Top bar status chips",
+        "ids": [
+          "e52"
+        ]
+      },
+      {
+        "name": "Summary tiles",
+        "ids": [
+          "e75"
+        ]
+      },
+      {
+        "name": "Work lists",
+        "ids": [
+          "e109"
+        ]
+      },
+      {
+        "name": "Page note",
+        "ids": [
+          "e185"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e76"
+        ]
+      },
+      {
+        "name": "Stat card",
+        "ids": [
+          "e80"
+        ]
+      },
+      {
+        "name": "Label value pair",
+        "ids": [
+          "e77",
+          "e78"
+        ]
+      },
+      {
+        "name": "Status dot label",
+        "ids": [
+          "e81"
+        ]
+      },
+      {
+        "name": "Status chip",
+        "ids": [
+          "e55"
+        ]
+      },
+      {
+        "name": "Item list",
+        "ids": [
+          "e110"
+        ]
+      },
+      {
+        "name": "Group heading",
+        "ids": [
+          "e111"
+        ]
+      },
+      {
+        "name": "Item row",
+        "ids": [
+          "e115"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e119"
+        ]
+      },
+      {
+        "name": "Text action",
+        "ids": [
+          "e114"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

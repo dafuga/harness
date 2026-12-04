@@ -1,0 +1,261 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubHomePage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full-page crop shows the sidebar, top bar, summary tiles, work lists and page note; the entire primary page is present with nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "289a7e1f8ce589128fb9c54e9e1bdbf46e2d31a17a9ee4182d9969b09876634b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "dc5d5e06c7d32385bb08f058795b84f87adc0d2c804e68c9f9ee15345240cddf"
+    },
+    {
+      "name": "Phone tab bar",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e78"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e78.",
+      "sha256": "01aa495a83118aed4d2840740d37a7a4c0529349c10381a0d5dcb271d20cf06a"
+    },
+    {
+      "name": "Top bar status chips",
+      "image": "main-0.png",
+      "elementIds": [
+        "e52"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the Home heading and all four chips (Laptop overloaded, 3 need you, 2 reminders due, 1 login needed) with their icons and labels intact; the heading is part of the named section.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7ec5c1679bf933c16fa2d8c8c68b2d36c07b6b0fffae706c554da3c49e2b1faf",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Summary tiles",
+      "image": "main-1.png",
+      "elementIds": [
+        "e75"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows all six summary tiles in one row, each with its label, number and caption fully visible, with no tile clipped at the edges.",
+      "model": "claude-haiku-5-5",
+      "sha256": "12c204d1836da458aaf40a960063beee2b4eedba24f5c875923e3c66261cc2d2",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Work lists",
+      "image": "main-2.png",
+      "elementIds": [
+        "e109"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full 2x2 grid of Needs you, Blocked, Reminders due and Computers panels, including all their rows, count labels and Open links.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d2a1c7537e245e812329cc0caad8586f3f22ad446bea9d617d5463b7ba2de383",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Page note",
+      "image": "main-3.png",
+      "elementIds": [
+        "e185"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full-width footnote line with its left accent marker and the complete sentence; nothing is cut off and no neighbouring content is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "765a74a04ff87a8c920fc2d2fe5ef7b8014c2b49d41c726b778c517b06b11218",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e76"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full bordered box with rounded corners is visible, and its own contents (Needs you, 3, Oldest waiting 40 min) sit inside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "343a93d938ecf9676670fed9cac95e66f573fc08a8438cfbf410a41028e7d56c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Stat card",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e80"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The complete bordered tile is shown, with the status dot label, value 4, and caption 2 waiting on you, and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2bcb75ba23a94881b4c912bf5d4e326ae54806fbe153f7a6df01fe5b6d9503bd",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Label value pair",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e77",
+        "e78"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The Needs you label stacked above the value 3 is complete. The caption is not included, which matches the part's definition.",
+      "model": "claude-haiku-5-5",
+      "sha256": "09f6cefacb50f24acdbd2865befb0fd5b60807551f96bda7f7c72f89eb3f7efb",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status dot label",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e81"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The 8px orange dot and the word Blocked are both fully shown with no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "fb82edd5b596e4b1c7cc25024ca77eefb20f6a503f318727ff19ca59f8953cb2",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status chip",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e55"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full pill-shaped chip is visible, with the monitor icon and the label Laptop overloaded inside its rounded edges.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2af1ea0a0f016b30f7ccb48cd8632d6480e26438be9952d2203ed1721c05452b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Item list",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e110"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full bounded group box with its heading strip and all three item rows, with the rounded border visible on all sides.",
+      "model": "claude-haiku-5-5",
+      "sha256": "330bf0b5f4a253c3670171a6e4eceb57d97845dc754a07bfac8bfc07c4df07f0",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Group heading",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e111"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole heading strip with the group name, its count, and the Open Tasks text action, which the description names as part of the heading.",
+      "model": "claude-haiku-5-5",
+      "sha256": "071c87083297b492f72237a78f6eb9edb1f8579dd7a1b01f511d9e3827b73f00",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Item row",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e115"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows one complete item row with its title line, meta line, and the Needs you status badge, with no part cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "55cdfb32090d94f0f2ecefa88234fd21409484eba22c0b1b600330c80b3d05d6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status badge",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e119"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole Needs you pill, including its rounded edges, with no icon and no surrounding content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "dc79449e1f50307d613c0adfecf61c6e317f11d9f92fb8abb122047d831df704",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Text action",
+      "image": "shared-9.png",
+      "elementIds": [
+        "e114"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full Open Tasks label with its underline intact from the first letter to the last, and no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d3a124c9ac49bd2702375825f105bc83aed58dabb7e55a265a9c827a2452b488",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 17,
+  "layout": 2,
+  "main": 5,
+  "shared": 10,
+  "behaviors": 7,
+  "chargedAttempts": 7
+}

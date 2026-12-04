@@ -1,0 +1,96 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Bounded box that wraps a group of content and gives it a visible boundary (a border or filled background). Used as the outer shell for each summary tile and each work group panel.",
+      "usedBy": [
+        "Stat card",
+        "Item list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Stat card",
+      "description": "Summary tile built on the Card frame, about 184x112. It holds a status dot label at the top (Blocked, In progress, Computers, where present), a label and value pair, and a caption line. The Quota tile shows the label Quota, the value 95%, and the caption Resets 21:00.",
+      "usedBy": [
+        "Summary tiles"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label value pair",
+      "description": "Label text stacked above a larger value line, such as Needs you over 3, Oldest waiting 40 min as its caption, Running sessions over 9, and Quota over 95%. The caption beneath it is separate text.",
+      "usedBy": [
+        "Stat card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status dot label",
+      "description": "Small row with an 8x8 dot followed by one status word, shown at the top of a stat card: Blocked, In progress, or Computers.",
+      "usedBy": [
+        "Stat card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status chip",
+      "description": "Pill-shaped chip about 32px tall in the top bar with a leading icon or dot and a short text label, such as Laptop overloaded, 3 need you, 2 reminders due, and 1 login needed.",
+      "usedBy": [
+        "Top bar status chips"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Item list",
+      "description": "Bounded group box about 568 wide that holds a group heading strip (about 40px tall) above a stack of item rows. Four instances appear: Needs you, Blocked, Reminders due, and Computers.",
+      "usedBy": [
+        "Work lists"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Group heading",
+      "description": "Strip at the top of an item list, about 40px tall, showing a group name with its count (Needs you 3, Blocked 4, Reminders due 2, Computers 3) and a text action beside it.",
+      "usedBy": [
+        "Item list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Item row",
+      "description": "Repeated row inside an item list, about 64px tall. It shows a title line and a meta line of text, plus one status badge (for example Approve the Atlas release candidate with Atlas · asked 40 min ago and Needs you).",
+      "usedBy": [
+        "Item list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small text-only pill about 24px tall, with no icon, reading Needs you, Blocked, Due now, Overloaded, or Fine.",
+      "usedBy": [
+        "Item row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Text action",
+      "description": "Text-only control with no icon, reading Open Tasks, Open Reminders, or Open Computers, placed in a group heading strip.",
+      "usedBy": [
+        "Group heading"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

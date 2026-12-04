@@ -1,0 +1,95 @@
+{
+  "components": [
+    {
+      "name": "Schedule button",
+      "description": "Button with the visible text \"Schedule\" in the dialog header, about 104x32. It is the only text-labeled action in that header.",
+      "usedBy": [
+        "HubScheduledDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "Icon-only button with the accessible label \"Close\" that wraps a 16x16 svg glyph, about 32x32, in the dialog header.",
+      "usedBy": [
+        "HubScheduledDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter chip",
+      "description": "Button chip showing a text label followed by a count span: All (6), Routines (5), One-off (1), Paused (1). Sized from about 72x32 to 112x32.",
+      "usedBy": [
+        "Filter chips"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "h3 heading that names a day group: TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC. About 472x16.",
+      "usedBy": [
+        "Day groups"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Task list",
+      "description": "Unordered list (ul) of scheduled task items inside one day group. Shown with one item (472x64) for TODAY and two items (472x128) for the other days.",
+      "usedBy": [
+        "Day groups"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Task list row",
+      "description": "List item (li) that holds one scheduled task card. Each item is about 472x64.",
+      "usedBy": [
+        "Task list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Box element that wraps the content of one scheduled task as a single button, sized 472x64. It is the generic container that the task card is built from.",
+      "usedBy": [
+        "Scheduled task card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Scheduled task card",
+      "description": "Specific card built from the card frame. It shows a time (for example 23:00), a title (for example Nightly tracker backup), a subtitle (for example Tracker keeper · the box), and either a frequency tag or a paused status badge.",
+      "usedBy": [
+        "Task list row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Frequency tag",
+      "description": "Small span with a 16x16 icon and a text label such as Daily, Every day, Weekly, or One-off. Sized from about 48x16 to 80x16 for the text.",
+      "usedBy": [
+        "Scheduled task card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Paused status badge",
+      "description": "Span with a 16x16 icon and the text \"Paused\", about 88x24. It marks a scheduled task that is paused.",
+      "usedBy": [
+        "Scheduled task card"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

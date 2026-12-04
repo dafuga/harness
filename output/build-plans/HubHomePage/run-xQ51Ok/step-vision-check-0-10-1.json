@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Item list\",\"description\":\"Bounded group box about 568 wide that holds a group heading strip (about 40px tall) above a stack of item rows. Four instances appear: Needs you, Blocked, Reminders due, and Computers.\",\"contains\":[\"div: Needs you\",\"span: 3\",\"div: Open Tasks\",\"div: Approve the Atlas release candidate\",\"div: Atlas · asked 40 min ago\",\"span: Needs you\",\"div: Pick a name for the Birch beta\",\"div: Birch · asked 12 min ago\",\"div: Sign in to the Cedar store account\",\"div: Cedar · asked 5 min ago\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Group heading\",\"description\":\"Strip at the top of an item list, about 40px tall, showing a group name with its count (Needs you 3, Blocked 4, Reminders due 2, Computers 3) and a text action beside it.\",\"contains\":[\"div: Needs you\",\"span: 3\",\"div: Open Tasks\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Item row\",\"description\":\"Repeated row inside an item list, about 64px tall. It shows a title line and a meta line of text, plus one status badge (for example Approve the Atlas release candidate with Atlas · asked 40 min ago and Needs you).\",\"contains\":[\"div: Approve the Atlas release candidate\",\"div: Atlas · asked 40 min ago\",\"span: Needs you\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Status badge\",\"description\":\"Small text-only pill about 24px tall, with no icon, reading Needs you, Blocked, Due now, Overloaded, or Fine.\",\"contains\":[\"span: Needs you\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Text action\",\"description\":\"Text-only control with no icon, reading Open Tasks, Open Reminders, or Open Computers, placed in a group heading strip.\",\"contains\":[\"div: Open Tasks\"],\"holdsWhole\":[\"div\"],\"enlarged\":6}]",
+    "images": [
+      "62274b082c146588fd1b52c80f952603988f47051ef605b5b7d999349f2732f6",
+      "761ccbe878cbe28742ec8ec64e6056713d51078a4bfa7de06afe22728fde776e",
+      "cf4ce479365cea60efb46351eba021b30ba355e900753633b66c00a3296104e7",
+      "99276e78189e7f787b44d7c59c8e4547daf0828344ee8ce942a8474f627c8804",
+      "c7e5adec1c32683a7d021ef6ce25aeda54161798844ccd5e700f0e30cf2f1fbb"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008497,
+    "minutes": 0.10399277370000005,
+    "usage": {
+      "input_tokens": 3337,
+      "output_tokens": 1032,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Item list",
+        "problem": "none",
+        "reason": "Crop shows the full bounded group box with its heading strip and all three item rows, with the rounded border visible on all sides."
+      },
+      {
+        "name": "Group heading",
+        "problem": "none",
+        "reason": "Crop shows the whole heading strip with the group name, its count, and the Open Tasks text action, which the description names as part of the heading."
+      },
+      {
+        "name": "Item row",
+        "problem": "none",
+        "reason": "Crop shows one complete item row with its title line, meta line, and the Needs you status badge, with no part cut off."
+      },
+      {
+        "name": "Status badge",
+        "problem": "none",
+        "reason": "Crop shows the whole Needs you pill, including its rounded edges, with no icon and no surrounding content."
+      },
+      {
+        "name": "Text action",
+        "problem": "none",
+        "reason": "Crop shows the full Open Tasks label with its underline intact from the first letter to the last, and no other content."
+      }
+    ]
+  },
+  "validation": "passed"
+}

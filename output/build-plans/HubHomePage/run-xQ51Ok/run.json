@@ -1,0 +1,1280 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubHomePage",
+    "designRevision": "83e6142ed39e74be327c684959a3299e9330cbd5",
+    "approvalItem": "PROVISIONAL-sbk6ze-shared-palette",
+    "imageFolder": "output/build-plans/HubHomePage/run-xQ51Ok",
+    "pictures": [
+      {
+        "name": "HubHomePage",
+        "file": "artboard-0.png",
+        "sha256": "289a7e1f8ce589128fb9c54e9e1bdbf46e2d31a17a9ee4182d9969b09876634b",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "dc5d5e06c7d32385bb08f058795b84f87adc0d2c804e68c9f9ee15345240cddf",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-1.png",
+        "sha256": "01aa495a83118aed4d2840740d37a7a4c0529349c10381a0d5dcb271d20cf06a",
+        "width": 390,
+        "height": 81,
+        "x": 0,
+        "y": 763
+      },
+      {
+        "name": "Top bar status chips",
+        "file": "main-0.png",
+        "sha256": "7ec5c1679bf933c16fa2d8c8c68b2d36c07b6b0fffae706c554da3c49e2b1faf",
+        "width": 1220,
+        "height": 62,
+        "x": 220,
+        "y": 0
+      },
+      {
+        "name": "Summary tiles",
+        "file": "main-1.png",
+        "sha256": "12c204d1836da458aaf40a960063beee2b4eedba24f5c875923e3c66261cc2d2",
+        "width": 1162,
+        "height": 118,
+        "x": 249,
+        "y": 82
+      },
+      {
+        "name": "Work lists",
+        "file": "main-2.png",
+        "sha256": "d2a1c7537e245e812329cc0caad8586f3f22ad446bea9d617d5463b7ba2de383",
+        "width": 1162,
+        "height": 502,
+        "x": 249,
+        "y": 216
+      },
+      {
+        "name": "Page note",
+        "file": "main-3.png",
+        "sha256": "765a74a04ff87a8c920fc2d2fe5ef7b8014c2b49d41c726b778c517b06b11218",
+        "width": 1162,
+        "height": 24,
+        "x": 249,
+        "y": 734
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "343a93d938ecf9676670fed9cac95e66f573fc08a8438cfbf410a41028e7d56c",
+        "width": 191,
+        "height": 118,
+        "x": 249,
+        "y": 82
+      },
+      {
+        "name": "Stat card",
+        "file": "shared-1.png",
+        "sha256": "2bcb75ba23a94881b4c912bf5d4e326ae54806fbe153f7a6df01fe5b6d9503bd",
+        "width": 191,
+        "height": 118,
+        "x": 443,
+        "y": 82
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-2.png",
+        "sha256": "09f6cefacb50f24acdbd2865befb0fd5b60807551f96bda7f7c72f89eb3f7efb",
+        "width": 157,
+        "height": 64,
+        "x": 266,
+        "y": 99
+      },
+      {
+        "name": "Status dot label",
+        "file": "shared-3.png",
+        "sha256": "fb82edd5b596e4b1c7cc25024ca77eefb20f6a503f318727ff19ca59f8953cb2",
+        "width": 157,
+        "height": 26,
+        "x": 460,
+        "y": 99
+      },
+      {
+        "name": "Status chip",
+        "file": "shared-4.png",
+        "sha256": "2af1ea0a0f016b30f7ccb48cd8632d6480e26438be9952d2203ed1721c05452b",
+        "width": 168,
+        "height": 39,
+        "x": 828,
+        "y": 9
+      },
+      {
+        "name": "Item list",
+        "file": "shared-5.png",
+        "sha256": "330bf0b5f4a253c3670171a6e4eceb57d97845dc754a07bfac8bfc07c4df07f0",
+        "width": 579,
+        "height": 243,
+        "x": 249,
+        "y": 216
+      },
+      {
+        "name": "Group heading",
+        "file": "shared-6.png",
+        "sha256": "071c87083297b492f72237a78f6eb9edb1f8579dd7a1b01f511d9e3827b73f00",
+        "width": 569,
+        "height": 45,
+        "x": 254,
+        "y": 221
+      },
+      {
+        "name": "Item row",
+        "file": "shared-7.png",
+        "sha256": "55cdfb32090d94f0f2ecefa88234fd21409484eba22c0b1b600330c80b3d05d6",
+        "width": 569,
+        "height": 68,
+        "x": 254,
+        "y": 258
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-8.png",
+        "sha256": "dc79449e1f50307d613c0adfecf61c6e317f11d9f92fb8abb122047d831df704",
+        "width": 84,
+        "height": 28,
+        "x": 727,
+        "y": 280
+      },
+      {
+        "name": "Text action",
+        "file": "shared-9.png",
+        "sha256": "d3a124c9ac49bd2702375825f105bc83aed58dabb7e55a265a9c827a2452b488",
+        "width": 71,
+        "height": 24,
+        "x": 740,
+        "y": 229
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0031494,
+          "minutes": 0.33948410295,
+          "usage": {
+            "input_tokens": 9379,
+            "output_tokens": 4423,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0026338,
+          "minutes": 0.3071465615,
+          "usage": {
+            "input_tokens": 6378,
+            "output_tokens": 3992,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0073749,
+          "minutes": 1.00737007135,
+          "usage": {
+            "input_tokens": 6429,
+            "output_tokens": 13464,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0023062,
+          "minutes": 0.2723824042666667,
+          "usage": {
+            "input_tokens": 6077,
+            "output_tokens": 3397,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008497,
+          "minutes": 0.10399277370000005,
+          "usage": {
+            "input_tokens": 3337,
+            "output_tokens": 1032,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010394000000000002,
+          "minutes": 0.11297476033333345,
+          "usage": {
+            "input_tokens": 5064,
+            "output_tokens": 1066,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009433,
+          "minutes": 0.11826680950000008,
+          "usage": {
+            "input_tokens": 3428,
+            "output_tokens": 1201,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 2.2616174836000003,
+      "costUsd": 0.0182967,
+      "artboard": "designs/hub-drawn-pages-shared-palette/HomeDesktop.html",
+      "artboardBlob": "3456631c79ce8f43013bc8248a73659b92d4302d"
+    },
+    "main": [
+      {
+        "name": "HubHomePage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Top bar status chips",
+        "description": "Top bar of the main column with the Home title and four status chips: Laptop overloaded, 3 need you, 2 reminders due, and 1 login needed. Each chip has a small icon and a text label.",
+        "usedBy": [
+          "HubHomePage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Summary tiles",
+        "description": "Single row of six summary tiles. Needs you shows 3 with oldest waiting 40 min. Blocked shows 4 with 2 waiting on you. In progress shows 7 with 5 projects. Running sessions shows 9 on 3 computers. Computers shows 3 with 1 overloaded. Quota shows 95% with resets at 21:00. Blocked and In progress tiles include a small status icon and pill label.",
+        "usedBy": [
+          "HubHomePage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Work lists",
+        "description": "Two-by-two grid of four list panels. Needs you has 3 open asks, Blocked has 4 open tasks, Reminders due has 2 open reminders, and Computers has 3 open computers. Each panel has a title row with a count and an Open label, followed by repeated rows. Ask and blocked rows show a title, a detail line, and a status label on the right. Reminder rows show a title, a work or project detail line, and a Due now label. Computer rows show a name, a session detail line, and a status label. Rows are clickable.",
+        "usedBy": [
+          "HubHomePage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Page note",
+        "description": "Full-width footnote line at the bottom of the content area with an info icon and the text: Home is the dashboard: each tile opens its page. The board now lives on Tasks, reminders on Reminders and agents on Agents.",
+        "usedBy": [
+          "HubHomePage"
+        ],
+        "image": "main-3.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "Bounded box that wraps a group of content and gives it a visible boundary (a border or filled background). Used as the outer shell for each summary tile and each work group panel.",
+        "usedBy": [
+          "Stat card",
+          "Item list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Stat card",
+        "description": "Summary tile built on the Card frame, about 184x112. It holds a status dot label at the top (Blocked, In progress, Computers, where present), a label and value pair, and a caption line. The Quota tile shows the label Quota, the value 95%, and the caption Resets 21:00.",
+        "usedBy": [
+          "Summary tiles"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Label value pair",
+        "description": "Label text stacked above a larger value line, such as Needs you over 3, Oldest waiting 40 min as its caption, Running sessions over 9, and Quota over 95%. The caption beneath it is separate text.",
+        "usedBy": [
+          "Stat card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Status dot label",
+        "description": "Small row with an 8x8 dot followed by one status word, shown at the top of a stat card: Blocked, In progress, or Computers.",
+        "usedBy": [
+          "Stat card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Status chip",
+        "description": "Pill-shaped chip about 32px tall in the top bar with a leading icon or dot and a short text label, such as Laptop overloaded, 3 need you, 2 reminders due, and 1 login needed.",
+        "usedBy": [
+          "Top bar status chips"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Item list",
+        "description": "Bounded group box about 568 wide that holds a group heading strip (about 40px tall) above a stack of item rows. Four instances appear: Needs you, Blocked, Reminders due, and Computers.",
+        "usedBy": [
+          "Work lists"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Group heading",
+        "description": "Strip at the top of an item list, about 40px tall, showing a group name with its count (Needs you 3, Blocked 4, Reminders due 2, Computers 3) and a text action beside it.",
+        "usedBy": [
+          "Item list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Item row",
+        "description": "Repeated row inside an item list, about 64px tall. It shows a title line and a meta line of text, plus one status badge (for example Approve the Atlas release candidate with Atlas · asked 40 min ago and Needs you).",
+        "usedBy": [
+          "Item list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small text-only pill about 24px tall, with no icon, reading Needs you, Blocked, Due now, Overloaded, or Fine.",
+        "usedBy": [
+          "Item row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Text action",
+        "description": "Text-only control with no icon, reading Open Tasks, Open Reminders, or Open Computers, placed in a group heading strip.",
+        "usedBy": [
+          "Group heading"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Hub Home snapshot reading store",
+        "description": "Starts and refreshes the signed-in Hub Home reading and keeps the last complete snapshot for the page.",
+        "usedBy": [
+          "Home page header status chips",
+          "Home summary tiles",
+          "Needs you and Blocked lists",
+          "Reminders due list",
+          "Computers and quota tiles"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home shared source context",
+        "description": "Provides and retrieves the reactive Svelte context that shares one Hub Home reading and snapshot across the page.",
+        "usedBy": [
+          "Home page content sections"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home read API client",
+        "description": "Calls the Hub Home and linked computers read endpoints and discards responses that are no longer current.",
+        "usedBy": [
+          "Hub Home snapshot reading store",
+          "Computers tile and overloaded computer status"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home payload schema",
+        "description": "Zod schemas that validate the published Hub Home snapshot of agents, open asks, reminders, plans and runs before the page reads it.",
+        "usedBy": [
+          "Hub Home read API client",
+          "Home summary helper",
+          "Needs-you grouping helper"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-home/homePayload.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Home summary helper",
+        "description": "Pure helper that derives the header status counts and the summary tile values (needs you, blocked, in progress, running sessions, computers, quota) from the snapshot.",
+        "usedBy": [
+          "Home page header status chips",
+          "Home summary tiles"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Needs-you grouping helper",
+        "description": "Pure helper that groups open asks into Needs you and Blocked, orders them by how long they have waited, and filters reminders that are due now.",
+        "usedBy": [
+          "Needs you and Blocked lists",
+          "Reminders due list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Needs-you row navigation",
+        "description": "Takes a clicked needs-you row to its ask's session chat or to the needs-you list.",
+        "usedBy": [
+          "Needs you and Blocked lists",
+          "Reminders due list"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubHomePage"
+        ],
+        "decision": "reuse",
+        "designMatch": "HubScheduledDialog/Sidebar",
+        "source": null,
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-drawn-pages-shared-palette/HomeDesktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "HubHomePage"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "source": null,
+        "elementId": "e78",
+        "rect": {
+          "x": 0,
+          "y": 763,
+          "width": 390,
+          "height": 81
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "artboard": "designs/hub-drawn-pages-shared-palette/HomePhone.html",
+        "artboardIndex": 1,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubHomePage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full-page crop shows the sidebar, top bar, summary tiles, work lists and page note; the entire primary page is present with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "289a7e1f8ce589128fb9c54e9e1bdbf46e2d31a17a9ee4182d9969b09876634b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "dc5d5e06c7d32385bb08f058795b84f87adc0d2c804e68c9f9ee15345240cddf"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e78"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e78.",
+        "sha256": "01aa495a83118aed4d2840740d37a7a4c0529349c10381a0d5dcb271d20cf06a"
+      },
+      {
+        "name": "Top bar status chips",
+        "image": "main-0.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the Home heading and all four chips (Laptop overloaded, 3 need you, 2 reminders due, 1 login needed) with their icons and labels intact; the heading is part of the named section.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7ec5c1679bf933c16fa2d8c8c68b2d36c07b6b0fffae706c554da3c49e2b1faf",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Summary tiles",
+        "image": "main-1.png",
+        "elementIds": [
+          "e75"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows all six summary tiles in one row, each with its label, number and caption fully visible, with no tile clipped at the edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "12c204d1836da458aaf40a960063beee2b4eedba24f5c875923e3c66261cc2d2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Work lists",
+        "image": "main-2.png",
+        "elementIds": [
+          "e109"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full 2x2 grid of Needs you, Blocked, Reminders due and Computers panels, including all their rows, count labels and Open links.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d2a1c7537e245e812329cc0caad8586f3f22ad446bea9d617d5463b7ba2de383",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Page note",
+        "image": "main-3.png",
+        "elementIds": [
+          "e185"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full-width footnote line with its left accent marker and the complete sentence; nothing is cut off and no neighbouring content is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "765a74a04ff87a8c920fc2d2fe5ef7b8014c2b49d41c726b778c517b06b11218",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e76"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full bordered box with rounded corners is visible, and its own contents (Needs you, 3, Oldest waiting 40 min) sit inside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "343a93d938ecf9676670fed9cac95e66f573fc08a8438cfbf410a41028e7d56c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Stat card",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e80"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The complete bordered tile is shown, with the status dot label, value 4, and caption 2 waiting on you, and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2bcb75ba23a94881b4c912bf5d4e326ae54806fbe153f7a6df01fe5b6d9503bd",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e77",
+          "e78"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The Needs you label stacked above the value 3 is complete. The caption is not included, which matches the part's definition.",
+        "model": "claude-haiku-5-5",
+        "sha256": "09f6cefacb50f24acdbd2865befb0fd5b60807551f96bda7f7c72f89eb3f7efb",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status dot label",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e81"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The 8px orange dot and the word Blocked are both fully shown with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "fb82edd5b596e4b1c7cc25024ca77eefb20f6a503f318727ff19ca59f8953cb2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status chip",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e55"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full pill-shaped chip is visible, with the monitor icon and the label Laptop overloaded inside its rounded edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2af1ea0a0f016b30f7ccb48cd8632d6480e26438be9952d2203ed1721c05452b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Item list",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e110"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full bounded group box with its heading strip and all three item rows, with the rounded border visible on all sides.",
+        "model": "claude-haiku-5-5",
+        "sha256": "330bf0b5f4a253c3670171a6e4eceb57d97845dc754a07bfac8bfc07c4df07f0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Group heading",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e111"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole heading strip with the group name, its count, and the Open Tasks text action, which the description names as part of the heading.",
+        "model": "claude-haiku-5-5",
+        "sha256": "071c87083297b492f72237a78f6eb9edb1f8579dd7a1b01f511d9e3827b73f00",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Item row",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e115"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows one complete item row with its title line, meta line, and the Needs you status badge, with no part cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "55cdfb32090d94f0f2ecefa88234fd21409484eba22c0b1b600330c80b3d05d6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e119"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole Needs you pill, including its rounded edges, with no icon and no surrounding content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dc79449e1f50307d613c0adfecf61c6e317f11d9f92fb8abb122047d831df704",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text action",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e114"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full Open Tasks label with its underline intact from the first letter to the last, and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d3a124c9ac49bd2702375825f105bc83aed58dabb7e55a265a9c827a2452b488",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 17,
+    "layout": 2,
+    "main": 5,
+    "shared": 10,
+    "behaviors": 7,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubHomePage.json",
+    "artboards": [
+      {
+        "name": "Home: desktop",
+        "path": "designs/hub-drawn-pages-shared-palette/HomeDesktop.html",
+        "blob": "3456631c79ce8f43013bc8248a73659b92d4302d"
+      },
+      {
+        "name": "Home: phone",
+        "path": "designs/hub-drawn-pages-shared-palette/HomePhone.html",
+        "blob": "20d08b712136fb9c0ad734642c632086158086cf"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "HubScheduledDialog/Sidebar",
+        "source": null
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "HubScheduledDialog/DialogFrame",
+        "source": null
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "HubScheduledDialog/PageHeader",
+        "source": null
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Hub Home snapshot reading store",
+          "description": "Starts and refreshes the signed-in Hub Home reading and keeps the last complete snapshot for the page.",
+          "usedBy": [
+            "Home page header status chips",
+            "Home summary tiles",
+            "Needs you and Blocked lists",
+            "Reminders due list",
+            "Computers and quota tiles"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Hub Home shared source context",
+          "description": "Provides and retrieves the reactive Svelte context that shares one Hub Home reading and snapshot across the page.",
+          "usedBy": [
+            "Home page content sections"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Hub Home read API client",
+          "description": "Calls the Hub Home and linked computers read endpoints and discards responses that are no longer current.",
+          "usedBy": [
+            "Hub Home snapshot reading store",
+            "Computers tile and overloaded computer status"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Hub Home payload schema",
+          "description": "Zod schemas that validate the published Hub Home snapshot of agents, open asks, reminders, plans and runs before the page reads it.",
+          "usedBy": [
+            "Hub Home read API client",
+            "Home summary helper",
+            "Needs-you grouping helper"
+          ],
+          "repoPath": "packages/hub/src/routes/api/hub-home/homePayload.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Home summary helper",
+          "description": "Pure helper that derives the header status counts and the summary tile values (needs you, blocked, in progress, running sessions, computers, quota) from the snapshot.",
+          "usedBy": [
+            "Home page header status chips",
+            "Home summary tiles"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Needs-you grouping helper",
+          "description": "Pure helper that groups open asks into Needs you and Blocked, orders them by how long they have waited, and filters reminders that are due now.",
+          "usedBy": [
+            "Needs you and Blocked lists",
+            "Reminders due list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Needs-you row navigation",
+          "description": "Takes a clicked needs-you row to its ask's session chat or to the needs-you list.",
+          "usedBy": [
+            "Needs you and Blocked lists",
+            "Reminders due list"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Top bar status chips",
+          "description": "Top bar of the main column with the Home title and four status chips: Laptop overloaded, 3 need you, 2 reminders due, and 1 login needed. Each chip has a small icon and a text label."
+        },
+        {
+          "name": "Summary tiles",
+          "description": "Single row of six summary tiles. Needs you shows 3 with oldest waiting 40 min. Blocked shows 4 with 2 waiting on you. In progress shows 7 with 5 projects. Running sessions shows 9 on 3 computers. Computers shows 3 with 1 overloaded. Quota shows 95% with resets at 21:00. Blocked and In progress tiles include a small status icon and pill label."
+        },
+        {
+          "name": "Work lists",
+          "description": "Two-by-two grid of four list panels. Needs you has 3 open asks, Blocked has 4 open tasks, Reminders due has 2 open reminders, and Computers has 3 open computers. Each panel has a title row with a count and an Open label, followed by repeated rows. Ask and blocked rows show a title, a detail line, and a status label on the right. Reminder rows show a title, a work or project detail line, and a Due now label. Computer rows show a name, a session detail line, and a status label. Rows are clickable."
+        },
+        {
+          "name": "Page note",
+          "description": "Full-width footnote line at the bottom of the content area with an info icon and the text: Home is the dashboard: each tile opens its page. The board now lives on Tasks, reminders on Reminders and agents on Agents."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "Bounded box that wraps a group of content and gives it a visible boundary (a border or filled background). Used as the outer shell for each summary tile and each work group panel.",
+          "usedBy": [
+            "Stat card",
+            "Item list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Stat card",
+          "description": "Summary tile built on the Card frame, about 184x112. It holds a status dot label at the top (Blocked, In progress, Computers, where present), a label and value pair, and a caption line. The Quota tile shows the label Quota, the value 95%, and the caption Resets 21:00.",
+          "usedBy": [
+            "Summary tiles"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label value pair",
+          "description": "Label text stacked above a larger value line, such as Needs you over 3, Oldest waiting 40 min as its caption, Running sessions over 9, and Quota over 95%. The caption beneath it is separate text.",
+          "usedBy": [
+            "Stat card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status dot label",
+          "description": "Small row with an 8x8 dot followed by one status word, shown at the top of a stat card: Blocked, In progress, or Computers.",
+          "usedBy": [
+            "Stat card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status chip",
+          "description": "Pill-shaped chip about 32px tall in the top bar with a leading icon or dot and a short text label, such as Laptop overloaded, 3 need you, 2 reminders due, and 1 login needed.",
+          "usedBy": [
+            "Top bar status chips"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Item list",
+          "description": "Bounded group box about 568 wide that holds a group heading strip (about 40px tall) above a stack of item rows. Four instances appear: Needs you, Blocked, Reminders due, and Computers.",
+          "usedBy": [
+            "Work lists"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Group heading",
+          "description": "Strip at the top of an item list, about 40px tall, showing a group name with its count (Needs you 3, Blocked 4, Reminders due 2, Computers 3) and a text action beside it.",
+          "usedBy": [
+            "Item list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Item row",
+          "description": "Repeated row inside an item list, about 64px tall. It shows a title line and a meta line of text, plus one status badge (for example Approve the Atlas release candidate with Atlas · asked 40 min ago and Needs you).",
+          "usedBy": [
+            "Item list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small text-only pill about 24px tall, with no icon, reading Needs you, Blocked, Due now, Overloaded, or Fine.",
+          "usedBy": [
+            "Item row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Text action",
+          "description": "Text-only control with no icon, reading Open Tasks, Open Reminders, or Open Computers, placed in a group heading strip.",
+          "usedBy": [
+            "Group heading"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubHomePage",
+      "file": "artboard-0.png",
+      "sha256": "289a7e1f8ce589128fb9c54e9e1bdbf46e2d31a17a9ee4182d9969b09876634b",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "dc5d5e06c7d32385bb08f058795b84f87adc0d2c804e68c9f9ee15345240cddf",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-1.png",
+      "sha256": "01aa495a83118aed4d2840740d37a7a4c0529349c10381a0d5dcb271d20cf06a",
+      "width": 390,
+      "height": 81,
+      "x": 0,
+      "y": 763
+    },
+    {
+      "name": "Top bar status chips",
+      "file": "main-0.png",
+      "sha256": "7ec5c1679bf933c16fa2d8c8c68b2d36c07b6b0fffae706c554da3c49e2b1faf",
+      "width": 1220,
+      "height": 62,
+      "x": 220,
+      "y": 0
+    },
+    {
+      "name": "Summary tiles",
+      "file": "main-1.png",
+      "sha256": "12c204d1836da458aaf40a960063beee2b4eedba24f5c875923e3c66261cc2d2",
+      "width": 1162,
+      "height": 118,
+      "x": 249,
+      "y": 82
+    },
+    {
+      "name": "Work lists",
+      "file": "main-2.png",
+      "sha256": "d2a1c7537e245e812329cc0caad8586f3f22ad446bea9d617d5463b7ba2de383",
+      "width": 1162,
+      "height": 502,
+      "x": 249,
+      "y": 216
+    },
+    {
+      "name": "Page note",
+      "file": "main-3.png",
+      "sha256": "765a74a04ff87a8c920fc2d2fe5ef7b8014c2b49d41c726b778c517b06b11218",
+      "width": 1162,
+      "height": 24,
+      "x": 249,
+      "y": 734
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "343a93d938ecf9676670fed9cac95e66f573fc08a8438cfbf410a41028e7d56c",
+      "width": 191,
+      "height": 118,
+      "x": 249,
+      "y": 82
+    },
+    {
+      "name": "Stat card",
+      "file": "shared-1.png",
+      "sha256": "2bcb75ba23a94881b4c912bf5d4e326ae54806fbe153f7a6df01fe5b6d9503bd",
+      "width": 191,
+      "height": 118,
+      "x": 443,
+      "y": 82
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-2.png",
+      "sha256": "09f6cefacb50f24acdbd2865befb0fd5b60807551f96bda7f7c72f89eb3f7efb",
+      "width": 157,
+      "height": 64,
+      "x": 266,
+      "y": 99
+    },
+    {
+      "name": "Status dot label",
+      "file": "shared-3.png",
+      "sha256": "fb82edd5b596e4b1c7cc25024ca77eefb20f6a503f318727ff19ca59f8953cb2",
+      "width": 157,
+      "height": 26,
+      "x": 460,
+      "y": 99
+    },
+    {
+      "name": "Status chip",
+      "file": "shared-4.png",
+      "sha256": "2af1ea0a0f016b30f7ccb48cd8632d6480e26438be9952d2203ed1721c05452b",
+      "width": 168,
+      "height": 39,
+      "x": 828,
+      "y": 9
+    },
+    {
+      "name": "Item list",
+      "file": "shared-5.png",
+      "sha256": "330bf0b5f4a253c3670171a6e4eceb57d97845dc754a07bfac8bfc07c4df07f0",
+      "width": 579,
+      "height": 243,
+      "x": 249,
+      "y": 216
+    },
+    {
+      "name": "Group heading",
+      "file": "shared-6.png",
+      "sha256": "071c87083297b492f72237a78f6eb9edb1f8579dd7a1b01f511d9e3827b73f00",
+      "width": 569,
+      "height": 45,
+      "x": 254,
+      "y": 221
+    },
+    {
+      "name": "Item row",
+      "file": "shared-7.png",
+      "sha256": "55cdfb32090d94f0f2ecefa88234fd21409484eba22c0b1b600330c80b3d05d6",
+      "width": 569,
+      "height": 68,
+      "x": 254,
+      "y": 258
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-8.png",
+      "sha256": "dc79449e1f50307d613c0adfecf61c6e317f11d9f92fb8abb122047d831df704",
+      "width": 84,
+      "height": 28,
+      "x": 727,
+      "y": 280
+    },
+    {
+      "name": "Text action",
+      "file": "shared-9.png",
+      "sha256": "d3a124c9ac49bd2702375825f105bc83aed58dabb7e55a265a9c827a2452b488",
+      "width": 71,
+      "height": 24,
+      "x": 740,
+      "y": 229
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubHomePage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x896\ne2|e1|aside||||224x896\ne3|e2|div||||192x24\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|112x24\ne7|e2|nav||||192x328\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|192x40\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne17|e12|span|||Tasks|40x24\ne18|e12|span|||3|24x24\ne19|e7|div||||192x40\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|72x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x40\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|48x24\ne30|e7|div||||192x40\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|56x24\ne34|e7|div||||192x40\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|72x24\ne39|e7|div||||192x40\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|40x24\ne44|e2|div||||192x40\ne45|e44|div||||192x40\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|56x24\ne51|e1|main||||1224x896\ne52|e51|header||||1224x56\ne53|e52|h1|||Home|56x24\ne54|e52|div||||576x32\ne55|e54|div||||160x32\ne56|e55|svg||||16x16\ne59|e55|span|||Laptop overloaded|160x32\ne60|e54|div||||112x32\ne61|e60|svg||||8x8\ne63|e60|span|||3 need you|112x32\ne64|e54|div||||144x32\ne65|e64|svg||||16x16\ne68|e64|span|||2 reminders due|144x32\ne69|e54|div||||136x32\ne70|e69|svg||||16x16\ne73|e69|span|||1 login needed|136x32\ne74|e51|section||||1224x696\ne75|e74|div||||1152x112\ne76|e75|div||||184x112\ne77|e76|div|||Needs you|152x16\ne78|e76|div|||3|152x32\ne79|e76|div|||Oldest waiting 40 min|152x16\ne80|e75|div||||184x112\ne81|e80|div||||152x16\ne82|e81|svg||||8x8\ne84|e81|span|||Blocked|48x16\ne85|e80|div|||4|152x32\ne86|e80|div|||2 waiting on you|152x16\ne87|e75|div||||184x112\ne88|e87|div||||152x16\ne89|e88|svg||||8x8\ne91|e88|span|||In progress|72x16\ne92|e87|div|||7|152x32\ne93|e87|div|||5 projects|152x16\ne94|e75|div||||184x112\ne95|e94|div|||Running sessions|152x16\ne96|e94|div|||9|152x32\ne97|e94|div|||On 3 computers|152x16\ne98|e75|div||||184x112\ne99|e98|div||||152x16\ne100|e99|svg||||8x8\ne102|e99|span|||Computers|64x16\ne103|e98|div|||3|152x32\ne104|e98|div|||1 overloaded|152x16\ne105|e75|div||||184x112\ne106|e105|div|||Quota|152x16\ne107|e105|div|||95%|152x32\ne108|e105|div|||Resets 21:00|152x16\ne109|e74|div||||1152x496\ne110|e109|div||||568x232\ne111|e110|div||||568x40\ne112|e111|div|||Needs you|96x24\nt85|e112|text|||Needs you|80x16\ne113|e112|span|||3|8x16\ne114|e111|div|||Open Tasks|64x16\ne115|e110|div||||568x64\ne116|e115|div||||240x40\ne117|e116|div|||Approve the Atlas release candidate|240x16\ne118|e116|div|||Atlas · asked 40 min ago|240x16\ne119|e115|span|||Needs you|80x24\ne120|e110|div||||568x64\ne121|e120|div||||200x40\ne122|e121|div|||Pick a name for the Birch beta|200x24\ne123|e121|div|||Birch · asked 12 min ago|200x16\ne124|e120|span|||Needs you|80x24\ne125|e110|div||||568x64\ne126|e125|div||||224x40\ne127|e126|div|||Sign in to the Cedar store account|224x24\ne128|e126|div|||Cedar · asked 5 min ago|224x16\ne129|e125|span|||Needs you|80x24\ne130|e109|div||||568x232\ne131|e130|div||||568x40\ne132|e131|div|||Blocked|80x24\nt106|e132|text|||Blocked|64x16\ne133|e132|span|||4|8x16\ne134|e131|div|||Open Tasks|64x16\ne135|e130|div||||568x64\ne136|e135|div||||208x40\ne137|e136|div|||Ship the Delta importer|208x16\ne138|e136|div|||Delta · waiting on your answer above|208x16\ne139|e135|span|||Blocked|64x24\ne140|e130|div||||568x64\ne141|e140|div||||144x40\ne142|e141|div|||Publish the Birch beta|144x24\ne143|e141|div|||Birch · waiting on a name|144x16\ne144|e140|span|||Blocked|64x24\ne145|e130|div||||568x64\ne146|e145|div||||184x40\ne147|e146|div|||Renew the Cedar certificate|184x24\ne148|e146|div|||Cedar · waiting on the store login|184x16\ne149|e145|span|||Blocked|64x24\ne150|e109|div||||568x232\ne151|e150|div||||568x40\ne152|e151|div|||Reminders due|128x24\nt127|e152|text|||Reminders due|112x16\ne153|e152|span|||2|8x16\ne154|e151|div|||Open Reminders|96x16\ne155|e150|div||||568x64\ne156|e155|div||||168x40\ne157|e156|div|||Run the weekly approvals|168x16\ne158|e156|div|||Work · Atlas · Weekly|168x16\ne159|e155|span|||Due now|64x24\ne160|e150|div||||568x64\ne161|e160|div||||224x40\ne162|e161|div|||Check the Birch payment balance|224x24\ne163|e161|div|||Work · Birch · Daily|224x16\ne164|e160|span|||Due now|64x24\ne165|e109|div||||568x232\ne166|e165|div||||568x40\ne167|e166|div|||Computers|96x24\nt143|e167|text|||Computers|88x16\ne168|e167|span|||3|8x16\ne169|e166|div|||Open Computers|96x16\ne170|e165|div||||568x64\ne171|e170|div||||176x40\ne172|e171|div|||Laptop|176x16\ne173|e171|div|||4 sessions · memory almost full|176x16\ne174|e170|span|||Overloaded|80x24\ne175|e165|div||||568x64\ne176|e175|div||||72x40\ne177|e176|div|||Studio Mac|72x24\ne178|e176|div|||3 sessions|72x16\ne179|e175|span|||Fine|40x24\ne180|e165|div||||568x64\ne181|e180|div||||56x40\ne182|e181|div|||Server|56x24\ne183|e181|div|||2 sessions|56x16\ne184|e180|span|||Fine|40x24\ne185|e74|div||||1152x16\ne186|e185|span||||8x16\ne187|e185|span|||Home is the dashboard: each tile opens its page. The board now lives on Tasks, reminders on Reminders and agents on Agents.|704x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Home: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x848\\ne2|e1|header||||392x56\\ne3|e2|h1|||Home|64x32\\ne4|e2|div||||160x32\\ne5|e4|span||Sessions, 1||32x32\\ne6|e5|svg||||24x24\\ne9|e5|span|||1|16x16\\ne10|e4|span||Tasks, 3||32x32\\ne11|e10|svg||||24x24\\ne15|e10|span|||3|16x16\\ne16|e4|span||Reminders, 2||32x32\\ne17|e16|svg||||24x24\\ne20|e16|span|||2|16x16\\ne21|e4|span||Sign in, 1||32x32\\ne22|e21|svg||||24x24\\ne25|e21|span|||1|16x16\\ne26|e1|main||||392x704\\ne27|e26|section||Summary||360x352\\ne28|e27|article||||176x112\\ne29|e28|div|||Needs you|136x16\\ne30|e28|div|||3|136x32\\ne31|e28|div|||Oldest waiting 40 min|136x16\\ne32|e27|article||||176x112\\ne33|e32|div|||Blocked|136x16\\nt24|e33|text|||Blocked|56x16\\ne34|e33|svg||||8x8\\ne36|e32|div|||4|136x32\\ne37|e32|div|||2 waiting on you|136x16\\ne38|e27|article||||176x120\\ne39|e38|div|||In progress|136x16\\nt30|e39|text|||In progress|88x16\\ne40|e39|svg||||8x8\\ne42|e38|div|||7|136x32\\ne43|e38|div|||5 projects|136x16\\ne44|e27|article||||176x120\\ne45|e44|div|||Running sessions|136x16\\ne46|e44|div|||9|136x32\\ne47|e44|div|||On 3 computers|136x16\\ne48|e27|article||||176x120\\ne49|e48|div|||Computers|136x16\\nt40|e49|text|||Computers|80x16\\ne50|e49|svg||||8x8\\ne52|e48|div|||3|136x32\\ne53|e48|div|||1 overloaded|136x16\\ne54|e27|article||||176x120\\ne55|e54|div|||Quota|136x16\\ne56|e54|div|||95%|136x32\\ne57|e54|div|||Resets 21:00|136x16\\ne58|e26|section||Needs you||360x296\\ne59|e58|div||||360x40\\ne60|e59|div|||Needs you|112x16\\nt51|e60|text|||Needs you|96x16\\ne61|e60|span|||3|8x16\\ne62|e59|span|||Open Tasks|72x16\\ne63|e58|div||||360x88\\ne64|e63|div||||224x64\\ne65|e64|div|||Approve the Atlas release candidate|224x40\\ne66|e64|div|||Atlas · asked 40 min ago|224x16\\ne67|e63|span|||Needs you|88x24\\ne68|e58|div||||360x88\\ne69|e68|div||||224x64\\ne70|e69|div|||Pick a name for the Birch beta|224x40\\ne71|e69|div|||Birch · asked 12 min ago|224x16\\ne72|e68|span|||Needs you|88x24\\ne73|e58|div||||360x88\\ne74|e73|div||||224x56\\ne75|e74|div|||Sign in to the Cedar store account|224x40\\ne76|e74|div|||Cedar · asked 5 min ago|224x16\\ne77|e73|span|||Needs you|88x24\\ne78|e1|nav||Primary||392x80\\ne79|e78|div||||80x40\\ne80|e79|span||||24x24\\ne81|e80|svg||||24x24\\ne84|e79|span|||Home|40x16\\ne85|e78|div||||80x40\\ne86|e85|span||||24x24\\ne87|e86|svg||||24x24\\ne91|e86|span|||3|16x16\\ne92|e85|span|||Tasks|32x16\\ne93|e78|div||||80x40\\ne94|e93|span||||24x24\\ne95|e94|svg||||24x24\\ne98|e94|span|||2|16x16\\ne99|e93|span|||Reminders|72x16\\ne100|e78|div||||80x40\\ne101|e100|span||||24x24\\ne102|e101|svg||||24x24\\ne108|e100|span|||Agents|48x16\\ne109|e78|div||||80x40\\ne110|e109|span||||24x24\\ne111|e110|svg||||24x24\\ne115|e109|span|||More|32x16\"}]\nPage sections [\"HubHomePage\",\"Sidebar\",\"Phone tab bar\",\"Top bar status chips\",\"Summary tiles\",\"Work lists\",\"Page note\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0073749,
+    "minutes": 1.00737007135,
+    "usage": {
+      "input_tokens": 6429,
+      "output_tokens": 13464,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Card frame",
+        "description": "Bounded box that wraps a group of content and gives it a visible boundary (a border or filled background). Used as the outer shell for each summary tile and each work group panel.",
+        "usedBy": [
+          "Stat card",
+          "Item list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Stat card",
+        "description": "Summary tile built on the Card frame, about 184x112. It holds a status dot label at the top (Blocked, In progress, Computers, where present), a label and value pair, and a caption line. The Quota tile shows the label Quota, the value 95%, and the caption Resets 21:00.",
+        "usedBy": [
+          "Summary tiles"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Label value pair",
+        "description": "Label text stacked above a larger value line, such as Needs you over 3, Oldest waiting 40 min as its caption, Running sessions over 9, and Quota over 95%. The caption beneath it is separate text.",
+        "usedBy": [
+          "Stat card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Status dot label",
+        "description": "Small row with an 8x8 dot followed by one status word, shown at the top of a stat card: Blocked, In progress, or Computers.",
+        "usedBy": [
+          "Stat card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Status chip",
+        "description": "Pill-shaped chip about 32px tall in the top bar with a leading icon or dot and a short text label, such as Laptop overloaded, 3 need you, 2 reminders due, and 1 login needed.",
+        "usedBy": [
+          "Top bar status chips"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Item list",
+        "description": "Bounded group box about 568 wide that holds a group heading strip (about 40px tall) above a stack of item rows. Four instances appear: Needs you, Blocked, Reminders due, and Computers.",
+        "usedBy": [
+          "Work lists"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Group heading",
+        "description": "Strip at the top of an item list, about 40px tall, showing a group name with its count (Needs you 3, Blocked 4, Reminders due 2, Computers 3) and a text action beside it.",
+        "usedBy": [
+          "Item list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Item row",
+        "description": "Repeated row inside an item list, about 64px tall. It shows a title line and a meta line of text, plus one status badge (for example Approve the Atlas release candidate with Atlas · asked 40 min ago and Needs you).",
+        "usedBy": [
+          "Item list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Status badge",
+        "description": "Small text-only pill about 24px tall, with no icon, reading Needs you, Blocked, Due now, Overloaded, or Fine.",
+        "usedBy": [
+          "Item row"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Text action",
+        "description": "Text-only control with no icon, reading Open Tasks, Open Reminders, or Open Computers, placed in a group heading strip.",
+        "usedBy": [
+          "Group heading"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

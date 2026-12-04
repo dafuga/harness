@@ -1,0 +1,1481 @@
+[
+  {
+    "id": "e190",
+    "parent": "-",
+    "tag": "section",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x960",
+    "rect": {
+      "x": 920,
+      "y": 0,
+      "width": 520,
+      "height": 960
+    }
+  },
+  {
+    "id": "e191",
+    "parent": "e190",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x88",
+    "rect": {
+      "x": 921,
+      "y": 0,
+      "width": 519,
+      "height": 89
+    }
+  },
+  {
+    "id": "e192",
+    "parent": "e191",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x48",
+    "rect": {
+      "x": 945,
+      "y": 22,
+      "width": 164,
+      "height": 48
+    }
+  },
+  {
+    "id": "e193",
+    "parent": "e192",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Scheduled tasks",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x24",
+    "rect": {
+      "x": 945,
+      "y": 22,
+      "width": 164,
+      "height": 26
+    }
+  },
+  {
+    "id": "e194",
+    "parent": "e192",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "6 upcoming · 5 routines",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x16",
+    "rect": {
+      "x": 945,
+      "y": 51,
+      "width": 164,
+      "height": 19
+    }
+  },
+  {
+    "id": "e195",
+    "parent": "e191",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "144x32",
+    "rect": {
+      "x": 1271,
+      "y": 22,
+      "width": 145,
+      "height": 34
+    }
+  },
+  {
+    "id": "e196",
+    "parent": "e195",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Schedule",
+    "painted": true,
+    "trimmed": false,
+    "size": "104x32",
+    "rect": {
+      "x": 1271,
+      "y": 22,
+      "width": 103,
+      "height": 34
+    }
+  },
+  {
+    "id": "e197",
+    "parent": "e195",
+    "tag": "button",
+    "role": "",
+    "label": "Close",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 1382,
+      "y": 22,
+      "width": 34,
+      "height": 34
+    }
+  },
+  {
+    "id": "e198",
+    "parent": "e197",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1392,
+      "y": 32,
+      "width": 14,
+      "height": 14
+    }
+  },
+  {
+    "id": "e200",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x72",
+    "rect": {
+      "x": 921,
+      "y": 88,
+      "width": 519,
+      "height": 68
+    }
+  },
+  {
+    "id": "e201",
+    "parent": "e200",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "All",
+    "painted": true,
+    "trimmed": false,
+    "size": "72x32",
+    "rect": {
+      "x": 945,
+      "y": 104,
+      "width": 73,
+      "height": 35
+    }
+  },
+  {
+    "parent": "e201",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "All",
+    "trimmed": false,
+    "id": "t11",
+    "size": "16x16",
+    "rect": {
+      "x": 958,
+      "y": 113,
+      "width": 19,
+      "height": 16
+    }
+  },
+  {
+    "id": "e202",
+    "parent": "e201",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "6",
+    "painted": true,
+    "trimmed": false,
+    "size": "24x24",
+    "rect": {
+      "x": 984,
+      "y": 111,
+      "width": 23,
+      "height": 21
+    }
+  },
+  {
+    "id": "e203",
+    "parent": "e200",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Routines",
+    "painted": true,
+    "trimmed": false,
+    "size": "112x32",
+    "rect": {
+      "x": 1025,
+      "y": 104,
+      "width": 112,
+      "height": 35
+    }
+  },
+  {
+    "parent": "e203",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Routines",
+    "trimmed": false,
+    "id": "t14",
+    "size": "56x16",
+    "rect": {
+      "x": 1038,
+      "y": 113,
+      "width": 58,
+      "height": 16
+    }
+  },
+  {
+    "id": "e204",
+    "parent": "e203",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "5",
+    "painted": true,
+    "trimmed": false,
+    "size": "24x24",
+    "rect": {
+      "x": 1103,
+      "y": 111,
+      "width": 23,
+      "height": 21
+    }
+  },
+  {
+    "id": "e205",
+    "parent": "e200",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "One-off",
+    "painted": true,
+    "trimmed": false,
+    "size": "104x32",
+    "rect": {
+      "x": 1144,
+      "y": 104,
+      "width": 103,
+      "height": 35
+    }
+  },
+  {
+    "parent": "e205",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "One-off",
+    "trimmed": false,
+    "id": "t17",
+    "size": "48x16",
+    "rect": {
+      "x": 1157,
+      "y": 113,
+      "width": 49,
+      "height": 16
+    }
+  },
+  {
+    "id": "e206",
+    "parent": "e205",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "1",
+    "painted": true,
+    "trimmed": false,
+    "size": "24x24",
+    "rect": {
+      "x": 1213,
+      "y": 111,
+      "width": 23,
+      "height": 21
+    }
+  },
+  {
+    "id": "e207",
+    "parent": "e200",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Paused",
+    "painted": true,
+    "trimmed": false,
+    "size": "104x32",
+    "rect": {
+      "x": 1254,
+      "y": 104,
+      "width": 102,
+      "height": 35
+    }
+  },
+  {
+    "parent": "e207",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Paused",
+    "trimmed": false,
+    "id": "t20",
+    "size": "48x16",
+    "rect": {
+      "x": 1267,
+      "y": 113,
+      "width": 48,
+      "height": 16
+    }
+  },
+  {
+    "id": "e208",
+    "parent": "e207",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "1",
+    "painted": true,
+    "trimmed": false,
+    "size": "24x24",
+    "rect": {
+      "x": 1322,
+      "y": 111,
+      "width": 23,
+      "height": 21
+    }
+  },
+  {
+    "id": "e209",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x808",
+    "rect": {
+      "x": 921,
+      "y": 155,
+      "width": 519,
+      "height": 805
+    }
+  },
+  {
+    "id": "e210",
+    "parent": "e209",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x80",
+    "rect": {
+      "x": 945,
+      "y": 175,
+      "width": 471,
+      "height": 83
+    }
+  },
+  {
+    "id": "e211",
+    "parent": "e210",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "TODAY",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x16",
+    "rect": {
+      "x": 945,
+      "y": 175,
+      "width": 471,
+      "height": 16
+    }
+  },
+  {
+    "id": "e212",
+    "parent": "e210",
+    "tag": "ul",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 198,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e213",
+    "parent": "e212",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 198,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e214",
+    "parent": "e213",
+    "tag": "button",
+    "role": "",
+    "label": "Nightly tracker backup",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 198,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e215",
+    "parent": "e214",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "23:00",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 960,
+      "y": 220,
+      "width": 48,
+      "height": 17
+    }
+  },
+  {
+    "id": "e216",
+    "parent": "e214",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x32",
+    "rect": {
+      "x": 1022,
+      "y": 211,
+      "width": 315,
+      "height": 34
+    }
+  },
+  {
+    "id": "e217",
+    "parent": "e216",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Nightly tracker backup",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x16",
+    "rect": {
+      "x": 1022,
+      "y": 211,
+      "width": 315,
+      "height": 17
+    }
+  },
+  {
+    "id": "e218",
+    "parent": "e216",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Tracker keeper · the box",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x16",
+    "rect": {
+      "x": 1022,
+      "y": 230,
+      "width": 315,
+      "height": 15
+    }
+  },
+  {
+    "id": "e219",
+    "parent": "e214",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Daily",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 1350,
+      "y": 221,
+      "width": 51,
+      "height": 15
+    }
+  },
+  {
+    "parent": "e219",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Daily",
+    "trimmed": false,
+    "id": "t33",
+    "size": "32x16",
+    "rect": {
+      "x": 1370,
+      "y": 221,
+      "width": 31,
+      "height": 15
+    }
+  },
+  {
+    "id": "e220",
+    "parent": "e219",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1350,
+      "y": 221,
+      "width": 15,
+      "height": 15
+    }
+  },
+  {
+    "id": "e222",
+    "parent": "e209",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x152",
+    "rect": {
+      "x": 945,
+      "y": 273,
+      "width": 471,
+      "height": 151
+    }
+  },
+  {
+    "id": "e223",
+    "parent": "e222",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "TOMORROW",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x16",
+    "rect": {
+      "x": 945,
+      "y": 273,
+      "width": 471,
+      "height": 17
+    }
+  },
+  {
+    "id": "e224",
+    "parent": "e222",
+    "tag": "ul",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x128",
+    "rect": {
+      "x": 945,
+      "y": 297,
+      "width": 471,
+      "height": 127
+    }
+  },
+  {
+    "id": "e225",
+    "parent": "e224",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 297,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e226",
+    "parent": "e225",
+    "tag": "button",
+    "role": "",
+    "label": "Morning brief for Daniel",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 297,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e227",
+    "parent": "e226",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "07:30",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 960,
+      "y": 318,
+      "width": 48,
+      "height": 17
+    }
+  },
+  {
+    "id": "e228",
+    "parent": "e226",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "288x32",
+    "rect": {
+      "x": 1022,
+      "y": 310,
+      "width": 285,
+      "height": 34
+    }
+  },
+  {
+    "id": "e229",
+    "parent": "e228",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Morning brief for Daniel",
+    "painted": false,
+    "trimmed": false,
+    "size": "288x16",
+    "rect": {
+      "x": 1022,
+      "y": 310,
+      "width": 285,
+      "height": 17
+    }
+  },
+  {
+    "id": "e230",
+    "parent": "e228",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Chief of Staff · primary Mac",
+    "painted": false,
+    "trimmed": false,
+    "size": "288x16",
+    "rect": {
+      "x": 1022,
+      "y": 329,
+      "width": 285,
+      "height": 15
+    }
+  },
+  {
+    "id": "e231",
+    "parent": "e226",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Every day",
+    "painted": false,
+    "trimmed": false,
+    "size": "80x16",
+    "rect": {
+      "x": 1321,
+      "y": 319,
+      "width": 80,
+      "height": 15
+    }
+  },
+  {
+    "parent": "e231",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Every day",
+    "trimmed": false,
+    "id": "t45",
+    "size": "64x16",
+    "rect": {
+      "x": 1341,
+      "y": 319,
+      "width": 60,
+      "height": 15
+    }
+  },
+  {
+    "id": "e232",
+    "parent": "e231",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1321,
+      "y": 319,
+      "width": 14,
+      "height": 15
+    }
+  },
+  {
+    "id": "e234",
+    "parent": "e224",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 364,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e235",
+    "parent": "e234",
+    "tag": "button",
+    "role": "",
+    "label": "Nudge production call test",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 364,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e236",
+    "parent": "e235",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "09:00",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 960,
+      "y": 385,
+      "width": 48,
+      "height": 17
+    }
+  },
+  {
+    "id": "e237",
+    "parent": "e235",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "320x32",
+    "rect": {
+      "x": 1022,
+      "y": 377,
+      "width": 321,
+      "height": 34
+    }
+  },
+  {
+    "id": "e238",
+    "parent": "e237",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Nudge production call test",
+    "painted": false,
+    "trimmed": false,
+    "size": "320x16",
+    "rect": {
+      "x": 1022,
+      "y": 377,
+      "width": 321,
+      "height": 17
+    }
+  },
+  {
+    "id": "e239",
+    "parent": "e237",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Grok Bot · the box",
+    "painted": false,
+    "trimmed": false,
+    "size": "320x16",
+    "rect": {
+      "x": 1022,
+      "y": 396,
+      "width": 321,
+      "height": 15
+    }
+  },
+  {
+    "id": "e240",
+    "parent": "e235",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "One-off",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 1356,
+      "y": 386,
+      "width": 45,
+      "height": 15
+    }
+  },
+  {
+    "id": "e241",
+    "parent": "e209",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x152",
+    "rect": {
+      "x": 945,
+      "y": 439,
+      "width": 471,
+      "height": 150
+    }
+  },
+  {
+    "id": "e242",
+    "parent": "e241",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "MON 23 NOV",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x16",
+    "rect": {
+      "x": 945,
+      "y": 439,
+      "width": 471,
+      "height": 16
+    }
+  },
+  {
+    "id": "e243",
+    "parent": "e241",
+    "tag": "ul",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x128",
+    "rect": {
+      "x": 945,
+      "y": 462,
+      "width": 471,
+      "height": 127
+    }
+  },
+  {
+    "id": "e244",
+    "parent": "e243",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 462,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e245",
+    "parent": "e244",
+    "tag": "button",
+    "role": "",
+    "label": "Dependency update sweep",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 462,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e246",
+    "parent": "e245",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "10:00",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 960,
+      "y": 484,
+      "width": 48,
+      "height": 17
+    }
+  },
+  {
+    "id": "e247",
+    "parent": "e245",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "304x32",
+    "rect": {
+      "x": 1022,
+      "y": 475,
+      "width": 302,
+      "height": 34
+    }
+  },
+  {
+    "id": "e248",
+    "parent": "e247",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Dependency update sweep",
+    "painted": false,
+    "trimmed": false,
+    "size": "304x16",
+    "rect": {
+      "x": 1022,
+      "y": 475,
+      "width": 302,
+      "height": 17
+    }
+  },
+  {
+    "id": "e249",
+    "parent": "e247",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Harness builder · MB2",
+    "painted": false,
+    "trimmed": false,
+    "size": "304x16",
+    "rect": {
+      "x": 1022,
+      "y": 494,
+      "width": 302,
+      "height": 15
+    }
+  },
+  {
+    "id": "e250",
+    "parent": "e245",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Weekly",
+    "painted": false,
+    "trimmed": false,
+    "size": "64x16",
+    "rect": {
+      "x": 1337,
+      "y": 485,
+      "width": 64,
+      "height": 15
+    }
+  },
+  {
+    "parent": "e250",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Weekly",
+    "trimmed": false,
+    "id": "t64",
+    "size": "48x16",
+    "rect": {
+      "x": 1357,
+      "y": 485,
+      "width": 44,
+      "height": 15
+    }
+  },
+  {
+    "id": "e251",
+    "parent": "e250",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1337,
+      "y": 485,
+      "width": 15,
+      "height": 15
+    }
+  },
+  {
+    "id": "e253",
+    "parent": "e243",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 529,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e254",
+    "parent": "e253",
+    "tag": "button",
+    "role": "",
+    "label": "Weekly cost report",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 529,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e255",
+    "parent": "e254",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "12:00",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 960,
+      "y": 551,
+      "width": 48,
+      "height": 17
+    }
+  },
+  {
+    "id": "e256",
+    "parent": "e254",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "304x32",
+    "rect": {
+      "x": 1022,
+      "y": 542,
+      "width": 302,
+      "height": 34
+    }
+  },
+  {
+    "id": "e257",
+    "parent": "e256",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Weekly cost report",
+    "painted": false,
+    "trimmed": false,
+    "size": "304x16",
+    "rect": {
+      "x": 1022,
+      "y": 542,
+      "width": 302,
+      "height": 17
+    }
+  },
+  {
+    "id": "e258",
+    "parent": "e256",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Chief of Staff · primary Mac",
+    "painted": false,
+    "trimmed": false,
+    "size": "304x16",
+    "rect": {
+      "x": 1022,
+      "y": 561,
+      "width": 302,
+      "height": 15
+    }
+  },
+  {
+    "id": "e259",
+    "parent": "e254",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Weekly",
+    "painted": false,
+    "trimmed": false,
+    "size": "64x16",
+    "rect": {
+      "x": 1337,
+      "y": 552,
+      "width": 64,
+      "height": 15
+    }
+  },
+  {
+    "parent": "e259",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Weekly",
+    "trimmed": false,
+    "id": "t73",
+    "size": "48x16",
+    "rect": {
+      "x": 1357,
+      "y": 552,
+      "width": 44,
+      "height": 15
+    }
+  },
+  {
+    "id": "e260",
+    "parent": "e259",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1337,
+      "y": 552,
+      "width": 15,
+      "height": 15
+    }
+  },
+  {
+    "id": "e262",
+    "parent": "e209",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x80",
+    "rect": {
+      "x": 945,
+      "y": 604,
+      "width": 471,
+      "height": 83
+    }
+  },
+  {
+    "id": "e263",
+    "parent": "e262",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "TUE 1 DEC",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x16",
+    "rect": {
+      "x": 945,
+      "y": 604,
+      "width": 471,
+      "height": 16
+    }
+  },
+  {
+    "id": "e264",
+    "parent": "e262",
+    "tag": "ul",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 627,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e265",
+    "parent": "e264",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 627,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e266",
+    "parent": "e265",
+    "tag": "button",
+    "role": "",
+    "label": "Rotate service tokens reminder",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x64",
+    "rect": {
+      "x": 945,
+      "y": 627,
+      "width": 471,
+      "height": 60
+    }
+  },
+  {
+    "id": "e267",
+    "parent": "e266",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "09:00",
+    "painted": false,
+    "trimmed": false,
+    "size": "48x16",
+    "rect": {
+      "x": 960,
+      "y": 649,
+      "width": 48,
+      "height": 17
+    }
+  },
+  {
+    "id": "e268",
+    "parent": "e266",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "280x32",
+    "rect": {
+      "x": 1022,
+      "y": 640,
+      "width": 279,
+      "height": 34
+    }
+  },
+  {
+    "id": "e269",
+    "parent": "e268",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Rotate service tokens reminder",
+    "painted": false,
+    "trimmed": false,
+    "size": "280x16",
+    "rect": {
+      "x": 1022,
+      "y": 640,
+      "width": 279,
+      "height": 17
+    }
+  },
+  {
+    "id": "e270",
+    "parent": "e268",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Chief of Staff · primary Mac",
+    "painted": false,
+    "trimmed": false,
+    "size": "280x16",
+    "rect": {
+      "x": 1022,
+      "y": 659,
+      "width": 279,
+      "height": 15
+    }
+  },
+  {
+    "id": "e271",
+    "parent": "e266",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Paused",
+    "painted": true,
+    "trimmed": false,
+    "size": "88x24",
+    "rect": {
+      "x": 1314,
+      "y": 645,
+      "width": 87,
+      "height": 25
+    }
+  },
+  {
+    "parent": "e271",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Paused",
+    "trimmed": false,
+    "id": "t85",
+    "size": "88x24",
+    "rect": {
+      "x": 1314,
+      "y": 645,
+      "width": 87,
+      "height": 25
+    }
+  },
+  {
+    "id": "e272",
+    "parent": "e271",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1324,
+      "y": 651,
+      "width": 13,
+      "height": 13
+    }
+  }
+]

@@ -1,0 +1,1307 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubScheduledDialog",
+    "designRevision": "83e6142ed39e74be327c684959a3299e9330cbd5",
+    "approvalItem": "PROVISIONAL-sbk6ze-shared-palette",
+    "imageFolder": "output/build-plans/HubScheduledDialog/run-FQPcvW",
+    "pictures": [
+      {
+        "name": "HubScheduledDialog",
+        "file": "artboard-0.png",
+        "sha256": "dd57f6e18d6f25848a4e81ef4e758773ce004514780f3c280ac2b0da752da2ba",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "7850aa9911dd09fa2b061313af357c2b6c45eee22db13e23e4a2ecabb1e98b80",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "daa40bc643d58700af3995243632c0e85c798ba6fa7cf158573313899ab81a61",
+        "width": 520,
+        "height": 960,
+        "x": 920,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "3535be8bd0a17aff2a18443d595dec27bcd9e885e50198cedf54eef2356984e6",
+        "width": 519,
+        "height": 93,
+        "x": 921,
+        "y": 0
+      },
+      {
+        "name": "Filter chips",
+        "file": "main-0.png",
+        "sha256": "95710d0725284b684072fd51530b4bf1001118e7acf1c8047cdb39c3396a4c37",
+        "width": 519,
+        "height": 76,
+        "x": 921,
+        "y": 84
+      },
+      {
+        "name": "Day groups",
+        "file": "main-1.png",
+        "sha256": "7bdfad3eb846c117026f48f4863c42682fd683b371c488f51a44e708b12cd296",
+        "width": 519,
+        "height": 809,
+        "x": 921,
+        "y": 151
+      },
+      {
+        "name": "Schedule button",
+        "file": "shared-0.png",
+        "sha256": "90ea14b45f211e75e3dfbf8917496850307de1f93f45684baeea561e8e6a6b73",
+        "width": 111,
+        "height": 42,
+        "x": 1267,
+        "y": 18
+      },
+      {
+        "name": "Close icon button",
+        "file": "shared-1.png",
+        "sha256": "b52721c913130602267a5b6e6be03e29e2792b38118fe7c572b8c3728420f968",
+        "width": 42,
+        "height": 42,
+        "x": 1378,
+        "y": 18
+      },
+      {
+        "name": "Filter chip",
+        "file": "shared-2.png",
+        "sha256": "8f3456a35eec71296bb42da70e7dda0bc46cf62ef3ca82223fd8299c0621b831",
+        "width": 81,
+        "height": 43,
+        "x": 941,
+        "y": 100
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-3.png",
+        "sha256": "375de22574b81a939b2c4d1110b1aa35c522aea98d975270f0e94b64bd6c995f",
+        "width": 479,
+        "height": 24,
+        "x": 941,
+        "y": 171
+      },
+      {
+        "name": "Task list",
+        "file": "shared-4.png",
+        "sha256": "2e02d254a0a0c74be8ec2e64fafb42793c7b74189aaf94dc38e4df3da67d018f",
+        "width": 479,
+        "height": 135,
+        "x": 941,
+        "y": 293
+      },
+      {
+        "name": "Task list row",
+        "file": "shared-5.png",
+        "sha256": "1f510eec1b0b49cf73b01f18813be14b9fe074b876241228803322f043a319f8",
+        "width": 479,
+        "height": 68,
+        "x": 941,
+        "y": 293
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-6.png",
+        "sha256": "02e30f666d3a46b8dfdd9dbe28b66ec25faaada145cc428c2689522b880f9781",
+        "width": 479,
+        "height": 68,
+        "x": 941,
+        "y": 194
+      },
+      {
+        "name": "Scheduled task card",
+        "file": "shared-7.png",
+        "sha256": "810eda39989b321d1e4638ebe7e435ffaa58d92a5b1176ce047ad30805f1df93",
+        "width": 479,
+        "height": 68,
+        "x": 941,
+        "y": 360
+      },
+      {
+        "name": "Frequency tag",
+        "file": "shared-8.png",
+        "sha256": "36224ea92fa2d578f7164e9b872e05a2a6d8399ad32cd5167fb0e86c22103049",
+        "width": 59,
+        "height": 23,
+        "x": 1346,
+        "y": 217
+      },
+      {
+        "name": "Paused status badge",
+        "file": "shared-9.png",
+        "sha256": "a08d5b18809bd20bd4e620a8e40796f0be8c6ad95032d3bbc44ac919f8f4fa1c",
+        "width": 95,
+        "height": 33,
+        "x": 1310,
+        "y": 641
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0029992,
+          "minutes": 0.3325045758166667,
+          "usage": {
+            "input_tokens": 8357,
+            "output_tokens": 4327,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0013838000000000001,
+          "minutes": 0.1391888936,
+          "usage": {
+            "input_tokens": 5578,
+            "output_tokens": 1652,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0038838,
+          "minutes": 0.49597334615,
+          "usage": {
+            "input_tokens": 5273,
+            "output_tokens": 6713,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0015997,
+          "minutes": 0.17864630863333344,
+          "usage": {
+            "input_tokens": 4502,
+            "output_tokens": 2299,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.000616,
+          "minutes": 0.09097262756666678,
+          "usage": {
+            "input_tokens": 2740,
+            "output_tokens": 684,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.000735,
+          "minutes": 0.09162620478333314,
+          "usage": {
+            "input_tokens": 2965,
+            "output_tokens": 877,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010322,
+          "minutes": 0.10742973696666668,
+          "usage": {
+            "input_tokens": 4587,
+            "output_tokens": 1147,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0017681,
+          "minutes": 0.23712572580000002,
+          "usage": {
+            "input_tokens": 3826,
+            "output_tokens": 2771,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007883,
+          "minutes": 0.10031923615000002,
+          "usage": {
+            "input_tokens": 2868,
+            "output_tokens": 1003,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 1.7737866554666668,
+      "costUsd": 0.0148061,
+      "artboard": "designs/hub-scheduled-dialog-shared-palette/Desktop.html",
+      "artboardBlob": "11a0dd0f599c9549db3f02d79ec6538d76704bc1"
+    },
+    "main": [
+      {
+        "name": "HubScheduledDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Filter chips",
+        "description": "Top row of four toggle buttons for filtering the list: All (6), Routines (5), One-off (1), and Paused (1). Each chip shows its label and a count. Sits in the 520x72 bar directly under the dialog header.",
+        "usedBy": [
+          "HubScheduledDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Day groups",
+        "description": "Stacked list of four day sections under the chips, each with an uppercase heading and a list of scheduled task buttons. Each button shows a time, the task title, a subtitle line, and a recurrence label with an icon. The groups are: TODAY (Nightly tracker backup at 23:00, Daily), TOMORROW (Morning brief for Daniel at 07:30, Every day; Nudge production call test at 09:00, One-off), MON 23 NOV (Dependency update sweep at 10:00, Weekly; Weekly cost report at 12:00, Weekly), and TUE 1 DEC (Rotate service tokens reminder at 09:00, Paused).",
+        "usedBy": [
+          "HubScheduledDialog"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Schedule button",
+        "description": "Button with the visible text \"Schedule\" in the dialog header, about 104x32. It is the only text-labeled action in that header.",
+        "usedBy": [
+          "HubScheduledDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only button with the accessible label \"Close\" that wraps a 16x16 svg glyph, about 32x32, in the dialog header.",
+        "usedBy": [
+          "HubScheduledDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Filter chip",
+        "description": "Button chip showing a text label followed by a count span: All (6), Routines (5), One-off (1), Paused (1). Sized from about 72x32 to 112x32.",
+        "usedBy": [
+          "Filter chips"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "h3 heading that names a day group: TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC. About 472x16.",
+        "usedBy": [
+          "Day groups"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Task list",
+        "description": "Unordered list (ul) of scheduled task items inside one day group. Shown with one item (472x64) for TODAY and two items (472x128) for the other days.",
+        "usedBy": [
+          "Day groups"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Task list row",
+        "description": "List item (li) that holds one scheduled task card. Each item is about 472x64.",
+        "usedBy": [
+          "Task list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Box element that wraps the content of one scheduled task as a single button, sized 472x64. It is the generic container that the task card is built from.",
+        "usedBy": [
+          "Scheduled task card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Scheduled task card",
+        "description": "Specific card built from the card frame. It shows a time (for example 23:00), a title (for example Nightly tracker backup), a subtitle (for example Tracker keeper · the box), and either a frequency tag or a paused status badge.",
+        "usedBy": [
+          "Task list row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Frequency tag",
+        "description": "Small span with a 16x16 icon and a text label such as Daily, Every day, Weekly, or One-off. Sized from about 48x16 to 80x16 for the text.",
+        "usedBy": [
+          "Scheduled task card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Paused status badge",
+        "description": "Span with a 16x16 icon and the text \"Paused\", about 88x24. It marks a scheduled task that is paused.",
+        "usedBy": [
+          "Scheduled task card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Scheduled tasks store",
+        "description": "Shared reactive reading of Hub Home that supplies the scheduled tasks snapshot and live updates to the dialog.",
+        "usedBy": [
+          "HubScheduledDialog",
+          "Day groups",
+          "Filter chips"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Scheduled tasks API client",
+        "description": "Reads the authenticated Hub Home projection that carries the account's routines, one-off tasks and paused tasks.",
+        "usedBy": [
+          "Scheduled tasks store"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Scheduled task payload schema",
+        "description": "Zod schema for scheduled task entries in the Hub Home payload, covering time, recurrence label, paused state and subtitle.",
+        "usedBy": [
+          "Scheduled tasks API client"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-home/homePayload.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Day-grouping helper",
+        "description": "Pure helper that sorts scheduled tasks by time and groups them under Today, Tomorrow and calendar-date headings.",
+        "usedBy": [
+          "Day groups",
+          "Scheduled tasks store"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/builtRemindersView.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Schedule filter helper",
+        "description": "Pure helper that filters tasks by All, Routines, One-off or Paused and computes the count shown on each filter chip.",
+        "usedBy": [
+          "Filter chips",
+          "Day groups"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Filter state controller",
+        "description": "Holds the currently selected filter chip and resets it when the dialog reopens.",
+        "usedBy": [
+          "Filter chips",
+          "HubScheduledDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Create-schedule action",
+        "description": "Starts creating a new scheduled task from the Schedule button and refreshes the store on success.",
+        "usedBy": [
+          "Schedule button",
+          "Scheduled tasks store"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Dialog open/close controller",
+        "description": "Owns the open state of the scheduled tasks dialog and the Close action that dismisses it.",
+        "usedBy": [
+          "HubScheduledDialog",
+          "Close button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubScheduledDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "HubHomePage/Sidebar",
+        "source": null,
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-scheduled-dialog-shared-palette/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubScheduledDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "source": null,
+        "elementId": "e190",
+        "rect": {
+          "x": 920,
+          "y": 0,
+          "width": 520,
+          "height": 960
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-scheduled-dialog-shared-palette/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 920,
+          "y": 89,
+          "width": 520,
+          "height": 871
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubScheduledDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "source": null,
+        "elementId": "e191",
+        "rect": {
+          "x": 921,
+          "y": 0,
+          "width": 519,
+          "height": 89
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-scheduled-dialog-shared-palette/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubScheduledDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full screenshot shows the whole dialog: header, chips, day groups and the underlying page. Nothing of the dialog is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dd57f6e18d6f25848a4e81ef4e758773ce004514780f3c280ac2b0da752da2ba",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "7850aa9911dd09fa2b061313af357c2b6c45eee22db13e23e4a2ecabb1e98b80"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e190"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+        "sha256": "daa40bc643d58700af3995243632c0e85c798ba6fa7cf158573313899ab81a61"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e191"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e191.",
+        "sha256": "3535be8bd0a17aff2a18443d595dec27bcd9e885e50198cedf54eef2356984e6"
+      },
+      {
+        "name": "Filter chips",
+        "image": "main-0.png",
+        "elementIds": [
+          "e200"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all four chips (All 6, Routines 5, One-off 1, Paused 1) with complete borders and no content beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "95710d0725284b684072fd51530b4bf1001118e7acf1c8047cdb39c3396a4c37",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Day groups",
+        "image": "main-1.png",
+        "elementIds": [
+          "e209"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all four day headings (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC) with every task button and its time, title, subtitle and recurrence label.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7bdfad3eb846c117026f48f4863c42682fd683b371c488f51a44e708b12cd296",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Schedule button",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e196"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the whole Schedule button with its full rounded border and label, and no other header content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "90ea14b45f211e75e3dfbf8917496850307de1f93f45684baeea561e8e6a6b73",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Close icon button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e197"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete rounded button outline around the X glyph, with nothing else beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b52721c913130602267a5b6e6be03e29e2792b38118fe7c572b8c3728420f968",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter chip",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e201"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole pill chip with its border and the 'All' label and '6' count, all within the chip edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8f3456a35eec71296bb42da70e7dda0bc46cf62ef3ca82223fd8299c0621b831",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e211"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows only the 'TODAY' heading, fully visible with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "375de22574b81a939b2c4d1110b1aa35c522aea98d975270f0e94b64bd6c995f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Task list",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e224"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Shows both task items (Morning brief and Nudge production call test) in full, with both card borders visible. Matches the two-item day group.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2e02d254a0a0c74be8ec2e64fafb42793c7b74189aaf94dc38e4df3da67d018f",
+        "priorFailures": [
+          "unrelated: Task list has the same picture as Task list row: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Task list row",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e225"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Shows a single complete card (Morning brief for Daniel) with all its edges and content inside the crop. Matches one list item.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1f510eec1b0b49cf73b01f18813be14b9fe074b876241228803322f043a319f8",
+        "priorFailures": [
+          "unrelated: Task list row has the same picture as Scheduled task card: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e214"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Shows one complete card button (23:00, Nightly tracker backup, Tracker keeper · the box, Daily with icon) with its full border. Nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "02e30f666d3a46b8dfdd9dbe28b66ec25faaada145cc428c2689522b880f9781",
+        "priorFailures": [
+          "unrelated: Card frame has the same picture as Task list: each part must picture its own element."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Scheduled task card",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e235"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Shows one complete card (09:00, Nudge production call test, Grok Bot · the box, One-off tag) with its full border. Nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "810eda39989b321d1e4638ebe7e435ffaa58d92a5b1176ce047ad30805f1df93",
+        "priorFailures": [
+          "unrelated: Scheduled task card has the same picture as Task list: each part must picture its own element."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Frequency tag",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e219"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete tag: the 16x16 refresh icon and the full Daily label, with nothing cut off at either end.",
+        "model": "claude-haiku-5-5",
+        "sha256": "36224ea92fa2d578f7164e9b872e05a2a6d8399ad32cd5167fb0e86c22103049",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Paused status badge",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e271"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole pill-shaped badge with its outline on every side, the pause icon, and the full Paused label.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a08d5b18809bd20bd4e620a8e40796f0be8c6ad95032d3bbc44ac919f8f4fa1c",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 16,
+    "layout": 3,
+    "main": 3,
+    "shared": 10,
+    "behaviors": 8,
+    "chargedAttempts": 9
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubScheduledDialog.json",
+    "artboards": [
+      {
+        "name": "Scheduled tasks: desktop",
+        "path": "designs/hub-scheduled-dialog-shared-palette/Desktop.html",
+        "blob": "11a0dd0f599c9549db3f02d79ec6538d76704bc1"
+      },
+      {
+        "name": "Scheduled tasks: phone",
+        "path": "designs/hub-scheduled-dialog-shared-palette/Phone.html",
+        "blob": "bd1bac49f7956032029cd285d0ff6403183058a0"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "HubHomePage/Sidebar",
+        "source": null
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "HubHomePage/PhoneTabBar",
+        "source": null
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Scheduled tasks store",
+          "description": "Shared reactive reading of Hub Home that supplies the scheduled tasks snapshot and live updates to the dialog.",
+          "usedBy": [
+            "HubScheduledDialog",
+            "Day groups",
+            "Filter chips"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Scheduled tasks API client",
+          "description": "Reads the authenticated Hub Home projection that carries the account's routines, one-off tasks and paused tasks.",
+          "usedBy": [
+            "Scheduled tasks store"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Scheduled task payload schema",
+          "description": "Zod schema for scheduled task entries in the Hub Home payload, covering time, recurrence label, paused state and subtitle.",
+          "usedBy": [
+            "Scheduled tasks API client"
+          ],
+          "repoPath": "packages/hub/src/routes/api/hub-home/homePayload.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Day-grouping helper",
+          "description": "Pure helper that sorts scheduled tasks by time and groups them under Today, Tomorrow and calendar-date headings.",
+          "usedBy": [
+            "Day groups",
+            "Scheduled tasks store"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/builtRemindersView.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Schedule filter helper",
+          "description": "Pure helper that filters tasks by All, Routines, One-off or Paused and computes the count shown on each filter chip.",
+          "usedBy": [
+            "Filter chips",
+            "Day groups"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Filter state controller",
+          "description": "Holds the currently selected filter chip and resets it when the dialog reopens.",
+          "usedBy": [
+            "Filter chips",
+            "HubScheduledDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Create-schedule action",
+          "description": "Starts creating a new scheduled task from the Schedule button and refreshes the store on success.",
+          "usedBy": [
+            "Schedule button",
+            "Scheduled tasks store"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Dialog open/close controller",
+          "description": "Owns the open state of the scheduled tasks dialog and the Close action that dismisses it.",
+          "usedBy": [
+            "HubScheduledDialog",
+            "Close button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Filter chips",
+          "description": "Top row of four toggle buttons for filtering the list: All (6), Routines (5), One-off (1), and Paused (1). Each chip shows its label and a count. Sits in the 520x72 bar directly under the dialog header."
+        },
+        {
+          "name": "Day groups",
+          "description": "Stacked list of four day sections under the chips, each with an uppercase heading and a list of scheduled task buttons. Each button shows a time, the task title, a subtitle line, and a recurrence label with an icon. The groups are: TODAY (Nightly tracker backup at 23:00, Daily), TOMORROW (Morning brief for Daniel at 07:30, Every day; Nudge production call test at 09:00, One-off), MON 23 NOV (Dependency update sweep at 10:00, Weekly; Weekly cost report at 12:00, Weekly), and TUE 1 DEC (Rotate service tokens reminder at 09:00, Paused)."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Schedule button",
+          "description": "Button with the visible text \"Schedule\" in the dialog header, about 104x32. It is the only text-labeled action in that header.",
+          "usedBy": [
+            "HubScheduledDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Close icon button",
+          "description": "Icon-only button with the accessible label \"Close\" that wraps a 16x16 svg glyph, about 32x32, in the dialog header.",
+          "usedBy": [
+            "HubScheduledDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter chip",
+          "description": "Button chip showing a text label followed by a count span: All (6), Routines (5), One-off (1), Paused (1). Sized from about 72x32 to 112x32.",
+          "usedBy": [
+            "Filter chips"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "h3 heading that names a day group: TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC. About 472x16.",
+          "usedBy": [
+            "Day groups"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Task list",
+          "description": "Unordered list (ul) of scheduled task items inside one day group. Shown with one item (472x64) for TODAY and two items (472x128) for the other days.",
+          "usedBy": [
+            "Day groups"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Task list row",
+          "description": "List item (li) that holds one scheduled task card. Each item is about 472x64.",
+          "usedBy": [
+            "Task list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Box element that wraps the content of one scheduled task as a single button, sized 472x64. It is the generic container that the task card is built from.",
+          "usedBy": [
+            "Scheduled task card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Scheduled task card",
+          "description": "Specific card built from the card frame. It shows a time (for example 23:00), a title (for example Nightly tracker backup), a subtitle (for example Tracker keeper · the box), and either a frequency tag or a paused status badge.",
+          "usedBy": [
+            "Task list row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Frequency tag",
+          "description": "Small span with a 16x16 icon and a text label such as Daily, Every day, Weekly, or One-off. Sized from about 48x16 to 80x16 for the text.",
+          "usedBy": [
+            "Scheduled task card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Paused status badge",
+          "description": "Span with a 16x16 icon and the text \"Paused\", about 88x24. It marks a scheduled task that is paused.",
+          "usedBy": [
+            "Scheduled task card"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubScheduledDialog",
+      "file": "artboard-0.png",
+      "sha256": "dd57f6e18d6f25848a4e81ef4e758773ce004514780f3c280ac2b0da752da2ba",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "7850aa9911dd09fa2b061313af357c2b6c45eee22db13e23e4a2ecabb1e98b80",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "daa40bc643d58700af3995243632c0e85c798ba6fa7cf158573313899ab81a61",
+      "width": 520,
+      "height": 960,
+      "x": 920,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "3535be8bd0a17aff2a18443d595dec27bcd9e885e50198cedf54eef2356984e6",
+      "width": 519,
+      "height": 93,
+      "x": 921,
+      "y": 0
+    },
+    {
+      "name": "Filter chips",
+      "file": "main-0.png",
+      "sha256": "95710d0725284b684072fd51530b4bf1001118e7acf1c8047cdb39c3396a4c37",
+      "width": 519,
+      "height": 76,
+      "x": 921,
+      "y": 84
+    },
+    {
+      "name": "Day groups",
+      "file": "main-1.png",
+      "sha256": "7bdfad3eb846c117026f48f4863c42682fd683b371c488f51a44e708b12cd296",
+      "width": 519,
+      "height": 809,
+      "x": 921,
+      "y": 151
+    },
+    {
+      "name": "Schedule button",
+      "file": "shared-0.png",
+      "sha256": "90ea14b45f211e75e3dfbf8917496850307de1f93f45684baeea561e8e6a6b73",
+      "width": 111,
+      "height": 42,
+      "x": 1267,
+      "y": 18
+    },
+    {
+      "name": "Close icon button",
+      "file": "shared-1.png",
+      "sha256": "b52721c913130602267a5b6e6be03e29e2792b38118fe7c572b8c3728420f968",
+      "width": 42,
+      "height": 42,
+      "x": 1378,
+      "y": 18
+    },
+    {
+      "name": "Filter chip",
+      "file": "shared-2.png",
+      "sha256": "8f3456a35eec71296bb42da70e7dda0bc46cf62ef3ca82223fd8299c0621b831",
+      "width": 81,
+      "height": 43,
+      "x": 941,
+      "y": 100
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-3.png",
+      "sha256": "375de22574b81a939b2c4d1110b1aa35c522aea98d975270f0e94b64bd6c995f",
+      "width": 479,
+      "height": 24,
+      "x": 941,
+      "y": 171
+    },
+    {
+      "name": "Task list",
+      "file": "shared-4.png",
+      "sha256": "2e02d254a0a0c74be8ec2e64fafb42793c7b74189aaf94dc38e4df3da67d018f",
+      "width": 479,
+      "height": 135,
+      "x": 941,
+      "y": 293
+    },
+    {
+      "name": "Task list row",
+      "file": "shared-5.png",
+      "sha256": "1f510eec1b0b49cf73b01f18813be14b9fe074b876241228803322f043a319f8",
+      "width": 479,
+      "height": 68,
+      "x": 941,
+      "y": 293
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-6.png",
+      "sha256": "02e30f666d3a46b8dfdd9dbe28b66ec25faaada145cc428c2689522b880f9781",
+      "width": 479,
+      "height": 68,
+      "x": 941,
+      "y": 194
+    },
+    {
+      "name": "Scheduled task card",
+      "file": "shared-7.png",
+      "sha256": "810eda39989b321d1e4638ebe7e435ffaa58d92a5b1176ce047ad30805f1df93",
+      "width": 479,
+      "height": 68,
+      "x": 941,
+      "y": 360
+    },
+    {
+      "name": "Frequency tag",
+      "file": "shared-8.png",
+      "sha256": "36224ea92fa2d578f7164e9b872e05a2a6d8399ad32cd5167fb0e86c22103049",
+      "width": 59,
+      "height": 23,
+      "x": 1346,
+      "y": 217
+    },
+    {
+      "name": "Paused status badge",
+      "file": "shared-9.png",
+      "sha256": "a08d5b18809bd20bd4e620a8e40796f0be8c6ad95032d3bbc44ac919f8f4fa1c",
+      "width": 95,
+      "height": 33,
+      "x": 1310,
+      "y": 641
+    }
+  ]
+}

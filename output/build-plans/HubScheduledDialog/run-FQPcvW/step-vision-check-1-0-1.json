@@ -1,0 +1,56 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Task list\",\"description\":\"Unordered list (ul) of scheduled task items inside one day group. Shown with one item (472x64) for TODAY and two items (472x128) for the other days.\",\"contains\":[\"span: 07:30\",\"span: Morning brief for Daniel\",\"span: Chief of Staff · primary Mac\",\"span: Every day\",\"svg\",\"span: 09:00\",\"span: Nudge production call test\",\"span: Grok Bot · the box\",\"span: One-off\"],\"holdsWhole\":[\"ul\"]},{\"name\":\"Task list row\",\"description\":\"List item (li) that holds one scheduled task card. Each item is about 472x64.\",\"contains\":[\"span: 07:30\",\"span: Morning brief for Daniel\",\"span: Chief of Staff · primary Mac\",\"span: Every day\",\"svg\"],\"holdsWhole\":[\"li\"]},{\"name\":\"Card frame\",\"description\":\"Box element that wraps the content of one scheduled task as a single button, sized 472x64. It is the generic container that the task card is built from.\",\"contains\":[\"span: 23:00\",\"span: Nightly tracker backup\",\"span: Tracker keeper · the box\",\"span: Daily\",\"svg\"],\"holdsWhole\":[\"button\"]},{\"name\":\"Scheduled task card\",\"description\":\"Specific card built from the card frame. It shows a time (for example 23:00), a title (for example Nightly tracker backup), a subtitle (for example Tracker keeper · the box), and either a frequency tag or a paused status badge.\",\"contains\":[\"span: 09:00\",\"span: Nudge production call test\",\"span: Grok Bot · the box\",\"span: One-off\"],\"holdsWhole\":[\"button\"]}]",
+    "images": [
+      "3e2b810f212a6b72ce9cc958c33c7652e7d2cb54bb39f66dd07ef6f2c3ee853b",
+      "05bfde15a18fb74a7e43992913be5187435289390e8ae2fbd21f3cfe2b46bd03",
+      "66b06c08d3dcaaf0564c33da67058ec5adbf954b4040eb7c843dbcba76d24640",
+      "c22dfe07d901982fcddbb841a1d2cb7e94d5a08dccb8a05f0fb4dd115799bb02"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-1-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007883,
+    "minutes": 0.10031923615000002,
+    "usage": {
+      "input_tokens": 2868,
+      "output_tokens": 1003,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Task list",
+        "problem": "none",
+        "reason": "Shows both task items (Morning brief and Nudge production call test) in full, with both card borders visible. Matches the two-item day group."
+      },
+      {
+        "name": "Task list row",
+        "problem": "none",
+        "reason": "Shows a single complete card (Morning brief for Daniel) with all its edges and content inside the crop. Matches one list item."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Shows one complete card button (23:00, Nightly tracker backup, Tracker keeper · the box, Daily with icon) with its full border. Nothing beside it."
+      },
+      {
+        "name": "Scheduled task card",
+        "problem": "none",
+        "reason": "Shows one complete card (09:00, Nudge production call test, Grok Bot · the box, One-off tag) with its full border. Nothing beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

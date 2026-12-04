@@ -1,0 +1,121 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubScheduledDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|section|dialog|||520x960\ne191|e190|header||||520x88\ne192|e191|div||||168x48\ne193|e192|h2|||Scheduled tasks|168x24\ne194|e192|p|||6 upcoming · 5 routines|168x16\ne195|e191|div||||144x32\ne196|e195|button|||Schedule|104x32\ne197|e195|button||Close||32x32\ne198|e197|svg||||16x16\ne200|e190|div||||520x72\ne201|e200|button|||All|72x32\nt11|e201|text|||All|16x16\ne202|e201|span|||6|24x24\ne203|e200|button|||Routines|112x32\nt14|e203|text|||Routines|56x16\ne204|e203|span|||5|24x24\ne205|e200|button|||One-off|104x32\nt17|e205|text|||One-off|48x16\ne206|e205|span|||1|24x24\ne207|e200|button|||Paused|104x32\nt20|e207|text|||Paused|48x16\ne208|e207|span|||1|24x24\ne209|e190|div||||520x808\ne210|e209|section||||472x80\ne211|e210|h3|||TODAY|472x16\ne212|e210|ul||||472x64\ne213|e212|li||||472x64\ne214|e213|button||Nightly tracker backup||472x64\ne215|e214|span|||23:00|48x16\ne216|e214|span||||312x32\ne217|e216|span|||Nightly tracker backup|312x16\ne218|e216|span|||Tracker keeper · the box|312x16\ne219|e214|span|||Daily|48x16\nt33|e219|text|||Daily|32x16\ne220|e219|svg||||16x16\ne222|e209|section||||472x152\ne223|e222|h3|||TOMORROW|472x16\ne224|e222|ul||||472x128\ne225|e224|li||||472x64\ne226|e225|button||Morning brief for Daniel||472x64\ne227|e226|span|||07:30|48x16\ne228|e226|span||||288x32\ne229|e228|span|||Morning brief for Daniel|288x16\ne230|e228|span|||Chief of Staff · primary Mac|288x16\ne231|e226|span|||Every day|80x16\nt45|e231|text|||Every day|64x16\ne232|e231|svg||||16x16\ne234|e224|li||||472x64\ne235|e234|button||Nudge production call test||472x64\ne236|e235|span|||09:00|48x16\ne237|e235|span||||320x32\ne238|e237|span|||Nudge production call test|320x16\ne239|e237|span|||Grok Bot · the box|320x16\ne240|e235|span|||One-off|48x16\ne241|e209|section||||472x152\ne242|e241|h3|||MON 23 NOV|472x16\ne243|e241|ul||||472x128\ne244|e243|li||||472x64\ne245|e244|button||Dependency update sweep||472x64\ne246|e245|span|||10:00|48x16\ne247|e245|span||||304x32\ne248|e247|span|||Dependency update sweep|304x16\ne249|e247|span|||Harness builder · MB2|304x16\ne250|e245|span|||Weekly|64x16\nt64|e250|text|||Weekly|48x16\ne251|e250|svg||||16x16\ne253|e243|li||||472x64\ne254|e253|button||Weekly cost report||472x64\ne255|e254|span|||12:00|48x16\ne256|e254|span||||304x32\ne257|e256|span|||Weekly cost report|304x16\ne258|e256|span|||Chief of Staff · primary Mac|304x16\ne259|e254|span|||Weekly|64x16\nt73|e259|text|||Weekly|48x16\ne260|e259|svg||||16x16\ne262|e209|section||||472x80\ne263|e262|h3|||TUE 1 DEC|472x16\ne264|e262|ul||||472x64\ne265|e264|li||||472x64\ne266|e265|button||Rotate service tokens reminder||472x64\ne267|e266|span|||09:00|48x16\ne268|e266|span||||280x32\ne269|e268|span|||Rotate service tokens reminder|280x16\ne270|e268|span|||Chief of Staff · primary Mac|280x16\ne271|e266|span|||Paused|88x24\nt85|e271|text|||Paused|88x24\ne272|e271|svg||||16x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Scheduled tasks: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div|dialog|||392x800\\ne2|e1|header||||392x80\\ne3|e2|span||||40x8\\ne4|e2|div||||360x48\\ne5|e4|div||||200x48\\ne6|e5|h1|||Scheduled tasks|200x24\\ne7|e5|p|||6 upcoming · 5 routines|200x16\\ne8|e4|button|||Schedule|104x48\\ne9|e4|button||Close||48x48\\ne10|e9|svg||||16x16\\ne12|e1|nav||Filters||392x64\\ne13|e12|button|||All|56x48\\nt12|e13|text|||All|24x16\\ne14|e13|span|||6|8x16\\ne15|e12|button|||Routines|104x48\\nt15|e15|text|||Routines|64x16\\ne16|e15|span|||5|8x16\\ne17|e12|button|||One-off|96x48\\nt18|e17|text|||One-off|56x16\\ne18|e17|span|||1|8x16\\ne19|e12|button|||Paused|88x48\\nt21|e19|text|||Paused|56x16\\ne20|e19|span|||1|8x16\\ne21|e1|main||||392x656\\ne22|e21|section||||360x104\\ne23|e22|h2|||TODAY|360x24\\ne24|e22|ul||||360x72\\ne25|e24|li||||360x72\\ne26|e25|button||Nightly tracker backup||360x72\\ne27|e26|span||||80x40\\ne28|e27|time|||23:00|48x24\\ne29|e27|span|||Daily|48x16\\nt32|e29|text|||Daily|32x16\\ne30|e29|svg||||16x16\\ne35|e26|span||||248x40\\ne36|e35|span|||Nightly tracker backup|248x24\\ne37|e35|span|||Tracker keeper · the box|248x16\\ne38|e21|section||||360x184\\ne39|e38|h2|||TOMORROW|360x24\\ne40|e38|ul||||360x144\\ne41|e40|li||||360x72\\ne42|e41|button||Morning brief for Daniel||360x72\\ne43|e42|span||||80x40\\ne44|e43|time|||07:30|48x24\\ne45|e43|span|||Every day|80x16\\nt45|e45|text|||Every day|64x16\\ne46|e45|svg||||16x16\\ne51|e42|span||||248x40\\ne52|e51|span|||Morning brief for Daniel|248x24\\ne53|e51|span|||Chief of Staff · primary Mac|248x16\\ne54|e40|li||||360x72\\ne55|e54|button||Nudge production call test||360x72\\ne56|e55|span||||80x40\\ne57|e56|time|||09:00|48x24\\ne58|e56|span|||One-off|48x16\\ne59|e55|span||||248x40\\ne60|e59|span|||Nudge production call test|248x24\\ne61|e59|span|||Grok Bot · the box|248x16\\ne62|e21|section||||360x184\\ne63|e62|h2|||MON 23 NOV|360x24\\ne64|e62|ul||||360x144\\ne65|e64|li||||360x72\\ne66|e65|button||Dependency update sweep||360x72\\ne67|e66|span||||80x40\\ne68|e67|time|||10:00|48x24\\ne69|e67|span|||Weekly|64x16\\nt66|e69|text|||Weekly|48x16\\ne70|e69|svg||||16x16\\ne75|e66|span||||248x40\\ne76|e75|span|||Dependency update sweep|248x24\\ne77|e75|span|||Harness builder · MB2|248x16\\ne78|e64|li||||360x72\\ne79|e78|button||Weekly cost report||360x72\\ne80|e79|span||||80x40\\ne81|e80|time|||12:00|48x24\\ne82|e80|span|||Weekly|64x16\\nt76|e82|text|||Weekly|48x16\\ne83|e82|svg||||16x16\\ne88|e79|span||||248x40\\ne89|e88|span|||Weekly cost report|248x24\\ne90|e88|span|||Chief of Staff · primary Mac|248x16\\ne91|e21|section||||360x120\\ne92|e91|h2|||TUE 1 DEC|360x24\\ne93|e91|ul||||360x88\\ne94|e93|li||||360x88\\ne95|e94|button||Rotate service tokens reminder||360x88\\ne96|e95|span||||80x48\\ne97|e96|time|||09:00|48x24\\ne98|e96|span|||Paused|80x24\\nt89|e98|text|||Paused|80x24\\ne99|e98|svg||||16x16\\ne102|e95|span||||248x64\\ne103|e102|span|||Rotate service tokens reminder|248x40\\ne104|e102|span|||Chief of Staff · primary Mac|248x16\"}]\nPage sections [\"HubScheduledDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Filter chips\",\"Day groups\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0038838,
+    "minutes": 0.49597334615,
+    "usage": {
+      "input_tokens": 5273,
+      "output_tokens": 6713,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Schedule button",
+        "description": "Button with the visible text \"Schedule\" in the dialog header, about 104x32. It is the only text-labeled action in that header.",
+        "usedBy": [
+          "HubScheduledDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only button with the accessible label \"Close\" that wraps a 16x16 svg glyph, about 32x32, in the dialog header.",
+        "usedBy": [
+          "HubScheduledDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Filter chip",
+        "description": "Button chip showing a text label followed by a count span: All (6), Routines (5), One-off (1), Paused (1). Sized from about 72x32 to 112x32.",
+        "usedBy": [
+          "Filter chips"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Section heading",
+        "description": "h3 heading that names a day group: TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC. About 472x16.",
+        "usedBy": [
+          "Day groups"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Task list",
+        "description": "Unordered list (ul) of scheduled task items inside one day group. Shown with one item (472x64) for TODAY and two items (472x128) for the other days.",
+        "usedBy": [
+          "Day groups"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Task list row",
+        "description": "List item (li) that holds one scheduled task card. Each item is about 472x64.",
+        "usedBy": [
+          "Task list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Card frame",
+        "description": "Box element that wraps the content of one scheduled task as a single button, sized 472x64. It is the generic container that the task card is built from.",
+        "usedBy": [
+          "Scheduled task card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Scheduled task card",
+        "description": "Specific card built from the card frame. It shows a time (for example 23:00), a title (for example Nightly tracker backup), a subtitle (for example Tracker keeper · the box), and either a frequency tag or a paused status badge.",
+        "usedBy": [
+          "Task list row"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Frequency tag",
+        "description": "Small span with a 16x16 icon and a text label such as Daily, Every day, Weekly, or One-off. Sized from about 48x16 to 80x16 for the text.",
+        "usedBy": [
+          "Scheduled task card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Paused status badge",
+        "description": "Span with a 16x16 icon and the text \"Paused\", about 88x24. It marks a scheduled task that is paused.",
+        "usedBy": [
+          "Scheduled task card"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

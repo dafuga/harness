@@ -1,0 +1,55 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Task list\",\"description\":\"Unordered list (ul) of scheduled task items inside one day group. Shown with one item (472x64) for TODAY and two items (472x128) for the other days.\",\"priorIds\":[\"e212\"],\"failed\":[\"unrelated: Task list has the same picture as Task list row: pick a container showing multiple items instead of a single item.\"]},{\"name\":\"Task list row\",\"description\":\"List item (li) that holds one scheduled task card. Each item is about 472x64.\",\"priorIds\":[\"e213\"],\"failed\":[\"unrelated: Task list row has the same picture as Scheduled task card: pick a container showing multiple items instead of a single item.\"]},{\"name\":\"Card frame\",\"description\":\"Box element that wraps the content of one scheduled task as a single button, sized 472x64. It is the generic container that the task card is built from.\",\"priorIds\":[\"e214\"],\"failed\":[\"unrelated: Card frame has the same picture as Task list: each part must picture its own element.\"]},{\"name\":\"Scheduled task card\",\"description\":\"Specific card built from the card frame. It shows a time (for example 23:00), a title (for example Nightly tracker backup), a subtitle (for example Tracker keeper · the box), and either a frequency tag or a paused status badge.\",\"priorIds\":[\"e214\"],\"failed\":[\"unrelated: Scheduled task card has the same picture as Task list: each part must picture its own element.\"]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|section|dialog|||520x960\ne191|e190|header||||520x88\ne192|e191|div||||168x48\ne193|e192|h2|||Scheduled tasks|168x24\ne194|e192|p|||6 upcoming · 5 routines|168x16\ne195|e191|div||||144x32\ne196|e195|button|||Schedule|104x32\ne197|e195|button||Close||32x32\ne198|e197|svg||||16x16\ne200|e190|div||||520x72\ne201|e200|button|||All|72x32\nt11|e201|text|||All|16x16\ne202|e201|span|||6|24x24\ne203|e200|button|||Routines|112x32\nt14|e203|text|||Routines|56x16\ne204|e203|span|||5|24x24\ne205|e200|button|||One-off|104x32\nt17|e205|text|||One-off|48x16\ne206|e205|span|||1|24x24\ne207|e200|button|||Paused|104x32\nt20|e207|text|||Paused|48x16\ne208|e207|span|||1|24x24\ne209|e190|div||||520x808\ne210|e209|section||||472x80\ne211|e210|h3|||TODAY|472x16\ne212|e210|ul||||472x64\ne213|e212|li||||472x64\ne214|e213|button||Nightly tracker backup||472x64\ne215|e214|span|||23:00|48x16\ne216|e214|span||||312x32\ne217|e216|span|||Nightly tracker backup|312x16\ne218|e216|span|||Tracker keeper · the box|312x16\ne219|e214|span|||Daily|48x16\nt33|e219|text|||Daily|32x16\ne220|e219|svg||||16x16\ne222|e209|section||||472x152\ne223|e222|h3|||TOMORROW|472x16\ne224|e222|ul||||472x128\ne225|e224|li||||472x64\ne226|e225|button||Morning brief for Daniel||472x64\ne227|e226|span|||07:30|48x16\ne228|e226|span||||288x32\ne229|e228|span|||Morning brief for Daniel|288x16\ne230|e228|span|||Chief of Staff · primary Mac|288x16\ne231|e226|span|||Every day|80x16\nt45|e231|text|||Every day|64x16\ne232|e231|svg||||16x16\ne234|e224|li||||472x64\ne235|e234|button||Nudge production call test||472x64\ne236|e235|span|||09:00|48x16\ne237|e235|span||||320x32\ne238|e237|span|||Nudge production call test|320x16\ne239|e237|span|||Grok Bot · the box|320x16\ne240|e235|span|||One-off|48x16\ne241|e209|section||||472x152\ne242|e241|h3|||MON 23 NOV|472x16\ne243|e241|ul||||472x128\ne244|e243|li||||472x64\ne245|e244|button||Dependency update sweep||472x64\ne246|e245|span|||10:00|48x16\ne247|e245|span||||304x32\ne248|e247|span|||Dependency update sweep|304x16\ne249|e247|span|||Harness builder · MB2|304x16\ne250|e245|span|||Weekly|64x16\nt64|e250|text|||Weekly|48x16\ne251|e250|svg||||16x16\ne253|e243|li||||472x64\ne254|e253|button||Weekly cost report||472x64\ne255|e254|span|||12:00|48x16\ne256|e254|span||||304x32\ne257|e256|span|||Weekly cost report|304x16\ne258|e256|span|||Chief of Staff · primary Mac|304x16\ne259|e254|span|||Weekly|64x16\nt73|e259|text|||Weekly|48x16\ne260|e259|svg||||16x16\ne262|e209|section||||472x80\ne263|e262|h3|||TUE 1 DEC|472x16\ne264|e262|ul||||472x64\ne265|e264|li||||472x64\ne266|e265|button||Rotate service tokens reminder||472x64\ne267|e266|span|||09:00|48x16\ne268|e266|span||||280x32\ne269|e268|span|||Rotate service tokens reminder|280x16\ne270|e268|span|||Chief of Staff · primary Mac|280x16\ne271|e266|span|||Paused|88x24\nt85|e271|text|||Paused|88x24\ne272|e271|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0017681,
+    "minutes": 0.23712572580000002,
+    "usage": {
+      "input_tokens": 3826,
+      "output_tokens": 2771,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Task list",
+        "ids": [
+          "e224"
+        ]
+      },
+      {
+        "name": "Task list row",
+        "ids": [
+          "e225"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e214"
+        ]
+      },
+      {
+        "name": "Scheduled task card",
+        "ids": [
+          "e235"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
