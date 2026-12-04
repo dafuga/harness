@@ -10522,7 +10522,7 @@
 	"page": [
 		{
 			"name": "Agent roster endpoint",
-			"description": "Serves the signed-in account's agent list, including each agent's status, current activity, and last-active details.",
+			"description": "Reads signed-in Hub Home state. The /api/hub-home/agents endpoint controls tracked agents and does not serve the roster.",
 			"usedBy": [
 				"Agents page roster section",
 				"Agent cards list"
@@ -10577,19 +10577,19 @@
 		},
 		{
 			"name": "Agent chat dock state",
-			"description": "Tracks which agent chat is open in the bottom-right chat dock and opens it from an agent card's Open chat button.",
+			"description": "Opens the shared floating agent chat when a page requests that agent.",
 			"usedBy": [
 				"Open chat action on agent cards"
 			],
-			"status": "changes"
+			"status": "exists"
 		},
 		{
 			"name": "Add agent action",
-			"description": "Creates a new agent for the account from the Add agent button and refreshes the roster when it succeeds.",
+			"description": "Uses the existing personal-workspace create-agent client and refreshes the roster through its current action where available.",
 			"usedBy": [
 				"Add agent button in roster toolbar"
 			],
-			"status": "new"
+			"status": "exists"
 		}
 	],
 	"read": {
