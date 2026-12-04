@@ -10,7 +10,8 @@ export const {
 	planDetailActions,
 	computerDetailActions,
 	newProjectActions,
-	viewerActions
+	viewerActions,
+	vaultImportActions
 } = fixture as typeof fixture & {
 	exampleActions: Snippet;
 	inviteActions: Snippet;
@@ -20,4 +21,5 @@ export const {
 	computerDetailActions: Snippet;
 	newProjectActions: Snippet;
 	viewerActions: Snippet;
+	vaultImportActions: Snippet;
 };

@@ -47,7 +47,7 @@
 	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
 		<PageHeaderMark {variant} />
 		<hx-div class="page-header-copy">
-			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'vault-add-login' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail' || variant === 'other-answer-dialog' || variant === 'work-dialog'}
+			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'vault-add-login' || variant === 'vault-import' || variant === 'heading' || variant === 'plan-detail' || variant === 'computer-detail' || variant === 'other-answer-dialog' || variant === 'work-dialog'}
 				<hx-h1 class="page-header-title">{title}</hx-h1>
 			{:else}
 				<hx-h2 class="page-header-title">{title}</hx-h2>

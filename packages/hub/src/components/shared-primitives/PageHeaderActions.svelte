@@ -175,4 +175,18 @@
 			focusable="false"><hx-svg-path d="M3 3l10 10M13 3L3 13" /></hx-svg
 		>
 	</hx-button>
+{:else if variant === 'vault-import'}
+	<hx-button type="button" class="vault-import-close" aria-label={label}>
+		<hx-svg
+			width="14"
+			height="14"
+			viewBox="0 0 14 14"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			aria-hidden="true"
+			focusable="false"><hx-svg-path d="M2 2l10 10M12 2L2 12" /></hx-svg
+		>
+	</hx-button>
 {/if}

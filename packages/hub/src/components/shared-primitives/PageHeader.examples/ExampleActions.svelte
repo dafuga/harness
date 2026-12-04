@@ -14,7 +14,8 @@
 		planDetailActions,
 		computerDetailActions,
 		newProjectActions,
-		viewerActions
+		viewerActions,
+		vaultImportActions
 	};
 </script>
 
@@ -47,4 +48,8 @@
 
 {#snippet viewerActions()}
 	<PageHeaderActions variant="docked" label="Close" />
+{/snippet}
+
+{#snippet vaultImportActions()}
+	<PageHeaderActions variant="vault-import" label="Close" />
 {/snippet}

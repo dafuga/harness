@@ -21,7 +21,8 @@ export type PageHeaderVariant =
 	| 'other-answer-dialog'
 	| 'view-spec-dialog'
 	| 'work-dialog'
-	| 'vault-add-login';
+	| 'vault-add-login'
+	| 'vault-import';
 
 export interface PageHeaderProps {
 	title: string;
