@@ -50,6 +50,27 @@ describe('what a tight crop shows outside the round corners of its part', () => 
 		expect(said(design, built)).toEqual([]);
 	});
 
+	test('strokes of the page behind cross most of one corner, as in the new reminder dialog', () => {
+		// Dark lines of the page behind run through the top right wedge; its very corner is clear.
+		const strokes = [
+			{ box: [151, 0, 2, 1] as [number, number, number, number], colour: dark },
+			{ box: [153, 1, 4, 3] as [number, number, number, number], colour: dark },
+			{ box: [156, 3, 3, 4] as [number, number, number, number], colour: dark }
+		];
+		const design = tightFrame({ back: dimmed, radii: [14, 14, 14, 14] });
+		const crossed = tightFrame({ back: dimmed, radii: [14, 14, 14, 14], marks: strokes });
+		// The frame is drawn over them: only what lies outside its corner arc keeps the strokes.
+		for (let y = 0; y < 14; y++)
+			for (let x = 146; x < 160; x++)
+				if (Math.hypot(x + 0.5 - 146, 14 - y - 0.5) <= 14.5)
+					crossed.data.set(
+						design.data.subarray((y * 160 + x) * 4, (y * 160 + x) * 4 + 4),
+						(y * 160 + x) * 4
+					);
+		expect(pictureFacts(crossed).content).toBeUndefined();
+		expect(pictureFacts(crossed).ink).toBe(pictureFacts(design).ink);
+	});
+
 	test('all four corners, as before, and they are no unmatched pixels either', () => {
 		const [design, built] = pair({ marks: [words], radii: [18, 18, 18, 18] });
 		expect(pictureFacts(design).content).toEqual(wordsBox);
