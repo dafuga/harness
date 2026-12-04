@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "page": "HubComputerDetailDialog",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubComputerDetailDialog",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Computer status",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Resource usage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Running sessions",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "backdrop": true,
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Dialog frame",
+      "component": "DialogFrame",
+      "target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "e3c543c8a25957e744b0f86d64839595eeb411db"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Status summary card",
+      "component": "StatusSummaryCard",
+      "target": "packages/hub/src/components/shared-primitives/StatusSummaryCard.svelte",
+      "owner": "HubComputerDetailDialog",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Resource breakdown card",
+      "component": "ResourceBreakdownCard",
+      "target": "packages/hub/src/components/shared-primitives/ResourceBreakdownCard.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Sessions card",
+      "component": "SessionsCard",
+      "target": "packages/hub/src/components/shared-primitives/SessionsCard.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Status badge",
+      "component": "StatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+      "owner": "xsfsb8",
+      "mark": "reuse-existing",
+      "branch": "share/xsfsb8-status-badge-metadata",
+      "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+    },
+    {
+      "part": "Section heading",
+      "component": "SectionHeading",
+      "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
+    },
+    {
+      "part": "Resource metrics list",
+      "component": "ResourceMetricsList",
+      "target": "packages/hub/src/components/shared-primitives/ResourceMetricsList.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Label and value pair",
+      "component": "LabelValuePair",
+      "target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Session list",
+      "component": "SessionList",
+      "target": "packages/hub/src/components/shared-primitives/SessionList.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Session row",
+      "component": "SessionRow",
+      "target": "packages/hub/src/components/shared-primitives/SessionRow.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    }
+  ]
+}
