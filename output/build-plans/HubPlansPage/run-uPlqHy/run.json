@@ -74,11 +74,11 @@
       {
         "name": "Page header",
         "file": "layout-2.png",
-        "sha256": "9ac1e02af3f28427cb9cfb498752e63790839c10a6fd90f104b84debcaf4af37",
+        "sha256": "db7163d69f3b4e7540db596386697782aa7316a6d0e02ef8e3bace7d38064ae3",
         "width": 878,
-        "height": 87,
+        "height": 86,
         "x": 281,
-        "y": 79
+        "y": 77
       },
       {
         "name": "Status filter bar",
@@ -615,7 +615,7 @@
         "layoutRole": "page-header",
         "kind": "layout",
         "name": "Page header",
-        "description": "Shared header strip with title and actions. Preserve all existing examples byte-for-byte, including the VaultRequestsPage getter. Fix the Hub typecheck in the outer examples declaration: give the examples object a named mapped or explicit type that contextually narrows that getter return to the existing PageHeader props; include leading, and ensure the named existing examples remain non-optional. The current satisfies Record alone fails because the getter return variant widens to string. Reuse shared controls and tokens where their rendering matches.",
+        "description": "Shared header strip with title and actions.",
         "usedBy": [
           "HubPlansPage"
         ],
@@ -625,9 +625,9 @@
         "elementId": "e191",
         "rect": {
           "x": 281,
-          "y": 79,
+          "y": 77,
           "width": 878,
-          "height": 83
+          "height": 82
         },
         "viewport": {
           "width": 1440,
@@ -1149,11 +1149,11 @@
     {
       "name": "Page header",
       "file": "layout-2.png",
-      "sha256": "9ac1e02af3f28427cb9cfb498752e63790839c10a6fd90f104b84debcaf4af37",
+      "sha256": "db7163d69f3b4e7540db596386697782aa7316a6d0e02ef8e3bace7d38064ae3",
       "width": 878,
-      "height": 87,
+      "height": 86,
       "x": 281,
-      "y": 79
+      "y": 77
     },
     {
       "name": "Status filter bar",
