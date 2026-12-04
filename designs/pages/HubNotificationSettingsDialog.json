@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubNotificationSettingsDialog",
+  "decision": "approved",
+  "approvalItem": "h34kdzztyh",
+  "revision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+  "artboards": [
+    {
+      "name": "Notification settings: desktop",
+      "path": "designs/hub-notification-settings-dialog/Desktop.html",
+      "blob": "290b2ae298a3dd52c9e5c3e378939fe28f74d985"
+    },
+    {
+      "name": "Hub notification settings: phone",
+      "path": "designs/hub-notification-settings-dialog/Phone.html",
+      "blob": "ffeeb0f68473a7d3d65ff6d102d9ed26e0aa310e"
+    }
+  ],
+  "library": []
+}

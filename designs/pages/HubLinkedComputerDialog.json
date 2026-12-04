@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubLinkedComputerDialog",
+  "decision": "approved",
+  "approvalItem": "4xf35faymj",
+  "revision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+  "artboards": [
+    {
+      "name": "Linked computers: desktop",
+      "path": "designs/hub-linked-computer-dialog/Desktop.html",
+      "blob": "87273982e4b33599d2dc0d5f7f604805ccd5437d"
+    },
+    {
+      "name": "Linked computers: phone",
+      "path": "designs/hub-linked-computer-dialog/Phone.html",
+      "blob": "64b90d40292d71c4d5bce31e33e499559c9005b9"
+    }
+  ],
+  "library": []
+}
