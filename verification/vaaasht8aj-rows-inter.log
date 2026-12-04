@@ -1,0 +1,11 @@
+ 97 | 	const pages = main.filter((part) => !part.usedBy.length && !cropped.has(part.name));
+ 98 | 	// Each part is held against its design picture, or marked with why it has none.
+ 99 | 	const held = (image: string) => existsSync(join(root, plan.folder, image));
+100 | 	const looked = withCrops(named, await picturedParts(root, plan, pages), held, tree);
+101 | 	const { block, said } = contractGate(looked, plan, scope.parts);
+102 | 	if (block) throw new ExpectedCliError(block);
+                        ^
+ExpectedCliError: The design's look could not be read for 5 of 6 parts of HubAgentsDialog (Needs-you decision actions, Message composer, Decision action button, Message text field, Recipient listbox): e265 is at 545,762 154x36 in the plan and at 545,762 153x36 in the approved artboard as it renders now. These parts cannot be judged against the design, so no part work was started. Re-plan the page (harness plan page HubAgentsDialog) and build again.
+      at fixBuildJudge (/tmp/vaaasht8aj-proof.IpyDFG/src/commands/development-tooling/build-command/buildJudge.ts:102:19)
+
+Bun v1.3.14 (Linux x64)

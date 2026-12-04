@@ -1,0 +1,146 @@
+{
+	"part": "Needs-you decision actions",
+	"kind": "section",
+	"target": "packages/hub/src/components/planning-collaboration/HubAgentsDialogNeedsYouDecisionActions.svelte",
+	"verdict": "pass",
+	"rows": 4,
+	"failures": [],
+	"notes": [
+		"At 390x1700 the 4 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there."
+	],
+	"screenshots": [
+		"/tmp/vaaasht8aj-proof.IpyDFG/.cache/vaaasht8aj/results/HubAgentsDialogNeedsYouDecisionActions.example-1440x960.png",
+		"/tmp/vaaasht8aj-proof.IpyDFG/.cache/vaaasht8aj/results/HubAgentsDialogNeedsYouDecisionActions.example-390x1700.png",
+		"/tmp/vaaasht8aj-proof.IpyDFG/.cache/vaaasht8aj/results/HubAgentsDialogNeedsYouDecisionActions.phone-390x1700.png",
+		"/tmp/vaaasht8aj-proof.IpyDFG/.cache/vaaasht8aj/results/HubAgentsDialogNeedsYouDecisionActions.swap-1440x960.png",
+		"/tmp/vaaasht8aj-proof.IpyDFG/.cache/vaaasht8aj/results/HubAgentsDialogNeedsYouDecisionActions.built-758x54.png",
+		"/tmp/vaaasht8aj-proof.IpyDFG/.cache/vaaasht8aj/results/HubAgentsDialogNeedsYouDecisionActions.design-758x54.png"
+	],
+	"advisory": {
+		"design": {
+			"x": 521,
+			"y": 762,
+			"width": 758,
+			"height": 50
+		},
+		"built": {
+			"x": 0,
+			"y": 0,
+			"width": 758,
+			"height": 50
+		}
+	},
+	"picture": {
+		"crop": "/tmp/vaaasht8aj-proof.IpyDFG/output/build-plans/HubAgentsDialog/run-nydTNu/main-4.png",
+		"built": "/tmp/vaaasht8aj-proof.IpyDFG/.cache/vaaasht8aj/results/HubAgentsDialogNeedsYouDecisionActions.built-758x54.png",
+		"design": {
+			"width": 758,
+			"height": 50,
+			"outside": [
+				250,
+				252,
+				254
+			],
+			"background": [
+				250,
+				252,
+				254
+			],
+			"filled": false,
+			"palette": [
+				{
+					"rgb": [
+						250,
+						252,
+						254
+					],
+					"share": 0.789
+				},
+				{
+					"rgb": [
+						117,
+						82,
+						0
+					],
+					"share": 0.127
+				},
+				{
+					"rgb": [
+						241,
+						238,
+						222
+					],
+					"share": 0.063
+				}
+			],
+			"frame": {
+				"sides": []
+			},
+			"content": {
+				"x": 24,
+				"y": 1,
+				"width": 242,
+				"height": 35
+			},
+			"ink": 4190.2
+		},
+		"seen": {
+			"width": 758,
+			"height": 50,
+			"outside": [
+				250,
+				252,
+				254
+			],
+			"background": [
+				250,
+				252,
+				254
+			],
+			"filled": false,
+			"palette": [
+				{
+					"rgb": [
+						250,
+						252,
+						254
+					],
+					"share": 0.787
+				},
+				{
+					"rgb": [
+						117,
+						82,
+						0
+					],
+					"share": 0.123
+				},
+				{
+					"rgb": [
+						241,
+						238,
+						222
+					],
+					"share": 0.061
+				}
+			],
+			"frame": {
+				"sides": []
+			},
+			"content": {
+				"x": 24,
+				"y": 1,
+				"width": 242,
+				"height": 36
+			},
+			"ink": 4369.7
+		},
+		"difference": 0.04,
+		"where": {
+			"x": 41,
+			"y": 14,
+			"width": 206,
+			"height": 12
+		}
+	}
+}

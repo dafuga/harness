@@ -1,0 +1,4 @@
+PART TESTER FAIL: Message composer (1 failed check on 4 rows)
+- main-5.png [picture 1440x960] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 6% without one, mostly within 716x48 px at 42,35 of the part: another shape, size, weight, colour or place
+note: At 390x1700 the 3 rows of the approved phone artboard were judged; 0 desktop elements it leaves out must not be shown there.
+The rows and the tester were fixed before this task started and cannot be changed: change the part.

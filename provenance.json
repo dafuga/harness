@@ -1,0 +1,46 @@
+{
+  "task": "vaaasht8aj",
+  "computer": "dcnuc3",
+  "scope": "Supplemental design part fixture",
+  "baseSource": "e4a59ae2dd187b3d877d3abfe5435da80bd24716",
+  "originalBuildReceipt": "build/vaaasht8aj:build.json (unavailable on dcnuc3)",
+  "designPlan": "output/build-plans/HubAgentsDialog/run-nydTNu",
+  "desktop": {
+    "width": 1440,
+    "height": 960
+  },
+  "phone": {
+    "width": 390,
+    "height": 1700
+  },
+  "rowTesterHash": "edd36cb75b6beb51b1c0044566951fa01fc41d28ee9985c6945ffdbb0f2af119",
+  "units": {
+    "hub.component.planning-collaboration-hub-agents-dialog-needs-you-decision-actions": {
+      "implementation": "ec424bafbda751af0200995a4dd5b3c0bdeacbd7",
+      "result": "pass"
+    },
+    "hub.component.planning-collaboration-hub-agents-dialog-message-composer": {
+      "implementation": "af79abd487a44abbddd12f2075cd7163bc08f64f",
+      "result": "fail",
+      "pictureDifference": 0.061,
+      "pictureLimit": 0.06
+    }
+  },
+  "finalSource": "4b85c224ff32a6bb60e89196efe15fc52a825682",
+  "finalExternalFixtureHash": "f053181f02f3ad726b4a37a8d8df250e0f6d29270b13b02f0f23466bab591eed",
+  "tablet": {
+    "width": 768,
+    "height": 900
+  },
+  "finalResults": {
+    "messageComposer": {
+      "verdict": "pass",
+      "pictureDifference": 0.043
+    },
+    "decisionActions": {
+      "verdict": "pass",
+      "pictureDifference": 0.04
+    }
+  },
+  "sharedCheck": "1c603887-8d8d-4e7d-9479-e4790943623d"
+}

@@ -1,0 +1,15 @@
+{
+  "model": "claude-haiku-5-5",
+  "checkpoint": "856dcdb7c2408f29c61a82e75db01c190c4de0c7",
+  "taskStatus": "failed",
+  "checks": [
+    {
+      "status": "cancelled",
+      "exitCode": null,
+      "durationMs": 6011
+    }
+  ],
+  "costUsd": [
+    0.05004365000000001
+  ]
+}
