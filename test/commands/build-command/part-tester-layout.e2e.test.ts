@@ -141,7 +141,11 @@ describe('a layout part whose slot lies in its own crop, or on the phone', () =>
 		expect(plain.exit).toBe(1);
 		expect(plain.failures.map((failure) => failure.check)).toContain('picture');
 		expect(plain.report.shell).toBeUndefined();
-		// A plan crop that draws a dashed beige placeholder in its slot still passes drift and picture checks.
+	}, 240_000);
+});
+
+describe('a slotted layout crop with a dashed placeholder', () => {
+	test('a plan crop with a dashed placeholder in its slot still passes drift and picture checks', async () => {
 		const cropPath = join(workspace.root, realPlanFolder, 'proof-frame.png');
 		const saved = readFileSync(cropPath);
 		const pixels = pngPixels(saved);
@@ -160,7 +164,7 @@ describe('a layout part whose slot lies in its own crop, or on the phone', () =>
 		} finally {
 			writeFileSync(cropPath, saved);
 		}
-	}, 240_000);
+	}, 180_000);
 
 	test('a header inside a dialog surface cannot pass when built transparent on the page background', async () => {
 		// Run 157 (PageHeader): transparent header passed on blue-grey backdrop while showing beige alone.

@@ -120,10 +120,22 @@ export function shellFailures(
 	];
 }
 
+/** Strips of the part's own box outside its slot, so masking uses the layout's own surface colour. */
+function unmaskedAreas(box: DesignBox, cut: DesignBox): DesignBox[] {
+	const [right, bottom] = [box.x + box.width, box.y + box.height];
+	const [cutRight, cutBottom] = [cut.x + cut.width, cut.y + cut.height];
+	return [
+		{ x: box.x, y: box.y, width: box.width, height: cut.y - box.y },
+		{ x: box.x, y: cutBottom, width: box.width, height: bottom - cutBottom },
+		{ x: box.x, y: cut.y, width: cut.x - box.x, height: cut.height },
+		{ x: cutRight, y: cut.y, width: right - cutRight, height: cut.height }
+	].filter((strip) => strip.width > 0 && strip.height > 0);
+}
+
 /**
  * Pure: two pictures of a part with its slot left out of both: the area is painted the colour
- * the design has most of there, so the page's content in the design and the placeholder in
- * the built picture are not compared.
+ * the design has most outside its slot (else inside it), so neither a plan's slot placeholder
+ * nor the tester's dashed placeholder enters the comparison or changes the measured background.
  */
 export function maskSlot(mask: DesignBox | undefined, pictures: PartPicture[]): PartPicture[] {
 	if (!mask) return pictures;
@@ -134,7 +146,8 @@ export function maskSlot(mask: DesignBox | undefined, pictures: PartPicture[]): 
 		);
 	const [design] = pictures;
 	const first = area(design);
-	const colour = first && dominant(tones(design, [first]));
+	const own = first ? unmaskedAreas(design.box, first) : [];
+	const colour = first && dominant(tones(design, own.length ? own : [first]));
 	if (!colour) return pictures;
 	return pictures.map((picture) => {
 		const data = new Uint8Array(picture.data);
