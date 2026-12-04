@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'svelte';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import RowList, { example } from '../../../src/components/shared-primitives/RowList.svelte';
@@ -11,11 +12,13 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('RowList shows the title, meta and status of every row it is given', () => {
-	const rows = example.rows.map(({ tone, ...row }) => {
-		if (tone !== 'need' && tone !== 'run' && tone !== 'grey')
-			throw new Error(`Unexpected example status tone: ${tone}`);
-		return { ...row, tone };
-	});
+	const rows = example.rows.map<ComponentProps<typeof RowList>['rows'][number]>(
+		({ tone, ...row }) => {
+			if (tone !== 'need' && tone !== 'run' && tone !== 'grey')
+				throw new Error(`Unexpected example status tone: ${tone}`);
+			return { ...row, tone };
+		}
+	);
 	const design = render(RowList, { props: { rows } });
 	expect(visibleText(design.body)).toBe(
 		'Check the importer on staging Asked 12 min ago · Studio Mac Needs you ' +
