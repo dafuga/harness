@@ -1,0 +1,85 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Account card\",\"description\":\"Account section at the top of the settings content column. Shows the signed-in user's name (Daniel Fugere), a status indicator, and the sign-in provider text (Signed in with Google), with a Sign out button on the right. The header with the Settings title is excluded because it belongs to the shared page header.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Settings destinations list\",\"description\":\"Vertical list of settings destination rows below the account card. Rows in order: Projects, Devices (3 paired), Vault (2 requests waiting), Needs you inbox, Plans and schedule, Agent settings, Design options (3 designs), and Download apps. Each row has a label, an optional count summary line under the label, and a trailing chevron icon. Design options is a non-link row, and the other rows are links. The repeated rows are grouped into this one section.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Content card frame\",\"description\":\"Rectangular 696x72 box that groups the account content, with the signed-in status line and the Sign out button inside it.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Signed-in account panel\",\"description\":\"The Account card built from the content card frame, 696x72. It shows the signed-in user name, the Signed in with Google status, and the Sign out button.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Signed-in status badge\",\"description\":\"Status line, 256x24, with the user name, an 8x8 dot, and the text Signed in with Google. The dot sits between the name and the status text.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Sign out button\",\"description\":\"Button, 104x32, with a 16x16 icon and the text Sign out.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Destinations menu\",\"description\":\"List container, 696x448, holding eight destination rows: seven links and one plain block for Design options.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Destination row\",\"description\":\"Repeated row, 696x48 or 696x72, showing a label, an optional count caption, and a 16x16 icon. Rows link to Projects, Devices, Vault, Needs you inbox, Plans and schedule, Agent settings, and Download apps; Design options is a plain block.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label and value pair\",\"description\":\"A label with a smaller count caption beneath it, such as Devices with 3 paired, Vault with 2 requests waiting, and Design options with 3 designs.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x800\ne2|e1|aside||Sidebar||224x800\ne3|e2|div||||192x48\ne4|e3|span||||8x8\ne5|e3|span|||Harness Hub|88x24\ne6|e2|nav||||192x248\ne7|e6|a|link||Home|192x32\nt7|e7|text|||Home|40x16\ne8|e7|svg||||16x16\ne10|e6|a|link||Tasks|192x32\nt10|e10|text|||Tasks|32x16\ne11|e10|svg||||16x16\ne13|e6|a|link||Reminders|192x32\nt13|e13|text|||Reminders|64x16\ne14|e13|svg||||16x16\ne17|e6|a|link||Agents|192x32\nt16|e17|text|||Agents|40x16\ne18|e17|svg||||16x16\ne21|e6|a|link||Projects|192x32\nt19|e21|text|||Projects|48x16\ne22|e21|svg||||16x16\ne24|e6|a|link||Scheduled|192x32\nt22|e24|text|||Scheduled|64x16\ne25|e24|svg||||16x16\ne28|e6|a|link||Plans|192x32\nt25|e28|text|||Plans|32x16\ne29|e28|svg||||16x16\ne32|e2|div||||192x32\ne33|e32|a|link||Settings|192x32\nt29|e33|text|||Settings|192x32\ne34|e33|svg||||16x16\ne38|e1|main||||1224x800\ne39|e38|header||||1224x64\ne40|e39|h1|||Settings|72x24\ne41|e38|div||||760x600\ne42|e41|section||Account||696x72\ne43|e42|div|status|||256x24\ne44|e43|span|||Daniel Fugere|96x24\ne45|e43|span||||8x8\ne46|e43|span|||Signed in with Google|144x24\ne47|e42|button|||Sign out|104x32\nt41|e47|text|||Sign out|104x32\ne48|e47|svg||||16x16\ne50|e41|section||Settings destinations||696x448\ne51|e50|a|link|||696x48\ne52|e51|span||||56x24\ne53|e52|span|||Projects|56x24\ne54|e51|svg||||16x16\ne56|e50|a|link|||696x72\ne57|e56|span||||56x40\ne58|e57|span|||Devices|56x24\ne59|e57|span|||3 paired|56x16\ne60|e56|svg||||16x16\ne62|e50|a|link|||696x72\ne63|e62|span||||104x40\ne64|e63|span|||Vault|104x24\ne65|e63|span|||2 requests waiting|104x16\ne66|e62|svg||||16x16\ne68|e50|a|link|||696x48\ne69|e68|span||||112x24\ne70|e69|span|||Needs you inbox|112x24\ne71|e68|svg||||16x16\ne73|e50|a|link|||696x48\ne74|e73|span||||128x24\ne75|e74|span|||Plans and schedule|128x24\ne76|e73|svg||||16x16\ne78|e50|a|link|||696x48\ne79|e78|span||||96x24\ne80|e79|span|||Agent settings|96x24\ne81|e78|svg||||16x16\ne83|e50|div||||696x72\ne84|e83|span||||104x40\ne85|e84|span|||Design options|104x24\ne86|e84|span|||3 designs|104x16\ne87|e50|a|link|||696x48\ne88|e87|span||||104x24\ne89|e88|span|||Download apps|104x24\ne90|e87|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0011999,
+    "minutes": 0.1333570180499999,
+    "usage": {
+      "input_tokens": 3904,
+      "output_tokens": 1619,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Account card",
+        "ids": [
+          "e42"
+        ]
+      },
+      {
+        "name": "Settings destinations list",
+        "ids": [
+          "e50"
+        ]
+      },
+      {
+        "name": "Content card frame",
+        "ids": [
+          "e42"
+        ]
+      },
+      {
+        "name": "Signed-in account panel",
+        "ids": [
+          "e42"
+        ]
+      },
+      {
+        "name": "Signed-in status badge",
+        "ids": [
+          "e43"
+        ]
+      },
+      {
+        "name": "Sign out button",
+        "ids": [
+          "e47"
+        ]
+      },
+      {
+        "name": "Destinations menu",
+        "ids": [
+          "e50"
+        ]
+      },
+      {
+        "name": "Destination row",
+        "ids": [
+          "e56"
+        ]
+      },
+      {
+        "name": "Label and value pair",
+        "ids": [
+          "e57"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}
