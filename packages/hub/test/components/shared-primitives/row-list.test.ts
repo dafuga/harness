@@ -11,7 +11,12 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('RowList shows the title, meta and status of every row it is given', () => {
-	const design = render(RowList, { props: example });
+	const rows = example.rows.map(({ tone, ...row }) => {
+		if (tone !== 'need' && tone !== 'run' && tone !== 'grey')
+			throw new Error(`Unexpected example status tone: ${tone}`);
+		return { ...row, tone };
+	});
+	const design = render(RowList, { props: { rows } });
 	expect(visibleText(design.body)).toBe(
 		'Check the importer on staging Asked 12 min ago · Studio Mac Needs you ' +
 			'Map the old customer fields Started 14:31 · Studio Mac Running ' +
