@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-task-detail-status-badge",
+	"kind": "component",
+	"title": "HubTaskDetailStatusBadge",
+	"responsibility": "Owns the HubTaskDetailStatusBadge Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubTaskDetailStatusBadge.svelte"
+		],
+		"symbols": ["HubTaskDetailStatusBadge"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubTaskDetailStatusBadge.label",
+				"type": "string",
+				"required": false,
+				"default": "HubTaskDetailStatusBadge"
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubTaskDetailStatusBadge",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubTaskDetailStatusBadge.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubTaskDetailStatusBadge.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
