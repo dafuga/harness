@@ -97,7 +97,7 @@ Look, read from the approved design by script and judged by the shared tester:
 - text "Fine" (e179): background var(--hx-color-success-soft)
 - text "Fine" (e184): background var(--hx-color-success-soft)
 - text "3" (e18): background var(--hx-color-error)
-- text "2" (e24): background var(--hx-color-primary)
+- text "2" (e24): background var(--hx-color-primary-fill)
 - one box (e76) around the 3 rows from text "Needs you" (e77) to text "Oldest waiting 40 min" (e79)
 - one box (e80) around the 3 rows from text "Blocked" (e84) to text "2 waiting on you" (e86)
 - one box (e87) around the 3 rows from text "In progress" (e91) to text "5 projects" (e93)

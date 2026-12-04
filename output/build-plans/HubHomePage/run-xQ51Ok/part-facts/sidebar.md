@@ -15,7 +15,7 @@ Content slot page-content: 1220x898 px at 220,0 on the artboard, given by the pl
 
 Look, read from the approved design by script and judged by the shared tester:
 - text "3" (e18): background var(--hx-color-error)
-- text "2" (e24): background var(--hx-color-primary)
+- text "2" (e24): background var(--hx-color-primary-fill)
 - e18, about 20x21px: painted red (hue 355)
 - e24, about 20x21px: painted yellow (hue 44)
 - icon beside "Harness Hub" (e4): <svg viewBox="0 0 14 14"><rect width="14" height="14" rx="4"/></svg>

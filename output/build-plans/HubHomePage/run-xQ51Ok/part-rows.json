@@ -1806,7 +1806,7 @@
 						"size": 11,
 						"lines": 1,
 						"paint": [
-							"--hx-color-primary"
+							"--hx-color-primary-fill"
 						],
 						"style": {
 							"width": 20,
@@ -8698,7 +8698,7 @@
 						"size": 11,
 						"lines": 1,
 						"paint": [
-							"--hx-color-primary"
+							"--hx-color-primary-fill"
 						],
 						"style": {
 							"width": 20,
@@ -10006,7 +10006,7 @@
 						"size": 10,
 						"lines": 1,
 						"paint": [
-							"--hx-color-primary"
+							"--hx-color-primary-fill"
 						],
 						"style": {
 							"width": 16,

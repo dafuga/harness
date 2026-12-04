@@ -11,7 +11,7 @@ Drawn on another artboard than the desktop one: judged at 390x844, against artbo
 
 Look, read from the approved design by script and judged by the shared tester:
 - text "3" (e91): background var(--hx-color-error)
-- text "2" (e98): background var(--hx-color-primary)
+- text "2" (e98): background var(--hx-color-primary-fill)
 - e91, about 17x16px: painted red (hue 355)
 - e98, about 16x16px: painted yellow (hue 44)
 - icon beside "Home" (e81): <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.8V20h4.5v-5.5h3V20H18V9.8"/></svg>
