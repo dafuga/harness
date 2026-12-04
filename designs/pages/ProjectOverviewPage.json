@@ -2,18 +2,18 @@
   "version": 1,
   "page": "ProjectOverviewPage",
   "decision": "approved",
-  "approvalItem": "34dvdks3sh",
-  "revision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+  "approvalItem": "7w7j783617",
+  "revision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
   "artboards": [
     {
-      "name": "Projects: desktop",
-      "path": "designs/project-overview-page/Desktop.html",
-      "blob": "9515d941efee1b4ad568fd0c33e426d5926b7887"
+      "name": "Projects overview: desktop",
+      "path": "designs/hub-tracker-overview-page/Desktop.html",
+      "blob": "b6e6ff2b195465142b30e52878758b0a7a918860"
     },
     {
-      "name": "Projects overview: phone",
-      "path": "designs/project-overview-page/Phone.html",
-      "blob": "6272c7f69caf814696742ecfa73ee9a7c655c891"
+      "name": "Projects: phone",
+      "path": "designs/hub-tracker-overview-page/Phone.html",
+      "blob": "9413de00983f7c126a0f3989882a3ef2b2920b90"
     }
   ],
   "library": []
