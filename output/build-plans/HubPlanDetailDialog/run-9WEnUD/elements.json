@@ -1,0 +1,427 @@
+[
+  {
+    "id": "e190",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "Hub plan",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "680x432",
+    "rect": {
+      "x": 380,
+      "y": 263,
+      "width": 680,
+      "height": 434
+    }
+  },
+  {
+    "id": "e191",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "680x88",
+    "rect": {
+      "x": 381,
+      "y": 264,
+      "width": 678,
+      "height": 88
+    }
+  },
+  {
+    "id": "e192",
+    "parent": "e191",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x48",
+    "rect": {
+      "x": 405,
+      "y": 286,
+      "width": 188,
+      "height": 47
+    }
+  },
+  {
+    "id": "e193",
+    "parent": "e192",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "[plan title]",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x24",
+    "rect": {
+      "x": 405,
+      "y": 286,
+      "width": 188,
+      "height": 26
+    }
+  },
+  {
+    "id": "e194",
+    "parent": "e192",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "[project name] · [state label]",
+    "painted": false,
+    "trimmed": false,
+    "size": "192x16",
+    "rect": {
+      "x": 405,
+      "y": 318,
+      "width": 188,
+      "height": 15
+    }
+  },
+  {
+    "id": "e195",
+    "parent": "e191",
+    "tag": "button",
+    "role": "",
+    "label": "Close",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 1003,
+      "y": 286,
+      "width": 32,
+      "height": 32
+    }
+  },
+  {
+    "id": "e196",
+    "parent": "e195",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1012,
+      "y": 295,
+      "width": 14,
+      "height": 14
+    }
+  },
+  {
+    "id": "e198",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "680x344",
+    "rect": {
+      "x": 381,
+      "y": 352,
+      "width": 678,
+      "height": 344
+    }
+  },
+  {
+    "id": "e199",
+    "parent": "e198",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 405,
+      "y": 372,
+      "width": 630,
+      "height": 50
+    }
+  },
+  {
+    "id": "e200",
+    "parent": "e199",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "[stage and planning details]",
+    "painted": true,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 405,
+      "y": 372,
+      "width": 630,
+      "height": 50
+    }
+  },
+  {
+    "id": "e201",
+    "parent": "e198",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x232",
+    "rect": {
+      "x": 405,
+      "y": 442,
+      "width": 630,
+      "height": 230
+    }
+  },
+  {
+    "id": "e202",
+    "parent": "e201",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Steps · [done] of [total] complete",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x16",
+    "rect": {
+      "x": 405,
+      "y": 442,
+      "width": 630,
+      "height": 18
+    }
+  },
+  {
+    "id": "e203",
+    "parent": "e201",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "632x200",
+    "rect": {
+      "x": 405,
+      "y": 472,
+      "width": 630,
+      "height": 200
+    }
+  },
+  {
+    "id": "e204",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 405,
+      "y": 472,
+      "width": 630,
+      "height": 44
+    }
+  },
+  {
+    "id": "e205",
+    "parent": "e204",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 420,
+      "y": 485,
+      "width": 18,
+      "height": 18
+    }
+  },
+  {
+    "id": "e208",
+    "parent": "e204",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "[step title]",
+    "painted": true,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 405,
+      "y": 472,
+      "width": 630,
+      "height": 44
+    }
+  },
+  {
+    "id": "e209",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 405,
+      "y": 524,
+      "width": 630,
+      "height": 44
+    }
+  },
+  {
+    "id": "e210",
+    "parent": "e209",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 420,
+      "y": 537,
+      "width": 18,
+      "height": 18
+    }
+  },
+  {
+    "id": "e213",
+    "parent": "e209",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "[step title]",
+    "painted": true,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 405,
+      "y": 524,
+      "width": 630,
+      "height": 44
+    }
+  },
+  {
+    "id": "e214",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 405,
+      "y": 576,
+      "width": 630,
+      "height": 44
+    }
+  },
+  {
+    "id": "e215",
+    "parent": "e214",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 420,
+      "y": 589,
+      "width": 18,
+      "height": 18
+    }
+  },
+  {
+    "id": "e217",
+    "parent": "e214",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "[step title]",
+    "painted": true,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 405,
+      "y": 576,
+      "width": 630,
+      "height": 44
+    }
+  },
+  {
+    "id": "e218",
+    "parent": "e203",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 405,
+      "y": 628,
+      "width": 630,
+      "height": 44
+    }
+  },
+  {
+    "id": "e219",
+    "parent": "e218",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 420,
+      "y": 641,
+      "width": 18,
+      "height": 18
+    }
+  },
+  {
+    "id": "e221",
+    "parent": "e218",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "[step title]",
+    "painted": true,
+    "trimmed": false,
+    "size": "632x48",
+    "rect": {
+      "x": 405,
+      "y": 628,
+      "width": 630,
+      "height": 44
+    }
+  }
+]
