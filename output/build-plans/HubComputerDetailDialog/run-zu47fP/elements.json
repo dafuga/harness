@@ -1,0 +1,495 @@
+[
+  {
+    "id": "e190",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "640x624",
+    "rect": {
+      "x": 400,
+      "y": 167,
+      "width": 640,
+      "height": 626
+    }
+  },
+  {
+    "id": "e191",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "640x104",
+    "rect": {
+      "x": 401,
+      "y": 168,
+      "width": 638,
+      "height": 101
+    }
+  },
+  {
+    "id": "e192",
+    "parent": "e191",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "{computer name}",
+    "painted": false,
+    "trimmed": false,
+    "size": "168x32",
+    "rect": {
+      "x": 427,
+      "y": 190,
+      "width": 164,
+      "height": 30
+    }
+  },
+  {
+    "id": "e193",
+    "parent": "e191",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "{status}",
+    "painted": true,
+    "trimmed": false,
+    "size": "88x24",
+    "rect": {
+      "x": 427,
+      "y": 227,
+      "width": 85,
+      "height": 25
+    }
+  },
+  {
+    "parent": "e193",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "{status}",
+    "trimmed": false,
+    "id": "t4",
+    "size": "88x24",
+    "rect": {
+      "x": 427,
+      "y": 227,
+      "width": 85,
+      "height": 25
+    }
+  },
+  {
+    "id": "e194",
+    "parent": "e193",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x8",
+    "rect": {
+      "x": 437,
+      "y": 234,
+      "width": 10,
+      "height": 11
+    }
+  },
+  {
+    "id": "e196",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "640x528",
+    "rect": {
+      "x": 401,
+      "y": 268,
+      "width": 638,
+      "height": 524
+    }
+  },
+  {
+    "id": "e197",
+    "parent": "e196",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "584x136",
+    "rect": {
+      "x": 427,
+      "y": 288,
+      "width": 586,
+      "height": 133
+    }
+  },
+  {
+    "id": "e198",
+    "parent": "e197",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "{reason} · {reason}",
+    "painted": false,
+    "trimmed": false,
+    "size": "552x24",
+    "rect": {
+      "x": 444,
+      "y": 303,
+      "width": 552,
+      "height": 21
+    }
+  },
+  {
+    "id": "e199",
+    "parent": "e197",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target",
+    "painted": false,
+    "trimmed": false,
+    "size": "552x24",
+    "rect": {
+      "x": 444,
+      "y": 333,
+      "width": 552,
+      "height": 21
+    }
+  },
+  {
+    "id": "e200",
+    "parent": "e197",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "552x40",
+    "rect": {
+      "x": 444,
+      "y": 363,
+      "width": 552,
+      "height": 43
+    }
+  },
+  {
+    "id": "e201",
+    "parent": "e200",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 457,
+      "y": 376,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e204",
+    "parent": "e200",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "{pressure message}",
+    "painted": true,
+    "trimmed": false,
+    "size": "552x40",
+    "rect": {
+      "x": 444,
+      "y": 363,
+      "width": 552,
+      "height": 43
+    }
+  },
+  {
+    "id": "e205",
+    "parent": "e196",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "584x176",
+    "rect": {
+      "x": 427,
+      "y": 438,
+      "width": 586,
+      "height": 174
+    }
+  },
+  {
+    "id": "e206",
+    "parent": "e205",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "552x40",
+    "rect": {
+      "x": 444,
+      "y": 453,
+      "width": 552,
+      "height": 42
+    }
+  },
+  {
+    "id": "e207",
+    "parent": "e206",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "RAM",
+    "painted": false,
+    "trimmed": false,
+    "size": "32x24",
+    "rect": {
+      "x": 444,
+      "y": 463,
+      "width": 32,
+      "height": 22
+    }
+  },
+  {
+    "id": "e208",
+    "parent": "e206",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "{free} GB free of {total} GB",
+    "painted": false,
+    "trimmed": false,
+    "size": "176x24",
+    "rect": {
+      "x": 824,
+      "y": 463,
+      "width": 172,
+      "height": 22
+    }
+  },
+  {
+    "id": "e209",
+    "parent": "e205",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "552x40",
+    "rect": {
+      "x": 444,
+      "y": 504,
+      "width": 552,
+      "height": 42
+    }
+  },
+  {
+    "id": "e210",
+    "parent": "e209",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "CPU · 1 minute",
+    "painted": false,
+    "trimmed": false,
+    "size": "96x24",
+    "rect": {
+      "x": 444,
+      "y": 515,
+      "width": 99,
+      "height": 21
+    }
+  },
+  {
+    "id": "e211",
+    "parent": "e209",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "{load} load / {cores} · {free} estimated free cores",
+    "painted": false,
+    "trimmed": false,
+    "size": "312x24",
+    "rect": {
+      "x": 684,
+      "y": 515,
+      "width": 312,
+      "height": 21
+    }
+  },
+  {
+    "id": "e212",
+    "parent": "e205",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "552x40",
+    "rect": {
+      "x": 444,
+      "y": 555,
+      "width": 552,
+      "height": 42
+    }
+  },
+  {
+    "id": "e213",
+    "parent": "e212",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Startup disk",
+    "painted": false,
+    "trimmed": false,
+    "size": "80x24",
+    "rect": {
+      "x": 444,
+      "y": 566,
+      "width": 83,
+      "height": 21
+    }
+  },
+  {
+    "id": "e214",
+    "parent": "e212",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "{free} GB free",
+    "painted": false,
+    "trimmed": false,
+    "size": "88x24",
+    "rect": {
+      "x": 907,
+      "y": 566,
+      "width": 89,
+      "height": 21
+    }
+  },
+  {
+    "id": "e215",
+    "parent": "e196",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "584x136",
+    "rect": {
+      "x": 427,
+      "y": 629,
+      "width": 586,
+      "height": 137
+    }
+  },
+  {
+    "id": "e216",
+    "parent": "e215",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Running sessions",
+    "painted": false,
+    "trimmed": false,
+    "size": "552x24",
+    "rect": {
+      "x": 444,
+      "y": 644,
+      "width": 552,
+      "height": 23
+    }
+  },
+  {
+    "id": "e217",
+    "parent": "e215",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "552x48",
+    "rect": {
+      "x": 444,
+      "y": 676,
+      "width": 552,
+      "height": 44
+    }
+  },
+  {
+    "id": "e218",
+    "parent": "e217",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "{session title}",
+    "painted": false,
+    "trimmed": false,
+    "size": "96x24",
+    "rect": {
+      "x": 457,
+      "y": 688,
+      "width": 93,
+      "height": 21
+    }
+  },
+  {
+    "id": "e219",
+    "parent": "e217",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "From {origin}",
+    "painted": true,
+    "trimmed": false,
+    "size": "96x24",
+    "rect": {
+      "x": 889,
+      "y": 687,
+      "width": 94,
+      "height": 22
+    }
+  },
+  {
+    "id": "e220",
+    "parent": "e215",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "{count} without listed details",
+    "painted": false,
+    "trimmed": false,
+    "size": "552x24",
+    "rect": {
+      "x": 444,
+      "y": 730,
+      "width": 552,
+      "height": 21
+    }
+  }
+]
