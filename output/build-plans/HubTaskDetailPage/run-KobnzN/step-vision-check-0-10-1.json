@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Card frame\",\"description\":\"Bordered or filled box at 488x264 that encloses the question's content area.\",\"contains\":[\"div: Asked by a subsession · Check the importer on st\",\"div: 14 rows on staging have no customer. Skip them o\",\"b: Skip the 14 rows\",\"span: Recommended\",\"span: Import the other 2,386 and list the skipped rows\",\"b: Stop the import\",\"span: Nothing is imported until the rows are fixed.\",\"b: Other...\",\"span: Write your own answer.\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Question card\",\"description\":\"Specific card at 488x264 framed around the asked-by caption (Asked by a subsession · Check the importer on staging · waiting 12 min), the question text (14 rows on staging have no customer...), and the answer choices.\",\"contains\":[\"div: Asked by a subsession · Check the importer on st\",\"div: 14 rows on staging have no customer. Skip them o\",\"b: Skip the 14 rows\",\"span: Recommended\",\"span: Import the other 2,386 and list the skipped rows\",\"b: Stop the import\",\"span: Nothing is imported until the rows are fixed.\",\"b: Other...\",\"span: Write your own answer.\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Answer choice button\",\"description\":\"Clickable option box showing a bold option title and a description line. Three instances: Skip the 14 rows (232x104, with Recommended tag), Stop the import (232x104), and Other... (232x64, Write your own answer.).\",\"contains\":[\"b: Stop the import\",\"span: Nothing is imported until the rows are fixed.\"],\"holdsWhole\":[\"div\"],\"enlarged\":2},{\"name\":\"Row list\",\"description\":\"Container of repeated rows, shown twice: the subsessions block (488x232) holding four subsession rows, and the history block (488x56) holding timestamped entries.\",\"contains\":[\"div: Check the importer on staging\",\"small: Asked 12 min ago · Studio Mac\",\"span: Needs you\",\"div: Map the old customer fields\",\"small: Started 14:31 · Studio Mac\",\"span: Running\",\"div: Review the importer code\",\"small: Starts after the mapping\",\"span: Queued\",\"div: Write the importer tests\",\"small: Finished 14:20 · Laptop\",\"span: Done\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Subsession row\",\"description\":\"One repeated subsession entry at 488x56 showing a title (for example Check the importer on staging), a small caption with time and machine (for example Asked 12 min ago · Studio Mac), and a status chip.\",\"contains\":[\"div: Check the importer on staging\",\"small: Asked 12 min ago · Studio Mac\",\"span: Needs you\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "f5e4ba6741bb135e2ad3c7bbf77a71e461ece4ff57e14a9e98fd26536b228d0e",
+      "f5e4ba6741bb135e2ad3c7bbf77a71e461ece4ff57e14a9e98fd26536b228d0e",
+      "786d9b5bb7dbd6fc915dc3b7190ff796007d9b0d715c90825091dcebae57591d",
+      "cbf79479df5b9addbcf2174376dfb3c8da10457699a2500d2e41fd93752e5298",
+      "d9bba6637f49d8b792708cbc4616fffc4a2e82630ff2a51041c954fe66bf86f3"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008899000000000001,
+    "minutes": 0.5684620909333336,
+    "usage": {
+      "input_tokens": 3824,
+      "output_tokens": 1015,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows the full bordered card, including the asked-by caption, question, all three answer choices, and the card edges."
+      },
+      {
+        "name": "Question card",
+        "problem": "none",
+        "reason": "The crop frames the asked-by caption, question text, and all answer choices with the card border intact on every side."
+      },
+      {
+        "name": "Answer choice button",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete Stop the import option box with its bold title, description line, and border."
+      },
+      {
+        "name": "Row list",
+        "problem": "none",
+        "reason": "The crop shows the whole subsessions block with all four rows and the container border, with nothing cut off."
+      },
+      {
+        "name": "Subsession row",
+        "problem": "none",
+        "reason": "The crop shows one complete row with its title, time and machine caption, and Needs you chip, with no extra content."
+      }
+    ]
+  },
+  "validation": "passed"
+}

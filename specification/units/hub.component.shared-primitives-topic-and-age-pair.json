@@ -1,0 +1,105 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-topic-and-age-pair",
+	"uid": "u_nki5ckinoc",
+	"kind": "component",
+	"title": "TopicAndAgePair",
+	"responsibility": "Shows a question source label and its formatted age with a clock icon.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-circle",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/shared-primitives/TopicAndAgePair.svelte"
+		],
+		"symbols": [
+			"TopicAndAgePair",
+			"example"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "TopicAndAgePair.topic",
+				"type": "string",
+				"required": true,
+				"description": "Source label shown in a pill at the start of the row."
+			},
+			{
+				"name": "TopicAndAgePair.age",
+				"type": "string",
+				"required": true,
+				"description": "Caller-formatted relative age shown beside the clock icon."
+			}
+		],
+		"outputs": [
+			{
+				"name": "TopicAndAgePair",
+				"type": "markup",
+				"description": "A metadata row with the source and relative age."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Representative question metadata for the approved-design tester."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-circle",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/TopicAndAgePair.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/TopicAndAgePair.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

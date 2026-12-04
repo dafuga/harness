@@ -1,0 +1,189 @@
+[
+  {
+    "name": "HubWorkDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full screenshot shows the sidebar, top bar, dashboard cards and the complete Work in progress dialog with its header, sort controls, Show done toggle and all task rows.",
+    "model": "claude-haiku-5-5",
+    "sha256": "ba02d052c1482c2eab97868a48f115dc53f3bee2ac432df38e4721657afd980b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e3.",
+    "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e190"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+    "sha256": "f8fe251f957b9407769e48435389d7c4b24a141d7592370d595dd61d86d59a5f"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e191"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e191.",
+    "sha256": "34cca4b50a554404eb318a5b7ca9fb296c769d151c1ce9eabe8535c6ed6afcb6"
+  },
+  {
+    "name": "Sort controls",
+    "image": "main-0.png",
+    "elementIds": [
+      "e199"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole grey segmented group with both \"Soonest first\" (selected) and \"By project\" buttons, with no other content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7ac0d9385e4bfdc3d4d49fc9456670a999ebeda3116c92891a2dbed13d6c3054",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Show done toggle",
+    "image": "main-1.png",
+    "elementIds": [
+      "e202"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete \"Show done\" pill with its full label and border, and no neighbouring top-bar content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "87489b5e3b3698d6f21b48b90467c4bd7cee27153af068007d50798571ad3610",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Task list",
+    "image": "main-2.png",
+    "elementIds": [
+      "e203"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows all 11 task rows from \"Approve the Nudge production window\" through \"iOS paired overview checks\" inside the card, with no header or other page content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b5c629c17d3b39240e53c367eecac148834e375657790798d7a4a65d14fc2de6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Close icon button",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e195"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete rounded square button with its border and the × glyph centred inside, with no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "42b8db2a700be91139c90ace88106821adedeb5744bebd06ad0bf28a85a5bd71",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sort option button",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e200"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full 'Soonest first' button with its rounded edges and margin on every side. Only the button's text is present.",
+    "model": "claude-haiku-5-5",
+    "sha256": "90c4afd3eae283f42c6721d07a2b00e49cff19af085cc1448bf8d98cf39ecb36",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Done filter toggle",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e202"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete pill outline and the 'Show done' label. No switch or track element is present.",
+    "model": "claude-haiku-5-5",
+    "sha256": "87489b5e3b3698d6f21b48b90467c4bd7cee27153af068007d50798571ad3610",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Work item list",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e203"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole rounded container with its border and all 11 rows, from the first row through the iOS paired overview checks row.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b5c629c17d3b39240e53c367eecac148834e375657790798d7a4a65d14fc2de6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Work item row",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e209"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one full row: the title line, the meta line, and the 'in 25m' due badge, with the top divider and surrounding padding visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c2c6b365db99d957b9e3b2063499a2e07434ac7220b183560de745590d4b2638",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Due time badge",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e213"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete 'in 25m' pill with both rounded ends and its full background. No text or edges are cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "21f78fdcd0cd0212c04630f0be7ad13f73c54b3224ec93b45bc0906058436bfd",
+    "priorFailures": [],
+    "retries": []
+  }
+]

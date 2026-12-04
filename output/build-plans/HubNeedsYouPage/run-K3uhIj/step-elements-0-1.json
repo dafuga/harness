@@ -1,0 +1,121 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Open questions list\",\"description\":\"Page section under the header that lists the three open questions with choices, stacked vertically in a 1224x272 region. Contains the question cards and nothing else.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Question card\",\"description\":\"Reusable article card (376x248) for one open question. Each card shows a metadata row with the source label (for example Atlas · release) and relative age with a clock icon, a question heading, and a stack of choice buttons. Repeated three times in the open questions list.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Question card choice buttons\",\"description\":\"Reusable choice button group inside each question card, stacked full-width (344x40 each). Each button presents one option; a Recommended tag marks the suggested option. Used for two-option and three-option questions.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"Text heading that names a block: the page title \\\"Needs you\\\" in the page header, and each open question's bold question text.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status chip\",\"description\":\"Small chip showing a count or label: the count \\\"3\\\" beside the page title and the \\\"Recommended\\\" label inside a choice button.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Container box that wraps one open question's content, rough size 376x248, holding the topic line, question text, and choice buttons.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Open question card\",\"description\":\"Card built on the card frame for one open question: a topic and age line at the top, the question heading, and a group of choice buttons. Three appear in the open questions region.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Question list row\",\"description\":\"Repeated entry in the open questions list, one per open question; each entry is an open question card.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Question list\",\"description\":\"Group of open questions shown in the main content area, rough size 1224x272, with no visible heading of its own.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Topic and age pair\",\"description\":\"Label and value pair at the top of an open question card: the topic label (for example \\\"Atlas · release\\\") and the age value (for example \\\"12 min ago\\\") with a small clock icon.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Choice option group\",\"description\":\"Group of answer buttons for one question, holding two or three option buttons, rough size 344x120 for the three-option case.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Choice button\",\"description\":\"Button sized about 344x40 offering one answer to a question, showing an option label such as \\\"Deploy now\\\", \\\"Wait until morning\\\", \\\"Three columns\\\", or \\\"Table\\\", and optionally a Recommended status chip.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||224x640\ne3|e2|div||||192x40\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|112x24\ne7|e2|nav||Main||192x248\ne8|e7|div||||192x32\ne9|e8|svg||||16x16\ne12|e8|span|||Home|192x32\ne13|e7|div||||192x32\ne14|e13|svg||||16x16\ne17|e13|span|||Tasks|120x24\ne18|e13|span|||3|24x24\ne19|e7|div||||192x32\ne20|e19|svg||||16x16\ne23|e19|span|||Reminders|120x24\ne24|e19|span|||2|24x24\ne25|e7|div||||192x32\ne26|e25|svg||||16x16\ne29|e25|span|||Agents|152x24\ne30|e7|div||||192x32\ne31|e30|svg||||16x16\ne33|e30|span|||Projects|152x24\ne34|e7|div||||192x32\ne35|e34|svg||||16x16\ne38|e34|span|||Scheduled|152x24\ne39|e7|div||||192x32\ne40|e39|svg||||16x16\ne43|e39|span|||Plans|152x24\ne44|e2|div||||192x48\ne45|e44|div||||192x32\ne46|e45|svg||||16x16\ne50|e45|span|||Settings|152x24\ne51|e1|main||||1224x640\ne52|e51|header||||1224x80\ne53|e52|div||||1160x24\ne54|e53|h1|||Needs you|128x24\ne55|e53|span|||3|24x24\ne56|e52|p|||Only open questions with choices. Blocked work is listed under Blockers.|1160x16\ne57|e51|section||Open questions||1224x272\ne58|e57|article||||376x248\ne59|e58|div||||344x24\ne60|e59|span|||Atlas · release|112x24\ne61|e59|span|||12 min ago|88x16\nt44|e61|text|||12 min ago|72x16\ne62|e61|svg||||16x16\ne65|e58|h2|||Deploy the Atlas release candidate to production now?|344x48\ne66|e58|div||||344x80\ne67|e66|button||||344x40\ne68|e67|span|||Deploy now|80x16\ne69|e67|span|||Recommended|112x24\ne70|e66|button||||344x40\ne71|e70|span|||Wait until morning|344x40\ne72|e57|article||||376x248\ne73|e72|div||||344x24\ne74|e73|span|||Borealis · tasks page|160x24\ne75|e73|span|||1 h ago|64x16\nt57|e75|text|||1 h ago|48x16\ne76|e75|svg||||16x16\ne79|e72|h2|||Which layout should the Tasks page use on desktop?|344x48\ne80|e72|div||||344x120\ne81|e80|button||||344x40\ne82|e81|span|||Three columns|96x16\ne83|e81|span|||Recommended|112x24\ne84|e80|button||||344x40\ne85|e84|span|||One list|344x40\ne86|e80|button||||344x40\ne87|e86|span|||Table|344x40\ne88|e57|article||||376x248\ne89|e88|div||||344x24\ne90|e89|span|||Cinder · sign-up test|160x24\ne91|e89|span|||3 h ago|64x16\nt72|e91|text|||3 h ago|48x16\ne92|e91|svg||||16x16\ne95|e88|h2|||Spend up to $5 on load tests before launch?|344x48\ne96|e88|div||||344x80\ne97|e96|button||||344x40\ne98|e97|span|||Run the tests|88x16\ne99|e97|span|||Recommended|112x24\ne100|e96|button||||344x40\ne101|e100|span|||Skip them|344x40",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0028702,
+    "minutes": 0.3895772370666666,
+    "usage": {
+      "input_tokens": 4142,
+      "output_tokens": 4912,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Open questions list",
+        "ids": [
+          "e57"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Question card",
+        "ids": [
+          "e58"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Question card choice buttons",
+        "ids": [
+          "e66"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e54",
+          "e65",
+          "e79",
+          "e95"
+        ],
+        "separate": true
+      },
+      {
+        "name": "Status chip",
+        "ids": [
+          "e55",
+          "e69"
+        ],
+        "separate": true
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e58"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Open question card",
+        "ids": [
+          "e58"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Question list row",
+        "ids": [
+          "e58"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Question list",
+        "ids": [
+          "e58",
+          "e72",
+          "e88"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Topic and age pair",
+        "ids": [
+          "e59"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Choice option group",
+        "ids": [
+          "e80"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Choice button",
+        "ids": [
+          "e70"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}

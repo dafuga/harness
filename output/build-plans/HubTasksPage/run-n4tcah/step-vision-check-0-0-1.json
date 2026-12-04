@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubTasksPage\",\"description\":\"The entire primary page\",\"contains\":[\"span: Harness Hub\",\"svg\",\"span: Home\",\"span: Tasks\",\"span: 3\",\"span: Reminders\",\"span: 2\",\"span: Lists\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"h1: Tasks\"],\"holdsWhole\":[],\"clippedByDesign\":[\"span: Needs you\",\"span: Atlas\",\"div: 3 subsessions\",\"span: Done\"]},{\"name\":\"Page title\",\"description\":\"Heading reading \\\"Tasks\\\" at the start of the top bar.\",\"contains\":[\"h1: Tasks\"],\"holdsWhole\":[\"h1\"],\"section\":true,\"enlarged\":5},{\"name\":\"Scope toggle\",\"description\":\"Segmented control with Work, Personal, and Both options, each with an icon on Work and Personal. Selects the task scope shown on the board.\",\"contains\":[\"span: Work\",\"svg\",\"span: Personal\",\"span: Both\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":2},{\"name\":\"Status chips\",\"description\":\"Row of summary chips in the top bar: \\\"Laptop overloaded\\\" (with icon), \\\"3 need you\\\", and \\\"2 reminders due\\\" (with dot and icon).\",\"contains\":[\"span: Laptop overloaded\",\"svg\",\"span: 3 need you\",\"span: 2 reminders due\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Board summary and subtask toggle\",\"description\":\"Text line reading \\\"11 tasks open · 11 subtasks hidden\\\" followed by a \\\"Show subtasks\\\" label and its on/off switch.\",\"contains\":[\"div: 11 tasks open · 11 subtasks hidden\",\"div: Show subtasks\"],\"holdsWhole\":[\"div\",\"div\",\"div\"],\"section\":true}]",
+    "images": [
+      "178fe9573c0372d738145ca39a78682c4d58efcad59bc2ed07f9a575d6749b75",
+      "57787d2c1401effeafd1ca1c73273bb9d7fa748de43a74a0fdc8d6d414b2c2c7",
+      "41e856556c944fa390addc475f80f853e6e760b47184c9e8738114c87ee2801d",
+      "92cf9de51c15dba560b85d8a030d72ce824aaecf74db3be16fdf01a94ae33ea8",
+      "e88763ad2e3c73e2c40397af9678ee1b56d75ef87c86922a2f399218360874d8"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008731,
+    "minutes": 0.19858028418333343,
+    "usage": {
+      "input_tokens": 3861,
+      "output_tokens": 974,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubTasksPage",
+        "problem": "none",
+        "reason": "Full page is visible with sidebar, top bar, and all five board columns; nothing is cut off."
+      },
+      {
+        "name": "Page title",
+        "problem": "none",
+        "reason": "Crop shows only the complete \"Tasks\" heading with margin, enlarged 5 times, and no neighbouring elements."
+      },
+      {
+        "name": "Scope toggle",
+        "problem": "none",
+        "reason": "Whole segmented control is shown: Work with icon, Personal with icon, and Both, inside its rounded border."
+      },
+      {
+        "name": "Status chips",
+        "problem": "none",
+        "reason": "All three chips are complete: Laptop overloaded with icon, 3 need you with dot, and 2 reminders due with icon."
+      },
+      {
+        "name": "Board summary and subtask toggle",
+        "problem": "none",
+        "reason": "The summary line, the Show subtasks label, and the on/off switch are all fully visible, with no New task button or other neighbours included."
+      }
+    ]
+  },
+  "validation": "passed"
+}

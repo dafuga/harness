@@ -1,0 +1,82 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-column-heading",
+	"uid": "u_s63fspesip",
+	"kind": "component",
+	"title": "ColumnHeading",
+	"responsibility": "Displays a task-board status label and its count on one line.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/ColumnHeading.svelte"],
+		"symbols": ["ColumnHeading", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ColumnHeading.label",
+				"type": "string",
+				"required": true,
+				"description": "Status column title displayed before the count."
+			},
+			{
+				"name": "ColumnHeading.count",
+				"type": "string",
+				"required": true,
+				"description": "Formatted count displayed beside the title, including summary text such as 12 today."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ColumnHeading",
+				"type": "markup",
+				"description": "Markup with an emphasized status label and its supporting count."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Representative Needs you column label and count for the part tester."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/ColumnHeading.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/ColumnHeading.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

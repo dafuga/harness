@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-blockers-blocker-type-filter",
+	"uid": "u_f7k2455xrg",
+	"kind": "component",
+	"title": "HubBlockersBlockerTypeFilter",
+	"responsibility": "Presents the available blocker-type filters and their selected states.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-filter-option-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubBlockersBlockerTypeFilter.svelte"
+		],
+		"symbols": ["HubBlockersBlockerTypeFilter", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubBlockersBlockerTypeFilter.groupLabel",
+				"type": "string",
+				"required": true,
+				"description": "Accessible name for the group of blocker type buttons."
+			},
+			{
+				"name": "HubBlockersBlockerTypeFilter.filters",
+				"type": "{ label: string; selected: boolean }[]",
+				"required": true,
+				"description": "Ordered option labels and their current selected states."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubBlockersBlockerTypeFilter",
+				"type": "markup",
+				"description": "A labelled group of shared filter buttons that wraps on small screens."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Representative filter group with All selected for the approved-design tester."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-filter-option-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubBlockersBlockerTypeFilter.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubBlockersBlockerTypeFilter.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

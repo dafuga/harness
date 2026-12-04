@@ -1,0 +1,24 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "History entry row",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e117",
+        "e118"
+      ],
+      "separate": true,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "History entry row has the same picture as Label value pair: pick a container showing multiple items instead of a single item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0fa32a8cec0e96c5f4155e9edb9f894bbfe919985ba77859615e98c481f84fd4",
+      "priorFailures": [
+        "unrelated: History entry row has the same picture as Label value pair: pick a container showing multiple items instead of a single item.",
+        "unrelated: History entry row has the same picture as Label value pair: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    }
+  ]
+}

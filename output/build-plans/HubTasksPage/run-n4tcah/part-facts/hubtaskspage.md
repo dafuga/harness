@@ -1,0 +1,245 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e56 text "Tasks"
+- e58 text "Work"
+- e62 text "Personal"
+- e66 text "Both"
+- e68 text "Laptop overloaded"
+- e72 text "3 need you"
+- e74 text "2 reminders due"
+- e78 text "11 tasks open · 11 subtasks hidden"
+- e79 text "Show subtasks"
+- e82 text "New task"
+- e86 text "Needs you"
+- e87 text "3"
+- e90 text "Ship the Delta importer"
+- e92 text "Needs you"
+- e93 text "Delta"
+- e94 text "14 rows on staging have no customer. Skip them or stop the import?"
+- e95 text "A subsession asks:"
+- e98 text "4 subsessions"
+- e103 text "Approve the Atlas release candidate"
+- e106 text "Needs you"
+- e107 text "Atlas"
+- e109 text "Pick a name for the Birch beta"
+- e112 text "Needs you"
+- e113 text "Birch"
+- e116 text "Blocked"
+- e117 text "2"
+- e120 text "Renew the Cedar certificate"
+- e123 text "Waiting on login"
+- e124 text "Cedar"
+- e126 text "Move Atlas to the new server"
+- e129 text "Waiting on Delta"
+- e130 text "Atlas"
+- e131 text "1 subsession"
+- e137 text "In progress"
+- e138 text "3"
+- e141 text "Rebuild the Atlas search page"
+- e144 text "Running"
+- e145 text "Atlas"
+- e146 text "3 subsessions"
+- e151 text "Write the Birch onboarding"
+- e154 text "Running"
+- e155 text "Birch"
+- e157 text "Fix the Cedar sync error"
+- e159 text "Running"
+- e160 text "Cedar"
+- e161 text "1 subsession"
+- e167 text "Up next"
+- e168 text "3"
+- e171 text "Add export to Atlas reports"
+- e174 text "Queued #1"
+- e175 text "Atlas"
+- e177 text "Tidy the Birch settings"
+- e179 text "Queued #2"
+- e180 text "Birch"
+- e182 text "Cedar weekly backup check"
+- e185 text "Queued #3"
+- e186 text "Cedar"
+- e189 text "Done"
+- e190 text "12 today"
+- e193 text "Deploy the Atlas hotfix"
+- e195 text "Done"
+- e196 text "Atlas"
+- e197 text "2 subsessions"
+- e203 text "Answer the Delta support thread"
+- e206 text "Done"
+- e207 text "Delta"
+- e5 text "Harness Hub"
+- e10 text "Home"
+- e15 text "Tasks"
+- e16 text "3"
+- e21 text "Reminders"
+- e22 text "2"
+- e27 text "Lists"
+- e32 text "Agents"
+- e36 text "Projects"
+- e41 text "Scheduled"
+- e46 text "Plans"
+- e54 text "Settings"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Laptop overloaded" (e68): background var(--hx-color-primary-soft)
+- text "3 need you" (e72): background var(--hx-color-error-soft)
+- text "2 reminders due" (e74): background var(--hx-color-primary-soft)
+- text "Needs you" (e92): background var(--hx-color-error-soft)
+- text "Needs you" (e106): background var(--hx-color-error-soft)
+- text "Needs you" (e112): background var(--hx-color-error-soft)
+- text "Waiting on login" (e123): background var(--hx-color-primary-soft)
+- text "Waiting on Delta" (e129): background var(--hx-color-primary-soft)
+- text "Running" (e144): background var(--hx-color-success-soft)
+- text "Running" (e154): background var(--hx-color-success-soft)
+- text "Running" (e159): background var(--hx-color-success-soft)
+- text "Queued #1" (e174): background var(--hx-color-info-soft)
+- text "Queued #2" (e179): background var(--hx-color-info-soft)
+- text "Queued #3" (e185): background var(--hx-color-info-soft)
+- text "3" (e16): background var(--hx-color-error)
+- text "2" (e22): background var(--hx-color-primary)
+- one box (e57) around the 3 rows from text "Work" (e58) to text "Both" (e66)
+- one box (e84) around the 14 rows from text "Needs you" (e86) to text "Birch" (e113)
+- one box (e89) around the 6 rows from text "Ship the Delta importer" (e90) to text "4 subsessions" (e98)
+- one box (e102) around the 3 rows from text "Approve the Atlas release candidate" (e103) to text "Atlas" (e107)
+- one box (e108) around the 3 rows from text "Pick a name for the Birch beta" (e109) to text "Birch" (e113)
+- one box (e114) around the 9 rows from text "Blocked" (e116) to text "1 subsession" (e131)
+- one box (e119) around the 3 rows from text "Renew the Cedar certificate" (e120) to text "Cedar" (e124)
+- one box (e125) around the 4 rows from text "Move Atlas to the new server" (e126) to text "1 subsession" (e131)
+- one box (e135) around the 13 rows from text "In progress" (e137) to text "1 subsession" (e161)
+- one box (e140) around the 4 rows from text "Rebuild the Atlas search page" (e141) to text "3 subsessions" (e146)
+- one box (e150) around the 3 rows from text "Write the Birch onboarding" (e151) to text "Birch" (e155)
+- one box (e156) around the 4 rows from text "Fix the Cedar sync error" (e157) to text "1 subsession" (e161)
+- one box (e165) around the 11 rows from text "Up next" (e167) to text "Cedar" (e186)
+- one box (e170) around the 3 rows from text "Add export to Atlas reports" (e171) to text "Atlas" (e175)
+- one box (e176) around the 3 rows from text "Tidy the Birch settings" (e177) to text "Birch" (e180)
+- one box (e181) around the 3 rows from text "Cedar weekly backup check" (e182) to text "Cedar" (e186)
+- one box (e187) around the 9 rows from text "Done" (e189) to text "Delta" (e207)
+- one box (e192) around the 4 rows from text "Deploy the Atlas hotfix" (e193) to text "2 subsessions" (e197)
+- one box (e202) around the 3 rows from text "Answer the Delta support thread" (e203) to text "Delta" (e207)
+- icon beside "Work Work" (e59): <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/></svg>
+- icon beside "Personal Personal" (e63): <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+- icon beside "Laptop overloaded Laptop overloaded" (e69): <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>
+- icon beside "2 reminders due 2 reminders due" (e75) and 1 more like it: <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+- icon beside "4 subsessions 4 subsessions" (e100) and 4 more like it: <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+- icon beside "2 subsessions 2 subsessions" (e198): <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.5"/></svg>
+- icon beside "Home" (e8): <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+- icon beside "Tasks 3" (e12): <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 7v8M15 7v5"/></svg>
+- icon beside "Lists" (e24): <svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
+- icon beside "Agents" (e29): <svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 4v4M9 14h.01M15 14h.01M2 13v4M22 13v4"/></svg>
+- icon beside "Projects" (e34): <svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+- icon beside "Scheduled" (e38): <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+- icon beside "Plans" (e43): <svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+- icon beside "Settings" (e49): <svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+- 18px text: "Tasks"
+- 15px text: "Harness Hub"
+- 14px text: "Home", "Tasks", "Reminders", "Lists", "Agents", "Projects" and 3 more
+- 13px text: "Work", "Personal", "Both", "Laptop overloaded", "3 need you", "2 reminders due" and 21 more
+- 12px text: "3", "2", "12 today"
+- 11px text: "Needs you", "Delta", "14 rows on staging have no cu...", "A subsession asks:", "4 subsessions", "Atlas" and 29 more
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "3" (e16): 20x20px, background rgb(173,67,75), radius pill, padding 0px 5px 0px 5px, text rgb(255,255,255) 11px bold
+- text "2" (e22): 20x20px, background rgb(243,195,59), radius pill, padding 0px 5px 0px 5px, text rgb(13,26,38) 11px bold
+- text "Done" (e206): 45x20px, background rgb(236,237,238), radius pill, padding 0px 8px 0px 8px, text rgb(13,26,38) 11px regular
+- text "Done" (e195): 45x20px, background rgb(236,237,238), radius pill, padding 0px 8px 0px 8px, text rgb(13,26,38) 11px regular
+- text "Needs you" (e106): 74x20px, background rgb(253,234,235), radius pill, padding 0px 8px 0px 8px, text rgb(13,26,38) 11px regular
+- text "Running" (e144): 61x20px, background rgb(218,247,237), radius pill, padding 0px 8px 0px 8px, text rgb(13,26,38) 11px regular
+- text "Running" (e154): 61x20px, background rgb(218,247,237), radius pill, padding 0px 8px 0px 8px, text rgb(13,26,38) 11px regular
+- text "Running" (e159): 61x20px, background rgb(218,247,237), radius pill, padding 0px 8px 0px 8px, text rgb(13,26,38) 11px regular
+- text "Needs you" (e92): 74x20px, background rgb(253,234,235), radius pill, padding 0px 8px 0px 8px, text rgb(13,26,38) 11px regular
+- text "Needs you" (e112): 74x20px, background rgb(253,234,235), radius pill, padding 0px 8px 0px 8px, text rgb(13,26,38) 11px regular
+- and 68 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.
+
+Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text) = #0d1a26
+- background: var(--hx-color-control) = #ffffff
+- text: var(--hx-color-text-supporting) = #3b4650
+- background: var(--hx-color-primary-soft) = #fcf2d4
+- border: var(--hx-color-primary-line) = #beb8a1
+- background: var(--hx-color-error-soft) = #fdeaeb
+- border: var(--hx-color-error-line) = #deb4b7
+- text: var(--hx-color-text-muted) = #56606a
+- border: var(--hx-color-border-strong) = #b2b8bf
+- border: var(--hx-color-border) = #d2d6dc
+- background: var(--hx-color-success-soft) = #daf7ed
+- background: var(--hx-color-info-soft) = #e8f3ff
+- background: var(--hx-color-selected) = #ecedee
+- background: var(--hx-color-error) = #ad434b
+- text: var(--hx-color-primary-contrast) = #ffffff
+- background: var(--hx-color-primary-fill) = #f3c33b
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Tasks" (p1) at 16,16, 62x24px
+- text "1" (p2) at 281,13, 6x11px
+- text "3" (p3) at 325,13, 6x11px
+- text "2" (p4) at 369,13, 6x11px
+- text "Work" (p5) at 70,91, 40x16px
+- text "Personal" (p6) at 173,91, 68x16px
+- text "Both" (p7) at 294,91, 36x16px
+- text "Needs you" (p8) at 31,154, 83x16px
+- text "Blocked" (p10) at 184,154, 62x16px
+- text "In progress" (p12) at 316,154, 74x16px
+- text "3 tasks · 4 subtasks hidden" (p13) at 16,214, 164x14px
+- text "Show subtasks" (p14) at 213,214, 109x15px
+- text "Ship the Delta importer" (p15) at 29,273, 173x15px
+- text "Delta" (p17) at 118,307, 32x14px
+- text "4 subsessions" (p18) at 234,313, 102x15px
+- text "A subsession asks:" (p19) at 29,352, 128x14px
+- text "14 rows on staging have no customer. Skip the..." (p20) at 29,352, 298x31px
+- text "Approve the Atlas release candidate" (p21) at 29,419, 267x15px
+- text "Atlas" (p23) at 118,449, 30x14px
+- text "Pick a name for the Birch beta" (p24) at 29,499, 223x15px
+- text "Birch" (p26) at 118,529, 30x14px
+- text "Home" (p27) at 24,804, 30x11px
+- text "Reminders" (p31) at 168,804, 54x11px
+- text "Agents" (p32) at 256,804, 34x11px
+- text "More" (p33) at 339,804, 24x11px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Laptop overloaded" (e68)
+- text "3 need you" (e72)
+- text "2 reminders due" (e74)
+- text "11 tasks open · 11 subtasks hidden" (e78)
+- text "New task" (e82)
+- text "Renew the Cedar certificate" (e120)
+- text "Waiting on login" (e123)
+- text "Cedar" (e124)
+- text "Move Atlas to the new server" (e126)
+- text "Waiting on Delta" (e129)
+- text "1 subsession" (e131)
+- text "Rebuild the Atlas search page" (e141)
+- text "Running" (e144)
+- text "3 subsessions" (e146)
+- text "Write the Birch onboarding" (e151)
+- text "Running" (e154)
+- text "Fix the Cedar sync error" (e157)
+- text "Running" (e159)
+- text "Cedar" (e160)
+- text "1 subsession" (e161)
+- text "Up next" (e167)
+- text "Add export to Atlas reports" (e171)
+- text "Queued #1" (e174)
+- text "Tidy the Birch settings" (e177)
+- text "Queued #2" (e179)
+- text "Cedar weekly backup check" (e182)
+- text "Queued #3" (e185)
+- text "Cedar" (e186)
+- text "Done" (e189)
+- text "12 today" (e190)
+- text "Deploy the Atlas hotfix" (e193)
+- text "Done" (e195)
+- text "2 subsessions" (e197)
+- text "Answer the Delta support thread" (e203)
+- text "Done" (e206)
+- text "Harness Hub" (e5)
+- text "Lists" (e27)
+- text "Projects" (e36)
+- text "Scheduled" (e41)
+- text "Plans" (e46)
+- text "Settings" (e54)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Page title: p1
+- Scope toggle: p5, p6, p7
+- Board summary and subtask toggle: p14
+- Status column: p3, p4, p10, p12
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

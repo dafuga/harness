@@ -1,0 +1,214 @@
+[
+  {
+    "name": "HubNeedsYouPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Full page is visible: sidebar nav, header, subtitle, and all three question cards with nothing cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c8db578d18b5e6e62352d750a3a315151c4cea4bed48411e0f4b57baf19f2807",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "121f78d8a1ffc0aeeb7aa4b5b9ac307226cd34d77365674e15d676dce06b50eb"
+  },
+  {
+    "name": "Open questions list",
+    "image": "main-0.png",
+    "elementIds": [
+      "e57"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows all three question cards stacked in the section, with their borders and bottom edges visible, and no header or other content beside them.",
+    "model": "claude-haiku-5-5",
+    "sha256": "00cb0fcd72a45c23d7d10a9e20d7a7e7e4b884de213373c13ed426f91934f23d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Question card",
+    "image": "main-1.png",
+    "elementIds": [
+      "e58"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete Atlas card with metadata row, heading, both choice buttons, and the card's rounded border and bottom padding.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4e9bc6728c34c6c7743fe1a091a209c82cb90f19c7f06c2ae824148c6b199e3b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Question card choice buttons",
+    "image": "main-2.png",
+    "elementIds": [
+      "e66"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows both stacked choice buttons (Deploy now with Recommended tag, and Wait until morning) in full, with no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "27654c89566173a68f20b474f7dd2af7695193cec4858d8111d30d68493f6e50",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e54"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full text 'Needs you' with its edges intact, and the count badge beside it is correctly left out.",
+    "model": "claude-haiku-5-5",
+    "sha256": "cefbdb192accdf3239d217bd18e3335460dae5097b4c2860f1056513a24575a6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status chip",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e55"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole round chip with the count \"3\" inside it, and nothing beside it. The chip is complete.",
+    "model": "claude-haiku-5-5",
+    "sha256": "0ba62e58994196cac56825fe25321da93656857ee6972885d787ba6284712c0c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e58"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full card with its border on all sides, the topic line, the question heading, and both choice buttons. Nothing is cut off and no neighbouring content is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4e9bc6728c34c6c7743fe1a091a209c82cb90f19c7f06c2ae824148c6b199e3b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Open question card",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e58"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one complete open question card with its topic and age line, question heading, and the choice group. The card border is intact on every side.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4e9bc6728c34c6c7743fe1a091a209c82cb90f19c7f06c2ae824148c6b199e3b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Question list row",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e59",
+      "e65",
+      "e66"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "The crop shows one complete open question card: the Atlas · release chip, the 12 min ago timestamp, the full two-line heading, and both answer options with their Recommended badge. The card's contents are all its own, and nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9f9f996e726bc568bf4fd6e7b8cb9cc582f8cf7d630bba8d640893195eb7c0ed",
+    "priorFailures": [
+      "unrelated: Question list row has the same picture as Card frame: each part must picture its own element."
+    ],
+    "retries": []
+  },
+  {
+    "name": "Question list",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e58",
+      "e72",
+      "e88"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows all three open question cards side by side, each with its topic line, question, and choice buttons. No heading or other neighbouring part is included, and no card is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9f87b201e4f7a5b94745ba109449dc89d369f07b0f7138e77d8a748e8c71279d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Topic and age pair",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e59"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the topic chip \"Atlas · release\" and the \"12 min ago\" value with its clock icon, all within the crop and nothing beyond the pair.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f8adff8df5cb0cfd890ee99b68196f6b7dca659da0ec3fe07502d01f27c334ce",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Choice option group",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e80"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full group of three option buttons (Three columns with Recommended chip, One list, Table) with no clipping of the group's edges.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e66fcc41a11dad4e197e30a7a8ef5d1cf889043d070d73c1356ea3d2f7015aeb",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Choice button",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e70"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one complete button with the \"Wait until morning\" label and its full rounded border, with no chip or neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "848a329cac7480db9f79e111870a6dbe54188871eb907492eedfde9953b32425",
+    "priorFailures": [],
+    "retries": []
+  }
+]

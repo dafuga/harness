@@ -1,0 +1,59 @@
+{
+  "components": [
+    {
+      "name": "Close icon button",
+      "description": "Icon-only action button in the dialog header, 32x32, accessible label \"×\", containing a 16x16 svg glyph. It has no visible text.",
+      "usedBy": [
+        "HubWorkDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Sort option button",
+      "description": "Text button used for sorting the task list. The approved design shows two of them, \"Soonest first\" (104x24) and \"By project\" (88x24), placed together in a 200x32 group. Each shows text only.",
+      "usedBy": [
+        "Sort controls"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Done filter toggle",
+      "description": "Labeled control reading \"Show done\" at 104x32, placed in the top row beside the sort options. The approved design shows only this text label, with no separate switch or track element.",
+      "usedBy": [
+        "Show done toggle"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Work item list",
+      "description": "Container at 640x576 that holds the repeated work item rows. The approved design shows 11 rows: the first is 640x48 and the rest are 640x56.",
+      "usedBy": [
+        "Task list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Work item row",
+      "description": "Repeated row in the work item list, one per task. Each row shows a task title line and a meta line (project · owner · status) in a text group of about 168 to 288 wide, plus a due-time text beside it.",
+      "usedBy": [
+        "Work item list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Due time badge",
+      "description": "Short span shown in each work item row with due or status text such as \"overdue 20m\", \"in 25m\", \"tomorrow 07:00\", or \"Mon\". Widths range from 48 to 120, height 16.",
+      "usedBy": [
+        "Work item row"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

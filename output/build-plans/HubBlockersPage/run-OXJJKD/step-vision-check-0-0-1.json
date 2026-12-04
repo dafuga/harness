@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"HubBlockersPage\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"p: Blockers\",\"h1: 8 blockers\",\"p: 3 need you · 2 wait on another item · duplicates\",\"button: All\",\"button: Decision\",\"button: Cost\",\"button: Access\",\"button: Waiting\",\"button: Person\",\"button: Technical\",\"h2: Your decision · 2\",\"span: Approve the notification service spec\",\"p: Notes Coder · Needs you · 46m\"],\"holdsWhole\":[]},{\"name\":\"Page header\",\"description\":\"Shows the \\\"Blockers\\\" title, the total count heading \\\"8 blockers\\\", and the summary line \\\"3 need you · 2 wait on another item · duplicates merged\\\".\",\"contains\":[\"p: Blockers\",\"h1: 8 blockers\",\"p: 3 need you · 2 wait on another item · duplicates\"],\"holdsWhole\":[\"header\"],\"section\":true},{\"name\":\"Blocker type filter\",\"description\":\"A row of filter buttons labeled All, Decision, Cost, Access, Waiting, Person, and Technical, with a leading icon. Used to select which blocker type is shown.\",\"contains\":[\"svg\",\"button: All\",\"button: Decision\",\"button: Cost\",\"button: Access\",\"button: Waiting\",\"button: Person\",\"button: Technical\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Blocker type groups\",\"description\":\"A stacked list of six type groups, each with a heading and a count: Your decision (2), Payment / cost (1), Credential / access (1), Waiting on another item (2), External person (1), and Technical (1). Each group lists its blockers as rows showing the blocker text, an optional status or merged-duplicates note, the owner and status line with relative age, and an icon. Rows are merged when duplicates exist.\",\"contains\":[\"h2: Your decision · 2\",\"span: Approve the notification service spec\",\"p: Notes Coder · Needs you · 46m\",\"span: Choose the canvas opening layout\",\"p: Harness Coder · Needs you · 2h\",\"h2: Payment / cost · 1\",\"span: Allow up to $5 of live checkout tests\",\"p: Shop Coder · Needs you · 12m\",\"h2: Credential / access · 1\",\"span: Add a script-only sign-in for the payment dashbo\",\"span: 2 duplicates merged\",\"p: Shop Coder · Orchestrator · 1d\",\"h2: Waiting on another item · 2\",\"span: Blocked, waiting on “Secret-safe sign-in”: creat\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Card frame\",\"description\":\"Box surface that encloses one group's heading and blocker rows. Used as the base for each blocker group card.\",\"contains\":[\"h2: Your decision · 2\",\"span: Approve the notification service spec\",\"p: Notes Coder · Needs you · 46m\",\"span: Choose the canvas opening layout\",\"p: Harness Coder · Needs you · 2h\"],\"holdsWhole\":[\"section\"]}]",
+    "images": [
+      "b27cc93452bed6710f4fd9a49f8f6415ff432ba8115309e14d58080403d610e0",
+      "2751dabe540a3926f1f27e3a1b46d67ec81b4e6f1c67485832776032f84db459",
+      "80aa6ddd4303f8332798dd438b08b9ba73028fde003896a7f24edba1c95190f3",
+      "12b066def6815a183c1e8ed1a653576b2077e7c148fc75f9e63657186dc0e964",
+      "1d5871c88de357d5df008845c50a5ad8b89f3c914fde02154c8ead30118af50c"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.001033,
+    "minutes": 0.09767457368333343,
+    "usage": {
+      "input_tokens": 5120,
+      "output_tokens": 1042,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubBlockersPage",
+        "problem": "none",
+        "reason": "The crop shows the full page: sidebar icon, header, filter row, all six blocker groups, and the bottom edge of the last cards, with no part cut off."
+      },
+      {
+        "name": "Page header",
+        "problem": "none",
+        "reason": "The crop shows the Blockers label, the 8 blockers heading, and the summary line, with nothing beside them."
+      },
+      {
+        "name": "Blocker type filter",
+        "problem": "none",
+        "reason": "The crop shows the filter icon and all seven buttons (All through Technical) with nothing beyond them."
+      },
+      {
+        "name": "Blocker type groups",
+        "problem": "none",
+        "reason": "The crop shows all six type groups (Your decision, Payment / cost, Credential / access, Waiting on another item, External person, Technical) with their rows and no header or filter included."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows the complete Your decision · 2 card, with its heading, both rows, and the bottom border."
+      }
+    ]
+  },
+  "validation": "passed"
+}

@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Question list row",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e58"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Question list row has the same picture as Card frame: each part must picture its own element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4e9bc6728c34c6c7743fe1a091a209c82cb90f19c7f06c2ae824148c6b199e3b",
+      "priorFailures": [
+        "unrelated: Question list row has the same picture as Card frame: each part must picture its own element."
+      ],
+      "retries": []
+    }
+  ]
+}

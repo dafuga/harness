@@ -1,0 +1,105 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, a\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/routes/api/hub-home/agents/+server.ts: Owns the /api/hub-home/agents HTTP endpoint.\n- packages/hub/src/services/networking-security/linkedHomeChat.ts: Owns the linkedHomeChat service workflow.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/networking-security/hub-catalog/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/lib/networking-security/hubPush.ts: Turns browser notifications on and off and keeps the Hub's subscription in step.\n- packages/hub/src/services/networking-security/BrowserComputerService.ts: Owns the BrowserComputerService service workflow.\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconnects as the same devi\n- packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/lib/networking-security/hubLiveUpdates.ts: Owns the hubLiveUpdates library module.\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\n- packages/hub/src/repositories/projects-sessions/SessionRepository.ts: Owns the SessionRepository persistence boundary.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/HubEvidenceService.ts: Owns the HubEvidenceService service workflow.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/HubProjectionService.ts: Owns the HubProjectionService service workflow.\n- packages/hub/src/routes/api/hub-home/+server.ts: Owns the /api/hub-home HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/chat/+server.ts: Owns the /api/hub-home/chat HTTP endpoint.\n- packages/hub/src/routes/api/hub-home/doc/+server.ts: Owns the /api/hub-home/doc HTTP endpoint.\n- packages/hub/src/routes/api/hub-personal/+server.ts: Owns the /api/hub-personal HTTP endpoint.\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/routes/api/push/subscription/+server.ts: Saves or removes the owner browser's push subscription.\n- packages/hub/src/routes/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cookie.\n- packages/hub/src/routes/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/routes/tracker-overview/overviewClient.ts: Owns the /tracker-overview route page.\n- packages/hub/src/utils/accounts-access/browserAuth.ts: Expose the browser-facing authentication endpoints through the supplied API client.\n- packages/hub/src/utils/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cookie.\n- packages/hub/src/utils/browserAuth.ts: Expose the browser-facing authentication endpoints through the supplied API client.\nApproved primary design for HubTasksPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x960\ne2|e1|aside||||224x896\ne3|e2|div||||136x16\ne4|e3|span||||16x16\ne5|e3|span|||Harness Hub|112x16\ne6|e2|nav||||200x376\ne7|e6|div||||200x40\ne8|e7|svg||||16x16\ne10|e7|span|||Home|40x24\ne11|e6|div||||200x40\ne12|e11|svg||||16x16\ne15|e11|span|||Tasks|40x24\ne16|e11|span|||3|24x24\ne17|e6|div||||200x40\ne18|e17|svg||||16x16\ne21|e17|span|||Reminders|72x24\ne22|e17|span|||2|24x24\ne23|e6|div||||200x40\ne24|e23|svg||||16x16\ne27|e23|span|||Lists|32x24\ne28|e6|div||||200x40\ne29|e28|svg||||16x16\ne32|e28|span|||Agents|48x24\ne33|e6|div||||200x40\ne34|e33|svg||||16x16\ne36|e33|span|||Projects|56x24\ne37|e6|div||||200x40\ne38|e37|svg||||16x16\ne41|e37|span|||Scheduled|72x24\ne42|e6|div||||200x40\ne43|e42|svg||||16x16\ne46|e42|span|||Plans|40x24\ne47|e2|div||||200x40\ne48|e47|div||||200x40\ne49|e48|svg||||16x16\ne54|e48|span|||Settings|56x24\ne55|e1|header||||1224x64\ne56|e55|h1|||Tasks|56x24\ne57|e55|div||||264x48\ne58|e57|span|||Work|88x32\nt40|e58|text|||Work|88x32\ne59|e58|svg||||16x16\ne62|e57|span|||Personal|96x32\nt43|e62|text|||Personal|56x16\ne63|e62|svg||||16x16\ne66|e57|span|||Both|72x32\ne67|e55|div||||464x40\ne68|e67|span|||Laptop overloaded|176x40\nt48|e68|text|||Laptop overloaded|176x40\ne69|e68|svg||||16x16\ne72|e67|span|||3 need you|120x40\nt51|e72|text|||3 need you|120x40\ne73|e72|span||||8x8\ne74|e67|span|||2 reminders due|160x40\nt54|e74|text|||2 reminders due|160x40\ne75|e74|svg||||16x16\ne78|e1|div|||11 tasks open · 11 subtasks hidden|232x16\ne79|e1|div|||Show subtasks|96x16\ne80|e1|div||||40x24\ne81|e80|span||||40x24\ne82|e1|div|||New task|88x40\ne83|e1|main||||1160x424\ne84|e83|section||||224x424\ne85|e84|div||||192x24\ne86|e85|span|||Needs you|80x16\ne87|e85|span|||3|8x16\ne88|e84|div||||192x368\ne89|e88|article||||192x168\ne90|e89|div|||Ship the Delta importer|168x32\ne91|e89|div||||168x24\ne92|e91|span|||Needs you|72x24\ne93|e91|span|||Delta|32x16\ne94|e89|p|||14 rows on staging have no customer. Skip them or stop the import?|168x48\nt73|e94|text|||14 rows|48x16\nt74|e94|text|||on staging have no customer.|168x16\nt75|e94|text|||Skip them or stop the import?|168x16\ne95|e94|b|||A subsession asks:|120x16\ne96|e94|br||||8x16\ne97|e94|br||||8x16\ne98|e89|div|||4 subsessions|128x24\nt80|e98|text|||4 subsessions|128x24\ne99|e98|span||||8x8\ne100|e98|svg||||8x8\ne102|e88|article||||192x88\ne103|e102|div|||Approve the Atlas release candidate|168x48\nt85|e103|text|||Approve the Atlas release|136x32\nt86|e103|text|||candidate|72x16\ne104|e103|br||||8x16\ne105|e102|div||||168x16\ne106|e105|span|||Needs you|72x16\ne107|e105|span|||Atlas|32x16\ne108|e88|article||||192x88\ne109|e108|div|||Pick a name for the Birch beta|168x48\nt93|e109|text|||Pick a name for the Birch|144x32\nt94|e109|text|||beta|32x16\ne110|e109|br||||8x16\ne111|e108|div||||168x24\ne112|e111|span|||Needs you|72x24\ne113|e111|span|||Birch|32x16\ne114|e83|section||||224x280\ne115|e114|div||||192x24\ne116|e115|span|||Blocked|56x16\ne117|e115|span|||2|8x16\ne118|e114|div||||192x224\ne119|e118|article||||192x88\ne120|e119|div|||Renew the Cedar certificate|168x32\nt106|e120|text|||Renew the Cedar|128x16\nt107|e120|text|||certificate|72x16\ne121|e120|br||||8x16\ne122|e119|div||||168x24\ne123|e122|span|||Waiting on login|104x24\ne124|e122|span|||Cedar|32x16\ne125|e118|article||||192x128\ne126|e125|div|||Move Atlas to the new server|168x32\nt114|e126|text|||Move Atlas to the new|168x16\nt115|e126|text|||server|48x16\ne127|e126|br||||8x16\ne128|e125|div||||168x24\ne129|e128|span|||Waiting on Delta|112x24\ne130|e128|span|||Atlas|32x16\ne131|e125|div|||1 subsession|120x24\nt121|e131|text|||1 subsession|120x24\ne132|e131|span||||8x8\ne133|e131|svg||||8x8\ne135|e83|section||||224x400\ne136|e135|div||||192x24\ne137|e136|span|||In progress|88x16\ne138|e136|span|||3|8x16\ne139|e135|div||||192x352\ne140|e139|article||||192x120\ne141|e140|div|||Rebuild the Atlas search page|168x48\nt131|e141|text|||Rebuild the Atlas search|128x32\nt132|e141|text|||page|40x16\ne142|e141|br||||8x16\ne143|e140|div||||168x24\ne144|e143|span|||Running|64x24\ne145|e143|span|||Atlas|32x16\ne146|e140|div|||3 subsessions|128x16\nt138|e146|text|||3 subsessions|128x16\ne147|e146|span||||8x8\ne148|e146|svg||||8x8\ne150|e139|article||||192x104\ne151|e150|div|||Write the Birch onboarding|168x32\nt143|e151|text|||Write the Birch|112x16\nt144|e151|text|||onboarding|88x16\ne152|e151|br||||8x16\ne153|e150|div||||168x24\ne154|e153|span|||Running|64x24\ne155|e153|span|||Birch|32x16\ne156|e139|article||||192x104\ne157|e156|div|||Fix the Cedar sync error|168x32\ne158|e156|div||||168x24\ne159|e158|span|||Running|64x24\ne160|e158|span|||Cedar|32x16\ne161|e156|div|||1 subsession|120x24\nt155|e161|text|||1 subsession|120x24\ne162|e161|span||||8x8\ne163|e161|svg||||8x8\ne165|e83|section||||224x328\ne166|e165|div||||192x24\ne167|e166|span|||Up next|56x16\ne168|e166|span|||3|8x16\ne169|e165|div||||192x272\ne170|e169|article||||192x88\ne171|e170|div|||Add export to Atlas reports|168x32\nt165|e171|text|||Add export to Atlas|144x16\nt166|e171|text|||reports|56x16\ne172|e171|br||||8x16\ne173|e170|div||||168x24\ne174|e173|span|||Queued #1|80x24\ne175|e173|span|||Atlas|32x16\ne176|e169|article||||192x72\ne177|e176|div|||Tidy the Birch settings|168x16\ne178|e176|div||||168x24\ne179|e178|span|||Queued #2|80x24\ne180|e178|span|||Birch|32x16\ne181|e169|article||||192x88\ne182|e181|div|||Cedar weekly backup check|168x32\nt178|e182|text|||Cedar weekly backup|160x16\nt179|e182|text|||check|40x16\ne183|e182|br||||8x16\ne184|e181|div||||168x24\ne185|e184|span|||Queued #3|80x24\ne186|e184|span|||Cedar|32x16\ne187|e83|section||||224x264\ne188|e187|div||||192x24\ne189|e188|span|||Done|40x16\ne190|e188|span|||12 today|56x16\ne191|e187|div||||192x208\ne192|e191|article||||192x104\ne193|e192|div|||Deploy the Atlas hotfix|168x32\ne194|e192|div||||168x24\ne195|e194|span|||Done|48x24\ne196|e194|span|||Atlas|32x16\ne197|e192|div|||2 subsessions|128x24\nt195|e197|text|||2 subsessions|128x24\ne198|e197|svg||||8x8\ne200|e197|svg||||8x8\ne202|e191|article||||192x88\ne203|e202|div|||Answer the Delta support thread|168x48\nt200|e203|text|||Answer the Delta support|128x32\nt201|e203|text|||thread|48x16\ne204|e203|br||||8x16\ne205|e202|div||||168x16\ne206|e205|span|||Done|48x16\ne207|e205|span|||Delta|32x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Tasks: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x56\\ne2|e1|h1|||Tasks|64x24\\ne3|e1|div||||112x24\\ne4|e3|div||||24x24\\ne5|e4|svg||||24x24\\ne8|e4|span|||1|16x16\\ne9|e3|div||||24x24\\ne10|e9|svg||||24x24\\ne14|e9|span|||3|16x16\\ne15|e3|div||||24x24\\ne16|e15|svg||||24x24\\ne18|e15|span|||2|16x16\\ne19|-|div||||360x56\\ne20|e19|div|||Work|120x48\\nt14|e20|text|||Work|120x48\\ne21|e20|svg||||16x16\\ne24|e19|div|||Personal|120x48\\nt17|e24|text|||Personal|72x16\\ne25|e24|svg||||16x16\\ne28|e19|div|||Both|120x48\\ne29|-|div||||376x48\\ne30|e29|div|||Needs you|144x48\\nt22|e30|text|||Needs you|80x16\\ne31|e30|span|||3|24x24\\ne32|e29|div|||Blocked|120x48\\nt25|e32|text|||Blocked|64x16\\ne33|e32|span|||2|24x24\\ne34|e29|div|||In progress|88x48\\nt28|e34|text|||In progress|72x16\\ne36|-|div||||360x24\\ne37|e36|span|||3 tasks · 4 subtasks hidden|168x16\\ne38|e36|span||||160x24\\ne39|e38|b|||Show subtasks|112x16\\ne40|e38|span||||48x24\\ne41|e40|i||||48x24\\ne42|-|div||||360x136\\ne43|e42|h2|||Ship the Delta importer|336x16\\ne44|e42|div||||336x24\\ne45|e44|span|||Needs you|80x24\\ne46|e44|span|||Delta|32x16\\ne47|e42|div|||4 subsessions|152x48\\nt41|e47|text|||4 subsessions|152x48\\ne48|e47|span||||8x8\\ne49|e47|svg||||16x16\\ne51|e42|p||||336x32\\ne52|e51|b|||A subsession asks:|128x16\\ne53|e51|span|||14 rows on staging have no customer. Skip them or stop the import?|296x32\\ne54|-|div||||360x72\\ne55|e54|h2|||Approve the Atlas release candidate|336x16\\ne56|e54|div||||336x24\\ne57|e56|span|||Needs you|80x24\\ne58|e56|span|||Atlas|32x16\\ne59|-|div||||360x72\\ne60|e59|h2|||Pick a name for the Birch beta|336x16\\ne61|e59|div||||336x24\\ne62|e61|span|||Needs you|80x24\\ne63|e61|span|||Birch|32x16\\ne64|-|div||||392x80\\ne65|e64|div|||Home|80x80\\nt59|e65|text|||Home|32x8\\ne66|e65|svg||||24x24\\ne68|e64|div|||Tasks|80x80\\nt62|e68|text|||Tasks|32x8\\ne69|e68|span||||24x24\\ne70|e69|svg||||24x24\\ne74|e69|span|||3|16x16\\ne75|e64|div|||Reminders|80x80\\nt67|e75|text|||Reminders|56x8\\ne76|e75|span||||24x24\\ne77|e76|svg||||24x24\\ne79|e76|span|||2|16x16\\ne80|e64|div|||Agents|80x80\\nt72|e80|text|||Agents|40x8\\ne81|e80|svg||||24x24\\ne84|e64|div|||More|80x80\\nt75|e84|text|||More|24x8\\ne85|e84|svg||||24x24\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0031969999999999998,
+    "minutes": 0.35620043886666664,
+    "usage": {
+      "input_tokens": 9440,
+      "output_tokens": 4506,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Tasks board store",
+        "description": "Reactive store that holds the signed-in account's tasks with their subsessions, plus loading and error state and the Show subtasks visibility toggle.",
+        "usedBy": [
+          "HubTasksPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Tasks API client",
+        "description": "Calls the tasks endpoint to list tasks for the selected scope and to create a task, using the browser request helper.",
+        "usedBy": [
+          "Tasks board store",
+          "Create-task action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Browser API request helper",
+        "description": "Sends same-origin browser requests to the hub API using the existing session cookie.",
+        "usedBy": [
+          "Tasks API client"
+        ],
+        "repoPath": "packages/hub/src/utils/browserApi.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Tasks API endpoint",
+        "description": "Serves GET and POST for tasks, returning tasks with subsessions for the signed-in account and the requested scope.",
+        "usedBy": [
+          "Tasks API client"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Work, Personal, Both scope state",
+        "description": "Holds the selected scope and persists it, extending the personal workspace client's scope persistence to Work, Personal and Both.",
+        "usedBy": [
+          "Scope toggle control",
+          "Tasks board store"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Status column grouping helper",
+        "description": "Pure helper that groups tasks into Needs you, Blocked, In progress, Up next and Done columns, orders queued items, and limits Done to today.",
+        "usedBy": [
+          "HubTasksPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Board summary helper",
+        "description": "Pure helper that computes open task count, hidden subtask count, needs-you count, reminders due and the header status chip values.",
+        "usedBy": [
+          "HubTasksPage"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Create-task action",
+        "description": "Mutation that submits a new task through the tasks API client and refreshes the board store on success.",
+        "usedBy": [
+          "New task button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

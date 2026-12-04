@@ -1,0 +1,140 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Page title\",\"description\":\"Heading reading \\\"Tasks\\\" at the start of the top bar.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Scope toggle\",\"description\":\"Segmented control with Work, Personal, and Both options, each with an icon on Work and Personal. Selects the task scope shown on the board.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Status chips\",\"description\":\"Row of summary chips in the top bar: \\\"Laptop overloaded\\\" (with icon), \\\"3 need you\\\", and \\\"2 reminders due\\\" (with dot and icon).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Board summary and subtask toggle\",\"description\":\"Text line reading \\\"11 tasks open · 11 subtasks hidden\\\" followed by a \\\"Show subtasks\\\" label and its on/off switch.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"New task button\",\"description\":\"Button labeled \\\"New task\\\" that starts creating a task.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Status column\",\"description\":\"Repeated column with a header showing a status label and count, followed by a stacked list of task cards. Five instances: Needs you (3), Blocked (2), In progress (3), Up next (3), and Done (12 today).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Task card\",\"description\":\"Repeated card for a single task, showing its title, one or more context chips (status, project, queue position, or outcome), and an optional note or subsession indicator. Appears in every status column.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Segmented control\",\"description\":\"A group of three side-by-side labeled options (Work, Personal, Both) in a 264x48 box. Work and Personal show a small icon beside their text; Both shows text only.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status tag\",\"description\":\"A small labeled chip or badge, about 16 to 40 px tall, showing short status or project text such as 'Laptop overloaded', '3 need you', 'Needs you', 'Waiting on login', 'Queued #1', 'Delta' or 'Atlas'. Some carry a leading icon or a small dot.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Column heading\",\"description\":\"The heading row at the top of each status column. It shows a column label (for example 'Needs you', 'Blocked', 'In progress', 'Up next', 'Done') and a count text beside it, in a 192x24 row.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"A bordered box that wraps one task's content: its title, status tags, note or subsession line. Cards are 192 px wide and vary in height from about 72 to 168 px.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Task list\",\"description\":\"A vertical stack inside each status column that holds several task cards one after another, all 192 px wide.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Task list item\",\"description\":\"The repeated entry in a Task list: one bordered task card, built on the Card frame, appearing once per task in the column.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Toggle switch\",\"description\":\"A 40x24 on/off switch made of a track and an inner element that shows the on or off state. It sits beside the 'Show subtasks' label.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Add button\",\"description\":\"A labeled 88x40 action control with the text 'New task' that starts creating a new task.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x960\ne2|e1|aside||||224x896\ne3|e2|div||||136x16\ne4|e3|span||||16x16\ne5|e3|span|||Harness Hub|112x16\ne6|e2|nav||||200x376\ne7|e6|div||||200x40\ne8|e7|svg||||16x16\ne10|e7|span|||Home|40x24\ne11|e6|div||||200x40\ne12|e11|svg||||16x16\ne15|e11|span|||Tasks|40x24\ne16|e11|span|||3|24x24\ne17|e6|div||||200x40\ne18|e17|svg||||16x16\ne21|e17|span|||Reminders|72x24\ne22|e17|span|||2|24x24\ne23|e6|div||||200x40\ne24|e23|svg||||16x16\ne27|e23|span|||Lists|32x24\ne28|e6|div||||200x40\ne29|e28|svg||||16x16\ne32|e28|span|||Agents|48x24\ne33|e6|div||||200x40\ne34|e33|svg||||16x16\ne36|e33|span|||Projects|56x24\ne37|e6|div||||200x40\ne38|e37|svg||||16x16\ne41|e37|span|||Scheduled|72x24\ne42|e6|div||||200x40\ne43|e42|svg||||16x16\ne46|e42|span|||Plans|40x24\ne47|e2|div||||200x40\ne48|e47|div||||200x40\ne49|e48|svg||||16x16\ne54|e48|span|||Settings|56x24\ne55|e1|header||||1224x64\ne56|e55|h1|||Tasks|56x24\ne57|e55|div||||264x48\ne58|e57|span|||Work|88x32\nt40|e58|text|||Work|88x32\ne59|e58|svg||||16x16\ne62|e57|span|||Personal|96x32\nt43|e62|text|||Personal|56x16\ne63|e62|svg||||16x16\ne66|e57|span|||Both|72x32\ne67|e55|div||||464x40\ne68|e67|span|||Laptop overloaded|176x40\nt48|e68|text|||Laptop overloaded|176x40\ne69|e68|svg||||16x16\ne72|e67|span|||3 need you|120x40\nt51|e72|text|||3 need you|120x40\ne73|e72|span||||8x8\ne74|e67|span|||2 reminders due|160x40\nt54|e74|text|||2 reminders due|160x40\ne75|e74|svg||||16x16\ne78|e1|div|||11 tasks open · 11 subtasks hidden|232x16\ne79|e1|div|||Show subtasks|96x16\ne80|e1|div||||40x24\ne81|e80|span||||40x24\ne82|e1|div|||New task|88x40\ne83|e1|main||||1160x424\ne84|e83|section||||224x424\ne85|e84|div||||192x24\ne86|e85|span|||Needs you|80x16\ne87|e85|span|||3|8x16\ne88|e84|div||||192x368\ne89|e88|article||||192x168\ne90|e89|div|||Ship the Delta importer|168x32\ne91|e89|div||||168x24\ne92|e91|span|||Needs you|72x24\ne93|e91|span|||Delta|32x16\ne94|e89|p|||14 rows on staging have no customer. Skip them or stop the import?|168x48\nt73|e94|text|||14 rows|48x16\nt74|e94|text|||on staging have no customer.|168x16\nt75|e94|text|||Skip them or stop the import?|168x16\ne95|e94|b|||A subsession asks:|120x16\ne96|e94|br||||8x16\ne97|e94|br||||8x16\ne98|e89|div|||4 subsessions|128x24\nt80|e98|text|||4 subsessions|128x24\ne99|e98|span||||8x8\ne100|e98|svg||||8x8\ne102|e88|article||||192x88\ne103|e102|div|||Approve the Atlas release candidate|168x48\nt85|e103|text|||Approve the Atlas release|136x32\nt86|e103|text|||candidate|72x16\ne104|e103|br||||8x16\ne105|e102|div||||168x16\ne106|e105|span|||Needs you|72x16\ne107|e105|span|||Atlas|32x16\ne108|e88|article||||192x88\ne109|e108|div|||Pick a name for the Birch beta|168x48\nt93|e109|text|||Pick a name for the Birch|144x32\nt94|e109|text|||beta|32x16\ne110|e109|br||||8x16\ne111|e108|div||||168x24\ne112|e111|span|||Needs you|72x24\ne113|e111|span|||Birch|32x16\ne114|e83|section||||224x280\ne115|e114|div||||192x24\ne116|e115|span|||Blocked|56x16\ne117|e115|span|||2|8x16\ne118|e114|div||||192x224\ne119|e118|article||||192x88\ne120|e119|div|||Renew the Cedar certificate|168x32\nt106|e120|text|||Renew the Cedar|128x16\nt107|e120|text|||certificate|72x16\ne121|e120|br||||8x16\ne122|e119|div||||168x24\ne123|e122|span|||Waiting on login|104x24\ne124|e122|span|||Cedar|32x16\ne125|e118|article||||192x128\ne126|e125|div|||Move Atlas to the new server|168x32\nt114|e126|text|||Move Atlas to the new|168x16\nt115|e126|text|||server|48x16\ne127|e126|br||||8x16\ne128|e125|div||||168x24\ne129|e128|span|||Waiting on Delta|112x24\ne130|e128|span|||Atlas|32x16\ne131|e125|div|||1 subsession|120x24\nt121|e131|text|||1 subsession|120x24\ne132|e131|span||||8x8\ne133|e131|svg||||8x8\ne135|e83|section||||224x400\ne136|e135|div||||192x24\ne137|e136|span|||In progress|88x16\ne138|e136|span|||3|8x16\ne139|e135|div||||192x352\ne140|e139|article||||192x120\ne141|e140|div|||Rebuild the Atlas search page|168x48\nt131|e141|text|||Rebuild the Atlas search|128x32\nt132|e141|text|||page|40x16\ne142|e141|br||||8x16\ne143|e140|div||||168x24\ne144|e143|span|||Running|64x24\ne145|e143|span|||Atlas|32x16\ne146|e140|div|||3 subsessions|128x16\nt138|e146|text|||3 subsessions|128x16\ne147|e146|span||||8x8\ne148|e146|svg||||8x8\ne150|e139|article||||192x104\ne151|e150|div|||Write the Birch onboarding|168x32\nt143|e151|text|||Write the Birch|112x16\nt144|e151|text|||onboarding|88x16\ne152|e151|br||||8x16\ne153|e150|div||||168x24\ne154|e153|span|||Running|64x24\ne155|e153|span|||Birch|32x16\ne156|e139|article||||192x104\ne157|e156|div|||Fix the Cedar sync error|168x32\ne158|e156|div||||168x24\ne159|e158|span|||Running|64x24\ne160|e158|span|||Cedar|32x16\ne161|e156|div|||1 subsession|120x24\nt155|e161|text|||1 subsession|120x24\ne162|e161|span||||8x8\ne163|e161|svg||||8x8\ne165|e83|section||||224x328\ne166|e165|div||||192x24\ne167|e166|span|||Up next|56x16\ne168|e166|span|||3|8x16\ne169|e165|div||||192x272\ne170|e169|article||||192x88\ne171|e170|div|||Add export to Atlas reports|168x32\nt165|e171|text|||Add export to Atlas|144x16\nt166|e171|text|||reports|56x16\ne172|e171|br||||8x16\ne173|e170|div||||168x24\ne174|e173|span|||Queued #1|80x24\ne175|e173|span|||Atlas|32x16\ne176|e169|article||||192x72\ne177|e176|div|||Tidy the Birch settings|168x16\ne178|e176|div||||168x24\ne179|e178|span|||Queued #2|80x24\ne180|e178|span|||Birch|32x16\ne181|e169|article||||192x88\ne182|e181|div|||Cedar weekly backup check|168x32\nt178|e182|text|||Cedar weekly backup|160x16\nt179|e182|text|||check|40x16\ne183|e182|br||||8x16\ne184|e181|div||||168x24\ne185|e184|span|||Queued #3|80x24\ne186|e184|span|||Cedar|32x16\ne187|e83|section||||224x264\ne188|e187|div||||192x24\ne189|e188|span|||Done|40x16\ne190|e188|span|||12 today|56x16\ne191|e187|div||||192x208\ne192|e191|article||||192x104\ne193|e192|div|||Deploy the Atlas hotfix|168x32\ne194|e192|div||||168x24\ne195|e194|span|||Done|48x24\ne196|e194|span|||Atlas|32x16\ne197|e192|div|||2 subsessions|128x24\nt195|e197|text|||2 subsessions|128x24\ne198|e197|svg||||8x8\ne200|e197|svg||||8x8\ne202|e191|article||||192x88\ne203|e202|div|||Answer the Delta support thread|168x48\nt200|e203|text|||Answer the Delta support|128x32\nt201|e203|text|||thread|48x16\ne204|e203|br||||8x16\ne205|e202|div||||168x16\ne206|e205|span|||Done|48x16\ne207|e205|span|||Delta|32x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0027825999999999997,
+    "minutes": 0.32799178789999983,
+    "usage": {
+      "input_tokens": 6471,
+      "output_tokens": 4271,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Page title",
+        "ids": [
+          "e56"
+        ]
+      },
+      {
+        "name": "Scope toggle",
+        "ids": [
+          "e57"
+        ]
+      },
+      {
+        "name": "Status chips",
+        "ids": [
+          "e67"
+        ]
+      },
+      {
+        "name": "Board summary and subtask toggle",
+        "ids": [
+          "e78",
+          "e79",
+          "e80"
+        ]
+      },
+      {
+        "name": "New task button",
+        "ids": [
+          "e82"
+        ]
+      },
+      {
+        "name": "Status column",
+        "ids": [
+          "e84",
+          "e114",
+          "e135",
+          "e165",
+          "e187"
+        ]
+      },
+      {
+        "name": "Task card",
+        "ids": [
+          "e89",
+          "e102",
+          "e108",
+          "e119",
+          "e125",
+          "e140",
+          "e150",
+          "e156",
+          "e170",
+          "e176",
+          "e181",
+          "e192",
+          "e202"
+        ],
+        "separate": true
+      },
+      {
+        "name": "Segmented control",
+        "ids": [
+          "e57"
+        ]
+      },
+      {
+        "name": "Status tag",
+        "ids": [
+          "e92"
+        ]
+      },
+      {
+        "name": "Column heading",
+        "ids": [
+          "e85"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e89"
+        ]
+      },
+      {
+        "name": "Task list",
+        "ids": [
+          "e88"
+        ]
+      },
+      {
+        "name": "Task list item",
+        "ids": [
+          "e89"
+        ]
+      },
+      {
+        "name": "Toggle switch",
+        "ids": [
+          "e80"
+        ]
+      },
+      {
+        "name": "Add button",
+        "ids": [
+          "e82"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

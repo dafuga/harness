@@ -1,0 +1,1464 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubTaskDetailPage",
+    "designRevision": "a24558144ced33ecf69feeb7d387a1e35fa164f7",
+    "approvalItem": "ex5yh1g1nn",
+    "imageFolder": "output/build-plans/HubTaskDetailPage/run-KobnzN",
+    "pictures": [
+      {
+        "name": "HubTaskDetailPage",
+        "file": "artboard-0.png",
+        "sha256": "dcf3db9796177e018ea321e79bf1590273bd41d721594ccd4a855c7efdb613c7",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "34ca3bbac054f12b0357db607713c61f951ade69bf7a97710c9fcd18500bc994",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "c4158c8f74c4d4bfae2d398c918bcf0797a4b27aeb66814c7753c242611716bf",
+        "width": 519,
+        "height": 900,
+        "x": 921,
+        "y": 0
+      },
+      {
+        "name": "Task header",
+        "file": "main-0.png",
+        "sha256": "d72349e8f848f49c5caefb5f26fcd75b99b497922d0b1005bec8355ecb5cef4e",
+        "width": 518,
+        "height": 88,
+        "x": 922,
+        "y": 0
+      },
+      {
+        "name": "Open ask card",
+        "file": "main-1.png",
+        "sha256": "45fc4b453c789f6ab6c4f4e69ec7cb1e7b5c3c353c34d012e7e8f44e6b7a9938",
+        "width": 495,
+        "height": 316,
+        "x": 935,
+        "y": 99
+      },
+      {
+        "name": "Ask option",
+        "file": "main-2.png",
+        "sha256": "cfdffd6ce3f5fac608e2944c835159f59e19b1255f717ea376997b539d48bfc6",
+        "width": 240,
+        "height": 109,
+        "x": 1181,
+        "y": 179
+      },
+      {
+        "name": "Status badge",
+        "file": "main-3.png",
+        "sha256": "dfdb1b18dc1fba59a3b5b25d7da35ecbc2cbb44334e993bfa930d89697c3faaf",
+        "width": 91,
+        "height": 28,
+        "x": 942,
+        "y": 12
+      },
+      {
+        "name": "Subsessions list",
+        "file": "main-4.png",
+        "sha256": "10662dea5d2b09a906cf5d7d1e0c8eda5cd73a96f15fe0ded12cb334e5e0470f",
+        "width": 495,
+        "height": 269,
+        "x": 935,
+        "y": 418
+      },
+      {
+        "name": "History list",
+        "file": "main-5.png",
+        "sha256": "de1d6650fa5a560dc9e47e4f539fc225b5c60ea7669e153fd4665423dabbf645",
+        "width": 495,
+        "height": 96,
+        "x": 935,
+        "y": 694
+      },
+      {
+        "name": "Status chip",
+        "file": "shared-0.png",
+        "sha256": "dfdb1b18dc1fba59a3b5b25d7da35ecbc2cbb44334e993bfa930d89697c3faaf",
+        "width": 91,
+        "height": 28,
+        "x": 942,
+        "y": 12
+      },
+      {
+        "name": "Recommended tag",
+        "file": "shared-1.png",
+        "sha256": "096c30d699716aa5ee875699e3fd3aa9f9ef99842353d35fd8221660ba3c12da",
+        "width": 104,
+        "height": 25,
+        "x": 953,
+        "y": 213
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-2.png",
+        "sha256": "b9e125ccd11f0531db42564eb05cfcf3ca7c52c77b526addf03222afc5200f3f",
+        "width": 495,
+        "height": 25,
+        "x": 935,
+        "y": 418
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-3.png",
+        "sha256": "9a8cb512fe90a0a76e90c6741b1d80b8dbed4eea81628e64c2199630190d88f0",
+        "width": 495,
+        "height": 270,
+        "x": 935,
+        "y": 99
+      },
+      {
+        "name": "Question card",
+        "file": "shared-4.png",
+        "sha256": "9a8cb512fe90a0a76e90c6741b1d80b8dbed4eea81628e64c2199630190d88f0",
+        "width": 495,
+        "height": 270,
+        "x": 935,
+        "y": 99
+      },
+      {
+        "name": "Answer choice button",
+        "file": "shared-5.png",
+        "sha256": "cfdffd6ce3f5fac608e2944c835159f59e19b1255f717ea376997b539d48bfc6",
+        "width": 240,
+        "height": 109,
+        "x": 1181,
+        "y": 179
+      },
+      {
+        "name": "Row list",
+        "file": "shared-6.png",
+        "sha256": "b2a2c8dbc686227c5547a8fc36d72ed20281e2260a21ae0a77940ea767755469",
+        "width": 495,
+        "height": 241,
+        "x": 935,
+        "y": 446
+      },
+      {
+        "name": "Subsession row",
+        "file": "shared-7.png",
+        "sha256": "a56f27ea9248d6a404fe49dcb9ee13cbc01a620b870c493015e700ff9a9dde4b",
+        "width": 485,
+        "height": 63,
+        "x": 940,
+        "y": 451
+      },
+      {
+        "name": "History entry row",
+        "file": "shared-8.png",
+        "sha256": "b15c2707e857c1b84841a8da03c95591fdd36bdad964ae4c6e6c49952d9bef39",
+        "width": 495,
+        "height": 67,
+        "x": 935,
+        "y": 723
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-9.png",
+        "sha256": "0fa32a8cec0e96c5f4155e9edb9f894bbfe919985ba77859615e98c481f84fd4",
+        "width": 495,
+        "height": 24,
+        "x": 935,
+        "y": 723
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0024282,
+          "minutes": 0.30629379248333327,
+          "usage": {
+            "input_tokens": 6952,
+            "output_tokens": 3466,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0021412000000000002,
+          "minutes": 0.28302313765,
+          "usage": {
+            "input_tokens": 4547,
+            "output_tokens": 3373,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0049059,
+          "minutes": 0.6871161061666667,
+          "usage": {
+            "input_tokens": 4304,
+            "output_tokens": 8951,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0031593000000000003,
+          "minutes": 0.4629532296499999,
+          "usage": {
+            "input_tokens": 4723,
+            "output_tokens": 5374,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.00047060000000000005,
+          "minutes": 0.062183777999999926,
+          "usage": {
+            "input_tokens": 2321,
+            "output_tokens": 477,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011946,
+          "minutes": 0.24701236620000006,
+          "usage": {
+            "input_tokens": 3626,
+            "output_tokens": 1664,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008899000000000001,
+          "minutes": 0.5684620909333336,
+          "usage": {
+            "input_tokens": 3824,
+            "output_tokens": 1015,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010138,
+          "minutes": 0.6130959611333334,
+          "usage": {
+            "input_tokens": 4548,
+            "output_tokens": 1118,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0020691,
+          "minutes": 0.32290744854999986,
+          "usage": {
+            "input_tokens": 3106,
+            "output_tokens": 3517,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0004034,
+          "minutes": 0.05287260259999991,
+          "usage": {
+            "input_tokens": 2204,
+            "output_tokens": 366,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.00903,
+          "minutes": 0.05569923166666655,
+          "usage": {
+            "input_tokens": 3145,
+            "output_tokens": 274,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-2-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.00574,
+          "minutes": 0.03660162216666649,
+          "usage": {
+            "input_tokens": 2280,
+            "output_tokens": 118,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 3.6982213671999986,
+      "costUsd": 0.033446000000000004,
+      "artboard": "designs/hub-drawn-pages/TaskDetailDesktop.html",
+      "artboardBlob": "5f1057a81f3279674327e11ddad3c3c9adb5a012"
+    },
+    "main": [
+      {
+        "name": "HubTaskDetailPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Task header",
+        "description": "Top bar of the task: a status line reading \"Delta · started 14:05\" with a \"Needs you\" badge, the h1 title \"Ship the Delta importer\", and a 16x16 icon at the trailing edge.",
+        "usedBy": [
+          "HubTaskDetailPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Open ask card",
+        "description": "The highlighted question card at the top of the body. It shows the asked-by line \"Asked by a subsession · Check the importer on staging · waiting 12 min\", the question \"14 rows on staging have no customer. Skip them or stop the import?\", the group of answer options, and the note below the card: \"Your answer goes to the subsession that asked. The task keeps its place in Needs you until every question is answered.\"",
+        "usedBy": [
+          "HubTaskDetailPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Ask option",
+        "description": "Reusable answer-option control shown inside the open ask card, appearing three times. Each option has a bold label and a short description. The options are \"Skip the 14 rows\" (description: \"Import the other 2,386 and list the skipped rows.\", with a \"Recommended\" tag), \"Stop the import\" (description: \"Nothing is imported until the rows are fixed.\"), and \"Other...\" (description: \"Write your own answer.\").",
+        "usedBy": [
+          "HubTaskDetailPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Reusable pill label showing a task or subsession status. It appears in five places with the values \"Needs you\" (task header), \"Needs you\", \"Running\", \"Queued\", and \"Done\" (subsession rows).",
+        "usedBy": [
+          "HubTaskDetailPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Subsessions list",
+        "description": "Section heading \"Subsessions · 4 · 1 needs you, 1 running, 1 queued, 1 done\" followed by four stacked subsession rows. Each row shows a title, a small meta line, and a status badge. Rows: \"Check the importer on staging\" (\"Asked 12 min ago · Studio Mac\", Needs you), \"Map the old customer fields\" (\"Started 14:31 · Studio Mac\", Running), \"Review the importer code\" (\"Starts after the mapping\", Queued), and \"Write the importer tests\" (\"Finished 14:20 · Laptop\", Done).",
+        "usedBy": [
+          "HubTaskDetailPage"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "History list",
+        "description": "Section heading \"History\" followed by a stacked list of six timestamped entries, each pairing a time with an event sentence: 14:05 \"You asked for this task in chat\"; 14:07 \"The session started 4 subsessions\"; 14:39 \"Check the importer on staging asked a question\".",
+        "usedBy": [
+          "HubTaskDetailPage"
+        ],
+        "image": "main-5.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Status chip",
+        "description": "Small label box holding one status word: Needs you (80x24 in the header and 80x24 in the first subsession row), Running (72x24), Queued (64x24), or Done (48x24).",
+        "usedBy": [
+          "Task header",
+          "Subsession row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Recommended tag",
+        "description": "Small 96x16 label reading Recommended, shown on the first answer choice (Skip the 14 rows).",
+        "usedBy": [
+          "Answer choice button"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "Heading text at 488x16 that names a content group: Subsessions · 4 · 1 needs you, 1 running, 1 queued, 1 done, and History.",
+        "usedBy": [
+          "Subsessions list",
+          "History list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Bordered or filled box at 488x264 that encloses the question's content area.",
+        "usedBy": [
+          "Question card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Question card",
+        "description": "Specific card at 488x264 framed around the asked-by caption (Asked by a subsession · Check the importer on staging · waiting 12 min), the question text (14 rows on staging have no customer...), and the answer choices.",
+        "usedBy": [
+          "Open ask card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Answer choice button",
+        "description": "Clickable option box showing a bold option title and a description line. Three instances: Skip the 14 rows (232x104, with Recommended tag), Stop the import (232x104), and Other... (232x64, Write your own answer.).",
+        "usedBy": [
+          "Ask option"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Row list",
+        "description": "Container of repeated rows, shown twice: the subsessions block (488x232) holding four subsession rows, and the history block (488x56) holding timestamped entries.",
+        "usedBy": [
+          "Subsessions list",
+          "History list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Subsession row",
+        "description": "One repeated subsession entry at 488x56 showing a title (for example Check the importer on staging), a small caption with time and machine (for example Asked 12 min ago · Studio Mac), and a status chip.",
+        "usedBy": [
+          "Subsessions list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "History entry row",
+        "description": "One repeated history entry showing a timestamp and an event sentence. Three instances: 14:05, 14:07, and 14:39.",
+        "usedBy": [
+          "History list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Label value pair",
+        "description": "A timestamp label (40x16, for example 14:05) paired with the event text value (448x16, for example You asked for this task in chat).",
+        "usedBy": [
+          "History entry row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Task detail data source",
+        "description": "Provides the reactive task snapshot (task, subsessions, open asks, history) and its live updates to the page, sharing one reading and snapshot cache.",
+        "usedBy": [
+          "HubTaskDetailPage"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Task detail API client",
+        "description": "Calls the signed-in task detail read and the endpoint that submits an answer to an open ask.",
+        "usedBy": [
+          "Task detail data source",
+          "Ask answer controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Ask answer controller",
+        "description": "Holds the selected option, custom answer text, pending and error state for each open ask, and submits the chosen answer.",
+        "usedBy": [
+          "HubTaskDetailPage ask card"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Ask navigation",
+        "description": "Takes a clicked ask to its subsession chat, or to the needs-you list when the ask is no longer open.",
+        "usedBy": [
+          "HubTaskDetailPage ask card",
+          "HubTaskDetailPage subsession rows"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Subsession status grouping helper",
+        "description": "Groups subsessions by status, produces the per-status counts for the summary, and derives whether the task still needs the user.",
+        "usedBy": [
+          "HubTaskDetailPage subsession list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Task time and history formatter",
+        "description": "Orders history entries and formats start times, relative ages, waiting durations, and device labels for display.",
+        "usedBy": [
+          "HubTaskDetailPage header",
+          "HubTaskDetailPage ask card",
+          "HubTaskDetailPage subsession rows",
+          "HubTaskDetailPage history"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubTaskDetailPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e1",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 960
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-drawn-pages/TaskDetailDesktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 960
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubTaskDetailPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e74",
+        "rect": {
+          "x": 921,
+          "y": 0,
+          "width": 519,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-drawn-pages/TaskDetailDesktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 933,
+          "y": 12,
+          "width": 495,
+          "height": 876
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubTaskDetailPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop is the full page screenshot, showing the sidebar, task list, and the open task panel with all listed text and controls.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dcf3db9796177e018ea321e79bf1590273bd41d721594ccd4a855c7efdb613c7",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e1"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e1.",
+        "sha256": "34ca3bbac054f12b0357db607713c61f951ade69bf7a97710c9fcd18500bc994"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e74.",
+        "sha256": "c4158c8f74c4d4bfae2d398c918bcf0797a4b27aeb66814c7753c242611716bf"
+      },
+      {
+        "name": "Task header",
+        "image": "main-0.png",
+        "elementIds": [
+          "e75"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the status line with the Needs you badge, the h1 title, and the trailing close icon, all of which the description names; nothing extra appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d72349e8f848f49c5caefb5f26fcd75b99b497922d0b1005bec8355ecb5cef4e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Open ask card",
+        "image": "main-1.png",
+        "elementIds": [
+          "e82",
+          "e96"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the highlighted card with the asked-by line, question, all three options, and the note below the card, which the description includes as part of the card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "45fc4b453c789f6ab6c4f4e69ec7cb1e7b5c3c353c34d012e7e8f44e6b7a9938",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Ask option",
+        "image": "main-2.png",
+        "elementIds": [
+          "e90"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one intact option card, \"Stop the import\", with its bold label and description and its full border; it is an intact representative instance.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cfdffd6ce3f5fac608e2944c835159f59e19b1255f717ea376997b539d48bfc6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "main-3.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete \"Needs you\" pill with both rounded ends visible and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dfdb1b18dc1fba59a3b5b25d7da35ecbc2cbb44334e993bfa930d89697c3faaf",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Subsessions list",
+        "image": "main-4.png",
+        "elementIds": [
+          "e97",
+          "e98"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the heading and all four stacked subsession rows with titles, meta lines and status badges, with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "10662dea5d2b09a906cf5d7d1e0c8eda5cd73a96f15fe0ded12cb334e5e0470f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "History list",
+        "image": "main-5.png",
+        "elementIds": [
+          "e115",
+          "e116"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the History heading and the entries it holds. Fewer entries than the description's six is how the design draws it, not a clipping fault.",
+        "model": "claude-haiku-5-5",
+        "sha256": "de1d6650fa5a560dc9e47e4f539fc225b5c60ea7669e153fd4665423dabbf645",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status chip",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete pill with its full background and the text Needs you, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dfdb1b18dc1fba59a3b5b25d7da35ecbc2cbb44334e993bfa930d89697c3faaf",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Recommended tag",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e88"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete Recommended label with its full background and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "096c30d699716aa5ee875699e3fd3aa9f9ef99842353d35fd8221660ba3c12da",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e97"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole Subsessions heading line at design size, with no clipping and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b9e125ccd11f0531db42564eb05cfcf3ca7c52c77b526addf03222afc5200f3f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e82"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full bordered card, including the asked-by caption, question, all three answer choices, and the card edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9a8cb512fe90a0a76e90c6741b1d80b8dbed4eea81628e64c2199630190d88f0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Question card",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e82"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop frames the asked-by caption, question text, and all answer choices with the card border intact on every side.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9a8cb512fe90a0a76e90c6741b1d80b8dbed4eea81628e64c2199630190d88f0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Answer choice button",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e90"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete Stop the import option box with its bold title, description line, and border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cfdffd6ce3f5fac608e2944c835159f59e19b1255f717ea376997b539d48bfc6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Row list",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e98"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole subsessions block with all four rows and the container border, with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b2a2c8dbc686227c5547a8fc36d72ed20281e2260a21ae0a77940ea767755469",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Subsession row",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e99"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete row with its title, time and machine caption, and Needs you chip, with no extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a56f27ea9248d6a404fe49dcb9ee13cbc01a620b870c493015e700ff9a9dde4b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "History entry row",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e116"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows all three history entries (14:05, 14:07, 14:39), each with a timestamp and an event sentence, and nothing else.",
+        "model": "claude-sonnet-5-5",
+        "sha256": "b15c2707e857c1b84841a8da03c95591fdd36bdad964ae4c6e6c49952d9bef39",
+        "priorFailures": [
+          "unrelated: History entry row has the same picture as Label value pair: pick a container showing multiple items instead of a single item.",
+          "unrelated: History entry row has the same picture as Label value pair: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e117",
+          "e118"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the timestamp label 14:05 paired with the event text 'You asked for this task in chat', with both spans complete and no other content included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0fa32a8cec0e96c5f4155e9edb9f894bbfe919985ba77859615e98c481f84fd4",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 19,
+    "layout": 2,
+    "main": 7,
+    "shared": 10,
+    "behaviors": 6,
+    "chargedAttempts": 12
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubTaskDetailPage.json",
+    "artboards": [
+      {
+        "name": "Task detail: desktop",
+        "path": "designs/hub-drawn-pages/TaskDetailDesktop.html",
+        "blob": "5f1057a81f3279674327e11ddad3c3c9adb5a012"
+      },
+      {
+        "name": "Task detail: phone",
+        "path": "designs/hub-drawn-pages/TaskDetailPhone.html",
+        "blob": "379e1bd150c9e2bacff053c909836857acd13fe5"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Task detail data source",
+          "description": "Provides the reactive task snapshot (task, subsessions, open asks, history) and its live updates to the page, sharing one reading and snapshot cache.",
+          "usedBy": [
+            "HubTaskDetailPage"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Task detail API client",
+          "description": "Calls the signed-in task detail read and the endpoint that submits an answer to an open ask.",
+          "usedBy": [
+            "Task detail data source",
+            "Ask answer controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Ask answer controller",
+          "description": "Holds the selected option, custom answer text, pending and error state for each open ask, and submits the chosen answer.",
+          "usedBy": [
+            "HubTaskDetailPage ask card"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Ask navigation",
+          "description": "Takes a clicked ask to its subsession chat, or to the needs-you list when the ask is no longer open.",
+          "usedBy": [
+            "HubTaskDetailPage ask card",
+            "HubTaskDetailPage subsession rows"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Subsession status grouping helper",
+          "description": "Groups subsessions by status, produces the per-status counts for the summary, and derives whether the task still needs the user.",
+          "usedBy": [
+            "HubTaskDetailPage subsession list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Task time and history formatter",
+          "description": "Orders history entries and formats start times, relative ages, waiting durations, and device labels for display.",
+          "usedBy": [
+            "HubTaskDetailPage header",
+            "HubTaskDetailPage ask card",
+            "HubTaskDetailPage subsession rows",
+            "HubTaskDetailPage history"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Task header",
+          "description": "Top bar of the task: a status line reading \"Delta · started 14:05\" with a \"Needs you\" badge, the h1 title \"Ship the Delta importer\", and a 16x16 icon at the trailing edge."
+        },
+        {
+          "name": "Open ask card",
+          "description": "The highlighted question card at the top of the body. It shows the asked-by line \"Asked by a subsession · Check the importer on staging · waiting 12 min\", the question \"14 rows on staging have no customer. Skip them or stop the import?\", the group of answer options, and the note below the card: \"Your answer goes to the subsession that asked. The task keeps its place in Needs you until every question is answered.\""
+        },
+        {
+          "name": "Ask option",
+          "description": "Reusable answer-option control shown inside the open ask card, appearing three times. Each option has a bold label and a short description. The options are \"Skip the 14 rows\" (description: \"Import the other 2,386 and list the skipped rows.\", with a \"Recommended\" tag), \"Stop the import\" (description: \"Nothing is imported until the rows are fixed.\"), and \"Other...\" (description: \"Write your own answer.\")."
+        },
+        {
+          "name": "Status badge",
+          "description": "Reusable pill label showing a task or subsession status. It appears in five places with the values \"Needs you\" (task header), \"Needs you\", \"Running\", \"Queued\", and \"Done\" (subsession rows)."
+        },
+        {
+          "name": "Subsessions list",
+          "description": "Section heading \"Subsessions · 4 · 1 needs you, 1 running, 1 queued, 1 done\" followed by four stacked subsession rows. Each row shows a title, a small meta line, and a status badge. Rows: \"Check the importer on staging\" (\"Asked 12 min ago · Studio Mac\", Needs you), \"Map the old customer fields\" (\"Started 14:31 · Studio Mac\", Running), \"Review the importer code\" (\"Starts after the mapping\", Queued), and \"Write the importer tests\" (\"Finished 14:20 · Laptop\", Done)."
+        },
+        {
+          "name": "History list",
+          "description": "Section heading \"History\" followed by a stacked list of six timestamped entries, each pairing a time with an event sentence: 14:05 \"You asked for this task in chat\"; 14:07 \"The session started 4 subsessions\"; 14:39 \"Check the importer on staging asked a question\"."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Status chip",
+          "description": "Small label box holding one status word: Needs you (80x24 in the header and 80x24 in the first subsession row), Running (72x24), Queued (64x24), or Done (48x24).",
+          "usedBy": [
+            "Task header",
+            "Subsession row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Recommended tag",
+          "description": "Small 96x16 label reading Recommended, shown on the first answer choice (Skip the 14 rows).",
+          "usedBy": [
+            "Answer choice button"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "Heading text at 488x16 that names a content group: Subsessions · 4 · 1 needs you, 1 running, 1 queued, 1 done, and History.",
+          "usedBy": [
+            "Subsessions list",
+            "History list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Bordered or filled box at 488x264 that encloses the question's content area.",
+          "usedBy": [
+            "Question card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Question card",
+          "description": "Specific card at 488x264 framed around the asked-by caption (Asked by a subsession · Check the importer on staging · waiting 12 min), the question text (14 rows on staging have no customer...), and the answer choices.",
+          "usedBy": [
+            "Open ask card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Answer choice button",
+          "description": "Clickable option box showing a bold option title and a description line. Three instances: Skip the 14 rows (232x104, with Recommended tag), Stop the import (232x104), and Other... (232x64, Write your own answer.).",
+          "usedBy": [
+            "Ask option"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Row list",
+          "description": "Container of repeated rows, shown twice: the subsessions block (488x232) holding four subsession rows, and the history block (488x56) holding timestamped entries.",
+          "usedBy": [
+            "Subsessions list",
+            "History list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Subsession row",
+          "description": "One repeated subsession entry at 488x56 showing a title (for example Check the importer on staging), a small caption with time and machine (for example Asked 12 min ago · Studio Mac), and a status chip.",
+          "usedBy": [
+            "Subsessions list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "History entry row",
+          "description": "One repeated history entry showing a timestamp and an event sentence. Three instances: 14:05, 14:07, and 14:39.",
+          "usedBy": [
+            "History list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label value pair",
+          "description": "A timestamp label (40x16, for example 14:05) paired with the event text value (448x16, for example You asked for this task in chat).",
+          "usedBy": [
+            "History entry row"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubTaskDetailPage",
+      "file": "artboard-0.png",
+      "sha256": "dcf3db9796177e018ea321e79bf1590273bd41d721594ccd4a855c7efdb613c7",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "34ca3bbac054f12b0357db607713c61f951ade69bf7a97710c9fcd18500bc994",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "c4158c8f74c4d4bfae2d398c918bcf0797a4b27aeb66814c7753c242611716bf",
+      "width": 519,
+      "height": 900,
+      "x": 921,
+      "y": 0
+    },
+    {
+      "name": "Task header",
+      "file": "main-0.png",
+      "sha256": "d72349e8f848f49c5caefb5f26fcd75b99b497922d0b1005bec8355ecb5cef4e",
+      "width": 518,
+      "height": 88,
+      "x": 922,
+      "y": 0
+    },
+    {
+      "name": "Open ask card",
+      "file": "main-1.png",
+      "sha256": "45fc4b453c789f6ab6c4f4e69ec7cb1e7b5c3c353c34d012e7e8f44e6b7a9938",
+      "width": 495,
+      "height": 316,
+      "x": 935,
+      "y": 99
+    },
+    {
+      "name": "Ask option",
+      "file": "main-2.png",
+      "sha256": "cfdffd6ce3f5fac608e2944c835159f59e19b1255f717ea376997b539d48bfc6",
+      "width": 240,
+      "height": 109,
+      "x": 1181,
+      "y": 179
+    },
+    {
+      "name": "Status badge",
+      "file": "main-3.png",
+      "sha256": "dfdb1b18dc1fba59a3b5b25d7da35ecbc2cbb44334e993bfa930d89697c3faaf",
+      "width": 91,
+      "height": 28,
+      "x": 942,
+      "y": 12
+    },
+    {
+      "name": "Subsessions list",
+      "file": "main-4.png",
+      "sha256": "10662dea5d2b09a906cf5d7d1e0c8eda5cd73a96f15fe0ded12cb334e5e0470f",
+      "width": 495,
+      "height": 269,
+      "x": 935,
+      "y": 418
+    },
+    {
+      "name": "History list",
+      "file": "main-5.png",
+      "sha256": "de1d6650fa5a560dc9e47e4f539fc225b5c60ea7669e153fd4665423dabbf645",
+      "width": 495,
+      "height": 96,
+      "x": 935,
+      "y": 694
+    },
+    {
+      "name": "Status chip",
+      "file": "shared-0.png",
+      "sha256": "dfdb1b18dc1fba59a3b5b25d7da35ecbc2cbb44334e993bfa930d89697c3faaf",
+      "width": 91,
+      "height": 28,
+      "x": 942,
+      "y": 12
+    },
+    {
+      "name": "Recommended tag",
+      "file": "shared-1.png",
+      "sha256": "096c30d699716aa5ee875699e3fd3aa9f9ef99842353d35fd8221660ba3c12da",
+      "width": 104,
+      "height": 25,
+      "x": 953,
+      "y": 213
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-2.png",
+      "sha256": "b9e125ccd11f0531db42564eb05cfcf3ca7c52c77b526addf03222afc5200f3f",
+      "width": 495,
+      "height": 25,
+      "x": 935,
+      "y": 418
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-3.png",
+      "sha256": "9a8cb512fe90a0a76e90c6741b1d80b8dbed4eea81628e64c2199630190d88f0",
+      "width": 495,
+      "height": 270,
+      "x": 935,
+      "y": 99
+    },
+    {
+      "name": "Question card",
+      "file": "shared-4.png",
+      "sha256": "9a8cb512fe90a0a76e90c6741b1d80b8dbed4eea81628e64c2199630190d88f0",
+      "width": 495,
+      "height": 270,
+      "x": 935,
+      "y": 99
+    },
+    {
+      "name": "Answer choice button",
+      "file": "shared-5.png",
+      "sha256": "cfdffd6ce3f5fac608e2944c835159f59e19b1255f717ea376997b539d48bfc6",
+      "width": 240,
+      "height": 109,
+      "x": 1181,
+      "y": 179
+    },
+    {
+      "name": "Row list",
+      "file": "shared-6.png",
+      "sha256": "b2a2c8dbc686227c5547a8fc36d72ed20281e2260a21ae0a77940ea767755469",
+      "width": 495,
+      "height": 241,
+      "x": 935,
+      "y": 446
+    },
+    {
+      "name": "Subsession row",
+      "file": "shared-7.png",
+      "sha256": "a56f27ea9248d6a404fe49dcb9ee13cbc01a620b870c493015e700ff9a9dde4b",
+      "width": 485,
+      "height": 63,
+      "x": 940,
+      "y": 451
+    },
+    {
+      "name": "History entry row",
+      "file": "shared-8.png",
+      "sha256": "b15c2707e857c1b84841a8da03c95591fdd36bdad964ae4c6e6c49952d9bef39",
+      "width": 495,
+      "height": 67,
+      "x": 935,
+      "y": 723
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-9.png",
+      "sha256": "0fa32a8cec0e96c5f4155e9edb9f894bbfe919985ba77859615e98c481f84fd4",
+      "width": 495,
+      "height": 24,
+      "x": 935,
+      "y": 723
+    }
+  ]
+}
