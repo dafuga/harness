@@ -2,18 +2,16 @@ import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import SearchInput from '../../../src/components/shared-primitives/SearchInput.svelte';
 
-/** The text a person reads in the rendered markup. */
-const visibleText = (body: string) =>
-	body
-		.replace(/<style[\s\S]*?<\/style>/g, '')
-		.replace(/<[^>]+>/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim();
+test.each(['Search tasks', 'Search projects'])(
+	'SearchInput renders an editable search field named %s',
+	(label) => {
+		const { body } = render(SearchInput, { props: { label } });
+		const input = body.match(/<input\b[^>]*>/)?.[0];
 
-test('SearchInput shows the label it is given as its visible text', () => {
-	const tasks = render(SearchInput, { props: { label: 'Search tasks' } });
-	expect(visibleText(tasks.body)).toBe('Search tasks');
-
-	const projects = render(SearchInput, { props: { label: 'Search projects' } });
-	expect(visibleText(projects.body)).toBe('Search projects');
-});
+		expect(input, 'the design label belongs to a native search input').toBeDefined();
+		expect(input).toContain('type="search"');
+		expect(input).toContain(`aria-label="${label}"`);
+		expect(input).toContain(`placeholder="${label}"`);
+		expect(input).not.toMatch(/\s(?:disabled|readonly)(?=[\s=>])/);
+	}
+);
