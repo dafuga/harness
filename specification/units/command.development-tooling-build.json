@@ -710,6 +710,7 @@
 			"swapProps",
 			"lineOwnTexts",
 			"fixedContent",
+			"unshownSwaps",
 			"workerTestArgv",
 			"declaredProps",
 			"previewBuild",
@@ -4856,6 +4857,30 @@
 			},
 			{
 				"name": "fixedContent.viewport",
+				"type": "string",
+				"required": true,
+				"description": "The size of that render, as width x height."
+			},
+			{
+				"name": "unshownSwaps.markers",
+				"type": "PropMarker[]",
+				"required": true,
+				"description": "The swapped props, each with its path, its example value and its marker."
+			},
+			{
+				"name": "unshownSwaps.after",
+				"type": "string[]",
+				"required": true,
+				"description": "What the swap render shows of each marker, in the same order: empty when it is not shown."
+			},
+			{
+				"name": "unshownSwaps.times",
+				"type": "Map<string, number | undefined>",
+				"required": true,
+				"description": "By prop path, how many times the example render showed its value; undefined when the page did not count."
+			},
+			{
+				"name": "unshownSwaps.viewport",
 				"type": "string",
 				"required": true,
 				"description": "The size of that render, as width x height."
@@ -14065,6 +14090,44 @@
 						"name": "fixedContent",
 						"type": "RowFailure[]",
 						"description": "A swap failure for each row still shown, and for the own text still shown of a line that is gone."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "unshownSwaps",
+				"inputs": [
+					{
+						"name": "unshownSwaps.markers",
+						"type": "PropMarker[]",
+						"required": true,
+						"description": "The swapped props, each with its path, its example value and its marker."
+					},
+					{
+						"name": "unshownSwaps.after",
+						"type": "string[]",
+						"required": true,
+						"description": "What the swap render shows of each marker, in the same order: empty when it is not shown."
+					},
+					{
+						"name": "unshownSwaps.times",
+						"type": "Map<string, number | undefined>",
+						"required": true,
+						"description": "By prop path, how many times the example render showed its value; undefined when the page did not count."
+					},
+					{
+						"name": "unshownSwaps.viewport",
+						"type": "string",
+						"required": true,
+						"description": "The size of that render, as width x height."
+					}
+				],
+				"outputs": [
+					{
+						"name": "unshownSwaps",
+						"type": "RowFailure[]",
+						"description": "A swap failure for each prop that owes a change the render does not show; props that share one example value owe only as many changes as the value was shown, and are named together when any of them could be the one."
 					}
 				],
 				"errors": [],
