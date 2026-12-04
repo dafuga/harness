@@ -15,7 +15,7 @@ buildTargetUnit: desktop.page.projects
 
 # Project Overview square tiles
 
-Project Overview uses the approved Projects artwork. Each project occupies one square tile in a responsive grid with two columns on phone. The existing project destination remains reachable from its tile. The list shows projects rather than individual tasks.
+Project Overview uses the approved Projects artwork. Each project occupies one square tile in a responsive grid with two columns on phone. Each tile opens the existing project destination.
 
 | File         | Visible content               | Git blob                                 |
 | ------------ | ----------------------------- | ---------------------------------------- |
