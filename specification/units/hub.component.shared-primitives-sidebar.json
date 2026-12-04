@@ -33,6 +33,7 @@
 			"Sidebar.navIcon",
 			"Sidebar.vaultNavIcon",
 			"Sidebar.reviewNavIcon",
+			"Sidebar.membersNavIcon",
 			"Sidebar.navLink",
 			"SidebarItem"
 		]
@@ -138,6 +139,24 @@
 				"outputs": [
 					{
 						"name": "Sidebar.reviewNavIcon",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "Sidebar.membersNavIcon",
+				"inputs": [
+					{
+						"name": "Sidebar.membersNavIcon.index",
+						"type": "number | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "Sidebar.membersNavIcon",
 						"type": "markup"
 					}
 				],
