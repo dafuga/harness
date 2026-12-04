@@ -9,14 +9,18 @@
 	"status": "active",
 	"composition": {
 		"level": "molecule",
-		"uses": ["reports.component.shared-primitives-atoms-html-span"]
+		"uses": [
+			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/AttentionBadge.svelte"],
-		"symbols": ["AttentionBadge", "example", "AttentionBadge.children"]
+		"symbols": ["AttentionBadge", "example"]
 	},
 	"contract": {
 		"origin": "declared",
+		"primitives": ["reports.component.explorer-ui-explorer-kit-pill"],
 		"inputs": [
 			{
 				"name": "AttentionBadge.text",
@@ -57,6 +61,11 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",

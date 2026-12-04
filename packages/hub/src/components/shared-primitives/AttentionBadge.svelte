@@ -12,10 +12,8 @@
 </script>
 
 <Pill tone="hub-attention-badge">
-	{#snippet children()}
-		<hx-span class="hub-attention-badge-mark" aria-hidden="true"></hx-span>
-		<hx-span data-harness-component="attention-badge">{text}</hx-span>
-	{/snippet}
+	<hx-span class="hub-attention-badge-mark" aria-hidden="true"></hx-span>
+	<hx-span data-harness-component="attention-badge">{text}</hx-span>
 </Pill>
 
 <style>
