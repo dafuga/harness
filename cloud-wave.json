@@ -1,0 +1,10 @@
+{
+	"name": "agents-dialog-close-1",
+	"page": "HubAgentsDialog",
+	"target": "packages/hub/src/components/projects-sessions/HubAgentsDialog.svelte",
+	"parts": ["Close icon button"],
+	"budgetUsd": 0.5,
+	"concurrency": 1,
+	"goal": "Build the approved HubAgentsDialog design with synthetic data",
+	"owner": "xy6k6y"
+}
