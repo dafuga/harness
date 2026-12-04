@@ -42,7 +42,7 @@ export async function nativeExchangeChallenge(input: NativeExchangeInput): Promi
 		const valid = await crypto.subtle.verify(
 			algorithm,
 			publicKey,
-			base64url.decode(signature),
+			new Uint8Array(base64url.decode(signature)),
 			proof
 		);
 		return valid ? challenge : null;
@@ -52,7 +52,7 @@ export async function nativeExchangeChallenge(input: NativeExchangeInput): Promi
 }
 
 function importEnrollmentKey(name: string, value: string, usages: KeyUsage[]): Promise<CryptoKey> {
-	const point = base64url.decode(value);
+	const point = new Uint8Array(base64url.decode(value));
 	if (point.length !== 65 || point[0] !== 4 || base64url.encode(point) !== value)
 		throw new TypeError('Invalid enrollment public key');
 	return crypto.subtle.importKey('raw', point, { name, namedCurve: 'P-256' }, false, usages);
