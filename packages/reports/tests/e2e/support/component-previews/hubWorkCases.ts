@@ -53,6 +53,7 @@ export function hubWorkCases(): PreviewCases {
 		'hub.component.planning-collaboration-hub-blockers-page-header': blockersHeaderPreview,
 		'hub.component.planning-collaboration-hub-task-detail-task-header': taskDetailHeaderPreview,
 		'hub.component.planning-collaboration-hub-tasks-new-task-button': { label: 'New task' },
+		'hub.component.planning-collaboration-hub-work-dialog-show-done-toggle': { text: 'Show done' },
 		'hub.component.shared-primitives-add-button': { label: 'New task' },
 		'hub.component.shared-primitives-answer-action': { label: 'Answer' },
 		'hub.component.shared-primitives-attention-badge': { text: '1 needs you' },
@@ -96,6 +97,11 @@ export function hubWorkCases(): PreviewCases {
 			settings: { label: 'Settings', href: '/settings' },
 			children: childContent
 		},
-		'hub.component.shared-primitives-status-chip': { text: 'Needs you' }
+		'hub.component.shared-primitives-status-chip': { text: 'Needs you' },
+		'hub.component.shared-primitives-work-item-row': {
+			title: 'Nudge real-call tests on staging',
+			meta: 'Nudge · Grok Bot · In progress',
+			due: 'in 25m'
+		}
 	};
 }
