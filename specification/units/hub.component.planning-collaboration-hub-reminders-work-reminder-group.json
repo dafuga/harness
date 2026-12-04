@@ -9,7 +9,9 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
+			"hub.component.shared-primitives-group-heading",
+			"hub.component.shared-primitives-reminder-list",
+			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
@@ -17,22 +19,47 @@
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubRemindersWorkReminderGroup.svelte"
 		],
-		"symbols": ["HubRemindersWorkReminderGroup"]
+		"symbols": ["HubRemindersWorkReminderGroup", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubRemindersWorkReminderGroup.label",
+				"name": "HubRemindersWorkReminderGroup.name",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubRemindersWorkReminderGroup.count",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubRemindersWorkReminderGroup.items",
+				"type": "Array<{ title: string; href: string; timing: string; source: string }>",
+				"required": true
+			},
+			{
+				"name": "HubRemindersWorkReminderGroup.onsnooze",
+				"type": "(index: number, event: MouseEvent) => void",
 				"required": false,
-				"default": "HubRemindersWorkReminderGroup"
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "HubRemindersWorkReminderGroup.ondone",
+				"type": "(index: number, event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubRemindersWorkReminderGroup",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,7 +69,17 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-group-heading",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-reminder-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
