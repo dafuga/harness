@@ -13,10 +13,16 @@ import { prepareEvidenceCard } from './evidenceCardActions';
 import { prepareReportState } from './reportStateActions';
 import { prepareDesktopState } from './desktopStateActions';
 import { prepareDesktopGameState } from './desktopGameStateActions';
+import { trackerChatMessage } from './hubPersonalWorkspaceFixture';
 
 import type { CatalogPreparation, CatalogStateAction } from './catalogStateActions.types';
 
 const actions: Record<string, CatalogStateAction> = {
+	'reports.component.projects-sessions-hub-home-hub-personal-workspace:': async (component) => {
+		await component.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
+		const chat = component.getByRole('complementary', { name: 'Chief of Staff chat' });
+		await expect(chat.getByText(trackerChatMessage, { exact: true })).toBeVisible();
+	},
 	'desktop.component.game-live-ai:': async (component) => {
 		await component.getByRole('button', { name: 'Live AI video…' }).click();
 		const dialog = component.getByRole('dialog', { name: 'Live AI video' });
