@@ -3375,7 +3375,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "build-blocked",
   "costUsd": 0,
   "inventoryMinutes": 0.07571117153333333,
   "taskBuild": {
@@ -3815,6 +3815,9 @@
           "props": "{ label, value }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/tracker/managed/c680da31c189beb32fed8f494e6a58f59b9cf5972e49be119fc5df19b5f26ba6/worktree/.cache/harness/part-tester/HubDesignsPage/run-1Yf6Zw/sheet.png"
     }
   }
 }
