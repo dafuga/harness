@@ -367,7 +367,7 @@
       },
       {
         "name": "Member list heading",
-        "description": "Heading row above the member list with the 'People' title and a project scope filter labeled 'All projects' with a trailing icon. Covers e47, its heading (e48), and the filter (e49, t44, e50).",
+        "description": "Compose the shared SectionHeading and ProjectFilter for the People list. Keep the current All projects destination available through a caller-provided href. Match the approved desktop row at e47: 56px height, 20px inline padding, 17px semibold heading, 14px medium scope label with a 6px gap to its chevron, surface background and the card's rounded top edge. Phone uses a 52px row, a 16px bold title, a 44px scope touch target, and no chevron.",
         "usedBy": [
           "HubMembersPage"
         ],
