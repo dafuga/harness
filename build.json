@@ -3278,7 +3278,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0,
+  "costUsd": 0.02773503,
   "inventoryMinutes": 0.09817401795000001,
   "taskBuild": {
     "plan": "output/build-plans/HubDesignsPage/run-1Yf6Zw",
@@ -3349,11 +3349,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.22127905716666696
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 102c238c177bab5e42746baae465bad5bb25a088",
+            "costUsd": 0.02773503,
+            "turns": 2,
+            "result": "pass",
+            "minutes": 10.05648577545
           }
         ],
         "module": "hub.component.shared-primitives-page-title-heading",
         "registered": "38ba1648227a8e5748ea3bd57bb2a84c9e39c880",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "102c238c177bab5e42746baae465bad5bb25a088"
       },
       {
         "name": "Add design button",
