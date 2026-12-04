@@ -369,7 +369,7 @@
         "name": "Member list heading",
         "description": "Compose the shared SectionHeading and ProjectFilter for the People list. Keep the current All projects destination available through a caller-provided href. Match the approved desktop row at e47: 56px height, 20px inline padding, 17px semibold heading, 14px medium scope label with a 6px gap to its chevron, surface background and the card's rounded top edge. Phone uses a 52px row, a 16px bold title, a 44px scope touch target, and no chevron.",
         "usedBy": [
-          "HubMembersPage"
+          "People list"
         ],
         "image": "main-1.png"
       },
@@ -377,9 +377,19 @@
         "name": "Member row",
         "description": "Render every provided member using PersonListItem, preserving order and distinct data for each. The example shows the three approved rows with one pending status. PersonListItem owns Avatar and RoleAndStatusBadge; never draw those again here.",
         "usedBy": [
-          "HubMembersPage"
+          "People list"
         ],
         "image": "main-2.png"
+      },
+      {
+        "name": "People list",
+        "description": "Compose the People card from the verified Member list heading and Member row; take their heading and member data as props. Own the enclosing card boundary, surface, and spacing.",
+        "usedBy": [
+          "HubMembersPage"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
       }
     ],
     "shared": [
@@ -412,16 +422,6 @@
         "decision": "new",
         "designMatch": null,
         "image": "shared-2.png"
-      },
-      {
-        "name": "People list",
-        "description": "Container for the member list, holding the People heading row and the repeated person rows. Rough size 1112x280.",
-        "usedBy": [
-          "HubMembersPage"
-        ],
-        "decision": "new",
-        "designMatch": null,
-        "image": "shared-3.png"
       },
       {
         "name": "Person list item",
