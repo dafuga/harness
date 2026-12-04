@@ -31,6 +31,7 @@ export interface BuildOptions {
 	parts?: string;
 	/** Mark the newest published plan against the shared-component list without planning again. */
 	sharedOnly?: boolean;
+	eyeModel?: string;
 }
 
 export interface BuildRequest {

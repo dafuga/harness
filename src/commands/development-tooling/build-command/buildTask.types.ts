@@ -9,6 +9,7 @@ import type {
 import type { PartScaffoldShape } from './buildPartScaffold.types';
 import type { Dropped, LayoutPort, PartLayout, PlanLayout, PlanLayouts } from './buildLayout.types';
 import type { JudgeNotes, JudgeScope } from './buildLookGate.types';
+import type { EyeChoice } from './part-tester/partEyeReview.types';
 import type { HandedPart, HandoffPort } from './buildFailureHandoff.types';
 import type { BuildLadderStep, BuildWay } from './buildPartLadder.types';
 import type { WorkerOutcome } from './buildRetry.types';
@@ -122,7 +123,7 @@ export interface TaskInputOptions {
 }
 
 /** Progress of one page built bottom-up through the Harness task queue, kept in the live receipt. */
-export interface TaskBuild extends SheetedBuild, Dropped {
+export interface TaskBuild extends SheetedBuild, Dropped, EyeChoice {
 	plan: string;
 	target: string;
 	codeModel: string;
@@ -150,7 +151,7 @@ export interface TaskBuild extends SheetedBuild, Dropped {
 /** The code model and limits for every part, and whether a component file already exists. */
 export type BuildCoder = Pick<
 	TaskBuild,
-	'codeModel' | 'intelligence' | 'concurrency' | 'reserveUsd' | 'base' | 'changeOut'
+	'codeModel' | 'intelligence' | 'concurrency' | 'reserveUsd' | 'base' | 'changeOut' | 'eyeModel'
 > &
 	ChangeLookup & {
 		/** Comma-separated plan names passed to `--parts`. */

@@ -138,22 +138,21 @@ describe('a layout part the build may not make', () => {
 		expect(result).toMatchObject({ status: 'build-blocked', costUsd: 2.5 });
 	});
 
-	test('an existing one that differs from the design is its own outcome, never retried', async () => {
+	test('an existing one that differs keeps that row and is then extended for this page', async () => {
 		const differs =
 			'layout-PhoneTabBar.png [picture] expected: background rgb(250,252,254) (white) behind the content, as the design crop draws it; seen: background rgb(117,82,0) (dark brown)';
 		const { result, part, calls, judged } = await built({
 			existing: { passed: false, detail: differs }
 		});
-		expect(part('Phone tab bar').stages).toMatchObject([
-			{
-				...{ stage: 'tester', result: 'fail', cause: 'differs', costUsd: 0 },
-				detail: `existing component differs from the design: ${layoutFiles}/HubTabBar.svelte: ${differs}`
-			}
-		]);
+		expect(part('Phone tab bar').stages[0]).toMatchObject({
+			...{ stage: 'tester', result: 'fail', cause: 'differs', costUsd: 0 },
+			detail: `existing component differs from the design: ${layoutFiles}/HubTabBar.svelte: ${differs}`
+		});
 		expect(judged).toHaveLength(2);
+		// The additive edit is a first try of its task, not a retry of the script's judgement.
 		expect(calls.filter((call) => call.startsWith('retry'))).toEqual([]);
-		expect(part('HubListsPage').stages).toEqual([]);
-		expect(result.status).toBe('build-blocked');
+		expect(worked(calls)).toContain('work build-zv81my49pj hub.PhoneTabBar');
+		expect(result.status).toBe('built');
 	});
 });
 

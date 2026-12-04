@@ -1,6 +1,5 @@
 // @harness-uid u_kw7hf3onif
 import { brokeUser, changeReport, changeWords, compatStop } from './buildChangeCheck';
-import { judgeExistingPart } from './buildExistingPart';
 import { isInfraFailure, maxInfraRetries } from './buildInfraRetry';
 import { storedRowsBlock } from './buildGateScope';
 import { lostChild, relaunched } from './buildLaunchRetry';
@@ -73,7 +72,6 @@ async function fixedRows(run: TaskRun, file: string, part: BuildPart) {
 /** Code and tester for one part. Each attempt reserves its spend before the worker is called. */
 export async function codePart(run: TaskRun, part: BuildPart) {
 	if (run.stopped) return false;
-	if (part.existing) return judgeExistingPart(run, part);
 	// One Haiku retry a part, kept over every continue; a part that spent it waits for the doctor.
 	while (turnsLeft(part)) {
 		const outcome = await attemptPart(run, part);
@@ -106,9 +104,11 @@ export function refuse(run: TaskRun, part: BuildPart) {
 	return run.record(part, { ...row, costUsd: 0, cause: 'budget' }, ports.now());
 }
 
+/** A worker's turn failed before; the script's judgement of an existing part was no turn. */
+const noTurn = new Set<string | undefined>(['budget', 'differs']);
 const attempted = (part: BuildPart) =>
 	part.stages.some(
-		(row) => row.result === 'fail' && row.stage !== 'contracts' && row.cause !== 'budget'
+		(row) => row.result === 'fail' && row.stage !== 'contracts' && !noTurn.has(row.cause)
 	);
 
 /** Start the worker. A verdict an earlier build of the plan run left is dropped first. */
