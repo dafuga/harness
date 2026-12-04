@@ -21,8 +21,41 @@ enum HubDeviceStage: String {
     case checking = "checking-device", first = "first-device", waiting = "waiting-for-approval", approved
 }
 
+/// The same JSON array transcript as the Hub's native enrollment exchange.
+struct HubEnrollmentKeyProof {
+    let device: SealedDevice
+    let requestId = RemoteCoding.base64url(RemoteCoding.random(16))
+
+    private var signingPublic: String { RemoteCoding.base64url(device.signingPublic) }
+    private var kemPublic: String { RemoteCoding.base64url(device.kemPublic) }
+
+    func challenge(_ verifier: String) -> String {
+        let fields = ["harness/enrollment/handoff/v1", verifier, requestId, device.deviceId, signingPublic, kemPublic]
+        return RemoteCoding.base64url(RemoteCoding.sha256(Self.transcript(fields)))
+    }
+
+    func sign(_ handoffId: String, challenge: String) throws -> [String: String] {
+        let message = Self.transcript(["harness/enrollment/proof/v1", handoffId, challenge])
+        return ["requestId": requestId, "deviceId": device.deviceId,
+                "signingPublic": signingPublic, "kemPublic": kemPublic,
+                "signature": RemoteCoding.base64url(try device.signing.sign(message))]
+    }
+
+    private static func transcript(_ fields: [String]) -> Data {
+        // All variable fields use the base64url alphabet. Keep the protocol labels' slashes literal.
+        Data(("[\"" + fields.joined(separator: "\",\"") + "\"]").utf8)
+    }
+}
+
 extension HubAccountSession {
     private static let devicePath = "/api/sync/v1/device-session"
+
+    func makeHandoffProof(google: Bool) throws -> HubAccountProof {
+        guard google else { return HubAccountProof() }
+        let device = try pendingLoginDevice ?? makeLoginDevice()
+        pendingLoginDevice = device
+        return HubAccountProof(enrollment: HubEnrollmentKeyProof(device: device))
+    }
 
     func checkDevice(_ credential: HubAccountCredential, _ origin: URL, _ done: @escaping Status) {
         deviceCheck += 1

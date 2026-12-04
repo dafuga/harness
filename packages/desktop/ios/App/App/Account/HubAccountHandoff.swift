@@ -9,13 +9,17 @@ struct HubAccountProof {
     static let resource = "projects"
     let verifier = RemoteCoding.base64url(RemoteCoding.random(32))
     let nonce = RemoteCoding.base64url(RemoteCoding.random(24))
+    var enrollment: HubEnrollmentKeyProof? = nil
 
-    var challenge: String { RemoteCoding.base64url(RemoteCoding.sha256(Data(verifier.utf8))) }
+    var challenge: String {
+        enrollment?.challenge(verifier) ?? RemoteCoding.base64url(RemoteCoding.sha256(Data(verifier.utf8)))
+    }
     var start: [String: Any] { ["challenge": challenge, "nonce": nonce, "resource": Self.resource] }
 
-    func exchange(_ handoffId: String, callbackCode: String?) -> [String: Any] {
+    func exchange(_ handoffId: String, callbackCode: String?) throws -> [String: Any] {
         var value: [String: Any] = ["handoffId": handoffId, "verifier": verifier, "nonce": nonce, "resource": Self.resource]
         if let callbackCode = callbackCode { value["callbackCode"] = callbackCode }
+        if let enrollment { value["enrollment"] = try enrollment.sign(handoffId, challenge: challenge) }
         return value
     }
 }
@@ -105,7 +109,9 @@ extension HubAccountSession {
             guard let origin = self.origin else { return done(.failure(.notConfigured)) }
             if self.handoff.map({ $0.expiresAt <= self.now() }) == true { self.handoff = nil }
             if self.live() != nil || self.handoff != nil { return done(.success(self.snapshot)) }
-            let proof = HubAccountProof()
+            let proof: HubAccountProof
+            do { proof = try self.makeHandoffProof(google: google) }
+            catch { return done(.failure(.unkept)) }
             var input = proof.start
             if google {
                 input["callback"] = "ios"
@@ -171,7 +177,8 @@ extension HubAccountSession {
     func exchange(
         _ handoff: HubAccountHandoff, _ origin: URL, callbackCode: String? = nil, _ done: @escaping Status
     ) {
-        let body = RemoteCoding.json(handoff.proof.exchange(handoff.handoffId, callbackCode: callbackCode))
+        guard let fields = try? handoff.proof.exchange(handoff.handoffId, callbackCode: callbackCode),
+            let body = RemoteCoding.json(fields) else { return done(.failure(.unkept)) }
         let call = HubAccountCall(method: "POST", path: "/api/auth/native/exchange", body: body)
         guard let request = HubAccountPolicy.request(origin, call, token: nil) else { return done(.failure(.refused)) }
         let asked = generation
@@ -184,7 +191,7 @@ extension HubAccountSession {
                     self.discard(answer, origin)
                     return done(asked == self.generation ? .failure(.expired) : .success(self.snapshot))
                 }
-                self.keep(credential, origin, done)
+                self.keep(credential, origin, device: handoff.proof.enrollment?.device, done)
             }
         }
     }
@@ -195,21 +202,4 @@ extension HubAccountSession {
         revoke(token, origin)
     }
 
-    /// The session is in the Keychain before it is used, and used once the Hub confirms its person.
-    private func keep(_ credential: HubAccountCredential, _ origin: URL, _ done: @escaping Status) {
-        do {
-            try vault.save(credential)
-        } catch {
-            revoke(credential.token, origin)
-            return done(.failure(.unkept))
-        }
-        guard let kept = vault.load(), kept.origin == credential.origin, kept.subject == credential.subject,
-            kept.token == credential.token else {
-            revoke(credential.token, origin)
-            return done(.failure(.unkept))
-        }
-        self.credential = kept
-        generation += 1
-        confirm(origin, done)
-    }
 }

@@ -25,6 +25,7 @@ final class HubAccountSession {
     var now: () -> Date = { Date() }
     var credential: HubAccountCredential?
     var handoff: HubAccountHandoff?
+    var pendingLoginDevice: SealedDevice?
     /// Counts every change of account: an answer to a call made before one is never used.
     var generation = 0
     private var loaded = false
@@ -120,6 +121,7 @@ final class HubAccountSession {
         vault.wipe()
         credential = nil
         handoff = nil
+        pendingLoginDevice = nil
         cancelAuthentication()
         generation += 1
         accountEnded()
