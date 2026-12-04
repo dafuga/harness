@@ -42,11 +42,11 @@
     "text": "Add login",
     "painted": false,
     "trimmed": false,
-    "size": "96x24",
+    "size": "88x24",
     "rect": {
       "x": 829,
       "y": 26,
-      "width": 93,
+      "width": 89,
       "height": 24
     }
   },
@@ -212,11 +212,11 @@
     "text": "npmjs.com",
     "painted": false,
     "trimmed": false,
-    "size": "80x16",
+    "size": "72x16",
     "rect": {
-      "x": 1315,
+      "x": 1316,
       "y": 203,
-      "width": 76,
+      "width": 75,
       "height": 17
     }
   },
@@ -250,7 +250,7 @@
     "rect": {
       "x": 850,
       "y": 249,
-      "width": 66,
+      "width": 65,
       "height": 17
     }
   },
@@ -265,9 +265,9 @@
     "trimmed": false,
     "size": "80x16",
     "rect": {
-      "x": 1314,
+      "x": 1315,
       "y": 249,
-      "width": 77,
+      "width": 76,
       "height": 17
     }
   },
@@ -301,7 +301,7 @@
     "rect": {
       "x": 850,
       "y": 299,
-      "width": 58,
+      "width": 57,
       "height": 17
     }
   },
@@ -435,7 +435,7 @@
     "trimmed": false,
     "size": "16x16",
     "rect": {
-      "x": 1050,
+      "x": 1051,
       "y": 437,
       "width": 19,
       "height": 18
