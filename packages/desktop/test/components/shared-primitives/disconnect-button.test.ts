@@ -11,6 +11,9 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('DisconnectButton shows its design', () => {
-	const { body } = render(DisconnectButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const first = render(DisconnectButton, { props: { label: 'Disconnect' } });
+	expect(visibleText(first.body)).toBe('Disconnect');
+
+	const second = render(DisconnectButton, { props: { label: 'Disconnect this phone' } });
+	expect(visibleText(second.body)).toBe('Disconnect this phone');
 });
