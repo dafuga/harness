@@ -1,0 +1,70 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-plan-detail-dialog-stage-and-planning-details",
+	"uid": "u_mdfrzjopo4",
+	"kind": "component",
+	"title": "HubPlanDetailDialogStageAndPlanningDetails",
+	"responsibility": "Displays the stage and planning details supplied by the plan detail dialog.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": ["reports.component.shared-primitives-atoms-html-p"]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubPlanDetailDialogStageAndPlanningDetails.svelte"
+		],
+		"symbols": ["HubPlanDetailDialogStageAndPlanningDetails", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubPlanDetailDialogStageAndPlanningDetails.text",
+				"type": "string",
+				"required": true,
+				"description": "The already formatted stage and planning details to display."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubPlanDetailDialogStageAndPlanningDetails",
+				"type": "markup",
+				"description": "A single styled paragraph containing the supplied stage and planning text."
+			},
+			{
+				"name": "example",
+				"type": "{ text: string }",
+				"description": "Example props that display the design's stage and planning details placeholder."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubPlanDetailDialogStageAndPlanningDetails.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubPlanDetailDialogStageAndPlanningDetails.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,56 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Milestone checklist\",\"description\":\"Group of milestone entries listed under the progress bar in each plan card.\",\"contains\":[\"span: Agree the five sections — Done\",\"svg\",\"span: Mockups at four widths — Not done\",\"span: Design review — Not done\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Milestone item\",\"description\":\"Repeated row inside the milestone checklist: milestone text with a status phrase (e.g. 'Done' or 'Not done') and a trailing 16px icon.\",\"contains\":[\"span: Agree the five sections — Done\",\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":3},{\"name\":\"Open plan button\",\"description\":\"Button labeled 'Open plan' with a 16px icon, sized 128x32, in each plan card.\",\"contains\":[\"button: Open plan\",\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Discuss button\",\"description\":\"Button labeled 'Discuss' with a 16px icon, sized 128x32, in each plan card.\",\"contains\":[\"button: Discuss\",\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":4}]",
+    "images": [
+      "325b88461d371efffddea43d2c082a347ae322222adb5c20ee4bfab25234720b",
+      "188af92f859fa3d8cb0a36c7f0322e17b8f7fabedf5d68822827bacf6bb1f096",
+      "64ceb3a1d984d184cb589aac72c09cf366a96f4df1021720d9aafa3dc498b17e",
+      "e680b727c29c183104c987b7de1a7d0498ac55405aae0542414d5ef7437186ce"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007232,
+    "minutes": 0.40901459180000044,
+    "usage": {
+      "input_tokens": 2857,
+      "output_tokens": 875,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Milestone checklist",
+        "problem": "none",
+        "reason": "Shows all three milestone entries with their icons and status phrases, with no part of the group cut off or extra content beside it."
+      },
+      {
+        "name": "Milestone item",
+        "problem": "none",
+        "reason": "Shows one complete milestone row: check icon, 'Agree the five sections' text and 'Done' status, with no clipping or neighbouring content."
+      },
+      {
+        "name": "Open plan button",
+        "problem": "none",
+        "reason": "Shows the complete button outline with the arrow icon and 'Open plan' label, with no clipping or extra content."
+      },
+      {
+        "name": "Discuss button",
+        "problem": "none",
+        "reason": "Shows the complete button outline with the speech-bubble icon and 'Discuss' label, with no clipping or extra content."
+      }
+    ]
+  },
+  "validation": "passed"
+}

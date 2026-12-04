@@ -1,0 +1,1276 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubPlansPage",
+    "designRevision": "0e9903c1ac807f5c680c06f090f76461ccbe21db",
+    "approvalItem": "eype9srfc9",
+    "imageFolder": "output/build-plans/HubPlansPage/run-uPlqHy",
+    "pictures": [
+      {
+        "name": "HubPlansPage",
+        "file": "artboard-0.png",
+        "sha256": "0991e771ee0b23c63c454732f2abad6065b6ffcfcacd6d8393b8ea24a5ff5fe1",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "0ebcd26c986c2808663911bd33bfa9263815719fb0652ac0773da9d64028cd35",
+        "width": 880,
+        "height": 804,
+        "x": 280,
+        "y": 78
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "9ac1e02af3f28427cb9cfb498752e63790839c10a6fd90f104b84debcaf4af37",
+        "width": 878,
+        "height": 87,
+        "x": 281,
+        "y": 79
+      },
+      {
+        "name": "Status filter bar",
+        "file": "main-0.png",
+        "sha256": "15287d247d05d7ef86d8102102424bcf0c3f6cb9621924b805a4796858c0244d",
+        "width": 878,
+        "height": 60,
+        "x": 281,
+        "y": 157
+      },
+      {
+        "name": "Plan list",
+        "file": "main-1.png",
+        "sha256": "d334376c43cdba4396228730a5e92db5ffee248758d4bd97a4bb845216ff8b8b",
+        "width": 878,
+        "height": 669,
+        "x": 281,
+        "y": 212
+      },
+      {
+        "name": "New plan button",
+        "file": "shared-0.png",
+        "sha256": "201a93b8c0eb375499f7f04d98d535a70bedc059ebca9198fc7961e86dae704d",
+        "width": 127,
+        "height": 43,
+        "x": 968,
+        "y": 99
+      },
+      {
+        "name": "Close icon button",
+        "file": "shared-1.png",
+        "sha256": "65b048a2ca03b822c3536d2b2753e277ebffbda5f9f66bc460c3e14dafc9c031",
+        "width": 42,
+        "height": 43,
+        "x": 1097,
+        "y": 99
+      },
+      {
+        "name": "Status filter chip",
+        "file": "shared-2.png",
+        "sha256": "437cdc311afb626d7bda38dee8be06c417fb3409a2636a501441d94831e0d940",
+        "width": 69,
+        "height": 39,
+        "x": 301,
+        "y": 169
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-3.png",
+        "sha256": "bcfeec54009dfde697789ffd2e3b404d18507c5ef0e7f5e58f0f6cd0a1959a7e",
+        "width": 838,
+        "height": 126,
+        "x": 301,
+        "y": 228
+      },
+      {
+        "name": "Plan card",
+        "file": "shared-4.png",
+        "sha256": "bcfeec54009dfde697789ffd2e3b404d18507c5ef0e7f5e58f0f6cd0a1959a7e",
+        "width": 838,
+        "height": 126,
+        "x": 301,
+        "y": 228
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-5.png",
+        "sha256": "584ba4b540b9c55b2f4b3f9c080dcbc6ae1c9363f0cb9ef9d7cd29bc26086f3d",
+        "width": 89,
+        "height": 31,
+        "x": 893,
+        "y": 243
+      },
+      {
+        "name": "Progress bar",
+        "file": "shared-6.png",
+        "sha256": "c78db13c2b9aab68efba47d36fb4ceda29ffebb43dfc01aac70c838ebb629eb4",
+        "width": 622,
+        "height": 15,
+        "x": 318,
+        "y": 297
+      },
+      {
+        "name": "Milestone checklist",
+        "file": "shared-7.png",
+        "sha256": "9b58dc01a38914702a676ce50f61f8a5804200fb6a043d029dbc01acf0fc0988",
+        "width": 664,
+        "height": 26,
+        "x": 318,
+        "y": 313
+      },
+      {
+        "name": "Milestone item",
+        "file": "shared-8.png",
+        "sha256": "d61b581a647e6e79811d2faa508c2bff109df6c69df6b4f5b1c3661301a9748e",
+        "width": 218,
+        "height": 26,
+        "x": 318,
+        "y": 313
+      },
+      {
+        "name": "Open plan button",
+        "file": "shared-9.png",
+        "sha256": "9e6713a34748606ffeece8b5a9e739820d042b62b7e3cc64c906e78d2d4d3886",
+        "width": 132,
+        "height": 41,
+        "x": 990,
+        "y": 250
+      },
+      {
+        "name": "Discuss button",
+        "file": "shared-10.png",
+        "sha256": "b506ea4c1a974c1ab9b4b2fa2870d0eafd8431252e14d29fc774761d9b2bff98",
+        "width": 132,
+        "height": 41,
+        "x": 990,
+        "y": 290
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.003346,
+          "minutes": 8.033895155566666,
+          "usage": {
+            "input_tokens": 10345,
+            "output_tokens": 4623,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0018156000000000001,
+          "minutes": 0.9323556820833337,
+          "usage": {
+            "input_tokens": 7571,
+            "output_tokens": 2117,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0037986,
+          "minutes": 2.9950680626166672,
+          "usage": {
+            "input_tokens": 7576,
+            "output_tokens": 6082,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0013769,
+          "minutes": 1.3573651366000006,
+          "usage": {
+            "input_tokens": 5714,
+            "output_tokens": 1611,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007232,
+          "minutes": 0.40901459180000044,
+          "usage": {
+            "input_tokens": 2857,
+            "output_tokens": 875,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008907,
+          "minutes": 0.48883389078333467,
+          "usage": {
+            "input_tokens": 4652,
+            "output_tokens": 851,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008175999999999999,
+          "minutes": 0.4979861037833325,
+          "usage": {
+            "input_tokens": 3261,
+            "output_tokens": 983,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 14.714518623233335,
+      "costUsd": 0.012768600000000001,
+      "artboard": "designs/hub-plans-page/Desktop.html",
+      "artboardBlob": "4322c472d9be45d8c0d24d1857bb0786571a3c1d"
+    },
+    "main": [
+      {
+        "name": "HubPlansPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Status filter bar",
+        "description": "Top row of six status filter buttons (All, Draft, In review, Approved, In progress, Done), each showing a count badge. Appears as ordinary top-of-page content.",
+        "usedBy": [
+          "HubPlansPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Plan list",
+        "description": "Single-column list of five plan cards, one per plan: Hub home redesign (In review), Tracker hub failover (In progress), Signed desktop releases (Approved), Nudge billing v2 (Draft), and iOS pairing polish (Done). Each card shows the plan title, a status badge, an update line, a progress bar with a done/total fraction, three checklist items marked done or not done, and Open plan and Discuss action buttons.",
+        "usedBy": [
+          "HubPlansPage"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "New plan button",
+        "description": "Top-bar button labeled 'New plan' with a 16px icon, sized 120x32 in the page's top bar.",
+        "usedBy": [
+          "HubPlansPage"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only button with accessible label 'Close', sized 32x32, showing a 16px icon in the top bar.",
+        "usedBy": [
+          "HubPlansPage"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Status filter chip",
+        "description": "Button showing a status name ('All', 'Draft', 'In review', 'Approved', 'In progress', 'Done') followed by a count in a separate span. Six appear in the filter row.",
+        "usedBy": [
+          "Status filter bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Bordered article container holding a plan's content. Used as the outer box for each plan card.",
+        "usedBy": [
+          "Plan card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Plan card",
+        "description": "Card frame showing a plan's title, a status badge, an update line, a progress bar with an 'x/y' count, a milestone checklist, and two action buttons. Five instances appear in the list.",
+        "usedBy": [
+          "Plan list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small text label showing a plan's status ('In review', 'Approved', 'Draft', 'In progress', 'Done'), placed beside the plan title.",
+        "usedBy": [
+          "Plan card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Progress bar",
+        "description": "Track (a thin 8px bar with a progressbar role) with an inner fill span. The 'x/y' count beside it is separate text and not part of this component.",
+        "usedBy": [
+          "Plan card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Milestone checklist",
+        "description": "Group of milestone entries listed under the progress bar in each plan card.",
+        "usedBy": [
+          "Plan card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Milestone item",
+        "description": "Repeated row inside the milestone checklist: milestone text with a status phrase (e.g. 'Done' or 'Not done') and a trailing 16px icon.",
+        "usedBy": [
+          "Milestone checklist"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Open plan button",
+        "description": "Button labeled 'Open plan' with a 16px icon, sized 128x32, in each plan card.",
+        "usedBy": [
+          "Plan card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      },
+      {
+        "name": "Discuss button",
+        "description": "Button labeled 'Discuss' with a 16px icon, sized 128x32, in each plan card.",
+        "usedBy": [
+          "Plan card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-10.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Plans list store / API",
+        "description": "Fetches the project's committed plans and their checklist items as the source for the plans list.",
+        "usedBy": [
+          "HubPlansPage plan list"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Plan record reader",
+        "description": "Validates committed plans and turns their current designs into the planning records each card displays.",
+        "usedBy": [
+          "Plans list store / API"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Plan status filter controller",
+        "description": "Holds the selected status filter and derives the visible plan list plus per-status counts.",
+        "usedBy": [
+          "HubPlansPage status filter chips",
+          "HubPlansPage plan list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Plan progress and card text helper",
+        "description": "Pure helpers that compute done/total checklist progress, the fraction label, and relative update wording for each plan card.",
+        "usedBy": [
+          "HubPlansPage plan list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Create plan action",
+        "description": "Submits a new plan for the project and refreshes the plans list after it is created.",
+        "usedBy": [
+          "HubPlansPage New plan button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Plan card navigation action",
+        "description": "Routes the Open plan and Discuss actions on a plan card to their target views.",
+        "usedBy": [
+          "HubPlansPage plan cards"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubPlansPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-plans-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubPlansPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e190",
+        "rect": {
+          "x": 280,
+          "y": 78,
+          "width": 880,
+          "height": 804
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-plans-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 280,
+          "y": 162,
+          "width": 880,
+          "height": 720
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubPlansPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e191",
+        "rect": {
+          "x": 281,
+          "y": 79,
+          "width": 878,
+          "height": 83
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-plans-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubPlansPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole screen: sidebar, top bar, the Plans modal with its header, filter row, all five plan cards, and the page background.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0991e771ee0b23c63c454732f2abad6065b6ffcfcacd6d8393b8ea24a5ff5fe1",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e190"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+        "sha256": "0ebcd26c986c2808663911bd33bfa9263815719fb0652ac0773da9d64028cd35"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e191"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e191.",
+        "sha256": "9ac1e02af3f28427cb9cfb498752e63790839c10a6fd90f104b84debcaf4af37"
+      },
+      {
+        "name": "Status filter bar",
+        "image": "main-0.png",
+        "elementIds": [
+          "e202"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full row of six status buttons (All 5, Draft 1, In review 1, Approved 1, In progress 1, Done 1) with their count badges, and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "15287d247d05d7ef86d8102102424bcf0c3f6cb9621924b805a4796858c0244d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Plan list",
+        "image": "main-1.png",
+        "elementIds": [
+          "e215"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all five plan cards in one column, each with title, status badge, update line, progress bar with fraction, three checklist items, and Open plan and Discuss buttons. Nothing else is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d334376c43cdba4396228730a5e92db5ffee248758d4bd97a4bb845216ff8b8b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "New plan button",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e196"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the whole yellow 'New plan' button with its plus icon and label, with only a small margin around it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "201a93b8c0eb375499f7f04d98d535a70bedc059ebca9198fc7961e86dae704d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Close icon button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e199"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the whole square icon-only button with its X icon and rounded border, with only a small margin around it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "65b048a2ca03b822c3536d2b2753e277ebffbda5f9f66bc460c3e14dafc9c031",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status filter chip",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e203"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole pill-shaped button with its border, the 'All' label and the count '5'. The count is part of the chip's drawn content, so it is not extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "437cdc311afb626d7bda38dee8be06c417fb3409a2636a501441d94831e0d940",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e216"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete bordered card with its title, badge, update line, progress bar, checklist and both action buttons, with no part cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bcfeec54009dfde697789ffd2e3b404d18507c5ef0e7f5e58f0f6cd0a1959a7e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Plan card",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e216"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete card frame with title, status badge, update line, progress bar with 2/5 count, milestone checklist and both buttons, all intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bcfeec54009dfde697789ffd2e3b404d18507c5ef0e7f5e58f0f6cd0a1959a7e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e220"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Enlarged crop shows the full 'In review' pill with its background and label, with no text or edge cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "584ba4b540b9c55b2f4b3f9c080dcbc6ae1c9363f0cb9ef9d7cd29bc26086f3d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Progress bar",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e223",
+          "e224"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the thin track with its inner yellow fill and rounded ends, and does not include the 2/5 count or caption.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c78db13c2b9aab68efba47d36fb4ceda29ffebb43dfc01aac70c838ebb629eb4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Milestone checklist",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e226"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all three milestone entries with their icons and status phrases, with no part of the group cut off or extra content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9b58dc01a38914702a676ce50f61f8a5804200fb6a043d029dbc01acf0fc0988",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Milestone item",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e227"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one complete milestone row: check icon, 'Agree the five sections' text and 'Done' status, with no clipping or neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d61b581a647e6e79811d2faa508c2bff109df6c69df6b4f5b1c3661301a9748e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Open plan button",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e238"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete button outline with the arrow icon and 'Open plan' label, with no clipping or extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9e6713a34748606ffeece8b5a9e739820d042b62b7e3cc64c906e78d2d4d3886",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Discuss button",
+        "image": "shared-10.png",
+        "elementIds": [
+          "e241"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete button outline with the speech-bubble icon and 'Discuss' label, with no clipping or extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b506ea4c1a974c1ab9b4b2fa2870d0eafd8431252e14d29fc774761d9b2bff98",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 17,
+    "layout": 3,
+    "main": 3,
+    "shared": 11,
+    "behaviors": 6,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubPlansPage.json",
+    "artboards": [
+      {
+        "name": "Plans: desktop dialog",
+        "path": "designs/hub-plans-page/Desktop.html",
+        "blob": "4322c472d9be45d8c0d24d1857bb0786571a3c1d"
+      },
+      {
+        "name": "Tasks: phone",
+        "path": "designs/hub-plans-page/Phone.html",
+        "blob": "9e4b2a6c817a2f49a0ef94d0581e4bd28452ee10"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Plans list store / API",
+          "description": "Fetches the project's committed plans and their checklist items as the source for the plans list.",
+          "usedBy": [
+            "HubPlansPage plan list"
+          ],
+          "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Plan record reader",
+          "description": "Validates committed plans and turns their current designs into the planning records each card displays.",
+          "usedBy": [
+            "Plans list store / API"
+          ],
+          "repoPath": "packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Plan status filter controller",
+          "description": "Holds the selected status filter and derives the visible plan list plus per-status counts.",
+          "usedBy": [
+            "HubPlansPage status filter chips",
+            "HubPlansPage plan list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Plan progress and card text helper",
+          "description": "Pure helpers that compute done/total checklist progress, the fraction label, and relative update wording for each plan card.",
+          "usedBy": [
+            "HubPlansPage plan list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Create plan action",
+          "description": "Submits a new plan for the project and refreshes the plans list after it is created.",
+          "usedBy": [
+            "HubPlansPage New plan button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Plan card navigation action",
+          "description": "Routes the Open plan and Discuss actions on a plan card to their target views.",
+          "usedBy": [
+            "HubPlansPage plan cards"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Status filter bar",
+          "description": "Top row of six status filter buttons (All, Draft, In review, Approved, In progress, Done), each showing a count badge. Appears as ordinary top-of-page content."
+        },
+        {
+          "name": "Plan list",
+          "description": "Single-column list of five plan cards, one per plan: Hub home redesign (In review), Tracker hub failover (In progress), Signed desktop releases (Approved), Nudge billing v2 (Draft), and iOS pairing polish (Done). Each card shows the plan title, a status badge, an update line, a progress bar with a done/total fraction, three checklist items marked done or not done, and Open plan and Discuss action buttons."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "New plan button",
+          "description": "Top-bar button labeled 'New plan' with a 16px icon, sized 120x32 in the page's top bar.",
+          "usedBy": [
+            "HubPlansPage"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Close icon button",
+          "description": "Icon-only button with accessible label 'Close', sized 32x32, showing a 16px icon in the top bar.",
+          "usedBy": [
+            "HubPlansPage"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status filter chip",
+          "description": "Button showing a status name ('All', 'Draft', 'In review', 'Approved', 'In progress', 'Done') followed by a count in a separate span. Six appear in the filter row.",
+          "usedBy": [
+            "Status filter bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Bordered article container holding a plan's content. Used as the outer box for each plan card.",
+          "usedBy": [
+            "Plan card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Plan card",
+          "description": "Card frame showing a plan's title, a status badge, an update line, a progress bar with an 'x/y' count, a milestone checklist, and two action buttons. Five instances appear in the list.",
+          "usedBy": [
+            "Plan list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small text label showing a plan's status ('In review', 'Approved', 'Draft', 'In progress', 'Done'), placed beside the plan title.",
+          "usedBy": [
+            "Plan card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Progress bar",
+          "description": "Track (a thin 8px bar with a progressbar role) with an inner fill span. The 'x/y' count beside it is separate text and not part of this component.",
+          "usedBy": [
+            "Plan card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Milestone checklist",
+          "description": "Group of milestone entries listed under the progress bar in each plan card.",
+          "usedBy": [
+            "Plan card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Milestone item",
+          "description": "Repeated row inside the milestone checklist: milestone text with a status phrase (e.g. 'Done' or 'Not done') and a trailing 16px icon.",
+          "usedBy": [
+            "Milestone checklist"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Open plan button",
+          "description": "Button labeled 'Open plan' with a 16px icon, sized 128x32, in each plan card.",
+          "usedBy": [
+            "Plan card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Discuss button",
+          "description": "Button labeled 'Discuss' with a 16px icon, sized 128x32, in each plan card.",
+          "usedBy": [
+            "Plan card"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubPlansPage",
+      "file": "artboard-0.png",
+      "sha256": "0991e771ee0b23c63c454732f2abad6065b6ffcfcacd6d8393b8ea24a5ff5fe1",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "0ebcd26c986c2808663911bd33bfa9263815719fb0652ac0773da9d64028cd35",
+      "width": 880,
+      "height": 804,
+      "x": 280,
+      "y": 78
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "9ac1e02af3f28427cb9cfb498752e63790839c10a6fd90f104b84debcaf4af37",
+      "width": 878,
+      "height": 87,
+      "x": 281,
+      "y": 79
+    },
+    {
+      "name": "Status filter bar",
+      "file": "main-0.png",
+      "sha256": "15287d247d05d7ef86d8102102424bcf0c3f6cb9621924b805a4796858c0244d",
+      "width": 878,
+      "height": 60,
+      "x": 281,
+      "y": 157
+    },
+    {
+      "name": "Plan list",
+      "file": "main-1.png",
+      "sha256": "d334376c43cdba4396228730a5e92db5ffee248758d4bd97a4bb845216ff8b8b",
+      "width": 878,
+      "height": 669,
+      "x": 281,
+      "y": 212
+    },
+    {
+      "name": "New plan button",
+      "file": "shared-0.png",
+      "sha256": "201a93b8c0eb375499f7f04d98d535a70bedc059ebca9198fc7961e86dae704d",
+      "width": 127,
+      "height": 43,
+      "x": 968,
+      "y": 99
+    },
+    {
+      "name": "Close icon button",
+      "file": "shared-1.png",
+      "sha256": "65b048a2ca03b822c3536d2b2753e277ebffbda5f9f66bc460c3e14dafc9c031",
+      "width": 42,
+      "height": 43,
+      "x": 1097,
+      "y": 99
+    },
+    {
+      "name": "Status filter chip",
+      "file": "shared-2.png",
+      "sha256": "437cdc311afb626d7bda38dee8be06c417fb3409a2636a501441d94831e0d940",
+      "width": 69,
+      "height": 39,
+      "x": 301,
+      "y": 169
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-3.png",
+      "sha256": "bcfeec54009dfde697789ffd2e3b404d18507c5ef0e7f5e58f0f6cd0a1959a7e",
+      "width": 838,
+      "height": 126,
+      "x": 301,
+      "y": 228
+    },
+    {
+      "name": "Plan card",
+      "file": "shared-4.png",
+      "sha256": "bcfeec54009dfde697789ffd2e3b404d18507c5ef0e7f5e58f0f6cd0a1959a7e",
+      "width": 838,
+      "height": 126,
+      "x": 301,
+      "y": 228
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-5.png",
+      "sha256": "584ba4b540b9c55b2f4b3f9c080dcbc6ae1c9363f0cb9ef9d7cd29bc26086f3d",
+      "width": 89,
+      "height": 31,
+      "x": 893,
+      "y": 243
+    },
+    {
+      "name": "Progress bar",
+      "file": "shared-6.png",
+      "sha256": "c78db13c2b9aab68efba47d36fb4ceda29ffebb43dfc01aac70c838ebb629eb4",
+      "width": 622,
+      "height": 15,
+      "x": 318,
+      "y": 297
+    },
+    {
+      "name": "Milestone checklist",
+      "file": "shared-7.png",
+      "sha256": "9b58dc01a38914702a676ce50f61f8a5804200fb6a043d029dbc01acf0fc0988",
+      "width": 664,
+      "height": 26,
+      "x": 318,
+      "y": 313
+    },
+    {
+      "name": "Milestone item",
+      "file": "shared-8.png",
+      "sha256": "d61b581a647e6e79811d2faa508c2bff109df6c69df6b4f5b1c3661301a9748e",
+      "width": 218,
+      "height": 26,
+      "x": 318,
+      "y": 313
+    },
+    {
+      "name": "Open plan button",
+      "file": "shared-9.png",
+      "sha256": "9e6713a34748606ffeece8b5a9e739820d042b62b7e3cc64c906e78d2d4d3886",
+      "width": 132,
+      "height": 41,
+      "x": 990,
+      "y": 250
+    },
+    {
+      "name": "Discuss button",
+      "file": "shared-10.png",
+      "sha256": "b506ea4c1a974c1ab9b4b2fa2870d0eafd8431252e14d29fc774761d9b2bff98",
+      "width": 132,
+      "height": 41,
+      "x": 990,
+      "y": 290
+    }
+  ]
+}

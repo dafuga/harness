@@ -1,0 +1,88 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-progress-bar",
+	"uid": "u_kgmxudlrag",
+	"kind": "component",
+	"title": "ProgressBar",
+	"responsibility": "Renders labelled progress with a rounded track and proportional fill.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/ProgressBar.svelte"],
+		"symbols": ["ProgressBar", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ProgressBar.label",
+				"type": "string",
+				"required": true,
+				"description": "Accessible name announced for the progress bar."
+			},
+			{
+				"name": "ProgressBar.value",
+				"type": "number",
+				"required": true,
+				"description": "Current progress, exposed as the accessible value and used to calculate the fill width."
+			},
+			{
+				"name": "ProgressBar.max",
+				"type": "number",
+				"required": true,
+				"description": "Maximum progress used to scale the fill. A nonpositive maximum leaves the track empty."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ProgressBar",
+				"type": "markup",
+				"description": "An accessible progress bar with a rounded track and fill constrained to the track width."
+			},
+			{
+				"name": "example",
+				"type": "{ label: string; value: number; max: number }",
+				"description": "Example props showing a labelled plan at two of five completed steps."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/ProgressBar.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/ProgressBar.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

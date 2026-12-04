@@ -1,0 +1,326 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubViewSpecDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full screenshot shows the whole page: the Spec review dialog with its header, close button, spec body, decision panel, and the surrounding sidebar and top bar.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c1969f37036a8494a840e82dff481dbc9a5b0eaf00931b155aefb627b9651f4c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e3.",
+      "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e190"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+      "sha256": "1a6e3018222aae63b3230521aca41164a56091ef43aa3037ca5dc028c38a6142"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-2.png",
+      "elementIds": [
+        "e191"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e191.",
+      "sha256": "2c07bf2ecadd201a8e544ea0e7f28f0fd92ae442cfc5b39f77456b482a9042c8"
+    },
+    {
+      "name": "Spec body",
+      "image": "main-0.png",
+      "elementIds": [
+        "e198",
+        "e199"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the h3 'Notification service' heading and its full one-paragraph summary, with nothing extra beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c46c24bb088a121a7310535f606861c609949a5a87cb679982f2e8815c4d1387",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Flow",
+      "image": "main-1.png",
+      "elementIds": [
+        "e200",
+        "e201"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the 'Flow' heading and the complete horizontal diagram (Session, Queue, Sender, Phone) with an arrow between each step.",
+      "model": "claude-haiku-5-5",
+      "sha256": "977ccb829dc1642a56401ece696d2fbe529452410141dd1d74204109061f51d8",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Delivery rules",
+      "image": "main-2.png",
+      "elementIds": [
+        "e212",
+        "e213"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the 'Delivery rules' heading and the full table with its header row and all three rules (New question, Answered, Phone offline).",
+      "model": "claude-haiku-5-5",
+      "sha256": "eec456d8d92212fe02903dc0993e942acea0f3a7a0333bd8bfbc048ae0fc8b9c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Cost",
+      "image": "main-3.png",
+      "elementIds": [
+        "e238",
+        "e239"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the 'Cost' heading and its full note about the free tier and under 200 pushes a day.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2084b90f5e56e53cb0496f5ae38b41ff11bde59922158849069e16a290139f55",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Out of scope",
+      "image": "main-4.png",
+      "elementIds": [
+        "e240",
+        "e241"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the h4 heading 'Out of scope' and both list items, Email and SMS and Quiet hours, with nothing clipped.",
+      "model": "claude-haiku-5-5",
+      "sha256": "cc24e99d7a9ece692f06540c053b5d5a9d2c60a7f79222412c8feca453cda72b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Decision panel",
+      "image": "main-5.png",
+      "elementIds": [
+        "e244"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the 'Your decision' heading, the approval question, and all four stacked decision options within the cream panel.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8c3eb91585754c384041227993227bcf085da2f52a8792c6d1abd9ea199d8080",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Decision option",
+      "image": "main-6.png",
+      "elementIds": [
+        "e247",
+        "e251",
+        "e254",
+        "e257"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows all four option buttons with bold labels and description lines, including the Recommended chip on the first, with only the parent background as margin.",
+      "model": "claude-haiku-5-5",
+      "sha256": "25dfb2c2b3de21e9e1e71fcc11dc43536cc814fee1dda7a11994b9fa359bbdbb",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e197"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full Notification service card with its border on all sides, including the heading, Flow, Delivery rules table, Cost and Out of scope sections.",
+      "model": "claude-haiku-5-5",
+      "sha256": "662e4ab384d53b77fbf33700e4d4afb5f26111a65295409bb4ccaba014a030e8",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Decision question card",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e244"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full decision card with its heading, question and all four answer buttons inside the bordered box.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8c3eb91585754c384041227993227bcf085da2f52a8792c6d1abd9ea199d8080",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e200"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows only the bold heading text 'Flow', which is the section heading itself with no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "70749faa791efe120c5a8557de60357f67cc2e5be68a8c1d5450e8942245aad1",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Flow step chip",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e202"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the complete 'Session' chip with its rounded border and label, uncut and with no arrows or other diagram parts beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "963fe2fc87bcfc4af66205a70fb7f946bfcbf8eb61e212cca17bfc79f8747644",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Rules table",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e213"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the full grid: header row Case/Behaviour/Retry plus three data rows, all cells and the | separators visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d9266daadfcf6d71073152f113edfeebc59bbe1f523f7dd48fdfaeee4db0fddb",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Exclusion list",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e241"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the whole bulleted list with both items, Email and SMS and Quiet hours, and no clipped content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "45dea0999f73ce43ee394101f55fd68b45952f9e0d03833db17e19252ca9ae28",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Exclusion list row",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e242"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows a single list item reading 'Email and SMS' in full, without neighbouring items or other parts.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0f8c1fd8e4e5e7817d4b9e1d7c0ea2516283e809731f8f8154f49866f430c488",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Decision answer button",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e251"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full button card with its border on all sides, the bold label Approve without Android, and the description line below it. Nothing of the named part is cut off, and no neighbouring element appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "46e1fec28e92096bfbc479a6903bf71c23bf213bd8f090bdeff7c2e0d1104ee6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Recommended tag",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e249"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole pill-shaped Recommended label with its rounded ends and text intact. No other part of the design is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f9d34e6c7f239d8c9ee9b1d06d0e448a83631e0fced314e230042f0b5d89b748",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Close icon button",
+      "image": "shared-9.png",
+      "elementIds": [
+        "e195"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete rounded square button with the × glyph centred inside. No neighbouring text or other part appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "97ca5dfd2880c13ad2e94f6f17db01a7be2181f2db6b9575ce87eae3aa2ba220",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 21,
+  "layout": 3,
+  "main": 8,
+  "shared": 10,
+  "behaviors": 7,
+  "chargedAttempts": 9
+}

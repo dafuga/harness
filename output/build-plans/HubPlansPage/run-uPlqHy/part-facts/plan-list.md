@@ -1,0 +1,161 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e219 text "Hub home redesign"
+- e220 text "In review"
+- e221 text "Harness · updated 20m"
+- e225 text "2/5"
+- e227 text "Agree the five sections — Done"
+- e231 text "Mockups at four widths — Not done"
+- e234 text "Design review — Not done"
+- e238 text "Open plan"
+- e238 button "Open plan"
+- e241 text "Discuss"
+- e241 button "Discuss"
+- e247 text "Tracker hub failover"
+- e248 text "In progress"
+- e249 text "Tracker · updated 1h"
+- e253 text "5/7"
+- e255 text "Standby hub on the box — Done"
+- e259 text "Queue replay test — Done"
+- e263 text "Promote drill — Not done"
+- e267 text "Open plan"
+- e267 button "Open plan"
+- e270 text "Discuss"
+- e270 button "Discuss"
+- e276 text "Signed desktop releases"
+- e277 text "Approved"
+- e278 text "Harness · updated 3h"
+- e282 text "4/9"
+- e284 text "Apple notarisation — Done"
+- e288 text "Update feed — Not done"
+- e291 text "Release checklist — Not done"
+- e295 text "Open plan"
+- e295 button "Open plan"
+- e298 text "Discuss"
+- e298 button "Discuss"
+- e304 text "Nudge billing v2"
+- e305 text "Draft"
+- e306 text "Nudge · updated yesterday"
+- e310 text "0/6"
+- e312 text "Price table — Not done"
+- e315 text "Stripe test mode — Not done"
+- e318 text "Sign-up checks — Not done"
+- e322 text "Open plan"
+- e322 button "Open plan"
+- e325 text "Discuss"
+- e325 button "Discuss"
+- e331 text "iOS pairing polish"
+- e332 text "Done"
+- e333 text "Harness · updated Tue"
+- e337 text "6/6"
+- e339 text "QR pairing — Done"
+- e343 text "Retry on hub restart — Done"
+- e347 text "Paired acceptance — Done"
+- e352 text "Open plan"
+- e352 button "Open plan"
+- e355 text "Discuss"
+- e355 button "Discuss"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "In review" (e220): background var(--hx-color-chip-rec)
+- text "In progress" (e248): background var(--hx-color-info-soft)
+- text "Approved" (e277): background var(--hx-color-chip-run)
+- text "Done" (e332): background var(--hx-color-chip-run)
+- e224, about 614x7px: painted yellow (hue 44)
+- e336, about 614x7px: painted green (hue 157)
+- one box (e216) around the 9 rows from text "Hub home redesign" (e219) to button "Discuss" (e241)
+- one box (e244) around the 9 rows from text "Tracker hub failover" (e247) to button "Discuss" (e270)
+- one box (e273) around the 9 rows from text "Signed desktop releases" (e276) to button "Discuss" (e298)
+- one box (e301) around the 9 rows from text "Nudge billing v2" (e304) to button "Discuss" (e325)
+- one box (e328) around the 9 rows from text "iOS pairing polish" (e331) to button "Discuss" (e355)
+- icon beside "Agree the five sections — Done Agree the five..." (e228) and 6 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5.2 8.2l2 2 3.6-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+- icon beside "Mockups at four widths — Not done Mockups at ..." (e232) and 7 more like it: <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+- icon beside "Open plan Open plan" (e239) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M6 4h6v6M12 4L4 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+- icon beside "Discuss Discuss" (e242) and 4 more like it: <svg viewBox="0 0 16 16"><path d="M3 4h10v6H7l-3 2.5V10H3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>
+- 15px text: "Hub home redesign", "Tracker hub failover", "Signed desktop releases", "Nudge billing v2", "iOS pairing polish"
+- 12px text: "In review", "Harness · updated 20m", "2/5", "Agree the five sections — Done", "Mockups at four widths — Not ...", "Design review — Not done" and 34 more
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- this part (e215): 878x664px, background rgb(242,239,227), square corners, padding 16px 24px 20px 24px
+- text "Draft" (e305): 53x22px, background rgb(228,232,237), radius pill, padding 0px 9px 0px 9px, text rgb(51,65,79) 12px bold
+- text "Done" (e332): 53x22px, background rgb(212,238,226), radius pill, padding 0px 9px 0px 9px, text rgb(12,102,69) 12px bold
+- text "In review" (e220): 80x22px, background rgb(236,223,180), radius pill, padding 0px 9px 0px 9px, text rgb(110,76,18) 12px bold
+- text "Approved" (e277): 83x22px, background rgb(212,238,226), radius pill, padding 0px 9px 0px 9px, text rgb(12,102,69) 12px bold
+- text "In progress" (e248): 95x22px, background rgb(232,243,255), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px bold
+- text "Open plan" (e238): 124x32px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px bold
+- text "Discuss" (e241): 124x32px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px bold
+- text "Open plan" (e267): 124x32px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px bold
+- text "Discuss" (e270): 124x32px, background rgb(242,239,227), border 1px solid rgb(182,200,219), radius 8px, padding 0px 10px 0px 10px, text rgb(13,26,38) 12px bold
+- and 36 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- background: var(--hx-color-background) = #f2efe3
+- text: var(--hx-color-text) = #0d1a26
+- background: var(--hx-color-chip-rec) = #ecdfb4 (board #f3e4c0)
+- text: var(--hx-color-warning-ink) = #6e4c12
+- text: var(--hx-color-text-muted) = #56606a (board #5a6674)
+- text: var(--hx-color-chip-grey-text) = #33414f
+- border: var(--hx-color-info-line) = #b6c8db (board #b7c1cf)
+- background: var(--hx-color-info-soft) = #e8f3ff (board #d7e7f8)
+- text: var(--hx-color-info-ink) = #1b5a99
+- background: var(--hx-color-chip-run) = #d4eee2 (board #d2efe1)
+- text: var(--hx-color-success-ink) = #0c6645
+- background: var(--hx-color-surface-raised) = #e4e8ed (board #e0e6ef)
+- background: var(--hx-color-primary-fill) = #f3c33b
+- background #1fa06e: no theme token has this value
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1700: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Hub home redesign" (p10) at 31,230, 187x20px
+- text "Harness · updated 20m" (p11) at 31,254, 152x15px
+- text "2/5" (p13) at 336,282, 23x15px
+- text "Agree the five sections" (p14) at 59,315, 161x16px
+- text "Mockups at four widths" (p16) at 59,349, 163x16px
+- text "Not done" (p17) at 297,350, 62x14px
+- text "Design review" (p18) at 59,383, 99x16px
+- text "Open plan" (p20) at 71,430, 80x16px
+- text "Discuss" (p21) at 261,430, 60x16px
+- text "Tracker hub failover" (p22) at 31,502, 192x20px
+- text "Tracker · updated 1h" (p23) at 31,527, 134x15px
+- text "5/7" (p25) at 336,554, 23x15px
+- text "Standby hub on the box" (p26) at 59,587, 168x16px
+- text "Queue replay test" (p28) at 59,621, 125x16px
+- text "Promote drill" (p30) at 59,655, 89x16px
+- text "Signed desktop releases" (p34) at 31,775, 149x41px
+- text "Harness · updated 3h" (p35) at 31,820, 140x15px
+- text "4/9" (p37) at 336,848, 23x15px
+- text "Apple notarisation" (p38) at 59,881, 128x16px
+- text "Update feed" (p40) at 59,915, 86x16px
+- text "Release checklist" (p42) at 59,949, 121x16px
+- text "Nudge billing v2" (p46) at 31,1068, 157x20px
+- text "Nudge · updated yesterday" (p47) at 31,1092, 178x15px
+- text "0/6" (p49) at 336,1120, 23x15px
+- text "Price table" (p50) at 59,1153, 74x16px
+- text "Stripe test mode" (p52) at 59,1187, 117x16px
+- text "Sign-up checks" (p54) at 59,1221, 106x16px
+- text "iOS pairing polish" (p58) at 31,1341, 170x20px
+- text "Harness · updated Tue" (p59) at 31,1365, 145x15px
+- text "6/6" (p61) at 336,1392, 23x15px
+- text "QR pairing" (p62) at 59,1425, 74x16px
+- text "Retry on hub restart" (p64) at 59,1459, 141x16px
+- text "Paired acceptance" (p66) at 59,1493, 128x16px
+- button "Open plan" (p20) at 31,416, 160x44px
+- button "Discuss" (p21) at 199,416, 160x44px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Agree the five sections — Done" (e227)
+- text "Mockups at four widths — Not done" (e231)
+- text "Design review — Not done" (e234)
+- text "Standby hub on the box — Done" (e255)
+- text "Queue replay test — Done" (e259)
+- text "Promote drill — Not done" (e263)
+- text "Apple notarisation — Done" (e284)
+- text "Update feed — Not done" (e288)
+- text "Release checklist — Not done" (e291)
+- text "Price table — Not done" (e312)
+- text "Stripe test mode — Not done" (e315)
+- text "Sign-up checks — Not done" (e318)
+- text "QR pairing — Done" (e339)
+- text "Retry on hub restart — Done" (e343)
+- text "Paired acceptance — Done" (e347)
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

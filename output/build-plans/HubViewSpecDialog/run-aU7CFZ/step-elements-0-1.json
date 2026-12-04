@@ -1,0 +1,141 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Spec body\",\"description\":\"The notification-service spec heading and its one-paragraph summary: a session that needs a decision sends one push to the owner's phone, carrying an item id and never message text.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Flow\",\"description\":\"Heading and a horizontal flow diagram showing the path Session to Queue to Sender to Phone, with an arrow between each step.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Delivery rules\",\"description\":\"Heading and a table of delivery rules. Each row pairs a case and behaviour with a retry policy: New question (one push per open question, 3 tries), Answered (pending push is cancelled, no retry), and Phone offline (held by the platform for 24h, retried by the platform).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Cost\",\"description\":\"Heading and a short note that the spec runs within the free tier at the expected volume of under 200 pushes a day.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Out of scope\",\"description\":\"Heading and a bulleted list of items excluded from this spec: Email and SMS, and Quiet hours.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Decision panel\",\"description\":\"Heading and question asking whether the spec should be approved before the build starts, followed by the stacked list of decision options.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Decision option\",\"description\":\"Reusable selectable option button with a bold action label and a supporting description line. Used four times in the decision panel: Approve and start the build (marked Recommended), Approve without Android, Ask for changes, and Other… (write your own answer).\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Bordered or filled box that groups content. Visible as the outer box around the Spec body (584x560), the Delivery rules box (528x152) and the Decision question card (464x408).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Decision question card\",\"description\":\"Specific card built from the card frame. Holds the Your decision heading, the question 'Approve this spec before the build starts?' and the four decision answer buttons (464x408).\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"Heading text that titles a block. Shown as h3 for Notification service and Your decision, and as h4 for Flow, Delivery rules, Cost and Out of scope.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Flow step chip\",\"description\":\"Small labeled box, 104x40, with one step name each: Session, Queue, Sender, Phone. The four chips are linked by arrow icons inside the Flow diagram.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Rules table\",\"description\":\"Grid of text cells with four rows of three cells, separated by / markers. The first row reads Case, Behaviour, Retry. The following rows show values such as New question, One push per open question, 3 tries.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Exclusion list\",\"description\":\"Bulleted list (ul), 528x40, of two items: Email and SMS, and Quiet hours.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Exclusion list row\",\"description\":\"Single list item (li) inside the exclusion list, each 512x24, showing one excluded item such as Email and SMS or Quiet hours.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Decision answer button\",\"description\":\"Button, 424x72, showing a bold answer label (Approve and start the build, Approve without Android, Ask for changes, Other…) and a short description line below it. Used four times as the answer choices.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Recommended tag\",\"description\":\"Small status label, 112x24, reading Recommended. Shown inside the first decision answer button, Approve and start the build.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Close icon button\",\"description\":\"Icon-only button, 32x32, showing a × glyph and labeled Close for accessibility.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|Spec review||1120x696\ne191|e190|div||||1120x80\ne192|e191|div||||256x48\ne193|e192|h2|||Spec review|256x24\ne194|e192|p|||Notes app · notification-service.md · PR 12|256x16\ne195|e191|button||Close|×|32x32\ne196|e190|div||||1120x608\ne197|e196|section||||584x560\ne198|e197|h3|||Notification service|528x32\ne199|e197|p|||Sample spec. A session that needs a decision sends one push to the owner’s phone. The push carries an item id, never message text.|528x40\ne200|e197|h4|||Flow|528x24\ne201|e197|div|img|Session to queue to sender to phone||528x40\ne202|e201|div|||Session|104x40\ne203|e201|svg||||24x16\ne205|e201|div|||Queue|104x40\ne206|e201|svg||||24x16\ne208|e201|div|||Sender|104x40\ne209|e201|svg||||24x16\ne211|e201|div|||Phone|104x40\ne212|e197|h4|||Delivery rules|528x24\ne213|e197|div||||528x152\ne214|e213|div||||528x40\ne215|e214|span|||Case|136x16\ne216|e214|span|||/|8x16\ne217|e214|span|||Behaviour|216x16\ne218|e214|span|||/|8x16\ne219|e214|span|||Retry|112x16\ne220|e213|div||||528x40\ne221|e220|span|||New question|136x24\ne222|e220|span|||/|8x24\ne223|e220|span|||One push per open question|216x24\ne224|e220|span|||/|8x24\ne225|e220|span|||3 tries|112x24\ne226|e213|div||||528x40\ne227|e226|span|||Answered|136x24\ne228|e226|span|||/|8x24\ne229|e226|span|||Pending push is cancelled|216x24\ne230|e226|span|||/|8x24\ne231|e226|span|||None|112x24\ne232|e213|div||||528x40\ne233|e232|span|||Phone offline|136x24\ne234|e232|span|||/|8x24\ne235|e232|span|||Held by the platform for 24h|216x24\ne236|e232|span|||/|8x24\ne237|e232|span|||Platform|112x24\ne238|e197|h4|||Cost|528x24\ne239|e197|p|||Runs within the free tier at the expected volume of under 200 pushes a day.|528x24\ne240|e197|h4|||Out of scope|528x24\ne241|e197|ul||||528x40\ne242|e241|li|||Email and SMS|512x24\ne243|e241|li|||Quiet hours|512x24\ne244|e196|section||||464x408\ne245|e244|h3|||Your decision|424x24\ne246|e244|p|||Approve this spec before the build starts?|424x24\ne247|e244|button||||424x72\ne248|e247|b|||Approve and start the build|216x24\ne249|e247|span|||Recommended|112x24\ne250|e247|span|||Merges the spec, then the build session starts|392x16\ne251|e244|button||||424x72\ne252|e251|b|||Approve without Android|200x24\ne253|e251|span|||iOS ships first; Android becomes a later task|392x16\ne254|e244|button||||424x72\ne255|e254|b|||Ask for changes|128x24\ne256|e254|span|||The session revises the spec and asks again|392x16\ne257|e244|button||||424x72\ne258|e257|b|||Other…|56x24\ne259|e257|span|||Write your own answer|392x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0023518000000000002,
+    "minutes": 1.078582452366666,
+    "usage": {
+      "input_tokens": 4438,
+      "output_tokens": 3816,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Spec body",
+        "ids": [
+          "e198",
+          "e199"
+        ]
+      },
+      {
+        "name": "Flow",
+        "ids": [
+          "e200",
+          "e201"
+        ]
+      },
+      {
+        "name": "Delivery rules",
+        "ids": [
+          "e212",
+          "e213"
+        ]
+      },
+      {
+        "name": "Cost",
+        "ids": [
+          "e238",
+          "e239"
+        ]
+      },
+      {
+        "name": "Out of scope",
+        "ids": [
+          "e240",
+          "e241"
+        ]
+      },
+      {
+        "name": "Decision panel",
+        "ids": [
+          "e244"
+        ]
+      },
+      {
+        "name": "Decision option",
+        "ids": [
+          "e247",
+          "e251",
+          "e254",
+          "e257"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e197"
+        ]
+      },
+      {
+        "name": "Decision question card",
+        "ids": [
+          "e244"
+        ]
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e200"
+        ]
+      },
+      {
+        "name": "Flow step chip",
+        "ids": [
+          "e202"
+        ]
+      },
+      {
+        "name": "Rules table",
+        "ids": [
+          "e213"
+        ]
+      },
+      {
+        "name": "Exclusion list",
+        "ids": [
+          "e241"
+        ]
+      },
+      {
+        "name": "Exclusion list row",
+        "ids": [
+          "e242"
+        ]
+      },
+      {
+        "name": "Decision answer button",
+        "ids": [
+          "e251"
+        ]
+      },
+      {
+        "name": "Recommended tag",
+        "ids": [
+          "e249"
+        ]
+      },
+      {
+        "name": "Close icon button",
+        "ids": [
+          "e195"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

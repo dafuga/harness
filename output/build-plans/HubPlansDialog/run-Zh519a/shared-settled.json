@@ -1,0 +1,113 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "h2 heading reading Plans at the top of the dialog (64x32).",
+      "usedBy": [
+        "HubPlansDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "New plan button",
+      "description": "Text button labeled New plan in the dialog header (96x32).",
+      "usedBy": [
+        "HubPlansDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "Icon-only button in the dialog header with an accessible label of Close, containing a 16x16 svg (32x32).",
+      "usedBy": [
+        "HubPlansDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status filter chip",
+      "description": "Button in the plan status group showing a status label (All, Draft, In review, Approved, In progress, Done) followed by a count span.",
+      "usedBy": [
+        "Plan status filter"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Article container (392x232) that groups one plan's header, meta line, progress, step list and actions into a single box.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Plan card",
+      "description": "Specific plan card built on the card frame: a title heading, status badge, meta line, progress bar with its count, a step list, and Open plan and Discuss buttons.",
+      "usedBy": [
+        "Plan card list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small span showing a plan's status word (In review, In progress, Approved, Draft or Done) in the top row of a plan card.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Progress bar",
+      "description": "Track element with role progressbar (312x8) and an inner fill element of the same size; the step count caption beside it is separate text.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Plan step list",
+      "description": "Unordered list of step items shown under a plan card's progress bar.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Plan step row",
+      "description": "Repeated list item showing one step's name (for example Agree the five sections) with a small 8x8 svg icon.",
+      "usedBy": [
+        "Plan step list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Open plan button",
+      "description": "Button labeled Open plan at the bottom of each plan card (176x32).",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Discuss button",
+      "description": "Button labeled Discuss beside Open plan at the bottom of each plan card (176x32).",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

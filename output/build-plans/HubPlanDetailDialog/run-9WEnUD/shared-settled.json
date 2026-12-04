@@ -1,0 +1,41 @@
+{
+  "components": [
+    {
+      "name": "Close icon button",
+      "description": "Icon-only button with the accessible label Close, sized 32x32, containing a 16x16 svg glyph and no visible text.",
+      "usedBy": [
+        "HubPlanDetailDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Steps heading",
+      "description": "Section heading (h2) reading 'Steps · [done] of [total] complete', sized 632x16, titling the steps section.",
+      "usedBy": [
+        "Steps"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Step list",
+      "description": "Container of four step entries inside the steps section, sized 632x200.",
+      "usedBy": [
+        "Steps"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Step row",
+      "description": "Repeated entry in the step list, each sized 632x48, showing a 16x16 svg icon followed by a [step title] span.",
+      "usedBy": [
+        "Step list"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

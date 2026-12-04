@@ -1,0 +1,139 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubPlansDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne191|-|section|dialog|||1240x632\ne192|e191|header||||1192x56\ne193|e192|div||||176x32\ne194|e193|h2|||Plans|64x32\ne195|e193|p|||4 open · 1 done|104x16\ne196|e192|div||||144x32\ne197|e196|button|||New plan|96x32\ne198|e196|button||Close||32x32\ne199|e198|svg||||16x16\ne201|e191|div|group|Plan status||1192x64\ne202|e201|button|||All|64x32\nt11|e202|text|||All|24x16\ne203|e202|span|||5|8x16\ne204|e201|button|||Draft|80x32\nt14|e204|text|||Draft|40x16\ne205|e204|span|||1|8x16\ne206|e201|button|||In review|104x32\nt17|e206|text|||In review|64x16\ne207|e206|span|||1|8x16\ne208|e201|button|||Approved|104x32\nt20|e208|text|||Approved|64x16\ne209|e208|span|||1|8x16\ne210|e201|button|||In progress|112x32\nt23|e210|text|||In progress|80x16\ne211|e210|span|||1|8x16\ne212|e201|button|||Done|80x32\nt26|e212|text|||Done|40x16\ne213|e212|span|||1|8x16\ne214|e191|div||||1192x472\ne215|e214|article||||392x232\ne216|e215|div||||352x24\ne217|e216|h3|||Hub home redesign|168x24\ne218|e216|span|||In review|80x24\ne219|e215|p|||Harness · updated 20m|352x16\ne220|e215|div||||352x16\ne221|e220|div|progressbar|2 of 5 steps done||312x8\ne222|e221|i||||312x8\ne223|e220|span|||2/5|32x16\ne224|e215|ul||||352x64\ne225|e224|li|||Agree the five sections|352x16\nt40|e225|text|||Agree the five sections|152x16\ne226|e225|svg||||8x8\ne228|e224|li|||Mockups at four widths|352x16\nt43|e228|text|||Mockups at four widths|152x16\ne229|e228|svg||||8x8\ne231|e224|li|||Design review|352x16\nt46|e231|text|||Design review|96x16\ne232|e231|svg||||8x8\ne234|e215|div||||352x48\ne235|e234|button|||Open plan|176x32\ne236|e234|button|||Discuss|176x32\ne237|e214|article||||392x232\ne238|e237|div||||352x24\ne239|e238|h3|||Tracker hub failover|168x24\ne240|e238|span|||In progress|96x24\ne241|e237|p|||Tracker · updated 1h|352x16\ne242|e237|div||||352x16\ne243|e242|div|progressbar|5 of 7 steps done||312x8\ne244|e243|i||||312x8\ne245|e242|span|||5/7|32x16\ne246|e237|ul||||352x64\ne247|e246|li|||Standby hub on the box|352x16\nt62|e247|text|||Standby hub on the box|160x16\ne248|e247|svg||||8x8\ne250|e246|li|||Queue replay test|352x16\nt65|e250|text|||Queue replay test|120x16\ne251|e250|svg||||8x8\ne253|e246|li|||Promote drill|352x16\nt68|e253|text|||Promote drill|88x16\ne254|e253|svg||||8x8\ne256|e237|div||||352x48\ne257|e256|button|||Open plan|176x32\ne258|e256|button|||Discuss|176x32\ne259|e214|article||||392x232\ne260|e259|div||||352x24\ne261|e260|h3|||Signed desktop releases|208x24\ne262|e260|span|||Approved|88x24\ne263|e259|p|||Harness · updated 3h|352x16\ne264|e259|div||||352x16\ne265|e264|div|progressbar|4 of 9 steps done||312x8\ne266|e265|i||||312x8\ne267|e264|span|||4/9|32x16\ne268|e259|ul||||352x64\ne269|e268|li|||Apple notarisation|352x16\nt84|e269|text|||Apple notarisation|120x16\ne270|e269|svg||||8x8\ne272|e268|li|||Update feed|352x16\nt87|e272|text|||Update feed|80x16\ne273|e272|svg||||8x8\ne275|e268|li|||Release checklist|352x16\nt90|e275|text|||Release checklist|112x16\ne276|e275|svg||||8x8\ne278|e259|div||||352x48\ne279|e278|button|||Open plan|176x32\ne280|e278|button|||Discuss|176x32\ne281|e214|article||||392x232\ne282|e281|div||||352x24\ne283|e282|h3|||Nudge billing v2|136x24\ne284|e282|span|||Draft|56x24\ne285|e281|p|||Nudge · updated yesterday|352x16\ne286|e281|div||||352x16\ne287|e286|div|progressbar|0 of 6 steps done||312x8\ne288|e287|i||||312x8\ne289|e286|span|||0/6|32x16\ne290|e281|ul||||352x64\ne291|e290|li|||Price table|352x16\nt106|e291|text|||Price table|72x16\ne292|e291|svg||||8x8\ne294|e290|li|||Stripe test mode|352x16\nt109|e294|text|||Stripe test mode|112x16\ne295|e294|svg||||8x8\ne297|e290|li|||Sign-up checks|352x16\nt112|e297|text|||Sign-up checks|96x16\ne298|e297|svg||||8x8\ne300|e281|div||||352x48\ne301|e300|button|||Open plan|176x32\ne302|e300|button|||Discuss|176x32\ne303|e214|article||||392x232\ne304|e303|div||||352x24\ne305|e304|h3|||iOS pairing polish|152x24\ne306|e304|span|||Done|56x24\ne307|e303|p|||Harness · updated Tue|352x16\ne308|e303|div||||352x16\ne309|e308|div|progressbar|6 of 6 steps done||312x8\ne310|e309|i||||312x8\ne311|e308|span|||6/6|32x16\ne312|e303|ul||||352x64\ne313|e312|li|||QR pairing|352x16\nt128|e313|text|||QR pairing|72x16\ne314|e313|svg||||8x8\ne316|e312|li|||Retry on hub restart|352x16\nt131|e316|text|||Retry on hub restart|136x16\ne317|e316|svg||||8x8\ne319|e312|li|||Paired acceptance|352x16\nt134|e319|text|||Paired acceptance|120x16\ne320|e319|svg||||8x8\ne322|e303|div||||352x48\ne323|e322|button|||Open plan|176x32\ne324|e322|button|||Discuss|176x32\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"HubPlansDialog: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div|dialog|||392x1600\\ne2|e1|div||||40x8\\ne3|e1|header||||392x112\\ne4|e3|div||||360x48\\ne5|e4|h1|||Plans|64x32\\ne6|e4|button||Close||48x48\\ne7|e6|svg||||24x24\\ne9|e3|div||||360x48\\ne10|e9|p|||4 open · 1 done|104x16\\ne11|e9|button|||New plan|112x48\\ne12|e1|div|group|Plan status||392x112\\ne13|e12|button|||All 5|64x48\\ne14|e12|button|||Draft 1|80x48\\ne15|e12|button|||In review 1|112x48\\ne16|e12|button|||Approved 1|112x48\\ne17|e12|button|||In progress 1|128x48\\ne18|e12|button|||Done 1|80x48\\ne19|e1|div||||392x1368\\ne20|e19|article||||360x248\\ne21|e20|div||||328x40\\ne22|e21|div||||184x40\\ne23|e22|h2|||Hub home redesign|184x24\\ne24|e22|p|||Harness · updated 20m|184x16\\ne25|e21|span|||In review|80x24\\ne26|e20|div||||328x16\\ne27|e26|span|||2/5|32x16\\ne28|e26|div|progressbar|2 of 5 steps done||288x8\\ne29|e28|i||||288x8\\ne30|e20|ul||||328x80\\ne31|e30|li|||Agree the five sections|328x24\\nt30|e31|text|||Agree the five sections|160x16\\ne32|e31|svg|img|Done||16x16\\ne34|e30|li|||Mockups at four widths|328x24\\nt33|e34|text|||Mockups at four widths|160x16\\ne35|e34|svg|img|Not done||16x16\\ne37|e30|li|||Design review|328x24\\nt36|e37|text|||Design review|104x16\\ne38|e37|svg|img|Not done||16x16\\ne40|e20|div||||328x48\\ne41|e40|button|||Open plan|160x48\\ne42|e40|button|||Discuss|160x48\\ne43|e19|article||||360x248\\ne44|e43|div||||328x40\\ne45|e44|div||||192x40\\ne46|e45|h2|||Tracker hub failover|192x24\\ne47|e45|p|||Tracker · updated 1h|192x16\\ne48|e44|span|||In progress|96x24\\ne49|e43|div||||328x16\\ne50|e49|span|||5/7|32x16\\ne51|e49|div|progressbar|5 of 7 steps done||288x8\\ne52|e51|i||||288x8\\ne53|e43|ul||||328x80\\ne54|e53|li|||Standby hub on the box|328x24\\nt53|e54|text|||Standby hub on the box|168x16\\ne55|e54|svg|img|Done||16x16\\ne57|e53|li|||Queue replay test|328x24\\nt56|e57|text|||Queue replay test|128x16\\ne58|e57|svg|img|Done||16x16\\ne60|e53|li|||Promote drill|328x24\\nt59|e60|text|||Promote drill|88x16\\ne61|e60|svg|img|Not done||16x16\\ne63|e43|div||||328x48\\ne64|e63|button|||Open plan|160x48\\ne65|e63|button|||Discuss|160x48\\ne66|e19|article||||360x264\\ne67|e66|div||||328x64\\ne68|e67|div||||232x64\\ne69|e68|h2|||Signed desktop releases|232x48\\ne70|e68|p|||Harness · updated 3h|232x16\\ne71|e67|span|||Approved|88x24\\ne72|e66|div||||328x16\\ne73|e72|span|||4/9|32x16\\ne74|e72|div|progressbar|4 of 9 steps done||288x8\\ne75|e74|i||||288x8\\ne76|e66|ul||||328x80\\ne77|e76|li|||Apple notarisation|328x24\\nt76|e77|text|||Apple notarisation|128x16\\ne78|e77|svg|img|Done||16x16\\ne80|e76|li|||Update feed|328x24\\nt79|e80|text|||Update feed|88x16\\ne81|e80|svg|img|Not done||16x16\\ne83|e76|li|||Release checklist|328x24\\nt82|e83|text|||Release checklist|120x16\\ne84|e83|svg|img|Not done||16x16\\ne86|e66|div||||328x48\\ne87|e86|button|||Open plan|160x48\\ne88|e86|button|||Discuss|160x48\\ne89|e19|article||||360x248\\ne90|e89|div||||328x40\\ne91|e90|div||||176x40\\ne92|e91|h2|||Nudge billing v2|176x24\\ne93|e91|p|||Nudge · updated yesterday|176x16\\ne94|e90|span|||Draft|56x24\\ne95|e89|div||||328x16\\ne96|e95|span|||0/6|32x16\\ne97|e95|div|progressbar|0 of 6 steps done||288x8\\ne98|e97|i||||288x8\\ne99|e89|ul||||328x80\\ne100|e99|li|||Price table|328x24\\nt99|e100|text|||Price table|72x16\\ne101|e100|svg|img|Not done||16x16\\ne103|e99|li|||Stripe test mode|328x24\\nt102|e103|text|||Stripe test mode|120x16\\ne104|e103|svg|img|Not done||16x16\\ne106|e99|li|||Sign-up checks|328x24\\nt105|e106|text|||Sign-up checks|104x16\\ne107|e106|svg|img|Not done||16x16\\ne109|e89|div||||328x48\\ne110|e109|button|||Open plan|160x48\\ne111|e109|button|||Discuss|160x48\\ne112|e19|article||||360x248\\ne113|e112|div||||328x40\\ne114|e113|div||||168x40\\ne115|e114|h2|||iOS pairing polish|168x24\\ne116|e114|p|||Harness · updated Tue|168x16\\ne117|e113|span|||Done|56x24\\ne118|e112|div||||328x16\\ne119|e118|span|||6/6|32x16\\ne120|e118|div|progressbar|6 of 6 steps done||288x8\\ne121|e120|i||||288x8\\ne122|e112|ul||||328x80\\ne123|e122|li|||QR pairing|328x24\\nt122|e123|text|||QR pairing|72x16\\ne124|e123|svg|img|Done||16x16\\ne126|e122|li|||Retry on hub restart|328x24\\nt125|e126|text|||Retry on hub restart|144x16\\ne127|e126|svg|img|Done||16x16\\ne129|e122|li|||Paired acceptance|328x24\\nt128|e129|text|||Paired acceptance|128x16\\ne130|e129|svg|img|Done||16x16\\ne132|e112|div||||328x48\\ne133|e132|button|||Open plan|160x48\\ne134|e132|button|||Discuss|160x48\"}]\nPage sections [\"HubPlansDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Plan status filter\",\"Plan card list\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0041389,
+    "minutes": 2.7353124206833335,
+    "usage": {
+      "input_tokens": 6904,
+      "output_tokens": 6897,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Section heading",
+        "description": "h2 heading reading Plans at the top of the dialog (64x32).",
+        "usedBy": [
+          "HubPlansDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "New plan button",
+        "description": "Text button labeled New plan in the dialog header (96x32).",
+        "usedBy": [
+          "HubPlansDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only button in the dialog header with an accessible label of Close, containing a 16x16 svg (32x32).",
+        "usedBy": [
+          "HubPlansDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Status filter chip",
+        "description": "Button in the plan status group showing a status label (All, Draft, In review, Approved, In progress, Done) followed by a count span.",
+        "usedBy": [
+          "Plan status filter"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Card frame",
+        "description": "Article container (392x232) that groups one plan's header, meta line, progress, step list and actions into a single box.",
+        "usedBy": [
+          "Plan card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Plan card",
+        "description": "Specific plan card built on the card frame: a title heading, status badge, meta line, progress bar with its count, a step list, and Open plan and Discuss buttons.",
+        "usedBy": [
+          "Plan card list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Status badge",
+        "description": "Small span showing a plan's status word (In review, In progress, Approved, Draft or Done) in the top row of a plan card.",
+        "usedBy": [
+          "Plan card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Progress bar",
+        "description": "Track element with role progressbar (312x8) and an inner fill element of the same size; the step count caption beside it is separate text.",
+        "usedBy": [
+          "Plan card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Plan step list",
+        "description": "Unordered list of step items shown under a plan card's progress bar.",
+        "usedBy": [
+          "Plan card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Plan step row",
+        "description": "Repeated list item showing one step's name (for example Agree the five sections) with a small 8x8 svg icon.",
+        "usedBy": [
+          "Plan step list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Open plan button",
+        "description": "Button labeled Open plan at the bottom of each plan card (176x32).",
+        "usedBy": [
+          "Plan card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Discuss button",
+        "description": "Button labeled Discuss beside Open plan at the bottom of each plan card (176x32).",
+        "usedBy": [
+          "Plan card"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

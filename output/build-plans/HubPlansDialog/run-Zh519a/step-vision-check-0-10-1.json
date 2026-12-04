@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Progress bar\",\"description\":\"Track element with role progressbar (312x8) and an inner fill element of the same size; the step count caption beside it is separate text.\",\"contains\":[],\"holdsWhole\":[\"div\",\"i\"],\"enlarged\":2},{\"name\":\"Plan step list\",\"description\":\"Unordered list of step items shown under a plan card's progress bar.\",\"contains\":[\"li: Agree the five sections\",\"svg\",\"li: Mockups at four widths\",\"li: Design review\"],\"holdsWhole\":[\"ul\"],\"enlarged\":2},{\"name\":\"Plan step row\",\"description\":\"Repeated list item showing one step's name (for example Agree the five sections) with a small 8x8 svg icon.\",\"contains\":[\"li: Agree the five sections\",\"svg\"],\"holdsWhole\":[\"li\"],\"enlarged\":2},{\"name\":\"Open plan button\",\"description\":\"Button labeled Open plan at the bottom of each plan card (176x32).\",\"contains\":[\"button: Open plan\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Discuss button\",\"description\":\"Button labeled Discuss beside Open plan at the bottom of each plan card (176x32).\",\"contains\":[\"button: Discuss\"],\"holdsWhole\":[\"button\"],\"enlarged\":4}]",
+    "images": [
+      "cd5ea4fa8c54b73959b8afea0faf8f2b95a5362e246f7ac093e3c68841de4530",
+      "0691868debbc4294899ce7df6cdc51b65703a798c5548843d4f5863023daa436",
+      "2e8346dc5a6ade76468a43f8c150d5437b9fd1d84df7539f2bc87b8b1501ad17",
+      "231f9f6287ac95efef4386afabf76f7d5bb13fba41080bbcea8f060f18e55594",
+      "153b9c1508ef2fa3cd6041789669c05b74079cef32517bd6fe5ccd079a10bd54"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0006437000000000001,
+    "minutes": 2.2251676075833324,
+    "usage": {
+      "input_tokens": 3137,
+      "output_tokens": 660,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Progress bar",
+        "problem": "none",
+        "reason": "Shows the full track with its brown fill and light gray remainder, with no caption or count beside it."
+      },
+      {
+        "name": "Plan step list",
+        "problem": "none",
+        "reason": "Shows the full list with three bulleted items, including Agree the five sections, Mockups at four widths, and Design review."
+      },
+      {
+        "name": "Plan step row",
+        "problem": "none",
+        "reason": "Shows one intact list item, Agree the five sections, with its green dot icon. One intact instance suffices."
+      },
+      {
+        "name": "Open plan button",
+        "problem": "none",
+        "reason": "Shows the whole dark rounded button with its Open plan label fully visible and its edges intact."
+      },
+      {
+        "name": "Discuss button",
+        "problem": "none",
+        "reason": "Shows the whole light rounded button with its Discuss label and border fully visible."
+      }
+    ]
+  },
+  "validation": "passed"
+}

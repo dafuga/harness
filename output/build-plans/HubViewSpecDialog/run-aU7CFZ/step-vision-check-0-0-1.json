@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"HubViewSpecDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h2: Spec review\",\"p: Notes app · notification-service.md · PR 12\",\"button: ×\",\"h3: Notification service\",\"p: Sample spec. A session that needs a decision sen\",\"h4: Flow\",\"div: Session\",\"svg\",\"div: Queue\",\"div: Sender\",\"div: Phone\",\"h4: Delivery rules\",\"span: Case\",\"span: |\"],\"holdsWhole\":[]},{\"name\":\"Spec body\",\"description\":\"The notification-service spec heading and its one-paragraph summary: a session that needs a decision sends one push to the owner's phone, carrying an item id and never message text.\",\"contains\":[\"h3: Notification service\",\"p: Sample spec. A session that needs a decision sen\"],\"holdsWhole\":[\"h3\",\"p\"],\"section\":true},{\"name\":\"Flow\",\"description\":\"Heading and a horizontal flow diagram showing the path Session to Queue to Sender to Phone, with an arrow between each step.\",\"contains\":[\"h4: Flow\",\"div: Session\",\"svg\",\"div: Queue\",\"div: Sender\",\"div: Phone\"],\"holdsWhole\":[\"h4\",\"div\"],\"section\":true},{\"name\":\"Delivery rules\",\"description\":\"Heading and a table of delivery rules. Each row pairs a case and behaviour with a retry policy: New question (one push per open question, 3 tries), Answered (pending push is cancelled, no retry), and Phone offline (held by the platform for 24h, retried by the platform).\",\"contains\":[\"h4: Delivery rules\",\"span: Case\",\"span: |\",\"span: Behaviour\",\"span: Retry\",\"span: New question\",\"span: One push per open question\",\"span: 3 tries\",\"span: Answered\",\"span: Pending push is cancelled\",\"span: None\",\"span: Phone offline\",\"span: Held by the platform for 24h\",\"span: Platform\"],\"holdsWhole\":[\"h4\",\"div\"],\"section\":true},{\"name\":\"Cost\",\"description\":\"Heading and a short note that the spec runs within the free tier at the expected volume of under 200 pushes a day.\",\"contains\":[\"h4: Cost\",\"p: Runs within the free tier at the expected volume\"],\"holdsWhole\":[\"h4\",\"p\"],\"section\":true}]",
+    "images": [
+      "1b3a67fb2c9eb2e6a53815f3c935da527255edb9ee1afc84f34b30ffd81cf2c0",
+      "4a7d0c4e40704c0d3c7e166f747f30c01f6ee30583b253517369c89c6c66a310",
+      "c3e87a4934045b6f14f865a37ea4e0183e685a7c4537edc0e72b9b2f112d7699",
+      "939f375ff7d2a8dac25a3976bed9183e6298fae8d430ad47e1960eb97281e9d5",
+      "0c61dd5533926a23d68ddda1921c932c8978ccbe281a73a1df252ec1e6b06526"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008372,
+    "minutes": 0.6779200209666665,
+    "usage": {
+      "input_tokens": 3842,
+      "output_tokens": 906,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubViewSpecDialog",
+        "problem": "none",
+        "reason": "The full screenshot shows the whole page: the Spec review dialog with its header, close button, spec body, decision panel, and the surrounding sidebar and top bar."
+      },
+      {
+        "name": "Spec body",
+        "problem": "none",
+        "reason": "The crop shows the h3 'Notification service' heading and its full one-paragraph summary, with nothing extra beside them."
+      },
+      {
+        "name": "Flow",
+        "problem": "none",
+        "reason": "The crop shows the 'Flow' heading and the complete horizontal diagram (Session, Queue, Sender, Phone) with an arrow between each step."
+      },
+      {
+        "name": "Delivery rules",
+        "problem": "none",
+        "reason": "The crop shows the 'Delivery rules' heading and the full table with its header row and all three rules (New question, Answered, Phone offline)."
+      },
+      {
+        "name": "Cost",
+        "problem": "none",
+        "reason": "The crop shows the 'Cost' heading and its full note about the free tier and under 200 pushes a day."
+      }
+    ]
+  },
+  "validation": "passed"
+}
