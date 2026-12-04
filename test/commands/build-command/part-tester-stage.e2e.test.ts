@@ -83,7 +83,7 @@ const tester = (name: string) =>
 describe('the tester stage of a part, on the real Item row of build 9b01f29ba', () => {
 	beforeAll(async () => {
 		workspace = await partTesterWorkspace();
-		approveRealReplica(workspace.root);
+		await approveRealReplica(workspace.root);
 		const ports = fixturePorts(workspace.root);
 		built = await runTaskBuild(receipt(), itemRowPlan(), ports, async () => undefined);
 	}, 480_000);
