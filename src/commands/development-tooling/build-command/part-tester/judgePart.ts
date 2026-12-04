@@ -66,7 +66,7 @@ export async function judgePart(input: PartJudgeInput, tools: PartTools): Promis
 	};
 	try {
 		const part = await tools.renderer.part(target);
-		const example = input.props ?? part.example;
+		const example = input.props ?? pageExample(part, input.pageName);
 		if (!example && kind !== 'page' && wanted.rows.length)
 			report.failures.push(noExample(target, desktop));
 		else {
@@ -78,7 +78,7 @@ export async function judgePart(input: PartJudgeInput, tools: PartTools): Promis
 			await judgeRenders(input, report, example, look);
 			const slot = { look, snippet: tools.renderer.snippet };
 			report.failures.push(...(await slotLook(wanted, example ?? {}, desktop, slot)));
-			const held = { viewport: size(desktop), page: tools.page };
+			const held = { viewport: size(desktop), page: tools.page, colours: wanted.colours };
 			report.failures.push(...(await judgePicture(proof, report, held)));
 		}
 	} catch (error) {
@@ -88,6 +88,17 @@ export async function judgePart(input: PartJudgeInput, tools: PartTools): Promis
 	}
 	report.verdict = report.failures.length ? 'fail' : 'pass';
 	return report;
+}
+
+/** The approved page selects its own fixture, with the default serving old plans. */
+function pageExample(
+	part: { example?: PartProps; examples?: Record<string, PartProps> },
+	pageName?: string
+): PartProps | undefined {
+	const { example, examples } = part;
+	return pageName && examples && Object.hasOwn(examples, pageName)
+		? (examples[pageName] ?? example)
+		: example;
 }
 
 async function judgeRenders(

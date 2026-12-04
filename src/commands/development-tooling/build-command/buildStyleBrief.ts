@@ -13,7 +13,7 @@ const painted = (row: ContractRow) => Number(row.look?.style?.width !== undefine
 
 const head = 'Style, read from the approved design by script and judged by the shared tester:';
 const rule =
-	'The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token whose value equals each colour; never write a literal colour.';
+	'The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.';
 
 /**
  * Pure: what a part is told of the style values the shared tester judges, in plain words: the
@@ -36,9 +36,9 @@ export function styleBrief(rows: PartRows): string[] {
 	return [style, ...colourBrief(rows.colours)];
 }
 
-const colourLine = ({ use, colour, token }: ColourToken) =>
+const colourLine = ({ use, colour, token, replacement }: ColourToken) =>
 	token
-		? `- ${use}: var(${token}) = ${hex(colour)}`
+		? `- ${use}: var(${token}) = ${hex(replacement ?? colour)}${replacement ? ` (board ${hex(colour)})` : ''}`
 		: `- ${use} ${hex(colour)}: no theme token has this value`;
 
 /**
@@ -48,6 +48,6 @@ const colourLine = ({ use, colour, token }: ColourToken) =>
 export function colourBrief(colours: ColourToken[] = []): string[] {
 	if (!colours.length) return [];
 	const said =
-		"Colours of this part, each as the token of the app's theme that has its value. Write the token; never a literal colour, and never another token of a like hue:";
+		'Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:';
 	return [`${said}\n${colours.slice(0, 16).map(colourLine).join('\n')}`];
 }

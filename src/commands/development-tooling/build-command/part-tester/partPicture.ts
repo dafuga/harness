@@ -3,6 +3,8 @@ import { readdir, readFile, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import type { DesignBox, PartRows } from '../buildPartRows.types';
 import { designDrift } from './partPictureBoard';
+import { picturePalette } from './partPicturePalette';
+import type { ColourToken } from './partStyle.types';
 import { pictureFailures, standaloneBackgroundFailure } from './partPictureChecks';
 import { comparePictures } from './pictureDifference';
 import { ownPicture } from './pictureFacts';
@@ -195,7 +197,7 @@ async function standaloneFill(
 export async function judgePicture(
 	proof: DesignProof | undefined,
 	report: PartReport,
-	{ viewport, page }: { viewport: string; page?: PartPage }
+	{ viewport, page, colours = [] }: { viewport: string; page?: PartPage; colours?: ColourToken[] }
 ): Promise<RowFailure[]> {
 	if (!proof) return [];
 	const row = { row: basename(proof.crop), check, viewport };
@@ -211,7 +213,11 @@ export async function judgePicture(
 	const [wanted, seen] = proof.whole
 		? [ownPicture(proof.picture), ownPicture(built)]
 		: maskSlot(proof.mask, [proof.picture, built]);
-	report.picture = { crop: proof.crop, built: sized, ...comparePictures(wanted, seen) };
+	report.picture = {
+		crop: proof.crop,
+		built: sized,
+		...comparePictures(picturePalette(wanted, colours), seen)
+	};
 	const failures = pictureFailures(report.picture, row.row, viewport);
 	if (failures.some((failure) => failure.expected.startsWith('background '))) return failures;
 	return [...failures, ...(await standaloneFill(proof, report.picture.design, row.row, viewport))];

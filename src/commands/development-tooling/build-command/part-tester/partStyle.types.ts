@@ -42,8 +42,10 @@ export type ColourUse = 'background' | 'border' | 'text';
 export interface ColourToken {
 	use: ColourUse;
 	colour: string;
-	/** The theme token of this value; absent when no token has it. */
+	/** The exact or nearby same-role theme token; absent when neither was available. */
 	token?: string;
+	/** Rendered value of a nearby same-role token. The approved board value remains in colour. */
+	replacement?: string;
 	/** No token has it: the token the design itself draws it with, when it has one. */
 	design?: string;
 	/** No token has it: the theme token of the nearest value, and that value. */
