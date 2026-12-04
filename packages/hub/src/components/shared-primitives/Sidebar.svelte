@@ -20,6 +20,20 @@
 
 	/** The VaultRequestsPage design: a 232x640 sidebar with a 10px dot logo and no brand text. */
 	export const examples = {
+		VaultRequestReviewDialog: {
+			brand: 'Harness Hub',
+			items: [
+				{ label: 'Home', href: '/' },
+				{ label: 'Tasks', href: '/tracker-overview' },
+				{ label: 'Reminders', href: '/tracker-overview' },
+				{ label: 'Agents', href: '/devices' },
+				{ label: 'Projects', href: '/projects' },
+				{ label: 'Scheduled', href: '/tracker-overview' },
+				{ label: 'Plans', href: '/projects' }
+			],
+			settings: { label: 'Settings', href: '/settings' },
+			variant: 'vault-request-review-dialog'
+		},
 		VaultRequestsPage: {
 			brand: '',
 			items: [
@@ -36,6 +50,12 @@
 		}
 	} satisfies {
 		VaultRequestsPage: {
+			brand: string;
+			items: SidebarItem[];
+			settings: SidebarItem;
+			variant: SidebarVariant;
+		};
+		VaultRequestReviewDialog: {
 			brand: string;
 			items: SidebarItem[];
 			settings: SidebarItem;
@@ -65,6 +85,7 @@
 		typeof settings === 'string' ? { label: settings, href: '/settings' } : settings
 	);
 	const vault = $derived(variant === 'vault-requests');
+	const review = $derived(variant === 'vault-request-review-dialog');
 </script>
 
 <!-- Nav icons are fixed design markup chosen by nav position (0-6 in order, 7 for Settings). -->
@@ -182,6 +203,47 @@
 	{/if}
 {/snippet}
 
+<!-- The VaultRequestReviewDialog design icons (24px grid), drawn for the `vault-request-review-dialog` variant only. -->
+{#snippet reviewNavIcon(index: number | undefined)}
+	{#if index === 0}
+		<hx-svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"
+			><hx-svg-path d="M3 11l9-8 9 8v10H3z" /></hx-svg
+		>
+	{:else if index === 1}
+		<hx-svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"
+			><hx-svg-path d="M4 4h6v16H4zM14 4h6v10h-6z" /></hx-svg
+		>
+	{:else if index === 2}
+		<hx-svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"
+			><hx-svg-path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4" /></hx-svg
+		>
+	{:else if index === 3}
+		<hx-svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"
+			><hx-svg-rect x="4" y="8" width="16" height="11" rx="3" /><hx-svg-path d="M12 4v4" /></hx-svg
+		>
+	{:else if index === 4}
+		<hx-svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"
+			><hx-svg-path d="M3 6h7l2 2h9v11H3z" /></hx-svg
+		>
+	{:else if index === 5}
+		<hx-svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"
+			><hx-svg-rect x="4" y="5" width="16" height="15" rx="2" /><hx-svg-path
+				d="M4 10h16M9 3v4M15 3v4"
+			/></hx-svg
+		>
+	{:else if index === 6}
+		<hx-svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"
+			><hx-svg-path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7" /></hx-svg
+		>
+	{:else if index === undefined}
+		<hx-svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true"
+			><hx-svg-path d="M4 8h10M18 8h2M4 16h2M10 16h10" /></hx-svg
+		>
+	{:else}
+		{@render navIcon(index)}
+	{/if}
+{/snippet}
+
 {#snippet navLink(item: SidebarItem, index: number | undefined)}
 	<hx-a
 		class={item.active ? 'sidebar-item sidebar-item-current' : 'sidebar-item'}
@@ -191,6 +253,8 @@
 	>
 		{#if vault}
 			{@render vaultNavIcon(index)}
+		{:else if review}
+			{@render reviewNavIcon(index)}
 		{:else}
 			{@render navIcon(index)}
 		{/if}
@@ -201,11 +265,18 @@
 	</hx-a>
 {/snippet}
 
-<hx-aside class={vault ? 'sidebar sidebar-vault' : 'sidebar'} data-harness-component="sidebar">
+<hx-aside
+	class={vault ? 'sidebar sidebar-vault' : review ? 'sidebar sidebar-review' : 'sidebar'}
+	data-harness-component="sidebar"
+>
 	<hx-div class="sidebar-brand">
 		{#if vault}
 			<hx-svg class="sidebar-logo" viewBox="0 0 10 10" aria-hidden="true"
 				><hx-svg-circle cx="5" cy="5" r="5" /></hx-svg
+			>
+		{:else if review}
+			<hx-svg class="sidebar-logo" viewBox="0 0 12 12" aria-hidden="true"
+				><hx-svg-rect width="12" height="12" rx="4" /></hx-svg
 			>
 		{:else}
 			<hx-svg class="sidebar-logo" viewBox="0 0 14 14" aria-hidden="true"
@@ -369,10 +440,53 @@
 		height: 640px;
 	}
 
+	/* The VaultRequestReviewDialog variant: 240x1240 with 36px rows, 13px grey labels and a 15px bold brand. */
+	.sidebar-review {
+		flex: 0 0 240px;
+		width: 240px;
+		height: 1240px;
+		padding: 20px 12px;
+		background: var(--hx-color-surface);
+		border-right: 1px solid var(--hx-color-surface-card-line);
+	}
+	.sidebar-review .sidebar-brand {
+		gap: 10px;
+		height: auto;
+		padding: 0 8px 20px;
+		font-size: 15px;
+		font-weight: 700;
+	}
+	.sidebar-review .sidebar-logo {
+		width: 12px;
+		height: 12px;
+		fill: var(--hx-color-primary-fill);
+	}
+	.sidebar-review .sidebar-nav {
+		gap: 6px;
+		margin-top: 6px;
+	}
+	.sidebar-review .sidebar-item {
+		gap: 12px;
+		height: 36px;
+		padding: 0 12px;
+		font-size: 13px;
+		font-weight: 400;
+		color: var(--hx-color-chip-grey-text);
+	}
+	.sidebar-review .sidebar-icon {
+		color: var(--hx-color-chip-grey-text);
+	}
+	.sidebar-review .sidebar-slot {
+		left: 240px;
+		width: 1200px;
+		height: 1240px;
+	}
+
 	/* Phones use their own layout and the tab bar instead of this sidebar: the page takes the full width. */
 	@media (max-width: 600px) {
 		.sidebar,
-		.sidebar-vault {
+		.sidebar-vault,
+		.sidebar-review {
 			display: block;
 			width: 100%;
 			height: auto;
@@ -386,7 +500,8 @@
 			display: none;
 		}
 		.sidebar-slot,
-		.sidebar-vault .sidebar-slot {
+		.sidebar-vault .sidebar-slot,
+		.sidebar-review .sidebar-slot {
 			position: static;
 			width: 100%;
 			height: auto;
