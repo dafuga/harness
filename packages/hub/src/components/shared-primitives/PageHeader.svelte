@@ -37,7 +37,14 @@
 				return viewerActions;
 			}
 		},
-		HubNotificationSettingsDialog: { title: 'Notifications', variant: 'notification-settings' }
+		HubNotificationSettingsDialog: { title: 'Notifications', variant: 'notification-settings' },
+		VaultRequestReviewDialog: {
+			title: 'Review request',
+			variant: 'vault-approval',
+			get actions() {
+				return reviewActions;
+			}
+		}
 	};
 </script>
 
@@ -63,7 +70,8 @@
 			| 'toolbar'
 			| 'takeover'
 			| 'docked'
-			| 'notification-settings';
+			| 'notification-settings'
+			| 'vault-approval';
 	} = $props();
 </script>
 
@@ -74,6 +82,21 @@
 
 {#snippet inviteActions()}
 	<CloseIconButton label="Close" variant="plain" />
+{/snippet}
+
+{#snippet reviewActions()}
+	<button type="button" class="review-close" aria-label="Close">
+		<svg
+			width="16"
+			height="16"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg
+		>
+	</button>
 {/snippet}
 
 {#snippet viewerActions()}
@@ -113,7 +136,7 @@
 			</hx-div>
 		{/if}
 		<hx-div class="page-header-copy">
-			{#if variant === 'page' || variant === 'title'}
+			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval'}
 				<hx-h1 class="page-header-title">{title}</hx-h1>
 			{:else}
 				<hx-h2 class="page-header-title">{title}</hx-h2>
@@ -266,6 +289,42 @@
 		font-weight: calc((var(--hx-style-weight-semibold) + var(--hx-style-weight-bold)) / 2);
 		line-height: var(--hx-space-26);
 	}
+	.page-header[data-variant='vault-approval'] {
+		align-items: center;
+		padding: var(--hx-space-18) var(--hx-space-24);
+		border-bottom: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text);
+	}
+	.page-header[data-variant='vault-approval'] .page-header-title {
+		font-size: var(--hx-type-size-xl);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: normal;
+		white-space: nowrap;
+	}
+	.review-close {
+		box-sizing: border-box;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--hx-space-36);
+		height: var(--hx-space-36);
+		min-width: 0;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		color: var(--hx-color-text);
+		background: var(--hx-color-surface);
+		border: var(--hx-border-thin) solid var(--hx-color-surface-card-line);
+		border-radius: var(--hx-radius-small);
+		cursor: pointer;
+	}
+	.review-close svg {
+		display: block;
+		width: var(--hx-space-16);
+		height: var(--hx-space-16);
+		color: var(--hx-color-text);
+	}
 	@media (max-width: 600px) {
 		.page-header[data-variant='notification-settings'] {
 			padding: var(--hx-space-10) var(--hx-space-20) var(--hx-space-14);
@@ -353,6 +412,24 @@
 		}
 		.page-header-subtitle {
 			margin-top: var(--hx-space-2);
+		}
+		.page-header[data-variant='vault-approval'] {
+			gap: var(--hx-space-16);
+			padding: var(--hx-space-4) var(--hx-space-16) 0;
+			border-bottom: 0;
+			background: var(--hx-color-background);
+		}
+		.page-header[data-variant='vault-approval'] .page-header-title {
+			line-height: var(--hx-space-26);
+		}
+		.review-close {
+			width: var(--hx-space-44);
+			height: var(--hx-space-44);
+			border-radius: var(--hx-radius-pill);
+		}
+		.review-close svg {
+			width: var(--hx-space-18);
+			height: var(--hx-space-18);
 		}
 	}
 </style>
