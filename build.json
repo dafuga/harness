@@ -3455,7 +3455,16 @@
         "task": "build-g74e4swssc-time-input",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-g74e4swssc-time-input for hub.component.shared-primitives-time-input at 09697b137b0aa20022a74c8c13f7aaa5ab509b7f",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03838104721666665
+          }
+        ],
         "module": "hub.component.shared-primitives-time-input",
         "registered": "09697b137b0aa20022a74c8c13f7aaa5ab509b7f",
         "scaffold": "atomic"
