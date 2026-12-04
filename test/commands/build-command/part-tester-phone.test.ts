@@ -183,7 +183,12 @@ describe('phone layout boxes excluded from section phone row counts', () => {
 					part: 'Top bar status chips',
 					rows: [{ id: 'e1', kind: 'text' as const, value: 'Home', box: box(0, 0, 50, 20) }]
 				},
-				{ part: 'Phone tab bar', phoneOnly: true as const, box: box(0, 763, 390, 81), rows: [] }
+				{
+					part: 'Phone tab bar',
+					view: { width: 390, height: 844 },
+					box: box(0, 763, 390, 81),
+					rows: []
+				}
 			]
 		};
 		const sight = {
