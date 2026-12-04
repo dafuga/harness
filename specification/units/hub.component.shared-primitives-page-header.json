@@ -10,18 +10,24 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-button",
+			"hub.component.shared-primitives-close-icon-button",
+			"hub.component.shared-primitives-schedule-button",
 			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h1",
 			"reports.component.shared-primitives-atoms-html-h2",
 			"reports.component.shared-primitives-atoms-html-p",
-			"reports.component.shared-primitives-atoms-html-section",
-			"reports.component.shared-primitives-atoms-svg-path",
-			"reports.component.shared-primitives-atoms-svg-svg"
+			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/shared-primitives/PageHeader.svelte"],
-		"symbols": ["PageHeader", "example", "PageHeader.exampleActions"]
+		"symbols": [
+			"PageHeader",
+			"example",
+			"examples",
+			"PageHeader.exampleActions",
+			"PageHeader.inviteActions"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -42,6 +48,12 @@
 				"type": "Snippet",
 				"required": false,
 				"default": "undefined (omitted)"
+			},
+			{
+				"name": "PageHeader.variant",
+				"type": "'panel' | 'dialog' | 'page'",
+				"required": false,
+				"default": "panel"
 			}
 		],
 		"outputs": [
@@ -51,6 +63,10 @@
 			},
 			{
 				"name": "example",
+				"type": "unknown"
+			},
+			{
+				"name": "examples",
 				"type": "unknown"
 			}
 		],
@@ -70,17 +86,39 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.inviteActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.inviteActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			}
 		]
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"unit": "hub.component.shared-primitives-close-icon-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-schedule-button",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h1",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -96,16 +134,6 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-section",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-svg-path",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.component.shared-primitives-atoms-svg-svg",
 			"via": "import",
 			"origin": "derived"
 		}

@@ -26,6 +26,18 @@
 				"name": "CloseIconButton.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "CloseIconButton.variant",
+				"type": "'outlined' | 'plain'",
+				"required": false,
+				"default": "outlined"
+			},
+			{
+				"name": "CloseIconButton.onclick",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
