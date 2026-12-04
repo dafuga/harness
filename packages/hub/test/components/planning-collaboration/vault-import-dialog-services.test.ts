@@ -12,9 +12,12 @@ const visibleText = (body: string) =>
 
 test('VaultImportDialogServices shows its design', () => {
 	const first = render(VaultImportDialogServices, {
-		props: { label: 'Services', rows: [{ label: 'Service name', value: 'example.com' }] }
+		props: {
+			label: 'Services',
+			rows: [{ label: 'Service name', value: 'example.com', phoneValue: 'github.com' }]
+		}
 	});
-	expect(visibleText(first.body)).toBe('Services Service name example.com');
+	expect(visibleText(first.body)).toBe('Services Service name example.com github.com');
 
 	const second = render(VaultImportDialogServices, {
 		props: { label: 'Access', rows: [{ label: 'Account', value: 'Studio Mac' }] }
