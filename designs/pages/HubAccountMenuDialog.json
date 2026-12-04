@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubAccountMenuDialog",
+  "decision": "approved",
+  "approvalItem": "my7cerqy2b",
+  "revision": "22d3280a664900ee78d936529cc3b0df091925bd",
+  "artboards": [
+    {
+      "name": "Account menu dialog: desktop",
+      "path": "designs/hub-account-menu-dialog/Desktop.html",
+      "blob": "0ad8f10dab1ed06275cb970b66fd423a8fa27e59"
+    },
+    {
+      "name": "Hub account menu: phone",
+      "path": "designs/hub-account-menu-dialog/Phone.html",
+      "blob": "3cbb49c574127b39915dd33810bdcabdd2bf1fb3"
+    }
+  ],
+  "library": []
+}
