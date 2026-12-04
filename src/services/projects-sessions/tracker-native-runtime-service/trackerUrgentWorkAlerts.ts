@@ -55,10 +55,19 @@ function urgentWorkAlert(
 	now: number,
 	queueAlert: boolean
 ) {
+	if (queueAlert || history.some(liveRun)) return undefined;
 	const hold = trackerScheduleHold(item, now);
+	if (hold && !hold.until) return undefined;
+	const neverStarted = !history.some(({ started_at }) => started_at != null);
+	if (neverStarted && (item.status === 'open' || hold))
+		return firstRunAlert(item, history, now, Boolean(hold));
 	if (hold?.until)
 		return { clock: `pause:${hold.until}`, reason: describeTrackerScheduleHold(hold) };
-	if (item.status !== 'in_progress' || queueAlert || history.some(liveRun)) return undefined;
+	return missingRunAlert(item, history, now);
+}
+
+function missingRunAlert(item: TrackerItemRow, history: readonly TrackerListedRun[], now: number) {
+	if (item.status !== 'in_progress') return undefined;
 	const clocks = JSON.parse(item.clocks) as Record<string, string>;
 	if (now - trackerClockMilliseconds(clocks.status ?? '') < journalGrace) return undefined;
 	if (waitingForLaunch(item, history, clocks.auto ?? '', now)) return undefined;
@@ -66,6 +75,31 @@ function urgentWorkAlert(
 		clock: missingRunIdentity(clocks.status, history.at(-1)),
 		reason: 'Urgent in-progress item has no live run.'
 	};
+}
+
+function firstRunAlert(
+	item: TrackerItemRow,
+	history: readonly TrackerListedRun[],
+	now: number,
+	held: boolean
+) {
+	if (item.due && !(Date.parse(item.due) <= now)) return undefined;
+	const clocks = JSON.parse(item.clocks) as Record<string, string>;
+	if (waitingForLaunch(item, history, clocks.auto ?? '', now)) return undefined;
+	const clock = firstRunClock(item, clocks);
+	const since = trackerClockMilliseconds(clock);
+	if (!since || now - since <= urgentQueueGrace) return undefined;
+	const minutes = urgentQueueGrace / journalGrace;
+	return {
+		clock: `first-run:${clock}`,
+		reason: `Urgent task has had no started run for more than ${minutes} minutes${held ? ' (auto-launch paused)' : ''}.`
+	};
+}
+
+function firstRunClock(item: TrackerItemRow, clocks: Record<string, string>) {
+	if (item.auto && clocks.auto) return clocks.auto;
+	if (item.due && clocks.due) return clocks.due;
+	return clocks.priority ?? clocks.status ?? '';
 }
 
 function missingRunIdentity(statusClock = '', latest?: TrackerListedRun) {
