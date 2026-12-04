@@ -1,0 +1,190 @@
+[
+  {
+    "name": "HubBrowserViewerDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full primary page screen, including the sidebar, dashboard, and open browser viewer dialog. Nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a0ce610174e21c23d4befa81ed24041e8e0a1d292c8dfef2356136250b0e4a26",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e3.",
+    "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e190"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+    "sha256": "ee16eb621c547b2f1a1334333b15f68548ec9dd3557bedb4bef20e2bd01b4fa9"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e191"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e191.",
+    "sha256": "a416e3f0ac44e5a1c698c4be93f6b54291a1a9ebd983740ee279e48be950d2ec"
+  },
+  {
+    "name": "Embedded browser view",
+    "image": "main-0.png",
+    "elementIds": [
+      "e198",
+      "e207"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole browser view: the top row with dots, globe icon and address bar, the stacked placeholder bars, and the bottom block, all within the frame.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f0cd8fd98457de72e875e3849faa01bad0d5b4f42caf596da2dd70afc5e35f59",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Agent question",
+    "image": "main-1.png",
+    "elementIds": [
+      "e215"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the single-line question paragraph \"The agent's question for the person\" in full, with no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1c5ac67bc81e240eb312da622194dc72be4dbd8c1780dcea86a6b3ba5fe2ae05",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Reply composer",
+    "image": "main-2.png",
+    "elementIds": [
+      "e216"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full multi-line textarea with its \"Reply to the Chief of Staff\" label and rounded border, with nothing extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2d2a5c484ffe96634dfecc0de220374af8d051be9706c3fd99426bb82fca0b7d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Viewer title heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e192"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the complete \"Browser viewer\" heading text with no letters cut off and no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2e4c8efbeb8b2e280980646a2faeed387febe00dc8d1728b6e6e9ef0967c882f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Close icon button",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e193"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full 32x32 rounded button with its border on all sides and the centered X icon. No text or neighbouring parts appear.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a5432000c3be9b12ede43ef8d178ecd6c488645cea3e66d83c1a35a145d41371",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e197"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows a complete bordered box wrapping its own contents (browser bar and page placeholders). The generic container is whole with its edges visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "277bba246c7115e12a5108199a99ae11d66bbdd2a27edbc89ccc0c7650663215",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Browser content frame",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e197"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole browser-style card: the three dots, the address bar with globe icon, and the page content, with the bottom and side borders visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "277bba246c7115e12a5108199a99ae11d66bbdd2a27edbc89ccc0c7650663215",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Question card",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e214"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full cream card with its border, the question heading \"The agent's question for the person\", and the reply textarea beneath it. Nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5447df43dc4ab6aca997ed1a8b47b57df9409a73a93b81de5eb45e1c1b170e03",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Reply text input",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e216"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole textarea with its border and the placeholder \"Reply to the Chief of Staff\". The cream surround is the parent card background within the small margin.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2d2a5c484ffe96634dfecc0de220374af8d051be9706c3fd99426bb82fca0b7d",
+    "priorFailures": [],
+    "retries": []
+  }
+]

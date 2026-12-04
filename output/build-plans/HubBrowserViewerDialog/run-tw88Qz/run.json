@@ -1,0 +1,1051 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubBrowserViewerDialog",
+    "designRevision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+    "approvalItem": "3375zyyp87",
+    "imageFolder": "output/build-plans/HubBrowserViewerDialog/run-tw88Qz",
+    "pictures": [
+      {
+        "name": "HubBrowserViewerDialog",
+        "file": "artboard-0.png",
+        "sha256": "a0ce610174e21c23d4befa81ed24041e8e0a1d292c8dfef2356136250b0e4a26",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "ee16eb621c547b2f1a1334333b15f68548ec9dd3557bedb4bef20e2bd01b4fa9",
+        "width": 520,
+        "height": 960,
+        "x": 920,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "a416e3f0ac44e5a1c698c4be93f6b54291a1a9ebd983740ee279e48be950d2ec",
+        "width": 519,
+        "height": 77,
+        "x": 921,
+        "y": 0
+      },
+      {
+        "name": "Embedded browser view",
+        "file": "main-0.png",
+        "sha256": "f0cd8fd98457de72e875e3849faa01bad0d5b4f42caf596da2dd70afc5e35f59",
+        "width": 469,
+        "height": 428,
+        "x": 946,
+        "y": 94
+      },
+      {
+        "name": "Agent question",
+        "file": "main-1.png",
+        "sha256": "1c5ac67bc81e240eb312da622194dc72be4dbd8c1780dcea86a6b3ba5fe2ae05",
+        "width": 445,
+        "height": 29,
+        "x": 958,
+        "y": 552
+      },
+      {
+        "name": "Reply composer",
+        "file": "main-2.png",
+        "sha256": "2d2a5c484ffe96634dfecc0de220374af8d051be9706c3fd99426bb82fca0b7d",
+        "width": 445,
+        "height": 104,
+        "x": 958,
+        "y": 587
+      },
+      {
+        "name": "Viewer title heading",
+        "file": "shared-0.png",
+        "sha256": "2e4c8efbeb8b2e280980646a2faeed387febe00dc8d1728b6e6e9ef0967c882f",
+        "width": 141,
+        "height": 30,
+        "x": 941,
+        "y": 21
+      },
+      {
+        "name": "Close icon button",
+        "file": "shared-1.png",
+        "sha256": "a5432000c3be9b12ede43ef8d178ecd6c488645cea3e66d83c1a35a145d41371",
+        "width": 40,
+        "height": 40,
+        "x": 1380,
+        "y": 16
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-2.png",
+        "sha256": "277bba246c7115e12a5108199a99ae11d66bbdd2a27edbc89ccc0c7650663215",
+        "width": 479,
+        "height": 438,
+        "x": 941,
+        "y": 89
+      },
+      {
+        "name": "Browser content frame",
+        "file": "shared-3.png",
+        "sha256": "277bba246c7115e12a5108199a99ae11d66bbdd2a27edbc89ccc0c7650663215",
+        "width": 479,
+        "height": 438,
+        "x": 941,
+        "y": 89
+      },
+      {
+        "name": "Question card",
+        "file": "shared-4.png",
+        "sha256": "5447df43dc4ab6aca997ed1a8b47b57df9409a73a93b81de5eb45e1c1b170e03",
+        "width": 479,
+        "height": 173,
+        "x": 941,
+        "y": 535
+      },
+      {
+        "name": "Reply text input",
+        "file": "shared-5.png",
+        "sha256": "2d2a5c484ffe96634dfecc0de220374af8d051be9706c3fd99426bb82fca0b7d",
+        "width": 445,
+        "height": 104,
+        "x": 958,
+        "y": 587
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0024537,
+          "minutes": 1.0412339020833334,
+          "usage": {
+            "input_tokens": 5372,
+            "output_tokens": 3833,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012699999999999999,
+          "minutes": 1.4186590479166667,
+          "usage": {
+            "input_tokens": 2855,
+            "output_tokens": 1969,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0024975,
+          "minutes": 1.3782217618,
+          "usage": {
+            "input_tokens": 2710,
+            "output_tokens": 4453,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010476,
+          "minutes": 1.288604641666667,
+          "usage": {
+            "input_tokens": 2876,
+            "output_tokens": 1520,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009872,
+          "minutes": 0.9192852763833332,
+          "usage": {
+            "input_tokens": 3372,
+            "output_tokens": 1300,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011849,
+          "minutes": 0.9873243916666659,
+          "usage": {
+            "input_tokens": 3954,
+            "output_tokens": 1579,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 7.033329021516666,
+      "costUsd": 0.009440899999999999,
+      "artboard": "designs/hub-browser-viewer-dialog/Desktop.html",
+      "artboardBlob": "093d1e325ecc0fbb0125af680773c71d518dc36f"
+    },
+    "main": [
+      {
+        "name": "HubBrowserViewerDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Embedded browser view",
+        "description": "The main viewing area for the ask's web address. Its top row (e198) holds a small icon and an address display line above the embedded browser content. The content area (e207) holds a group of stacked placeholder bars of varying widths, with a one-row block at the bottom. Labeled \"Embedded browser view of the ask's web address\".",
+        "usedBy": [
+          "HubBrowserViewerDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Agent question",
+        "description": "A single-line paragraph (e215, about 440x24) showing the agent's question to the person. It sits above the reply composer in the same content block.",
+        "usedBy": [
+          "HubBrowserViewerDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Reply composer",
+        "description": "A multi-line text input (e216, about 440x96) labeled \"Reply to the Chief of Staff\", where the person types a reply. It sits below the agent question.",
+        "usedBy": [
+          "HubBrowserViewerDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Viewer title heading",
+        "description": "Heading at the top of the dialog's top bar, showing the text \"Browser viewer\" (136x24).",
+        "usedBy": [
+          "HubBrowserViewerDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only action at the right of the top bar: a 32x32 control with a 16x16 close icon and the accessible label \"Close\".",
+        "usedBy": [
+          "HubBrowserViewerDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Generic bordered or filled box that wraps a group of content, shown as the container for the embedded browser content and for the question and reply area.",
+        "usedBy": [
+          "Browser content frame",
+          "Question card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Browser content frame",
+        "description": "Specific card built from the card frame, 472x432, that holds the embedded browser view's web address bar and page content, labeled as the embedded view of the ask's web address.",
+        "usedBy": [
+          "Embedded browser view"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Question card",
+        "description": "Specific card built from the card frame, 472x168, that holds the agent's question text and the reply text input beneath it.",
+        "usedBy": [
+          "Agent question",
+          "Reply composer"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Reply text input",
+        "description": "Multi-line text input, 440x96, with the accessible label \"Reply to the Chief of Staff\", where the person types a reply.",
+        "usedBy": [
+          "Reply composer"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Browser viewer ask source",
+        "description": "Supplies the agent's question and the ask's web address for the open viewer, reading them through the signed-in account's bridge.",
+        "usedBy": [
+          "Agent question section",
+          "Embedded browser view"
+        ],
+        "repoPath": "packages/hub/src/utils/browser-bridge/browserBridge.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Embedded browser session",
+        "description": "Opens and maintains the embedded browser showing the ask's web address.",
+        "usedBy": [
+          "Embedded browser view"
+        ],
+        "repoPath": "packages/hub/src/services/networking-security/BrowserComputerService.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Ask address helper",
+        "description": "Pure helper that checks the ask's web address is a valid link and formats it for display above the embedded view.",
+        "usedBy": [
+          "Embedded browser view"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Browser viewer dialog controller",
+        "description": "Owns open and close state, the selected ask, the reply draft text and the send status for the viewer dialog.",
+        "usedBy": [
+          "Browser viewer dialog",
+          "Reply composer",
+          "Close control"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Reply draft send action",
+        "description": "Sends the reply typed for the Chief of Staff as an outgoing draft through the projects-sessions endpoint.",
+        "usedBy": [
+          "Reply composer"
+        ],
+        "repoPath": "packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Browser request helper",
+        "description": "Makes same-origin hub API requests with the existing session cookie for the viewer's reads and reply sends.",
+        "usedBy": [
+          "Browser viewer ask source",
+          "Reply draft send action"
+        ],
+        "repoPath": "packages/hub/src/utils/browserApi.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubBrowserViewerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-browser-viewer-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubBrowserViewerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e190",
+        "rect": {
+          "x": 920,
+          "y": 0,
+          "width": 520,
+          "height": 960
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-browser-viewer-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 920,
+          "y": 73,
+          "width": 520,
+          "height": 887
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubBrowserViewerDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e191",
+        "rect": {
+          "x": 921,
+          "y": 0,
+          "width": 519,
+          "height": 73
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-browser-viewer-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubBrowserViewerDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full primary page screen, including the sidebar, dashboard, and open browser viewer dialog. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a0ce610174e21c23d4befa81ed24041e8e0a1d292c8dfef2356136250b0e4a26",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e190"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+        "sha256": "ee16eb621c547b2f1a1334333b15f68548ec9dd3557bedb4bef20e2bd01b4fa9"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e191"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e191.",
+        "sha256": "a416e3f0ac44e5a1c698c4be93f6b54291a1a9ebd983740ee279e48be950d2ec"
+      },
+      {
+        "name": "Embedded browser view",
+        "image": "main-0.png",
+        "elementIds": [
+          "e198",
+          "e207"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole browser view: the top row with dots, globe icon and address bar, the stacked placeholder bars, and the bottom block, all within the frame.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f0cd8fd98457de72e875e3849faa01bad0d5b4f42caf596da2dd70afc5e35f59",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Agent question",
+        "image": "main-1.png",
+        "elementIds": [
+          "e215"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the single-line question paragraph \"The agent's question for the person\" in full, with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1c5ac67bc81e240eb312da622194dc72be4dbd8c1780dcea86a6b3ba5fe2ae05",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Reply composer",
+        "image": "main-2.png",
+        "elementIds": [
+          "e216"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full multi-line textarea with its \"Reply to the Chief of Staff\" label and rounded border, with nothing extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2d2a5c484ffe96634dfecc0de220374af8d051be9706c3fd99426bb82fca0b7d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Viewer title heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e192"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete \"Browser viewer\" heading text with no letters cut off and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2e4c8efbeb8b2e280980646a2faeed387febe00dc8d1728b6e6e9ef0967c882f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Close icon button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e193"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full 32x32 rounded button with its border on all sides and the centered X icon. No text or neighbouring parts appear.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a5432000c3be9b12ede43ef8d178ecd6c488645cea3e66d83c1a35a145d41371",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e197"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows a complete bordered box wrapping its own contents (browser bar and page placeholders). The generic container is whole with its edges visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "277bba246c7115e12a5108199a99ae11d66bbdd2a27edbc89ccc0c7650663215",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Browser content frame",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e197"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole browser-style card: the three dots, the address bar with globe icon, and the page content, with the bottom and side borders visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "277bba246c7115e12a5108199a99ae11d66bbdd2a27edbc89ccc0c7650663215",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Question card",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e214"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full cream card with its border, the question heading \"The agent's question for the person\", and the reply textarea beneath it. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5447df43dc4ab6aca997ed1a8b47b57df9409a73a93b81de5eb45e1c1b170e03",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Reply text input",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e216"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole textarea with its border and the placeholder \"Reply to the Chief of Staff\". The cream surround is the parent card background within the small margin.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2d2a5c484ffe96634dfecc0de220374af8d051be9706c3fd99426bb82fca0b7d",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 13,
+    "layout": 3,
+    "main": 4,
+    "shared": 6,
+    "behaviors": 6,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubBrowserViewerDialog.json",
+    "artboards": [
+      {
+        "name": "Browser viewer dialog: desktop",
+        "path": "designs/hub-browser-viewer-dialog/Desktop.html",
+        "blob": "093d1e325ecc0fbb0125af680773c71d518dc36f"
+      },
+      {
+        "name": "Browser viewer: phone",
+        "path": "designs/hub-browser-viewer-dialog/Phone.html",
+        "blob": "859be5171a3f532402bb0d19075dad20deb72f05"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Browser viewer ask source",
+          "description": "Supplies the agent's question and the ask's web address for the open viewer, reading them through the signed-in account's bridge.",
+          "usedBy": [
+            "Agent question section",
+            "Embedded browser view"
+          ],
+          "repoPath": "packages/hub/src/utils/browser-bridge/browserBridge.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Embedded browser session",
+          "description": "Opens and maintains the embedded browser showing the ask's web address.",
+          "usedBy": [
+            "Embedded browser view"
+          ],
+          "repoPath": "packages/hub/src/services/networking-security/BrowserComputerService.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Ask address helper",
+          "description": "Pure helper that checks the ask's web address is a valid link and formats it for display above the embedded view.",
+          "usedBy": [
+            "Embedded browser view"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Browser viewer dialog controller",
+          "description": "Owns open and close state, the selected ask, the reply draft text and the send status for the viewer dialog.",
+          "usedBy": [
+            "Browser viewer dialog",
+            "Reply composer",
+            "Close control"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Reply draft send action",
+          "description": "Sends the reply typed for the Chief of Staff as an outgoing draft through the projects-sessions endpoint.",
+          "usedBy": [
+            "Reply composer"
+          ],
+          "repoPath": "packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Browser request helper",
+          "description": "Makes same-origin hub API requests with the existing session cookie for the viewer's reads and reply sends.",
+          "usedBy": [
+            "Browser viewer ask source",
+            "Reply draft send action"
+          ],
+          "repoPath": "packages/hub/src/utils/browserApi.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Embedded browser view",
+          "description": "The main viewing area for the ask's web address. Its top row (e198) holds a small icon and an address display line above the embedded browser content. The content area (e207) holds a group of stacked placeholder bars of varying widths, with a one-row block at the bottom. Labeled \"Embedded browser view of the ask's web address\"."
+        },
+        {
+          "name": "Agent question",
+          "description": "A single-line paragraph (e215, about 440x24) showing the agent's question to the person. It sits above the reply composer in the same content block."
+        },
+        {
+          "name": "Reply composer",
+          "description": "A multi-line text input (e216, about 440x96) labeled \"Reply to the Chief of Staff\", where the person types a reply. It sits below the agent question."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Viewer title heading",
+          "description": "Heading at the top of the dialog's top bar, showing the text \"Browser viewer\" (136x24).",
+          "usedBy": [
+            "HubBrowserViewerDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Close icon button",
+          "description": "Icon-only action at the right of the top bar: a 32x32 control with a 16x16 close icon and the accessible label \"Close\".",
+          "usedBy": [
+            "HubBrowserViewerDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Generic bordered or filled box that wraps a group of content, shown as the container for the embedded browser content and for the question and reply area.",
+          "usedBy": [
+            "Browser content frame",
+            "Question card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Browser content frame",
+          "description": "Specific card built from the card frame, 472x432, that holds the embedded browser view's web address bar and page content, labeled as the embedded view of the ask's web address.",
+          "usedBy": [
+            "Embedded browser view"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Question card",
+          "description": "Specific card built from the card frame, 472x168, that holds the agent's question text and the reply text input beneath it.",
+          "usedBy": [
+            "Agent question",
+            "Reply composer"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Reply text input",
+          "description": "Multi-line text input, 440x96, with the accessible label \"Reply to the Chief of Staff\", where the person types a reply.",
+          "usedBy": [
+            "Reply composer"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubBrowserViewerDialog",
+      "file": "artboard-0.png",
+      "sha256": "a0ce610174e21c23d4befa81ed24041e8e0a1d292c8dfef2356136250b0e4a26",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "ff7d2f75e8641cc369242db8e8a4fef50ed389cc8de7430392633a015c9fb294",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "ee16eb621c547b2f1a1334333b15f68548ec9dd3557bedb4bef20e2bd01b4fa9",
+      "width": 520,
+      "height": 960,
+      "x": 920,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "a416e3f0ac44e5a1c698c4be93f6b54291a1a9ebd983740ee279e48be950d2ec",
+      "width": 519,
+      "height": 77,
+      "x": 921,
+      "y": 0
+    },
+    {
+      "name": "Embedded browser view",
+      "file": "main-0.png",
+      "sha256": "f0cd8fd98457de72e875e3849faa01bad0d5b4f42caf596da2dd70afc5e35f59",
+      "width": 469,
+      "height": 428,
+      "x": 946,
+      "y": 94
+    },
+    {
+      "name": "Agent question",
+      "file": "main-1.png",
+      "sha256": "1c5ac67bc81e240eb312da622194dc72be4dbd8c1780dcea86a6b3ba5fe2ae05",
+      "width": 445,
+      "height": 29,
+      "x": 958,
+      "y": 552
+    },
+    {
+      "name": "Reply composer",
+      "file": "main-2.png",
+      "sha256": "2d2a5c484ffe96634dfecc0de220374af8d051be9706c3fd99426bb82fca0b7d",
+      "width": 445,
+      "height": 104,
+      "x": 958,
+      "y": 587
+    },
+    {
+      "name": "Viewer title heading",
+      "file": "shared-0.png",
+      "sha256": "2e4c8efbeb8b2e280980646a2faeed387febe00dc8d1728b6e6e9ef0967c882f",
+      "width": 141,
+      "height": 30,
+      "x": 941,
+      "y": 21
+    },
+    {
+      "name": "Close icon button",
+      "file": "shared-1.png",
+      "sha256": "a5432000c3be9b12ede43ef8d178ecd6c488645cea3e66d83c1a35a145d41371",
+      "width": 40,
+      "height": 40,
+      "x": 1380,
+      "y": 16
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-2.png",
+      "sha256": "277bba246c7115e12a5108199a99ae11d66bbdd2a27edbc89ccc0c7650663215",
+      "width": 479,
+      "height": 438,
+      "x": 941,
+      "y": 89
+    },
+    {
+      "name": "Browser content frame",
+      "file": "shared-3.png",
+      "sha256": "277bba246c7115e12a5108199a99ae11d66bbdd2a27edbc89ccc0c7650663215",
+      "width": 479,
+      "height": 438,
+      "x": 941,
+      "y": 89
+    },
+    {
+      "name": "Question card",
+      "file": "shared-4.png",
+      "sha256": "5447df43dc4ab6aca997ed1a8b47b57df9409a73a93b81de5eb45e1c1b170e03",
+      "width": 479,
+      "height": 173,
+      "x": 941,
+      "y": 535
+    },
+    {
+      "name": "Reply text input",
+      "file": "shared-5.png",
+      "sha256": "2d2a5c484ffe96634dfecc0de220374af8d051be9706c3fd99426bb82fca0b7d",
+      "width": 445,
+      "height": 104,
+      "x": 958,
+      "y": 587
+    }
+  ]
+}

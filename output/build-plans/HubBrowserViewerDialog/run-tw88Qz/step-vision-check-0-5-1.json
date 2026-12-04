@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Close icon button\",\"description\":\"Icon-only action at the right of the top bar: a 32x32 control with a 16x16 close icon and the accessible label \\\"Close\\\".\",\"contains\":[\"svg\"],\"holdsWhole\":[\"div\"],\"enlarged\":4},{\"name\":\"Card frame\",\"description\":\"Generic bordered or filled box that wraps a group of content, shown as the container for the embedded browser content and for the question and reply area.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Browser content frame\",\"description\":\"Specific card built from the card frame, 472x432, that holds the embedded browser view's web address bar and page content, labeled as the embedded view of the ask's web address.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Question card\",\"description\":\"Specific card built from the card frame, 472x168, that holds the agent's question text and the reply text input beneath it.\",\"contains\":[\"p: The agent's question for the person\",\"textarea\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Reply text input\",\"description\":\"Multi-line text input, 440x96, with the accessible label \\\"Reply to the Chief of Staff\\\", where the person types a reply.\",\"contains\":[\"textarea\"],\"holdsWhole\":[\"textarea\"]}]",
+    "images": [
+      "671f571ef5da1bcbce79c6fdf9580a72d5e7293bfb6d93f6d74402f7f998c380",
+      "c00704abba6b38dcfab71355e0d4f6a09d9781c8d5754f1c1ac752208de12d6f",
+      "c00704abba6b38dcfab71355e0d4f6a09d9781c8d5754f1c1ac752208de12d6f",
+      "87b244ba36ea4112271ab142dcf548b6042752a3504ce0075a969b63c014c200",
+      "609591983faf5333aae12868e3ed026aac302190371d8ddbfbb5cb59a4a1da22"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0009872,
+    "minutes": 0.9192852763833332,
+    "usage": {
+      "input_tokens": 3372,
+      "output_tokens": 1300,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Close icon button",
+        "problem": "none",
+        "reason": "The crop shows the full 32x32 rounded button with its border on all sides and the centered X icon. No text or neighbouring parts appear."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows a complete bordered box wrapping its own contents (browser bar and page placeholders). The generic container is whole with its edges visible."
+      },
+      {
+        "name": "Browser content frame",
+        "problem": "none",
+        "reason": "The crop shows the whole browser-style card: the three dots, the address bar with globe icon, and the page content, with the bottom and side borders visible."
+      },
+      {
+        "name": "Question card",
+        "problem": "none",
+        "reason": "The crop shows the full cream card with its border, the question heading \"The agent's question for the person\", and the reply textarea beneath it. Nothing is cut off."
+      },
+      {
+        "name": "Reply text input",
+        "problem": "none",
+        "reason": "The crop shows the whole textarea with its border and the placeholder \"Reply to the Chief of Staff\". The cream surround is the parent card background within the small margin."
+      }
+    ]
+  },
+  "validation": "passed"
+}

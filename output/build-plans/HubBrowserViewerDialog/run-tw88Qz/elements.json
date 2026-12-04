@@ -1,0 +1,359 @@
+[
+  {
+    "id": "e190",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "Browser viewer",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "520x960",
+    "rect": {
+      "x": 920,
+      "y": 0,
+      "width": 520,
+      "height": 960
+    }
+  },
+  {
+    "id": "e191",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x72",
+    "rect": {
+      "x": 921,
+      "y": 0,
+      "width": 519,
+      "height": 73
+    }
+  },
+  {
+    "id": "e192",
+    "parent": "e191",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Browser viewer",
+    "painted": false,
+    "trimmed": false,
+    "size": "136x24",
+    "rect": {
+      "x": 945,
+      "y": 25,
+      "width": 133,
+      "height": 22
+    }
+  },
+  {
+    "id": "e193",
+    "parent": "e191",
+    "tag": "div",
+    "role": "",
+    "label": "Close",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 1384,
+      "y": 20,
+      "width": 32,
+      "height": 32
+    }
+  },
+  {
+    "id": "e194",
+    "parent": "e193",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1393,
+      "y": 29,
+      "width": 14,
+      "height": 14
+    }
+  },
+  {
+    "id": "e196",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "520x888",
+    "rect": {
+      "x": 921,
+      "y": 73,
+      "width": 519,
+      "height": 887
+    }
+  },
+  {
+    "id": "e197",
+    "parent": "e196",
+    "tag": "div",
+    "role": "",
+    "label": "Embedded browser view of the ask's web address",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x432",
+    "rect": {
+      "x": 945,
+      "y": 93,
+      "width": 471,
+      "height": 430
+    }
+  },
+  {
+    "id": "e198",
+    "parent": "e197",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x48",
+    "rect": {
+      "x": 946,
+      "y": 94,
+      "width": 469,
+      "height": 47
+    }
+  },
+  {
+    "id": "e199",
+    "parent": "e198",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "56x16",
+    "rect": {
+      "x": 958,
+      "y": 111,
+      "width": 52,
+      "height": 12
+    }
+  },
+  {
+    "id": "e203",
+    "parent": "e198",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "384x24",
+    "rect": {
+      "x": 1018,
+      "y": 104,
+      "width": 385,
+      "height": 26
+    }
+  },
+  {
+    "id": "e204",
+    "parent": "e203",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1029,
+      "y": 111,
+      "width": 12,
+      "height": 12
+    }
+  },
+  {
+    "id": "e207",
+    "parent": "e197",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x384",
+    "rect": {
+      "x": 946,
+      "y": 141,
+      "width": 469,
+      "height": 381
+    }
+  },
+  {
+    "id": "e208",
+    "parent": "e207",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "216x32",
+    "rect": {
+      "x": 964,
+      "y": 159,
+      "width": 217,
+      "height": 28
+    }
+  },
+  {
+    "id": "e209",
+    "parent": "e207",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "432x120",
+    "rect": {
+      "x": 964,
+      "y": 199,
+      "width": 433,
+      "height": 120
+    }
+  },
+  {
+    "id": "e210",
+    "parent": "e207",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "432x16",
+    "rect": {
+      "x": 964,
+      "y": 331,
+      "width": 433,
+      "height": 14
+    }
+  },
+  {
+    "id": "e211",
+    "parent": "e207",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "368x16",
+    "rect": {
+      "x": 964,
+      "y": 357,
+      "width": 369,
+      "height": 14
+    }
+  },
+  {
+    "id": "e212",
+    "parent": "e207",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "280x16",
+    "rect": {
+      "x": 964,
+      "y": 383,
+      "width": 282,
+      "height": 14
+    }
+  },
+  {
+    "id": "e213",
+    "parent": "e207",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "128x40",
+    "rect": {
+      "x": 964,
+      "y": 409,
+      "width": 130,
+      "height": 40
+    }
+  },
+  {
+    "id": "e214",
+    "parent": "e196",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x168",
+    "rect": {
+      "x": 945,
+      "y": 539,
+      "width": 471,
+      "height": 165
+    }
+  },
+  {
+    "id": "e215",
+    "parent": "e214",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "The agent's question for the person",
+    "painted": false,
+    "trimmed": false,
+    "size": "440x24",
+    "rect": {
+      "x": 962,
+      "y": 556,
+      "width": 437,
+      "height": 21
+    }
+  },
+  {
+    "id": "e216",
+    "parent": "e214",
+    "tag": "textarea",
+    "role": "",
+    "label": "Reply to the Chief of Staff",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "440x96",
+    "rect": {
+      "x": 962,
+      "y": 591,
+      "width": 437,
+      "height": 96
+    }
+  }
+]

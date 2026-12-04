@@ -1,0 +1,61 @@
+{
+  "components": [
+    {
+      "name": "Viewer title heading",
+      "description": "Heading at the top of the dialog's top bar, showing the text \"Browser viewer\" (136x24).",
+      "usedBy": [
+        "HubBrowserViewerDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "Icon-only action at the right of the top bar: a 32x32 control with a 16x16 close icon and the accessible label \"Close\".",
+      "usedBy": [
+        "HubBrowserViewerDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Generic bordered or filled box that wraps a group of content, shown as the container for the embedded browser content and for the question and reply area.",
+      "usedBy": [
+        "Browser content frame",
+        "Question card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Browser content frame",
+      "description": "Specific card built from the card frame, 472x432, that holds the embedded browser view's web address bar and page content, labeled as the embedded view of the ask's web address.",
+      "usedBy": [
+        "Embedded browser view"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Question card",
+      "description": "Specific card built from the card frame, 472x168, that holds the agent's question text and the reply text input beneath it.",
+      "usedBy": [
+        "Agent question",
+        "Reply composer"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Reply text input",
+      "description": "Multi-line text input, 440x96, with the accessible label \"Reply to the Chief of Staff\", where the person types a reply.",
+      "usedBy": [
+        "Reply composer"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
