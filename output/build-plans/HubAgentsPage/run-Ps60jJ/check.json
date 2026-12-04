@@ -41,21 +41,6 @@
       "sha256": "9cd6a97532a2dc295ebed952a01592b81f47d302dc3b835002a1ea235848fc01"
     },
     {
-      "name": "Agents page header",
-      "image": "main-0.png",
-      "elementIds": [
-        "e48"
-      ],
-      "separate": false,
-      "verdict": "OK",
-      "problem": "none",
-      "reason": "The crop shows the Agents h1 and all four attention chips with their icons and dot marker, inside the complete header bar.",
-      "model": "claude-haiku-5-5",
-      "sha256": "80fb09040bfe519678e7b627456a733099e93d846d693b975f9c8fe79edd8333",
-      "priorFailures": [],
-      "retries": []
-    },
-    {
       "name": "Roster toolbar",
       "image": "main-1.png",
       "elementIds": [
@@ -101,7 +86,7 @@
       "retries": []
     },
     {
-      "name": "Section heading",
+      "name": "Page header",
       "image": "shared-0.png",
       "elementIds": [
         "e49"
@@ -112,21 +97,6 @@
       "reason": "Crop shows the whole \"Agents\" h1 heading and nothing beside it.",
       "model": "claude-haiku-5-5",
       "sha256": "8e0d895b88c256e11b8e609ea558f94dfe3c47aed973ab84427476047a4b4ba3",
-      "priorFailures": [],
-      "retries": []
-    },
-    {
-      "name": "Alert chip",
-      "image": "shared-1.png",
-      "elementIds": [
-        "e51"
-      ],
-      "separate": false,
-      "verdict": "OK",
-      "problem": "none",
-      "reason": "Crop shows the complete \"Laptop overloaded\" pill with its leading monitor icon and no other content.",
-      "model": "claude-haiku-5-5",
-      "sha256": "b5cf3b1413bbd2840f7125e7cee83b65ab894435b029b707827eeabd3f8f2532",
       "priorFailures": [],
       "retries": []
     },
@@ -236,10 +206,10 @@
       "retries": []
     }
   ],
-  "pictures": 16,
-  "layout": 2,
-  "main": 5,
-  "shared": 9,
+  "pictures": 15,
+  "layout": 4,
+  "main": 4,
+  "shared": 7,
   "behaviors": 8,
   "chargedAttempts": 7
 }
