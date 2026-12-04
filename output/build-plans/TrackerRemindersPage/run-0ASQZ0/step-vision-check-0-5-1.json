@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Done and snooze buttons\",\"description\":\"Reusable pair of compact action buttons on each reminder row. \\\"Done\\\" (80x32) and \\\"Snooze\\\" (96x32) each show a text label with a 16x16 icon and carry an accessible label that names the reminder they act on.\",\"contains\":[\"button: Done\",\"svg\",\"button: Snooze\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":4},{\"name\":\"Section heading\",\"description\":\"Heading element (h2) that titles a page section. Visible as the text Overdue, Today, and Upcoming, each about 528x24.\",\"contains\":[\"h2: Overdue\"],\"holdsWhole\":[\"h2\"]},{\"name\":\"Group heading\",\"description\":\"Heading element (h3) that names a group of reminders by its source. Visible as the text Harbour Mobile, Northwind Billing, and Payroll Export, each about 528x16. The small 8x8 icon beside the text is decorative and not part of the component.\",\"contains\":[\"text: Harbour Mobile\"],\"holdsWhole\":[\"text\"],\"enlarged\":7},{\"name\":\"Reminder list\",\"description\":\"Container that holds reminder items for one group, with an optional group heading above them. The Overdue section has one list with a heading (Harbour Mobile) and one without. The Today and Upcoming sections each have a list with a heading.\",\"contains\":[\"h3: Harbour Mobile\",\"svg\",\"button: Renew Apple developer certificate\",\"span: Overdue by 2 days\",\"button: Done\",\"button: Snooze\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Reminder item\",\"description\":\"Repeated reminder row, about 528x72. Holds a task title button, the due or repeat text, and the Done and Snooze buttons. Appears once in Overdue (two rows), three times in Today, and twice in Upcoming, with the status-page entry showing plain text instead of a title button.\",\"contains\":[\"button: Renew Apple developer certificate\",\"svg\",\"span: Overdue by 2 days\",\"button: Done\",\"button: Snooze\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "5e4be5a412ae52233a48f43b4822a78621c8ca9343869903bc79cac93c58f125",
+      "faf25cd628efe974dcb1c8bb1a2e71064f3990b969202a3355a8ca2fce507806",
+      "a0b3701f89b6fcf7a92999fb3e0c10d3a3e15099b1bda7cce7522e40eacabd82",
+      "cbdd0bbd76c14c16d301a2a182722070a06b1feb2610385aa1b4ffe8aec60e16",
+      "aa6d030201541ad93cc955780c768de9e898c62750a012e0f06582812f33541f"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0012289,
+    "minutes": 2.9595177805500006,
+    "usage": {
+      "input_tokens": 3344,
+      "output_tokens": 1789,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Done and snooze buttons",
+        "problem": "none",
+        "reason": "Both the Done button with check icon and the Snooze button with clock icon are fully visible, with no other content included."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The crop shows only the heading text Overdue, complete and without neighbouring content."
+      },
+      {
+        "name": "Group heading",
+        "problem": "none",
+        "reason": "The crop shows the full group heading text Harbour Mobile and no decorative icon or other content."
+      },
+      {
+        "name": "Reminder list",
+        "problem": "none",
+        "reason": "The crop shows the list with its Harbour Mobile heading, its divider, and the single reminder row with title, overdue text, Done and Snooze, all within the list's bounds."
+      },
+      {
+        "name": "Reminder item",
+        "problem": "none",
+        "reason": "The crop shows one complete reminder row with its title button, overdue text, Done and Snooze buttons, and no heading."
+      }
+    ]
+  },
+  "validation": "passed"
+}
