@@ -26,19 +26,7 @@ export async function assertCatalogBeforeCapture({
 	await assertAudioIconState(component, unit.id);
 	await assertAccountAndLayoutPreviews(component, unit.id);
 	await assertRequiredShellState(component, unit.id, variant);
-	if (unit.id === newTaskButtonUnit) {
-		const button = component.locator('button[data-harness-component="add-button"]');
-		await expect(button).toHaveText('New task');
-		if (newTaskButtonHidden(unit.id, viewport.width)) await expect(button).toBeHidden();
-		else await expect(button).toBeVisible();
-	}
-	if (unit.id === 'hub.component.shared-primitives-row-list')
-		await assertHubRowListTones(component);
-	if (unit.id === 'hub.component.shared-primitives-status-chip')
-		await assertHubChipFill(
-			component.getByText('Needs you', { exact: true }),
-			'--hx-color-chip-need'
-		);
+	await assertHubWorkBeforeCapture(component, unit.id, viewport.width);
 	await assertCatalogNames(component, unit.id, variant);
 	await assertCatalogState(component, unit.id, variant, viewport.id);
 	await assertPluginKitPreview(component, unit.id, variant);
@@ -54,6 +42,21 @@ export async function assertCatalogBeforeCapture({
 		await assertPermissionPanelStyles(component);
 	if (unit.id === 'desktop.component.project-agent')
 		await assertAgentPreview(page, component, variant);
+}
+
+async function assertHubWorkBeforeCapture(component: Locator, id: string, width: number) {
+	if (id === newTaskButtonUnit) {
+		const button = component.locator('button[data-harness-component="add-button"]');
+		await expect(button).toHaveText('New task');
+		if (newTaskButtonHidden(id, width)) await expect(button).toBeHidden();
+		else await expect(button).toBeVisible();
+	}
+	if (id === 'hub.component.shared-primitives-row-list') await assertHubRowListTones(component);
+	if (id === 'hub.component.shared-primitives-status-chip')
+		await assertHubChipFill(
+			component.getByText('Needs you', { exact: true }),
+			'--hx-color-chip-need'
+		);
 }
 
 async function assertHubRowListTones(component: Locator) {
