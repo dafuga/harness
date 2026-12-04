@@ -107,25 +107,38 @@ describe('a part that cannot be proven against a design picture', () => {
 		writeFileSync(plan('part-rows.json'), JSON.stringify(before));
 	}, 180_000);
 
-	test("a crop this computer renders otherwise fails as the plan's defect, not the part's", async () => {
-		// A plan made on a computer with other fonts: its crops match no part built here.
+	test("a crop this computer renders otherwise: the part is held against this computer's render", async () => {
+		// A plan made on a computer with other fonts (HubHomePage Card frame): its crop matches no
+		// part built here, so the part is held against the same saved artboard as drawn here.
+		const drawnHere = (notes: string[]) =>
+			notes.filter((note) => note.startsWith('the design crop proof-badge.png differs'));
 		saveProofRender(workspace.root);
 		const same = await badge();
 		expect(same).toMatchObject({ exit: 0, failures: [] });
 		expect(same.shots).toContain('proof-badge.design-36x30.png');
+		expect(drawnHere(same.report.notes)).toEqual([]);
+		expect(basename(same.report.picture!.crop)).toBe('proof-badge.png');
+		// Drawn here with other letters than the part has: it fails against that render, with a pair.
 		saveProofRender(workspace.root, proofArtboard.replace('font: 600 12px/1', 'font: 400 16px/1'));
 		const drifted = await badge();
 		expect(drifted.exit).toBe(1);
-		expect(drifted.failures).toHaveLength(1);
-		expect(drifted.failures[0]).toMatchObject({ ...picture, row: 'proof-badge.png' });
-		expect(drifted.failures[0].expected).toBe(
-			"the design crop proof-badge.png as this computer renders the plan's saved artboard at 800x600; when it is not, that is a plan/host defect the worker cannot fix: re-plan the page on this computer"
-		);
-		expect(drifted.failures[0].seen).toMatch(
-			/^the design crop does not match how this computer renders the design \(fonts differ\?\): the crop has /
-		);
-		expect(drifted.report.picture).toBeUndefined();
-	}, 240_000);
+		expect(drifted.failures.length).toBeGreaterThan(0);
+		for (const failure of drifted.failures) {
+			expect(failure).toMatchObject({ ...picture, row: 'proof-badge.png' });
+			expect(failure.seen).not.toMatch(/^the design crop does not match/);
+		}
+		expect(basename(drifted.report.picture!.crop)).toBe('proof-badge.design-36x30.png');
+		expect(drawnHere(drifted.report.notes)).toHaveLength(1);
+		// The crop cut where the letters differ, of the artboard the part is built from: it passes.
+		const crop = readFileSync(plan('proof-badge.png'));
+		writeFileSync(plan('proof-badge.png'), readFileSync(join(out, 'proof-badge.design-36x30.png')));
+		saveProofRender(workspace.root);
+		const cutElsewhere = await badge();
+		writeFileSync(plan('proof-badge.png'), crop);
+		expect(cutElsewhere).toMatchObject({ exit: 0, failures: [] });
+		expect(drawnHere(cutElsewhere.report.notes)).toHaveLength(1);
+		expect(basename(cutElsewhere.report.picture!.crop)).toBe('proof-badge.design-36x30.png');
+	}, 300_000);
 });
 
 describe('the page against the approved phone artboard, as it is painted', () => {
