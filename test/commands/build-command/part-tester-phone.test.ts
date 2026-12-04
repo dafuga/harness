@@ -207,4 +207,41 @@ describe('phone layout boxes excluded from section phone row counts', () => {
 		expect(section.phone?.rows.map((row) => [row.value, row.times])).toEqual([['Home', undefined]]);
 		expect(whole.phone?.rows.map((row) => [row.value, row.times])).toEqual([['Home', 2]]);
 	});
+
+	test('a bare numeric phone badge also present inside another section phrase is not owned by one section', () => {
+		const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+		const rows: Parameters<typeof withPhone>[0] = {
+			page: [],
+			parts: [
+				{
+					part: 'HubHomePage',
+					rows: [
+						{ id: 'e1', kind: 'text', value: '2 reminders due', box: box(0, 0, 100, 20) },
+						{ id: 'e2', kind: 'text', value: '2', box: box(0, 400, 20, 20) }
+					]
+				},
+				{
+					part: 'Top bar status chips',
+					rows: [{ id: 'e1', kind: 'text', value: '2 reminders due', box: box(0, 0, 100, 20) }]
+				},
+				{
+					part: 'Work lists',
+					rows: [{ id: 'e2', kind: 'text', value: '2', box: box(0, 400, 20, 20) }]
+				}
+			]
+		};
+		const sight = {
+			texts: [{ text: '2', edges: [323, 11, 329, 22] as [number, number, number, number] }],
+			controls: []
+		};
+		const sections = [
+			{ name: 'Top bar status chips', description: '', usedBy: ['HubHomePage'], image: null },
+			{ name: 'Work lists', description: '', usedBy: ['HubHomePage'], image: null }
+		];
+		const out = withPhone(rows, ['HubHomePage'], { width: 390, height: 844, sight }, sections);
+		const lists = out.parts.find((part) => part.part === 'Work lists')!;
+		const whole = out.parts.find((part) => part.part === 'HubHomePage')!;
+		expect(lists.phone?.rows.map((row) => row.value)).toEqual([]);
+		expect(whole.phone?.rows.map((row) => row.value)).toEqual(['2']);
+	});
 });
