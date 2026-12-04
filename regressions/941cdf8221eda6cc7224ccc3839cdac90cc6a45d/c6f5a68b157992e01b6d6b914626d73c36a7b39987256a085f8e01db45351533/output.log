@@ -1,0 +1,31 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-qlLLCO/source
+
+ ❯ test/shared-check-preflight.test.ts (1 test | 1 failed) 3362ms
+   × a missing pinned Rust toolchain blocks a shared check before setup or tests 3360ms
+     → expected 'passed' to be 'blocked' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/shared-check-preflight.test.ts > a missing pinned Rust toolchain blocks a shared check before setup or tests
+AssertionError: expected 'passed' to be 'blocked' // Object.is equality
+
+Expected: [32m"[7mblock[27med"[39m
+Received: [31m"[7mpass[27med"[39m
+
+ ❯ test/shared-check-preflight.test.ts:27:32
+     25|    exact: true
+     26|   });
+     27|   expect(result.result.status).toBe('blocked');
+       |                                ^
+     28|   expect(result.result.detail).toMatch(/rustup.*(?:cargo|rust-toolchai…
+     29|   expect(result.result.checks).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  17:29:32
+   Duration  8.94s (transform 163ms, setup 238ms, collect 16ms, tests 3.36s, environment 0ms, prepare 52ms)
+
