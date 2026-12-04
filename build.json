@@ -3229,7 +3229,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.17058506,
+  "costUsd": 0.35166367,
   "inventoryMinutes": 0.02499773958333333,
   "taskBuild": {
     "plan": "output/build-plans/HubAgentsPage/run-dAaP4F",
@@ -3404,11 +3404,21 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.03643262013333333
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Declared task check failed after 4 rounds.",
+            "result": "fail",
+            "costUsd": 0.18107861,
+            "cause": "code",
+            "minutes": 3.7128070958333335
           }
         ],
         "module": "hub.component.shared-primitives-card-frame",
         "registered": "4b5ac5cbce79f825efb94f5b05bd970a6b7ef439",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "24edd06f51ccf34c2ed85f9cc850cdb467160f57"
       },
       {
         "name": "Open chat button",
