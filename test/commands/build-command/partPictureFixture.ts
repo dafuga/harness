@@ -21,12 +21,18 @@ body { background: #f2f5fa; }
 	min-width: 28px; height: 22px; padding: 0 8px; border: 1px solid #e2c262; border-radius: 11px;
 	background: #f6e7b4; color: #6b4a00; font: 600 12px/1 sans-serif; letter-spacing: 0;
 	-webkit-font-smoothing: antialiased; }
+.progress { position: absolute; left: 40px; top: 100px; display: flex; width: 366px; }
+.progress-track { flex: 1; height: 8px; border-radius: 4px; background: #e4e8ed; }
+.progress-fill { display: block; width: 42%; height: 100%; border-radius: 4px; background: #228065; }
 .dialog { position: absolute; top: 0; right: 0; box-sizing: border-box; width: 300px; height: 600px;
 	padding: 24px; border-left: 1px solid #cfd6e0; background: #fafcfe; color: #1a2330;
 	letter-spacing: 0; -webkit-font-smoothing: antialiased; }
 .dialog h2 { margin: 0 0 8px; padding: 0; font: 600 18px/24px sans-serif; }
 .dialog p { margin: 0; padding: 0; font: 400 14px/20px sans-serif; color: #6f7683; }
 </style></head><body><div class="tab"><span class="count">6</span></div>
+<div class="progress" role="img" aria-label="5 of 12 done">
+	<span class="progress-track"><i class="progress-fill"></i></span>
+</div>
 <section class="dialog"><h2>Scheduled tasks</h2><p>6 upcoming</p></section></body></html>`;
 
 /** The fixture parts built for that artboard: plan part, file and kind. */

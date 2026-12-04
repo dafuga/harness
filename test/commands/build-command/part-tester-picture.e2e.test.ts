@@ -3,7 +3,11 @@ import { basename, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
-import { planProofBadge, proofBadge, proofStem } from './partPictureFixture';
+import { inspectPlanBoard } from '../../../src/commands/development-tooling/build-command/designPlanArtboard';
+import { renderedCropBoxes } from '../../../src/commands/development-tooling/build-command/designCropCandidates';
+import { paddedCropBoxes } from '../../../src/commands/development-tooling/build-command/paddedCropBoxes';
+import { partPictureFinding } from '../../../src/commands/development-tooling/build-command/partPictureFault';
+import { planProofBadge, proofArtboard, proofBadge, proofStem, proofView } from './partPictureFixture';
 import { fixtureCheckArgv, partTesterWorkspace, realPlanFolder } from './partTesterFixture';
 
 let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
@@ -54,6 +58,15 @@ describe('a built part against its design crop, at the size the design was measu
 		expect(seen).toMatchObject({ ...drawn, outside: [224, 230, 239] });
 		expect(seen.ink).toBeCloseTo(design.ink, 0);
 		expect(difference).toBeLessThan(0.03);
+
+		const finding = await inspectPlanBoard(workspace.root, proofArtboard, async (board) => {
+			const elements = await renderedCropBoxes(board);
+			const meter = elements.find((element) => element.label === '5 of 12 done')!;
+			const [crop] = paddedCropBoxes(elements, [meter.rect], proofView);
+			const part = { ...crop, name: 'Progress meter', ids: [meter.id], separate: false };
+			return partPictureFinding(elements, part, proofView);
+		});
+		expect(finding).toBeUndefined();
 	}, 180_000);
 
 	test('a dark fill where the design is light cannot pass', async () => {
