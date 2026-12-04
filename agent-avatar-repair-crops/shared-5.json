@@ -1,0 +1,215 @@
+{
+	"part": "Agent avatar",
+	"kind": "component",
+	"target": "packages/hub/src/components/shared-primitives/AgentAvatar.svelte",
+	"verdict": "fail",
+	"rows": 1,
+	"failures": [
+		{
+			"row": "e72",
+			"check": "look",
+			"viewport": "1440x960",
+			"expected": "\"CS\" on a background of --hx-color-selected, as the design has it",
+			"seen": "its background is color(srgb 0.0470588 0.4 0.270588 / 0.14)"
+		},
+		{
+			"row": "e72",
+			"check": "style",
+			"viewport": "1440x960",
+			"expected": "background rgb(236,237,238), as the design draws this part (e72)",
+			"seen": "background rgb(221,233,229)"
+		}
+	],
+	"notes": [],
+	"screenshots": [
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/73cc902d09f7b49d4fa8c79d4f4b8a47cb1c91e7311d037ada4be4475bfb4007/resume/agent-avatar-repair-crops/shared-5.example-1440x960.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/73cc902d09f7b49d4fa8c79d4f4b8a47cb1c91e7311d037ada4be4475bfb4007/resume/agent-avatar-repair-crops/shared-5.swap-1440x960.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/73cc902d09f7b49d4fa8c79d4f4b8a47cb1c91e7311d037ada4be4475bfb4007/resume/agent-avatar-repair-crops/shared-5.built-44x44.png",
+		"/Users/danielfugere/.local/state/harness/tracker-native/attempts/73cc902d09f7b49d4fa8c79d4f4b8a47cb1c91e7311d037ada4be4475bfb4007/resume/agent-avatar-repair-crops/shared-5.design-44x45.png"
+	],
+	"advisory": {
+		"design": {
+			"x": 269,
+			"y": 173,
+			"width": 36,
+			"height": 37
+		},
+		"built": {
+			"x": 0,
+			"y": 0,
+			"width": 36,
+			"height": 36
+		}
+	},
+	"picture": {
+		"crop": "/private/tmp/xy6k6y-agents-roster-retry/output/build-plans/HubAgentsPage/run-Ps60jJ/shared-5.png",
+		"built": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/73cc902d09f7b49d4fa8c79d4f4b8a47cb1c91e7311d037ada4be4475bfb4007/resume/agent-avatar-repair-crops/shared-5.built-44x44.png",
+		"design": {
+			"width": 36,
+			"height": 37,
+			"outside": [
+				242,
+				245,
+				250
+			],
+			"background": [
+				210,
+				224,
+				225
+			],
+			"filled": true,
+			"palette": [
+				{
+					"rgb": [
+						210,
+						224,
+						225
+					],
+					"share": 0.633
+				},
+				{
+					"rgb": [
+						242,
+						245,
+						250
+					],
+					"share": 0.204
+				},
+				{
+					"rgb": [
+						163,
+						196,
+						188
+					],
+					"share": 0.098
+				},
+				{
+					"rgb": [
+						134,
+						177,
+						165
+					],
+					"share": 0.025
+				},
+				{
+					"rgb": [
+						12,
+						102,
+						69
+					],
+					"share": 0.023
+				},
+				{
+					"rgb": [
+						69,
+						137,
+						114
+					],
+					"share": 0.014
+				}
+			],
+			"frame": {
+				"sides": [
+					"top",
+					"right",
+					"bottom",
+					"left"
+				],
+				"colour": [
+					162,
+					195,
+					187
+				],
+				"radius": 17.5,
+				"corners": "pill"
+			},
+			"content": {
+				"x": 10,
+				"y": 14,
+				"width": 16,
+				"height": 10
+			},
+			"ink": 35.2
+		},
+		"seen": {
+			"width": 36,
+			"height": 36,
+			"outside": [
+				242,
+				245,
+				250
+			],
+			"background": [
+				210,
+				224,
+				225
+			],
+			"filled": true,
+			"palette": [
+				{
+					"rgb": [
+						210,
+						224,
+						225
+					],
+					"share": 0.654
+				},
+				{
+					"rgb": [
+						242,
+						245,
+						250
+					],
+					"share": 0.182
+				},
+				{
+					"rgb": [
+						156,
+						195,
+						187
+					],
+					"share": 0.105
+				},
+				{
+					"rgb": [
+						12,
+						102,
+						69
+					],
+					"share": 0.025
+				},
+				{
+					"rgb": [
+						99,
+						155,
+						138
+					],
+					"share": 0.022
+				}
+			],
+			"frame": {
+				"sides": [
+					"top",
+					"right",
+					"bottom",
+					"left"
+				],
+				"colour": [
+					145,
+					189,
+					179
+				],
+				"radius": 17.7,
+				"corners": "pill"
+			},
+			"content": {
+				"x": 10,
+				"y": 13,
+				"width": 16,
+				"height": 9
+			},
+			"ink": 38.2
+		},
+		"difference": 0
+	}
+}

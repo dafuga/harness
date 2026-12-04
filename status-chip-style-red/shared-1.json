@@ -1,0 +1,246 @@
+{
+	"part": "Status chip",
+	"kind": "component",
+	"target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+	"verdict": "fail",
+	"rows": 1,
+	"failures": [
+		{
+			"row": "e51",
+			"check": "style",
+			"viewport": "1440x960",
+			"expected": "border 1px solid rgb(250,222,179), as the design draws this part (e51)",
+			"seen": "border 1px solid rgb(250,228,167)"
+		}
+	],
+	"notes": [],
+	"screenshots": [
+		"/private/tmp/xy6k6y-status-chip/.cache/harness/part-tester/HubAgentsPage/run-zu-alert-repair/shared-1.example-1440x960.png",
+		"/private/tmp/xy6k6y-status-chip/.cache/harness/part-tester/HubAgentsPage/run-zu-alert-repair/shared-1.swap-1440x960.png",
+		"/private/tmp/xy6k6y-status-chip/.cache/harness/part-tester/HubAgentsPage/run-zu-alert-repair/shared-1.built-164x42.png",
+		"/private/tmp/xy6k6y-status-chip/.cache/harness/part-tester/HubAgentsPage/run-zu-alert-repair/shared-1.design-165x42.png"
+	],
+	"advisory": {
+		"design": {
+			"x": 849,
+			"y": 14,
+			"width": 157,
+			"height": 34
+		},
+		"built": {
+			"x": 0,
+			"y": 0,
+			"width": 156,
+			"height": 34
+		}
+	},
+	"picture": {
+		"crop": "/private/tmp/xy6k6y-status-chip/output/build-plans/HubAgentsPage/run-Ps60jJ/shared-1.png",
+		"built": "/private/tmp/xy6k6y-status-chip/.cache/harness/part-tester/HubAgentsPage/run-zu-alert-repair/shared-1.built-164x42.png",
+		"design": {
+			"width": 157,
+			"height": 34,
+			"outside": [
+				242,
+				239,
+				227
+			],
+			"background": [
+				242,
+				230,
+				190
+			],
+			"filled": true,
+			"palette": [
+				{
+					"rgb": [
+						242,
+						230,
+						190
+					],
+					"share": 0.778
+				},
+				{
+					"rgb": [
+						243,
+						214,
+						132
+					],
+					"share": 0.058
+				},
+				{
+					"rgb": [
+						242,
+						239,
+						227
+					],
+					"share": 0.048
+				},
+				{
+					"rgb": [
+						13,
+						26,
+						38
+					],
+					"share": 0.026
+				},
+				{
+					"rgb": [
+						166,
+						162,
+						139
+					],
+					"share": 0.021
+				},
+				{
+					"rgb": [
+						60,
+						67,
+						69
+					],
+					"share": 0.018
+				},
+				{
+					"rgb": [
+						110,
+						112,
+						102
+					],
+					"share": 0.018
+				},
+				{
+					"rgb": [
+						203,
+						195,
+						164
+					],
+					"share": 0.011
+				}
+			],
+			"frame": {
+				"sides": [
+					"top",
+					"right",
+					"bottom",
+					"left"
+				],
+				"colour": [
+					243,
+					214,
+					132
+				],
+				"radius": 16.9,
+				"corners": "pill"
+			},
+			"content": {
+				"x": 16,
+				"y": 11,
+				"width": 126,
+				"height": 12
+			},
+			"ink": 309.7
+		},
+		"seen": {
+			"width": 156,
+			"height": 34,
+			"outside": [
+				242,
+				239,
+				227
+			],
+			"background": [
+				242,
+				230,
+				190
+			],
+			"filled": true,
+			"palette": [
+				{
+					"rgb": [
+						242,
+						230,
+						190
+					],
+					"share": 0.778
+				},
+				{
+					"rgb": [
+						243,
+						214,
+						132
+					],
+					"share": 0.058
+				},
+				{
+					"rgb": [
+						242,
+						239,
+						227
+					],
+					"share": 0.042
+				},
+				{
+					"rgb": [
+						13,
+						26,
+						38
+					],
+					"share": 0.037
+				},
+				{
+					"rgb": [
+						158,
+						155,
+						133
+					],
+					"share": 0.021
+				},
+				{
+					"rgb": [
+						188,
+						181,
+						154
+					],
+					"share": 0.015
+				},
+				{
+					"rgb": [
+						68,
+						75,
+						74
+					],
+					"share": 0.013
+				}
+			],
+			"frame": {
+				"sides": [
+					"top",
+					"right",
+					"bottom",
+					"left"
+				],
+				"colour": [
+					243,
+					214,
+					132
+				],
+				"radius": 16.9,
+				"corners": "pill"
+			},
+			"content": {
+				"x": 15,
+				"y": 11,
+				"width": 126,
+				"height": 12
+			},
+			"ink": 338
+		},
+		"difference": 0.009,
+		"where": {
+			"x": 105,
+			"y": 12,
+			"width": 37,
+			"height": 9
+		}
+	}
+}

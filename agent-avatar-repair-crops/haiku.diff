@@ -1,0 +1,91 @@
+commit ca086b1d443a9aa9ea120a809ac655c0236178c1
+Author:     dafuga <danielfugere28@gmail.com>
+AuthorDate: Fri Dec 4 12:24:15 2026 +0000
+Commit:     dafuga <danielfugere28@gmail.com>
+CommitDate: Fri Dec 4 12:24:15 2026 +0000
+
+    feat: checkpoint the approved teal agent avatar
+
+diff --git a/packages/hub/src/components/shared-primitives/AgentAvatar.svelte b/packages/hub/src/components/shared-primitives/AgentAvatar.svelte
+index 47f6d0f7fa..39acc75261 100644
+--- a/packages/hub/src/components/shared-primitives/AgentAvatar.svelte
++++ b/packages/hub/src/components/shared-primitives/AgentAvatar.svelte
+@@ -1,9 +1,54 @@
+ <!-- @harness-tier molecule -->
+ <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
++<script module lang="ts">
++	export const example = { initials: 'CS', tone: 'success' as const };
++</script>
++
+ <script lang="ts">
+-	let { label = 'AgentAvatar' }: { label?: string } = $props();
++	let { initials, tone }: { initials: string; tone: 'success' | 'neutral' } = $props();
+ </script>
+ 
+-<hx-section data-harness-component="agent-avatar">
+-	<hx-h2>{label}</hx-h2>
+-</hx-section>
++<hx-span class="agent-avatar" data-tone={tone}
++	><hx-span class="agent-avatar-initials">{initials}</hx-span></hx-span
++>
++
++<style>
++	.agent-avatar {
++		box-sizing: border-box;
++		display: inline-flex;
++		align-items: center;
++		justify-content: center;
++		width: 36px;
++		height: 36px;
++		min-width: 36px;
++		padding: 0;
++		margin: 0;
++		border-radius: 999px;
++		border: 1px solid var(--hx-color-selected);
++		background: var(--hx-color-selected);
++		color: var(--hx-color-text);
++	}
++
++	.agent-avatar[data-tone='success'] {
++		border-color: var(--hx-color-success-line);
++		background: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
++		color: var(--hx-color-success-ink);
++	}
++
++	.agent-avatar[data-tone='neutral'] {
++		border-color: var(--hx-color-surface-card-line);
++		background: var(--hx-color-surface-card);
++		color: var(--hx-color-text-muted);
++	}
++
++	.agent-avatar-initials {
++		display: block;
++		margin: 0;
++		padding: 0;
++		font-size: 12px;
++		font-weight: 600;
++		line-height: 1;
++		white-space: nowrap;
++		color: inherit;
++	}
++</style>
+diff --git a/packages/hub/test/components/shared-primitives/agent-avatar.test.ts b/packages/hub/test/components/shared-primitives/agent-avatar.test.ts
+index f6b0b95d16..c5ed9beda3 100644
+--- a/packages/hub/test/components/shared-primitives/agent-avatar.test.ts
++++ b/packages/hub/test/components/shared-primitives/agent-avatar.test.ts
+@@ -10,7 +10,12 @@ const visibleText = (body: string) =>
+ 		.replace(/\s+/g, ' ')
+ 		.trim();
+ 
+-test('AgentAvatar shows its design', () => {
+-	const { body } = render(AgentAvatar, { props: {} as never });
+-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
++test('AgentAvatar shows its Chief of Staff initials', () => {
++	const { body } = render(AgentAvatar, { props: { initials: 'CS', tone: 'success' } });
++	expect(visibleText(body)).toBe('CS');
++});
++
++test('AgentAvatar shows the initials it is given with a neutral tone', () => {
++	const { body } = render(AgentAvatar, { props: { initials: 'AT', tone: 'neutral' } });
++	expect(visibleText(body)).toBe('AT');
+ });
