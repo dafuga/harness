@@ -9,30 +9,33 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
 		"source": [
 			"packages/desktop/src/components/planning-collaboration/TrackerInboxSyncStatusLine.svelte"
 		],
-		"symbols": ["TrackerInboxSyncStatusLine"]
+		"symbols": ["TrackerInboxSyncStatusLine", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "TrackerInboxSyncStatusLine.label",
+				"name": "TrackerInboxSyncStatusLine.syncedText",
 				"type": "string",
-				"required": false,
-				"default": "TrackerInboxSyncStatusLine"
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "TrackerInboxSyncStatusLine",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,12 +45,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "reports.component.shared-primitives-atoms-html-section",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}
