@@ -1,8 +1,49 @@
 import type { SealedChainState } from '../../../../../remote/src/models/networking-security/Sealed.types';
 import type { DeviceChange } from './syncDevices.types';
+import { sealedCanonical } from '../../../../../remote/src/utils/networking-security/sealedChainEntry';
+import { sealedSigningCurve } from '../../../../../remote/src/utils/networking-security/sealedDevice';
+import {
+	cryptoSource,
+	remoteBytes
+} from '../../../../../remote/src/utils/networking-security/remoteBytes';
 import { fromBase64Url } from './syncBase64';
 import { isScopeId } from './syncScope';
 import { isDeviceId } from './syncHttp';
+
+/** A chain signature alone does not bind the mailbox or the HPKE bundles. */
+export async function verifyEnrollmentPublication(
+	change: DeviceChange,
+	before: SealedChainState,
+	approver: string
+): Promise<boolean> {
+	const { enrollment, entries, grants, signature } = change;
+	const signer = before.devices[approver];
+	if (!enrollment || !signature || signer?.role !== 'admin') return false;
+	const signed = fromBase64Url(signature);
+	const point = fromBase64Url(signer.signingPublic);
+	if (signed?.length !== 64 || point?.length !== 65) return false;
+	const bytes = remoteBytes(
+		'harness/enrollment/publication/v1\0' +
+			sealedCanonical({ account: before.account, enrollment, entries, grants })
+	);
+	try {
+		const key = await crypto.subtle.importKey(
+			'raw',
+			cryptoSource(point),
+			sealedSigningCurve,
+			false,
+			['verify']
+		);
+		return await crypto.subtle.verify(
+			{ name: 'ECDSA', hash: 'SHA-256' },
+			key,
+			cryptoSource(signed),
+			cryptoSource(bytes)
+		);
+	} catch {
+		return false;
+	}
+}
 
 function sameSet(left: string[], right: string[]): boolean {
 	const expected = new Set(right);
@@ -29,8 +70,7 @@ function enrollment(change: DeviceChange, before: SealedChainState, admin: strin
 		isDeviceId(device.deviceId) &&
 		device.role === 'admin' &&
 		scopes.length > 0 &&
-		uncompressedPoint(device.kemPublic) &&
-		uncompressedPoint(device.signingPublic) &&
+		[device.kemPublic, device.signingPublic].every(uncompressedPoint) &&
 		sameSet(device.scopes, scopes) &&
 		scopes.every((id) => !before.scopes[id].stale)
 	);

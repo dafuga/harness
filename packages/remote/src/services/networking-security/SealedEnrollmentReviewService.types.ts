@@ -36,11 +36,15 @@ export interface EnrollmentOpening {
 	commit: string;
 }
 export interface EnrollmentPublication {
-	entry: SealedChainEntry;
-	grants: SealedGrant[];
+	signed: SignedEnrollmentPublication;
 	pin: SealedChainPin;
 }
 
-export type EnrollmentWrite =
-	| Record<string, string | boolean>
-	| { entries: SealedChainEntry[]; grants: SealedGrant[]; enrollment: string };
+export interface SignedEnrollmentPublication {
+	entries: SealedChainEntry[];
+	grants: SealedGrant[];
+	enrollment: string;
+	signature: string;
+}
+
+export type EnrollmentWrite = Record<string, string | boolean> | SignedEnrollmentPublication;

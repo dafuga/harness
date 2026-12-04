@@ -67,7 +67,7 @@ enum HarnessMacDeviceApproval {
         DispatchQueue.main.async {
             let context = LAContext()
             context.touchIDAuthenticationAllowableReuseDuration = 0
-            context.evaluatePolicy(.deviceOwnerAuthentication,
+            context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics,
                                    localizedReason: "Approve the device with the matching code.") { accepted, _ in
                 context.invalidate()
                 done(accepted)

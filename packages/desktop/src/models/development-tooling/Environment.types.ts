@@ -125,7 +125,7 @@ export interface AccountNativeReply {
 /** A status as the plugin states it; the page keeps only the public fields of NativeHostedStatus. */
 export type AccountNativeStatus = Omit<NativeHostedStatus, 'state'> & { state: string };
 
-/** The approved-device inbox shares only display hints and the local comparison code. */
+/** The approved-device inbox shares only display hints. */
 export type DeviceApprovalRequest = {
 	id: string;
 	createdAt: number;
@@ -140,7 +140,7 @@ export type DeviceApprovalAction =
 
 export type DeviceApprovalResult =
 	| { requests: DeviceApprovalRequest[] }
-	| { state: 'waiting' | 'approved' | 'denied' }
+	| { state: 'waiting' | 'ready' | 'approved' | 'denied' }
 	| { state: 'compare'; code: string };
 
 /** The inbox supplies its originating click to browser handlers that check user presence. */

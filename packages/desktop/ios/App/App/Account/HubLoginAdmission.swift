@@ -1,5 +1,12 @@
 import Foundation
 
+struct HubLoginApproval {
+    let request: EnrollRequest
+    let receipt: EnrollReceipt
+    let pin: LoginClaimPin
+    let entry: SealedChainEntry
+}
+
 /// The Hub session and the sealed chain must agree. Keep only the verified chain head on disk.
 /// Scope keys remain in the account session and are reopened from HPKE grants after a restart.
 struct HubLoginAdmission {
@@ -13,25 +20,57 @@ struct HubLoginAdmission {
             do {
                 let entries = try result.get()
                 let state = try SealedChain.verify(entries, account: ledger.credential.subject, pin: pin)
-                let receipt = try approval(entries)
-                try ledger.grants { result in
-                    do {
-                        let grants = try result.get()
-                        if let (request, proof) = receipt {
-                            done(.success(try request.accept(entries: entries, grants: grants, approval: proof)))
-                        } else {
-                            done(.success(try EnrolledDevice.open(state, grants: grants, as: ledger.device)))
-                        }
-                    } catch { done(.failure(error as? HubAccountFailure ?? .failed)) }
+                let chain = (entries: entries, state: state)
+                let approved = try approval(entries)
+                guard let approved, (pin?.seq ?? -1) < approved.entry.seq else {
+                    return try openGrants(chain, approval: approved, published: [], done)
+                }
+                try readPublication(approved) { result in
+                    do { try openGrants(chain, approval: approved, published: result.get(), done) }
+                    catch { done(.failure(error as? HubAccountFailure ?? .failed)) }
                 }
             } catch { done(.failure(error as? HubAccountFailure ?? .failed)) }
         }
     }
 
-    private func approval(_ entries: [SealedChainEntry]) throws -> (EnrollRequest, EnrollReceipt)? {
+    @available(iOS 17.0, macOS 14.0, *)
+    private func openGrants(_ chain: (entries: [SealedChainEntry], state: SealedChainState), approval: HubLoginApproval?,
+                            published: [SealedGrant], _ done: @escaping (Result<EnrolledDevice, HubAccountFailure>) -> Void) throws {
+        try ledger.grants { result in
+            do {
+                let grants = try result.get()
+                guard published.allSatisfy(grants.contains) else { return done(.failure(.refused)) }
+                if let approval {
+                    done(.success(try approval.request.accept(entries: chain.entries, grants: grants, approval: approval.receipt)))
+                } else {
+                    done(.success(try EnrolledDevice.open(chain.state, grants: grants, as: ledger.device)))
+                }
+            } catch { done(.failure(error as? HubAccountFailure ?? .failed)) }
+        }
+    }
+
+    private func readPublication(_ approval: HubLoginApproval,
+                                 _ done: @escaping (Result<[SealedGrant], HubAccountFailure>) -> Void) throws {
+        let call = HubAccountCall(method: "GET", path: "/api/sync/v1/enroll/" + approval.pin.mailbox)
+        try ledger.send(call) { result in
+            do {
+                let reply = try result.get()
+                guard reply.status == 200 else { return done(.failure(.hub(reply))) }
+                let mailbox = try EnrollMailbox(SealedJson.parse(reply.data))
+                done(.success(try mailbox.verifyPublication(approval)))
+            } catch { done(.failure(error as? HubAccountFailure ?? .failed)) }
+        }
+    }
+
+    private func approval(_ entries: [SealedChainEntry]) throws -> HubLoginApproval? {
         let device = ledger.device
-        if entries.first?.by == device.deviceId && store.load(LoginClaimPin.name) == nil &&
-            store.load(LoginEnrollmentNonce.name) == nil { return nil }
+        if let genesis = entries.first, genesis.by == device.deviceId,
+            store.load(LoginClaimPin.name) == nil, store.load(LoginEnrollmentNonce.name) == nil {
+            if let local = try HubLoginBootstrap.saved(store), local.hash != genesis.hash {
+                throw HubAccountFailure.refused
+            }
+            return nil
+        }
         guard let claimData = store.load(LoginClaimPin.name), let openingData = store.load(LoginEnrollmentNonce.name)
         else { throw HubAccountFailure.refused }
         let claim = try JSONDecoder().decode(LoginClaimPin.self, from: claimData)
@@ -46,7 +85,8 @@ struct HubLoginAdmission {
         let receipt = EnrollReceipt(account: ledger.credential.subject,
                                     claim: EnrollClaim(approver: claim.approver, nonce: claim.nonce),
                                     approverSigningPublic: claim.signingKey, entryHash: entry.hash)
-        return (try EnrollRequest(device: device, nonce: opening.value), receipt)
+        let request = try EnrollRequest(device: device, nonce: opening.value)
+        return HubLoginApproval(request: request, receipt: receipt, pin: claim, entry: entry)
     }
 }
 

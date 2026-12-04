@@ -2,24 +2,32 @@ import type { SealedChainEntry } from '../../../../../remote/src/models/networki
 import type { ChainRow } from './syncChain.types';
 import type { DeviceChange } from './syncDevices.types';
 import type { SyncCall } from './syncPolicy.types';
+import type { EnrollmentPublication } from './syncEnrollmentDecision.types';
 import { sealedChain } from '../../../../../remote/src/utils/networking-security/sealedChain';
 import { chainEntryHash } from '../../../../../remote/src/utils/networking-security/sealedChainEntry';
 import { isEntry } from './syncChain';
 import { asGrant } from './syncGrants';
 import { fromBase64Url } from './syncBase64';
 import { readSyncJson, syncJson, syncProblem } from './syncHttp';
-import { matchesDeviceChange } from './syncDeviceGrants';
-import { askAccount } from './syncAccount';
+import { matchesDeviceChange, verifyEnrollmentPublication } from './syncDeviceGrants';
 import { requireEnrollmentApprover } from './syncDeviceSession';
 import { isEnrollmentId } from './syncEnroll';
+import {
+	insertEnrollmentApproval,
+	mirrorEnrollmentDecision,
+	readEnrollmentDecision,
+	reviewEnrollmentPublication,
+	unavailableEnrollment
+} from './syncEnrollmentDecision';
 
 const maxHistory = 2048;
 const maxStatements = 96;
 
 function readChange(value: unknown, call: SyncCall): DeviceChange | null {
 	if (!value || typeof value !== 'object') return null;
-	const { entries, grants, enrollment } = value as Record<string, unknown>;
-	if (enrollment !== undefined && !isEnrollmentId(enrollment)) return null;
+	const { entries, grants, enrollment, signature } = value as Record<string, unknown>;
+	const mailbox = readSignedMailbox(enrollment, signature);
+	if (!mailbox) return null;
 	if (!Array.isArray(entries) || !entries.length || !Array.isArray(grants)) return null;
 	if (entries.length + grants.length > maxStatements) return null;
 	if (
@@ -39,8 +47,15 @@ function readChange(value: unknown, call: SyncCall): DeviceChange | null {
 	return {
 		entries: entries as SealedChainEntry[],
 		grants: wrapped as DeviceChange['grants'],
-		enrollment
+		...mailbox
 	};
+}
+
+function readSignedMailbox(enrollment: unknown, signature: unknown) {
+	if (enrollment === undefined && signature === undefined) return {};
+	if (!isEnrollmentId(enrollment) || typeof signature !== 'string' || signature.length !== 86)
+		return null;
+	return { enrollment, signature };
 }
 
 /** Publishes an existing admin's signed change and HPKE grants in a single D1 transaction. */
@@ -54,12 +69,11 @@ export async function changeDevices(call: SyncCall): Promise<Response> {
 	if (start <= 0 || start > lastStart) return syncProblem(409, 'chain-conflict');
 	const head = await verifyDeviceChange(call, change, stored.slice(0, start));
 	if (head instanceof Response) return head;
-	if (change.enrollment) {
-		const denied = await reserveEnrollment(call, change, head.hash);
-		if (denied) return denied;
-	}
-	if (start < stored.length) return retry(call, change, stored, head);
-	return publish(call, change, head);
+	const replay = start < stored.length;
+	const decision = await prepareEnrollment(call, change, head.hash, replay);
+	if (decision instanceof Response) return decision;
+	if (replay) return retry(call, change, stored, head);
+	return publish(call, change, head, decision);
 }
 
 async function deviceHistory(call: SyncCall): Promise<SealedChainEntry[] | null> {
@@ -83,30 +97,41 @@ async function verifyDeviceChange(
 		const after = await sealedChain([...prefix, ...change.entries], account);
 		if (!matchesDeviceChange(change, before, after, call.device))
 			return syncProblem(400, 'invalid-change');
+		if (change.enrollment && !(await verifyEnrollmentPublication(change, before, call.device)))
+			return syncProblem(400, 'invalid-change');
 		return { seq: after.seq, hash: after.head };
 	} catch {
 		return syncProblem(400, 'invalid-change');
 	}
 }
 
-async function reserveEnrollment(call: SyncCall, change: DeviceChange, hash: string) {
+async function prepareEnrollment(
+	call: SyncCall,
+	change: DeviceChange,
+	hash: string,
+	replay: boolean
+) {
+	const id = change.enrollment;
+	if (!id) return;
 	const [entry] = change.entries;
-	if (change.entries.length !== 1 || entry.body.type !== 'enroll')
-		return syncProblem(400, 'invalid-change');
+	if (entry.body.type !== 'enroll') return syncProblem(400, 'invalid-change');
 	const refusal = await requireEnrollmentApprover(call, true);
 	if (refusal) return refusal;
+	const prior = await readEnrollmentDecision(call, id);
+	if (replay) {
+		if (prior?.entry_hash === hash && prior.approver === call.device) return;
+		return unavailableEnrollment();
+	}
+	if (prior) return unavailableEnrollment();
 	const { deviceId: recipient, kemPublic, signingPublic } = entry.body.device;
-	const reserved = await askAccount(call, '/enroll/' + change.enrollment, {
-		method: 'POST',
-		body: JSON.stringify({
-			by: call.device,
-			body: '{}',
-			decision: { kind: 'publish', hash, recipient, kemPublic, signingPublic }
-		})
-	});
-	if (!reserved) return syncProblem(503, 'unavailable');
-	await reserved.body?.cancel();
-	if (!reserved.ok) return syncProblem(409, 'enrollment-unavailable');
+	const decision: EnrollmentPublication = {
+		kind: 'publish',
+		hash,
+		recipient,
+		kemPublic,
+		signingPublic
+	};
+	return (await reviewEnrollmentPublication(call, id, decision)) ?? { id, decision };
 }
 
 async function retry(
@@ -136,7 +161,8 @@ async function retry(
 async function publish(
 	call: SyncCall,
 	change: DeviceChange,
-	head: { seq: number; hash: string }
+	head: { seq: number; hash: string },
+	enrollment: { id: string; decision: EnrollmentPublication } | undefined
 ): Promise<Response> {
 	const { db, now } = call.deps;
 	const chain = db.prepare(
@@ -153,12 +179,16 @@ async function publish(
 	const grants = change.grants.map((item) =>
 		grant.bind(call.account, item.scope, item.epoch, item.device, JSON.stringify(item), now)
 	);
+	const decisions = enrollment
+		? [insertEnrollmentApproval(call, enrollment.id, head.hash, change)]
+		: [];
 	try {
-		await db.batch([...entries, ...grants]);
+		await db.batch([...decisions, ...entries, ...grants]);
 	} catch (error) {
 		if (!(error instanceof Error) || !error.message.includes('UNIQUE constraint failed'))
 			throw error;
 		return syncProblem(409, 'chain-conflict');
 	}
+	if (enrollment) await mirrorEnrollmentDecision(call, enrollment.id, enrollment.decision);
 	return syncJson(head, 201);
 }

@@ -66,9 +66,7 @@
 						{:else}
 							<hx-p class="waiting">Waiting for approval</hx-p>
 							{#if verificationCode}
-								<hx-p class="note"
-									>Open Harness on an approved device. Approve only if both codes match.</hx-p
-								>
+								<hx-p class="note">Enter this code in Harness on an approved device.</hx-p>
 								<hx-p class="code verification-code">{verificationCode}</hx-p>
 							{:else}
 								<hx-p class="note">Open Harness on an approved device to approve this one.</hx-p>

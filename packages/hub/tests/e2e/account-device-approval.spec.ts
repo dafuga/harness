@@ -8,7 +8,6 @@ import { hostedFixture, ada, clientId } from './hosted-fixture';
 import { liveWorkspaceFixture } from './hub-workspace-fixture';
 import { pushAddress, pushBrowser } from './hub-web-push-fixture';
 import { captureDeviceApproval, shown } from './hub-web-push-page';
-
 test.use({ channel: 'chromium' });
 const account = 'google:fixture-a';
 const admin = 'session-a';
@@ -60,7 +59,6 @@ async function startBrowser(page: Page, origin: string, sessions: string[]) {
 	await page.getByRole('button', googleButton).click();
 	return { installations, state, decisions };
 }
-
 async function admitBrowser(
 	fixture: Awaited<ReturnType<typeof startSync>>,
 	page: Page,
@@ -81,10 +79,8 @@ async function admitBrowser(
 	await expect(waitingHeading).toBeVisible();
 	await expect(page.locator(home)).toHaveCount(0);
 	expect(entered.state.calls.some((call) => call.path === '/api/projects')).toBe(false);
-	const inbox = async () =>
-		(await (await fixture.call(admin, 'GET', 'enroll', { headers: candidate.headers })).json()) as {
-			requests: { id: string }[];
-		};
+	const inbox = async (): Promise<{ requests: { id: string }[] }> =>
+		(await fixture.call(admin, 'GET', 'enroll', { headers: candidate.headers })).json();
 	await expect.poll(async () => (await inbox()).requests.length).toBe(1);
 	const [{ id }] = (await inbox()).requests;
 	await page.reload();
@@ -109,7 +105,6 @@ async function admitBrowser(
 	await expect(page.locator(home)).toBeVisible();
 	return entered.decisions;
 }
-
 async function decideFromBrowser(
 	page: Page,
 	target: Page,
@@ -118,7 +113,6 @@ async function decideFromBrowser(
 ) {
 	const inbox = page.getByRole('region', { name: 'Device approvals' });
 	const review = inbox.getByRole('button', { name: 'Review Harness Hub' });
-	await captureDeviceApproval(page, testInfo, 'inbox');
 	await expect(review).toBeVisible({ timeout: 19_000 });
 	await expect
 		.poll(() => shown(page, '/device-approval-notifications/'))
@@ -133,10 +127,15 @@ async function decideFromBrowser(
 	await captureDeviceApproval(page, testInfo, 'inbox');
 	await review.click();
 	const dialog = page.getByRole('dialog', { name: 'Approve Harness Hub' });
-	const code = await dialog.getByText(/^\d{6}$/).textContent();
-	await expect(target.getByText(code!, { exact: true })).toBeVisible();
+	const input = dialog.getByRole('textbox', { name: 'Six-digit code' });
+	await expect(input.or(dialog.getByText(/^\d{6}$/))).toBeVisible({ timeout: 15_000 });
 	await captureDeviceApproval(page, testInfo, 'compare');
+	await expect(input).toHaveValue('');
+	const code = (await target.getByText(/^\d{6}$/).textContent())!;
+	await expect(dialog.getByText(code, { exact: true })).toHaveCount(0);
 	const approve = dialog.getByRole('button', { name: 'Approve device' });
+	await expect(approve).toBeDisabled();
+	await input.fill(code);
 	await approve.dispatchEvent('click');
 	await expect(dialog.getByRole('alert')).toHaveText(
 		'Could not complete this decision. Try again.'
@@ -148,7 +147,6 @@ async function decideFromBrowser(
 	await captureDeviceApproval(page, testInfo, 'approved');
 	expect(decisions.count).toBe(1);
 }
-
 test('each Hub browser sign-in waits for a verified device approval, including after sign-out', async ({
 	page,
 	browser: chromium,

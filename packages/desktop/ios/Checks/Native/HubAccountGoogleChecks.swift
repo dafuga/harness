@@ -3,6 +3,11 @@ import Foundation
 
 func accountGoogleChecks() {
     let bench = AccountBench()
+    let signer = P256.Signing.PrivateKey()
+    bench.session.makeLoginDevice = {
+        SealedDevice(deviceId: RemoteCoding.base64url(RemoteCoding.random(16)),
+                     kem: .software(P256.KeyAgreement.PrivateKey()), signing: .software(signer))
+    }
     let pending = try? bench.waiting(google: true)?.get()
     let handoff = bench.opened.first?.lastPathComponent ?? ""
     let code = String(repeating: "b", count: 43)
@@ -13,11 +18,6 @@ func accountGoogleChecks() {
           "Google account: the S256 challenge is bound to the iOS callback")
     check(HubAccountSession.browserCode(url, state: "other") == nil,
           "Google account: an unrelated callback is refused")
-    let signer = P256.Signing.PrivateKey()
-    bench.session.makeLoginDevice = {
-        SealedDevice(deviceId: RemoteCoding.base64url(RemoteCoding.random(16)),
-                     kem: .software(P256.KeyAgreement.PrivateKey()), signing: .software(signer))
-    }
     let devicePath = "/api/sync/v1/device-session"
     bench.hub.routes["GET " + devicePath] = { _ in hubJSON(200, ["state": "waiting-for-approval"]) }
     setupEnrollmentMailbox(bench)
@@ -27,6 +27,7 @@ func accountGoogleChecks() {
     check(stage?["state"] as? String == "waiting-for-approval" && stage?["actor"] == nil,
           "Google account: a new device waits after the native return")
     verifyEnrollmentOpening(bench, signer: signer)
+    verifyGoogleEnrollmentProof(bench, signer: signer, handoff: handoff)
     let reads = bench.hub.asked("/api/projects").count
     check(bench.request("/api/projects")?.refusal != nil && bench.hub.asked("/api/projects").count == reads,
           "Google account: a waiting device cannot read projects")
@@ -35,6 +36,8 @@ func accountGoogleChecks() {
     verifyLoginComparison(bench)
     verifyDeniedEnrollment()
     macEnrollmentChecks()
+    verifyFirstGoogleDevice(.iphone)
+    verifyFirstGoogleDevice(.mac)
     approvedDeviceReply(bench, path: devicePath, signer: signer)
     wait { (try? bench.status()?.get())?["state"] as? String == "signed-in" }
     check(bench.hub.asked(devicePath).contains { $0.httpMethod == "POST" } &&

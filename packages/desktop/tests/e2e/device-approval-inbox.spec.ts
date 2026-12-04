@@ -25,13 +25,16 @@ test('an approved iPhone reviews and decides device approval requests', async ({
 	await captureIosAccountState(page, 'approval-inbox');
 	await requests.getByRole('button', { name: 'Review Harness Mac' }).click();
 	const review = page.getByRole('dialog', { name: 'Approve Harness Mac' });
-	await expect(review.getByText('053817', { exact: true })).toBeVisible();
+	const input = review.getByRole('textbox', { name: 'Six-digit code' });
+	await expect(input).toBeVisible();
+	await expect(review.getByText('053817', { exact: true })).toHaveCount(0);
 	await scenarioCapture(page, scenario as ScenarioManifest, {
 		state: 'compare',
 		name: 'device-approval',
-		note: 'The synthetic native bridge returns the comparison code.'
+		note: 'The prompt accepts the synthetic code from the new device.'
 	});
 	await captureIosAccountState(page, 'approve-review');
+	await input.fill('053817');
 	await review.getByRole('button', { name: 'Approve device' }).click();
 	await expect(page.getByText('Device approved.', { exact: true })).toBeVisible();
 	await expect(requests.getByText('Harness Mac')).toHaveCount(0);
@@ -89,6 +92,7 @@ test('the Mac renderer waits before showing the shared approval inbox', async ({
 	await page.evaluate(() => (window as unknown as { approveMac: () => void }).approveMac());
 	await requests.getByRole('button', { name: 'Review Harness iPhone' }).click();
 	const review = page.getByRole('dialog', { name: 'Approve Harness iPhone' });
-	await expect(review.getByText('037752', { exact: true })).toBeVisible();
+	await expect(review.getByRole('textbox', { name: 'Six-digit code' })).toBeVisible();
+	await expect(review.getByText('037752', { exact: true })).toHaveCount(0);
 	await captureIosAccountState(page, 'mac-approve-review');
 });

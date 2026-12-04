@@ -5,6 +5,7 @@ import type {
 	GoogleSignInInput,
 	NativeApproveInput,
 	NativeCallback,
+	NativeEnrollmentProof,
 	NativeExchangeInput,
 	NativeStartInput
 } from '../../models/accounts-access/HubAuth.types';
@@ -49,6 +50,19 @@ function deviceName(value: unknown): string | undefined {
 	return value.trim();
 }
 
+function enrollmentProof(value: unknown): NativeEnrollmentProof {
+	if (!value || typeof value !== 'object' || Array.isArray(value))
+		return authFail('invalid-request');
+	const body = value as Body;
+	return {
+		requestId: field(body, 'requestId', /^[A-Za-z0-9_-]{22}$/),
+		deviceId: field(body, 'deviceId', /^[A-Za-z0-9_-]{22}$/),
+		signingPublic: field(body, 'signingPublic', /^[A-Za-z0-9_-]{87}$/),
+		kemPublic: field(body, 'kemPublic', /^[A-Za-z0-9_-]{87}$/),
+		signature: field(body, 'signature', /^[A-Za-z0-9_-]{86}$/)
+	};
+}
+
 /** Parses request input into typed values or throws `invalid-request`. Unknown keys are dropped. */
 export class AuthRequestValidator {
 	google(body: Body): GoogleSignInInput {
@@ -84,6 +98,7 @@ export class AuthRequestValidator {
 	nativeExchange(body: Body): NativeExchangeInput {
 		return {
 			handoffId: field(body, 'handoffId', OPAQUE),
+			...(body.enrollment === undefined ? {} : { enrollment: enrollmentProof(body.enrollment) }),
 			...(body.callbackCode === undefined
 				? {}
 				: { callbackCode: field(body, 'callbackCode', S256_CHALLENGE) }),

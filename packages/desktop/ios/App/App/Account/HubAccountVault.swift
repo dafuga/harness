@@ -78,7 +78,7 @@ struct HubAccountKeychain: HubAccountVault {
         var properties = URLResourceValues()
         properties.isExcludedFromBackup = true
         try folder.setResourceValues(properties)
-        let binding = UUID()
+        let binding = credential.installationBinding ?? UUID()
         var bound = credential
         bound.installationBinding = binding
         try Data(binding.uuidString.utf8).write(to: marker, options: .atomic)
@@ -88,5 +88,34 @@ struct HubAccountKeychain: HubAccountVault {
     func wipe() {
         try? FileManager.default.removeItem(at: marker)
         item.wipe()
+    }
+}
+
+extension HubAccountSession {
+    /// Persist the proven identity before the session becomes visible to foreground or background readers.
+    func keep(_ issued: HubAccountCredential, _ origin: URL, device: SealedDevice?, _ done: @escaping Status) {
+        var bound = issued
+        var keys: HubLoginDeviceStore?
+        do {
+            if let device {
+                bound.installationBinding = UUID()
+                let store = try HubLoginDeviceStore(bound, base: loginKeys)
+                try SealedDeviceStore.save(device, to: store)
+                keys = store
+            }
+            try vault.save(bound)
+            guard let kept = vault.load(), kept.origin == issued.origin, kept.subject == issued.subject,
+                kept.token == issued.token, bound.installationBinding == nil || kept.installationBinding == bound.installationBinding
+            else { throw HubAccountFailure.unkept }
+            credential = kept
+        } catch {
+            vault.wipe()
+            keys?.remove(SealedDeviceStore.name)
+            revoke(issued.token, origin)
+            return done(.failure(.unkept))
+        }
+        pendingLoginDevice = nil
+        generation += 1
+        confirm(origin, done)
     }
 }

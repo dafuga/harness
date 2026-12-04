@@ -179,10 +179,20 @@ export interface NativePollResult {
 /** POST /api/auth/native/exchange body. Accepted once per handoff. */
 export interface NativeExchangeInput {
 	callbackCode?: string;
+	enrollment?: NativeEnrollmentProof;
 	handoffId: string;
 	verifier: string;
 	nonce: string;
 	resource: string;
+}
+
+/** Public device keys committed before Google sign-in and proven at callback redemption. */
+export interface NativeEnrollmentProof {
+	requestId: string;
+	deviceId: string;
+	signingPublic: string;
+	kemPublic: string;
+	signature: string;
 }
 
 /** Opaque, server-revocable. Keep `authorization` in OS-backed storage only. */

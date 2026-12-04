@@ -2,6 +2,99 @@ import Foundation
 
 enum HubEnrollmentPlatform: String { case iphone, mac }
 
+extension HubAccountSession {
+    func loadLoginDevice(_ credential: HubAccountCredential) throws -> SealedDevice {
+        let store = try HubLoginDeviceStore(credential, base: loginKeys)
+        if let kept = try SealedDeviceStore.load(from: store) { return kept }
+        let device = try makeLoginDevice()
+        try SealedDeviceStore.save(device, to: store)
+        return device
+    }
+
+    func bootstrapDevice(_ device: SealedDevice, credential: HubAccountCredential, origin: URL,
+                         _ done: @escaping Status) {
+        guard #available(iOS 17.0, macOS 14.0, *) else { return done(.failure(.refused)) }
+        let attempt = deviceCheck
+        do {
+            let pins = try HubLoginDeviceStore(credential, base: loginPins)
+            guard pins.load(HubLoginAdmission.pinName) == nil else { return done(.failure(.refused)) }
+            let store = try HubLoginDeviceStore(credential, base: loginKeys)
+            let ledger = HubLoginLedger(session: self, credential: credential, device: device)
+            try HubLoginBootstrap.prepare(ledger, store: store).publish(ledger) { result in
+                guard self.deviceCheck == attempt, self.live() == credential else { return done(.failure(.superseded)) }
+                switch result {
+                case .success: self.checkDevice(credential, origin, done, allowBootstrap: false)
+                case .failure(let failure): done(.failure(failure))
+                }
+            }
+        } catch { done(.failure(error as? HubAccountFailure ?? .unkept)) }
+    }
+}
+
+/// This installation keeps its pending genesis and recovery secret together before publishing.
+struct HubLoginBootstrap: Codable {
+    static let record = "sealed-account-bootstrap"
+    let deviceId: String
+    let hash: String
+    let body: Data
+    let recoverySecret: Data
+
+    static func saved(_ store: HubLoginDeviceStore) throws -> HubLoginBootstrap? {
+        try store.load(record).map { try JSONDecoder().decode(Self.self, from: $0) }
+    }
+
+    @available(iOS 17.0, macOS 14.0, *)
+    static func prepare(_ ledger: HubLoginLedger, store: HubLoginDeviceStore) throws -> HubLoginBootstrap {
+        if let prior = try saved(store) {
+            guard prior.deviceId == ledger.device.deviceId else { throw HubAccountFailure.refused }
+            return prior
+        }
+        let fresh = try make(ledger)
+        try store.save(record, JSONEncoder().encode(fresh))
+        return fresh
+    }
+
+    @available(iOS 17.0, macOS 14.0, *)
+    private static func make(_ ledger: HubLoginLedger) throws -> HubLoginBootstrap {
+        let device = ledger.device
+        let account = ledger.credential.subject
+        let recovery = try SealedDevice.create(enclave: false)
+        let recoverySecret = SealedRecovery.newSecret()
+        let scope = SealedRawScopeKeys.make()
+        let id = RemoteCoding.base64url(scope.scopeId)
+        let genesis = SealedJson.object([
+            "type": .string("genesis"), "account": .string(account),
+            "devices": .array([SealedChainDevice(device, role: "admin", scopes: [id]).json,
+                               SealedChainDevice(recovery, role: "recovery", scopes: [id]).json]),
+            "scopes": .array([try SealedScopeCommitment(scope).json])
+        ])
+        let now = Int64(ledger.session.now().timeIntervalSince1970 * 1000)
+        let entry = try device.sign(SealedChainEntry(seq: 0, prev: "", at: now, body: genesis))
+        let grants = try [device, recovery].map {
+            try SealedGrantCrypto.wrap(account: account, raw: scope, deviceId: $0.deviceId, recipientPublic: $0.kemPublic)
+        }
+        let blob = try SealedRecovery.seal(recovery, secret: recoverySecret)
+        let wire = SealedJson.object(["entry": entry.json, "grants": .array(grants.map(\.enrollmentJson)),
+                                      "recovery": .string(blob)])
+        return HubLoginBootstrap(deviceId: device.deviceId, hash: entry.hash, body: Data(wire.canonical.utf8),
+                                 recoverySecret: recoverySecret)
+    }
+
+    func publish(_ ledger: HubLoginLedger, _ done: @escaping (Result<Void, HubAccountFailure>) -> Void) throws {
+        let call = HubAccountCall(method: "POST", path: "/api/sync/v1/bootstrap", body: body)
+        try ledger.send(call) { result in
+            do {
+                let reply = try result.get()
+                guard [200, 201].contains(reply.status) else { return done(.failure(.hub(reply))) }
+                let receipt = try SealedJson.parse(reply.data)
+                guard receipt["seq"]?.number == 0, receipt["hash"]?.text == hash
+                else { return done(.failure(.refused)) }
+                done(.success(()))
+            } catch { done(.failure(error as? HubAccountFailure ?? .failed)) }
+        }
+    }
+}
+
 /// Kept before the first POST so a lost reply or process restart reopens the same mailbox.
 struct LoginEnrollmentNonce: Codable {
     let value: Data

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 private let requestsPath = "/api/sync/v1/enroll"
@@ -61,13 +62,29 @@ private func checkApprovalReview(_ bench: AccountBench, mailbox: ApprovalMailbox
     mailbox.revealed = true
     let review = try awaited { bench.session.reviewApproval(approvalID, done: $0) }?.get()
     let expected = try mailbox.code()
-    check(review?["code"] as? String == expected, "approval: the native approver computes the same comparison code as the joining device")
+    check(review?["state"] as? String == "ready" && review?["code"] == nil,
+          "approval: the native approver exposes readiness without returning the joining code")
     let decline = awaited { bench.session.approveDevice(approvalID, code: expected, authenticate: { $0(false) }, done: $0) }
     check(decline?.refusal != nil && bench.hub.asked(changesPath).isEmpty, "approval: declining local authentication cannot publish any grant")
     let wrong = awaited { bench.session.approveDevice(approvalID, code: "mismatch", authenticate: { $0(true) }, done: $0) }
     check(wrong?.refusal != nil && bench.hub.asked(changesPath).isEmpty, "approval: a different comparison code cannot publish")
+    let expired = refusesExpiredBiometrics(bench, code: expected)
+    check(expired, "approval: biometrics completing after the review expires cannot sign enrollment")
+    guard expired else { return }
     let success = try awaited { bench.session.approveDevice(approvalID, code: expected, authenticate: { $0(true) }, done: $0) }?.get()
     try mailbox.checkPublished(success)
+}
+
+private func refusesExpiredBiometrics(_ bench: AccountBench, code: String) -> Bool {
+    let before = bench.time
+    defer { bench.time = before }
+    let result = awaited { done in
+        bench.session.approveDevice(approvalID, code: code, authenticate: { approved in
+            bench.time += 601
+            approved(true)
+        }, done: done)
+    }
+    return result?.refusal != nil && bench.hub.asked(changesPath).isEmpty
 }
 
 private final class ApprovalMailbox {
@@ -113,6 +130,9 @@ private final class ApprovalMailbox {
         guard let request = bench.hub.asked(changesPath).last else { throw HubAccountFailure.failed }
         let (mailbox, entry, grant) = try Self.publication(request)
         let (approver, credential) = try approver()
+        let validSignature = try Self.validPublicationSignature(request, account: credential.subject, device: approver)
+        check(validSignature,
+              "approval: the admitted device signs the mailbox, chain entry and exact HPKE grants")
         guard let data = bench.vault.firstDeviceReplies[approver.deviceId]?["chain"]?.data,
             let genesis = try SealedJson.parse(data)["entries"]?.items?.first else { throw HubAccountFailure.failed }
         let chain = try SealedChain.verify([try SealedChainEntry(json: genesis), entry], account: credential.subject)
@@ -146,5 +166,16 @@ private final class ApprovalMailbox {
         guard let mailbox = json["enrollment"]?.text, let entry = json["entries"]?.items?.first,
             let grant = json["grants"]?.items?.first else { throw HubAccountFailure.failed }
         return try (mailbox, SealedChainEntry(json: entry), SealedGrant(enrollmentJson: grant))
+    }
+
+    private static func validPublicationSignature(_ request: URLRequest, account: String,
+                                                  device: SealedDevice) throws -> Bool {
+        guard case .object(var fields) = try SealedJson.parse(request.httpBody ?? Data()),
+            let encoded = fields.removeValue(forKey: "signature")?.text,
+            let raw = RemoteCoding.data(base64url: encoded) else { return false }
+        fields["account"] = .string(account)
+        let data = Data(("harness/enrollment/publication/v1\0" + SealedJson.object(fields).canonical).utf8)
+        let key = try P256.Signing.PublicKey(x963Representation: device.signingPublic)
+        return key.isValidSignature(try P256.Signing.ECDSASignature(rawRepresentation: raw), for: data)
     }
 }

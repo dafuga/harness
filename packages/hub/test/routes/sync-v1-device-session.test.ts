@@ -145,6 +145,12 @@ test('an enrolled identifier cannot approve another Google session', async () =>
 			device,
 			signal: new AbortController().signal,
 			request: async (path, init) => {
+				if (path.endsWith('/devices')) {
+					expect(JSON.parse(String(init.body))).toMatchObject({
+						enrollment: id,
+						signature: expect.stringMatching(/^[\w-]{86}$/)
+					});
+				}
 				const response = await fetch(fixture.origin + path, {
 					...init,
 					headers: { ...init.headers, 'X-Test-Session': session }
