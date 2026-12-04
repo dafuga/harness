@@ -1,6 +1,8 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import HubViewSpecDialogOutOfScope from '../../../src/components/planning-collaboration/HubViewSpecDialogOutOfScope.svelte';
+import HubViewSpecDialogOutOfScope, {
+	example
+} from '../../../src/components/planning-collaboration/HubViewSpecDialogOutOfScope.svelte';
 
 /** The text a person reads in the rendered markup. */
 const visibleText = (body: string) =>
@@ -10,7 +12,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('HubViewSpecDialogOutOfScope shows its design', () => {
-	const { body } = render(HubViewSpecDialogOutOfScope, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('HubViewSpecDialogOutOfScope shows its title and each excluded item', () => {
+	const design = render(HubViewSpecDialogOutOfScope, { props: example });
+	expect(visibleText(design.body)).toBe('Out of scope Email and SMS Quiet hours');
+
+	const other = render(HubViewSpecDialogOutOfScope, {
+		props: { title: 'Not in this release', rows: [{ text: 'Push alerts' }] }
+	});
+	expect(visibleText(other.body)).toBe('Not in this release Push alerts');
 });
