@@ -3277,7 +3277,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.09817401795000001,
   "taskBuild": {
@@ -3341,7 +3341,10 @@
           "owner": "HubDesignsPage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-page-title-heading",
+        "registered": "38ba1648227a8e5748ea3bd57bb2a84c9e39c880",
+        "scaffold": "atomic"
       },
       {
         "name": "Add design button",
@@ -3362,7 +3365,10 @@
           "owner": "HubDesignsPage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-add-design-button",
+        "registered": "38ba1648227a8e5748ea3bd57bb2a84c9e39c880",
+        "scaffold": "atomic"
       },
       {
         "name": "Status badge",
@@ -3405,7 +3411,10 @@
           "owner": "HubDesignsPage",
           "state": "build"
         },
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-icon-tile",
+        "registered": "38ba1648227a8e5748ea3bd57bb2a84c9e39c880",
+        "scaffold": "atomic"
       },
       {
         "name": "Canvas list row",
@@ -3500,6 +3509,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
