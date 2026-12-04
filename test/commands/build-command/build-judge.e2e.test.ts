@@ -31,7 +31,7 @@ describe('fixing the judge of a build', () => {
 			/^The design's look could not be read for any part of HubListDetailPage: No approved design is available for HubListDetailPage\..* no part work was started\. Re-plan the page \(harness plan page HubListDetailPage\) and build again\.$/
 		);
 		expect(existsSync(join(root, rows))).toBe(false);
-		approveRealReplica(root);
+		await approveRealReplica(root);
 		const judge = await fixBuildJudge(root, itemRowPlan(), real);
 		expect(judge).toEqual({
 			rows,
@@ -50,7 +50,7 @@ describe('fixing the judge of a build', () => {
 
 	test('a "used by" the design does not bear out is fixed with the rows as not required', async () => {
 		workspace = await partTesterWorkspace();
-		approveRealReplica(workspace.root);
+		await approveRealReplica(workspace.root);
 		const { run } = realPlanFiles();
 		const plan = { ...itemRowPlan(), main: run.main, shared: run.shared };
 		await fixBuildJudge(workspace.root, plan, { ...env(), LD_LIBRARY_PATH: libs });
@@ -80,7 +80,7 @@ describe('a build that gets no judge', () => {
 
 	test('a computer that cannot start Chromium stops the build before any paid turn', async () => {
 		workspace = await partTesterWorkspace();
-		approveRealReplica(workspace.root);
+		await approveRealReplica(workspace.root);
 		const broken = { ...env(), HOME: join(workspace.root, 'no-browsers-here') };
 		await expect(fixBuildJudge(workspace.root, itemRowPlan(), broken)).rejects.toThrow(
 			'The shared part tester cannot run on this computer.'

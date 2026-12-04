@@ -4,7 +4,7 @@ import type { DesignBox, DesignElement, MovedElement } from './buildPartRows.typ
 import { renderedCropBoxes } from './designCropCandidates';
 import type { DesignLooks, DesignReader } from './designLook.types';
 import { inspectPlanBoard } from './designPlanArtboard';
-import { savedPlanRender } from './designRender';
+import { measureScheme, savedPlanRender } from './designRender';
 import { readPageDesign } from './pageDesignManifest';
 import { partSightGlobal, partSightScript } from './part-tester/partSightScript';
 
@@ -55,8 +55,16 @@ async function approvedArtboard(root: string, name: string) {
 	return { blob: board.blob, markup: () => design.tree.read(board.path) };
 }
 
-/** A render saved from another version of the design proves nothing of the approved one. */
-function sameDesign(saved: { blob: string } | undefined, approved: string) {
+/**
+ * A render saved from another version of the design proves nothing of the approved one, and a
+ * tree numbered or measured by another scheme cannot be held against this build's reading:
+ * both are refused, never reported as moved elements.
+ */
+function sameDesign(saved: { blob: string; scheme?: string } | undefined, approved: string) {
+	if (saved?.scheme && saved.scheme !== measureScheme)
+		throw new Error(
+			`The plan numbers and measures its elements by a scheme this build does not know (${saved.scheme}, not ${measureScheme})`
+		);
 	if (saved && saved.blob !== approved)
 		throw new Error(
 			`The plan was made from another version of the design: its saved render is of artboard ${saved.blob.slice(0, 8)}, the approved one is ${approved.slice(0, 8)}`
@@ -100,7 +108,7 @@ export async function readDesignLooks(
 				return { looks, tokens: sight.themeTokens() };
 			}, partSightGlobal);
 			const byId = new Map(looks.map((look, index) => [`e${index + 1}`, look]));
-			const read = { blob: approved.blob, viewport, elements: looks.length };
+			const read = { blob: approved.blob, viewport, elements: looks.length, scheme: measureScheme };
 			return { looks: byId, moved, tokens, read };
 		});
 	} catch (error) {

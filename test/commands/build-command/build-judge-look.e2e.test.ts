@@ -81,7 +81,7 @@ describe('the guard of the look facts', () => {
 		const show = ['rev-parse', 'HEAD:designs/lists/ListDesktop.html'];
 		const blob = String(execFileSync('git', show, { cwd: workspace.root })).trim();
 		const viewport = { width: 1000, height: 700 };
-		expect(fixed.read).toEqual({ blob, viewport, elements: 9 });
+		expect(fixed.read).toEqual({ blob, viewport, elements: 9, scheme: 'body-document-order' });
 		// A render saved from another version of the design proves nothing of the approved one.
 		const record = join(workspace.root, realPlanFolder, 'artboard-render.json');
 		const other = 'ab'.repeat(20);

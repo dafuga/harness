@@ -7,8 +7,12 @@ import type { SavedRender } from './designLook.types';
 const record = z.object({
 	html: z.string().regex(/^[\w.-]+\.html$/),
 	blob: z.string().min(7),
+	elementIdScheme: z.string().optional(),
 	viewport: z.object({ width: z.number().int().positive(), height: z.number().int().positive() })
 });
+
+/** The one scheme this build numbers and measures elements by: places in the document's body. */
+export const measureScheme = 'body-document-order';
 
 /** The file a plan run keeps beside its tree: which markup it measured, and at what size. */
 export const planRenderFile = 'artboard-render.json';
@@ -35,7 +39,8 @@ export async function savedPlanRender(
 	const html = await readFile(join(root, folder, parsed.html), 'utf8').catch(() => {
 		throw refuse(`${parsed.html} is not in the plan's run folder.`);
 	});
-	return { html, blob: parsed.blob, viewport: parsed.viewport };
+	const { blob, viewport, elementIdScheme: scheme } = parsed;
+	return { html, blob, viewport, ...(scheme ? { scheme } : {}) };
 }
 
 /**

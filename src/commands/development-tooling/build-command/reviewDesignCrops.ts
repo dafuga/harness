@@ -6,7 +6,8 @@ import { ExpectedCliError } from '../../../core/errors';
 import { proposeDesignPlan } from './designPlanProposal';
 import { replaceCrop, modelPictures } from './designPlanPictures';
 import { hasVisibleDetail } from './designCropSheet';
-import { elementText, elementUnion } from './designCropCandidates';
+import { elementText } from './designCropCandidates';
+import { elementUnion } from './designCropUnion';
 import {
 	cropContents,
 	cropCuts,

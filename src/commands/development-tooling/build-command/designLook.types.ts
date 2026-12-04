@@ -31,5 +31,7 @@ export interface SavedRender {
 	html: string;
 	/** The blob of the design artboard the plan rendered. */
 	blob: string;
+	/** How the plan numbered and measured its elements, when its record says. */
+	scheme?: string;
 	viewport: { width: number; height: number };
 }

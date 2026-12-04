@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { renderedCropBoxes } from '../../../src/commands/development-tooling/build-command/designCropCandidates';
+import { inspectPlanBoard } from '../../../src/commands/development-tooling/build-command/designPlanArtboard';
 import { holdCrops, realPlanFiles, realPlanFolder } from './partTesterFixture';
 
 const page = 'HubListDetailPage';
@@ -43,7 +45,7 @@ export function replicaArtboard(elements = drawnElements()) {
  * plan's loose text runs (t ids) are left out of its tree: only a font could draw them in place.
  * Every part of the plan gets a picture in the plan folder, as a plan run leaves one.
  */
-export function approveRealReplica(root: string) {
+export async function approveRealReplica(root: string) {
 	const git = (...args: string[]) => String(execFileSync('git', args, { cwd: root })).trim();
 	mkdirSync(join(root, dirname(artboard)), { recursive: true });
 	writeFileSync(join(root, artboard), replicaArtboard());
@@ -56,7 +58,18 @@ export function approveRealReplica(root: string) {
 	};
 	mkdirSync(join(root, 'designs/pages'), { recursive: true });
 	writeFileSync(join(root, `designs/pages/${page}.json`), JSON.stringify(approved));
-	writeFileSync(join(root, realPlanFolder, 'elements.json'), JSON.stringify(drawnElements()));
+	// The tree keeps the real plan's elements, each with the box the plan's own measuring reads
+	// from the stand-in on this computer: a plan and its artboard always agree on the reading.
+	const read = await inspectPlanBoard(root, replicaArtboard(), async (board) => {
+		await board.setViewportSize({ width: 1440, height: 900 });
+		return renderedCropBoxes(board);
+	});
+	const now = new Map(read.map((element) => [element.id, element.rect]));
+	const tree = drawnElements().map((element) => ({
+		...element,
+		rect: now.get(element.id) ?? element.rect
+	}));
+	writeFileSync(join(root, realPlanFolder, 'elements.json'), JSON.stringify(tree));
 	const { run } = realPlanFiles();
 	holdCrops(root, [...run.main, ...run.shared]);
 }

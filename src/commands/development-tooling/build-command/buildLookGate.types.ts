@@ -8,6 +8,8 @@ export interface LookRead {
 	blob: string;
 	viewport: { width: number; height: number };
 	elements: number;
+	/** How the plan numbered and measured its elements: the scheme the drift check read them by. */
+	scheme?: string;
 }
 
 /** Rows that say what was read for them. Rows without the record prove nothing: no part passes. */
