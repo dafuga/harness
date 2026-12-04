@@ -67,7 +67,7 @@ export const planShared = (
 	action: string,
 	file?: string,
 	options: { page?: string; alias?: string; commit?: string } = {}
-) => sharedListIn(root, action, file, options) as Promise<string>;
+) => sharedListIn(root, action, file, options);
 
 /** What the remote holds: the list's refs, and the entries of the shared branch's file. */
 export const listRefs = (repos: ListRepos) =>

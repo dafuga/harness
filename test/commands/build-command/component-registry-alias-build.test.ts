@@ -60,12 +60,13 @@ describe('a part the plan marked new-shared, whose component is then listed unde
 			...{ name: 'Pill', target: buttonFile },
 			registry: { mark: 'reuse-existing', state: 'reuse', owner: me, commit: 'c0de18' }
 		});
-		// The part that composes it is told the component's real name.
 		expect(built.fake.calls.filter((call) => call.startsWith('register')).join(' ')).not.toMatch(
 			/Pill|FilterOptionButton/
 		);
 	});
+});
 
+describe('a build begun before the component was listed under an alias', () => {
 	test('a build begun on the old marks takes the listed component too, with no worker turn', async () => {
 		const list = fakeRegistry([]);
 		const begun = await registryBuild({ list, start: false });
@@ -75,12 +76,10 @@ describe('a part the plan marked new-shared, whose component is then listed unde
 		expect(turnsFor(begun)).toEqual([]);
 		expect(begun.modelCalls('Pill')).toEqual([]);
 		expect(begun.list.calls).toContain('fetch FilterOptionButton c0de18');
-		// The part is the listed component from here on: its name, its file, its owner and its pin.
 		expect(begun.part('FilterOptionButton')).toMatchObject({
 			...{ name: 'Pill', target: buttonFile },
 			registry: { state: 'reuse', component: 'FilterOptionButton', commit: 'c0de18' }
 		});
-		// Nothing is reserved again under the old name.
 		expect(list.rows.filter((row) => row.component === 'Pill')).toEqual([]);
 	});
 });

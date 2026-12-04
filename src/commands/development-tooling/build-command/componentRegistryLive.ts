@@ -79,7 +79,13 @@ export async function markPlanRun(
 	return { file, marks, text };
 }
 
-type ListOptions = { json?: boolean; page?: string; alias?: string; commit?: string };
+type ListOptions = {
+	json?: boolean;
+	page?: string;
+	alias?: string;
+	commit?: string;
+	action?: string;
+};
 type ProjectList = NonNullable<ReturnType<typeof projectList>>;
 
 /** What a list command says of the component a file is: its name and the names plans also give it. */
@@ -124,13 +130,22 @@ async function takePlanned(list: ProjectList, file: string, options: ListOptions
 const usage =
 	'Use: harness plan shared [list | add <file> | take <file> --page <Page> | release <file> --page <Page>].';
 
+/** The actions that change the list: each names a component file, and take and release a page. */
+function changeList(root: string, list: ProjectList, file: string, options: ListOptions) {
+	const { action } = options;
+	if (action === 'add') return addExisting(root, list, file, options);
+	if (action === 'take' && options.page) return takePlanned(list, file, options);
+	if (action === 'release' && options.page) return releaseReserved(list.port, file, options.page);
+	throw new ExpectedCliError(usage);
+}
+
 /** `harness plan shared` in the checkout at `root`: list, add, take or release. */
 export async function sharedListIn(
 	root: string,
 	action = 'list',
 	file: string | undefined,
 	options: ListOptions
-) {
+): Promise<string> {
 	const list = projectList(root, options.page ?? 'manual');
 	if (!list) throw new ExpectedCliError('harness.build.json names no registry branch.');
 	if (action === 'list') {
@@ -138,10 +153,7 @@ export async function sharedListIn(
 		return options.json ? JSON.stringify(rows, null, 2) : registryTable(rows, Date.now());
 	}
 	if (!file) throw new ExpectedCliError(usage);
-	if (action === 'add') return addExisting(root, list, file, options);
-	if (action === 'take' && options.page) return takePlanned(list, file, options);
-	if (action === 'release' && options.page) return releaseReserved(list.port, file, options.page);
-	throw new ExpectedCliError(usage);
+	return changeList(root, list, file, { ...options, action });
 }
 
 /** `harness plan shared`: show the list, add an existing component, take or release a planned one. */
