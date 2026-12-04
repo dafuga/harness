@@ -100,7 +100,7 @@ async function selftest(libs?: string) {
 
 /** Open the tester's own Vite and Chromium for one part, and close both whatever happens. */
 async function judged(input: PartJudgeInput, libs?: string) {
-	const renderer = await openPartRenderer(input.repo, partTesterProject(input.target));
+	const renderer = await openPartRenderer(input.repo, partTesterProject(input.target, input.repo));
 	try {
 		const page = await openPartPage(await partSightScript(), libs);
 		try {
