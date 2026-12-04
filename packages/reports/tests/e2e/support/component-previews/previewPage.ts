@@ -19,7 +19,7 @@ import { routeLoadingZoom } from './imageZoomActions';
 import { settlePreviewAudio } from './audioPreviewReadiness';
 import { prepareDesktopPage, frameDesktopCapture } from './desktopStateActions';
 import { explorerPreviewInteraction } from './explorerCatalogVariants';
-import { hubAddButtonIsOmitted } from './hubAdoptedPartAssertions';
+import { hubAddButtonIsOmitted } from './hubWorkCases';
 import {
 	assertPreviewCaptureState,
 	assertPreviewLoading,

@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { measurePreviewBounds } from './measurePreviewBounds';
 import { explorerPreviewInteraction } from './explorerCatalogVariants';
-import { hubAddButtonIsOmitted } from './hubAdoptedPartAssertions';
+import { hubAddButtonIsOmitted } from './hubWorkCases';
 
 const tooltipUnits = new Set([
 	'reports.component.harness-harness-verdict',

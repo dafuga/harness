@@ -1,6 +1,15 @@
 import { text } from './shared';
 import type { PreviewCases } from './shared';
 
+export const hubAddButtonUnits = new Set([
+	'hub.component.planning-collaboration-hub-tasks-new-task-button',
+	'hub.component.shared-primitives-add-button'
+]);
+
+export function hubAddButtonIsOmitted(id: string, width: number | undefined) {
+	return hubAddButtonUnits.has(id) && width !== undefined && width <= 600;
+}
+
 const hubNavigation = [
 	{ label: 'Home', href: '/', active: true },
 	{ label: 'Tasks', href: '/tracker-overview', count: '3', tone: 'error' },
