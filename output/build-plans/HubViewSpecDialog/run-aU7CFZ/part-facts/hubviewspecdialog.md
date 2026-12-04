@@ -1,0 +1,140 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e198 text "Notification service"
+- e199 text "Sample spec. A session that needs a decision sends one push to the owner’s phone. The push carries an item id, never message text."
+- e200 text "Flow"
+- e202 text "Session"
+- e205 text "Queue"
+- e208 text "Sender"
+- e211 text "Phone"
+- e212 text "Delivery rules"
+- e215 text "Case"
+- e217 text "Behaviour"
+- e219 text "Retry"
+- e221 text "New question"
+- e223 text "One push per open question"
+- e225 text "3 tries"
+- e227 text "Answered"
+- e229 text "Pending push is cancelled"
+- e231 text "None"
+- e233 text "Phone offline"
+- e235 text "Held by the platform for 24h"
+- e237 text "Platform"
+- e238 text "Cost"
+- e239 text "Runs within the free tier at the expected volume of under 200 pushes a day."
+- e240 text "Out of scope"
+- e242 text "Email and SMS"
+- e243 text "Quiet hours"
+- e245 text "Your decision"
+- e246 text "Approve this spec before the build starts?"
+- e248 text "Approve and start the build"
+- e249 text "Recommended"
+- e250 text "Merges the spec, then the build session starts"
+- e252 text "Approve without Android"
+- e253 text "iOS ships first; Android becomes a later task"
+- e255 text "Ask for changes"
+- e256 text "The session revises the spec and asks again"
+- e258 text "Other…"
+- e259 text "Write your own answer"
+- e193 text "Spec review"
+- e194 text "Notes app · notification-service.md · PR 12"
+- e195 button "Close"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Recommended" (e249): background var(--hx-color-chip-rec)
+- one box (e190) around the 39 rows from text "Spec review" (e193) to text "Write your own answer" (e259)
+- one box (e197) around the 25 rows from text "Notification service" (e198) to text "Quiet hours" (e243)
+- one box (e213) around the 12 rows from text "Case" (e215) to text "Platform" (e237)
+- one box (e244) around the 11 rows from text "Your decision" (e245) to text "Write your own answer" (e259)
+- one box (e247) around the 3 rows from text "Approve and start the build" (e248) to text "Merges the spec, then the build session starts" (e250)
+- one box (e251) around the 2 rows from text "Approve without Android" (e252) to text "iOS ships first; Android becomes a later task" (e253)
+- one box (e254) around the 2 rows from text "Ask for changes" (e255) to text "The session revises the spec and asks again" (e256)
+- one box (e257) around the 2 rows from text "Other…" (e258) to text "Write your own answer" (e259)
+- icon beside "Session Queue Sender Phone" (e203) and 2 more like it: <svg width="20" height="12" viewBox="0 0 20 12"><path d="M0 6H17M12 1L18 6L12 11" fill="none" stroke="var(--muted)" stroke-width="1.5"/></svg>
+- 20px text: "Notification service"
+- 18px text: "Spec review"
+- 16px text: "Your decision"
+- 14px text: "Flow", "Delivery rules", "Cost", "Out of scope", "Approve and start the build", "Approve without Android" and 2 more
+- 13px text: "Sample spec. A session that n...", "Session", "Queue", "Sender", "Phone", "New question" and 12 more
+- 12px text: "Case", "Behaviour", "Retry", "Merges the spec, then the bui...", "iOS ships first; Android beco...", "The session revises the spec ..." and 2 more
+- 11px text: "Recommended"
+- button "Close" (e195): its box is drawn 32x32px
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- button "Close" (e195): 32x32px, background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 8px, text rgb(26,35,48) 20px regular
+- text "Recommended" (e249): 107x20px, background rgb(236,223,180), radius pill, padding 2px 8px 2px 8px, text rgb(94,69,0) 11px bold
+- text "Session" (e202): 106x41px, background rgb(241,238,222), border 1px solid rgb(201,196,172), radius 8px, padding 10px 8px 10px 8px, text rgb(26,35,48) 13px bold
+- text "Queue" (e205): 106x41px, background rgb(241,238,222), border 1px solid rgb(201,196,172), radius 8px, padding 10px 8px 10px 8px, text rgb(26,35,48) 13px bold
+- text "Sender" (e208): 106x41px, background rgb(241,238,222), border 1px solid rgb(201,196,172), radius 8px, padding 10px 8px 10px 8px, text rgb(26,35,48) 13px bold
+- text "Phone" (e211): 106x41px, background rgb(241,238,222), border 1px solid rgb(201,196,172), radius 8px, padding 10px 8px 10px 8px, text rgb(26,35,48) 13px bold
+- text "Other…" (e258): text rgb(26,35,48) 14px bold
+- text "Retry" (e219): text rgb(26,35,48) 12px bold
+- text "3 tries" (e225): text rgb(26,35,48) 13px regular
+- text "None" (e231): text rgb(26,35,48) 13px regular
+- and 29 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text-dialog) = #1a2330
+- text: var(--hx-color-chip-grey-text) = #33414f
+- background: var(--hx-color-ask) = #f1eede (board #f2eedf)
+- border: var(--hx-color-option-line) = #c9c4ac (board #d9d5c4)
+- background: var(--hx-color-chip-rec) = #ecdfb4
+- text: var(--hx-color-chip-rec-text) = #5e4500
+- text: var(--hx-color-text-muted) = #56606a (board #6f7683)
+- background: var(--hx-color-surface-card) = #fafcfe
+- border: var(--hx-color-surface-card-line) = #cfd6e0
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x1500: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Spec review" (p1) at 16,18, 123x21px
+- text "Notes app · notification-service.md · PR 12" (p2) at 16,45, 278x15px
+- text "Notification service" (p3) at 16,98, 175x19px
+- text "Sample spec. A session that needs a decision ..." (p4) at 16,127, 337x57px
+- text "Flow" (p5) at 16,206, 42x19px
+- text "Session" (p6) at 24,247, 56x15px
+- text "Queue" (p7) at 124,247, 47x15px
+- text "Sender" (p8) at 217,247, 52x15px
+- text "Phone" (p9) at 315,247, 46x15px
+- text "Delivery rules" (p10) at 16,298, 125x19px
+- text "Case" (p11) at 29,337, 35x15px
+- text "Behaviour" (p12) at 136,337, 74x15px
+- text "Retry" (p13) at 289,337, 40x15px
+- text "New question" (p14) at 29,387, 89x15px
+- text "One push per open question" (p15) at 136,377, 124x34px
+- text "3 tries" (p16) at 288,387, 42x15px
+- text "Answered" (p17) at 29,445, 64x15px
+- text "Pending push is cancelled" (p18) at 136,436, 102x34px
+- text "None" (p19) at 288,445, 34x15px
+- text "Phone offline" (p20) at 29,504, 85x15px
+- text "Held by the platform for 24h" (p21) at 136,494, 135x34px
+- text "Platform" (p22) at 288,504, 55x15px
+- text "Cost" (p23) at 16,562, 40x19px
+- text "Runs within the free tier at the expected vol..." (p24) at 16,591, 340x37px
+- text "Out of scope" (p25) at 16,650, 114x19px
+- text "Email and SMS" (p26) at 36,679, 104x16px
+- text "Quiet hours" (p27) at 36,707, 82x16px
+- text "Your decision" (p28) at 16,768, 121x19px
+- text "Approve this spec before the build starts?" (p29) at 16,797, 293x16px
+- text "Approve and start the build" (p30) at 29,840, 234x18px
+- text "Recommended" (p31) at 45,864, 100x14px
+- text "Merges the spec, then the build session starts" (p32) at 29,885, 300x15px
+- text "Approve without Android" (p33) at 29,940, 213x18px
+- text "iOS ships first; Android becomes a later task" (p34) at 29,963, 289x15px
+- text "Ask for changes" (p35) at 29,1018, 135x18px
+- text "The session revises the spec and asks again" (p36) at 29,1042, 288x15px
+- text "Other…" (p37) at 29,1097, 63x18px
+- text "Write your own answer" (p38) at 29,1121, 150x15px
+- button "Close" (p39) at 330,16, 44x44px
+- button "Approve and start the buildRecommendedMerges ..." (p40) at 16,826, 358x90px
+- button "Approve without AndroidiOS ships first; Andro..." (p41) at 16,926, 358x68px
+- button "Ask for changesThe session revises the spec a..." (p42) at 16,1004, 358x69px
+- button "Other…Write your own answer" (p43) at 16,1083, 358x68px
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Spec body: p3, p4
+- Flow: p5, p6, p7, p8, p9
+- Delivery rules: p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22
+- Cost: p23, p24
+- Out of scope: p25, p26, p27
+- Decision panel: p28, p29
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

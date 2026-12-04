@@ -1,0 +1,6537 @@
+{
+	"parts": [
+		{
+			"part": "HubViewSpecDialog",
+			"rows": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 210,
+						"y": 261,
+						"width": 530,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "Notification service",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e199",
+					"box": {
+						"x": 210,
+						"y": 298,
+						"width": 530,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Sample spec. A session that needs a decision sends one push to the owner’s phone. The push carries an item id, never message text.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e200",
+					"box": {
+						"x": 210,
+						"y": 355,
+						"width": 530,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Flow",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e202",
+					"box": {
+						"x": 210,
+						"y": 384,
+						"width": 106,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Session",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 41,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								8,
+								10,
+								8
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e205",
+					"box": {
+						"x": 351,
+						"y": 384,
+						"width": 106,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Queue",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 41,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								8,
+								10,
+								8
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 493,
+						"y": 384,
+						"width": 106,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Sender",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 41,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								8,
+								10,
+								8
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e211",
+					"box": {
+						"x": 634,
+						"y": 384,
+						"width": 106,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Phone",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 41,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								8,
+								10,
+								8
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e212",
+					"box": {
+						"x": 210,
+						"y": 444,
+						"width": 530,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Delivery rules",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e215",
+					"box": {
+						"x": 223,
+						"y": 483,
+						"width": 137,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Case",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e217",
+					"box": {
+						"x": 379,
+						"y": 483,
+						"width": 219,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Behaviour",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e219",
+					"box": {
+						"x": 618,
+						"y": 483,
+						"width": 109,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Retry",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e221",
+					"box": {
+						"x": 223,
+						"y": 519,
+						"width": 137,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "New question",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e223",
+					"box": {
+						"x": 379,
+						"y": 519,
+						"width": 219,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "One push per open question",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e225",
+					"box": {
+						"x": 618,
+						"y": 519,
+						"width": 109,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "3 tries",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e227",
+					"box": {
+						"x": 223,
+						"y": 557,
+						"width": 137,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Answered",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e229",
+					"box": {
+						"x": 379,
+						"y": 557,
+						"width": 219,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Pending push is cancelled",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e231",
+					"box": {
+						"x": 618,
+						"y": 557,
+						"width": 109,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "None",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e233",
+					"box": {
+						"x": 223,
+						"y": 595,
+						"width": 137,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Phone offline",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e235",
+					"box": {
+						"x": 379,
+						"y": 595,
+						"width": 219,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Held by the platform for 24h",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e237",
+					"box": {
+						"x": 618,
+						"y": 595,
+						"width": 109,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Platform",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e238",
+					"box": {
+						"x": 210,
+						"y": 644,
+						"width": 530,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Cost",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e239",
+					"box": {
+						"x": 210,
+						"y": 672,
+						"width": 530,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Runs within the free tier at the expected volume of under 200 pushes a day.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e240",
+					"box": {
+						"x": 210,
+						"y": 711,
+						"width": 530,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Out of scope",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e242",
+					"box": {
+						"x": 230,
+						"y": 739,
+						"width": 510,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Email and SMS",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e243",
+					"box": {
+						"x": 230,
+						"y": 758,
+						"width": 510,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Quiet hours",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e245",
+					"box": {
+						"x": 810,
+						"y": 261,
+						"width": 424,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Your decision",
+					"look": {
+						"struck": false,
+						"size": 16,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 16,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e246",
+					"box": {
+						"x": 810,
+						"y": 288,
+						"width": 424,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Approve this spec before the build starts?",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e248",
+					"box": {
+						"x": 825,
+						"y": 336,
+						"width": 219,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Approve and start the build",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e249",
+					"box": {
+						"x": 1053,
+						"y": 338,
+						"width": 109,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 107,
+							"height": 20,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(94,69,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e250",
+					"box": {
+						"x": 825,
+						"y": 361,
+						"width": 394,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Merges the spec, then the build session starts",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e252",
+					"box": {
+						"x": 825,
+						"y": 414,
+						"width": 199,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Approve without Android",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e253",
+					"box": {
+						"x": 825,
+						"y": 438,
+						"width": 394,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "iOS ships first; Android becomes a later task",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e255",
+					"box": {
+						"x": 825,
+						"y": 491,
+						"width": 127,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Ask for changes",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e256",
+					"box": {
+						"x": 825,
+						"y": 515,
+						"width": 394,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "The session revises the spec and asks again",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e258",
+					"box": {
+						"x": 825,
+						"y": 568,
+						"width": 59,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Other…",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e259",
+					"box": {
+						"x": 825,
+						"y": 592,
+						"width": 394,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Write your own answer",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e193",
+					"box": {
+						"x": 185,
+						"y": 151,
+						"width": 257,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "Spec review",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e194",
+					"box": {
+						"x": 185,
+						"y": 179,
+						"width": 257,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Notes app · notification-service.md · PR 12",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e195",
+					"box": {
+						"x": 1223,
+						"y": 158,
+						"width": 32,
+						"height": 33
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						},
+						"style": {
+							"width": 32,
+							"height": 32,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Dialog frame",
+					"slot": "dialog-body"
+				}
+			],
+			"icons": [
+				{
+					"id": "e203",
+					"box": {
+						"x": 323,
+						"y": 398,
+						"width": 21,
+						"height": 13
+					},
+					"points": [
+						0,
+						49,
+						7,
+						49,
+						14,
+						49,
+						21,
+						49,
+						28,
+						49,
+						35,
+						49,
+						42,
+						49,
+						49,
+						49,
+						56,
+						49,
+						63,
+						49,
+						71,
+						49,
+						78,
+						49,
+						85,
+						49,
+						92,
+						49,
+						70,
+						23,
+						75,
+						27,
+						81,
+						32,
+						86,
+						36,
+						92,
+						41,
+						97,
+						45,
+						100,
+						50,
+						95,
+						55,
+						89,
+						59,
+						84,
+						64,
+						78,
+						68,
+						73,
+						73,
+						67,
+						77
+					],
+					"mark": "<svg width=\"20\" height=\"12\" viewBox=\"0 0 20 12\"><path d=\"M0 6H17M12 1L18 6L12 11\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/></svg>",
+					"by": "Session Queue Sender Phone"
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 465,
+						"y": 398,
+						"width": 20,
+						"height": 13
+					},
+					"points": [
+						0,
+						49,
+						7,
+						49,
+						14,
+						49,
+						21,
+						49,
+						28,
+						49,
+						35,
+						49,
+						42,
+						49,
+						49,
+						49,
+						56,
+						49,
+						63,
+						49,
+						71,
+						49,
+						78,
+						49,
+						85,
+						49,
+						92,
+						49,
+						70,
+						23,
+						75,
+						27,
+						81,
+						32,
+						86,
+						36,
+						92,
+						41,
+						97,
+						45,
+						100,
+						50,
+						95,
+						55,
+						89,
+						59,
+						84,
+						64,
+						78,
+						68,
+						73,
+						73,
+						67,
+						77
+					],
+					"mark": "<svg width=\"20\" height=\"12\" viewBox=\"0 0 20 12\"><path d=\"M0 6H17M12 1L18 6L12 11\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/></svg>",
+					"by": "Session Queue Sender Phone"
+				},
+				{
+					"id": "e209",
+					"box": {
+						"x": 606,
+						"y": 398,
+						"width": 21,
+						"height": 13
+					},
+					"points": [
+						0,
+						49,
+						7,
+						49,
+						14,
+						49,
+						21,
+						49,
+						28,
+						49,
+						35,
+						49,
+						42,
+						49,
+						49,
+						49,
+						56,
+						49,
+						63,
+						49,
+						71,
+						49,
+						78,
+						49,
+						85,
+						49,
+						92,
+						49,
+						70,
+						23,
+						75,
+						27,
+						81,
+						32,
+						86,
+						36,
+						92,
+						41,
+						97,
+						45,
+						100,
+						50,
+						95,
+						55,
+						89,
+						59,
+						84,
+						64,
+						78,
+						68,
+						73,
+						73,
+						67,
+						77
+					],
+					"mark": "<svg width=\"20\" height=\"12\" viewBox=\"0 0 20 12\"><path d=\"M0 6H17M12 1L18 6L12 11\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/></svg>",
+					"by": "Session Queue Sender Phone"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e190",
+					"box": {
+						"x": 160,
+						"y": 134,
+						"width": 1120,
+						"height": 692
+					},
+					"rows": [
+						"e198",
+						"e199",
+						"e200",
+						"e202",
+						"e205",
+						"e208",
+						"e211",
+						"e212",
+						"e215",
+						"e217",
+						"e219",
+						"e221",
+						"e223",
+						"e225",
+						"e227",
+						"e229",
+						"e231",
+						"e233",
+						"e235",
+						"e237",
+						"e238",
+						"e239",
+						"e240",
+						"e242",
+						"e243",
+						"e245",
+						"e246",
+						"e248",
+						"e249",
+						"e250",
+						"e252",
+						"e253",
+						"e255",
+						"e256",
+						"e258",
+						"e259",
+						"e193",
+						"e194",
+						"e195"
+					]
+				},
+				{
+					"id": "e197",
+					"box": {
+						"x": 185,
+						"y": 238,
+						"width": 580,
+						"height": 563
+					},
+					"rows": [
+						"e198",
+						"e199",
+						"e200",
+						"e202",
+						"e205",
+						"e208",
+						"e211",
+						"e212",
+						"e215",
+						"e217",
+						"e219",
+						"e221",
+						"e223",
+						"e225",
+						"e227",
+						"e229",
+						"e231",
+						"e233",
+						"e235",
+						"e237",
+						"e238",
+						"e239",
+						"e240",
+						"e242",
+						"e243"
+					]
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 210,
+						"y": 473,
+						"width": 530,
+						"height": 152
+					},
+					"rows": [
+						"e215",
+						"e217",
+						"e219",
+						"e221",
+						"e223",
+						"e225",
+						"e227",
+						"e229",
+						"e231",
+						"e233",
+						"e235",
+						"e237"
+					]
+				},
+				{
+					"id": "e244",
+					"box": {
+						"x": 789,
+						"y": 238,
+						"width": 466,
+						"height": 409
+					},
+					"rows": [
+						"e245",
+						"e246",
+						"e248",
+						"e249",
+						"e250",
+						"e252",
+						"e253",
+						"e255",
+						"e256",
+						"e258",
+						"e259"
+					]
+				},
+				{
+					"id": "e247",
+					"box": {
+						"x": 810,
+						"y": 323,
+						"width": 424,
+						"height": 69
+					},
+					"rows": [
+						"e248",
+						"e249",
+						"e250"
+					]
+				},
+				{
+					"id": "e251",
+					"box": {
+						"x": 810,
+						"y": 401,
+						"width": 424,
+						"height": 68
+					},
+					"rows": [
+						"e252",
+						"e253"
+					]
+				},
+				{
+					"id": "e254",
+					"box": {
+						"x": 810,
+						"y": 478,
+						"width": 424,
+						"height": 68
+					},
+					"rows": [
+						"e255",
+						"e256"
+					]
+				},
+				{
+					"id": "e257",
+					"box": {
+						"x": 810,
+						"y": 555,
+						"width": 424,
+						"height": 69
+					},
+					"rows": [
+						"e258",
+						"e259"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(236,223,180)",
+					"token": "--hx-color-chip-rec"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(94,69,0)",
+					"token": "--hx-color-chip-rec-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				}
+			],
+			"region": {
+				"x": 160,
+				"y": 134,
+				"width": 1120,
+				"height": 692
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1500,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Spec review",
+						"box": {
+							"x": 16,
+							"y": 18,
+							"width": 123,
+							"height": 21
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "Notes app · notification-service.md · PR 12",
+						"box": {
+							"x": 16,
+							"y": 45,
+							"width": 278,
+							"height": 15
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Notification service",
+						"box": {
+							"x": 16,
+							"y": 98,
+							"width": 175,
+							"height": 19
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Sample spec. A session that needs a decision sends one push to the owner’s phone. The push carries an item id, never message text.",
+						"box": {
+							"x": 16,
+							"y": 127,
+							"width": 337,
+							"height": 57
+						}
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Flow",
+						"box": {
+							"x": 16,
+							"y": 206,
+							"width": 42,
+							"height": 19
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Session",
+						"box": {
+							"x": 24,
+							"y": 247,
+							"width": 56,
+							"height": 15
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Queue",
+						"box": {
+							"x": 124,
+							"y": 247,
+							"width": 47,
+							"height": 15
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Sender",
+						"box": {
+							"x": 217,
+							"y": 247,
+							"width": 52,
+							"height": 15
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Phone",
+						"box": {
+							"x": 315,
+							"y": 247,
+							"width": 46,
+							"height": 15
+						}
+					},
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Delivery rules",
+						"box": {
+							"x": 16,
+							"y": 298,
+							"width": 125,
+							"height": 19
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Case",
+						"box": {
+							"x": 29,
+							"y": 337,
+							"width": 35,
+							"height": 15
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Behaviour",
+						"box": {
+							"x": 136,
+							"y": 337,
+							"width": 74,
+							"height": 15
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "Retry",
+						"box": {
+							"x": 289,
+							"y": 337,
+							"width": 40,
+							"height": 15
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "New question",
+						"box": {
+							"x": 29,
+							"y": 387,
+							"width": 89,
+							"height": 15
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "One push per open question",
+						"box": {
+							"x": 136,
+							"y": 377,
+							"width": 124,
+							"height": 34
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "3 tries",
+						"box": {
+							"x": 288,
+							"y": 387,
+							"width": 42,
+							"height": 15
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Answered",
+						"box": {
+							"x": 29,
+							"y": 445,
+							"width": 64,
+							"height": 15
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "Pending push is cancelled",
+						"box": {
+							"x": 136,
+							"y": 436,
+							"width": 102,
+							"height": 34
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "None",
+						"box": {
+							"x": 288,
+							"y": 445,
+							"width": 34,
+							"height": 15
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Phone offline",
+						"box": {
+							"x": 29,
+							"y": 504,
+							"width": 85,
+							"height": 15
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "Held by the platform for 24h",
+						"box": {
+							"x": 136,
+							"y": 494,
+							"width": 135,
+							"height": 34
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Platform",
+						"box": {
+							"x": 288,
+							"y": 504,
+							"width": 55,
+							"height": 15
+						}
+					},
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "Cost",
+						"box": {
+							"x": 16,
+							"y": 562,
+							"width": 40,
+							"height": 19
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Runs within the free tier at the expected volume of under 200 pushes a day.",
+						"box": {
+							"x": 16,
+							"y": 591,
+							"width": 340,
+							"height": 37
+						}
+					},
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "Out of scope",
+						"box": {
+							"x": 16,
+							"y": 650,
+							"width": 114,
+							"height": 19
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "Email and SMS",
+						"box": {
+							"x": 36,
+							"y": 679,
+							"width": 104,
+							"height": 16
+						}
+					},
+					{
+						"id": "p27",
+						"kind": "text",
+						"value": "Quiet hours",
+						"box": {
+							"x": 36,
+							"y": 707,
+							"width": 82,
+							"height": 16
+						}
+					},
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "Your decision",
+						"box": {
+							"x": 16,
+							"y": 768,
+							"width": 121,
+							"height": 19
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "text",
+						"value": "Approve this spec before the build starts?",
+						"box": {
+							"x": 16,
+							"y": 797,
+							"width": 293,
+							"height": 16
+						}
+					},
+					{
+						"id": "p30",
+						"kind": "text",
+						"value": "Approve and start the build",
+						"box": {
+							"x": 29,
+							"y": 840,
+							"width": 234,
+							"height": 18
+						}
+					},
+					{
+						"id": "p31",
+						"kind": "text",
+						"value": "Recommended",
+						"box": {
+							"x": 45,
+							"y": 864,
+							"width": 100,
+							"height": 14
+						}
+					},
+					{
+						"id": "p32",
+						"kind": "text",
+						"value": "Merges the spec, then the build session starts",
+						"box": {
+							"x": 29,
+							"y": 885,
+							"width": 300,
+							"height": 15
+						}
+					},
+					{
+						"id": "p33",
+						"kind": "text",
+						"value": "Approve without Android",
+						"box": {
+							"x": 29,
+							"y": 940,
+							"width": 213,
+							"height": 18
+						}
+					},
+					{
+						"id": "p34",
+						"kind": "text",
+						"value": "iOS ships first; Android becomes a later task",
+						"box": {
+							"x": 29,
+							"y": 963,
+							"width": 289,
+							"height": 15
+						}
+					},
+					{
+						"id": "p35",
+						"kind": "text",
+						"value": "Ask for changes",
+						"box": {
+							"x": 29,
+							"y": 1018,
+							"width": 135,
+							"height": 18
+						}
+					},
+					{
+						"id": "p36",
+						"kind": "text",
+						"value": "The session revises the spec and asks again",
+						"box": {
+							"x": 29,
+							"y": 1042,
+							"width": 288,
+							"height": 15
+						}
+					},
+					{
+						"id": "p37",
+						"kind": "text",
+						"value": "Other…",
+						"box": {
+							"x": 29,
+							"y": 1097,
+							"width": 63,
+							"height": 18
+						}
+					},
+					{
+						"id": "p38",
+						"kind": "text",
+						"value": "Write your own answer",
+						"box": {
+							"x": 29,
+							"y": 1121,
+							"width": 150,
+							"height": 15
+						}
+					},
+					{
+						"id": "p39",
+						"kind": "control",
+						"role": "button",
+						"value": "Close",
+						"box": {
+							"x": 330,
+							"y": 16,
+							"width": 44,
+							"height": 44
+						}
+					},
+					{
+						"id": "p40",
+						"kind": "control",
+						"role": "button",
+						"value": "Approve and start the buildRecommendedMerges the spec, then the build session starts",
+						"box": {
+							"x": 16,
+							"y": 826,
+							"width": 358,
+							"height": 90
+						}
+					},
+					{
+						"id": "p41",
+						"kind": "control",
+						"role": "button",
+						"value": "Approve without AndroidiOS ships first; Android becomes a later task",
+						"box": {
+							"x": 16,
+							"y": 926,
+							"width": 358,
+							"height": 68
+						}
+					},
+					{
+						"id": "p42",
+						"kind": "control",
+						"role": "button",
+						"value": "Ask for changesThe session revises the spec and asks again",
+						"box": {
+							"x": 16,
+							"y": 1004,
+							"width": 358,
+							"height": 69
+						}
+					},
+					{
+						"id": "p43",
+						"kind": "control",
+						"role": "button",
+						"value": "Other…Write your own answer",
+						"box": {
+							"x": 16,
+							"y": 1083,
+							"width": 358,
+							"height": 68
+						}
+					}
+				],
+				"absent": [],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 92,
+							"y": 248,
+							"width": 16,
+							"height": 16
+						},
+						"points": [
+							0,
+							49,
+							9,
+							49,
+							19,
+							49,
+							28,
+							49,
+							38,
+							49,
+							47,
+							49,
+							57,
+							49,
+							66,
+							49,
+							76,
+							49,
+							85,
+							49,
+							95,
+							49,
+							66,
+							13,
+							73,
+							20,
+							80,
+							27,
+							87,
+							33,
+							93,
+							40,
+							100,
+							47,
+							99,
+							53,
+							92,
+							60,
+							86,
+							67,
+							79,
+							73,
+							72,
+							80,
+							65,
+							87
+						],
+						"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2 8h11M9 4l4 4-4 4\"/></svg>",
+						"by": "SessionQueueSenderPhone"
+					},
+					{
+						"id": "pi2",
+						"box": {
+							"x": 187,
+							"y": 248,
+							"width": 16,
+							"height": 16
+						},
+						"points": [
+							0,
+							49,
+							9,
+							49,
+							19,
+							49,
+							28,
+							49,
+							38,
+							49,
+							47,
+							49,
+							57,
+							49,
+							66,
+							49,
+							76,
+							49,
+							85,
+							49,
+							95,
+							49,
+							66,
+							13,
+							73,
+							20,
+							80,
+							27,
+							87,
+							33,
+							93,
+							40,
+							100,
+							47,
+							99,
+							53,
+							92,
+							60,
+							86,
+							67,
+							79,
+							73,
+							72,
+							80,
+							65,
+							87
+						],
+						"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2 8h11M9 4l4 4-4 4\"/></svg>",
+						"by": "SessionQueueSenderPhone"
+					},
+					{
+						"id": "pi3",
+						"box": {
+							"x": 283,
+							"y": 248,
+							"width": 16,
+							"height": 16
+						},
+						"points": [
+							0,
+							49,
+							9,
+							49,
+							19,
+							49,
+							28,
+							49,
+							38,
+							49,
+							47,
+							49,
+							57,
+							49,
+							66,
+							49,
+							76,
+							49,
+							85,
+							49,
+							95,
+							49,
+							66,
+							13,
+							73,
+							20,
+							80,
+							27,
+							87,
+							33,
+							93,
+							40,
+							100,
+							47,
+							99,
+							53,
+							92,
+							60,
+							86,
+							67,
+							79,
+							73,
+							72,
+							80,
+							65,
+							87
+						],
+						"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2 8h11M9 4l4 4-4 4\"/></svg>",
+						"by": "SessionQueueSenderPhone"
+					}
+				],
+				"ground": {
+					"width": 390,
+					"height": 1500,
+					"background": [
+						241,
+						238,
+						222
+					],
+					"filled": true,
+					"palette": [
+						{
+							"rgb": [
+								241,
+								238,
+								222
+							],
+							"share": 0.612
+						},
+						{
+							"rgb": [
+								242,
+								245,
+								250
+							],
+							"share": 0.317
+						}
+					],
+					"frame": {
+						"sides": [
+							"top"
+						],
+						"colour": [
+							242,
+							245,
+							250
+						]
+					},
+					"content": {
+						"x": 4,
+						"y": 4,
+						"width": 382,
+						"height": 1147
+					},
+					"ink": 47562.8
+				},
+				"shares": [
+					{
+						"part": "Spec body",
+						"rows": [
+							"p3",
+							"p4"
+						]
+					},
+					{
+						"part": "Flow",
+						"rows": [
+							"p5",
+							"p6",
+							"p7",
+							"p8",
+							"p9"
+						]
+					},
+					{
+						"part": "Delivery rules",
+						"rows": [
+							"p10",
+							"p11",
+							"p12",
+							"p13",
+							"p14",
+							"p15",
+							"p16",
+							"p17",
+							"p18",
+							"p19",
+							"p20",
+							"p21",
+							"p22"
+						]
+					},
+					{
+						"part": "Cost",
+						"rows": [
+							"p23",
+							"p24"
+						]
+					},
+					{
+						"part": "Out of scope",
+						"rows": [
+							"p25",
+							"p26",
+							"p27"
+						]
+					},
+					{
+						"part": "Decision panel",
+						"rows": [
+							"p28",
+							"p29"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Spec body",
+			"box": {
+				"x": 210,
+				"y": 261,
+				"width": 530,
+				"height": 75
+			},
+			"rows": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 210,
+						"y": 261,
+						"width": 530,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "Notification service",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e199",
+					"box": {
+						"x": 210,
+						"y": 298,
+						"width": 530,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Sample spec. A session that needs a decision sends one push to the owner’s phone. The push carries an item id, never message text.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 1500,
+				"rows": [
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "Notification service",
+						"box": {
+							"x": 16,
+							"y": 98,
+							"width": 175,
+							"height": 19
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Sample spec. A session that needs a decision sends one push to the owner’s phone. The push carries an item id, never message text.",
+						"box": {
+							"x": 16,
+							"y": 127,
+							"width": 337,
+							"height": 57
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Flow",
+			"box": {
+				"x": 210,
+				"y": 355,
+				"width": 530,
+				"height": 70
+			},
+			"rows": [
+				{
+					"id": "e200",
+					"box": {
+						"x": 210,
+						"y": 355,
+						"width": 530,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Flow",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e202",
+					"box": {
+						"x": 210,
+						"y": 384,
+						"width": 106,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Session",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 41,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								8,
+								10,
+								8
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e205",
+					"box": {
+						"x": 351,
+						"y": 384,
+						"width": 106,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Queue",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 41,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								8,
+								10,
+								8
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 493,
+						"y": 384,
+						"width": 106,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Sender",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 41,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								8,
+								10,
+								8
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e211",
+					"box": {
+						"x": 634,
+						"y": 384,
+						"width": 106,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Phone",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 41,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								8,
+								10,
+								8
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e203",
+					"box": {
+						"x": 323,
+						"y": 398,
+						"width": 21,
+						"height": 13
+					},
+					"points": [
+						0,
+						49,
+						7,
+						49,
+						14,
+						49,
+						21,
+						49,
+						28,
+						49,
+						35,
+						49,
+						42,
+						49,
+						49,
+						49,
+						56,
+						49,
+						63,
+						49,
+						71,
+						49,
+						78,
+						49,
+						85,
+						49,
+						92,
+						49,
+						70,
+						23,
+						75,
+						27,
+						81,
+						32,
+						86,
+						36,
+						92,
+						41,
+						97,
+						45,
+						100,
+						50,
+						95,
+						55,
+						89,
+						59,
+						84,
+						64,
+						78,
+						68,
+						73,
+						73,
+						67,
+						77
+					],
+					"mark": "<svg width=\"20\" height=\"12\" viewBox=\"0 0 20 12\"><path d=\"M0 6H17M12 1L18 6L12 11\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/></svg>"
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 465,
+						"y": 398,
+						"width": 20,
+						"height": 13
+					},
+					"points": [
+						0,
+						49,
+						7,
+						49,
+						14,
+						49,
+						21,
+						49,
+						28,
+						49,
+						35,
+						49,
+						42,
+						49,
+						49,
+						49,
+						56,
+						49,
+						63,
+						49,
+						71,
+						49,
+						78,
+						49,
+						85,
+						49,
+						92,
+						49,
+						70,
+						23,
+						75,
+						27,
+						81,
+						32,
+						86,
+						36,
+						92,
+						41,
+						97,
+						45,
+						100,
+						50,
+						95,
+						55,
+						89,
+						59,
+						84,
+						64,
+						78,
+						68,
+						73,
+						73,
+						67,
+						77
+					],
+					"mark": "<svg width=\"20\" height=\"12\" viewBox=\"0 0 20 12\"><path d=\"M0 6H17M12 1L18 6L12 11\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/></svg>"
+				},
+				{
+					"id": "e209",
+					"box": {
+						"x": 606,
+						"y": 398,
+						"width": 21,
+						"height": 13
+					},
+					"points": [
+						0,
+						49,
+						7,
+						49,
+						14,
+						49,
+						21,
+						49,
+						28,
+						49,
+						35,
+						49,
+						42,
+						49,
+						49,
+						49,
+						56,
+						49,
+						63,
+						49,
+						71,
+						49,
+						78,
+						49,
+						85,
+						49,
+						92,
+						49,
+						70,
+						23,
+						75,
+						27,
+						81,
+						32,
+						86,
+						36,
+						92,
+						41,
+						97,
+						45,
+						100,
+						50,
+						95,
+						55,
+						89,
+						59,
+						84,
+						64,
+						78,
+						68,
+						73,
+						73,
+						67,
+						77
+					],
+					"mark": "<svg width=\"20\" height=\"12\" viewBox=\"0 0 20 12\"><path d=\"M0 6H17M12 1L18 6L12 11\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/></svg>"
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 1500,
+				"rows": [
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "Flow",
+						"box": {
+							"x": 16,
+							"y": 206,
+							"width": 42,
+							"height": 19
+						}
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Session",
+						"box": {
+							"x": 24,
+							"y": 247,
+							"width": 56,
+							"height": 15
+						}
+					},
+					{
+						"id": "p7",
+						"kind": "text",
+						"value": "Queue",
+						"box": {
+							"x": 124,
+							"y": 247,
+							"width": 47,
+							"height": 15
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "Sender",
+						"box": {
+							"x": 217,
+							"y": 247,
+							"width": 52,
+							"height": 15
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Phone",
+						"box": {
+							"x": 315,
+							"y": 247,
+							"width": 46,
+							"height": 15
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Delivery rules",
+			"box": {
+				"x": 210,
+				"y": 444,
+				"width": 530,
+				"height": 181
+			},
+			"rows": [
+				{
+					"id": "e212",
+					"box": {
+						"x": 210,
+						"y": 444,
+						"width": 530,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Delivery rules",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e215",
+					"box": {
+						"x": 223,
+						"y": 483,
+						"width": 137,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Case",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e217",
+					"box": {
+						"x": 379,
+						"y": 483,
+						"width": 219,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Behaviour",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e219",
+					"box": {
+						"x": 618,
+						"y": 483,
+						"width": 109,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Retry",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e221",
+					"box": {
+						"x": 223,
+						"y": 519,
+						"width": 137,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "New question",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e223",
+					"box": {
+						"x": 379,
+						"y": 519,
+						"width": 219,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "One push per open question",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e225",
+					"box": {
+						"x": 618,
+						"y": 519,
+						"width": 109,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "3 tries",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e227",
+					"box": {
+						"x": 223,
+						"y": 557,
+						"width": 137,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Answered",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e229",
+					"box": {
+						"x": 379,
+						"y": 557,
+						"width": 219,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Pending push is cancelled",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e231",
+					"box": {
+						"x": 618,
+						"y": 557,
+						"width": 109,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "None",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e233",
+					"box": {
+						"x": 223,
+						"y": 595,
+						"width": 137,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Phone offline",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e235",
+					"box": {
+						"x": 379,
+						"y": 595,
+						"width": 219,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Held by the platform for 24h",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e237",
+					"box": {
+						"x": 618,
+						"y": 595,
+						"width": 109,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Platform",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e213",
+					"box": {
+						"x": 210,
+						"y": 473,
+						"width": 530,
+						"height": 152
+					},
+					"rows": [
+						"e215",
+						"e217",
+						"e219",
+						"e221",
+						"e223",
+						"e225",
+						"e227",
+						"e229",
+						"e231",
+						"e233",
+						"e235",
+						"e237"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 1500,
+				"rows": [
+					{
+						"id": "p10",
+						"kind": "text",
+						"value": "Delivery rules",
+						"box": {
+							"x": 16,
+							"y": 298,
+							"width": 125,
+							"height": 19
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "Case",
+						"box": {
+							"x": 29,
+							"y": 337,
+							"width": 35,
+							"height": 15
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "Behaviour",
+						"box": {
+							"x": 136,
+							"y": 337,
+							"width": 74,
+							"height": 15
+						}
+					},
+					{
+						"id": "p13",
+						"kind": "text",
+						"value": "Retry",
+						"box": {
+							"x": 289,
+							"y": 337,
+							"width": 40,
+							"height": 15
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "New question",
+						"box": {
+							"x": 29,
+							"y": 387,
+							"width": 89,
+							"height": 15
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "One push per open question",
+						"box": {
+							"x": 136,
+							"y": 377,
+							"width": 124,
+							"height": 34
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "3 tries",
+						"box": {
+							"x": 288,
+							"y": 387,
+							"width": 42,
+							"height": 15
+						}
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Answered",
+						"box": {
+							"x": 29,
+							"y": 445,
+							"width": 64,
+							"height": 15
+						}
+					},
+					{
+						"id": "p18",
+						"kind": "text",
+						"value": "Pending push is cancelled",
+						"box": {
+							"x": 136,
+							"y": 436,
+							"width": 102,
+							"height": 34
+						}
+					},
+					{
+						"id": "p19",
+						"kind": "text",
+						"value": "None",
+						"box": {
+							"x": 288,
+							"y": 445,
+							"width": 34,
+							"height": 15
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Phone offline",
+						"box": {
+							"x": 29,
+							"y": 504,
+							"width": 85,
+							"height": 15
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "Held by the platform for 24h",
+						"box": {
+							"x": 136,
+							"y": 494,
+							"width": 135,
+							"height": 34
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Platform",
+						"box": {
+							"x": 288,
+							"y": 504,
+							"width": 55,
+							"height": 15
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Cost",
+			"box": {
+				"x": 210,
+				"y": 644,
+				"width": 530,
+				"height": 48
+			},
+			"rows": [
+				{
+					"id": "e238",
+					"box": {
+						"x": 210,
+						"y": 644,
+						"width": 530,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Cost",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e239",
+					"box": {
+						"x": 210,
+						"y": 672,
+						"width": 530,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Runs within the free tier at the expected volume of under 200 pushes a day.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "main-3.png",
+			"phone": {
+				"width": 390,
+				"height": 1500,
+				"rows": [
+					{
+						"id": "p23",
+						"kind": "text",
+						"value": "Cost",
+						"box": {
+							"x": 16,
+							"y": 562,
+							"width": 40,
+							"height": 19
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Runs within the free tier at the expected volume of under 200 pushes a day.",
+						"box": {
+							"x": 16,
+							"y": 591,
+							"width": 340,
+							"height": 37
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Out of scope",
+			"box": {
+				"x": 210,
+				"y": 711,
+				"width": 530,
+				"height": 67
+			},
+			"rows": [
+				{
+					"id": "e240",
+					"box": {
+						"x": 210,
+						"y": 711,
+						"width": 530,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Out of scope",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e242",
+					"box": {
+						"x": 230,
+						"y": 739,
+						"width": 510,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Email and SMS",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e243",
+					"box": {
+						"x": 230,
+						"y": 758,
+						"width": 510,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Quiet hours",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "main-4.png",
+			"phone": {
+				"width": 390,
+				"height": 1500,
+				"rows": [
+					{
+						"id": "p25",
+						"kind": "text",
+						"value": "Out of scope",
+						"box": {
+							"x": 16,
+							"y": 650,
+							"width": 114,
+							"height": 19
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "text",
+						"value": "Email and SMS",
+						"box": {
+							"x": 36,
+							"y": 679,
+							"width": 104,
+							"height": 16
+						}
+					},
+					{
+						"id": "p27",
+						"kind": "text",
+						"value": "Quiet hours",
+						"box": {
+							"x": 36,
+							"y": 707,
+							"width": 82,
+							"height": 16
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Decision panel",
+			"box": {
+				"x": 789,
+				"y": 238,
+				"width": 466,
+				"height": 409
+			},
+			"rows": [
+				{
+					"id": "e245",
+					"box": {
+						"x": 810,
+						"y": 261,
+						"width": 424,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Your decision",
+					"look": {
+						"struck": false,
+						"size": 16,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 16,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e246",
+					"box": {
+						"x": 810,
+						"y": 288,
+						"width": 424,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Approve this spec before the build starts?",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e248",
+					"box": {
+						"x": 825,
+						"y": 336,
+						"width": 219,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Approve and start the build",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e249",
+					"box": {
+						"x": 1053,
+						"y": 338,
+						"width": 109,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 107,
+							"height": 20,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(94,69,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e250",
+					"box": {
+						"x": 825,
+						"y": 361,
+						"width": 394,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Merges the spec, then the build session starts",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e252",
+					"box": {
+						"x": 825,
+						"y": 414,
+						"width": 199,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Approve without Android",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e253",
+					"box": {
+						"x": 825,
+						"y": 438,
+						"width": 394,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "iOS ships first; Android becomes a later task",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e255",
+					"box": {
+						"x": 825,
+						"y": 491,
+						"width": 127,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Ask for changes",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e256",
+					"box": {
+						"x": 825,
+						"y": 515,
+						"width": 394,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "The session revises the spec and asks again",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e258",
+					"box": {
+						"x": 825,
+						"y": 568,
+						"width": 59,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Other…",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e259",
+					"box": {
+						"x": 825,
+						"y": 592,
+						"width": 394,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Write your own answer",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e244",
+					"box": {
+						"x": 789,
+						"y": 238,
+						"width": 466,
+						"height": 409
+					},
+					"rows": [
+						"e245",
+						"e246",
+						"e248",
+						"e249",
+						"e250",
+						"e252",
+						"e253",
+						"e255",
+						"e256",
+						"e258",
+						"e259"
+					]
+				},
+				{
+					"id": "e247",
+					"box": {
+						"x": 810,
+						"y": 323,
+						"width": 424,
+						"height": 69
+					},
+					"rows": [
+						"e248",
+						"e249",
+						"e250"
+					]
+				},
+				{
+					"id": "e251",
+					"box": {
+						"x": 810,
+						"y": 401,
+						"width": 424,
+						"height": 68
+					},
+					"rows": [
+						"e252",
+						"e253"
+					]
+				},
+				{
+					"id": "e254",
+					"box": {
+						"x": 810,
+						"y": 478,
+						"width": 424,
+						"height": 68
+					},
+					"rows": [
+						"e255",
+						"e256"
+					]
+				},
+				{
+					"id": "e257",
+					"box": {
+						"x": 810,
+						"y": 555,
+						"width": 424,
+						"height": 69
+					},
+					"rows": [
+						"e258",
+						"e259"
+					]
+				}
+			],
+			"style": {
+				"id": "e244",
+				"width": 466,
+				"height": 408,
+				"background": "rgb(252,242,212)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(205,198,162)"
+				},
+				"radius": 10,
+				"padding": [
+					22,
+					20,
+					22,
+					20
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(236,223,180)",
+					"token": "--hx-color-chip-rec"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(94,69,0)",
+					"token": "--hx-color-chip-rec-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-5.png",
+			"phone": {
+				"width": 390,
+				"height": 1500,
+				"rows": [
+					{
+						"id": "p28",
+						"kind": "text",
+						"value": "Your decision",
+						"box": {
+							"x": 16,
+							"y": 768,
+							"width": 121,
+							"height": 19
+						}
+					},
+					{
+						"id": "p29",
+						"kind": "text",
+						"value": "Approve this spec before the build starts?",
+						"box": {
+							"x": 16,
+							"y": 797,
+							"width": 293,
+							"height": 16
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Decision option",
+			"box": {
+				"x": 810,
+				"y": 323,
+				"width": 424,
+				"height": 301
+			},
+			"rows": [
+				{
+					"id": "e248",
+					"box": {
+						"x": 825,
+						"y": 336,
+						"width": 219,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Approve and start the build",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e249",
+					"box": {
+						"x": 1053,
+						"y": 338,
+						"width": 109,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 107,
+							"height": 20,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(94,69,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e250",
+					"box": {
+						"x": 825,
+						"y": 361,
+						"width": 394,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Merges the spec, then the build session starts",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e252",
+					"box": {
+						"x": 825,
+						"y": 414,
+						"width": 199,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Approve without Android",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e253",
+					"box": {
+						"x": 825,
+						"y": 438,
+						"width": 394,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "iOS ships first; Android becomes a later task",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e255",
+					"box": {
+						"x": 825,
+						"y": 491,
+						"width": 127,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Ask for changes",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e256",
+					"box": {
+						"x": 825,
+						"y": 515,
+						"width": 394,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "The session revises the spec and asks again",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e258",
+					"box": {
+						"x": 825,
+						"y": 568,
+						"width": 59,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Other…",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e259",
+					"box": {
+						"x": 825,
+						"y": 592,
+						"width": 394,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Write your own answer",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e247",
+					"box": {
+						"x": 810,
+						"y": 323,
+						"width": 424,
+						"height": 69
+					},
+					"rows": [
+						"e248",
+						"e249",
+						"e250"
+					]
+				},
+				{
+					"id": "e251",
+					"box": {
+						"x": 810,
+						"y": 401,
+						"width": 424,
+						"height": 68
+					},
+					"rows": [
+						"e252",
+						"e253"
+					]
+				},
+				{
+					"id": "e254",
+					"box": {
+						"x": 810,
+						"y": 478,
+						"width": 424,
+						"height": 68
+					},
+					"rows": [
+						"e255",
+						"e256"
+					]
+				},
+				{
+					"id": "e257",
+					"box": {
+						"x": 810,
+						"y": 555,
+						"width": 424,
+						"height": 69
+					},
+					"rows": [
+						"e258",
+						"e259"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(236,223,180)",
+					"token": "--hx-color-chip-rec"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(94,69,0)",
+					"token": "--hx-color-chip-rec-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "main-6.png",
+			"phone": {
+				"width": 390,
+				"height": 1500,
+				"rows": [],
+				"absent": []
+			}
+		},
+		{
+			"part": "Dialog frame",
+			"box": {
+				"x": 160,
+				"y": 134,
+				"width": 1120,
+				"height": 692
+			},
+			"rows": [
+				{
+					"id": "e193",
+					"box": {
+						"x": 185,
+						"y": 151,
+						"width": 257,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "Spec review",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e194",
+					"box": {
+						"x": 185,
+						"y": 179,
+						"width": 257,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Notes app · notification-service.md · PR 12",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e195",
+					"box": {
+						"x": 1223,
+						"y": 158,
+						"width": 32,
+						"height": 33
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						},
+						"style": {
+							"width": 32,
+							"height": 32,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"shell": {
+				"name": "dialog-body",
+				"box": {
+					"x": 160,
+					"y": 215,
+					"width": 1120,
+					"height": 611
+				},
+				"from": "plan"
+			},
+			"surfaces": [
+				{
+					"id": "e190",
+					"box": {
+						"x": 160,
+						"y": 134,
+						"width": 1120,
+						"height": 692
+					},
+					"rows": [
+						"e193",
+						"e194",
+						"e195"
+					]
+				}
+			],
+			"style": {
+				"id": "e190",
+				"width": 1120,
+				"height": 691,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 12
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				}
+			],
+			"picture": "layout-1.png"
+		},
+		{
+			"part": "Page header",
+			"box": {
+				"x": 161,
+				"y": 135,
+				"width": 1118,
+				"height": 80
+			},
+			"rows": [
+				{
+					"id": "e193",
+					"box": {
+						"x": 185,
+						"y": 151,
+						"width": 257,
+						"height": 27
+					},
+					"kind": "text",
+					"value": "Spec review",
+					"look": {
+						"struck": false,
+						"size": 18,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 18,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e194",
+					"box": {
+						"x": 185,
+						"y": 179,
+						"width": 257,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Notes app · notification-service.md · PR 12",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e195",
+					"box": {
+						"x": 1223,
+						"y": 158,
+						"width": 32,
+						"height": 33
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						},
+						"style": {
+							"width": 32,
+							"height": 32,
+							"background": "rgb(250,252,254)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(207,214,224)"
+							},
+							"radius": 8,
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 960
+			},
+			"style": {
+				"id": "e191",
+				"width": 1118,
+				"height": 78,
+				"border": {
+					"bottom": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					16,
+					24,
+					16,
+					24
+				],
+				"background": "rgb(242,245,250)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				}
+			],
+			"picture": "layout-2.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 185,
+				"y": 238,
+				"width": 580,
+				"height": 563
+			},
+			"rows": [
+				{
+					"id": "e198",
+					"box": {
+						"x": 210,
+						"y": 261,
+						"width": 530,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "Notification service",
+					"look": {
+						"struck": false,
+						"size": 20,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 20,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e199",
+					"box": {
+						"x": 210,
+						"y": 298,
+						"width": 530,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "Sample spec. A session that needs a decision sends one push to the owner’s phone. The push carries an item id, never message text.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e200",
+					"box": {
+						"x": 210,
+						"y": 355,
+						"width": 530,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Flow",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e202",
+					"box": {
+						"x": 210,
+						"y": 384,
+						"width": 106,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Session",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 41,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								8,
+								10,
+								8
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e205",
+					"box": {
+						"x": 351,
+						"y": 384,
+						"width": 106,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Queue",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 41,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								8,
+								10,
+								8
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e208",
+					"box": {
+						"x": 493,
+						"y": 384,
+						"width": 106,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Sender",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 41,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								8,
+								10,
+								8
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e211",
+					"box": {
+						"x": 634,
+						"y": 384,
+						"width": 106,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Phone",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 106,
+							"height": 41,
+							"background": "rgb(241,238,222)",
+							"border": {
+								"width": 1,
+								"line": "solid",
+								"colour": "rgb(201,196,172)"
+							},
+							"radius": 8,
+							"padding": [
+								10,
+								8,
+								10,
+								8
+							],
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e212",
+					"box": {
+						"x": 210,
+						"y": 444,
+						"width": 530,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Delivery rules",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e215",
+					"box": {
+						"x": 223,
+						"y": 483,
+						"width": 137,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Case",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e217",
+					"box": {
+						"x": 379,
+						"y": 483,
+						"width": 219,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Behaviour",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e219",
+					"box": {
+						"x": 618,
+						"y": 483,
+						"width": 109,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Retry",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e221",
+					"box": {
+						"x": 223,
+						"y": 519,
+						"width": 137,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "New question",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e223",
+					"box": {
+						"x": 379,
+						"y": 519,
+						"width": 219,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "One push per open question",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e225",
+					"box": {
+						"x": 618,
+						"y": 519,
+						"width": 109,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "3 tries",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e227",
+					"box": {
+						"x": 223,
+						"y": 557,
+						"width": 137,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Answered",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e229",
+					"box": {
+						"x": 379,
+						"y": 557,
+						"width": 219,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Pending push is cancelled",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e231",
+					"box": {
+						"x": 618,
+						"y": 557,
+						"width": 109,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "None",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e233",
+					"box": {
+						"x": 223,
+						"y": 595,
+						"width": 137,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Phone offline",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e235",
+					"box": {
+						"x": 379,
+						"y": 595,
+						"width": 219,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Held by the platform for 24h",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e237",
+					"box": {
+						"x": 618,
+						"y": 595,
+						"width": 109,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Platform",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e238",
+					"box": {
+						"x": 210,
+						"y": 644,
+						"width": 530,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Cost",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e239",
+					"box": {
+						"x": 210,
+						"y": 672,
+						"width": 530,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Runs within the free tier at the expected volume of under 200 pushes a day.",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e240",
+					"box": {
+						"x": 210,
+						"y": 711,
+						"width": 530,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Out of scope",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e242",
+					"box": {
+						"x": 230,
+						"y": 739,
+						"width": 510,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Email and SMS",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e243",
+					"box": {
+						"x": 230,
+						"y": 758,
+						"width": 510,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Quiet hours",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e203",
+					"box": {
+						"x": 323,
+						"y": 398,
+						"width": 21,
+						"height": 13
+					},
+					"points": [
+						0,
+						49,
+						7,
+						49,
+						14,
+						49,
+						21,
+						49,
+						28,
+						49,
+						35,
+						49,
+						42,
+						49,
+						49,
+						49,
+						56,
+						49,
+						63,
+						49,
+						71,
+						49,
+						78,
+						49,
+						85,
+						49,
+						92,
+						49,
+						70,
+						23,
+						75,
+						27,
+						81,
+						32,
+						86,
+						36,
+						92,
+						41,
+						97,
+						45,
+						100,
+						50,
+						95,
+						55,
+						89,
+						59,
+						84,
+						64,
+						78,
+						68,
+						73,
+						73,
+						67,
+						77
+					],
+					"mark": "<svg width=\"20\" height=\"12\" viewBox=\"0 0 20 12\"><path d=\"M0 6H17M12 1L18 6L12 11\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/></svg>",
+					"by": "Session Queue Sender Phone"
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 465,
+						"y": 398,
+						"width": 20,
+						"height": 13
+					},
+					"points": [
+						0,
+						49,
+						7,
+						49,
+						14,
+						49,
+						21,
+						49,
+						28,
+						49,
+						35,
+						49,
+						42,
+						49,
+						49,
+						49,
+						56,
+						49,
+						63,
+						49,
+						71,
+						49,
+						78,
+						49,
+						85,
+						49,
+						92,
+						49,
+						70,
+						23,
+						75,
+						27,
+						81,
+						32,
+						86,
+						36,
+						92,
+						41,
+						97,
+						45,
+						100,
+						50,
+						95,
+						55,
+						89,
+						59,
+						84,
+						64,
+						78,
+						68,
+						73,
+						73,
+						67,
+						77
+					],
+					"mark": "<svg width=\"20\" height=\"12\" viewBox=\"0 0 20 12\"><path d=\"M0 6H17M12 1L18 6L12 11\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/></svg>",
+					"by": "Session Queue Sender Phone"
+				},
+				{
+					"id": "e209",
+					"box": {
+						"x": 606,
+						"y": 398,
+						"width": 21,
+						"height": 13
+					},
+					"points": [
+						0,
+						49,
+						7,
+						49,
+						14,
+						49,
+						21,
+						49,
+						28,
+						49,
+						35,
+						49,
+						42,
+						49,
+						49,
+						49,
+						56,
+						49,
+						63,
+						49,
+						71,
+						49,
+						78,
+						49,
+						85,
+						49,
+						92,
+						49,
+						70,
+						23,
+						75,
+						27,
+						81,
+						32,
+						86,
+						36,
+						92,
+						41,
+						97,
+						45,
+						100,
+						50,
+						95,
+						55,
+						89,
+						59,
+						84,
+						64,
+						78,
+						68,
+						73,
+						73,
+						67,
+						77
+					],
+					"mark": "<svg width=\"20\" height=\"12\" viewBox=\"0 0 20 12\"><path d=\"M0 6H17M12 1L18 6L12 11\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/></svg>",
+					"by": "Session Queue Sender Phone"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e197",
+					"box": {
+						"x": 185,
+						"y": 238,
+						"width": 580,
+						"height": 563
+					},
+					"rows": [
+						"e198",
+						"e199",
+						"e200",
+						"e202",
+						"e205",
+						"e208",
+						"e211",
+						"e212",
+						"e215",
+						"e217",
+						"e219",
+						"e221",
+						"e223",
+						"e225",
+						"e227",
+						"e229",
+						"e231",
+						"e233",
+						"e235",
+						"e237",
+						"e238",
+						"e239",
+						"e240",
+						"e242",
+						"e243"
+					]
+				},
+				{
+					"id": "e213",
+					"box": {
+						"x": 210,
+						"y": 473,
+						"width": 530,
+						"height": 152
+					},
+					"rows": [
+						"e215",
+						"e217",
+						"e219",
+						"e221",
+						"e223",
+						"e225",
+						"e227",
+						"e229",
+						"e231",
+						"e233",
+						"e235",
+						"e237"
+					]
+				}
+			],
+			"style": {
+				"id": "e197",
+				"width": 580,
+				"height": 562,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10,
+				"padding": [
+					22,
+					24,
+					22,
+					24
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "Decision question card",
+			"box": {
+				"x": 789,
+				"y": 238,
+				"width": 466,
+				"height": 409
+			},
+			"rows": [
+				{
+					"id": "e245",
+					"box": {
+						"x": 810,
+						"y": 261,
+						"width": 424,
+						"height": 24
+					},
+					"kind": "text",
+					"value": "Your decision",
+					"look": {
+						"struck": false,
+						"size": 16,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 16,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e246",
+					"box": {
+						"x": 810,
+						"y": 288,
+						"width": 424,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Approve this spec before the build starts?",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e248",
+					"box": {
+						"x": 825,
+						"y": 336,
+						"width": 219,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Approve and start the build",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e249",
+					"box": {
+						"x": 1053,
+						"y": 338,
+						"width": 109,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						],
+						"style": {
+							"width": 107,
+							"height": 20,
+							"background": "rgb(236,223,180)",
+							"radius": "pill",
+							"padding": [
+								2,
+								8,
+								2,
+								8
+							],
+							"colour": "rgb(94,69,0)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e250",
+					"box": {
+						"x": 825,
+						"y": 361,
+						"width": 394,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Merges the spec, then the build session starts",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e252",
+					"box": {
+						"x": 825,
+						"y": 414,
+						"width": 199,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Approve without Android",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e253",
+					"box": {
+						"x": 825,
+						"y": 438,
+						"width": 394,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "iOS ships first; Android becomes a later task",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e255",
+					"box": {
+						"x": 825,
+						"y": 491,
+						"width": 127,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Ask for changes",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e256",
+					"box": {
+						"x": 825,
+						"y": 515,
+						"width": 394,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "The session revises the spec and asks again",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e258",
+					"box": {
+						"x": 825,
+						"y": 568,
+						"width": 59,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Other…",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e259",
+					"box": {
+						"x": 825,
+						"y": 592,
+						"width": 394,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Write your own answer",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e244",
+					"box": {
+						"x": 789,
+						"y": 238,
+						"width": 466,
+						"height": 409
+					},
+					"rows": [
+						"e245",
+						"e246",
+						"e248",
+						"e249",
+						"e250",
+						"e252",
+						"e253",
+						"e255",
+						"e256",
+						"e258",
+						"e259"
+					]
+				},
+				{
+					"id": "e247",
+					"box": {
+						"x": 810,
+						"y": 323,
+						"width": 424,
+						"height": 69
+					},
+					"rows": [
+						"e248",
+						"e249",
+						"e250"
+					]
+				},
+				{
+					"id": "e251",
+					"box": {
+						"x": 810,
+						"y": 401,
+						"width": 424,
+						"height": 68
+					},
+					"rows": [
+						"e252",
+						"e253"
+					]
+				},
+				{
+					"id": "e254",
+					"box": {
+						"x": 810,
+						"y": 478,
+						"width": 424,
+						"height": 68
+					},
+					"rows": [
+						"e255",
+						"e256"
+					]
+				},
+				{
+					"id": "e257",
+					"box": {
+						"x": 810,
+						"y": 555,
+						"width": 424,
+						"height": 69
+					},
+					"rows": [
+						"e258",
+						"e259"
+					]
+				}
+			],
+			"style": {
+				"id": "e244",
+				"width": 466,
+				"height": 408,
+				"background": "rgb(252,242,212)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(205,198,162)"
+				},
+				"radius": 10,
+				"padding": [
+					22,
+					20,
+					22,
+					20
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(241,233,207)",
+					"token": "--hx-color-primary-soft",
+					"replacement": "rgb(252,242,212)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(214,196,138)",
+					"token": "--hx-color-ask-line",
+					"replacement": "rgb(205,198,162)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(236,223,180)",
+					"token": "--hx-color-chip-rec"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(94,69,0)",
+					"token": "--hx-color-chip-rec-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Section heading",
+			"box": {
+				"x": 210,
+				"y": 355,
+				"width": 530,
+				"height": 22
+			},
+			"rows": [
+				{
+					"id": "e200",
+					"box": {
+						"x": 210,
+						"y": 355,
+						"width": 530,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Flow",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e200",
+				"colour": "rgb(26,35,48)",
+				"fontSize": 14,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Flow step chip",
+			"box": {
+				"x": 210,
+				"y": 384,
+				"width": 106,
+				"height": 41
+			},
+			"rows": [
+				{
+					"id": "e202",
+					"box": {
+						"x": 210,
+						"y": 384,
+						"width": 106,
+						"height": 41
+					},
+					"kind": "text",
+					"value": "Session",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e202",
+				"width": 106,
+				"height": 41,
+				"background": "rgb(241,238,222)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(201,196,172)"
+				},
+				"radius": 8,
+				"padding": [
+					10,
+					8,
+					10,
+					8
+				],
+				"colour": "rgb(26,35,48)",
+				"fontSize": 13,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,238,223)",
+					"token": "--hx-color-ask",
+					"replacement": "rgb(241,238,222)"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Rules table",
+			"box": {
+				"x": 210,
+				"y": 473,
+				"width": 530,
+				"height": 152
+			},
+			"rows": [
+				{
+					"id": "e215",
+					"box": {
+						"x": 223,
+						"y": 483,
+						"width": 137,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Case",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e217",
+					"box": {
+						"x": 379,
+						"y": 483,
+						"width": 219,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Behaviour",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e219",
+					"box": {
+						"x": 618,
+						"y": 483,
+						"width": 109,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Retry",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 12,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e221",
+					"box": {
+						"x": 223,
+						"y": 519,
+						"width": 137,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "New question",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e223",
+					"box": {
+						"x": 379,
+						"y": 519,
+						"width": 219,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "One push per open question",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e225",
+					"box": {
+						"x": 618,
+						"y": 519,
+						"width": 109,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "3 tries",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e227",
+					"box": {
+						"x": 223,
+						"y": 557,
+						"width": 137,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Answered",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e229",
+					"box": {
+						"x": 379,
+						"y": 557,
+						"width": 219,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Pending push is cancelled",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e231",
+					"box": {
+						"x": 618,
+						"y": 557,
+						"width": 109,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "None",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e233",
+					"box": {
+						"x": 223,
+						"y": 595,
+						"width": 137,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Phone offline",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e235",
+					"box": {
+						"x": 379,
+						"y": 595,
+						"width": 219,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Held by the platform for 24h",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e237",
+					"box": {
+						"x": 618,
+						"y": 595,
+						"width": 109,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Platform",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e213",
+					"box": {
+						"x": 210,
+						"y": 473,
+						"width": 530,
+						"height": 152
+					},
+					"rows": [
+						"e215",
+						"e217",
+						"e219",
+						"e221",
+						"e223",
+						"e225",
+						"e227",
+						"e229",
+						"e231",
+						"e233",
+						"e235",
+						"e237"
+					]
+				}
+			],
+			"style": {
+				"id": "e213",
+				"width": 530,
+				"height": 151,
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(201,196,172)"
+				},
+				"radius": 8,
+				"background": "rgb(250,252,254)"
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(217,213,196)",
+					"token": "--hx-color-option-line",
+					"replacement": "rgb(201,196,172)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Exclusion list",
+			"box": {
+				"x": 210,
+				"y": 739,
+				"width": 530,
+				"height": 39
+			},
+			"rows": [
+				{
+					"id": "e242",
+					"box": {
+						"x": 230,
+						"y": 739,
+						"width": 510,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Email and SMS",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				},
+				{
+					"id": "e243",
+					"box": {
+						"x": 230,
+						"y": 758,
+						"width": 510,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Quiet hours",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Exclusion list row",
+			"box": {
+				"x": 230,
+				"y": 739,
+				"width": 510,
+				"height": 20
+			},
+			"rows": [
+				{
+					"id": "e242",
+					"box": {
+						"x": 230,
+						"y": 739,
+						"width": 510,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Email and SMS",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e242",
+				"colour": "rgb(51,65,79)",
+				"fontSize": 13,
+				"fontWeight": 400
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Decision answer button",
+			"box": {
+				"x": 810,
+				"y": 401,
+				"width": 424,
+				"height": 68
+			},
+			"rows": [
+				{
+					"id": "e252",
+					"box": {
+						"x": 825,
+						"y": 414,
+						"width": 199,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Approve without Android",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(26,35,48)",
+							"fontSize": 14,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e253",
+					"box": {
+						"x": 825,
+						"y": 438,
+						"width": 394,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "iOS ships first; Android becomes a later task",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(86,96,106)",
+							"fontSize": 12,
+							"fontWeight": 400
+						}
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e251",
+					"box": {
+						"x": 810,
+						"y": 401,
+						"width": 424,
+						"height": 68
+					},
+					"rows": [
+						"e252",
+						"e253"
+					]
+				}
+			],
+			"style": {
+				"id": "e251",
+				"width": 424,
+				"height": 67,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"padding": [
+					12,
+					14,
+					12,
+					14
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(111,118,131)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				}
+			],
+			"picture": "shared-7.png"
+		},
+		{
+			"part": "Recommended tag",
+			"box": {
+				"x": 1053,
+				"y": 338,
+				"width": 109,
+				"height": 21
+			},
+			"rows": [
+				{
+					"id": "e249",
+					"box": {
+						"x": 1053,
+						"y": 338,
+						"width": 109,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Recommended",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-chip-rec"
+						]
+					}
+				}
+			],
+			"style": {
+				"id": "e249",
+				"width": 107,
+				"height": 20,
+				"background": "rgb(236,223,180)",
+				"radius": "pill",
+				"padding": [
+					2,
+					8,
+					2,
+					8
+				],
+				"colour": "rgb(94,69,0)",
+				"fontSize": 11,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(236,223,180)",
+					"token": "--hx-color-chip-rec"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(94,69,0)",
+					"token": "--hx-color-chip-rec-text"
+				}
+			],
+			"picture": "shared-8.png"
+		},
+		{
+			"part": "Close icon button",
+			"box": {
+				"x": 1223,
+				"y": 158,
+				"width": 32,
+				"height": 33
+			},
+			"rows": [
+				{
+					"id": "e195",
+					"box": {
+						"x": 1223,
+						"y": 158,
+						"width": 32,
+						"height": 33
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Close",
+					"look": {
+						"border": "solid",
+						"fill": "none",
+						"shape": {
+							"width": 32,
+							"height": 32
+						}
+					}
+				}
+			],
+			"style": {
+				"id": "e195",
+				"width": 32,
+				"height": 32,
+				"background": "rgb(250,252,254)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 8,
+				"colour": "rgb(26,35,48)",
+				"fontSize": 20,
+				"fontWeight": 400
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(250,252,254)",
+					"token": "--hx-color-surface-card"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(207,214,224)",
+					"token": "--hx-color-surface-card-line"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(26,35,48)",
+					"token": "--hx-color-text-dialog"
+				}
+			],
+			"picture": "shared-9.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Spec review dialog controller",
+			"description": "Owns the dialog open and close state, the selected decision option, and the free-text answer draft for the spec review.",
+			"usedBy": [
+				"Decision panel",
+				"Spec review dialog"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Spec document source",
+			"description": "Loads the notification-service spec and its PR context pinned to the exact PR commit so the displayed spec cannot drift from the reviewed revision.",
+			"usedBy": [
+				"Spec body",
+				"Flow",
+				"Delivery rules",
+				"Cost",
+				"Out of scope"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Spec section parser",
+			"description": "Pure helper that splits the spec document into its summary, flow steps, delivery rule rows, cost note and out-of-scope items.",
+			"usedBy": [
+				"Spec body",
+				"Flow",
+				"Delivery rules",
+				"Cost",
+				"Out of scope"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Spec decision action",
+			"description": "Submits the reviewer's decision for the open spec (approve, approve without Android, ask for changes, or a written answer) to the session's ask.",
+			"usedBy": [
+				"Decision panel"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Spec approval reader",
+			"description": "Reads approval records and selects the latest approval that exactly binds the reviewed spec revision, so the panel knows whether it is already approved.",
+			"usedBy": [
+				"Decision panel"
+			],
+			"status": "changes"
+		},
+		{
+			"name": "Browser API request helper",
+			"description": "Same-origin request helper for the hub API, used to read the spec and send the decision with the existing session cookie.",
+			"usedBy": [
+				"Spec document source",
+				"Spec decision action"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Page-scoped service context",
+			"description": "Provides and retrieves the page's API, session and project services through Svelte context for the dialog and its sections.",
+			"usedBy": [
+				"Spec review dialog"
+			],
+			"status": "exists"
+		}
+	],
+	"read": {
+		"blob": "fc4005f3dd2fe0f4afc79fd52dacf651d0ef9f56",
+		"viewport": {
+			"width": 1440,
+			"height": 960
+		},
+		"elements": 259,
+		"scheme": "body-document-order"
+	},
+	"pageName": "HubViewSpecDialog",
+	"viewport": {
+		"width": 1440,
+		"height": 960
+	}
+}
