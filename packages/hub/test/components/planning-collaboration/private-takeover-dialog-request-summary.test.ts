@@ -11,6 +11,27 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('PrivateTakeoverDialogRequestSummary shows its design', () => {
-	const { body } = render(PrivateTakeoverDialogRequestSummary, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const { body } = render(PrivateTakeoverDialogRequestSummary, {
+		props: {
+			site: 'for openai.com on daniel-primary-mbp',
+			title: 'Rotate OpenAI key',
+			detail: 'Password for Personal account'
+		}
+	});
+	expect(visibleText(body)).toBe(
+		'for openai.com on daniel-primary-mbp Rotate OpenAI key Password for Personal account'
+	);
+});
+
+test('PrivateTakeoverDialogRequestSummary shows other request values', () => {
+	const { body } = render(PrivateTakeoverDialogRequestSummary, {
+		props: {
+			site: 'for example.com on work-laptop',
+			title: 'Approve deploy',
+			detail: 'Password for Work account'
+		}
+	});
+	expect(visibleText(body)).toBe(
+		'for example.com on work-laptop Approve deploy Password for Work account'
+	);
 });
