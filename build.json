@@ -3386,7 +3386,16 @@
         "task": "build-b2rms16n7j-open-chat-button",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-b2rms16n7j-open-chat-button for hub.component.shared-primitives-open-chat-button at 4b5ac5cbce79f825efb94f5b05bd970a6b7ef439",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.038549227083333366
+          }
+        ],
         "module": "hub.component.shared-primitives-open-chat-button",
         "registered": "4b5ac5cbce79f825efb94f5b05bd970a6b7ef439",
         "scaffold": "atomic"
