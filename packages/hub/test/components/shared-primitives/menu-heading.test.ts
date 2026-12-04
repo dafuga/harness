@@ -10,7 +10,10 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('MenuHeading shows its design', () => {
-	const { body } = render(MenuHeading, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('MenuHeading shows the title it is given', () => {
+	const first = render(MenuHeading, { props: { title: 'Menu' } });
+	expect(visibleText(first.body)).toBe('Menu');
+
+	const second = render(MenuHeading, { props: { title: 'Account menu' } });
+	expect(visibleText(second.body)).toBe('Account menu');
 });
