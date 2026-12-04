@@ -5,6 +5,24 @@ import type { StyleSource } from './buildPartStyles.types';
 
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
 const kept = (facts: StyleFacts) => (Object.keys(facts).length ? facts : undefined);
+const hasDashed = (border?: StyleFacts['border']) =>
+	Boolean(
+		border &&
+		('line' in border
+			? border.line === 'dashed'
+			: Object.values(border).some((edge) => edge?.line === 'dashed'))
+	);
+
+/** The nearest painted surface behind a part's crop root, when the root itself is transparent. */
+function inheritedBackground(root: string, { looks, tree, gone }: StyleSource): string | undefined {
+	const start = tree.byId.get(root)?.parent;
+	for (let at = start ? tree.byId.get(start) : undefined; at; at = tree.byId.get(at.parent)) {
+		if (gone.has(at.id)) return undefined;
+		const background = looks.get(at.id)?.style?.background;
+		if (background) return background;
+	}
+	return undefined;
+}
 
 /** The box facts of a style: what a painted element draws around its content. */
 function boxOf({ width, height, background, border, radius, padding }: StyleFacts): StyleFacts {
@@ -49,6 +67,15 @@ function rowStyle(id: string, source: StyleSource): StyleFacts | undefined {
 	return kept({ ...chipBox(id, source), ...textOf(looks.get(id)?.style) });
 }
 
+/** The crop root's own style, taking its nearest painted ancestor surface when a solid box is transparent. */
+function cropRootStyle(root: string | undefined, source: StyleSource) {
+	const own = root === undefined ? undefined : source.looks.get(root)?.style;
+	if (!root || !own) return undefined;
+	const needsSurface = own.width !== undefined && !own.background && !hasDashed(own.border);
+	const background = needsSurface ? inheritedBackground(root, source) : undefined;
+	return { id: root, ...own, ...(background ? { background } : {}) };
+}
+
 /**
  * Pure: one part's rows with the style facts of the approved artboard. A part cropped at one
  * element gets that element's style as its own; a part cropped at several, or at none, has no
@@ -61,12 +88,12 @@ export function partStyles<Part extends PartRows>(
 	source: StyleSource
 ): Part {
 	const [root] = roots.length === 1 ? roots : [];
-	const own = root === undefined ? undefined : source.looks.get(root)?.style;
-	const told = new Set(own ? [root] : []);
+	const style = cropRootStyle(root, source);
+	const told = new Set(style ? [style.id] : []);
 	const rows = part.rows.map((row) => {
-		const style = told.has(row.id) ? undefined : rowStyle(row.id, source);
+		const found = told.has(row.id) ? undefined : rowStyle(row.id, source);
 		told.add(row.id);
-		return style ? { ...row, look: { ...row.look, style } } : row;
+		return found ? { ...row, look: { ...row.look, style: found } } : row;
 	});
-	return { ...part, rows, ...(own ? { style: { id: root, ...own } } : {}) };
+	return { ...part, rows, ...(style ? { style } : {}) };
 }

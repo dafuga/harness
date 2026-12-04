@@ -2,7 +2,7 @@
 import { paint, rgbGap } from './pictureColour';
 import { contentFailures, sizeFailures } from './partPictureShape';
 import { pictureLimits as limits } from './pictureLimits';
-import type { PictureFacts, PictureMeasure, PictureSaid } from './partPicture.types';
+import type { PictureFacts, PictureMeasure, PictureSaid, Rgb } from './partPicture.types';
 import type { RowFailure } from './partTester.types';
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
@@ -142,4 +142,17 @@ export function pictureFailures(measure: PictureMeasure, row: string, viewport: 
 	return said.map(
 		([expected, seen]): RowFailure => ({ row, check: 'picture', viewport, expected, seen })
 	);
+}
+
+/** Pure: a part that must paint its own fill cannot pass when the page colour shows through. */
+export function standaloneBackgroundFailure(
+	design: PictureFacts,
+	seen: Rgb,
+	row: string,
+	viewport: string
+): RowFailure[] {
+	if (rgbGap(design.background, seen) <= limits.sameColour) return [];
+	const expected = `background ${paint(design.background)} behind the content, ${asDrawn}`;
+	const found = `no background of its own: ${paint(seen)} shows from behind the part`;
+	return [{ row, check: 'picture', viewport, expected, seen: found }];
 }

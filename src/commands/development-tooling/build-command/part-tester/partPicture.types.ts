@@ -147,6 +147,10 @@ export interface DesignProof {
 	board?: { html: string; viewport: { width: number; height: number } };
 	/** A layout with a slot inside it: that slot in its own box, left out of the comparison. */
 	mask?: DesignBox;
+	/** The standalone example screenshot on the real app background, before backdrop override. */
+	example?: string;
+	/** True when the part must paint its own surface rather than showing the page behind it. */
+	mustFill?: boolean;
 }
 
 /** What the browser is asked for beside a look: the built part alone, with the same room. */

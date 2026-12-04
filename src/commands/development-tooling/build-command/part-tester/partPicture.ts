@@ -3,13 +3,20 @@ import { readdir, readFile, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import type { DesignBox, PartRows } from '../buildPartRows.types';
 import { designDrift } from './partPictureBoard';
-import { pictureFailures } from './partPictureChecks';
+import { pictureFailures, standaloneBackgroundFailure } from './partPictureChecks';
 import { comparePictures } from './pictureDifference';
 import { ownPicture } from './pictureFacts';
-import { outsideColour } from './pictureFrame';
+import { backgroundColour, outsideColour } from './pictureFrame';
 import { maskSlot, shellOf } from './partShell';
 import { pngPixels } from './pngPixels';
-import type { CropCut, DesignProof, PartPicture, Picture, ProofShot } from './partPicture.types';
+import type {
+	CropCut,
+	DesignProof,
+	PartPicture,
+	Picture,
+	PictureMeasure,
+	ProofShot
+} from './partPicture.types';
 import type { PartJudgeInput, PartPage, PartReport, RowFailure } from './partTester.types';
 
 const check = 'picture' as const;
@@ -80,6 +87,10 @@ export function boxInCrop(
 	return { ...(fits ? told : middle), width: box.width, height: box.height };
 }
 
+/** True when the part must paint its own background rather than showing the page behind it. */
+const needsOwnFill = ({ layout, rows }: PartJudgeInput) =>
+	Boolean(layout ?? rows.style?.background);
+
 /**
  * The design crop of the part, read before the part is rendered: its pixels, where the part
  * lies in it and the colour around the part. A part the build fixed no picture for, or whose
@@ -87,10 +98,11 @@ export function boxInCrop(
  * rows that say nothing of pictures goes unjudged when no crop lies beside them.
  */
 export async function readDesignProof(
-	{ picture: asked, rows, out, stem, layout }: PartJudgeInput,
+	input: PartJudgeInput,
 	report: PartReport,
 	viewport: string
 ): Promise<DesignProof | undefined> {
+	const { picture: asked, rows, out, stem, layout } = input;
 	if (!asked) return undefined;
 	const name = basename(asked.crop);
 	const fail = (row: string, why: string) =>
@@ -116,14 +128,9 @@ export async function readDesignProof(
 		// A layout with a slot: its own region is pictured, and a slot inside it is left out.
 		const { own, mask } = shellOf({ rows, layout }) ?? {};
 		const proof = {
-			crop: asked.crop,
-			picture: part,
-			room,
-			shot,
-			whole: !rows.box,
-			own,
-			mask,
-			board: rows.board
+			...{ crop: asked.crop, picture: part, room, shot, whole: !rows.box, own, mask },
+			board: rows.board,
+			mustFill: needsOwnFill(input)
 		};
 		return { ...proof, ...(place ? { place } : {}), ...(backdrop ? { backdrop } : {}) };
 	} catch (error) {
@@ -162,6 +169,21 @@ async function keepBuilt(shot: string, { width, height }: Picture): Promise<stri
 	return sized;
 }
 
+/** Check a standalone part's own background on the real page before the backdrop override. */
+async function standaloneFill(
+	proof: DesignProof,
+	design: PictureMeasure['design'],
+	row: string,
+	viewport: string
+): Promise<RowFailure[]> {
+	if (!proof.mustFill || !proof.example || proof.whole) return [];
+	const raw = await readFile(proof.example).catch(() => undefined);
+	if (!raw) return [];
+	const shot = pngPixels(raw);
+	const box = proof.own ?? { x: 0, y: 0, width: shot.width, height: shot.height };
+	return standaloneBackgroundFailure(design, backgroundColour({ ...shot, box }), row, viewport);
+}
+
 /**
  * The picture proof: the built part, pictured alone on the colour its crop shows around it and
  * with the same room, against the design crop. The measurements of both go into the report and
@@ -190,5 +212,7 @@ export async function judgePicture(
 		? [ownPicture(proof.picture), ownPicture(built)]
 		: maskSlot(proof.mask, [proof.picture, built]);
 	report.picture = { crop: proof.crop, built: sized, ...comparePictures(wanted, seen) };
-	return pictureFailures(report.picture, row.row, viewport);
+	const failures = pictureFailures(report.picture, row.row, viewport);
+	if (failures.some((failure) => failure.expected.startsWith('background '))) return failures;
+	return [...failures, ...(await standaloneFill(proof, report.picture.design, row.row, viewport))];
 }

@@ -205,7 +205,10 @@ function looker(
 		const seen = { html: document, viewport, rows: rows.rows, values, shot, whole, loose };
 		const look = { ...seen, proof, layouts };
 		const sight = await page.look(look);
-		if (draw.proof && proof) draw.proof.seen = sight.pictured;
+		if (draw.proof && proof) {
+			draw.proof.seen = sight.pictured;
+			draw.proof.example = shot;
+		}
 		return sight;
 	};
 }
