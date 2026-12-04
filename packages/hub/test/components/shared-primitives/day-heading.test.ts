@@ -11,6 +11,9 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('DayHeading shows its design', () => {
-	const { body } = render(DayHeading, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const today = render(DayHeading, { props: { text: 'TODAY' } });
+	expect(visibleText(today.body)).toBe('TODAY');
+
+	const monday = render(DayHeading, { props: { text: 'MON 23 NOV' } });
+	expect(visibleText(monday.body)).toBe('MON 23 NOV');
 });
