@@ -1,0 +1,37 @@
+{
+	"part": "Agent avatar",
+	"kind": "component",
+	"target": "packages/hub/src/components/shared-primitives/AgentAvatar.svelte",
+	"verdict": "fail",
+	"rows": 1,
+	"failures": [
+		{
+			"row": "shared-5.png",
+			"check": "picture",
+			"viewport": "1440x960",
+			"expected": "the design crop shared-5.png as this computer renders the plan's saved artboard at 1440x960; when it is not, that is a plan/host defect the worker cannot fix: re-plan the page on this computer",
+			"seen": "the design crop does not match how this computer renders the design (fonts differ?): the crop has text and icons as heavy as in the design crop: 35.2 pixels of full contrast against the background (within 15%); rendered here: 42.1 pixels: 20% heavier (bolder, larger or darker)"
+		}
+	],
+	"notes": [],
+	"screenshots": [
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/shared-5.example-1440x960.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/shared-5.swap-1440x960.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/shared-5.built-44x44.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/shared-5.design-44x45.png"
+	],
+	"advisory": {
+		"design": {
+			"x": 269,
+			"y": 173,
+			"width": 36,
+			"height": 37
+		},
+		"built": {
+			"x": 0,
+			"y": 0,
+			"width": 36,
+			"height": 36
+		}
+	}
+}

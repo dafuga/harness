@@ -1,0 +1,41 @@
+{
+	"part": "Roster footnote",
+	"kind": "section",
+	"target": "packages/hub/src/components/planning-collaboration/HubAgentsRosterFootnote.svelte",
+	"verdict": "fail",
+	"rows": 1,
+	"failures": [
+		{
+			"row": "main-3.png",
+			"check": "picture",
+			"viewport": "1440x960",
+			"expected": "the design crop main-3.png as this computer renders the plan's saved artboard at 1440x960; when it is not, that is a plan/host defect the worker cannot fix: re-plan the page on this computer",
+			"seen": "the design crop does not match how this computer renders the design (fonts differ?): the crop has rgb(115,124,131) (grey) over 7% of the part, as in the design crop; rendered here: that colour over 0% of the built part; the built part is mostly rgb(242,239,227) (light yellow)"
+		}
+	],
+	"notes": [
+		"At 390x844 the 0 rows of the approved phone artboard were judged; 1 desktop elements it leaves out must not be shown there."
+	],
+	"screenshots": [
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/main-3.example-1440x960.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/main-3.example-390x844.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/main-3.phone-390x844.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/main-3.swap-1440x960.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/main-3.built-1164x24.png",
+		"/home/harness/.local/state/tracker/managed/6e93cf59e2e3228f3ffcef931aa26fdedefebfaa120a9eb4dbd067ac9d903e53/worktree/.cache/harness/part-tester/HubAgentsPage/run-Ps60jJ/main-3.design-1164x24.png"
+	],
+	"advisory": {
+		"design": {
+			"x": 252,
+			"y": 452,
+			"width": 1156,
+			"height": 16
+		},
+		"built": {
+			"x": 0,
+			"y": 0,
+			"width": 1156,
+			"height": 16
+		}
+	}
+}
