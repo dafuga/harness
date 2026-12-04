@@ -593,7 +593,7 @@
 				"name": "queueCheckRequest.supersede",
 				"type": "string",
 				"required": false,
-				"description": "Optional request ID to replace atomically on admission."
+				"description": "Request ID to replace atomically on admission. Defaults to no supersession."
 			},
 			{
 				"name": "waitForCheck.queue",
@@ -617,7 +617,7 @@
 				"name": "waitForCheck.id",
 				"type": "string",
 				"required": false,
-				"description": "Request ID to wait for. Omit it to serve the queue until cancellation."
+				"description": "Request ID to wait for. Defaults to serving the queue until cancellation."
 			},
 			{
 				"name": "runFluoraLandingCheck.cwd",
@@ -1911,7 +1911,7 @@
 						"name": "queueCheckRequest.supersede",
 						"type": "string",
 						"required": false,
-						"description": "Optional request ID to replace atomically on admission."
+						"description": "Request ID to replace atomically on admission. Defaults to no supersession."
 					}
 				],
 				"outputs": [
@@ -1955,7 +1955,7 @@
 						"name": "waitForCheck.id",
 						"type": "string",
 						"required": false,
-						"description": "Request ID to wait for. Omit it to serve the queue until cancellation."
+						"description": "Request ID to wait for. Defaults to serving the queue until cancellation."
 					}
 				],
 				"outputs": [
