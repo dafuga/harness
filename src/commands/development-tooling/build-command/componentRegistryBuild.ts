@@ -10,12 +10,18 @@ export type ListedRun = Pick<TaskRun, 'receipt' | 'build' | 'plan' | 'ports'> & 
 	save(): Promise<void>;
 };
 
+/** What a change plan decided of a unit this checkout holds: keep it, edit it, or replace it. */
+const decided = new Set(['keep', 'edit', 'replace']);
+
 /**
- * A part the plan marked against the shared-component list. A change plan's own decision on an
- * existing unit stands, and so does the refusal of a shared layout the plan adapts.
+ * A part the plan marked against the shared-component list. A change plan's own decision on a
+ * unit of this checkout stands, and so does the refusal of a shared layout the plan adapts; a
+ * part it only calls new is the list's to answer, as it may exist on another branch.
  */
 const listed = (part: BuildPart) =>
-	part.registry && !part.action && !(part.kind === 'layout' && part.decision === 'adapt');
+	part.registry &&
+	!decided.has(part.action ?? '') &&
+	!(part.kind === 'layout' && part.decision === 'adapt');
 
 const claimOf = (run: ListedRun, part: BuildPart) => ({
 	...{ component: part.component, target: part.target, files: [part.target, part.test] },
