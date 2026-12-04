@@ -1,0 +1,53 @@
+{
+  "components": [
+    {
+      "name": "Detail section heading",
+      "description": "The Import and Services headings that title their read-only groups.",
+      "usedBy": [
+        "Import summary",
+        "Services"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Detail group frame",
+      "description": "The bordered surface around a group of label and value rows.",
+      "usedBy": [
+        "Import summary",
+        "Services"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Detail label and value row",
+      "description": "A read-only label paired with the broker, source, entry count, time left or service name.",
+      "usedBy": [
+        "Import summary",
+        "Services"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Face ID import button",
+      "description": "Primary action labelled Import with Face ID. Select a shared primary button for implementation; testing records a mock choice only.",
+      "usedBy": [
+        "Request actions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Deny button",
+      "description": "Destructive Deny action. Select a shared destructive button for implementation; testing records a mock choice only.",
+      "usedBy": [
+        "Request actions"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,52 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"VaultImportDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h1: Password import request\",\"svg\",\"h2: Import\",\"span: Broker\",\"span: Studio Mac\",\"span: Source\",\"span: Grok Bot\",\"span: Entries\",\"span: 1\",\"span: Time left\",\"span: 42s\",\"h2: Services\",\"span: Service name\",\"span: example.com\"],\"holdsWhole\":[]},{\"name\":\"Import summary\",\"description\":\"Import heading and the read-only Broker, Source, Entries and Time left rows.\",\"contains\":[\"h2: Import\",\"span: Broker\",\"span: Studio Mac\",\"span: Source\",\"span: Grok Bot\",\"span: Entries\",\"span: 1\",\"span: Time left\",\"span: 42s\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Services\",\"description\":\"Services heading with the read-only service name row.\",\"contains\":[\"h2: Services\",\"span: Service name\",\"span: example.com\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Request actions\",\"description\":\"Primary and destructive decision controls. The mock fixture simulates both actions.\",\"contains\":[\"button: Import with Face ID\",\"button: Deny\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Detail section heading\",\"description\":\"The Import and Services headings that title their read-only groups.\",\"contains\":[\"h2: Import\"],\"holdsWhole\":[\"h2\"]}]",
+    "images": [
+      "ac1132ccf922430b44e652e39f642e45b9f2b6d370240c157b4e60ccedb7ac90",
+      "ee793da7321c9b3d4ee135718a190727e62cc1ced75f160a8617ed9df5cc03de",
+      "ae4f04e56cb2943643d7a387ac14460f30c01efe0c421a3672b4762f96cc19d3",
+      "a470dd2037368b68ccf0a7e6d02fe17ce985f0322554cc2494ea0311b563beed",
+      "4464044c59e0c9b2a64ea4d81fe21f5dda886690ef8f78c7e1877355335f86cf"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "Codex outer subscription session",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.3784910357000001
+  },
+  "output": {
+    "items": [
+      {
+        "name": "VaultImportDialog",
+        "problem": "none",
+        "reason": "The whole approved desktop viewport shows the complete right-hand dialog and surrounding background."
+      },
+      {
+        "name": "Import summary",
+        "problem": "none",
+        "reason": "The Import heading and all four full rows are visible."
+      },
+      {
+        "name": "Services",
+        "problem": "none",
+        "reason": "The Services heading and the complete service row are visible."
+      },
+      {
+        "name": "Request actions",
+        "problem": "none",
+        "reason": "Both full buttons and their labels are visible."
+      },
+      {
+        "name": "Detail section heading",
+        "problem": "none",
+        "reason": "The intact Import heading is visible without the detail rows."
+      }
+    ]
+  },
+  "validation": "passed"
+}

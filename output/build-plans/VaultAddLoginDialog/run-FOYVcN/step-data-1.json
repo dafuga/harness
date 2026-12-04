@@ -1,0 +1,82 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/utils/networking-security/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts: Check PNG structure and bounded decompressed scanlines before exposing dimensions.\n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/git-source-history/hubHistory.ts: Read one page of source history and expose commit events with completeness metadata.\n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts: Explain the project access requested by a native device before approval.\n- packages/hub/src/services/networking-security/BrowserComputerService.ts: Owns the BrowserComputerService service workflow.\n- packages/hub/src/utils/development-tooling/hub-metadata/hubMetadataPaths.ts: Select committed text metadata paths for bundled reads.\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconnects as the same devi\n- packages/hub/src/utils/networking-security/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/utils/public-site/publishedDownload.ts: Check whether a same-origin public file is currently available with its expected media type.\n- packages/hub/src/utils/verification-evidence/hub-evidence-revision/hubEvidenceRevision.ts: Build evidence detail and judgment for an exact commit from pinned records and notes.\n- packages/hub/src/adapters/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1EmailStores.ts: Provide email proof, send-rate and verified-address storage methods.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubHttp.ts: Build uncached hub JSON responses and validate common query and body fields.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubArtifactCommit.ts: Report a creation commit only when bounded artifact history shows one complete introduction.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPngChunks.ts: Validate PNG headers, chunk checksums and ordering and collect compressed image data.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSize.ts: Summarize the sizes recorded in the source tree without reading file content.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubThreads.ts: Convert shared threads and comments into desktop display records.\n- packages/hub/src/routes/api/[...path]/hubRateLimit.ts: Count selected POST requests in a per-address, per-route one-minute database window.\n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cookie.\n- packages/hub/src/services/verification-evidence/hub-evidence-service/hub-attached-service/hubPinnedSource.ts: Build a source context pinned to an exact commit and recognize safe stored evidence paths.\n- packages/hub/src/utils/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cookie.\n- packages/hub/src/utils/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/utils/development-tooling/hubSource.ts: Resolve repository refs into a cache identity and read regular artifacts with verified content bindings.\n- packages/hub/src/utils/hub-catalog/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\nApproved primary design for VaultAddLoginDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|section||||640x800\ne2|e1|div||||640x80\ne3|e2|h1|||Add login|96x24\ne4|e2|button||Close||40x40\ne5|e4|svg||||16x16\ne7|e1|div||||640x480\ne8|e7|div||||584x240\ne9|e8|h2|||Login|584x16\ne10|e8|div||||584x208\ne11|e10|div|||Add a login for npm|544x40\ne12|e10|div||||544x48\ne13|e12|span|||Site|24x16\ne14|e12|span|||npmjs.com|80x16\ne15|e10|div||||544x48\ne16|e15|span|||Computer|64x16\ne17|e15|span|||Studio Mac|80x16\ne18|e10|div||||544x40\ne19|e18|span|||Time left|56x16\ne20|e18|span|||45s|56x24\ne21|e7|div||||584x160\ne22|e21|button|||Review with Face ID|584x48\nt21|e22|text|||Review with Face ID|584x48\ne23|e22|svg||||16x16\ne25|e21|button|||Add with Face ID|584x48\nt24|e25|text|||Add with Face ID|584x48\ne26|e25|svg||||16x16\ne28|e21|button|||Deny|584x48\nt27|e28|text|||Deny|584x48\ne29|e28|svg||||16x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Add login: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|header||||392x72\\ne2|e1|h1|||Add login|88x24\\ne3|e1|button||Close||48x48\\ne4|e3|svg||||24x24\\ne6|-|main||||392x688\\ne7|e6|section||||360x224\\ne8|e7|h2|||Login|328x16\\ne9|e7|p|||Add a login for npm|328x24\\ne10|e7|div||||328x48\\ne11|e10|span|||Site|24x24\\ne12|e10|span|||npmjs.com|80x24\\ne13|e7|div||||328x48\\ne14|e13|span|||Computer|72x24\\ne15|e13|span|||Studio Mac|80x24\\ne16|e7|div||||328x48\\ne17|e16|span|||Time left|64x24\\ne18|e16|span|||45s|48x24\\ne19|e6|div||||360x168\\ne20|e19|button|||Review with Face ID|360x48\\nt19|e20|text|||Review with Face ID|360x48\\ne21|e20|svg||||24x24\\ne23|e19|button|||Add with Face ID|360x48\\nt22|e23|text|||Add with Face ID|360x48\\ne24|e23|svg||||24x24\\ne26|e19|button|||Deny|360x48\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.4396729055833333
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Vault login request API",
+        "description": "Calls the hub endpoint that reads the pending login request for the signed-in account and sends the Face ID review, approve and deny results back.",
+        "usedBy": [
+          "Login details section",
+          "Review with Face ID button",
+          "Add with Face ID button",
+          "Deny button"
+        ],
+        "repoPath": "packages/hub/src/utils/browserApi.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Login request store",
+        "description": "Reactive store holding the pending login request snapshot (site, computer, expiry) and refreshing it while the dialog is open.",
+        "usedBy": [
+          "Login details section",
+          "Time left display"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Approval countdown controller",
+        "description": "Derives remaining seconds from the request expiry and disables approval actions when time runs out.",
+        "usedBy": [
+          "Time left display",
+          "Face ID action buttons"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Face ID approval actions",
+        "description": "Runs the review, add-with-Face-ID and deny mutations with pending and error states through the API client.",
+        "usedBy": [
+          "Review with Face ID button",
+          "Add with Face ID button",
+          "Deny button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Native login request explainer",
+        "description": "Explains the login a native device is requesting before approval, including the site and computer named in the request.",
+        "usedBy": [
+          "Login details section"
+        ],
+        "repoPath": "packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Add-login dialog open/close controller",
+        "description": "Tracks dialog open state and closes it from the Close button, after an approval, or after a denial.",
+        "usedBy": [
+          "Close button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

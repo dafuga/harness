@@ -1,0 +1,40 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Face ID review button\",\"description\":\"Full-width button with a pale amber fill, amber border and amber bold text 'Review with Face ID', with a face-scan icon before the label.\",\"contains\":[\"button: Review with Face ID\",\"svg\"],\"holdsWhole\":[\"button\"]},{\"name\":\"Face ID add button\",\"description\":\"Button with a white fill, thin grey border, dark bold text 'Add with Face ID', and a check-mark icon before the label.\",\"contains\":[\"button: Add with Face ID\",\"svg\"],\"holdsWhole\":[\"button\"]},{\"name\":\"Deny button\",\"description\":\"Button with a pale red fill, no visible border, dark red bold text 'Deny', and a ban-circle icon before the label.\",\"contains\":[\"button: Deny\",\"svg\"],\"holdsWhole\":[\"button\"]}]",
+    "images": [
+      "9e8dc66c4cf208335c914ebeb4f5e12418f00e37d536753205e17fbbda644e39",
+      "6964838a8ae8169af641fd30881a4afa6a0796e31b25fb71150168f10e54a03c",
+      "28e99286b265206625f1e56c0ae6c91bdd694432e71e4a7fcd6d089a2d751757"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.5185274644499999
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Face ID review button",
+        "problem": "none",
+        "reason": "Full button visible: amber fill, border, face-scan icon and 'Review with Face ID' label, with only a small margin around it."
+      },
+      {
+        "name": "Face ID add button",
+        "problem": "none",
+        "reason": "Full button visible: white fill, thin grey border, check-mark icon and 'Add with Face ID' label, nothing beside it."
+      },
+      {
+        "name": "Deny button",
+        "problem": "none",
+        "reason": "Full button visible: pale red fill, ban-circle icon and 'Deny' label, nothing beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

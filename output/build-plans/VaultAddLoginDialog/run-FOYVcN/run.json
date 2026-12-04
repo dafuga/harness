@@ -1,0 +1,1100 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "VaultAddLoginDialog",
+    "designRevision": "3d71a605622755b385380191585e42c52c68ab42",
+    "approvalItem": "bh1tqeq907",
+    "imageFolder": "output/build-plans/VaultAddLoginDialog/run-FOYVcN",
+    "pictures": [
+      {
+        "name": "VaultAddLoginDialog",
+        "file": "artboard-0.png",
+        "sha256": "2f7a8dca9ee6585da9ac029da533a308c32c2a422adc03ac434a168cfab58292",
+        "width": 1440,
+        "height": 800,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-0.png",
+        "sha256": "2a9d39ed31290a0f6fb9ed3e4a14eb959ecc75185ba46414e51e581ba72ea93b",
+        "width": 640,
+        "height": 800,
+        "x": 800,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "layout-1.png",
+        "sha256": "3969ec00f6a2ebf074ed935ff0e369a37cbf6af6c8f633f170fdbcf1ffdb7739",
+        "width": 639,
+        "height": 81,
+        "x": 801,
+        "y": 0
+      },
+      {
+        "name": "Login details",
+        "file": "main-0.png",
+        "sha256": "47cc8437474a897b1d2376e237b98dfbfd3d8927687435774f32570ba6f97c52",
+        "width": 549,
+        "height": 138,
+        "x": 846,
+        "y": 147
+      },
+      {
+        "name": "Time left",
+        "file": "main-1.png",
+        "sha256": "57ac75dd367d7376003592dd77799dda2ed38b0053803a8571226733370f6071",
+        "width": 549,
+        "height": 47,
+        "x": 846,
+        "y": 277
+      },
+      {
+        "name": "Face ID action buttons",
+        "file": "main-2.png",
+        "sha256": "24ebde184c534d968390b25b329dec79c34d74b8aa8948c21e33ba2881532b6e",
+        "width": 591,
+        "height": 170,
+        "x": 825,
+        "y": 361
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "47bc6a403125fc1c49c3a68cb792bbf517ac98c0bd29b300fd51d8d9945bc325",
+        "width": 591,
+        "height": 219,
+        "x": 825,
+        "y": 126
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-1.png",
+        "sha256": "65bb6aee5a320268d693c6ec52cfc97cd8362b6c7ad37b59697545c9927c2c7c",
+        "width": 591,
+        "height": 23,
+        "x": 825,
+        "y": 101
+      },
+      {
+        "name": "Detail list",
+        "file": "shared-2.png",
+        "sha256": "67615bda6fd3fc08c99d5bf53a1248995b885dcae1fad08b5a0fa9b57d0ed411",
+        "width": 549,
+        "height": 135,
+        "x": 846,
+        "y": 189
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-3.png",
+        "sha256": "670e452ff13a436c43233ac44f34675a8abc0337f71bada7e68a140eb1cc3fff",
+        "width": 549,
+        "height": 50,
+        "x": 846,
+        "y": 189
+      },
+      {
+        "name": "Countdown badge",
+        "file": "shared-4.png",
+        "sha256": "f7ddec5a847043b558ac6c6b39abdfd1b8df799a4f6dad733001f8a7c4f9cb65",
+        "width": 60,
+        "height": 33,
+        "x": 1335,
+        "y": 291
+      },
+      {
+        "name": "Close icon button",
+        "file": "shared-5.png",
+        "sha256": "64e6be341d91c8fc16395640f07d0d1d24c65c141783fe42fd121e6867aecb93",
+        "width": 44,
+        "height": 44,
+        "x": 1372,
+        "y": 16
+      },
+      {
+        "name": "Face ID review button",
+        "file": "shared-6.png",
+        "sha256": "32ed3e7e62b7f03ae2f1c751f943eec38b71064d1487d1854d22cd400315e57b",
+        "width": 591,
+        "height": 54,
+        "x": 825,
+        "y": 361
+      },
+      {
+        "name": "Face ID add button",
+        "file": "shared-7.png",
+        "sha256": "2b65f0098827b9c198bd14b354035615eca61f4966f7e1fca9de45b5db3d3614",
+        "width": 591,
+        "height": 54,
+        "x": 825,
+        "y": 419
+      },
+      {
+        "name": "Deny button",
+        "file": "shared-8.png",
+        "sha256": "1ef3ac88ef78be8754160ca0eeef6fc0c45ebb6c0def69f55e3208cd42fb74c1",
+        "width": 591,
+        "height": 54,
+        "x": 825,
+        "y": 477
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.4396729055833333
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.43844680058333324
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.7559837611666665
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.5687680169500001
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.5185274644499999
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.5183558724666669
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.5216169027666663
+        }
+      ],
+      "minutes": 3.761371723966666,
+      "costUsd": 0,
+      "artboard": "designs/vault-add-login-dialog/Desktop.html",
+      "artboardBlob": "54e1987b8aaf73b036d2ff00385b4c14f615864c"
+    },
+    "main": [
+      {
+        "name": "VaultAddLoginDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Login details",
+        "description": "Heading and summary rows showing the requested login title, the site (npmjs.com) and the computer (Studio Mac) from the pending request.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Time left",
+        "description": "Countdown row showing the remaining time before the login request expires (45s in the design).",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Face ID action buttons",
+        "description": "Group of three full-width approval buttons: Review with Face ID, Add with Face ID, and Deny, each with an icon.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "Bordered rounded box with a white fill and thin grey outline. It holds the title 'Add a login for npm' and the divided detail rows. Nothing sits outside its border.",
+        "usedBy": [
+          "Login details"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "Small, muted, uppercase text heading 'Login' placed above the card frame, outside its border.",
+        "usedBy": [
+          "Login details"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Detail list",
+        "description": "Vertical stack of label and value rows separated by thin divider lines, shown inside the card frame. It contains the Site, Computer and Time left rows.",
+        "usedBy": [
+          "Login details"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Label value pair",
+        "description": "One row with a muted grey label on the left and a bold dark value on the right, as in 'Site' and 'npmjs.com'. The Time left row uses the same label styling with a badge as its value.",
+        "usedBy": [
+          "Login details",
+          "Time left"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Countdown badge",
+        "description": "Small pill-shaped badge with a pale amber fill, thin amber border and bold amber text showing the remaining time '45s'.",
+        "usedBy": [
+          "Time left"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only button with a thin border and rounded corners that shows an X glyph. It sits in the top bar of the dialog.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Face ID review button",
+        "description": "Full-width button with a pale amber fill, amber border and amber bold text 'Review with Face ID', with a face-scan icon before the label.",
+        "usedBy": [
+          "Face ID action buttons"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Face ID add button",
+        "description": "Button with a white fill, thin grey border, dark bold text 'Add with Face ID', and a check-mark icon before the label.",
+        "usedBy": [
+          "Face ID action buttons"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Deny button",
+        "description": "Button with a pale red fill, no visible border, dark red bold text 'Deny', and a ban-circle icon before the label.",
+        "usedBy": [
+          "Face ID action buttons"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Vault login request API",
+        "description": "Calls the hub endpoint that reads the pending login request for the signed-in account and sends the Face ID review, approve and deny results back.",
+        "usedBy": [
+          "Login details section",
+          "Review with Face ID button",
+          "Add with Face ID button",
+          "Deny button"
+        ],
+        "repoPath": "packages/hub/src/utils/browserApi.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Login request store",
+        "description": "Reactive store holding the pending login request snapshot (site, computer, expiry) and refreshing it while the dialog is open.",
+        "usedBy": [
+          "Login details section",
+          "Time left display"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Approval countdown controller",
+        "description": "Derives remaining seconds from the request expiry and disables approval actions when time runs out.",
+        "usedBy": [
+          "Time left display",
+          "Face ID action buttons"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Face ID approval actions",
+        "description": "Runs the review, add-with-Face-ID and deny mutations with pending and error states through the API client.",
+        "usedBy": [
+          "Review with Face ID button",
+          "Add with Face ID button",
+          "Deny button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Native login request explainer",
+        "description": "Explains the login a native device is requesting before approval, including the site and computer named in the request.",
+        "usedBy": [
+          "Login details section"
+        ],
+        "repoPath": "packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Add-login dialog open/close controller",
+        "description": "Tracks dialog open state and closes it from the Close button, after an approval, or after a denial.",
+        "usedBy": [
+          "Close button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e1",
+        "rect": {
+          "x": 800,
+          "y": 0,
+          "width": 640,
+          "height": 800
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 800
+        },
+        "artboard": "designs/vault-add-login-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 800,
+          "y": 77,
+          "width": 640,
+          "height": 723
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 801,
+          "y": 0,
+          "width": 639,
+          "height": 77
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 800
+        },
+        "artboard": "designs/vault-add-login-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "VaultAddLoginDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole dialog panel is visible, with its header, login card, Face ID buttons and Deny button. The left side is plain backdrop, not another part.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2f7a8dca9ee6585da9ac029da533a308c32c2a422adc03ac434a168cfab58292",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e1"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e1.",
+        "sha256": "2a9d39ed31290a0f6fb9ed3e4a14eb959ecc75185ba46414e51e581ba72ea93b"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e2.",
+        "sha256": "3969ec00f6a2ebf074ed935ff0e369a37cbf6af6c8f633f170fdbcf1ffdb7739"
+      },
+      {
+        "name": "Login details",
+        "image": "main-0.png",
+        "elementIds": [
+          "e11",
+          "e12",
+          "e15"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the heading 'Add a login for npm' with the Site (npmjs.com) and Computer (Studio Mac) rows. The heading belongs to this part and nothing else intrudes.",
+        "model": "claude-haiku-5-5",
+        "sha256": "47cc8437474a897b1d2376e237b98dfbfd3d8927687435774f32570ba6f97c52",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Time left",
+        "image": "main-1.png",
+        "elementIds": [
+          "e18"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'Time left' label and the 45s pill with its divider above. Complete and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "57ac75dd367d7376003592dd77799dda2ed38b0053803a8571226733370f6071",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Face ID action buttons",
+        "image": "main-2.png",
+        "elementIds": [
+          "e22",
+          "e25",
+          "e28"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all three full-width buttons: Review with Face ID, Add with Face ID and Deny, each with its icon. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "24ebde184c534d968390b25b329dec79c34d74b8aa8948c21e33ba2881532b6e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e10"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The bordered rounded card is complete on all sides, holding the title and the Site, Computer and Time left rows. Nothing sits outside the border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "47bc6a403125fc1c49c3a68cb792bbf517ac98c0bd29b300fd51d8d9945bc325",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e9"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows only the uppercase heading LOGIN above the card, complete with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "65bb6aee5a320268d693c6ec52cfc97cd8362b6c7ad37b59697545c9927c2c7c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Detail list",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e12",
+          "e15",
+          "e18"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the Site, Computer and Time left rows with their dividers inside the card, with no clipping or extra parts.",
+        "model": "claude-haiku-5-5",
+        "sha256": "67615bda6fd3fc08c99d5bf53a1248995b885dcae1fad08b5a0fa9b57d0ed411",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e12"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one label and value row, Site with npmjs.com, with its divider; no other row or part is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "670e452ff13a436c43233ac44f34675a8abc0337f71bada7e68a140eb1cc3fff",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Countdown badge",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e20"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete pill-shaped amber badge reading 45s with its border, uncut.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f7ddec5a847043b558ac6c6b39abdfd1b8df799a4f6dad733001f8a7c4f9cb65",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Close icon button",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e4"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete bordered rounded-square button with the X glyph, uncut and with no neighbouring elements.",
+        "model": "claude-haiku-5-5",
+        "sha256": "64e6be341d91c8fc16395640f07d0d1d24c65c141783fe42fd121e6867aecb93",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Face ID review button",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e22"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full button visible: amber fill, border, face-scan icon and 'Review with Face ID' label, with only a small margin around it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "32ed3e7e62b7f03ae2f1c751f943eec38b71064d1487d1854d22cd400315e57b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Face ID add button",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e25"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full button visible: white fill, thin grey border, check-mark icon and 'Add with Face ID' label, nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2b65f0098827b9c198bd14b354035615eca61f4966f7e1fca9de45b5db3d3614",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Deny button",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e28"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full button visible: pale red fill, ban-circle icon and 'Deny' label, nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1ef3ac88ef78be8754160ca0eeef6fc0c45ebb6c0def69f55e3208cd42fb74c1",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 15,
+    "layout": 2,
+    "main": 4,
+    "shared": 9,
+    "behaviors": 6,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/VaultAddLoginDialog.json",
+    "artboards": [
+      {
+        "name": "Add login: desktop",
+        "path": "designs/vault-add-login-dialog/Desktop.html",
+        "blob": "54e1987b8aaf73b036d2ff00385b4c14f615864c"
+      },
+      {
+        "name": "Add login: phone",
+        "path": "designs/vault-add-login-dialog/Phone.html",
+        "blob": "91b02a5a8f816fc73da9fd664565bc7f8bd2d239"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Vault login request API",
+          "description": "Calls the hub endpoint that reads the pending login request for the signed-in account and sends the Face ID review, approve and deny results back.",
+          "usedBy": [
+            "Login details section",
+            "Review with Face ID button",
+            "Add with Face ID button",
+            "Deny button"
+          ],
+          "repoPath": "packages/hub/src/utils/browserApi.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Login request store",
+          "description": "Reactive store holding the pending login request snapshot (site, computer, expiry) and refreshing it while the dialog is open.",
+          "usedBy": [
+            "Login details section",
+            "Time left display"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Approval countdown controller",
+          "description": "Derives remaining seconds from the request expiry and disables approval actions when time runs out.",
+          "usedBy": [
+            "Time left display",
+            "Face ID action buttons"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Face ID approval actions",
+          "description": "Runs the review, add-with-Face-ID and deny mutations with pending and error states through the API client.",
+          "usedBy": [
+            "Review with Face ID button",
+            "Add with Face ID button",
+            "Deny button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Native login request explainer",
+          "description": "Explains the login a native device is requesting before approval, including the site and computer named in the request.",
+          "usedBy": [
+            "Login details section"
+          ],
+          "repoPath": "packages/hub/src/components/shared-primitives/native-approval/nativeScope.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Add-login dialog open/close controller",
+          "description": "Tracks dialog open state and closes it from the Close button, after an approval, or after a denial.",
+          "usedBy": [
+            "Close button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Login details",
+          "description": "Heading and summary rows showing the requested login title, the site (npmjs.com) and the computer (Studio Mac) from the pending request."
+        },
+        {
+          "name": "Time left",
+          "description": "Countdown row showing the remaining time before the login request expires (45s in the design)."
+        },
+        {
+          "name": "Face ID action buttons",
+          "description": "Group of three full-width approval buttons: Review with Face ID, Add with Face ID, and Deny, each with an icon."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "Bordered rounded box with a white fill and thin grey outline. It holds the title 'Add a login for npm' and the divided detail rows. Nothing sits outside its border.",
+          "usedBy": [
+            "Login details"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "Small, muted, uppercase text heading 'Login' placed above the card frame, outside its border.",
+          "usedBy": [
+            "Login details"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Detail list",
+          "description": "Vertical stack of label and value rows separated by thin divider lines, shown inside the card frame. It contains the Site, Computer and Time left rows.",
+          "usedBy": [
+            "Login details"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label value pair",
+          "description": "One row with a muted grey label on the left and a bold dark value on the right, as in 'Site' and 'npmjs.com'. The Time left row uses the same label styling with a badge as its value.",
+          "usedBy": [
+            "Login details",
+            "Time left"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Countdown badge",
+          "description": "Small pill-shaped badge with a pale amber fill, thin amber border and bold amber text showing the remaining time '45s'.",
+          "usedBy": [
+            "Time left"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Close icon button",
+          "description": "Icon-only button with a thin border and rounded corners that shows an X glyph. It sits in the top bar of the dialog.",
+          "usedBy": [
+            "VaultAddLoginDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Face ID review button",
+          "description": "Full-width button with a pale amber fill, amber border and amber bold text 'Review with Face ID', with a face-scan icon before the label.",
+          "usedBy": [
+            "Face ID action buttons"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Face ID add button",
+          "description": "Button with a white fill, thin grey border, dark bold text 'Add with Face ID', and a check-mark icon before the label.",
+          "usedBy": [
+            "Face ID action buttons"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Deny button",
+          "description": "Button with a pale red fill, no visible border, dark red bold text 'Deny', and a ban-circle icon before the label.",
+          "usedBy": [
+            "Face ID action buttons"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "VaultAddLoginDialog",
+      "file": "artboard-0.png",
+      "sha256": "2f7a8dca9ee6585da9ac029da533a308c32c2a422adc03ac434a168cfab58292",
+      "width": 1440,
+      "height": 800,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-0.png",
+      "sha256": "2a9d39ed31290a0f6fb9ed3e4a14eb959ecc75185ba46414e51e581ba72ea93b",
+      "width": 640,
+      "height": 800,
+      "x": 800,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "layout-1.png",
+      "sha256": "3969ec00f6a2ebf074ed935ff0e369a37cbf6af6c8f633f170fdbcf1ffdb7739",
+      "width": 639,
+      "height": 81,
+      "x": 801,
+      "y": 0
+    },
+    {
+      "name": "Login details",
+      "file": "main-0.png",
+      "sha256": "47cc8437474a897b1d2376e237b98dfbfd3d8927687435774f32570ba6f97c52",
+      "width": 549,
+      "height": 138,
+      "x": 846,
+      "y": 147
+    },
+    {
+      "name": "Time left",
+      "file": "main-1.png",
+      "sha256": "57ac75dd367d7376003592dd77799dda2ed38b0053803a8571226733370f6071",
+      "width": 549,
+      "height": 47,
+      "x": 846,
+      "y": 277
+    },
+    {
+      "name": "Face ID action buttons",
+      "file": "main-2.png",
+      "sha256": "24ebde184c534d968390b25b329dec79c34d74b8aa8948c21e33ba2881532b6e",
+      "width": 591,
+      "height": 170,
+      "x": 825,
+      "y": 361
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "47bc6a403125fc1c49c3a68cb792bbf517ac98c0bd29b300fd51d8d9945bc325",
+      "width": 591,
+      "height": 219,
+      "x": 825,
+      "y": 126
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-1.png",
+      "sha256": "65bb6aee5a320268d693c6ec52cfc97cd8362b6c7ad37b59697545c9927c2c7c",
+      "width": 591,
+      "height": 23,
+      "x": 825,
+      "y": 101
+    },
+    {
+      "name": "Detail list",
+      "file": "shared-2.png",
+      "sha256": "67615bda6fd3fc08c99d5bf53a1248995b885dcae1fad08b5a0fa9b57d0ed411",
+      "width": 549,
+      "height": 135,
+      "x": 846,
+      "y": 189
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-3.png",
+      "sha256": "670e452ff13a436c43233ac44f34675a8abc0337f71bada7e68a140eb1cc3fff",
+      "width": 549,
+      "height": 50,
+      "x": 846,
+      "y": 189
+    },
+    {
+      "name": "Countdown badge",
+      "file": "shared-4.png",
+      "sha256": "f7ddec5a847043b558ac6c6b39abdfd1b8df799a4f6dad733001f8a7c4f9cb65",
+      "width": 60,
+      "height": 33,
+      "x": 1335,
+      "y": 291
+    },
+    {
+      "name": "Close icon button",
+      "file": "shared-5.png",
+      "sha256": "64e6be341d91c8fc16395640f07d0d1d24c65c141783fe42fd121e6867aecb93",
+      "width": 44,
+      "height": 44,
+      "x": 1372,
+      "y": 16
+    },
+    {
+      "name": "Face ID review button",
+      "file": "shared-6.png",
+      "sha256": "32ed3e7e62b7f03ae2f1c751f943eec38b71064d1487d1854d22cd400315e57b",
+      "width": 591,
+      "height": 54,
+      "x": 825,
+      "y": 361
+    },
+    {
+      "name": "Face ID add button",
+      "file": "shared-7.png",
+      "sha256": "2b65f0098827b9c198bd14b354035615eca61f4966f7e1fca9de45b5db3d3614",
+      "width": 591,
+      "height": 54,
+      "x": 825,
+      "y": 419
+    },
+    {
+      "name": "Deny button",
+      "file": "shared-8.png",
+      "sha256": "1ef3ac88ef78be8754160ca0eeef6fc0c45ebb6c0def69f55e3208cd42fb74c1",
+      "width": 591,
+      "height": 54,
+      "x": 825,
+      "y": 477
+    }
+  ]
+}

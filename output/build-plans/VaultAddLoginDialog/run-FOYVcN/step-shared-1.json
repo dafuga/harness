@@ -1,0 +1,103 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for VaultAddLoginDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|section||||640x800\ne2|e1|div||||640x80\ne3|e2|h1|||Add login|96x24\ne4|e2|button||Close||40x40\ne5|e4|svg||||16x16\ne7|e1|div||||640x480\ne8|e7|div||||584x240\ne9|e8|h2|||Login|584x16\ne10|e8|div||||584x208\ne11|e10|div|||Add a login for npm|544x40\ne12|e10|div||||544x48\ne13|e12|span|||Site|24x16\ne14|e12|span|||npmjs.com|80x16\ne15|e10|div||||544x48\ne16|e15|span|||Computer|64x16\ne17|e15|span|||Studio Mac|80x16\ne18|e10|div||||544x40\ne19|e18|span|||Time left|56x16\ne20|e18|span|||45s|56x24\ne21|e7|div||||584x160\ne22|e21|button|||Review with Face ID|584x48\nt21|e22|text|||Review with Face ID|584x48\ne23|e22|svg||||16x16\ne25|e21|button|||Add with Face ID|584x48\nt24|e25|text|||Add with Face ID|584x48\ne26|e25|svg||||16x16\ne28|e21|button|||Deny|584x48\nt27|e28|text|||Deny|584x48\ne29|e28|svg||||16x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Add login: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|header||||392x72\\ne2|e1|h1|||Add login|88x24\\ne3|e1|button||Close||48x48\\ne4|e3|svg||||24x24\\ne6|-|main||||392x688\\ne7|e6|section||||360x224\\ne8|e7|h2|||Login|328x16\\ne9|e7|p|||Add a login for npm|328x24\\ne10|e7|div||||328x48\\ne11|e10|span|||Site|24x24\\ne12|e10|span|||npmjs.com|80x24\\ne13|e7|div||||328x48\\ne14|e13|span|||Computer|72x24\\ne15|e13|span|||Studio Mac|80x24\\ne16|e7|div||||328x48\\ne17|e16|span|||Time left|64x24\\ne18|e16|span|||45s|48x24\\ne19|e6|div||||360x168\\ne20|e19|button|||Review with Face ID|360x48\\nt19|e20|text|||Review with Face ID|360x48\\ne21|e20|svg||||24x24\\ne23|e19|button|||Add with Face ID|360x48\\nt22|e23|text|||Add with Face ID|360x48\\ne24|e23|svg||||24x24\\ne26|e19|button|||Deny|360x48\"}]\nPage sections [\"VaultAddLoginDialog\",\"Dialog frame\",\"Page header\",\"Login details\",\"Time left\",\"Face ID action buttons\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.7559837611666665
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Card frame",
+        "description": "Bordered rounded box with a white fill and thin grey outline. It holds the title 'Add a login for npm' and the divided detail rows. Nothing sits outside its border.",
+        "usedBy": [
+          "Login details"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Section heading",
+        "description": "Small, muted, uppercase text heading 'Login' placed above the card frame, outside its border.",
+        "usedBy": [
+          "Login details"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Detail list",
+        "description": "Vertical stack of label and value rows separated by thin divider lines, shown inside the card frame. It contains the Site, Computer and Time left rows.",
+        "usedBy": [
+          "Login details"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Label value pair",
+        "description": "One row with a muted grey label on the left and a bold dark value on the right, as in 'Site' and 'npmjs.com'. The Time left row uses the same label styling with a badge as its value.",
+        "usedBy": [
+          "Login details",
+          "Time left"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Countdown badge",
+        "description": "Small pill-shaped badge with a pale amber fill, thin amber border and bold amber text showing the remaining time '45s'.",
+        "usedBy": [
+          "Time left"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only button with a thin border and rounded corners that shows an X glyph. It sits in the top bar of the dialog.",
+        "usedBy": [
+          "VaultAddLoginDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Face ID review button",
+        "description": "Full-width button with a pale amber fill, amber border and amber bold text 'Review with Face ID', with a face-scan icon before the label.",
+        "usedBy": [
+          "Face ID action buttons"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Face ID add button",
+        "description": "Button with a white fill, thin grey border, dark bold text 'Add with Face ID', and a check-mark icon before the label.",
+        "usedBy": [
+          "Face ID action buttons"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Deny button",
+        "description": "Button with a pale red fill, no visible border, dark red bold text 'Deny', and a ban-circle icon before the label.",
+        "usedBy": [
+          "Face ID action buttons"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}
