@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x960">
+<title>Tasks: desktop</title>
+<style>
+:root {
+  color-scheme: light;
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-color-background: #f2efe3;
+  --hx-color-surface: #f2f5fa;
+  --hx-color-surface-raised: #e4e8ed;
+  --hx-color-control: #ffffff;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-supporting: #3b4650;
+  --hx-color-text-muted: #56606a;
+  --hx-color-border: #d2d6dc;
+  --hx-color-border-strong: #b2b8bf;
+  --hx-color-primary: #f3c33b;
+  --hx-color-primary-contrast: #0d1a26;
+  --hx-color-success: #0c6645;
+  --hx-color-warning: #f3ad41;
+  --hx-color-error: #ad434b;
+  --hx-color-info: #1b5a99;
+  --hx-color-on-error: #ffffff;
+  --hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+  --hx-color-primary-soft: #f3c33b38;
+  --hx-color-primary-line: #6e612f73;
+  --hx-color-error-soft: #f2545b1f;
+  --hx-color-error-line: #ad434b66;
+  --hx-color-success-soft: #34d3992e;
+  --hx-color-info-soft: #73b7ff29;
+  --hx-color-shadow-ring: color-mix(in srgb, var(--hx-color-text) 16%, transparent);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-background: #0d1a26;
+  --hx-color-surface: #101f2d;
+  --hx-color-surface-raised: #14273a;
+  --hx-color-control: #14273a;
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-supporting: #cbd5e1;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-border: #1f3144;
+  --hx-color-border-strong: #2c4259;
+  --hx-color-primary: #f3c33b;
+  --hx-color-primary-contrast: #0d1a26;
+  --hx-color-success: #34d399;
+  --hx-color-warning: #f3ad41;
+  --hx-color-error: #f2545b;
+  --hx-color-info: #73b7ff;
+  --hx-color-on-error: #0d1a26;
+  --hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+  --hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 26%, transparent);
+  --hx-color-primary-line: color-mix(in srgb, var(--hx-color-primary) 60%, transparent);
+  --hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 12%, transparent);
+  --hx-color-error-line: color-mix(in srgb, var(--hx-color-error) 35%, transparent);
+  --hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
+  --hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 12%, transparent);
+  --hx-color-shadow-ring: color-mix(in srgb, var(--hx-color-text) 16%, transparent);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 1440px;
+  height: 960px;
+  overflow: hidden;
+  background: var(--hx-color-background);
+  color: var(--hx-color-text);
+  font-family: var(--hx-font-family-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  position: relative;
+  width: 1440px;
+  height: 960px;
+  overflow: hidden;
+  background: var(--hx-color-background);
+}
+
+/* Sidebar */
+.side {
+  position: absolute;
+  left: 0; top: 0;
+  width: 220px; height: 898px;
+  background: var(--hx-color-surface);
+  border-right: 1px solid var(--hx-color-border);
+}
+.brand {
+  position: absolute;
+  left: 22px; top: 21px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mark {
+  width: 18px; height: 18px;
+  border-radius: 5px;
+  background: var(--hx-color-primary);
+  flex-shrink: 0;
+}
+.nav {
+  position: absolute;
+  left: 12px; top: 64px;
+  width: 196px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.nav-foot {
+  position: absolute;
+  left: 12px; top: 841px;
+  width: 196px;
+}
+.nitem {
+  position: relative;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px 0 13px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--hx-color-text-supporting);
+  white-space: nowrap;
+}
+.nitem.on {
+  background: var(--hx-color-selected);
+  color: var(--hx-color-text);
+}
+.nitem > span.lbl { display: inline-block; }
+.nbadge {
+  position: absolute;
+  right: 12px; top: 9px;
+  min-width: 20px; height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+.nb-red { background: var(--hx-color-error); color: var(--hx-color-on-error); }
+.nb-yel { background: var(--hx-color-primary); color: var(--hx-color-primary-contrast); }
+
+.ic {
+  width: 18px; height: 18px;
+  margin-right: 13px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Header */
+.top {
+  position: absolute;
+  left: 220px; top: 0;
+  width: 1220px; height: 62px;
+  border-bottom: 1px solid var(--hx-color-border);
+  background: var(--hx-color-background);
+}
+.h-title {
+  position: absolute;
+  left: 32px; top: 21px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--hx-color-text);
+}
+.seg {
+  position: absolute;
+  left: 109px; top: 9px;
+  width: 260px; height: 44px;
+  padding: 4px;
+  border: 1px solid var(--hx-color-border);
+  border-radius: 10px;
+  display: flex;
+  align-items: stretch;
+}
+.seg-btn {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--hx-color-text-supporting);
+  white-space: nowrap;
+}
+.seg-btn.on {
+  background: var(--hx-color-control);
+  color: var(--hx-color-text);
+  box-shadow: 0 0 0 1px var(--hx-color-border), 0 1px 2px var(--hx-color-shadow-ring);
+}
+.w1 { width: 84px; }
+.w2 { width: 96px; }
+.w3 { width: 70px; }
+.seg .ic-s { width: 13px; height: 13px; stroke-width: 1.8; }
+.seg .ic-s { margin: 0; }
+
+.hchips {
+  position: absolute;
+  right: 32px; top: 13px;
+  display: flex;
+  gap: 9px;
+}
+.hchip {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--hx-color-text);
+  white-space: nowrap;
+}
+.hc-yel { background: var(--hx-color-primary-soft); border-color: var(--hx-color-primary-line); }
+.hc-red { background: var(--hx-color-error-soft); border-color: var(--hx-color-error-line); }
+.ics { width: 14px; height: 14px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot-err { background: var(--hx-color-error); }
+.dot-ok { background: var(--hx-color-success); }
+.dot-warn { background: var(--hx-color-warning); }
+
+/* Toolbar */
+.sub {
+  position: absolute;
+  left: 252px; top: 100px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--hx-color-text-muted);
+  white-space: nowrap;
+}
+.showlbl {
+  position: absolute;
+  left: 1154px; top: 100px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--hx-color-text-supporting);
+  white-space: nowrap;
+}
+.toggle {
+  position: absolute;
+  left: 1262px; top: 97px;
+  width: 42px; height: 24px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hx-color-border-strong) 60%, var(--hx-color-control));
+}
+.knob {
+  position: absolute;
+  left: 2px; top: 2px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--hx-color-control);
+  box-shadow: 0 1px 2px var(--hx-color-shadow-ring);
+}
+.btn-new {
+  position: absolute;
+  left: 1316px; top: 89px;
+  width: 91px; height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--hx-color-border-strong);
+  background: var(--hx-color-control);
+  color: var(--hx-color-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Board */
+.board {
+  position: absolute;
+  left: 252px; top: 156px;
+  width: 1156px;
+  display: grid;
+  grid-template-columns: repeat(5, 220px);
+  gap: 14px;
+  align-items: start;
+}
+.col {
+  background: var(--hx-color-surface);
+  border: 1px solid var(--hx-color-border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.c1 { height: 426px; }
+.c2 { height: 283px; }
+.c3 { height: 403px; }
+.c4 { height: 330px; }
+.c5 { height: 262px; }
+
+.col-h {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 13px;
+  margin-bottom: 8px;
+  white-space: nowrap;
+}
+.ct {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--hx-color-text);
+}
+.cn {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--hx-color-text-muted);
+}
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card {
+  background: var(--hx-color-surface-raised);
+  border: 1px solid var(--hx-color-border);
+  border-radius: 8px;
+  padding: 12px;
+  overflow: hidden;
+}
+.t {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--hx-color-text);
+}
+.meta {
+  margin-top: 9px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--hx-color-text);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.c-need { background: var(--hx-color-error-soft); }
+.c-wait { background: var(--hx-color-primary-soft); }
+.c-run { background: var(--hx-color-success-soft); }
+.c-queue { background: var(--hx-color-info-soft); }
+.c-done { background: var(--hx-color-selected); }
+.who {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--hx-color-text-muted);
+  white-space: nowrap;
+}
+.d {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--hx-color-text-supporting);
+  white-space: nowrap;
+}
+.d b { font-weight: 600; color: var(--hx-color-text); }
+.dd {
+  margin-top: 10px;
+  height: 22px;
+  width: max-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--hx-color-border);
+  border-radius: 6px;
+  background: var(--hx-color-control);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--hx-color-text);
+  white-space: nowrap;
+}
+.dd .chev {
+  width: 10px; height: 10px;
+  margin-left: 2px;
+  fill: none;
+  stroke: var(--hx-color-text-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dd .ring {
+  width: 8px; height: 8px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--hx-color-text-muted);
+  stroke-width: 1.6;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <div class="brand"><span class="mark"></span><span>Harness Hub</span></div>
+
+    <nav class="nav">
+      <div class="nitem">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="nitem on">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 7v8M15 7v5"/></svg>
+        <span>Tasks</span>
+        <span class="nbadge nb-red">3</span>
+      </div>
+      <div class="nitem">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+        <span>Reminders</span>
+        <span class="nbadge nb-yel">2</span>
+      </div>
+      <div class="nitem">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
+        <span>Lists</span>
+      </div>
+      <div class="nitem">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 4v4M9 14h.01M15 14h.01M2 13v4M22 13v4"/></svg>
+        <span>Agents</span>
+      </div>
+      <div class="nitem">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Projects</span>
+      </div>
+      <div class="nitem">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+        <span>Scheduled</span>
+      </div>
+      <div class="nitem">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+        <span>Plans</span>
+      </div>
+    </nav>
+
+    <div class="nav-foot">
+      <div class="nitem">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+        <span>Settings</span>
+      </div>
+    </div>
+  </aside>
+
+  <header class="top">
+    <h1 class="h-title">Tasks</h1>
+
+    <div class="seg">
+      <span class="seg-btn w1 on">
+        <svg class="ics" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/></svg>
+        Work
+      </span>
+      <span class="seg-btn w2">
+        <svg class="ics" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        Personal
+      </span>
+      <span class="seg-btn w3">Both</span>
+    </div>
+
+    <div class="hchips">
+      <span class="hchip hc-yel">
+        <svg class="ics" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>
+        Laptop overloaded
+      </span>
+      <span class="hchip hc-red">
+        <span class="dot dot-err"></span>
+        3 need you
+      </span>
+      <span class="hchip hc-yel">
+        <svg class="ics" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+        2 reminders due
+      </span>
+    </div>
+  </header>
+
+  <div class="sub">11 tasks open · 11 subtasks hidden</div>
+  <div class="showlbl">Show subtasks</div>
+  <div class="toggle"><span class="knob"></span></div>
+  <div class="btn-new">New task</div>
+
+  <main class="board">
+
+    <section class="col c1">
+      <div class="col-h"><span class="ct">Needs you</span><span class="cn">3</span></div>
+      <div class="cards">
+        <article class="card" style="height:170px">
+          <div class="t">Ship the Delta importer</div>
+          <div class="meta"><span class="chip c-need">Needs you</span><span class="who">Delta</span></div>
+          <p class="d"><b>A subsession asks:</b> 14 rows<br>on staging have no customer.<br>Skip them or stop the import?</p>
+          <div class="dd"><span class="dot dot-err"></span>4 subsessions<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+        </article>
+        <article class="card" style="height:86px">
+          <div class="t">Approve the Atlas release<br>candidate</div>
+          <div class="meta"><span class="chip c-need">Needs you</span><span class="who">Atlas</span></div>
+        </article>
+        <article class="card" style="height:90px">
+          <div class="t">Pick a name for the Birch<br>beta</div>
+          <div class="meta"><span class="chip c-need">Needs you</span><span class="who">Birch</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="col c2">
+      <div class="col-h"><span class="ct">Blocked</span><span class="cn">2</span></div>
+      <div class="cards">
+        <article class="card" style="height:89px">
+          <div class="t">Renew the Cedar<br>certificate</div>
+          <div class="meta"><span class="chip c-wait">Waiting on login</span><span class="who">Cedar</span></div>
+        </article>
+        <article class="card" style="height:125px">
+          <div class="t">Move Atlas to the new<br>server</div>
+          <div class="meta"><span class="chip c-wait">Waiting on Delta</span><span class="who">Atlas</span></div>
+          <div class="dd"><span class="dot dot-warn"></span>1 subsession<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="col c3">
+      <div class="col-h"><span class="ct">In progress</span><span class="cn">3</span></div>
+      <div class="cards">
+        <article class="card" style="height:118px">
+          <div class="t">Rebuild the Atlas search<br>page</div>
+          <div class="meta"><span class="chip c-run">Running</span><span class="who">Atlas</span></div>
+          <div class="dd"><span class="dot dot-ok"></span>3 subsessions<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+        </article>
+        <article class="card" style="height:100px">
+          <div class="t">Write the Birch<br>onboarding</div>
+          <div class="meta"><span class="chip c-run">Running</span><span class="who">Birch</span></div>
+        </article>
+        <article class="card" style="height:107px">
+          <div class="t">Fix the Cedar sync error</div>
+          <div class="meta"><span class="chip c-run">Running</span><span class="who">Cedar</span></div>
+          <div class="dd"><span class="dot dot-ok"></span>1 subsession<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="col c4">
+      <div class="col-h"><span class="ct">Up next</span><span class="cn">3</span></div>
+      <div class="cards">
+        <article class="card" style="height:90px">
+          <div class="t">Add export to Atlas<br>reports</div>
+          <div class="meta"><span class="chip c-queue">Queued #1</span><span class="who">Atlas</span></div>
+        </article>
+        <article class="card" style="height:70px">
+          <div class="t">Tidy the Birch settings</div>
+          <div class="meta"><span class="chip c-queue">Queued #2</span><span class="who">Birch</span></div>
+        </article>
+        <article class="card" style="height:90px">
+          <div class="t">Cedar weekly backup<br>check</div>
+          <div class="meta"><span class="chip c-queue">Queued #3</span><span class="who">Cedar</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="col c5">
+      <div class="col-h"><span class="ct">Done</span><span class="cn">12 today</span></div>
+      <div class="cards">
+        <article class="card" style="height:106px">
+          <div class="t">Deploy the Atlas hotfix</div>
+          <div class="meta"><span class="chip c-done">Done</span><span class="who">Atlas</span></div>
+          <div class="dd"><svg class="ring" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.5"/></svg>2 subsessions<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+        </article>
+        <article class="card" style="height:88px">
+          <div class="t">Answer the Delta support<br>thread</div>
+          <div class="meta"><span class="chip c-done">Done</span><span class="who">Delta</span></div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+</body>
+</html>

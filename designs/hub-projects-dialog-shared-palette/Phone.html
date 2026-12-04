@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--bg:var(--hx-color-background);--side:var(--hx-color-surface);--card:var(--hx-color-option);--drawer:var(--hx-color-surface);--text:var(--hx-color-text);--muted:var(--hx-color-text-muted);--border:var(--hx-color-border);--border2:var(--hx-color-surface-card-line);--gold:var(--hx-color-primary-ink);--ask:var(--hx-color-ask);--askline:var(--hx-color-ask-line);--pink:var(--hx-color-error-soft);--pinkt:var(--hx-color-error-ink);--green:var(--hx-color-success-soft);--greent:var(--hx-color-success-ink);--grey:var(--hx-color-chip-grey);--greyt:var(--hx-color-chip-grey-text);--white:var(--hx-color-surface-card);--scrim:rgba(242,239,227,.0);--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-text-supporting:#3b4650;--hx-color-text-muted:#56606a;--hx-color-border:#d2d6dc;--hx-color-border-strong:#b2b8bf;--hx-color-primary:#f3c33b;--hx-color-ask:#f1eede;--hx-color-ask-line:#cdc6a2;--hx-color-ask-head:#6e5a1f;--hx-color-option:#f6f5ef;--hx-color-option-line:#c9c4ac;--hx-color-chip-need:#f3dde1;--hx-color-chip-need-text:#2a1a20;--hx-color-chip-rec:#ecdfb4;--hx-color-chip-rec-text:#5e4500;--hx-color-chip-run:#d4eee2;--hx-color-chip-run-text:#0c6645;--hx-color-chip-grey:#e3e6eb;--hx-color-chip-grey-text:#33414f;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-selected:#0d1a2614;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f3c33b38;--hx-color-primary-line:#6e612f73;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#f3ad41;--hx-color-warning-soft:#f3ad4124;--hx-color-warning-ink:#6e4c12;--hx-color-error:#ad434b;--hx-color-error-soft:#f2545b1f;--hx-color-error-line:#ad434b66;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#0c6645;--hx-color-success-soft:#34d3992e;--hx-color-success-ink:#0c6645;--hx-color-info:#1b5a99;--hx-color-info-soft:#73b7ff29;--hx-color-info-line:#4875a466;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#b2b8bf;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#e4e8ed;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0}
+:root[data-theme="dark"]{--bg:#0d1a26;--side:#101f2d;--card:#14273a;--drawer:#101f2d;--text:#f2f5fa;--muted:#8fa1b8;--border:#1f3144;--border2:#2c4259;--gold:#f3c33b;--ask:#2a2a24;--askline:#6b5a22;--pink:#4a232a;--pinkt:#f2a0a5;--green:#12392f;--greent:#34d399;--grey:#1f3144;--greyt:#cbd5e1;--white:#14273a;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;--hx-color-ask:#1d2422;--hx-color-ask-line:#4a4630;--hx-color-ask-head:#e3c36a;--hx-color-option:#14273a;--hx-color-option-line:#2c4259;--hx-color-chip-need:#3a2430;--hx-color-chip-need-text:#f6c9d0;--hx-color-chip-rec:#3b3318;--hx-color-chip-rec-text:#f3c33b;--hx-color-chip-run:#123a30;--hx-color-chip-run-text:#34d399;--hx-color-chip-grey:#1f3144;--hx-color-chip-grey-text:#cbd5e1;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<meta name="artboard-size" content="390x1840">
+<title>Projects: phone</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:390px;height:1840px;overflow:hidden}
+body{background:var(--drawer);color:var(--text);font-family:var(--hx-font-family-body);font-size:14px;line-height:20px}
+.sheet{width:390px;height:1840px;display:flex;flex-direction:column;background:var(--drawer);overflow:hidden}
+.grab{flex:0 0 auto;width:40px;height:4px;border-radius:2px;background:var(--hx-color-border-strong);margin:8px auto 0}
+.head{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 12px 12px 16px}
+.head-text{flex:1 1 auto;min-width:0}
+.head h1{margin:0;font-size:22px;line-height:28px;font-weight:700;color:var(--hx-color-text)}
+.sub{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.close{flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--hx-color-border);border-radius:12px;background:var(--hx-color-option);color:var(--hx-color-text);cursor:pointer}
+.close svg{width:20px;height:20px}
+
+.plist{flex:0 0 auto;margin:4px 16px 0;border:1px solid var(--hx-color-border);border-radius:14px;background:var(--hx-color-option);overflow:hidden}
+.opt{padding:12px 14px 12px 11px;border-left:3px solid transparent;border-bottom:1px solid var(--hx-color-border)}
+.opt:last-child{border-bottom:0}
+.opt.sel{border-left-color:var(--hx-color-primary);background:var(--hx-color-selected)}
+.opt-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px}
+.opt-name{min-width:0;font-size:16px;line-height:22px;font-weight:600;color:var(--hx-color-text)}
+.opt-meta{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.data{flex:0 0 auto;font-size:12px;line-height:16px;color:var(--hx-color-text-muted);white-space:nowrap}
+.hash{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--hx-color-text-supporting)}
+
+.detail{flex:0 0 auto;margin:16px 16px 0;padding:16px;border:1px solid var(--hx-color-border);border-radius:14px;background:var(--card)}
+.d-title{margin:0;font-size:20px;line-height:26px;font-weight:700;color:var(--hx-color-text)}
+.d-meta{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.open{margin:14px 0 0;width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;background:var(--hx-color-primary);color:var(--hx-color-on-accent);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.open svg{flex:0 0 18px;width:18px;height:18px}
+
+.block{margin-top:18px;padding-top:16px;border-top:1px solid var(--hx-color-border)}
+.blk-h{margin:0 0 10px;font-size:15px;line-height:20px;font-weight:700;color:var(--hx-color-text)}
+.apps{display:flex;flex-direction:column;gap:8px}
+.app{padding:12px;border:1px solid var(--hx-color-border);border-radius:12px;background:var(--hx-color-option)}
+.app h4{margin:0;font-size:15px;line-height:20px;font-weight:600;color:var(--hx-color-text)}
+.app-line{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px;font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:15px;background:var(--hx-color-chip-grey);color:var(--hx-color-chip-grey-text);font-size:13px;line-height:18px;white-space:nowrap}
+.more{margin:10px 0 0;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--hx-color-border-strong);border-radius:12px;background:var(--hx-color-option);color:var(--hx-color-text);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+
+.hist{list-style:none;margin:0;padding:0}
+.commit{padding:12px 0;border-bottom:1px solid var(--hx-color-border)}
+.commit:first-child{padding-top:0}
+.commit:last-child{padding-bottom:0;border-bottom:0}
+.commit .data{display:block;white-space:normal}
+.msg{margin:4px 0;font-size:14px;line-height:20px;color:var(--hx-color-text)}
+</style>
+</head>
+<body>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+  <div class="grab" aria-hidden="true"></div>
+
+  <header class="head">
+    <div class="head-text">
+      <h1 id="dlg-title">Projects</h1>
+      <p class="sub">6 projects · 10 apps</p>
+    </div>
+    <button type="button" class="close" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+
+  <div class="plist" role="listbox" aria-label="Projects">
+    <div class="opt sel" role="option" aria-selected="true">
+      <div class="opt-row"><span class="opt-name">Harness</span><span class="data"><span class="hash">dab8313</span> 1h</span></div>
+      <p class="opt-meta">3 apps · 48 pages · 212 components</p>
+    </div>
+    <div class="opt" role="option" aria-selected="false">
+      <div class="opt-row"><span class="opt-name">Nudge</span><span class="data"><span class="hash">41c09e2</span> 3h</span></div>
+      <p class="opt-meta">2 apps · 14 pages · 63 components</p>
+    </div>
+    <div class="opt" role="option" aria-selected="false">
+      <div class="opt-row"><span class="opt-name">Tracker</span><span class="data"><span class="hash">7f2a5b1</span> 5h</span></div>
+      <p class="opt-meta">2 apps · 3 pages · 9 components</p>
+    </div>
+    <div class="opt" role="option" aria-selected="false">
+      <div class="opt-row"><span class="opt-name">Chief of Staff</span><span class="data"><span class="hash">c3e9d40</span> yesterday</span></div>
+      <p class="opt-meta">1 app · 2 pages · 11 components</p>
+    </div>
+    <div class="opt" role="option" aria-selected="false">
+      <div class="opt-row"><span class="opt-name">Grok box</span><span class="data"><span class="hash">0b7718f</span> Thu</span></div>
+      <p class="opt-meta">1 app · 0 pages · 4 components</p>
+    </div>
+    <div class="opt" role="option" aria-selected="false">
+      <div class="opt-row"><span class="opt-name">Website</span><span class="data"><span class="hash">9ad1e55</span> Wed</span></div>
+      <p class="opt-meta">1 app · 6 pages · 18 components</p>
+    </div>
+  </div>
+
+  <section class="detail" aria-labelledby="proj-title">
+    <h2 class="d-title" id="proj-title">Harness</h2>
+    <p class="d-meta">3 apps · 48 pages · 212 components</p>
+    <button type="button" class="open" title="Opens this project's harness pages.">Open project
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+
+    <div class="block">
+      <h3 class="blk-h">Apps</h3>
+      <div class="apps">
+        <div class="app">
+          <h4>Hub</h4>
+          <div class="app-line"><span>Web · hosted</span><span class="data">21 pages · 74 components</span></div>
+        </div>
+        <div class="app">
+          <h4>Desktop</h4>
+          <div class="app-line"><span>macOS · Electron</span><span class="data">18 pages · 96 components</span></div>
+        </div>
+        <div class="app">
+          <h4>iOS</h4>
+          <div class="app-line"><span>Capacitor</span><span class="data">9 pages · 42 components</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3 class="blk-h">Pages 48</h3>
+      <ul class="chips">
+        <li class="chip">Home</li>
+        <li class="chip">Projects</li>
+        <li class="chip">Project overview</li>
+        <li class="chip">Members</li>
+        <li class="chip">Invitations</li>
+        <li class="chip">Downloads</li>
+      </ul>
+      <button type="button" class="more" aria-expanded="false" title="Button that expands the full list of pages; collapsed in this state.">+42 more</button>
+    </div>
+
+    <div class="block">
+      <h3 class="blk-h">Components 212</h3>
+      <ul class="chips">
+        <li class="chip">ProjectOverviewCard</li>
+        <li class="chip">StatusBadge</li>
+        <li class="chip">Modal</li>
+        <li class="chip">Navbar</li>
+        <li class="chip">LoginPanel</li>
+        <li class="chip">AccountMenu</li>
+        <li class="chip">DetailList</li>
+        <li class="chip">Pill</li>
+      </ul>
+      <button type="button" class="more" aria-expanded="false" title="Button that expands the full list of components; collapsed in this state.">+204 more</button>
+    </div>
+
+    <div class="block">
+      <h3 class="blk-h">Change history</h3>
+      <ol class="hist">
+        <li class="commit">
+          <span class="data"><span class="hash">dab8313</span></span>
+          <p class="msg">fix: pin the generated Rust project test toolchain</p>
+          <span class="data">Harness builder · 1h</span>
+        </li>
+        <li class="commit">
+          <span class="data"><span class="hash">8d3eb10</span></span>
+          <p class="msg">fix: let loop CLI fixtures finish under resource admission</p>
+          <span class="data">Codex reviewer · 3h</span>
+        </li>
+        <li class="commit">
+          <span class="data"><span class="hash">8a6b0e4</span></span>
+          <p class="msg">Persist native Tracker claims and supervise isolated workers (#160)</p>
+          <span class="data">Harness builder · 6h</span>
+        </li>
+        <li class="commit">
+          <span class="data"><span class="hash">caea833</span></span>
+          <p class="msg">feat: show the Tracker project overview across Harness</p>
+          <span class="data">Harness builder · Sat</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+</div>
+</body>
+</html>

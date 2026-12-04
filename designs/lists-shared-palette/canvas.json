@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"title": "Lists: create and track lists, with Work, Personal and Both (shared palette)",
+	"artboards": [
+		{
+			"file": "ListsDesktop.html",
+			"title": "Lists: work and personal lists together (web)"
+		},
+		{
+			"file": "ListDesktop.html",
+			"title": "A list: add, tick, reorder and delete items (web)"
+		},
+		{
+			"file": "ListsMac.html",
+			"title": "Lists: Work only (Mac)"
+		},
+		{
+			"file": "ListMac.html",
+			"title": "A work list an agent keeps up to date (Mac)"
+		},
+		{
+			"file": "ListCardStates.html",
+			"title": "List card: states and empty pages"
+		},
+		{
+			"file": "ListItemStates.html",
+			"title": "List items: tick, add, edit, reorder, delete"
+		},
+		{
+			"file": "ListsPhone.html",
+			"title": "Lists: Both (iPhone)"
+		},
+		{
+			"file": "ListPhone.html",
+			"title": "A list on iPhone: add at the bottom, tick with one tap"
+		},
+		{
+			"file": "LiveListDesktop.html",
+			"title": "Live list: fields, summary, sorting and refresh (web)"
+		},
+		{
+			"file": "LiveListMac.html",
+			"title": "Live list (Mac)"
+		},
+		{
+			"file": "LiveListPhone.html",
+			"title": "Live list (iPhone)"
+		},
+		{
+			"file": "RefreshDesktop.html",
+			"title": "Refresh settings: check script, no model use (web)"
+		},
+		{
+			"file": "RefreshMac.html",
+			"title": "Refresh settings: agent run with cost and daily limit (Mac)"
+		},
+		{
+			"file": "RefreshPhone.html",
+			"title": "Refresh settings (iPhone)"
+		},
+		{
+			"file": "RowDetailDesktop.html",
+			"title": "A row: your edit, the agent differs, row history (web)"
+		},
+		{
+			"file": "RowDetailMac.html",
+			"title": "A row: your edit and the agent differs (Mac)"
+		},
+		{
+			"file": "RowDetailPhone.html",
+			"title": "A row: your edit and the agent differs (iPhone)"
+		},
+		{
+			"file": "HistoryDesktop.html",
+			"title": "History with Undo and removed rows (web and Mac)"
+		},
+		{
+			"file": "HistoryPhone.html",
+			"title": "History with Undo (iPhone)"
+		},
+		{
+			"file": "FieldsDesktop.html",
+			"title": "Fields and summary (web and Mac)"
+		},
+		{
+			"file": "FieldsPhone.html",
+			"title": "Fields and summary (iPhone)"
+		},
+		{
+			"file": "AgentRowStates.html",
+			"title": "Agent-kept rows: updated, new, your edit, differs, removed, held"
+		},
+		{
+			"file": "RefreshStates.html",
+			"title": "Refresh states and the live card on the Lists page"
+		},
+		{
+			"file": "LiveCardStates.html",
+			"title": "Live list on Home, on Scheduled and as a session card"
+		}
+	]
+}
