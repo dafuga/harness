@@ -1,0 +1,96 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-new-device-access-dialog-approval-code-entry",
+	"kind": "component",
+	"title": "NewDeviceAccessDialogApprovalCodeEntry",
+	"responsibility": "Owns the NewDeviceAccessDialogApprovalCodeEntry Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-approval-code-input",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/NewDeviceAccessDialogApprovalCodeEntry.svelte"
+		],
+		"symbols": ["NewDeviceAccessDialogApprovalCodeEntry", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "NewDeviceAccessDialogApprovalCodeEntry.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "NewDeviceAccessDialogApprovalCodeEntry.fieldName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "NewDeviceAccessDialogApprovalCodeEntry.helper",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "NewDeviceAccessDialogApprovalCodeEntry",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-approval-code-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/NewDeviceAccessDialogApprovalCodeEntry.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/NewDeviceAccessDialogApprovalCodeEntry.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

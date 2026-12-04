@@ -1,0 +1,85 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for NewDeviceAccessDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|||600x448\ne191|e190|header||||552x24\ne192|e191|h2|||Give this new device access?|552x24\ne193|e190|dl||Account and device details||552x168\ne194|e193|div||||520x40\ne195|e194|dt|||Account|48x16\ne196|e194|dd|||Personal account|120x16\ne197|e193|div||||520x40\ne198|e197|dt|||Name it gave itself|112x16\ne199|e197|dd|||harbor-mbp-2|96x16\ne200|e193|div||||520x40\ne201|e200|dt|||Platform|56x16\ne202|e200|dd|||macOS 26.1, MacBook Pro|176x16\ne203|e193|div||||520x40\ne204|e203|dt|||Requested|64x16\ne205|e203|dd|||23:58 from Lisbon, PT|152x16\ne206|e190|section||Code||552x104\ne207|e206|input||Type the code shown on the new device Type the code shown on the new device||520x48\ne208|e206|p|||Only approve if you just signed in on that device.|520x16\ne209|e190|div|group|Footer buttons||552x40\ne210|e209|button|||Deny|72x40\ne211|e209|button||||208x40\ne212|e211|svg||||16x16\ne218|e211|span|||Confirm with Touch ID|208x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"New device access: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|section|dialog|||392x784\\ne2|e1|div||||392x16\\ne3|e2|span||||40x8\\ne4|e1|header||||392x56\\ne5|e4|h1|||Give this new device access?|352x24\\ne6|e1|main||||392x560\\ne7|e6|dl||Account and device details||360x256\\ne8|e7|div||||360x64\\ne9|e8|dt|||Account|328x16\\ne10|e8|dd|||Personal account|328x24\\ne11|e7|div||||360x64\\ne12|e11|dt|||Name it gave itself|328x16\\ne13|e11|dd|||harbor-mbp-2|328x24\\ne14|e7|div||||360x64\\ne15|e14|dt|||Platform|328x16\\ne16|e14|dd|||macOS 26.1, MacBook Pro|328x24\\ne17|e7|div||||360x64\\ne18|e17|dt|||Requested|328x16\\ne19|e17|dd|||23:58 from Lisbon, PT|328x24\\ne20|e6|div||||360x136\\ne21|e20|label|||Type the code shown on the new device|328x24\\ne22|e20|input||||328x56\\ne23|e20|p|||Only approve if you just signed in on that device.|328x24\\ne24|e1|footer||||392x144\\ne25|e24|button|||Confirm with Face ID|360x48\\nt25|e25|text|||Confirm with Face ID|360x48\\ne26|e25|svg||||24x24\\ne35|e24|button|||Deny|360x48\"}]\nPage sections [\"NewDeviceAccessDialog\",\"Sidebar\",\"Dialog frame\",\"Request details\",\"Approval code entry\",\"Approval actions\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0018491,
+    "minutes": 0.7120050340166667,
+    "usage": {
+      "input_tokens": 3016,
+      "output_tokens": 3095,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Details list",
+        "description": "Labeled list (accessible name \"Account and device details\") that groups the request's account, device name, platform, and requested time as label and value entries.",
+        "usedBy": [
+          "Request details"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Detail row",
+        "description": "Repeated row inside the details list, one per item. Each row holds a single label and its value.",
+        "usedBy": [
+          "Details list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Label value pair",
+        "description": "A label followed by its value, such as \"Account\" with \"Personal account\" or \"Platform\" with \"macOS 26.1, MacBook Pro\".",
+        "usedBy": [
+          "Detail row"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Approval code input",
+        "description": "Text input for the approval code, with the placeholder \"Type the code shown on the new device\" and a fixed-height field.",
+        "usedBy": [
+          "Approval code entry"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Deny button",
+        "description": "Text button labeled \"Deny\" that declines the request.",
+        "usedBy": [
+          "Approval actions"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Touch ID confirm button",
+        "description": "Wide button showing a fingerprint icon and the label \"Confirm with Touch ID\" to approve the request.",
+        "usedBy": [
+          "Approval actions"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}
