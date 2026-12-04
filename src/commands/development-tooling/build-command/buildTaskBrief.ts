@@ -4,7 +4,7 @@ import { editIntro, editRules, variantRules } from './buildChangeBrief';
 import { pageExampleRule, pageProps } from './buildExtendBrief';
 import { briefFactsLimit, partFacts, partFactsPath } from './buildPartFacts';
 import type { PartRows } from './buildPartRows.types';
-import { reuseBrief, scaffoldBrief, sourcesRule } from './buildScaffoldBrief';
+import { markedFor, reuseBrief, scaffoldBrief, sourcesRule } from './buildScaffoldBrief';
 import { shellBrief } from './buildShellBrief';
 import { slotBrief } from './buildSlotBrief';
 import { showsNoText } from './part-tester/partOwnText';
@@ -56,7 +56,7 @@ const newRules = (build: TaskBuild, part: BuildPart, listed: boolean) => [
 	...scaffoldBrief(part),
 	sourcesRule(Boolean(part.scaffold), Boolean(build.reuse?.units.length)),
 	...variantRules(part),
-	...reuseBrief(build.reuse, part, !listed)
+	...reuseBrief(build.reuse, part, !listed, markedFor(build.parts, part))
 ];
 
 /** Pure: the import line of a page's route test: the page under its own name, by relative path. */

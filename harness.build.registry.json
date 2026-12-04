@@ -1,0 +1,231 @@
+{
+	"schemaVersion": 1,
+	"components": [
+		{
+			"component": "CardFrame",
+			"target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/CardFrame.svelte",
+				"packages/hub/test/components/shared-primitives/card-frame.test.ts"
+			],
+			"owner": "vsg883",
+			"status": "EXISTING",
+			"branch": "share/vsg883-card-frame-label-value",
+			"commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a",
+			"at": "2026-12-04T16:15:00.000Z",
+			"aliases": [
+				"ContentCardFrame"
+			],
+			"note": "REGISTRY v1"
+		},
+		{
+			"component": "CloseIconButton",
+			"target": "packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/CloseIconButton.svelte",
+				"packages/hub/test/components/shared-primitives/close-icon-button.test.ts"
+			],
+			"owner": "sbk6ze",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "311df0af1cfd4fcbee3a89a0bad422ddf21f92f3",
+			"at": "2026-12-04T16:15:00.000Z",
+			"note": "REGISTRY v1"
+		},
+		{
+			"component": "DialogFrame",
+			"target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+				"packages/hub/test/components/shared-primitives/dialog-frame.test.ts"
+			],
+			"owner": "bgpgkd",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "4e88f08d31606938efdb91e3fd3d65b3c6412eff",
+			"at": "2026-12-04T16:15:00.000Z",
+			"note": "REGISTRY v1 layout"
+		},
+		{
+			"component": "DisconnectButton",
+			"target": "packages/desktop/src/components/shared-primitives/DisconnectButton.svelte",
+			"files": [
+				"packages/desktop/src/components/shared-primitives/DisconnectButton.svelte",
+				"packages/desktop/test/components/shared-primitives/disconnect-button.test.ts"
+			],
+			"owner": "4z7m0f",
+			"status": "EXISTING",
+			"branch": "build/htsepj-disconnect-r2827",
+			"commit": "0f2fe97b73d9de8f86b3385974f068a79b683d77",
+			"at": "2026-12-04T16:15:00.000Z",
+			"note": "Batch 15 REGISTRY note 16:15Z"
+		},
+		{
+			"component": "LabeledIconButton",
+			"target": "packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/LabeledIconButton.svelte",
+				"packages/hub/test/components/shared-primitives/labeled-icon-button.test.ts"
+			],
+			"owner": "vsg883",
+			"status": "EXISTING",
+			"branch": "build/vsg883-r2772",
+			"commit": "101b3d165f77437464e3fa77176554a5b129cfb4",
+			"at": "2026-12-04T16:15:00.000Z",
+			"note": "REGISTRY v1"
+		},
+		{
+			"component": "LabelValuePair",
+			"target": "packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/LabelValuePair.svelte",
+				"packages/hub/test/components/shared-primitives/label-value-pair.test.ts"
+			],
+			"owner": "vsg883",
+			"status": "EXISTING",
+			"branch": "share/vsg883-card-frame-label-value",
+			"commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a",
+			"at": "2026-12-04T16:15:00.000Z",
+			"aliases": [
+				"LabelAndValuePair",
+				"DeviceLabelAndValuePair"
+			],
+			"note": "REGISTRY v1"
+		},
+		{
+			"component": "PageHeader",
+			"target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/PageHeader.svelte",
+				"packages/hub/test/components/shared-primitives/page-header.test.ts"
+			],
+			"owner": "bgpgkd",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "e3c543c8a25957e744b0f86d64839595eeb411db",
+			"at": "2026-12-04T16:15:00.000Z",
+			"note": "REGISTRY v1 layout"
+		},
+		{
+			"component": "PhoneTabBar",
+			"target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+				"packages/hub/test/components/shared-primitives/phone-tab-bar.test.ts"
+			],
+			"owner": "bgpgkd",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "c718a229af6eb659bcae35087878f5a3a560d500",
+			"at": "2026-12-04T16:15:00.000Z",
+			"note": "REGISTRY v1 layout"
+		},
+		{
+			"component": "SectionHeading",
+			"target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+				"packages/hub/test/components/shared-primitives/section-heading.test.ts"
+			],
+			"owner": "xy6k6y",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "f0fb795e07a603c6af8fdaee259b001be856d98e",
+			"at": "2026-12-04T16:15:00.000Z",
+			"note": "REGISTRY v1; 17px; on the integration branch since PR #859"
+		},
+		{
+			"component": "SessionCard",
+			"target": "packages/hub/src/components/shared-primitives/SessionCard.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/SessionCard.svelte",
+				"packages/hub/test/components/shared-primitives/session-card.test.ts"
+			],
+			"owner": "vsg883",
+			"status": "EXISTING",
+			"branch": "build/vsg883-r2772",
+			"commit": "7e64b97514f873d3f62d413af854177ebaf378da",
+			"at": "2026-12-04T16:15:00.000Z",
+			"note": "REGISTRY v1"
+		},
+		{
+			"component": "Sidebar",
+			"target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/Sidebar.svelte",
+				"packages/hub/test/components/shared-primitives/sidebar.test.ts"
+			],
+			"owner": "bgpgkd",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa",
+			"at": "2026-12-04T16:15:00.000Z",
+			"note": "REGISTRY v1 layout"
+		},
+		{
+			"component": "StatusBadge",
+			"target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+				"packages/hub/test/components/shared-primitives/status-badge.test.ts"
+			],
+			"owner": "xsfsb8",
+			"status": "EXISTING",
+			"branch": "share/xsfsb8-status-badge-metadata",
+			"commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405",
+			"at": "2026-12-04T16:15:00.000Z",
+			"note": "REGISTRY v1; idle variant unverified"
+		},
+		{
+			"component": "StatusChip",
+			"target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/StatusChip.svelte",
+				"packages/hub/test/components/shared-primitives/status-chip.test.ts"
+			],
+			"owner": "xy6k6y",
+			"status": "EXISTING",
+			"branch": "build/s7weq1-status-chip-handoff",
+			"commit": "d3ad9d43fe47eee7c6998a8e59687bcc64c89195",
+			"at": "2026-12-04T16:15:00.000Z",
+			"note": "REGISTRY v1; text-only"
+		},
+		{
+			"component": "TextButton",
+			"target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/TextButton.svelte",
+				"packages/hub/test/components/shared-primitives/text-button.test.ts"
+			],
+			"owner": "s7weq1",
+			"status": "EXISTING",
+			"branch": "share/s7weq1-textbutton-variants",
+			"commit": "7c39484d5706267c2addd7b9de3aa071d0428863",
+			"at": "2026-12-04T16:15:00.000Z",
+			"aliases": [
+				"ContinueButton",
+				"PrimaryActionButton"
+			],
+			"note": "REGISTRY v1 canonical 7aa5dd2eaf plus Batch 5 1c56803f5e and 7c39484d57 (hub message f277b20a)"
+		},
+		{
+			"component": "TextInput",
+			"target": "packages/hub/src/components/shared-primitives/TextInput.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/TextInput.svelte",
+				"packages/hub/test/components/shared-primitives/text-input.test.ts"
+			],
+			"owner": "s7weq1",
+			"status": "EXISTING",
+			"branch": "share/s7weq1-textinput-sizing",
+			"commit": "bafa3407f8d009c6f10f61de2d72548a60726063",
+			"at": "2026-12-04T16:15:00.000Z",
+			"aliases": [
+				"AddressTextInput",
+				"SelectField",
+				"MessageTextField"
+			],
+			"note": "REGISTRY v1 canonical 7aa5dd2eaf plus Batch 5 slot sizing bafa3407f8 (hub message f277b20a)"
+		}
+	]
+}

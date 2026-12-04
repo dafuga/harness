@@ -31,6 +31,14 @@ function extend(part: BuildPart, page: string, unit: RegisteredTarget, tests: st
 }
 
 /**
+ * Whether a part the tester just judged is to be extended: one that differs. A shared component
+ * the plan took from the project's list is used as it is or not at all: it stays failed with
+ * what the tester measured, and only a layout part is extended for a page.
+ */
+const extendable = (part: BuildPart) =>
+	part.stages.at(-1)?.cause === 'differs' && !(part.registry && part.kind !== 'layout');
+
+/**
  * An existing layout part at the start of its wave; returns whether a worker must now write.
  * It is first judged as it is, by script: one that matches this page's design needs no task.
  * One that differs is what an earlier page built, with that page's example and size. Its file
@@ -41,7 +49,7 @@ function extend(part: BuildPart, page: string, unit: RegisteredTarget, tests: st
 export async function settleExisting(run: TaskRun, part: BuildPart): Promise<boolean> {
 	if (!part.existing) return true;
 	if (run.stopped || (await judgeExistingPart(run, part))) return false;
-	if (part.stages.at(-1)?.cause !== 'differs') return false;
+	if (!extendable(part)) return false;
 	const { plan, ports } = run;
 	const started = ports.now();
 	try {

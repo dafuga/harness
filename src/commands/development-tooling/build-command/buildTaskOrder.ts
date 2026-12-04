@@ -85,25 +85,37 @@ function componentName(plan: PublishedPlan, part: PlanPart, kind: BuildPartKind)
 	return plan.name.replace(/Page$/, '') + pascal(part.name);
 }
 
+/** The mark a plan gave a part against the shared-component list, when it names a component. */
+function listedMark(part: PlanPart) {
+	if (!part.registry || part.registry.mark === 'page-specific') return undefined;
+	const { part: named, ...mark } = part.registry;
+	return (void named, mark);
+}
+
+/** Where a part's file and test stand; a listed component stands where the list says it is. */
+function partFiles(place: Place, kind: BuildPartKind, component: string, listed?: string) {
+	const { plan, target } = place;
+	const pkg = /^(packages\/[^/]+)\//.exec(target)?.[1];
+	const root = pkg ? pkg + '/' : '';
+	if (kind === 'page') return { target, test: `${root}test/routes/${kebab(plan.name)}.test.ts` };
+	const shared = kind === 'component' ? 'shared-primitives' : layoutFolder;
+	const folder = kind === 'section' ? 'planning-collaboration' : shared;
+	return {
+		target: listed ?? `${root}src/components/${folder}/${component}.svelte`,
+		test: `${root}test/components/${folder}/${kebab(component)}.test.ts`
+	};
+}
+
 /**
  * Shared components go to shared-primitives, layout parts to the shared layout folder, sections
  * beside the feature, the page to its route. A layout part that is already in the tree stands
- * where it is and is not built again.
+ * where it is and is not built again. A part the plan marked against the shared-component list
+ * is the component its mark names.
  */
 function buildPart(place: Place, part: PlanPart, kind: BuildPartKind, uses: PlanPart[]): BuildPart {
-	const { item, plan, target } = place;
-	const pkg = /^(packages\/[^/]+)\//.exec(target)?.[1];
-	const root = pkg ? pkg + '/' : '';
-	const component = componentName(plan, part, kind);
-	const shared = kind === 'component' ? 'shared-primitives' : layoutFolder;
-	const folder = kind === 'section' ? 'planning-collaboration' : shared;
-	const file =
-		kind === 'page'
-			? { target, test: `${root}test/routes/${kebab(plan.name)}.test.ts` }
-			: {
-					target: `${root}src/components/${folder}/${component}.svelte`,
-					test: `${root}test/components/${folder}/${kebab(component)}.test.ts`
-				};
+	const mark = listedMark(part);
+	const component = mark?.component ?? componentName(place.plan, part, kind);
+	const file = partFiles(place, kind, component, mark?.target);
 	const built: BuildPart = {
 		name: part.name,
 		kind,
@@ -112,9 +124,10 @@ function buildPart(place: Place, part: PlanPart, kind: BuildPartKind, uses: Plan
 		image: part.image,
 		decision: part.decision,
 		...file,
-		task: `build-${item.toLowerCase()}-${kebab(component)}`,
+		task: `build-${place.item.toLowerCase()}-${kebab(component)}`,
 		uses: uses.map((child) => child.name),
 		reused: kind === 'component' && place.exists(file.target),
+		...(mark ? { registry: mark } : {}),
 		stages: []
 	};
 	return layoutPart(built, part, place.exists);

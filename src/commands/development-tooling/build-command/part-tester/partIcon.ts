@@ -7,6 +7,7 @@ import type { Edges } from './partVisibility.types';
 
 const shapes = 'path,circle,ellipse,line,polyline,polygon,rect';
 const longest = 280;
+const tenth = (value: number) => Math.round(value * 10) / 10;
 
 /** The points an svg's visible shapes draw, on the screen. */
 function drawnPoints(svg: Element): number[][] {
@@ -39,8 +40,31 @@ function markOf(svg: Element): string | undefined {
 	return mark.length <= longest ? mark : undefined;
 }
 
-/** An svg as an icon: its outline in hundredths of the box around what it draws, and its markup. */
-export function iconLook(svg: Element): IconLook | undefined {
+/**
+ * The colour a person sees an icon in, on white: that of most of the line its shapes draw, a
+ * shape's stroke before its fill. `currentColor` is the text colour where the shape stands.
+ */
+export function iconColour(svg: Element, parts: (colour: string) => number[]): string | undefined {
+	const lengths = new Map<string, number>();
+	for (const shape of svg.querySelectorAll<SVGGeometryElement>(shapes)) {
+		const style = getComputedStyle(shape);
+		const stroked = style.stroke !== 'none' && parseFloat(style.strokeWidth) > 0;
+		const said = stroked ? style.stroke : style.fill;
+		const own = /currentcolor/i.test(said) ? style.color : said;
+		const [red, green, blue, alpha] = said === 'none' ? [0, 0, 0, 0] : parts(own);
+		if (alpha < 0.05 || style.display === 'none') continue;
+		const mixed = [red, green, blue].map((part) => Math.round(part * alpha + 255 * (1 - alpha)));
+		const colour = `rgb(${mixed.join(',')})`;
+		lengths.set(colour, (lengths.get(colour) ?? 0) + shape.getTotalLength());
+	}
+	return [...lengths].sort((one, other) => other[1] - one[1])[0]?.[0];
+}
+
+/**
+ * An svg as an icon: its outline in hundredths of the box around what it draws, its markup and
+ * the box it is laid out in; with `parts`, the colour it is drawn in too.
+ */
+export function iconLook(svg: Element, parts?: (colour: string) => number[]): IconLook | undefined {
 	const drawn = drawnPoints(svg);
 	if (!drawn.length) return undefined;
 	const [xs, ys] = [drawn.map(([x]) => x), drawn.map(([, y]) => y)];
@@ -51,8 +75,10 @@ export function iconLook(svg: Element): IconLook | undefined {
 		Math.round(((x - left + (side - width) / 2) / side) * 100),
 		Math.round(((y - top + (side - height) / 2) / side) * 100)
 	]);
-	const mark = markOf(svg);
-	return { points, ...(mark ? { mark } : {}) };
+	const [mark, colour] = [markOf(svg), parts && iconColour(svg, parts)];
+	const frame = svg.getBoundingClientRect();
+	const size = { width: tenth(frame.width), height: tenth(frame.height) };
+	return { points, ...(mark ? { mark } : {}), ...(colour ? { colour } : {}), size };
 }
 
 /** Whether an element is an icon of its own: an svg that is not drawn inside another. */
@@ -68,17 +94,23 @@ function wordsBy(svg: Element, root: Element): string | undefined {
 	return undefined;
 }
 
-/** Every icon under a root that `shown` gives a box a person can see; `words` adds its words. */
+/**
+ * Every icon under a root that `shown` gives a box a person can see; `words` adds its words, and
+ * `paint` what else is read of it: its colour, and the box painted around it.
+ */
 export function seenIcons(
 	root: Element,
 	shown: (el: Element) => Edges | null,
-	words = false
+	words = false,
+	paint?: (svg: Element) => Partial<SeenIcon>
 ): SeenIcon[] {
 	return [...root.querySelectorAll('svg')].filter(isIcon).flatMap((svg) => {
 		const edges = shown(svg);
 		const round = edges?.map((edge) => Math.round(edge)) as Edges | undefined;
 		const by = words ? wordsBy(svg, root) : undefined;
-		return round ? [{ edges: round, ...iconLook(svg), ...(by ? { by } : {}) }] : [];
+		return round
+			? [{ edges: round, ...iconLook(svg), ...paint?.(svg), ...(by ? { by } : {}) }]
+			: [];
 	});
 }
 
