@@ -1,4 +1,5 @@
 import { verifyAdoption, verifyStaleIdleAlert } from '../../support/trackerObservedRunFixture';
+import { verifyAbandonedRunEscalation } from '../../support/trackerAbandonedRunFixture';
 import {
 	verifyLaunchWatchdogBoundary,
 	verifyIdleWatchdogAlert
@@ -77,6 +78,9 @@ async function proveWatchdog(root: string) {
 		]);
 		await verifyStaleIdleAlert(restarted, root, itemId, () => {
 			clock += 10 * minute;
+		});
+		await verifyAbandonedRunEscalation(restarted, signal, trace, (elapsed) => {
+			clock += elapsed;
 		});
 	} finally {
 		db.close();
