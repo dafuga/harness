@@ -9,15 +9,17 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-text-input",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-label",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubNewProjectDialogProjectNameField.svelte"
 		],
-		"symbols": ["HubNewProjectDialogProjectNameField"]
+		"symbols": ["HubNewProjectDialogProjectNameField", "example"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -25,14 +27,23 @@
 			{
 				"name": "HubNewProjectDialogProjectNameField.label",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubNewProjectDialogProjectNameField.value",
+				"type": "string",
 				"required": false,
-				"default": "HubNewProjectDialogProjectNameField"
+				"default": ""
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubNewProjectDialogProjectNameField",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,12 +53,22 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-text-input",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}
