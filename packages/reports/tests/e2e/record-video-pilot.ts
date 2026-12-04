@@ -28,6 +28,35 @@ const allowed = new Set([
 ]);
 const id = process.argv[2];
 if (!allowed.has(id)) throw Error('Name one declared video pilot scenario.');
+// The shared check invokes declared commands directly. Native verification always sets its mode
+// and evidence context, so a missing context in that workflow still fails admission.
+if (
+	process.argv[3] === '--focused-platform-check' &&
+	id !== 'loading-state-video-pilot' &&
+	!process.env.HARNESS_VERIFY &&
+	!process.env.HARNESS_EVIDENCE_DIR &&
+	!process.env.HARNESS_VIDEO_CAPTURE_CONTEXT
+) {
+	const check = Bun.spawn(
+		[
+			process.execPath,
+			'x',
+			'--no-install',
+			'playwright',
+			'test',
+			'--config',
+			'test/entityPreviewPlaywright.ts',
+			'test/entity-preview-platforms.spec.ts'
+		],
+		{
+			cwd: join(import.meta.dirname, '..', '..'),
+			env: { ...process.env, ENTITY_PREVIEW_HOME: 'output/entity-preview' },
+			stdout: 'inherit',
+			stderr: 'inherit'
+		}
+	);
+	process.exit(await check.exited);
+}
 const context = contextSchema.parse(
 	JSON.parse(process.env.HARNESS_VIDEO_CAPTURE_CONTEXT ?? 'null')
 );

@@ -180,11 +180,6 @@ export const scenarioManifestSchema = z.strictObject({
 				runner: z.enum(['vitest', 'playwright', 'command', 'godot']),
 				fullOnly: z.literal(true).optional(),
 				target: text,
-				/** Existing repository-relative browser test for focused checks. */
-				focusedTarget: z
-					.string()
-					.regex(/^(?:[\w-]+\/)+[\w.-]+\.spec\.[cm]?[jt]sx?$/)
-					.optional(),
 				cwd: z.string().optional(),
 				/** Hard limit for this check; the configured default applies when omitted. */
 				timeoutMs: z.number().int().positive().optional(),

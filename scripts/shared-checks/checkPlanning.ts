@@ -153,8 +153,7 @@ async function selectedPlan(
 		selectedTests: [...selectedTests],
 		scenarios,
 		config,
-		unitsConfig: head.config,
-		focused: true
+		unitsConfig: head.config
 	});
 	return {
 		mode: 'focused',

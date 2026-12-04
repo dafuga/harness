@@ -107,46 +107,6 @@ test('a test file that needs its own command gets it, and every other file keeps
 	expect(verifyConfigSchema.safeParse(invalid).success).toBe(false);
 });
 
-test('focused video verification runs its declared browser test while full verification retains the recorder', () => {
-	const target = 'packages/reports/tests/e2e/platforms.spec.ts';
-	const scenario = scenarioManifestSchema.parse({
-		schemaVersion: 1,
-		id: 'platforms-motion',
-		title: 'Platform motion',
-		kind: 'ui',
-		units: ['reports.component.platforms'],
-		states: [{ id: 'ready', title: 'Ready', coverage: 'required' }],
-		viewports: [],
-		evidence: [],
-		tests: [
-			{
-				id: 'record',
-				kind: 'e2e',
-				runner: 'command',
-				target: 'bun record-platforms.ts',
-				focusedTarget: target
-			}
-		]
-	});
-	const input = {
-		selectedTests: [target],
-		scenarios: [scenario],
-		config: defaultVerifyConfig,
-		unitsConfig
-	};
-	expect(verifyPlan(input).find(({ scenario }) => scenario)?.command).toBe(
-		'bun record-platforms.ts'
-	);
-	expect(verifyPlan({ ...input, focused: true })).toEqual([
-		expect.objectContaining({
-			id: 'platforms-motion:record',
-			scenario: 'platforms-motion',
-			cwd: 'packages/reports',
-			command: 'bun x playwright test tests/e2e/platforms.spec.ts'
-		})
-	]);
-});
-
 test('old configs without profiles remain valid and default to an empty profile map', () => {
 	const config = verifyConfigSchema.parse({
 		schemaVersion: 1,
