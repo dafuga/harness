@@ -3476,7 +3476,16 @@
         "task": "build-0fz6asrmjp-add-reminder-button",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-0fz6asrmjp-add-reminder-button for hub.component.shared-primitives-add-reminder-button at b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03475358888333333
+          }
+        ],
         "module": "hub.component.shared-primitives-add-reminder-button",
         "registered": "b9c2421cfcf3147c1eb94aa8a1ab60d96aa60f46",
         "scaffold": "atomic"
