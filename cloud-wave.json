@@ -1,0 +1,12 @@
+{
+  "name": "work-show-steps-2803",
+  "page": "TrackerWorkPage",
+  "target": "packages/desktop/src/components/development-tooling/TrackerWork.svelte",
+  "parts": [
+    "Show steps button"
+  ],
+  "budgetUsd": 0.4,
+  "concurrency": 1,
+  "goal": "Build only the approved page-specific Desktop leaf with synthetic presentation data; do not wire the page or alter shared components, designs, plans, or tester.",
+  "owner": "mvex0jjskv"
+}
