@@ -113,7 +113,11 @@ export function partSourceFixture(path: string) {
 }
 
 /** These plans hold no design tree: the build fixes no rows and a part's own test is its check. */
-const noJudge = { judge: async () => undefined, verdict: async () => undefined };
+const noJudge = {
+	judge: async () => undefined,
+	forget: async () => undefined,
+	verdict: async () => undefined
+};
 
 const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
 
@@ -142,6 +146,15 @@ function fakeAdd(
 	};
 }
 
+const fakeRegister = (calls: string[]) => async (targets: { target: string; title: string }[]) => {
+	calls.push(`register ${targets.map((row) => row.title).join(',')}`);
+	return targets.map((row) => ({ module: `hub.${row.title}`, commit: 'c0ffee' }));
+};
+const fakeHandoff = (handed: string[]) => async (input: { part: { component: string } }) => {
+	handed.push(input.part.component);
+	return { evidence: `/evidence/${input.part.component}`, doctor: 'doctor1234' };
+};
+
 /**
  * Fake task-queue effects that record every call; each clock read advances one minute.
  * A worker turn stays in flight for `ticks(index)` event-loop turns, so parallel turns overlap.
@@ -162,15 +175,8 @@ export function fakePorts(
 	let started = 0;
 	let flying = 0;
 	let peak = 0;
-	const registerTargets = async (targets: { target: string; title: string }[]) => {
-		calls.push(`register ${targets.map((row) => row.title).join(',')}`);
-		return targets.map((row) => ({ module: `hub.${row.title}`, commit: 'c0ffee' }));
-	};
 	const effects = {
-		registerTargets,
-		// The serial build registered one target at a time; kept so it still runs against this fake.
-		registerTarget: async (target: string, title: string) =>
-			(await registerTargets([{ target, title }]))[0],
+		registerTargets: fakeRegister(calls),
 		retry: async (task: string) => void calls.push(`retry ${task}`),
 		feature: async (input: { id: string }) => void calls.push(`feature ${input.id}`),
 		add: fakeAdd(fail, calls, added),
@@ -203,10 +209,7 @@ export function fakePorts(
 			return `/tested/${plan.name}/sheet-of-${build.parts.length}.png`;
 		},
 		note: async (text: string) => void notes.push(text),
-		handoff: async ({ part }: { part: { component: string } }) => {
-			handed.push(part.component);
-			return { evidence: `/evidence/${part.component}`, doctor: 'doctor1234' };
-		},
+		handoff: fakeHandoff(handed),
 		now: () => (clock += 60_000)
 	};
 	const ports: TaskBuildPorts = effects;

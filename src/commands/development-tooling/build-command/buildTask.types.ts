@@ -9,16 +9,18 @@ import type {
 import type { PartScaffoldShape } from './buildPartScaffold.types';
 import type { Dropped, LayoutPort, PartLayout, PlanLayout, PlanLayouts } from './buildLayout.types';
 import type { JudgeNotes, JudgeScope } from './buildLookGate.types';
+import type { EyeChoice } from './part-tester/partEyeReview.types';
 import type { HandedPart, HandoffPort } from './buildFailureHandoff.types';
 import type { BuildLadderStep, BuildWay } from './buildPartLadder.types';
 import type { WorkerOutcome } from './buildRetry.types';
 import type { BuildCause, BuildPartKind } from './buildPartKind.types';
 import type { JudgedPartRows } from './buildPartUses.types';
 import type { BuildReuse, ReuseCandidate } from './buildReuse.types';
+import type { ListedPart, ListPort, MarkedPart } from './componentRegistry.types';
 import type { SheetedBuild, SheetPort } from './buildSheet.types';
 export type { BuildCause, BuildPartKind } from './buildPartKind.types';
 export type { WorkerOutcome } from './buildRetry.types';
-export interface PlanPart extends PlanChange, PlanLayout {
+export interface PlanPart extends PlanChange, PlanLayout, MarkedPart {
 	name: string;
 	description: string;
 	usedBy: string[];
@@ -70,7 +72,7 @@ export interface BuildPlace {
 }
 
 /** One planned part, built as its own module task from its own contract. */
-export interface BuildPart extends PartChange, PartLayout, HandedPart {
+export interface BuildPart extends PartChange, PartLayout, HandedPart, ListedPart {
 	name: string;
 	kind: BuildPartKind;
 	component: string;
@@ -121,7 +123,7 @@ export interface TaskInputOptions {
 }
 
 /** Progress of one page built bottom-up through the Harness task queue, kept in the live receipt. */
-export interface TaskBuild extends SheetedBuild, Dropped {
+export interface TaskBuild extends SheetedBuild, Dropped, EyeChoice {
 	plan: string;
 	target: string;
 	codeModel: string;
@@ -149,7 +151,7 @@ export interface TaskBuild extends SheetedBuild, Dropped {
 /** The code model and limits for every part, and whether a component file already exists. */
 export type BuildCoder = Pick<
 	TaskBuild,
-	'codeModel' | 'intelligence' | 'concurrency' | 'reserveUsd' | 'base' | 'changeOut'
+	'codeModel' | 'intelligence' | 'concurrency' | 'reserveUsd' | 'base' | 'changeOut' | 'eyeModel'
 > &
 	ChangeLookup & {
 		/** Comma-separated plan names passed to `--parts`. */
@@ -188,7 +190,7 @@ export interface ReuseListInput {
 }
 
 /** Effects of the task build; the live build uses Harness services and tests use fakes. */
-export interface TaskBuildPorts extends SheetPort, LayoutPort, HandoffPort {
+export interface TaskBuildPorts extends SheetPort, LayoutPort, HandoffPort, ListPort {
 	/** Register every target in one index pass and one commit, in the order given. */
 	registerTargets(targets: BuildTargetInput[]): Promise<RegisteredTarget[]>;
 	/** List and commit the registered components the page's package can import; undefined when none. */
@@ -202,6 +204,8 @@ export interface TaskBuildPorts extends SheetPort, LayoutPort, HandoffPort {
 	retry(task: string): Promise<void>;
 	/** Fix and commit every part's rows; undefined when the plan holds no design tree. */
 	judge(plan: PublishedPlan, scope?: JudgeScope): Promise<BuildJudge | undefined>;
+	/** Before a part's worker runs: drop the verdict an earlier build left where its own will lie. */
+	forget(judge: BuildJudge, part: BuildPart): Promise<void>;
 	/** The shared tester's latest verdict on a part, in one line; undefined when it left none. */
 	verdict(judge: BuildJudge, part: BuildPart): Promise<string | undefined>;
 	/** The change check's latest report on an edited part; undefined when it left none. */

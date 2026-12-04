@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { PartRows } from './buildPartRows.types';
+import type { PartIcon } from './part-tester/partIcon.types';
 import type {
 	ColourToken,
 	ColourUse,
@@ -7,6 +8,19 @@ import type {
 	StyleEdge,
 	StyleFacts
 } from './part-tester/partStyle.types';
+
+/** One icon judged on the theme's values: its own colour, and the colours of its tile. */
+function iconFacts(
+	icon: PartIcon,
+	mapped: (use: ColourUse, value: string) => string,
+	style: <Shape extends StyleFacts>(value: Shape) => Shape
+): PartIcon {
+	return {
+		...icon,
+		...(icon.colour ? { colour: mapped('icon', icon.colour) } : {}),
+		...(icon.tile ? { tile: style(icon.tile) } : {})
+	};
+}
 
 /** Preserve every measured property except colours explicitly mapped by the build contract. */
 export function applyColourFacts(part: PartRows, colours: ColourToken[]): PartRows {
@@ -32,6 +46,7 @@ export function applyColourFacts(part: PartRows, colours: ColourToken[]): PartRo
 		rows: part.rows.map((row) =>
 			row.look?.style ? { ...row, look: { ...row.look, style: style(row.look.style) } } : row
 		),
+		...(part.icons ? { icons: part.icons.map((icon) => iconFacts(icon, mapped, style)) } : {}),
 		...(part.paints
 			? {
 					paints: part.paints.map((paint) =>

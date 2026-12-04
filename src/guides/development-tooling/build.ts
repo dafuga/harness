@@ -10,6 +10,12 @@ export const buildGuide: Guide = {
 		'Run a dry run in a Git checkout to resolve a component, page or feature at HEAD. Choose a registered ID if the name is ambiguous.',
 		'A live request records the inventory at build/<item>:build.json. Fetch that branch to read the same receipt from another checkout. Use the full tracker ID returned by the command.',
 		'A page with a published plan is built in dependency waves: parts whose parts below are built run at once (--concurrency, default 12), each attempt reserves --reserve-usd of the budget first, and a wave lands before its parents start. Pass --parts <names> to build a comma-separated subset of parts, and pass --concurrency on build continue to adjust the wave limit.',
+		'A plan marks every part against the project-wide list of shared components that harness.build.json names under registry: reuse-existing (a build passed it; pinned to a branch and commit), reuse-planned (an earlier page plan proposed it), new-shared (this plan proposes it and writes it to the list as PLANNED, first writer wins) or page-specific. The marks are saved beside the plan as shared-components.json: commit that file with the plan. Run harness plan page <name> --shared-only to mark an already published plan without a model call; pass --target <route file> for a page that has no route yet, so its package is known.',
+		"The build follows those marks and decides no reuse of its own. A reuse-existing part is brought from its pin and judged against this page's crop with no task and no model call; a shared component that is not this page's drawing fails as differs and is never rebuilt, edited or copied (a layout part that differs is extended for the page by one additive edit). A part's brief names only the shared components the plan marked for it; every other importable component stands in the plan's reuse.md. A reuse-planned part waits for the one build of the page that planned it: the build ends build-blocked, and harness build continue uses it once it exists. A new-shared part is built once and, as its wave lands, flipped to EXISTING and pushed with its entry to the shared branch. A plan without marks builds as before.",
+		'Run harness plan shared to read the list. harness plan shared add <file> --alias <names> lists a component a commit already holds, with the other names plans give it; harness plan shared take <file> --page <name> hands a planned or failed component to another page.',
+		'A built part the pixel and geometry checks fail on visual rows only is shown to an eye reviewer (--eye-model, default claude-sonnet-5-5:high) that judges the design crop beside the built picture blind, at normal viewing size, without the failed rows: only what it holds REAL fails and is retried; TOO STRICT passes, with the rows kept as tolerated. Rows a picture cannot settle, or measured at another screen size than the pictures, are never excused.',
+		'Re-judge stored evidence bundles by eye only with harness build eye-review <bundles...>: no rebuild, no browser. It prints a table with totals and writes results.json and flips.html. Pass --disputed for Opus or Fable, and --rows to show the reviewer the failed rows.',
+		"A part that failed with its coder turns spent keeps its last candidate as a checkpoint (failure.json names it). When the eye review holds the failure too strict, run harness build adopt <item> --part <name> in the build's tree, on the computer that built it: it restores the candidate, runs the part's declared check with the eye tier on a judge fixed there, records the verdict as a tester row and lands a pass, with no coder turn. A continue or a new build never re-tests a kept candidate: a continue skips the part and a new build pays the coder again. Then harness build continue <item> builds what composes it.",
 		'Start an offline run with --mock. Save the item ID printed in the JSON receipt.',
 		'A part gets one coder turn and at most one Haiku retry, kept over every continue. A part still failed is marked and handed to the tracker item harness.build.json names as failureDoctor, with its design crop, built picture, verdict, brief, contract and diff. Fix the script, then start a new build to run it again.',
 		'Read status or continue the item. To exercise an approval in the offline tracker, pass its ID to --mock-review on continue.'
@@ -17,15 +23,21 @@ export const buildGuide: Guide = {
 	rules: [
 		'The inventory lists committed component contracts and design canvases. A canvas entry alone does not establish design approval.',
 		'Offline runs use fixture actors and local receipts. Their reported cost is zero. Only feature runs and runs with --video include a video fixture.',
-		'Use --mock or HARNESS_BUILD_MOCK=1 in an isolated environment. Production destinations are refused.'
+		'Use --mock or HARNESS_BUILD_MOCK=1 in an isolated environment. Production destinations are refused.',
+		'Never edit a plan or shared-components.json by hand to bind a part: add the existing component to the list with its alias and mark the plan again.',
+		'Rehearse the eye review for free: HARNESS_BUILD_MOCK_EYE=real or too-strict, or eye-review --mock, swaps in a fake reviewer, prints MOCK and calls no model.'
 	],
 	antiPatterns: ['Treating fixture tester or video results as evidence from a real build.'],
 	exampleCommands: [
 		'harness plan page HubListDetailPage',
+		'harness plan page HubListDetailPage --shared-only',
+		'harness plan shared',
 		'harness design page HubListDetailPage',
 		'harness build page Lists --goal "Review the single list view" --dry-run',
 		'harness build component Picker --goal "Add a disabled state" --from picker-demo --mock',
 		'harness build continue picker-demo --mock --mock-review picker-demo',
-		'harness build status picker-demo --mock --json'
+		'harness build status picker-demo --mock --json',
+		'harness build eye-review ~/.local/state/harness/build-failures/<item>/<part> --mock too-strict',
+		'harness build adopt <item> --part "Group heading"'
 	]
 };

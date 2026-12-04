@@ -82,7 +82,7 @@ export function elementLook(el: Element, root: Element): ElementLook {
 export function designLooks(): ElementLook[] {
 	const paints = designPaints(colourParts);
 	return [...document.body.querySelectorAll('*')].map((el) => {
-		const [icon, paint] = [isIcon(el) ? iconLook(el) : undefined, paints(el)];
+		const [icon, paint] = [isIcon(el) ? iconLook(el, colourParts) : undefined, paints(el)];
 		const more = { ...(icon ? { icon } : {}), ...(paint.length ? { paint } : {}) };
 		return { ...elementLook(el, document.body), ...more };
 	});
@@ -190,8 +190,8 @@ export function controlLook(control: Element, root: Element, wanted?: string[]):
 	]);
 }
 
-/** The boxes and strong fills of everything a person can see in the part. */
-export function partLook(root: Element): PartLookSight {
+/** The boxes, strong fills and icons of everything a person can see in the part. */
+export function partLook(root: Element, paint?: (svg: Element) => object): PartLookSight {
 	const surfaces: Edges[] = [];
 	const fills = new Set<number>();
 	for (const el of root.querySelectorAll('*')) {
@@ -204,5 +204,5 @@ export function partLook(root: Element): PartLookSight {
 		const fill = style.backgroundImage === 'none' ? fillOf(colour) : undefined;
 		if (strong(fill) && (edges[2] - edges[0]) * (edges[3] - edges[1]) >= 16) fills.add(fill.hue);
 	}
-	return { surfaces, fills: [...fills], icons: seenIcons(root, shownBox) };
+	return { surfaces, fills: [...fills], icons: seenIcons(root, shownBox, false, paint) };
 }
