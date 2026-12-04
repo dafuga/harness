@@ -1,0 +1,981 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "NewDeviceCodePage",
+    "designRevision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+    "approvalItem": "k60mr3m5xj",
+    "imageFolder": "output/build-plans/NewDeviceCodePage/run-iLN33Z",
+    "pictures": [
+      {
+        "name": "NewDeviceCodePage",
+        "file": "artboard-0.png",
+        "sha256": "ebe906a6ddabbfa55e3e3e05b88626fea554565e7d41b3ed3b1777a373af2ec3",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Page heading and account",
+        "file": "main-0.png",
+        "sha256": "2289e8bfbba614f4e3b40093ef7faba1680ef2e08cd515f66faad39abc0819ef",
+        "width": 454,
+        "height": 67,
+        "x": 493,
+        "y": 236
+      },
+      {
+        "name": "Pairing code",
+        "file": "main-1.png",
+        "sha256": "96328863dc77fd85cc288a596f3727f84705e4c40c0940d026b11f9e47484d74",
+        "width": 614,
+        "height": 85,
+        "x": 413,
+        "y": 343
+      },
+      {
+        "name": "Approval status and expiry",
+        "file": "main-2.png",
+        "sha256": "17a07a19d84956132a065b49d67927c8694d1c7c7065dab169a3e51da6c6ffcb",
+        "width": 474,
+        "height": 28,
+        "x": 483,
+        "y": 465
+      },
+      {
+        "name": "Get new code action",
+        "file": "main-3.png",
+        "sha256": "2ad7e24f6dd6863a364c365584c8762e4ba70df4d5ca2642b6d241dc22299174",
+        "width": 154,
+        "height": 49,
+        "x": 643,
+        "y": 508
+      },
+      {
+        "name": "Pairing instructions",
+        "file": "main-4.png",
+        "sha256": "60a5b966d1701e79b412587af6d72b72c672f863bd38849045b6e4c7ee4e5498",
+        "width": 494,
+        "height": 29,
+        "x": 473,
+        "y": 572
+      },
+      {
+        "name": "Requesting device",
+        "file": "main-5.png",
+        "sha256": "690d507bb2ee1b5138e9968b7ee7ed4530be7a80545be0f04c2c87287924081d",
+        "width": 646,
+        "height": 44,
+        "x": 397,
+        "y": 620
+      },
+      {
+        "name": "Main heading",
+        "file": "shared-0.png",
+        "sha256": "095da62d8d1b3c3a74b89c8388281085244aea5f1f7e802bac9caae922edb955",
+        "width": 454,
+        "height": 42,
+        "x": 493,
+        "y": 236
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-1.png",
+        "sha256": "98ab10b1b8d9cd3ed20aa2e8e2b9768e9721431c60eec0584936ebc7cb9f898f",
+        "width": 646,
+        "height": 128,
+        "x": 397,
+        "y": 322
+      },
+      {
+        "name": "Pairing code card",
+        "file": "shared-2.png",
+        "sha256": "98ab10b1b8d9cd3ed20aa2e8e2b9768e9721431c60eec0584936ebc7cb9f898f",
+        "width": 646,
+        "height": 128,
+        "x": 397,
+        "y": 322
+      },
+      {
+        "name": "Device label and value pair",
+        "file": "shared-3.png",
+        "sha256": "690d507bb2ee1b5138e9968b7ee7ed4530be7a80545be0f04c2c87287924081d",
+        "width": 646,
+        "height": 44,
+        "x": 397,
+        "y": 620
+      },
+      {
+        "name": "Text button",
+        "file": "shared-4.png",
+        "sha256": "2ad7e24f6dd6863a364c365584c8762e4ba70df4d5ca2642b6d241dc22299174",
+        "width": 154,
+        "height": 49,
+        "x": 643,
+        "y": 508
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0027569,
+          "minutes": 0.3437706923666667,
+          "usage": {
+            "input_tokens": 5414,
+            "output_tokens": 4431,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012596999999999999,
+          "minutes": 0.1764357861,
+          "usage": {
+            "input_tokens": 2912,
+            "output_tokens": 1937,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0027613,
+          "minutes": 0.4063856701500001,
+          "usage": {
+            "input_tokens": 2628,
+            "output_tokens": 4997,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010452,
+          "minutes": 0.13228922083333322,
+          "usage": {
+            "input_tokens": 2972,
+            "output_tokens": 1496,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.00044990000000000004,
+          "minutes": 0.06020189096666654,
+          "usage": {
+            "input_tokens": 2499,
+            "output_tokens": 400,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.000872,
+          "minutes": 0.10441993054999985,
+          "usage": {
+            "input_tokens": 3735,
+            "output_tokens": 997,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010021,
+          "minutes": 0.12835283818333337,
+          "usage": {
+            "input_tokens": 2876,
+            "output_tokens": 1429,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 1.35185602915,
+      "costUsd": 0.0101471,
+      "artboard": "designs/new-device-code-page/Desktop.html",
+      "artboardBlob": "be52d8f2e0a1514dcce424a0f160be4cd16aba7a"
+    },
+    "main": [
+      {
+        "name": "NewDeviceCodePage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Page heading and account",
+        "description": "Heading \"Enter this code on your iPhone or Mac\" with the \"Personal account\" label below it, identifying which account the code belongs to.",
+        "usedBy": [
+          "NewDeviceCodePage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Pairing code",
+        "description": "The large pairing code \"482 913\", shown as two groups of three digits, that the user types into the other device.",
+        "usedBy": [
+          "NewDeviceCodePage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Approval status and expiry",
+        "description": "Status line with a progress indicator and \"Waiting for approval from a trusted device…\", followed by the \"Code expires in 4:32\" countdown.",
+        "usedBy": [
+          "NewDeviceCodePage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Get new code action",
+        "description": "The \"Get a new code\" button that replaces the current pairing code.",
+        "usedBy": [
+          "NewDeviceCodePage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Pairing instructions",
+        "description": "Explanatory text: \"Open Harness on a device you already use; it will ask you to type this code.\"",
+        "usedBy": [
+          "NewDeviceCodePage"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Requesting device",
+        "description": "Row identifying the device requesting access: the \"This device\" label and the device name \"harbor-mbp-2 (MacBook Pro, macOS)\".",
+        "usedBy": [
+          "NewDeviceCodePage"
+        ],
+        "image": "main-5.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Main heading",
+        "description": "The h1 reading \"Enter this code on your iPhone or Mac\", sized 448x32. It is the top heading of the page.",
+        "usedBy": [
+          "Page heading and account"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "A box that wraps content, sized 640x120 in the approved primary design. It holds only the pairing code data element (482 913, 608x80) and has no text of its own.",
+        "usedBy": [
+          "Pairing code card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Pairing code card",
+        "description": "A specific card made from the card frame. It shows the pairing code 482 913 inside a 640x120 box.",
+        "usedBy": [
+          "Pairing code"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Device label and value pair",
+        "description": "A single row, 640x40, with a label span \"This device\" (72x16) followed by a value span \"harbor-mbp-2 (MacBook Pro, macOS)\" (240x16).",
+        "usedBy": [
+          "Requesting device"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Text button",
+        "description": "A button labeled \"Get a new code\", sized 144x40. It is the only button on the page.",
+        "usedBy": [
+          "Get new code action"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Device pairing session store",
+        "description": "Holds the current pairing code, its expiry deadline, the waiting state, and the requesting device name, and exposes the reissue action that replaces the code.",
+        "usedBy": [
+          "NewDeviceCodePage code display",
+          "NewDeviceCodePage status line",
+          "NewDeviceCodePage expiry line",
+          "NewDeviceCodePage device row",
+          "NewDeviceCodePage get-new-code action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Pairing API client",
+        "description": "Calls the pairing endpoints to issue a new code, read the current pairing record, and reissue an expired code for the signed-in account.",
+        "usedBy": [
+          "Device pairing session store"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Approval wait and expiry controller",
+        "description": "Polls the pending pairing for approval, moves the store to approved or expired, and stops polling when the page leaves or the code expires.",
+        "usedBy": [
+          "Device pairing session store"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Code and countdown formatting helper",
+        "description": "Pure helpers that group the digits of the pairing code into two halves, format the remaining time as minutes and seconds, and report when the code has expired.",
+        "usedBy": [
+          "NewDeviceCodePage code display",
+          "NewDeviceCodePage expiry line",
+          "Approval wait and expiry controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Pairing code issuance",
+        "description": "Generates the human-entered pairing code that the other device types into Harness.",
+        "usedBy": [
+          "Pairing API client"
+        ],
+        "repoPath": "packages/hub/src/services/native-handoff-service/authSecrets.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Native handoff one-time store",
+        "description": "Provides the conditional database operations that create and read the pending native handoff record used to match the approval.",
+        "usedBy": [
+          "Pairing API client",
+          "Approval wait and expiry controller"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/d1OneTimeStores.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Signed-in account context",
+        "description": "Supplies the signed-in personal account so the page can show which account the code belongs to.",
+        "usedBy": [
+          "NewDeviceCodePage account label"
+        ],
+        "repoPath": "packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": []
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "NewDeviceCodePage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full page is shown, including the heading, account label, code, status line, button, instruction text, and device footer.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ebe906a6ddabbfa55e3e3e05b88626fea554565e7d41b3ed3b1777a373af2ec3",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Page heading and account",
+        "image": "main-0.png",
+        "elementIds": [
+          "e4",
+          "e5"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The h1 heading and the \"Personal account\" label are both fully visible, with no cut-off text and no extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2289e8bfbba614f4e3b40093ef7faba1680ef2e08cd515f66faad39abc0819ef",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Pairing code",
+        "image": "main-1.png",
+        "elementIds": [
+          "e7"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The complete \"482 913\" code is shown in its grouped digits, within its background block, with nothing extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "96328863dc77fd85cc288a596f3727f84705e4c40c0940d026b11f9e47484d74",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Approval status and expiry",
+        "image": "main-2.png",
+        "elementIds": [
+          "e8"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The spinner, the \"Waiting for approval from a trusted device…\" text, and the \"Code expires in 4:32\" countdown are all visible and complete.",
+        "model": "claude-haiku-5-5",
+        "sha256": "17a07a19d84956132a065b49d67927c8694d1c7c7065dab169a3e51da6c6ffcb",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Get new code action",
+        "image": "main-3.png",
+        "elementIds": [
+          "e15"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full \"Get a new code\" button is visible with its border and label intact, enlarged 3 times, and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2ad7e24f6dd6863a364c365584c8762e4ba70df4d5ca2642b6d241dc22299174",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Pairing instructions",
+        "image": "main-4.png",
+        "elementIds": [
+          "e16"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full sentence \"Open Harness on a device you already use; it will ask you to type this code.\" with no clipping and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "60a5b966d1701e79b412587af6d72b72c672f863bd38849045b6e4c7ee4e5498",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Requesting device",
+        "image": "main-5.png",
+        "elementIds": [
+          "e17"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows both the \"This device\" label and the device name \"harbor-mbp-2 (MacBook Pro, macOS)\". The description names no neighbouring row as part of this section, so the likeLeftOut count does not make it clipped.",
+        "model": "claude-haiku-5-5",
+        "sha256": "690d507bb2ee1b5138e9968b7ee7ed4530be7a80545be0f04c2c87287924081d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Main heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e4"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete h1 \"Enter this code on your iPhone or Mac\" and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "095da62d8d1b3c3a74b89c8388281085244aea5f1f7e802bac9caae922edb955",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e6"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full light box with its rounded corners, holding only the code 482 913. It has no text of its own, and the box edges sit within the allowed margin.",
+        "model": "claude-haiku-5-5",
+        "sha256": "98ab10b1b8d9cd3ed20aa2e8e2b9768e9721431c60eec0584936ebc7cb9f898f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Pairing code card",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e6"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full 640x120-style box with the code 482 913 centred inside it, with no clipping and no extra parts.",
+        "model": "claude-haiku-5-5",
+        "sha256": "98ab10b1b8d9cd3ed20aa2e8e2b9768e9721431c60eec0584936ebc7cb9f898f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Device label and value pair",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e17"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole row: the label \"This device\" followed by the value \"harbor-mbp-2 (MacBook Pro, macOS)\", with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "690d507bb2ee1b5138e9968b7ee7ed4530be7a80545be0f04c2c87287924081d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text button",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e15"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete rounded button outline with its full label \"Get a new code\" and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2ad7e24f6dd6863a364c365584c8762e4ba70df4d5ca2642b6d241dc22299174",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 12,
+    "layout": 0,
+    "main": 7,
+    "shared": 5,
+    "behaviors": 7,
+    "chargedAttempts": 7
+  },
+  "inputs": {
+    "manifest": "designs/pages/NewDeviceCodePage.json",
+    "artboards": [
+      {
+        "name": "NewDeviceCodePage: desktop",
+        "path": "designs/new-device-code-page/Desktop.html",
+        "blob": "be52d8f2e0a1514dcce424a0f160be4cd16aba7a"
+      },
+      {
+        "name": "NewDeviceCodePage: phone",
+        "path": "designs/new-device-code-page/Phone.html",
+        "blob": "692ca0135cb6df5d0df9f02cf8d487d59733e162"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Device pairing session store",
+          "description": "Holds the current pairing code, its expiry deadline, the waiting state, and the requesting device name, and exposes the reissue action that replaces the code.",
+          "usedBy": [
+            "NewDeviceCodePage code display",
+            "NewDeviceCodePage status line",
+            "NewDeviceCodePage expiry line",
+            "NewDeviceCodePage device row",
+            "NewDeviceCodePage get-new-code action"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Pairing API client",
+          "description": "Calls the pairing endpoints to issue a new code, read the current pairing record, and reissue an expired code for the signed-in account.",
+          "usedBy": [
+            "Device pairing session store"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Approval wait and expiry controller",
+          "description": "Polls the pending pairing for approval, moves the store to approved or expired, and stops polling when the page leaves or the code expires.",
+          "usedBy": [
+            "Device pairing session store"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Code and countdown formatting helper",
+          "description": "Pure helpers that group the digits of the pairing code into two halves, format the remaining time as minutes and seconds, and report when the code has expired.",
+          "usedBy": [
+            "NewDeviceCodePage code display",
+            "NewDeviceCodePage expiry line",
+            "Approval wait and expiry controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Pairing code issuance",
+          "description": "Generates the human-entered pairing code that the other device types into Harness.",
+          "usedBy": [
+            "Pairing API client"
+          ],
+          "repoPath": "packages/hub/src/services/native-handoff-service/authSecrets.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Native handoff one-time store",
+          "description": "Provides the conditional database operations that create and read the pending native handoff record used to match the approval.",
+          "usedBy": [
+            "Pairing API client",
+            "Approval wait and expiry controller"
+          ],
+          "repoPath": "packages/hub/src/utils/networking-security/d1OneTimeStores.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Signed-in account context",
+          "description": "Supplies the signed-in personal account so the page can show which account the code belongs to.",
+          "usedBy": [
+            "NewDeviceCodePage account label"
+          ],
+          "repoPath": "packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Page heading and account",
+          "description": "Heading \"Enter this code on your iPhone or Mac\" with the \"Personal account\" label below it, identifying which account the code belongs to."
+        },
+        {
+          "name": "Pairing code",
+          "description": "The large pairing code \"482 913\", shown as two groups of three digits, that the user types into the other device."
+        },
+        {
+          "name": "Approval status and expiry",
+          "description": "Status line with a progress indicator and \"Waiting for approval from a trusted device…\", followed by the \"Code expires in 4:32\" countdown."
+        },
+        {
+          "name": "Get new code action",
+          "description": "The \"Get a new code\" button that replaces the current pairing code."
+        },
+        {
+          "name": "Pairing instructions",
+          "description": "Explanatory text: \"Open Harness on a device you already use; it will ask you to type this code.\""
+        },
+        {
+          "name": "Requesting device",
+          "description": "Row identifying the device requesting access: the \"This device\" label and the device name \"harbor-mbp-2 (MacBook Pro, macOS)\"."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Main heading",
+          "description": "The h1 reading \"Enter this code on your iPhone or Mac\", sized 448x32. It is the top heading of the page.",
+          "usedBy": [
+            "Page heading and account"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "A box that wraps content, sized 640x120 in the approved primary design. It holds only the pairing code data element (482 913, 608x80) and has no text of its own.",
+          "usedBy": [
+            "Pairing code card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Pairing code card",
+          "description": "A specific card made from the card frame. It shows the pairing code 482 913 inside a 640x120 box.",
+          "usedBy": [
+            "Pairing code"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Device label and value pair",
+          "description": "A single row, 640x40, with a label span \"This device\" (72x16) followed by a value span \"harbor-mbp-2 (MacBook Pro, macOS)\" (240x16).",
+          "usedBy": [
+            "Requesting device"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Text button",
+          "description": "A button labeled \"Get a new code\", sized 144x40. It is the only button on the page.",
+          "usedBy": [
+            "Get new code action"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "NewDeviceCodePage",
+      "file": "artboard-0.png",
+      "sha256": "ebe906a6ddabbfa55e3e3e05b88626fea554565e7d41b3ed3b1777a373af2ec3",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Page heading and account",
+      "file": "main-0.png",
+      "sha256": "2289e8bfbba614f4e3b40093ef7faba1680ef2e08cd515f66faad39abc0819ef",
+      "width": 454,
+      "height": 67,
+      "x": 493,
+      "y": 236
+    },
+    {
+      "name": "Pairing code",
+      "file": "main-1.png",
+      "sha256": "96328863dc77fd85cc288a596f3727f84705e4c40c0940d026b11f9e47484d74",
+      "width": 614,
+      "height": 85,
+      "x": 413,
+      "y": 343
+    },
+    {
+      "name": "Approval status and expiry",
+      "file": "main-2.png",
+      "sha256": "17a07a19d84956132a065b49d67927c8694d1c7c7065dab169a3e51da6c6ffcb",
+      "width": 474,
+      "height": 28,
+      "x": 483,
+      "y": 465
+    },
+    {
+      "name": "Get new code action",
+      "file": "main-3.png",
+      "sha256": "2ad7e24f6dd6863a364c365584c8762e4ba70df4d5ca2642b6d241dc22299174",
+      "width": 154,
+      "height": 49,
+      "x": 643,
+      "y": 508
+    },
+    {
+      "name": "Pairing instructions",
+      "file": "main-4.png",
+      "sha256": "60a5b966d1701e79b412587af6d72b72c672f863bd38849045b6e4c7ee4e5498",
+      "width": 494,
+      "height": 29,
+      "x": 473,
+      "y": 572
+    },
+    {
+      "name": "Requesting device",
+      "file": "main-5.png",
+      "sha256": "690d507bb2ee1b5138e9968b7ee7ed4530be7a80545be0f04c2c87287924081d",
+      "width": 646,
+      "height": 44,
+      "x": 397,
+      "y": 620
+    },
+    {
+      "name": "Main heading",
+      "file": "shared-0.png",
+      "sha256": "095da62d8d1b3c3a74b89c8388281085244aea5f1f7e802bac9caae922edb955",
+      "width": 454,
+      "height": 42,
+      "x": 493,
+      "y": 236
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-1.png",
+      "sha256": "98ab10b1b8d9cd3ed20aa2e8e2b9768e9721431c60eec0584936ebc7cb9f898f",
+      "width": 646,
+      "height": 128,
+      "x": 397,
+      "y": 322
+    },
+    {
+      "name": "Pairing code card",
+      "file": "shared-2.png",
+      "sha256": "98ab10b1b8d9cd3ed20aa2e8e2b9768e9721431c60eec0584936ebc7cb9f898f",
+      "width": 646,
+      "height": 128,
+      "x": 397,
+      "y": 322
+    },
+    {
+      "name": "Device label and value pair",
+      "file": "shared-3.png",
+      "sha256": "690d507bb2ee1b5138e9968b7ee7ed4530be7a80545be0f04c2c87287924081d",
+      "width": 646,
+      "height": 44,
+      "x": 397,
+      "y": 620
+    },
+    {
+      "name": "Text button",
+      "file": "shared-4.png",
+      "sha256": "2ad7e24f6dd6863a364c365584c8762e4ba70df4d5ca2642b6d241dc22299174",
+      "width": 154,
+      "height": 49,
+      "x": 643,
+      "y": 508
+    }
+  ]
+}

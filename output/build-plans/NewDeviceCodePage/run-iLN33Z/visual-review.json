@@ -1,0 +1,181 @@
+[
+  {
+    "name": "NewDeviceCodePage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full page is shown, including the heading, account label, code, status line, button, instruction text, and device footer.",
+    "model": "claude-haiku-5-5",
+    "sha256": "ebe906a6ddabbfa55e3e3e05b88626fea554565e7d41b3ed3b1777a373af2ec3",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Page heading and account",
+    "image": "main-0.png",
+    "elementIds": [
+      "e4",
+      "e5"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The h1 heading and the \"Personal account\" label are both fully visible, with no cut-off text and no extra content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2289e8bfbba614f4e3b40093ef7faba1680ef2e08cd515f66faad39abc0819ef",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Pairing code",
+    "image": "main-1.png",
+    "elementIds": [
+      "e7"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The complete \"482 913\" code is shown in its grouped digits, within its background block, with nothing extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "96328863dc77fd85cc288a596f3727f84705e4c40c0940d026b11f9e47484d74",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Approval status and expiry",
+    "image": "main-2.png",
+    "elementIds": [
+      "e8"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The spinner, the \"Waiting for approval from a trusted device…\" text, and the \"Code expires in 4:32\" countdown are all visible and complete.",
+    "model": "claude-haiku-5-5",
+    "sha256": "17a07a19d84956132a065b49d67927c8694d1c7c7065dab169a3e51da6c6ffcb",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Get new code action",
+    "image": "main-3.png",
+    "elementIds": [
+      "e15"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full \"Get a new code\" button is visible with its border and label intact, enlarged 3 times, and nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2ad7e24f6dd6863a364c365584c8762e4ba70df4d5ca2642b6d241dc22299174",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Pairing instructions",
+    "image": "main-4.png",
+    "elementIds": [
+      "e16"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full sentence \"Open Harness on a device you already use; it will ask you to type this code.\" with no clipping and no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "60a5b966d1701e79b412587af6d72b72c672f863bd38849045b6e4c7ee4e5498",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Requesting device",
+    "image": "main-5.png",
+    "elementIds": [
+      "e17"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows both the \"This device\" label and the device name \"harbor-mbp-2 (MacBook Pro, macOS)\". The description names no neighbouring row as part of this section, so the likeLeftOut count does not make it clipped.",
+    "model": "claude-haiku-5-5",
+    "sha256": "690d507bb2ee1b5138e9968b7ee7ed4530be7a80545be0f04c2c87287924081d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Main heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e4"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete h1 \"Enter this code on your iPhone or Mac\" and nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "095da62d8d1b3c3a74b89c8388281085244aea5f1f7e802bac9caae922edb955",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e6"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full light box with its rounded corners, holding only the code 482 913. It has no text of its own, and the box edges sit within the allowed margin.",
+    "model": "claude-haiku-5-5",
+    "sha256": "98ab10b1b8d9cd3ed20aa2e8e2b9768e9721431c60eec0584936ebc7cb9f898f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Pairing code card",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e6"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full 640x120-style box with the code 482 913 centred inside it, with no clipping and no extra parts.",
+    "model": "claude-haiku-5-5",
+    "sha256": "98ab10b1b8d9cd3ed20aa2e8e2b9768e9721431c60eec0584936ebc7cb9f898f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Device label and value pair",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e17"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole row: the label \"This device\" followed by the value \"harbor-mbp-2 (MacBook Pro, macOS)\", with no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "690d507bb2ee1b5138e9968b7ee7ed4530be7a80545be0f04c2c87287924081d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Text button",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e15"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete rounded button outline with its full label \"Get a new code\" and nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2ad7e24f6dd6863a364c365584c8762e4ba70df4d5ca2642b6d241dc22299174",
+    "priorFailures": [],
+    "retries": []
+  }
+]
