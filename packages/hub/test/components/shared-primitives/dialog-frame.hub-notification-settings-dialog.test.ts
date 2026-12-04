@@ -1,8 +1,7 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import DialogFrame, {
-	examples
-} from '../../../src/components/shared-primitives/DialogFrame.svelte';
+import DialogFrame from '../../../src/components/shared-primitives/DialogFrame.svelte';
+import { examples } from '../../../src/components/shared-primitives/DialogFrame.examples';
 
 /** The text a person reads in the rendered markup. */
 const visibleText = (body: string) =>

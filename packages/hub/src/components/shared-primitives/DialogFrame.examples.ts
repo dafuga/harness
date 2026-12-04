@@ -1,4 +1,20 @@
-import { examples as headerExamples } from './PageHeader.svelte';
+import { HubNotificationSettingsDialog } from './DialogFrame.examples/HubNotificationSettingsDialog';
+import { VaultRequestReviewDialog } from './DialogFrame.examples/VaultRequestReviewDialog';
+import { HubNewReminderDialog } from './DialogFrame.examples/HubNewReminderDialog';
+import { PrivateTakeoverDialog } from './DialogFrame.examples/PrivateTakeoverDialog';
+import { NewDeviceAccessDialog } from './DialogFrame.examples/NewDeviceAccessDialog';
+import { HubTaskDetailPage } from './DialogFrame.examples/HubTaskDetailPage';
+import { HubScheduledPage } from './DialogFrame.examples/HubScheduledPage';
+import { HubBrowserViewerDialog } from './DialogFrame.examples/HubBrowserViewerDialog';
+import { HubAgentsDialog } from './DialogFrame.examples/HubAgentsDialog';
+import { HubInviteDialog } from './DialogFrame.examples/HubInviteDialog';
+import { HubPlansPage } from './DialogFrame.examples/HubPlansPage';
+import { HubPlanDetailDialog } from './DialogFrame.examples/HubPlanDetailDialog';
+import { HubPlansDialog } from './DialogFrame.examples/HubPlansDialog';
+import { HubComputerDetailDialog } from './DialogFrame.examples/HubComputerDetailDialog';
+import { HubNewProjectDialog } from './DialogFrame.examples/HubNewProjectDialog';
+import { HubViewSpecDialog } from './DialogFrame.examples/HubViewSpecDialog';
+import { HubWorkDialog } from './DialogFrame.examples/HubWorkDialog';
 
 /** The default frame's example: the Scheduled tasks header. */
 export const example = {
@@ -8,56 +24,22 @@ export const example = {
 	closeLabel: 'Close'
 };
 
-/** Data-only fixtures for frames whose body owns the title. */
-const fixtures = {
-	HubNotificationSettingsDialog: {
-		title: 'Notifications',
-		variant: 'notification-settings' as const
-	},
-	VaultRequestReviewDialog: {
-		title: 'Review request',
-		closeLabel: 'Close',
-		variant: 'vault-approval' as const
-	},
-	HubNewReminderDialog: { title: '', variant: 'hubNewReminderDialog' as const },
-	PrivateTakeoverDialog: {
-		title: 'The agent needs you to enter a password',
-		variant: 'takeover' as const
-	},
-	NewDeviceAccessDialog: { title: '', variant: 'newDeviceAccessDialog' as const },
-	HubTaskDetailPage: { title: '', variant: 'hubTaskDetailPage' as const },
-	HubScheduledPage: { title: '', variant: 'hubScheduledPage' as const }
-};
-
-/** Frame examples backed by the approved PageHeader examples, each under its frame variant. */
 export const examples = {
-	...fixtures,
-	HubBrowserViewerDialog: {
-		...headerExamples.HubBrowserViewerDialog,
-		variant: 'hubBrowserViewerDialog' as const
-	},
-	HubAgentsDialog: { ...headerExamples.HubAgentsDialog, variant: 'hubAgentsDialog' as const },
-	HubInviteDialog: { ...headerExamples.HubInviteDialog, variant: 'hubInviteDialog' as const },
-	HubPlansPage: { ...headerExamples.HubPlansPage, variant: 'hubPlansPage' as const },
-	HubPlanDetailDialog: {
-		...headerExamples.HubPlanDetailDialog,
-		variant: 'hubPlanDetailDialog' as const
-	},
-	HubPlansDialog: { ...headerExamples.HubPlansDialog, variant: 'hubPlansDialog' as const },
-	HubComputerDetailDialog: {
-		...headerExamples.HubComputerDetailDialog,
-		variant: 'hubComputerDetailDialog' as const
-	},
-	HubNewProjectDialog: {
-		...headerExamples.HubNewProjectDialog,
-		variant: 'hubNewProjectDialog' as const
-	},
-	HubViewSpecDialog: {
-		...headerExamples.HubViewSpecDialog,
-		variant: 'hubViewSpecDialog' as const
-	},
-	HubWorkDialog: {
-		...headerExamples.HubWorkDialog,
-		variant: 'hubWorkDialog' as const
-	}
+	HubNotificationSettingsDialog,
+	VaultRequestReviewDialog,
+	HubNewReminderDialog,
+	PrivateTakeoverDialog,
+	NewDeviceAccessDialog,
+	HubTaskDetailPage,
+	HubScheduledPage,
+	HubBrowserViewerDialog,
+	HubAgentsDialog,
+	HubInviteDialog,
+	HubPlansPage,
+	HubPlanDetailDialog,
+	HubPlansDialog,
+	HubComputerDetailDialog,
+	HubNewProjectDialog,
+	HubViewSpecDialog,
+	HubWorkDialog
 };

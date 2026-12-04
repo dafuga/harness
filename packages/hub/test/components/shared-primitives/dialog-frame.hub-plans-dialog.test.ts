@@ -1,8 +1,7 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import DialogFrame, {
-	examples
-} from '../../../src/components/shared-primitives/DialogFrame.svelte';
+import DialogFrame from '../../../src/components/shared-primitives/DialogFrame.svelte';
+import { examples } from '../../../src/components/shared-primitives/DialogFrame.examples';
 
 test('Plans dialog renders the approved title, supporting text and close action', () => {
 	const { body } = render(DialogFrame, { props: examples.HubPlansDialog });

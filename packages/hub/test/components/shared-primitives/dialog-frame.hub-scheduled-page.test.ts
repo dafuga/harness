@@ -1,9 +1,8 @@
 import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import DialogFrame, {
-	examples
-} from '../../../src/components/shared-primitives/DialogFrame.svelte';
+import DialogFrame from '../../../src/components/shared-primitives/DialogFrame.svelte';
+import { examples } from '../../../src/components/shared-primitives/DialogFrame.examples';
 
 test('Scheduled page leaves its title inside the dialog body', () => {
 	const children = createRawSnippet(() => ({ render: () => '<h1>Scheduled page</h1>' }));
