@@ -1,0 +1,127 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Your writes list\",\"description\":\"Section headed \\\"Your writes\\\" containing a list of four queued Tracker writes. Each row shows a quoted description of the target change, a status pill, and a Review and discard button on the pending and conflict rows only. The conflict row also shows due-date wording.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Status pill\",\"description\":\"Reusable status label shown on each queued write row, with the values Pending, Acknowledged, Conflict, and Rejected.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Review and discard button\",\"description\":\"Reusable button on pending and conflict write rows that opens the discard confirmation for that write.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Discard confirmation panel\",\"description\":\"Side-panel content asking \\\"Discard it? It will not reach the Tracker.\\\" with a Confirm discard button and a Keep it button beneath it.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Confirm discard button\",\"description\":\"Destructive action button in the discard confirmation panel that confirms discarding the selected write.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Keep it button\",\"description\":\"Secondary button in the discard confirmation panel that cancels the discard and keeps the write.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Box that wraps and groups content apart from the surrounding panel. In the approved design it is the 384x120 container that holds the discard prompt sentence and the two action buttons.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Discard prompt card\",\"description\":\"The 384x120 card inside the discard confirmation panel. It shows the sentence 'Discard it? It will not reach the Tracker.' above a group of two action buttons, Confirm discard and Keep it.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"Heading text 'Your writes' at 664x24 that titles the queued writes list.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Write queue list\",\"description\":\"Unordered list of four queued writes, 664x232, placed under the section heading.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Write queue row\",\"description\":\"One repeated list item for a queued write. It shows the write description (for example 'Move 'Renew car insurance' to Done'), a status badge, and a review action when that write needs one. Rows are 664 wide and vary in height from 56 to 72.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small text tag that shows a queued write's state: Pending, Acknowledged, Conflict, or Rejected. Sized 72 to 112 wide and 24 tall.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Row review action\",\"description\":\"Button labeled 'Review and discard' at 144x32. It appears only on the Pending and Conflict rows.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Confirm action button\",\"description\":\"Button labeled 'Confirm discard' at 136x40 in the discard prompt's action group.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Keep action button\",\"description\":\"Button labeled 'Keep it' at 80x40, placed beside the Confirm discard button in the discard prompt's action group.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x720\ne2|e1|aside||||224x720\ne3|e2|div||||192x48\ne4|e3|svg||||16x16\ne6|e3|span|||Harness Hub|96x16\ne7|e2|nav||||192x272\ne8|e7|div||||192x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x16\ne12|e7|div||||192x40\ne13|e12|svg||||16x16\ne16|e12|span|||Tasks|192x40\ne17|e7|div||||192x40\ne18|e17|svg||||16x16\ne21|e17|span|||Reminders|72x16\ne22|e7|div||||192x40\ne23|e22|svg||||16x16\ne26|e22|span|||Agents|48x16\ne27|e7|div||||192x40\ne28|e27|svg||||16x16\ne30|e27|span|||Projects|56x16\ne31|e7|div||||192x40\ne32|e31|svg||||16x16\ne35|e31|span|||Scheduled|72x16\ne36|e7|div||||192x40\ne37|e36|svg||||16x16\ne40|e36|span|||Plans|32x16\ne41|e2|div||||192x40\ne42|e41|svg||||16x16\ne45|e41|span|||Settings|56x16\ne46|e1|main||||784x720\ne47|e46|section||||720x312\ne48|e47|h2|||Your writes|664x24\ne49|e47|ul||||664x232\ne50|e49|li||||664x64\ne51|e50|span|||Move 'Renew car insurance' to Done|344x24\ne52|e50|span||||120x24\ne53|e52|span|||Pending|72x24\ne54|e50|span||||160x32\ne55|e54|button|||Review and discard|144x32\ne56|e49|li||||664x56\ne57|e56|span|||Add note to 'Office move checklist'|344x24\ne58|e56|span||||120x24\ne59|e58|span|||Acknowledged|112x24\ne60|e56|span||||160x8\ne61|e49|li||||664x72\ne62|e61|span|||Set due date for 'Quarterly budget review' to 14 Dec|344x40\ne63|e61|span||||120x24\ne64|e63|span|||Conflict|72x24\ne65|e61|span||||160x32\ne66|e65|button|||Review and discard|144x32\ne67|e49|li||||664x56\ne68|e67|span|||Rename 'Garden plan' to 'Garden plan 2027'|344x24\ne69|e67|span||||120x24\ne70|e69|span|||Rejected|72x24\ne71|e67|span||||160x8\ne72|e1|aside||||440x720\ne73|e72|div||||384x120\ne74|e73|p|||Discard it? It will not reach the Tracker.|344x24\ne75|e73|div||||344x40\ne76|e75|button|||Confirm discard|136x40\ne77|e75|button|||Keep it|80x40",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.001892,
+    "minutes": 1.390900846516667,
+    "usage": {
+      "input_tokens": 3965,
+      "output_tokens": 2991,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Your writes list",
+        "ids": [
+          "e47"
+        ]
+      },
+      {
+        "name": "Status pill",
+        "ids": [
+          "e53",
+          "e59",
+          "e64",
+          "e70"
+        ],
+        "separate": true
+      },
+      {
+        "name": "Review and discard button",
+        "ids": [
+          "e55",
+          "e66"
+        ],
+        "separate": true
+      },
+      {
+        "name": "Discard confirmation panel",
+        "ids": [
+          "e72"
+        ]
+      },
+      {
+        "name": "Confirm discard button",
+        "ids": [
+          "e76"
+        ]
+      },
+      {
+        "name": "Keep it button",
+        "ids": [
+          "e77"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e73"
+        ]
+      },
+      {
+        "name": "Discard prompt card",
+        "ids": [
+          "e73"
+        ]
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e48"
+        ]
+      },
+      {
+        "name": "Write queue list",
+        "ids": [
+          "e49"
+        ]
+      },
+      {
+        "name": "Write queue row",
+        "ids": [
+          "e50"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e53"
+        ]
+      },
+      {
+        "name": "Row review action",
+        "ids": [
+          "e55"
+        ]
+      },
+      {
+        "name": "Confirm action button",
+        "ids": [
+          "e76"
+        ]
+      },
+      {
+        "name": "Keep action button",
+        "ids": [
+          "e77"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

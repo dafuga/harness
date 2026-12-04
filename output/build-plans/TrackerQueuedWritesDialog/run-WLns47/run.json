@@ -1,0 +1,1241 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "TrackerQueuedWritesDialog",
+    "designRevision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+    "approvalItem": "8ysd78pev6",
+    "imageFolder": "output/build-plans/TrackerQueuedWritesDialog/run-WLns47",
+    "pictures": [
+      {
+        "name": "TrackerQueuedWritesDialog",
+        "file": "artboard-0.png",
+        "sha256": "129dc981fa960bead3130bae0cc0d9e91ed76b865c3fe1a2a14f1e12d8e00be6",
+        "width": 1440,
+        "height": 720,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "8bfc6fa20eba260d7f71ca1b63c001cc40d26af8e5f0352ac98a9de780feab08",
+        "width": 1440,
+        "height": 720,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Your writes list",
+        "file": "main-0.png",
+        "sha256": "db0e2ac7ff75e9b93b79d3db489cbbb2b210fb0e85a0fd2e0a8740552d80aea9",
+        "width": 724,
+        "height": 323,
+        "x": 248,
+        "y": 24
+      },
+      {
+        "name": "Status pill",
+        "file": "main-1.png",
+        "sha256": "79b042dc1fd7a0432702480f9bf146f15bb9ea1591373f06f4038612f2abeba4",
+        "width": 117,
+        "height": 210,
+        "x": 639,
+        "y": 100
+      },
+      {
+        "name": "Review and discard button",
+        "file": "main-2.png",
+        "sha256": "4e67a8bf1f3e49ef165ed848985c7b68eef28d92995418559f97ca54c8a4ce15",
+        "width": 154,
+        "height": 158,
+        "x": 785,
+        "y": 96
+      },
+      {
+        "name": "Discard confirmation panel",
+        "file": "main-3.png",
+        "sha256": "96448a228eba41d56977e0fc7213760688843267928d95973b4f5be30b323a38",
+        "width": 444,
+        "height": 720,
+        "x": 996,
+        "y": 0
+      },
+      {
+        "name": "Confirm discard button",
+        "file": "main-4.png",
+        "sha256": "4001edfb1a6ae9a690941f4e0729705877fe637d9a004506e6cc0d565712619a",
+        "width": 147,
+        "height": 45,
+        "x": 1046,
+        "y": 82
+      },
+      {
+        "name": "Keep it button",
+        "file": "main-5.png",
+        "sha256": "3fa41ada9369870223988a6eaca08de609f49ebb8311616da318dee81862229b",
+        "width": 85,
+        "height": 45,
+        "x": 1194,
+        "y": 82
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "e5d190a08d85d91340fdcb440bec569e67633c01dcd5a5056201ac053bb9d4ec",
+        "width": 391,
+        "height": 124,
+        "x": 1025,
+        "y": 24
+      },
+      {
+        "name": "Discard prompt card",
+        "file": "shared-1.png",
+        "sha256": "e5d190a08d85d91340fdcb440bec569e67633c01dcd5a5056201ac053bb9d4ec",
+        "width": 391,
+        "height": 124,
+        "x": 1025,
+        "y": 24
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-2.png",
+        "sha256": "89ce07a560f56853e918e30f1a215a6f605157a1d5303ca37ed81a3494d02c71",
+        "width": 674,
+        "height": 29,
+        "x": 273,
+        "y": 47
+      },
+      {
+        "name": "Write queue list",
+        "file": "shared-3.png",
+        "sha256": "bbd2071035c9d66610f136cee741dcf597bbd9132140cf573aae661cc4c42e89",
+        "width": 674,
+        "height": 242,
+        "x": 273,
+        "y": 82
+      },
+      {
+        "name": "Write queue row",
+        "file": "shared-4.png",
+        "sha256": "d054e2095f92720584f0a1612d461636275527fc9e37bf6b45aabbdbe966646b",
+        "width": 674,
+        "height": 64,
+        "x": 273,
+        "y": 82
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-5.png",
+        "sha256": "d05951f4398d4f7e3c1f7f8b55ac275db009af5a62ba7341bf5b08f26037d2e2",
+        "width": 79,
+        "height": 32,
+        "x": 639,
+        "y": 100
+      },
+      {
+        "name": "Row review action",
+        "file": "shared-6.png",
+        "sha256": "c306ef30e4af3356e0f1cb89cafdfef5dd1a846125b43b0266e094523a805cb4",
+        "width": 154,
+        "height": 40,
+        "x": 785,
+        "y": 96
+      },
+      {
+        "name": "Confirm action button",
+        "file": "shared-7.png",
+        "sha256": "4001edfb1a6ae9a690941f4e0729705877fe637d9a004506e6cc0d565712619a",
+        "width": 147,
+        "height": 45,
+        "x": 1046,
+        "y": 82
+      },
+      {
+        "name": "Keep action button",
+        "file": "shared-8.png",
+        "sha256": "3fa41ada9369870223988a6eaca08de609f49ebb8311616da318dee81862229b",
+        "width": 85,
+        "height": 45,
+        "x": 1194,
+        "y": 82
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0019373000000000003,
+          "minutes": 2.0322010958333334,
+          "usage": {
+            "input_tokens": 6328,
+            "output_tokens": 2609,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0016167,
+          "minutes": 0.7990028854166666,
+          "usage": {
+            "input_tokens": 3142,
+            "output_tokens": 2605,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0037276,
+          "minutes": 1.131332395833333,
+          "usage": {
+            "input_tokens": 3561,
+            "output_tokens": 6743,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001892,
+          "minutes": 1.390900846516667,
+          "usage": {
+            "input_tokens": 3965,
+            "output_tokens": 2991,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0003415,
+          "minutes": 1.0687321868166666,
+          "usage": {
+            "input_tokens": 2280,
+            "output_tokens": 227,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010749,
+          "minutes": 1.197505261116667,
+          "usage": {
+            "input_tokens": 4569,
+            "output_tokens": 1236,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007074000000000001,
+          "minutes": 1.2913393125000003,
+          "usage": {
+            "input_tokens": 3344,
+            "output_tokens": 746,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008032,
+          "minutes": 1.3039388951500004,
+          "usage": {
+            "input_tokens": 3312,
+            "output_tokens": 944,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 10.214952879183334,
+      "costUsd": 0.012100600000000001,
+      "artboard": "designs/tracker-queued-writes-dialog/Desktop.html",
+      "artboardBlob": "4241af2208311cb0a9b2e5ea6018b3d49dc1690b"
+    },
+    "main": [
+      {
+        "name": "TrackerQueuedWritesDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Your writes list",
+        "description": "Section headed \"Your writes\" containing a list of four queued Tracker writes. Each row shows a quoted description of the target change, a status pill, and a Review and discard button on the pending and conflict rows only. The conflict row also shows due-date wording.",
+        "usedBy": [
+          "TrackerQueuedWritesDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Status pill",
+        "description": "Reusable status label shown on each queued write row, with the values Pending, Acknowledged, Conflict, and Rejected.",
+        "usedBy": [
+          "TrackerQueuedWritesDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Review and discard button",
+        "description": "Reusable button on pending and conflict write rows that opens the discard confirmation for that write.",
+        "usedBy": [
+          "TrackerQueuedWritesDialog"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Discard confirmation panel",
+        "description": "Side-panel content asking \"Discard it? It will not reach the Tracker.\" with a Confirm discard button and a Keep it button beneath it.",
+        "usedBy": [
+          "TrackerQueuedWritesDialog"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Confirm discard button",
+        "description": "Destructive action button in the discard confirmation panel that confirms discarding the selected write.",
+        "usedBy": [
+          "TrackerQueuedWritesDialog"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Keep it button",
+        "description": "Secondary button in the discard confirmation panel that cancels the discard and keeps the write.",
+        "usedBy": [
+          "TrackerQueuedWritesDialog"
+        ],
+        "image": "main-5.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "Box that wraps and groups content apart from the surrounding panel. In the approved design it is the 384x120 container that holds the discard prompt sentence and the two action buttons.",
+        "usedBy": [
+          "Discard prompt card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Discard prompt card",
+        "description": "The 384x120 card inside the discard confirmation panel. It shows the sentence 'Discard it? It will not reach the Tracker.' above a group of two action buttons, Confirm discard and Keep it.",
+        "usedBy": [
+          "Discard confirmation panel"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "Heading text 'Your writes' at 664x24 that titles the queued writes list.",
+        "usedBy": [
+          "Your writes list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Write queue list",
+        "description": "Unordered list of four queued writes, 664x232, placed under the section heading.",
+        "usedBy": [
+          "Your writes list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Write queue row",
+        "description": "One repeated list item for a queued write. It shows the write description (for example 'Move 'Renew car insurance' to Done'), a status badge, and a review action when that write needs one. Rows are 664 wide and vary in height from 56 to 72.",
+        "usedBy": [
+          "Write queue list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small text tag that shows a queued write's state: Pending, Acknowledged, Conflict, or Rejected. Sized 72 to 112 wide and 24 tall.",
+        "usedBy": [
+          "Write queue row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Row review action",
+        "description": "Button labeled 'Review and discard' at 144x32. It appears only on the Pending and Conflict rows.",
+        "usedBy": [
+          "Write queue row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Confirm action button",
+        "description": "Button labeled 'Confirm discard' at 136x40 in the discard prompt's action group.",
+        "usedBy": [
+          "Discard prompt card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Keep action button",
+        "description": "Button labeled 'Keep it' at 80x40, placed beside the Confirm discard button in the discard prompt's action group.",
+        "usedBy": [
+          "Discard prompt card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Queued writes API client",
+        "description": "Fetches the owner's queued Tracker writes and sends discard requests for a single write.",
+        "usedBy": [
+          "Your writes list",
+          "Review and discard buttons",
+          "Confirm discard button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Queued writes store",
+        "description": "Holds the current list of queued writes, loading and error state, and the last complete list, and replaces an item when its status changes.",
+        "usedBy": [
+          "Your writes list",
+          "Pending, acknowledged, conflict and rejected status pills"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Write status and text helper",
+        "description": "Pure formatting for each write's status label, its quoted target description, and due-date wording.",
+        "usedBy": [
+          "Your writes list",
+          "Discard confirmation panel"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Discard write action",
+        "description": "Runs the confirmed discard for the selected write, then removes it from the store or reports a failure.",
+        "usedBy": [
+          "Confirm discard button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Discard confirmation controller",
+        "description": "Tracks which write is awaiting discard, opens and closes the confirmation panel, and keeps the write when the user chooses to keep it.",
+        "usedBy": [
+          "Review and discard buttons",
+          "Discard confirmation panel",
+          "Keep it button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "TrackerQueuedWritesDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 720
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 720
+        },
+        "artboard": "designs/tracker-queued-writes-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 720
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "TrackerQueuedWritesDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop is the full page: sidebar nav, the Your writes card with all four rows, and the discard side panel, with every listed text item visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "129dc981fa960bead3130bae0cc0d9e91ed76b865c3fe1a2a14f1e12d8e00be6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "8bfc6fa20eba260d7f71ca1b63c001cc40d26af8e5f0352ac98a9de780feab08"
+      },
+      {
+        "name": "Your writes list",
+        "image": "main-0.png",
+        "elementIds": [
+          "e47"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole Your writes card with its heading and all four write rows, including the Pending and Conflict rows' Review and discard buttons and the conflict due-date wording.",
+        "model": "claude-haiku-5-5",
+        "sha256": "db0e2ac7ff75e9b93b79d3db489cbbb2b210fb0e85a0fd2e0a8740552d80aea9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status pill",
+        "image": "main-1.png",
+        "elementIds": [
+          "e53",
+          "e59",
+          "e64",
+          "e70"
+        ],
+        "separate": true,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the four status pills (Pending, Acknowledged, Conflict, Rejected), each whole and enlarged, with no other content beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "79b042dc1fd7a0432702480f9bf146f15bb9ea1591373f06f4038612f2abeba4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Review and discard button",
+        "image": "main-2.png",
+        "elementIds": [
+          "e55",
+          "e66"
+        ],
+        "separate": true,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows both Review and discard buttons whole, with no heading, status pill, or other row content included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4e67a8bf1f3e49ef165ed848985c7b68eef28d92995418559f97ca54c8a4ce15",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Discard confirmation panel",
+        "image": "main-3.png",
+        "elementIds": [
+          "e72"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole side panel card with the prompt text, Confirm discard button, and Keep it button beneath it, with no clipping at its edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "96448a228eba41d56977e0fc7213760688843267928d95973b4f5be30b323a38",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Confirm discard button",
+        "image": "main-4.png",
+        "elementIds": [
+          "e76"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole pink 'Confirm discard' button with its rounded edges and only a small margin, and no other part.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4001edfb1a6ae9a690941f4e0729705877fe637d9a004506e6cc0d565712619a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Keep it button",
+        "image": "main-5.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole outlined 'Keep it' button, including its top and bottom borders, with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3fa41ada9369870223988a6eaca08de609f49ebb8311616da318dee81862229b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e73"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole rounded card, including the discard sentence and both buttons, with its border intact on all sides.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e5d190a08d85d91340fdcb440bec569e67633c01dcd5a5056201ac053bb9d4ec",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Discard prompt card",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e73"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole 384x120 card with its border, the sentence 'Discard it? It will not reach the Tracker.', and both buttons.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e5d190a08d85d91340fdcb440bec569e67633c01dcd5a5056201ac053bb9d4ec",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e48"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full 'Your writes' heading text on its beige strip, with no other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "89ce07a560f56853e918e30f1a215a6f605157a1d5303ca37ed81a3494d02c71",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Write queue list",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e49"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all four queued writes with their badges and review action, and the list is complete within the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bbd2071035c9d66610f136cee741dcf597bbd9132140cf573aae661cc4c42e89",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Write queue row",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows one complete Pending row with its description, badge, and Review and discard button, with no neighbouring rows.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d054e2095f92720584f0a1612d461636275527fc9e37bf6b45aabbdbe966646b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e53"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete Pending badge with its outline and label, enlarged 4 times.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d05951f4398d4f7e3c1f7f8b55ac275db009af5a62ba7341bf5b08f26037d2e2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Row review action",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e55"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete Review and discard button with its border and label, enlarged 4 times.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c306ef30e4af3356e0f1cb89cafdfef5dd1a846125b43b0266e094523a805cb4",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Confirm action button",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e76"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete red Confirm discard button with its label and rounded edges, enlarged 3 times.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4001edfb1a6ae9a690941f4e0729705877fe637d9a004506e6cc0d565712619a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Keep action button",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole rounded button with its border and the full label 'Keep it'. Nothing beside it is included, and the magnified rendering is blocky but readable.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3fa41ada9369870223988a6eaca08de609f49ebb8311616da318dee81862229b",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 17,
+    "layout": 1,
+    "main": 7,
+    "shared": 9,
+    "behaviors": 5,
+    "chargedAttempts": 8
+  },
+  "inputs": {
+    "manifest": "designs/pages/TrackerQueuedWritesDialog.json",
+    "artboards": [
+      {
+        "name": "Tracker queued writes: desktop",
+        "path": "designs/tracker-queued-writes-dialog/Desktop.html",
+        "blob": "4241af2208311cb0a9b2e5ea6018b3d49dc1690b"
+      },
+      {
+        "name": "Tracker queued writes: phone",
+        "path": "designs/tracker-queued-writes-dialog/Phone.html",
+        "blob": "6a2c3014c799b11624799b5a91ca5d19dbe7e843"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Queued writes API client",
+          "description": "Fetches the owner's queued Tracker writes and sends discard requests for a single write.",
+          "usedBy": [
+            "Your writes list",
+            "Review and discard buttons",
+            "Confirm discard button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Queued writes store",
+          "description": "Holds the current list of queued writes, loading and error state, and the last complete list, and replaces an item when its status changes.",
+          "usedBy": [
+            "Your writes list",
+            "Pending, acknowledged, conflict and rejected status pills"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Write status and text helper",
+          "description": "Pure formatting for each write's status label, its quoted target description, and due-date wording.",
+          "usedBy": [
+            "Your writes list",
+            "Discard confirmation panel"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Discard write action",
+          "description": "Runs the confirmed discard for the selected write, then removes it from the store or reports a failure.",
+          "usedBy": [
+            "Confirm discard button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Discard confirmation controller",
+          "description": "Tracks which write is awaiting discard, opens and closes the confirmation panel, and keeps the write when the user chooses to keep it.",
+          "usedBy": [
+            "Review and discard buttons",
+            "Discard confirmation panel",
+            "Keep it button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Your writes list",
+          "description": "Section headed \"Your writes\" containing a list of four queued Tracker writes. Each row shows a quoted description of the target change, a status pill, and a Review and discard button on the pending and conflict rows only. The conflict row also shows due-date wording."
+        },
+        {
+          "name": "Status pill",
+          "description": "Reusable status label shown on each queued write row, with the values Pending, Acknowledged, Conflict, and Rejected."
+        },
+        {
+          "name": "Review and discard button",
+          "description": "Reusable button on pending and conflict write rows that opens the discard confirmation for that write."
+        },
+        {
+          "name": "Discard confirmation panel",
+          "description": "Side-panel content asking \"Discard it? It will not reach the Tracker.\" with a Confirm discard button and a Keep it button beneath it."
+        },
+        {
+          "name": "Confirm discard button",
+          "description": "Destructive action button in the discard confirmation panel that confirms discarding the selected write."
+        },
+        {
+          "name": "Keep it button",
+          "description": "Secondary button in the discard confirmation panel that cancels the discard and keeps the write."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "Box that wraps and groups content apart from the surrounding panel. In the approved design it is the 384x120 container that holds the discard prompt sentence and the two action buttons.",
+          "usedBy": [
+            "Discard prompt card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Discard prompt card",
+          "description": "The 384x120 card inside the discard confirmation panel. It shows the sentence 'Discard it? It will not reach the Tracker.' above a group of two action buttons, Confirm discard and Keep it.",
+          "usedBy": [
+            "Discard confirmation panel"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "Heading text 'Your writes' at 664x24 that titles the queued writes list.",
+          "usedBy": [
+            "Your writes list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Write queue list",
+          "description": "Unordered list of four queued writes, 664x232, placed under the section heading.",
+          "usedBy": [
+            "Your writes list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Write queue row",
+          "description": "One repeated list item for a queued write. It shows the write description (for example 'Move 'Renew car insurance' to Done'), a status badge, and a review action when that write needs one. Rows are 664 wide and vary in height from 56 to 72.",
+          "usedBy": [
+            "Write queue list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small text tag that shows a queued write's state: Pending, Acknowledged, Conflict, or Rejected. Sized 72 to 112 wide and 24 tall.",
+          "usedBy": [
+            "Write queue row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Row review action",
+          "description": "Button labeled 'Review and discard' at 144x32. It appears only on the Pending and Conflict rows.",
+          "usedBy": [
+            "Write queue row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Confirm action button",
+          "description": "Button labeled 'Confirm discard' at 136x40 in the discard prompt's action group.",
+          "usedBy": [
+            "Discard prompt card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Keep action button",
+          "description": "Button labeled 'Keep it' at 80x40, placed beside the Confirm discard button in the discard prompt's action group.",
+          "usedBy": [
+            "Discard prompt card"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "TrackerQueuedWritesDialog",
+      "file": "artboard-0.png",
+      "sha256": "129dc981fa960bead3130bae0cc0d9e91ed76b865c3fe1a2a14f1e12d8e00be6",
+      "width": 1440,
+      "height": 720,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "8bfc6fa20eba260d7f71ca1b63c001cc40d26af8e5f0352ac98a9de780feab08",
+      "width": 1440,
+      "height": 720,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Your writes list",
+      "file": "main-0.png",
+      "sha256": "db0e2ac7ff75e9b93b79d3db489cbbb2b210fb0e85a0fd2e0a8740552d80aea9",
+      "width": 724,
+      "height": 323,
+      "x": 248,
+      "y": 24
+    },
+    {
+      "name": "Status pill",
+      "file": "main-1.png",
+      "sha256": "79b042dc1fd7a0432702480f9bf146f15bb9ea1591373f06f4038612f2abeba4",
+      "width": 117,
+      "height": 210,
+      "x": 639,
+      "y": 100
+    },
+    {
+      "name": "Review and discard button",
+      "file": "main-2.png",
+      "sha256": "4e67a8bf1f3e49ef165ed848985c7b68eef28d92995418559f97ca54c8a4ce15",
+      "width": 154,
+      "height": 158,
+      "x": 785,
+      "y": 96
+    },
+    {
+      "name": "Discard confirmation panel",
+      "file": "main-3.png",
+      "sha256": "96448a228eba41d56977e0fc7213760688843267928d95973b4f5be30b323a38",
+      "width": 444,
+      "height": 720,
+      "x": 996,
+      "y": 0
+    },
+    {
+      "name": "Confirm discard button",
+      "file": "main-4.png",
+      "sha256": "4001edfb1a6ae9a690941f4e0729705877fe637d9a004506e6cc0d565712619a",
+      "width": 147,
+      "height": 45,
+      "x": 1046,
+      "y": 82
+    },
+    {
+      "name": "Keep it button",
+      "file": "main-5.png",
+      "sha256": "3fa41ada9369870223988a6eaca08de609f49ebb8311616da318dee81862229b",
+      "width": 85,
+      "height": 45,
+      "x": 1194,
+      "y": 82
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "e5d190a08d85d91340fdcb440bec569e67633c01dcd5a5056201ac053bb9d4ec",
+      "width": 391,
+      "height": 124,
+      "x": 1025,
+      "y": 24
+    },
+    {
+      "name": "Discard prompt card",
+      "file": "shared-1.png",
+      "sha256": "e5d190a08d85d91340fdcb440bec569e67633c01dcd5a5056201ac053bb9d4ec",
+      "width": 391,
+      "height": 124,
+      "x": 1025,
+      "y": 24
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-2.png",
+      "sha256": "89ce07a560f56853e918e30f1a215a6f605157a1d5303ca37ed81a3494d02c71",
+      "width": 674,
+      "height": 29,
+      "x": 273,
+      "y": 47
+    },
+    {
+      "name": "Write queue list",
+      "file": "shared-3.png",
+      "sha256": "bbd2071035c9d66610f136cee741dcf597bbd9132140cf573aae661cc4c42e89",
+      "width": 674,
+      "height": 242,
+      "x": 273,
+      "y": 82
+    },
+    {
+      "name": "Write queue row",
+      "file": "shared-4.png",
+      "sha256": "d054e2095f92720584f0a1612d461636275527fc9e37bf6b45aabbdbe966646b",
+      "width": 674,
+      "height": 64,
+      "x": 273,
+      "y": 82
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-5.png",
+      "sha256": "d05951f4398d4f7e3c1f7f8b55ac275db009af5a62ba7341bf5b08f26037d2e2",
+      "width": 79,
+      "height": 32,
+      "x": 639,
+      "y": 100
+    },
+    {
+      "name": "Row review action",
+      "file": "shared-6.png",
+      "sha256": "c306ef30e4af3356e0f1cb89cafdfef5dd1a846125b43b0266e094523a805cb4",
+      "width": 154,
+      "height": 40,
+      "x": 785,
+      "y": 96
+    },
+    {
+      "name": "Confirm action button",
+      "file": "shared-7.png",
+      "sha256": "4001edfb1a6ae9a690941f4e0729705877fe637d9a004506e6cc0d565712619a",
+      "width": 147,
+      "height": 45,
+      "x": 1046,
+      "y": 82
+    },
+    {
+      "name": "Keep action button",
+      "file": "shared-8.png",
+      "sha256": "3fa41ada9369870223988a6eaca08de609f49ebb8311616da318dee81862229b",
+      "width": 85,
+      "height": 45,
+      "x": 1194,
+      "y": 82
+    }
+  ]
+}

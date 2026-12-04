@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "TrackerRemindersPage",
+  "decision": "approved",
+  "approvalItem": "53s77aptqn",
+  "revision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+  "artboards": [
+    {
+      "name": "Reminders: desktop",
+      "path": "designs/tracker-reminders-page/Desktop.html",
+      "blob": "a5df26b30784ba9a568f5162ffe3a927c689fba6"
+    },
+    {
+      "name": "Reminders: phone",
+      "path": "designs/tracker-reminders-page/Phone.html",
+      "blob": "780cef4a288d1c91e01bb1a2e994728f747d1ba8"
+    }
+  ],
+  "library": []
+}
