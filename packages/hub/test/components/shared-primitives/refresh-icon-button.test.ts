@@ -10,7 +10,9 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('RefreshIconButton shows its design', () => {
-	const { body } = render(RefreshIconButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('RefreshIconButton is icon-only and shows no visible text for either prop set', () => {
+	const first = render(RefreshIconButton, { props: { label: 'Refresh requests' } });
+	const second = render(RefreshIconButton, { props: { label: 'Reload queue' } });
+	expect(visibleText(first.body)).toBe('');
+	expect(visibleText(second.body)).toBe('');
 });
