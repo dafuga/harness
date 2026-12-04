@@ -1,0 +1,13 @@
+{
+  "name": "agents-gold-line-2803",
+  "page": "HubAgentsDialog",
+  "target": "packages/hub/src/components/projects-sessions/HubAgentsDialog.svelte",
+  "parts": [
+    "Agent status tile",
+    "Message bubble"
+  ],
+  "budgetUsd": 0.6,
+  "concurrency": 3,
+  "goal": "Build only the named new leaves with synthetic fixture data and the canonical theme tokens. Reuse shared components, never wire the page or change contracts.",
+  "owner": "55d41d5x2g"
+}
