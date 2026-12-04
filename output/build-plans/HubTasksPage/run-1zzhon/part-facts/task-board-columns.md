@@ -1,0 +1,237 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e77 text "To do"
+- e79 text "7"
+- e84 text "Harness"
+- e85 text "Queued #1"
+- e86 text "Show the design canvas on iPhone"
+- e88 text "Sol 6.2"
+- e89 text "MacBook 2"
+- e93 text "Harness"
+- e94 text "Queued #2"
+- e95 text "Search across task notes"
+- e97 text "Opus 5.5"
+- e98 text "Primary Mac"
+- e102 text "Notes app"
+- e103 text "Due today 18:00"
+- e104 text "Offline drafts sync when the phone reconnects"
+- e106 text "Fable 5.2"
+- e110 text "Shop site"
+- e111 text "Gift card balance on the checkout page"
+- e113 text "Not scheduled"
+- e116 text "In progress"
+- e118 text "5"
+- e123 text "Harness"
+- e124 text "ETA 19:40"
+- e125 text "Board view as the Hub home page"
+- e127 text "Fable 5.2"
+- e128 text "Primary Mac"
+- e132 text "Harness"
+- e133 text "ETA 20:15"
+- e134 text "Realtime inbox on iPhone"
+- e136 text "Sol 6.2"
+- e137 text "MacBook 2"
+- e141 text "Notes app"
+- e142 text "ETA 18:50"
+- e143 text "Notification service: delivery retries"
+- e145 text "Opus 5.5"
+- e146 text "Primary Mac"
+- e150 text "Shop site"
+- e151 text "ETA 19:05"
+- e152 text "Checkout tests in mock mode"
+- e154 text "Terra 6.1"
+- e155 text "MacBook 2"
+- e159 text "Harness"
+- e160 text "ETA 18:30"
+- e161 text "Release check for the weekly release"
+- e163 text "Sonnet 5.5"
+- e164 text "Primary Mac"
+- e166 text "Blocked"
+- e168 text "5"
+- e170 text "3 need you"
+- e176 text "Harness"
+- e177 text "waiting 2h 14m"
+- e179 text "Needs you"
+- e181 text "Design canvas viewer"
+- e183 text "Which layout should it open with?"
+- e184 text "Answer"
+- e188 text "Notes app"
+- e189 text "waiting 46m"
+- e191 text "Needs you"
+- e193 text "Notification service build"
+- e195 text "Approve the spec before building?"
+- e196 text "Answer"
+- e200 text "Shop site"
+- e201 text "waiting 12m"
+- e203 text "Needs you"
+- e205 text "Live checkout tests"
+- e207 text "Spend up to $5 on live tests today?"
+- e208 text "Answer"
+- e212 text "Harness"
+- e213 text "since Thu"
+- e214 text "iPhone app update 1.8"
+- e217 text "Waiting on App Store review"
+- e221 text "Notes app"
+- e222 text "since 14:20"
+- e223 text "Import from the old notes export"
+- e226 text "Waiting on: Offline drafts sync"
+- e228 text "Done"
+- e230 text "14 this week"
+- e235 text "Harness"
+- e236 text "16:05"
+- e237 text "Header quota pills show Claude and Codex"
+- e241 text "Merged"
+- e242 text "PR #452"
+- e246 text "Shop site"
+- e247 text "14:32"
+- e248 text "Order confirmation email"
+- e252 text "Merged"
+- e253 text "PR #88"
+- e257 text "Harness"
+- e258 text "13:10"
+- e259 text "Share device rows between Hub and Mac"
+- e263 text "Merged"
+- e264 text "PR #472"
+- e268 text "Notes app"
+- e269 text "11:47"
+- e270 text "Dark mode for the editor"
+- e274 text "Merged"
+- e275 text "PR #131"
+- e279 text "Harness"
+- e280 text "Yesterday"
+- e281 text "Digest delivery proof"
+- e285 text "Merged"
+- e286 text "PR #447"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "3 need you" (e170): background var(--hx-color-primary-soft)
+- text "Needs you" (e179): background var(--hx-color-primary-soft)
+- text "Needs you" (e191): background var(--hx-color-primary-soft)
+- text "Needs you" (e203): background var(--hx-color-primary-soft)
+- e117, about 8x8px: painted blue (hue 211)
+- e167, about 8x8px: painted red (hue 355)
+- one box (e82) around the 5 rows from text "Harness" (e84) to text "MacBook 2" (e89)
+- one box (e91) around the 5 rows from text "Harness" (e93) to text "Primary Mac" (e98)
+- one box (e100) around the 4 rows from text "Notes app" (e102) to text "Fable 5.2" (e106)
+- one box (e108) around the 3 rows from text "Shop site" (e110) to text "Not scheduled" (e113)
+- one box (e121) around the 5 rows from text "Harness" (e123) to text "Primary Mac" (e128)
+- one box (e130) around the 5 rows from text "Harness" (e132) to text "MacBook 2" (e137)
+- one box (e139) around the 5 rows from text "Notes app" (e141) to text "Primary Mac" (e146)
+- one box (e148) around the 5 rows from text "Shop site" (e150) to text "MacBook 2" (e155)
+- one box (e157) around the 5 rows from text "Harness" (e159) to text "Primary Mac" (e164)
+- one box (e174) around the 6 rows from text "Harness" (e176) to text "Answer" (e184)
+- one box (e186) around the 6 rows from text "Notes app" (e188) to text "Answer" (e196)
+- one box (e198) around the 6 rows from text "Shop site" (e200) to text "Answer" (e208)
+- one box (e210) around the 4 rows from text "Harness" (e212) to text "Waiting on App Store review" (e217)
+- one box (e219) around the 4 rows from text "Notes app" (e221) to text "Waiting on: Offline drafts sync" (e226)
+- one box (e233) around the 5 rows from text "Harness" (e235) to text "PR #452" (e242)
+- one box (e244) around the 5 rows from text "Shop site" (e246) to text "PR #88" (e253)
+- one box (e255) around the 5 rows from text "Harness" (e257) to text "PR #472" (e264)
+- one box (e266) around the 5 rows from text "Notes app" (e268) to text "PR #131" (e275)
+- one box (e277) around the 5 rows from text "Harness" (e279) to text "PR #447" (e286)
+- 14px text: "Show the design canvas on iPhone", "Search across task notes", "Offline drafts sync when the ...", "Gift card balance on the chec...", "Board view as the Hub home page", "Realtime inbox on iPhone" and 13 more
+- 13px text: "To do", "7", "In progress", "5", "Blocked", "Which layout should it open w..." and 10 more
+- 12px text: "Harness", "Queued #1", "Sol 6.2", "MacBook 2", "Queued #2", "Opus 5.5" and 61 more
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "Sol 6.2" (e88): 57x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Sol 6.2" (e136): 57x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Terra 6.1" (e154): 69x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Opus 5.5" (e97): 70x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Opus 5.5" (e145): 70x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Fable 5.2" (e106): 70x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Fable 5.2" (e127): 70x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "MacBook 2" (e89): 82x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "MacBook 2" (e137): 82x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- text "Sonnet 5.5" (e163): 81x22px, background rgb(228,232,237), radius 6px, padding 0px 8px 0px 8px, text rgb(59,70,80) 12px regular
+- and 92 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text) = #0d1a26
+- text: var(--hx-color-text-muted) = #56606a
+- background: var(--hx-color-surface-raised) = #e4e8ed
+- text: var(--hx-color-text-supporting) = #3b4650
+- background: var(--hx-color-primary-soft) = #fcf2d4
+- border: var(--hx-color-accent) = #6e612f
+- text: var(--hx-color-accent) = #6e612f
+- background: var(--hx-color-surface) = #f2f5fa
+- border: var(--hx-color-border-strong) = #b2b8bf
+- text: var(--hx-color-info-ink) = #1b5a99 (board #4875a4)
+- background: var(--hx-color-badge-slate) = #5d6f8c (board #4875a4)
+- background: var(--hx-color-error) = #ad434b
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there this section is its share of that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Need you" (p4) at 119,48, 52x13px
+- text "To do" (p22) at 47,225, 31x14px
+- text "In progress" (p24) at 112,225, 77x14px
+- text "Blocked" (p26) at 216,225, 47x14px
+- text "Done" (p28) at 312,225, 32x14px
+- text "ETA 19:40" (p30) at 300,275, 61x14px
+- text "Board view as the Hub home page" (p31) at 29,297, 242x16px
+- text "Fable 5.2" (p32) at 37,323, 54x14px
+- text "ETA 20:15" (p35) at 300,373, 61x14px
+- text "Realtime inbox on iPhone" (p36) at 29,395, 178x16px
+- text "Sol 6.2" (p37) at 37,421, 41x14px
+- text "ETA 18:50" (p40) at 300,471, 61x14px
+- text "Notification service: delivery retries" (p41) at 29,493, 250x16px
+- text "Opus 5.5" (p42) at 37,519, 54x14px
+- text "ETA 19:05" (p45) at 300,569, 61x14px
+- text "Checkout tests in mock mode" (p46) at 29,591, 208x16px
+- text "Terra 6.1" (p47) at 37,617, 53x14px
+- text "ETA 18:30" (p50) at 300,667, 61x14px
+- text "Release check for the weekly release" (p51) at 29,689, 260x7px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Queued #1" (e85)
+- text "Show the design canvas on iPhone" (e86)
+- text "Queued #2" (e94)
+- text "Search across task notes" (e95)
+- text "Due today 18:00" (e103)
+- text "Offline drafts sync when the phone reconnects" (e104)
+- text "Gift card balance on the checkout page" (e111)
+- text "Not scheduled" (e113)
+- text "3 need you" (e170)
+- text "waiting 2h 14m" (e177)
+- text "Needs you" (e179)
+- text "Design canvas viewer" (e181)
+- text "Which layout should it open with?" (e183)
+- text "Answer" (e184)
+- text "waiting 46m" (e189)
+- text "Needs you" (e191)
+- text "Notification service build" (e193)
+- text "Approve the spec before building?" (e195)
+- text "Answer" (e196)
+- text "waiting 12m" (e201)
+- text "Needs you" (e203)
+- text "Live checkout tests" (e205)
+- text "Spend up to $5 on live tests today?" (e207)
+- text "Answer" (e208)
+- text "since Thu" (e213)
+- text "iPhone app update 1.8" (e214)
+- text "Waiting on App Store review" (e217)
+- text "since 14:20" (e222)
+- text "Import from the old notes export" (e223)
+- text "Waiting on: Offline drafts sync" (e226)
+- text "14 this week" (e230)
+- text "16:05" (e236)
+- text "Header quota pills show Claude and Codex" (e237)
+- text "Merged" (e241)
+- text "PR #452" (e242)
+- text "14:32" (e247)
+- text "Order confirmation email" (e248)
+- text "Merged" (e252)
+- text "PR #88" (e253)
+- text "13:10" (e258)
+- text "Share device rows between Hub and Mac" (e259)
+- text "Merged" (e263)
+- text "PR #472" (e264)
+- text "11:47" (e269)
+- text "Dark mode for the editor" (e270)
+- text "Merged" (e274)
+- text "PR #131" (e275)
+- text "Yesterday" (e280)
+- text "Digest delivery proof" (e281)
+- text "Merged" (e285)
+- text "PR #447" (e286)
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
