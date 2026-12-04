@@ -124,7 +124,9 @@ function inLayoutBoxes({ edges: [left, top, right, bottom] }: DesignSeen, boxes:
 
 /** A phone artboard without rows drawn inside phone-only layout parts, for section ownership. */
 function withoutPhoneLayouts(sight: DesignSight, parts: PartRows[]): DesignSight {
-	const boxes = parts.flatMap((part) => (part.phoneOnly && part.box ? [part.box] : []));
+	const boxes = parts.flatMap((part) =>
+		(part.phoneOnly || (part.view && part.view.width <= widest)) && part.box ? [part.box] : []
+	);
 	if (!boxes.length) return sight;
 	return {
 		...sight,
