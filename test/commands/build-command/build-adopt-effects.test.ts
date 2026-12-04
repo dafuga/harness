@@ -93,6 +93,14 @@ describe('the check and the report of an adoption', () => {
 		expect(await effects.check(['node', '-e', mock], 20_000)).toBe(true);
 	});
 
+	test('the check is given the user name: the eye reviewer signs in to its model with it', async () => {
+		const env = { PATH: process.env.PATH, HOME: root, USER: 'dana', LOGNAME: 'dana' };
+		const effects = adoptEffects(root, env);
+		const named =
+			"process.exit(process.env.USER === 'dana' && process.env.LOGNAME === 'dana' ? 0 : 1)";
+		expect(await effects.check(['node', '-e', named], 20_000)).toBe(true);
+	});
+
 	test("the report is the tester's own file for the part, or nothing", async () => {
 		const out = join(root, 'out');
 		const judge: BuildJudge = { rows: 'rows.json', hash: 'h', out };
