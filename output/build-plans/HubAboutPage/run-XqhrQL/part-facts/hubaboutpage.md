@@ -7,7 +7,7 @@ Contract rows, fixed by the build before you started (design element, kind, exam
 - e61 text "Log in"
 - e61 link "Log in"
 - e64 text "FOR PEOPLE WHO BUILD SOFTWARE WITH CODING AGENTS"
-- e65 text "Build with agents."
+- e65 text "Build with agents. Ship what you can prove."
 - e66 text "Ship what you can prove."
 - e67 text "Harness gives every project a clear shape (small focused files, generators and specs) and runs each change as a loop: a failing test first,"
 - e69 text "Log in"
@@ -84,15 +84,23 @@ Look, read from the approved design by script and judged by the shared tester:
 - text "2" (e97): background var(--hx-color-primary-fill)
 - text "3" (e101): background var(--hx-color-primary-fill)
 - text "iPhone app · Coming soon" (e127): background var(--hx-color-info-soft)
-- one box (e72) around the 10 rows from text "Harness loop · checkout-flow" (e74) to text "Every change carries its own evidence." (e87)
-- one box (e92) around the 3 rows from text "1" (e93) to text "Write the goal as a short spec. Harness gener..." (e95)
-- one box (e96) around the 3 rows from text "2" (e97) to text "Your agent works in small steps: it records a..." (e99)
-- one box (e100) around the 3 rows from text "3" (e101) to text "Each change lands with its tests, audit and s..." (e103)
-- one box (e108) around the 2 rows from text "One structure agents can follow" (e109) to text "Generators, specs and audit limits keep files..." (e110)
-- one box (e111) around the 2 rows from text "Proof, not promises" (e112) to text "Loops keep the failing run, the repair and th..." (e113)
-- one box (e114) around the 2 rows from text "Shared with your team" (e115) to text "Invite readers, commenters and writers. Every..." (e116)
-- one box (e117) around the 2 rows from text "On your Mac and in the browser" (e118) to text "The Mac app runs your local projects with you..." (e119)
-- one box (e121) around the 6 rows from text "DOWNLOAD" (e122) to text "The Mac build is being prepared and will be p..." (e128)
+- one box (e72) around the 10 rows from text "Harness loop · checkout-flow" (e74) to text "Every change carries its own evidence." (e87): 542x310px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 10px
+- one box (e92) around the 3 rows from text "1" (e93) to text "Write the goal as a short spec. Harness gener..." (e95): 369x183px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 10px, padding 20px 20px 20px 20px
+- one box (e96) around the 3 rows from text "2" (e97) to text "Your agent works in small steps: it records a..." (e99): 369x183px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 10px, padding 20px 20px 20px 20px
+- one box (e100) around the 3 rows from text "3" (e101) to text "Each change lands with its tests, audit and s..." (e103): 369x183px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 10px, padding 20px 20px 20px 20px
+- one box (e108) around the 2 rows from text "One structure agents can follow" (e109) to text "Generators, specs and audit limits keep files..." (e110): 562x123px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 10px, padding 22px 22px 22px 22px
+- one box (e111) around the 2 rows from text "Proof, not promises" (e112) to text "Loops keep the failing run, the repair and th..." (e113): 562x123px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 10px, padding 22px 22px 22px 22px
+- one box (e114) around the 2 rows from text "Shared with your team" (e115) to text "Invite readers, commenters and writers. Every..." (e116): 562x123px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 10px, padding 22px 22px 22px 22px
+- one box (e117) around the 2 rows from text "On your Mac and in the browser" (e118) to text "The Mac app runs your local projects with you..." (e119): 562x123px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 10px, padding 22px 22px 22px 22px
+- one box (e121) around the 6 rows from text "DOWNLOAD" (e122) to text "The Mac build is being prepared and will be p..." (e128): 1140x294px, background rgb(242,245,250), border 1px solid rgb(207,214,224), radius 10px, padding 32px 32px 32px 32px
+- a band (e1) behind the 61 rows from text "Home" (e9) to link "Log in" (e140): 1440x2000px, background rgb(242,239,227), square corners
+- a band (e2) behind the 8 rows from text "Home" (e9) to text "Settings" (e50): 220x2000px, background rgb(242,245,250), border-right 1px solid rgb(207,214,224), square corners, padding 20px 12px 20px 12px
+- a band (e52) behind the 4 rows from text "Harness" (e57) to link "Log in" (e61): 1220x60px, border-bottom 1px solid rgb(207,214,224), square corners, padding 0px 40px 0px 40px, no background of its own (rgb(242,239,227) behind it)
+- a band (e75) behind the 2 rows from text "Spec: customers can check out" (e76) to text "spec" (e77): 540x51px, border-bottom 1px solid rgb(207,214,224), square corners, padding 14px 18px 14px 18px, no background of its own (rgb(242,245,250) behind it)
+- a band (e78) behind the 2 rows from text "Failing test recorded first" (e79) to text "red" (e80): 540x51px, border-bottom 1px solid rgb(207,214,224), square corners, padding 14px 18px 14px 18px, no background of its own (rgb(242,245,250) behind it)
+- a band (e81) behind the 2 rows from text "Repair passes the same test" (e82) to text "green" (e83): 540x51px, border-bottom 1px solid rgb(207,214,224), square corners, padding 14px 18px 14px 18px, no background of its own (rgb(242,245,250) behind it)
+- a band (e84) behind the 2 rows from text "Audit, tests and screenshots" (e85) to text "proof" (e86): 540x51px, background rgb(228,232,237), border-bottom 1px solid rgb(207,214,224), square corners, padding 14px 18px 14px 18px
+- a band (e129) behind the 5 rows from text "Harness" (e135) to link "Log in" (e140): 1220x107px, background rgb(242,245,250), border-top 1px solid rgb(207,214,224), square corners, padding 28px 40px 28px 40px
 - icon beside "Harness" (e54) and 1 more like it: <svg viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M6 7l3 2.5L6 12M10.5 13h3.5"/></svg>; 20x20px; colour var(--hx-color-primary-fill) = #f3c33b
 - icon beside "Home" (e7): <svg viewBox="0 0 16 16"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
 - icon beside "Tasks" (e12): <svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h6"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
@@ -102,7 +110,7 @@ Look, read from the approved design by script and judged by the shared tester:
 - icon beside "Scheduled" (e34): <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
 - icon beside "Plans" (e40): <svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3V13a.5.5 0 0 1-.5.5h-7A.5.5 0 0 1 4 13z"/><path d="M6 9h4M6 11.5h3"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
 - icon beside "Settings" (e46): <svg viewBox="0 0 16 16"><path d="M3 5h5M12 5h1M3 11h1M8 11h5"/><circle cx="10" cy="5" r="1.5"/><circle cx="6" cy="11" r="1.5"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
-- 46px text: "Build with agents.", "Ship what you can prove."
+- 46px text: "Build with agents. Ship what ...", "Ship what you can prove."
 - 30px text: "From an idea to a proven chan...", "Built for people and agents w...", "Get Harness on your Mac"
 - 17px text: "Harness gives every project a...", "Describe the change", "Run the loop", "Ship the proof", "One structure agents can follow", "Proof, not promises" and 2 more
 - 16px text: "Harness"
@@ -110,21 +118,21 @@ Look, read from the approved design by script and judged by the shared tester:
 - 13px text: "Mac app · Shared projects in ...", "1", "2", "3", "Structure, loops and proof fo..."
 - 12px text: "FOR PEOPLE WHO BUILD SOFTWARE...", "spec", "red", "green", "proof", "HOW IT WORKS" and 2 more
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. A box or band listed with its style is judged on its background, each side of its border and its corners: draw that box around those rows alone. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- text "1" (e93): 28x28px, background rgb(243,195,59), radius pill, text rgb(13,26,38) 13px bold
-- text "2" (e97): 28x28px, background rgb(243,195,59), radius pill, text rgb(13,26,38) 13px bold
-- text "3" (e101): 28x28px, background rgb(243,195,59), radius pill, text rgb(13,26,38) 13px bold
-- text "red" (e80): 38x22px, background rgb(243,221,225), radius pill, padding 0px 9px 0px 9px, text rgb(161,24,31) 12px bold
-- text "spec" (e77): 46x22px, background rgb(232,243,255), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px bold
-- text "proof" (e86): 50x22px, background rgb(251,235,188), radius pill, padding 0px 9px 0px 9px, text rgb(107,74,0) 12px bold
-- text "green" (e83): 52x22px, background rgb(212,238,226), radius pill, padding 0px 9px 0px 9px, text rgb(12,102,69) 12px bold
-- text "Log in" (e61): 75x36px, background rgb(243,195,59), border 1px solid rgb(226,194,98), radius 6px, padding 0px 16px 0px 16px, text rgb(13,26,38) 14px bold
-- text "Log in" (e69): 75x36px, background rgb(243,195,59), border 1px solid rgb(226,194,98), radius 6px, padding 0px 16px 0px 16px, text rgb(13,26,38) 14px bold
-- text "Log in" (e140): 75x36px, background rgb(242,245,250), border 1px solid rgb(182,200,219), radius 6px, padding 0px 16px 0px 16px, text rgb(13,26,38) 14px bold
+- text "1" (e93): 28x28px, background rgb(243,195,59), radius pill, text rgb(13,26,38) 13px, font-weight 700, letter-spacing normal, line-height 19.5px (1.5)
+- text "2" (e97): 28x28px, background rgb(243,195,59), radius pill, text rgb(13,26,38) 13px, font-weight 700, letter-spacing normal, line-height 19.5px (1.5)
+- text "3" (e101): 28x28px, background rgb(243,195,59), radius pill, text rgb(13,26,38) 13px, font-weight 700, letter-spacing normal, line-height 19.5px (1.5)
+- text "red" (e80): 38x22px, background rgb(243,221,225), radius pill, padding 0px 9px 0px 9px, text rgb(161,24,31) 12px, font-weight 600, letter-spacing normal, line-height 18px (1.5)
+- text "spec" (e77): 46x22px, background rgb(232,243,255), radius pill, padding 0px 9px 0px 9px, text rgb(27,90,153) 12px, font-weight 600, letter-spacing normal, line-height 18px (1.5)
+- text "proof" (e86): 50x22px, background rgb(251,235,188), radius pill, padding 0px 9px 0px 9px, text rgb(107,74,0) 12px, font-weight 600, letter-spacing normal, line-height 18px (1.5)
+- text "green" (e83): 52x22px, background rgb(212,238,226), radius pill, padding 0px 9px 0px 9px, text rgb(12,102,69) 12px, font-weight 600, letter-spacing normal, line-height 18px (1.5)
+- text "Log in" (e61): 75x36px, background rgb(243,195,59), border 1px solid rgb(226,194,98), radius 6px, padding 0px 16px 0px 16px, text rgb(13,26,38) 14px, font-weight 600, letter-spacing normal, line-height 21px (1.5)
+- text "Log in" (e69): 75x36px, background rgb(243,195,59), border 1px solid rgb(226,194,98), radius 6px, padding 0px 16px 0px 16px, text rgb(13,26,38) 14px, font-weight 600, letter-spacing normal, line-height 21px (1.5)
+- text "Log in" (e140): 75x36px, background rgb(242,245,250), border 1px solid rgb(182,200,219), radius 6px, padding 0px 16px 0px 16px, text rgb(13,26,38) 14px, font-weight 600, letter-spacing normal, line-height 21px (1.5)
 - and 51 more elements, judged the same way
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse, a painted box within 2px or 4 percent of its size. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. Use the --hx-* design token specified for each colour; never write a literal colour.
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - text: var(--hx-color-text) = #0d1a26
@@ -145,56 +153,60 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - border: var(--hx-color-info-line) = #b6c8db (board #b7c1cf)
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x2400: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
-- text "Harness" (p1) at 46,13, 69x20px
-- text "Log in" (p2) at 316,15, 41x17px
-- text "How it works" (p3) at 16,62, 81x16px
-- text "Download" (p4) at 121,62, 63x16px
-- text "FOR PEOPLE WHO BUILD SOFTWARE WITH CODING AGENTS" (p5) at 29,120, 324x27px
-- text "Build with agents." (p6) at 29,155, 220x30px
-- text "Ship what you can prove." (p7) at 33,155, 275x60px
-- text "Harness gives every project a clear shape (sm..." (p8) at 29,227, 310x89px
-- text "Mac app coming soon" (p10) at 129,346, 150x17px
-- text "Mac app · Shared projects in any browser · iP..." (p11) at 29,388, 307x32px
-- text "Harness loop · checkout-flow" (p12) at 42,451, 189x16px
-- text "Spec: customers can check out" (p13) at 53,486, 198x16px
-- text "spec" (p14) at 302,488, 27x13px
-- text "Failing test recorded first" (p15) at 53,528, 159x16px
-- text "red" (p16) at 310,530, 19x13px
-- text "Repair passes the same test" (p17) at 53,570, 178x16px
-- text "green" (p18) at 297,572, 32x13px
-- text "Audit, tests and screenshots" (p19) at 53,612, 181x16px
-- text "proof" (p20) at 299,614, 30x13px
-- text "Every change carries its own evidence." (p21) at 42,650, 235x16px
-- text "From an idea to a proven change in three steps" (p23) at 29,740, 318x45px
-- text "1" (p24) at 53,818, 6x16px
-- text "Describe the change" (p25) at 80,812, 142x17px
-- text "Write the goal as a short spec. Harness gener..." (p26) at 80,835, 246x71px
-- text "2" (p27) at 52,947, 8x16px
-- text "Run the loop" (p28) at 80,941, 86x17px
-- text "Your agent works in small steps: it records a..." (p29) at 80,964, 266x53px
-- text "3" (p30) at 52,1058, 8x16px
-- text "Ship the proof" (p31) at 80,1052, 98x17px
-- text "Each change lands with its tests, audit and s..." (p32) at 80,1075, 258x52px
-- text "WHY HARNESS" (p33) at 29,1180, 95x13px
-- text "Built for people and agents working together" (p34) at 29,1202, 327x45px
-- text "One structure agents can follow" (p35) at 44,1274, 220x17px
-- text "Generators, specs and audit limits keep files..." (p36) at 44,1297, 268x53px
-- text "Proof, not promises" (p37) at 44,1385, 135x17px
-- text "Loops keep the failing run, the repair and th..." (p38) at 44,1408, 289x52px
-- text "Shared with your team" (p39) at 44,1496, 155x17px
-- text "Invite readers, commenters and writers. Every..." (p40) at 44,1519, 299x52px
-- text "On your Mac and in the browser" (p41) at 44,1606, 217x17px
-- text "The Mac app runs your local projects with you..." (p42) at 44,1630, 301x52px
-- text "Get Harness on your Mac" (p44) at 29,1756, 230x22px
-- text "The desktop app opens your projects, runs loo..." (p45) at 29,1793, 326x52px
-- text "The Mac build is being prepared and will be p..." (p47) at 29,1917, 320x15px
-- text "iPhone app · Coming soon" (p48) at 38,1948, 144x13px
-- text "Structure, loops and proof for software built..." (p50) at 16,2289, 339x34px
+- text "Harness" (p1) at 46,13, 69x20px: 17px, font-weight 800, letter-spacing normal, line-height 23.8px (1.4)
+- text "Log in" (p2) at 316,15, 41x17px: 14px, font-weight 700, letter-spacing normal, line-height 14px (1)
+- text "How it works" (p3) at 16,62, 81x16px: 13px, font-weight 600, letter-spacing normal, line-height 18.2px (1.4)
+- text "Download" (p4) at 121,62, 63x16px: 13px, font-weight 600, letter-spacing normal, line-height 18.2px (1.4)
+- text "FOR PEOPLE WHO BUILD SOFTWARE WITH CODING AGENTS" (p5) at 29,120, 324x27px: 11px, font-weight 700, letter-spacing 0.08em (0.88px), line-height 14px (1.27)
+- text "Build with agents." (p6) at 29,155, 220x30px: 26px, font-weight 800, letter-spacing -0.01em (-0.26px), line-height 29.9px (1.15)
+- text "Ship what you can prove." (p7) at 33,155, 275x60px: 26px, font-weight 800, letter-spacing -0.01em (-0.26px), line-height 29.9px (1.15), wraps onto 2 lines with each of its 2 line fragments drawn whole (box-decoration-break: clone, and -webkit-box-decoration-break: clone): radius 6px and padding 0px 4px 0px 4px on every fragment
+- text "Harness gives every project a clear shape (sm..." (p8) at 29,227, 310x89px: 13px, font-weight 400, letter-spacing normal, line-height 18.2px (1.4)
+- text "Mac app coming soon" (p10) at 129,346, 150x17px: 14px, font-weight 700, letter-spacing normal, line-height 14px (1)
+- text "Mac app · Shared projects in any browser · iP..." (p11) at 29,388, 307x32px: 12px, font-weight 400, letter-spacing normal, line-height 17.4px (1.45)
+- text "Harness loop · checkout-flow" (p12) at 42,451, 189x16px: 13px, font-weight 700, letter-spacing normal, line-height 20px (1.54)
+- text "Spec: customers can check out" (p13) at 53,486, 198x16px: 13px, font-weight 600, letter-spacing normal, line-height 16.9px (1.3)
+- text "spec" (p14) at 302,488, 27x13px: 11px, font-weight 700, letter-spacing normal, line-height 11px (1)
+- text "Failing test recorded first" (p15) at 53,528, 159x16px: 13px, font-weight 600, letter-spacing normal, line-height 16.9px (1.3)
+- text "red" (p16) at 310,530, 19x13px: 11px, font-weight 700, letter-spacing normal, line-height 11px (1)
+- text "Repair passes the same test" (p17) at 53,570, 178x16px: 13px, font-weight 600, letter-spacing normal, line-height 16.9px (1.3)
+- text "green" (p18) at 297,572, 32x13px: 11px, font-weight 700, letter-spacing normal, line-height 11px (1)
+- text "Audit, tests and screenshots" (p19) at 53,612, 181x16px: 13px, font-weight 600, letter-spacing normal, line-height 16.9px (1.3)
+- text "proof" (p20) at 299,614, 30x13px: 11px, font-weight 700, letter-spacing normal, line-height 11px (1)
+- text "Every change carries its own evidence." (p21) at 42,650, 235x16px: 13px, font-weight 400, letter-spacing normal, line-height 18.2px (1.4)
+- text "HOW IT WORKS" (p22) at 29,718, 98x13px: 11px, font-weight 700, letter-spacing 0.08em (0.88px), line-height 14px (1.27)
+- text "From an idea to a proven change in three steps" (p23) at 29,740, 318x45px: 19px, font-weight 800, letter-spacing normal, line-height 23.8px (1.25)
+- text "1" (p24) at 53,818, 6x16px: 13px, font-weight 800, letter-spacing normal, line-height 18.2px (1.4)
+- text "Describe the change" (p25) at 80,812, 142x17px: 14px, font-weight 700, letter-spacing normal, line-height 18.2px (1.3)
+- text "Write the goal as a short spec. Harness gener..." (p26) at 80,835, 246x71px: 13px, font-weight 400, letter-spacing normal, line-height 18.2px (1.4)
+- text "2" (p27) at 52,947, 8x16px: 13px, font-weight 800, letter-spacing normal, line-height 18.2px (1.4)
+- text "Run the loop" (p28) at 80,941, 86x17px: 14px, font-weight 700, letter-spacing normal, line-height 18.2px (1.3)
+- text "Your agent works in small steps: it records a..." (p29) at 80,964, 266x53px: 13px, font-weight 400, letter-spacing normal, line-height 18.2px (1.4)
+- text "3" (p30) at 52,1058, 8x16px: 13px, font-weight 800, letter-spacing normal, line-height 18.2px (1.4)
+- text "Ship the proof" (p31) at 80,1052, 98x17px: 14px, font-weight 700, letter-spacing normal, line-height 18.2px (1.3)
+- text "Each change lands with its tests, audit and s..." (p32) at 80,1075, 258x52px: 13px, font-weight 400, letter-spacing normal, line-height 18.2px (1.4)
+- text "WHY HARNESS" (p33) at 29,1180, 95x13px: 11px, font-weight 700, letter-spacing 0.08em (0.88px), line-height 14px (1.27)
+- text "Built for people and agents working together" (p34) at 29,1202, 327x45px: 19px, font-weight 800, letter-spacing normal, line-height 23.8px (1.25)
+- text "One structure agents can follow" (p35) at 44,1274, 220x17px: 14px, font-weight 700, letter-spacing normal, line-height 18.2px (1.3)
+- text "Generators, specs and audit limits keep files..." (p36) at 44,1297, 268x53px: 13px, font-weight 400, letter-spacing normal, line-height 18.2px (1.4)
+- text "Proof, not promises" (p37) at 44,1385, 135x17px: 14px, font-weight 700, letter-spacing normal, line-height 18.2px (1.3)
+- text "Loops keep the failing run, the repair and th..." (p38) at 44,1408, 289x52px: 13px, font-weight 400, letter-spacing normal, line-height 18.2px (1.4)
+- text "Shared with your team" (p39) at 44,1496, 155x17px: 14px, font-weight 700, letter-spacing normal, line-height 18.2px (1.3)
+- text "Invite readers, commenters and writers. Every..." (p40) at 44,1519, 299x52px: 13px, font-weight 400, letter-spacing normal, line-height 18.2px (1.4)
+- text "On your Mac and in the browser" (p41) at 44,1606, 217x17px: 14px, font-weight 700, letter-spacing normal, line-height 18.2px (1.3)
+- text "The Mac app runs your local projects with you..." (p42) at 44,1630, 301x52px: 13px, font-weight 400, letter-spacing normal, line-height 18.2px (1.4)
+- text "DOWNLOAD" (p43) at 29,1734, 75x13px: 11px, font-weight 700, letter-spacing 0.08em (0.88px), line-height 14px (1.27)
+- text "Get Harness on your Mac" (p44) at 29,1756, 230x22px: 19px, font-weight 800, letter-spacing normal, line-height 23.8px (1.25)
+- text "The desktop app opens your projects, runs loo..." (p45) at 29,1793, 326x52px: 13px, font-weight 400, letter-spacing normal, line-height 18.2px (1.4)
+- text "The Mac build is being prepared and will be p..." (p47) at 29,1917, 320x15px: 12px, font-weight 400, letter-spacing normal, line-height 17.4px (1.45)
+- text "iPhone app · Coming soon" (p48) at 38,1948, 144x13px: 11px, font-weight 700, letter-spacing normal, line-height 11px (1)
+- text "Harness" (p49) at 16,2259, 69x20px: 17px, font-weight 800, letter-spacing normal, line-height 23.8px (1.4)
+- text "Structure, loops and proof for software built..." (p50) at 16,2289, 339x34px: 13px, font-weight 400, letter-spacing normal, line-height 18.2px (1.4)
 - button "Harness" (p1) at 16,2, 99x44px
 - button "Log in" (p2) at 299,2, 75x44px
 - button "How it works" (p3) at 6,48, 101x44px
 - button "Download" (p4) at 111,48, 83x44px
 - button "Mac app coming soon" (p10) at 112,333, 184x44px
+Each text listed with a size is set at the phone size exactly as written here, not as on the desktop: the shared tester reads the same values from the built part there. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. The tester fails a text size more than 2px off, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse.
 It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
 - text "Home" (e9)
 - text "Tasks" (e14)
@@ -205,8 +217,8 @@ It does not show these desktop rows, which the phone artboard leaves out (hide t
 These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
 - Hero: p5, p6, p7, p11
 - Loop preview: p12, p13, p14, p15, p16, p17, p18, p19, p20, p21
-- How it works: p23, p24, p25, p26, p27, p28, p29, p30, p31, p32
+- How it works: p22, p23, p24, p25, p26, p27, p28, p29, p30, p31, p32
 - Why Harness: p33, p34, p35, p36, p37, p38, p39, p40, p41, p42
-- Download: p44, p45, p47, p48
+- Download: p43, p44, p45, p47, p48
 - Footer: p50
 At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.
