@@ -113,6 +113,7 @@ Import one of these instead of drawing the same thing again. Shared kit first. A
 - HostedDesigns: import HostedDesigns from '../../components/planning-collaboration/HostedDesigns.svelte'; Reads a hosted revision’s canvases and shows the selected one in the shared viewer. Props: { projectId, canvas, branch, commit }
 - HubInviteDialogCreateInvitationFooter: import HubInviteDialogCreateInvitationFooter from '../../components/planning-collaboration/HubInviteDialogCreateInvitationFooter.svelte'; Owns the HubInviteDialogCreateInvitationFooter Svelte component. Props: { label }
 - HubInviteDialogEmailField: import HubInviteDialogEmailField from '../../components/planning-collaboration/HubInviteDialogEmailField.svelte'; Owns the HubInviteDialogEmailField Svelte component. Props: { value, label, marker, required }
+- HubInviteDialogRoleSelector: import HubInviteDialogRoleSelector from '../../components/planning-collaboration/HubInviteDialogRoleSelector.svelte'; Owns the HubInviteDialogRoleSelector Svelte component. Props: { label, roleText, expanded, listboxId, rows }
 - DeliveredFeatures: import DeliveredFeatures from '../../components/projects-sessions/DeliveredFeatures.svelte'; Shows a project’s delivered feature recordings inline with dates, stages and continued loading on de … Props: { project }
 - HubAgentDock: import HubAgentDock from '../../components/projects-sessions/HubAgentDock.svelte'; Connects the Hub Home data source and spec document provider to render the floating HubDock agent ba … Takes no props.
 - HubHome: import HubHome from '../../components/projects-sessions/HubHome.svelte'; Loads the signed-in owner projection and hosted projects, refreshes while visible, and opens the cor … Takes no props.
@@ -139,6 +140,7 @@ Import one of these instead of drawing the same thing again. Shared kit first. A
 - NativeApproval: import NativeApproval from '../../components/shared-primitives/native-approval/NativeApproval.svelte'; Approves a sign-in request from a Harness device using a separately typed one-time code. Props: { handoffId }
 - PrimaryActionButton: import PrimaryActionButton from '../../components/shared-primitives/PrimaryActionButton.svelte'; Owns the PrimaryActionButton Svelte component. Props: { label }
 - ProjectFilter: import ProjectFilter from '../../components/shared-primitives/ProjectFilter.svelte'; Owns the ProjectFilter Svelte component. Props: { label }
+- RecipientListbox: import RecipientListbox from '../../components/shared-primitives/RecipientListbox.svelte'; Owns the RecipientListbox Svelte component. Props: { label }
 - ResourceMetricsList: import ResourceMetricsList from '../../components/shared-primitives/ResourceMetricsList.svelte'; Owns the ResourceMetricsList Svelte component. Props: { rows }
 - RoleAndStatusBadge: import RoleAndStatusBadge from '../../components/shared-primitives/RoleAndStatusBadge.svelte'; Owns the RoleAndStatusBadge Svelte component. Props: { text }
 - RoleDropdownTrigger: import RoleDropdownTrigger from '../../components/shared-primitives/RoleDropdownTrigger.svelte'; Owns the RoleDropdownTrigger Svelte component. Props: { roleText, expanded, listboxId }
@@ -146,6 +148,7 @@ Import one of these instead of drawing the same thing again. Shared kit first. A
 - RoleOptionRow: import RoleOptionRow from '../../components/shared-primitives/RoleOptionRow.svelte'; Owns the RoleOptionRow Svelte component. Props: { text, showIcon }
 - ScheduleButton: import ScheduleButton from '../../components/shared-primitives/ScheduleButton.svelte'; Renders the caller-labelled Schedule button with responsive styling and forwards clicks to its calle … Props: { label, onclick }
 - SectionHeading: import SectionHeading from '../../components/shared-primitives/SectionHeading.svelte'; Owns the SectionHeading Svelte component. Props: { label }
+- SendIconButton: import SendIconButton from '../../components/shared-primitives/SendIconButton.svelte'; Owns the SendIconButton Svelte component. Props: { label }
 - SessionList: import SessionList from '../../components/shared-primitives/SessionList.svelte'; Owns the SessionList Svelte component. Props: { sessions }
 - SessionRow: import SessionRow from '../../components/shared-primitives/SessionRow.svelte'; Owns the SessionRow Svelte component. Props: { title, href, origin }
 - EmailProofPanel: import EmailProofPanel from '../../components/verification-evidence/EmailProofPanel.svelte'; Collects the emailed verification code needed to finish sign-in. Props: { proof }
