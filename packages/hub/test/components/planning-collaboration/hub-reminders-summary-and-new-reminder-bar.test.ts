@@ -10,7 +10,14 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('HubRemindersSummaryAndNewReminderBar shows its design', () => {
-	const { body } = render(HubRemindersSummaryAndNewReminderBar, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('HubRemindersSummaryAndNewReminderBar shows its summary and new reminder button', () => {
+	const first = render(HubRemindersSummaryAndNewReminderBar, {
+		props: { summary: '11 in the next 14 days · 2 due now', newReminderLabel: 'New reminder' }
+	});
+	expect(visibleText(first.body)).toBe('11 in the next 14 days · 2 due now New reminder');
+
+	const second = render(HubRemindersSummaryAndNewReminderBar, {
+		props: { summary: '3 in the next 7 days · 0 due now', newReminderLabel: 'Add reminder' }
+	});
+	expect(visibleText(second.body)).toBe('3 in the next 7 days · 0 due now Add reminder');
 });

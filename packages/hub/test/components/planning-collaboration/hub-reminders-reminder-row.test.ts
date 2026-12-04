@@ -10,7 +10,15 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('HubRemindersReminderRow shows its design', () => {
-	const { body } = render(HubRemindersReminderRow, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('HubRemindersReminderRow shows the title, due label and owner it is given', () => {
+	const first = render(HubRemindersReminderRow, {
+		props: { title: 'Run the weekly approvals', due: 'Due now', owner: 'Atlas · Weekly' }
+	});
+	const second = render(HubRemindersReminderRow, {
+		props: { title: 'Pay the Birch invoice', due: 'Tomorrow', owner: 'Birch · Daily' }
+	});
+	expect([visibleText(first.body), visibleText(second.body)]).toEqual([
+		'Run the weekly approvals Due now Atlas · Weekly',
+		'Pay the Birch invoice Tomorrow Birch · Daily'
+	]);
 });
