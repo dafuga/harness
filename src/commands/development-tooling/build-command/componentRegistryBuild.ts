@@ -123,6 +123,8 @@ export async function flipPassed(run: ListedRun, targets: string[], commit: stri
 			part.registry = { ...part.registry!, ...pin, reason: undefined };
 		} catch (error) {
 			part.registry!.reason = `not listed as existing yet: ${said(error)}`;
+			const text = `[build:${run.receipt.item}] ${part.component} is ${part.registry!.reason}`;
+			await run.ports.note(text).catch(() => undefined);
 		}
 	}
 }
