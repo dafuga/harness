@@ -135,7 +135,7 @@
 </script>
 
 <hx-div class="work-lists" data-harness-component="hub-home-work-lists">
-	<hx-div class="work-list">
+	<hx-div class="work-list work-list--needs">
 		<ItemList
 			label={needs.label}
 			count={needs.count}
@@ -187,6 +187,33 @@
 
 		.work-list--secondary {
 			display: none;
+		}
+
+		.work-list--needs :global(.item-row) {
+			min-height: 0;
+			padding: var(--hx-space-12) var(--hx-space-16);
+		}
+
+		.work-list--needs :global(.item-row-text) {
+			gap: 0;
+		}
+
+		.work-list--needs :global(.item-row-title),
+		.work-list--needs :global(.item-row-meta) {
+			overflow: visible;
+			text-overflow: clip;
+			white-space: normal;
+		}
+
+		.work-list--needs :global(.item-row-title) {
+			font-size: var(--hx-type-size-md);
+			line-height: var(--hx-style-leading-compact);
+		}
+
+		.work-list--needs :global(.item-row-meta) {
+			margin-top: var(--hx-space-4);
+			font-size: var(--hx-type-size-xs);
+			line-height: var(--hx-style-leading-compact);
 		}
 	}
 </style>

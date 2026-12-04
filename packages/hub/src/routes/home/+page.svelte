@@ -19,6 +19,9 @@
 
 	let {}: Record<string, never> = $props();
 
+	// Measured height of the docked phone tab bar; 0 when it is hidden (desktop).
+	let navHeight = $state(0);
+
 	const row = (title: string, meta: string, status: string, tone: Tone): Row => ({
 		title,
 		meta,
@@ -173,7 +176,7 @@
 				</hx-div>
 			</hx-div>
 			<HubHomeTopBarStatusChips title="Home" {chips} />
-			<hx-div class="content">
+			<hx-div class="content" style:padding-bottom="{navHeight}px">
 				<HubHomeSummaryTiles {tiles} />
 				<hx-div class="lists">
 					<HubHomeWorkLists {needs} {blocked} {reminders} {computers} />
@@ -186,7 +189,7 @@
 	</Sidebar>
 </hx-div>
 
-<hx-div class="phone-tabs">
+<hx-div class="phone-tabs" bind:offsetHeight={navHeight}>
 	<PhoneTabBar items={phoneTabs} />
 </hx-div>
 
@@ -257,8 +260,18 @@
 		.phone-top {
 			display: block;
 		}
+		.phone-tabs {
+			position: fixed;
+			right: 0;
+			bottom: 0;
+			left: 0;
+			z-index: var(--hx-layer-tabbar);
+		}
 		.content {
 			padding: 16px 16px 0;
+		}
+		.lists {
+			margin-top: var(--hx-space-18);
 		}
 		.note {
 			display: none;
