@@ -51,7 +51,7 @@ Recognise a state by its origin, path and visible heading together. Google chang
 1. Run the synthetic red/green tests for the states you touched first (routed Chromium fixtures, zero Vault calls). Then run the provider `preflight`, which stops before any phone request if the form changed.
 2. `tracker alert <item> "REQUEST SENT <HH:MM:SS WET> fingerprint <prefix>"` **before** the request, so Chief of Staff can tell Daniel to approve Face ID and tap Yes.
 3. Send exactly one `request`. While Daniel is approving, report states only as path + state name.
-4. After the handoff, do the task. Verify the result through an API or a page without secrets. Run `finish`, restore any temporary candidate or policy, and confirm health. Close every browser context you opened (computer-hygiene).
+4. After the handoff, do the task and verify the result through an API or a page without secrets. For an explicitly authorized tracked task, the adapter can retain the original private Chrome profile after Google returns, including when a later check fails. Keep it in the broker's owner-only directory, never share or copy it, and delete it when the task finishes or one hour after Google returns, whichever comes first. If the task is still open, resume the same profile through its registered adapter without another Vault request. Run `finish` when the task is done. Restore any temporary broker candidate or policy and confirm health independently of profile retention.
 5. If the request expires or ends in a STOP state, record it and wait for Chief of Staff before sending another.
 
 ### 5. Verifying in the browser (Terra)
