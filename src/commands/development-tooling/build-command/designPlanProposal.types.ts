@@ -12,6 +12,7 @@ export interface ProposalInput {
 export type Receipt = {
 	stage: string;
 	attempt: number;
+	try: number;
 	routingRow: string;
 	model: string;
 	effort: string;

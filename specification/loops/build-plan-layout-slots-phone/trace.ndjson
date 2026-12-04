@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-04T02:16:54.935Z","name":"build-plan-layout-slots-phone","goal":"Drop Top bar layout role, add slot rect + dashed placeholder pictures to layout rows, and detect PhoneTabBar from Phone artboards with phone viewport.","template":"bug-fix","templateLineage":["bug-fix"]}

@@ -1,10 +1,105 @@
 // @harness-uid u_kw7hf3onif
 import type { designResult } from './generateDesignPlan';
 import { table } from './buildOutput';
-export function formatDesignOnlyPlan(plan: ReturnType<typeof designResult>, localLinks = false) {
+import type { ChangePlan } from './planChange.types';
+import type { PlannedLayout } from './layoutParts.types';
+
+const fileName = (path: string) =>
+	path
+		.split('/')
+		.at(-1)!
+		.replace(/\.[^.]+$/, '');
+/** The decisions of a change plan: one row for every part, then each shared unit that changes with its users. */
+function changeTables({ rows }: ChangePlan) {
+	const adapted = rows.filter((r) => r.action === 'adapt' && r.shared);
+	return [
+		'',
+		'Changes',
+		table(
+			['Part', 'Decision', 'Unit', 'Source', 'Why'],
+			rows.map((r) => [
+				r.part,
+				r.action,
+				r.unit ?? (r.variantOf ? 'variant of ' + r.variantOf : '—'),
+				r.source ?? '—',
+				r.reason
+			])
+		),
+		'',
+		'Shared unit changes',
+		table(
+			['Unit', 'Compatible change', 'Users and their tests'],
+			adapted.map((r) => [
+				r.unit!,
+				r.compatibility!.form + ': ' + r.compatibility!.statement,
+				r
+					.users!.map((u) => fileName(u.source) + ' (' + (u.tests.join(', ') || 'no tests') + ')')
+					.join(', ')
+			])
+		)
+	];
+}
+function layoutTable(
+	layouts: Pick<
+		PlannedLayout,
+		'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image'
+	>[],
+	image: (file: string) => string
+) {
+	if (!layouts.length) return [];
+	return [
+		'Layout components',
+		table(
+			['Part', 'ID', 'What it does', 'Used by', 'Decision', 'Existing match', 'Image'],
+			layouts.map((l) => [
+				l.name,
+				l.id,
+				l.description,
+				l.usedBy.join(', '),
+				l.decision,
+				l.designMatch ?? '—',
+				image(l.image)
+			])
+		),
+		''
+	];
+}
+function modulesTable(
+	data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string }[]
+) {
+	const hasPath = data.some((d) => Boolean(d.repoPath));
+	if (!hasPath) {
+		return table(
+			['Module', 'What it does', 'Used by', 'Status'],
+			data.map((d) => [d.name, d.description, d.usedBy.join(', '), d.status])
+		);
+	}
+	return table(
+		['Module', 'What it does', 'Used by', 'Repo path', 'Status'],
+		data.map((d) => [d.name, d.description, d.usedBy.join(', '), d.repoPath ?? 'NEW', d.status])
+	);
+}
+export function formatDesignOnlyPlan(
+	plan: ReturnType<typeof designResult> & {
+		layout?: Pick<
+			PlannedLayout,
+			'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image'
+		>[];
+		data: {
+			name: string;
+			description: string;
+			usedBy: string[];
+			repoPath?: string;
+			status: string;
+		}[];
+		change?: ChangePlan;
+	},
+	localLinks = false
+) {
 	const image = (file: string) =>
 		'[View](' + (localLinks ? './' : plan.imageFolder + '/') + file + ')';
 	return [
+		...layoutTable(plan.layout ?? [], image),
 		'Main page components',
 		table(
 			['Part', 'What it does', 'Used by', 'Image'],
@@ -30,9 +125,7 @@ export function formatDesignOnlyPlan(plan: ReturnType<typeof designResult>, loca
 		),
 		'',
 		'Non-visual modules',
-		table(
-			['Module', 'What it does', 'Used by', 'Status'],
-			plan.data.map((d) => [d.name, d.description, d.usedBy.join(', '), d.status])
-		)
+		modulesTable(plan.data),
+		...(plan.change ? changeTables(plan.change) : [])
 	].join('\n');
 }
