@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"record": "cd09a810ab32c68c871dd244cc0eaf8990de3f0e01c9a0db2288cd2c38f4e094",
+	"source": {
+		"commit": "a0be238682eed4a39958e5cdf1e57b28494cb829",
+		"tree": "b54a1c60b7d4f67c7cc941fc8c43567bcc0a099c"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "3beedd8bcbebc4d67f33001c3860ea39371b3a8b94b91f18802485f0217df993",
+			"bytes": 8928,
+			"storage": "git"
+		},
+		{
+			"path": "evidence/a0be238682eed4a39958e5cdf1e57b28494cb829/component-catalog-previews/previews/hub-component-shared-primitives-attention-badge-desktop.png",
+			"sha256": "6073c5a6e1e5c21f89926f09e9a5bc2048fb2ce889cfe6041915149b6a0910ea",
+			"bytes": 2088,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/a0be238682eed4a39958e5cdf1e57b28494cb829/component-catalog-previews/previews/hub-component-shared-primitives-attention-badge-profile.json",
+			"sha256": "a60fb83105817d5992abf73b59b2a0dce7bf34c11edd1137c22aff7229a548c0",
+			"bytes": 764,
+			"mediaType": "application/json",
+			"storage": "git"
+		},
+		{
+			"path": "evidence/a0be238682eed4a39958e5cdf1e57b28494cb829/component-catalog-previews/previews/hub-component-shared-primitives-attention-badge-tablet.png",
+			"sha256": "6073c5a6e1e5c21f89926f09e9a5bc2048fb2ce889cfe6041915149b6a0910ea",
+			"bytes": 2088,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "evidence/a0be238682eed4a39958e5cdf1e57b28494cb829/component-catalog-previews/previews/hub-component-shared-primitives-attention-badge-mobile.png",
+			"sha256": "6073c5a6e1e5c21f89926f09e9a5bc2048fb2ce889cfe6041915149b6a0910ea",
+			"bytes": 2088,
+			"mediaType": "image/png",
+			"storage": "lfs"
+		},
+		{
+			"path": "logs/component-catalog-previews-previews.log",
+			"sha256": "6deb2b63ae9af281629082822de8160735c8c9a2a5c1328fd4e68be886ba4274",
+			"bytes": 622,
+			"storage": "git"
+		}
+	]
+}
