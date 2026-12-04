@@ -61,7 +61,7 @@ describe("the theme tokens of a field's placeholder and ring", () => {
 
 	test('a placeholder or ring colour no token has stops the build before any part', () => {
 		const { '--hx-color-primary': gold, '--hx-color-text-muted': muted, ...rest } = theme;
-		const without = (left: object) =>
+		const without = (left: Record<string, string>) =>
 			missingTokenBlock(withColourTokens({ parts: [answer], page: [] }, left), 'Other answer');
 		expect(without({ ...rest, '--hx-color-text-muted': muted })).toContain('ring #755200');
 		expect(without({ ...rest, '--hx-color-primary': gold })).toContain('placeholder #6f7683');
@@ -138,7 +138,11 @@ describe('the facts of a field that is not the crop root', () => {
 		const looks = new Map([['e2', { style: { placeholder: 'rgb(86,96,106)', ring } }]]);
 		const source = { looks, tree: designTree(elements), gone: new Map() };
 		const row = { id: 'e2', kind: 'control' as const, role: 'textbox', value: 'Search', box };
-		const part = partStyles({ part: 'Search', box, rows: [row] }, ['e1'], source as never);
+		const part = partStyles<PartRows>(
+			{ part: 'Search', box, rows: [row] },
+			['e1'],
+			source as never
+		);
 		expect(part.rows[0].look?.style).toEqual({ placeholder: 'rgb(86,96,106)', ring });
 	});
 });

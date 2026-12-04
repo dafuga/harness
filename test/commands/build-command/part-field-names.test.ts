@@ -15,14 +15,14 @@ const joined = 'Search items by ID or title Search by ID or title';
 const [name, placeholder] = ['Search items by ID or title', 'Search by ID or title'];
 const element = { parent: 'e61', tag: 'input', role: '', text: '', rect };
 const wrap = { id: 'e61', parent: '-', tag: 'div', role: '', label: '', text: '', rect };
-const plan = (field: object) => {
+const plan = (field: { label: string; placeholder?: string }) => {
 	const part = { name: 'Search input', description: 'Search', usedBy: [], image: null };
 	const visual = [{ name: 'Search input', elementIds: ['e61'] }];
 	const elements = [wrap, { ...element, id: 'e62', ...field }];
 	return { main: [], shared: [part], data: [], visual, elements };
 };
 const look = { struck: false, border: 'solid', surface: false } as ElementLook;
-const rowOf = (input: ReturnType<typeof plan>, field?: object) => {
+const rowOf = (input: ReturnType<typeof plan>, field?: ElementLook['field']) => {
 	const looks = new Map([['e62', { ...look, ...(field ? { field } : {}) }]]);
 	return withLooks(buildPartRows(input), input, looks).parts[0].rows[0];
 };
