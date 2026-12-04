@@ -1,0 +1,76 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for GameSettingsPage\nid|parent|tag|role|accessible label|visible text|rough size\ne99|-|div|dialog|||560x416\ne100|e99|header||||560x64\ne101|e100|h2|||View settings|112x24\ne102|e100|span||Close||32x32\ne103|e102|svg||||16x16\ne105|e99|div||||560x352\ne106|e105|div||||512x64\ne107|e106|div|||View title|512x16\ne108|e106|div|||The courtyard|512x40\ne109|e105|div||||512x64\ne110|e109|div|||Dimension|512x16\ne111|e109|div||||512x40\ne112|e111|span|||2D|512x40\ne113|e111|svg||||16x16\ne115|e105|div||||512x136\ne116|e115|div|||Art direction|512x16\ne117|e115|div|||Lush illustrated garden, warm stone, soft sunlight. Preserve the player, key and door positions.|512x112\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Game settings: View settings sheet (phone)\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne2|-|div|dialog|||392x600\\ne3|e2|div||||40x8\\ne4|e2|div||||392x64\\ne5|e4|h1|||View settings|304x32\\ne6|e4|button||Close||48x48\\ne7|e6|svg||||24x24\\ne9|e2|div||||392x376\\ne10|e9|div||||352x72\\ne11|e10|div|||View title|352x16\\ne12|e10|div|textbox|||352x48\\ne13|e12|span|||The courtyard|352x48\\ne14|e9|div||||352x72\\ne15|e14|div|||Dimension|352x16\\ne16|e14|div|combobox|||352x48\\ne17|e16|span|||2D|352x48\\ne18|e16|svg||||24x24\\ne20|e9|div||||352x144\\ne21|e20|div|||Art direction|352x16\\ne22|e20|div|textbox|||352x120\\ne23|e22|span|||Lush illustrated garden, warm stone, soft sunlight. Preserve the player, key and door positions.|320x64\\ne24|e2|div||||392x24\\ne25|e24|div||||136x8\"}]\nPage sections [\"GameSettingsPage\",\"Dialog frame\",\"Page header\",\"View settings form\",\"Dimension select\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0024395000000000003,
+    "minutes": 1.9137616298500002,
+    "usage": {
+      "input_tokens": 2690,
+      "output_tokens": 4341,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Settings list",
+        "description": "Container holding the stacked settings rows (View title, Dimension, Art direction) in the approved design's body area.",
+        "usedBy": [
+          "View settings form"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Settings row",
+        "description": "One repeated row inside the settings list, holding a label and its value or control. Three instances are visible: View title showing The courtyard, Dimension showing 2D with a chevron, and Art direction showing a multi-line description.",
+        "usedBy": [
+          "Settings list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Label and value pair",
+        "description": "A small caption label paired with its value text. Visible as View title with The courtyard, Dimension with 2D, and Art direction with the garden description paragraph.",
+        "usedBy": [
+          "Settings row"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Select field",
+        "description": "Dropdown control showing the current choice 2D with a chevron icon at its right edge, shown in the Dimension row.",
+        "usedBy": [
+          "Dimension select"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Close icon action",
+        "description": "Icon-only action in the top bar with the accessible label Close and a 16x16 icon, placed beside the View settings title.",
+        "usedBy": [
+          "GameSettingsPage"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

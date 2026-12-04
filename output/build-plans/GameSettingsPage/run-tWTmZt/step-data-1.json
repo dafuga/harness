@@ -1,0 +1,91 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/push/+server.ts: Reads and saves the owner's notification settings.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\n- packages/hub/src/routes/api/tracker-overview/deliveries/+server.ts: Owns the owner-only /api/tracker-overview/deliveries GET and HEAD endpoint: one project's delivered feature vi\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewBody.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewCache.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewInput.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/api/tracker-overview/trackerOverviewPolicy.ts: Authorize the verified owner and store or read a bounded display projection.\n- packages/hub/src/routes/tracker-overview/overviewClient.ts: Owns the /tracker-overview route page.\n- packages/hub/src/utils/browser-bridge/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/browser-bridge/browserEvidenceReads.ts: Use the project permission guard for evidence and verified artifact requests.\n- packages/hub/src/utils/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconnects as the same devi\n- packages/hub/src/utils/verification-evidence/authConfig.ts: Validate supplied authentication settings and disable unavailable integrations without fallback credentials.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts: Check PNG structure and bounded decompressed scanlines before exposing dimensions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/routes/api/tracker-overview/+server.ts: Owns the owner-only /api/tracker-overview HTTP endpoint: the GET read of the stored Project Overview snapshot \n- packages/hub/src/routes/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/services/installation-token-service/githubAppJwt.ts: Import an RSA app key and sign a short-lived GitHub App JWT.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/services/request-session-service/authHttp.ts: Build uncached auth responses and validate bounded JSON requests and authentication headers.\n- packages/hub/src/utils/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/development-tooling/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/development-tooling/hubSource.ts: Resolve repository refs into a cache identity and read regular artifacts with verified content bindings.\n- packages/hub/src/utils/git-source-history/hubHistory.ts: Read one page of source history and expose commit events with completeness metadata.\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/utils/verification-evidence/githubAppJwt.ts: Import an RSA app key and sign a short-lived GitHub App JWT.\n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/controllers/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/lib/networking-security/hubPush.ts: Turns browser notifications on and off and keeps the Hub's subscription in step.\nApproved primary design for GameSettingsPage\nid|parent|tag|role|accessible label|visible text|rough size\ne99|-|div|dialog|||560x416\ne100|e99|header||||560x64\ne101|e100|h2|||View settings|112x24\ne102|e100|span||Close||32x32\ne103|e102|svg||||16x16\ne105|e99|div||||560x352\ne106|e105|div||||512x64\ne107|e106|div|||View title|512x16\ne108|e106|div|||The courtyard|512x40\ne109|e105|div||||512x64\ne110|e109|div|||Dimension|512x16\ne111|e109|div||||512x40\ne112|e111|span|||2D|512x40\ne113|e111|svg||||16x16\ne115|e105|div||||512x136\ne116|e115|div|||Art direction|512x16\ne117|e115|div|||Lush illustrated garden, warm stone, soft sunlight. Preserve the player, key and door positions.|512x112\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Game settings: View settings sheet (phone)\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne2|-|div|dialog|||392x600\\ne3|e2|div||||40x8\\ne4|e2|div||||392x64\\ne5|e4|h1|||View settings|304x32\\ne6|e4|button||Close||48x48\\ne7|e6|svg||||24x24\\ne9|e2|div||||392x376\\ne10|e9|div||||352x72\\ne11|e10|div|||View title|352x16\\ne12|e10|div|textbox|||352x48\\ne13|e12|span|||The courtyard|352x48\\ne14|e9|div||||352x72\\ne15|e14|div|||Dimension|352x16\\ne16|e14|div|combobox|||352x48\\ne17|e16|span|||2D|352x48\\ne18|e16|svg||||24x24\\ne20|e9|div||||352x144\\ne21|e20|div|||Art direction|352x16\\ne22|e20|div|textbox|||352x120\\ne23|e22|span|||Lush illustrated garden, warm stone, soft sunlight. Preserve the player, key and door positions.|320x64\\ne24|e2|div||||392x24\\ne25|e24|div||||136x8\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0017418,
+    "minutes": 2.1736091597166665,
+    "usage": {
+      "input_tokens": 5448,
+      "output_tokens": 2394,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Game view settings store",
+        "description": "Holds the loaded view settings (title, dimension, art direction), the in-progress draft edits, and whether the draft differs from the saved values.",
+        "usedBy": [
+          "Game settings dialog content",
+          "Save view settings action",
+          "Settings dialog open/close controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Game view settings API client",
+        "description": "Reads the saved view settings for the game and writes an updated set of view settings.",
+        "usedBy": [
+          "Game view settings store",
+          "Save view settings action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Settings draft validation helper",
+        "description": "Pure helper that checks title, dimension choice and art direction text against their limits and reports only the fields that changed.",
+        "usedBy": [
+          "Game view settings store",
+          "Save view settings action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Save view settings action",
+        "description": "Submits the validated draft through the API client, updates the stored snapshot on success, and surfaces save errors without losing edits.",
+        "usedBy": [
+          "Game settings dialog footer",
+          "Game view settings store"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Settings dialog open/close controller",
+        "description": "Controls whether the View settings dialog or phone sheet is open, discards unsaved draft edits on close, and resets the draft from the stored snapshot on reopen.",
+        "usedBy": [
+          "Game settings dialog close control",
+          "Game view settings store"
+        ],
+        "repoPath": "packages/hub/src/utils/browserContext.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Page-scoped API service access",
+        "description": "Supplies the page-scoped API service through Svelte context so the settings reads and saves use the signed-in session.",
+        "usedBy": [
+          "Game view settings API client"
+        ],
+        "repoPath": "packages/hub/src/utils/browserContext.ts",
+        "status": "exists"
+      }
+    ]
+  },
+  "validation": "passed"
+}

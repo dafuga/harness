@@ -1,0 +1,1015 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "GameSettingsPage",
+    "designRevision": "839a9ffcb0a959320059dface3325686aa136be8",
+    "approvalItem": "r01n1xsm1q",
+    "imageFolder": "output/build-plans/GameSettingsPage/run-tWTmZt",
+    "pictures": [
+      {
+        "name": "GameSettingsPage",
+        "file": "artboard-0.png",
+        "sha256": "c967c28664978119b15c4a9e57edff910442a7f3941b1348d010950787ffcba1",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-0.png",
+        "sha256": "5c4b380994aa05110278542d3e9b5061e7f5ce3ffdfba12cd7614c11cadf707e",
+        "width": 560,
+        "height": 416,
+        "x": 440,
+        "y": 242
+      },
+      {
+        "name": "Page header",
+        "file": "layout-1.png",
+        "sha256": "74af6421233162d903598d5f4d61b38794eb3280e22aaa6e9fd63e19026388aa",
+        "width": 558,
+        "height": 70,
+        "x": 441,
+        "y": 243
+      },
+      {
+        "name": "View settings form",
+        "file": "main-0.png",
+        "sha256": "67996af55c46b26025529b05b488d089f4976a186685a4e231401e84b265a853",
+        "width": 558,
+        "height": 353,
+        "x": 441,
+        "y": 304
+      },
+      {
+        "name": "Dimension select",
+        "file": "main-1.png",
+        "sha256": "66d1f031f560ab4e55e629fa4d2732de4ccbfebe8391c06a9dfdc9b25430b6f5",
+        "width": 518,
+        "height": 49,
+        "x": 461,
+        "y": 432
+      },
+      {
+        "name": "Settings list",
+        "file": "shared-0.png",
+        "sha256": "7df513565bff052a21569c9fb89753ae510ec5d77f0d22641b642eb446860d06",
+        "width": 518,
+        "height": 309,
+        "x": 461,
+        "y": 326
+      },
+      {
+        "name": "Settings row",
+        "file": "shared-1.png",
+        "sha256": "67996af55c46b26025529b05b488d089f4976a186685a4e231401e84b265a853",
+        "width": 558,
+        "height": 353,
+        "x": 441,
+        "y": 304
+      },
+      {
+        "name": "Label and value pair",
+        "file": "shared-2.png",
+        "sha256": "6cec3cf7044b5cf13a6abd0a22af7fe418bbaf7340d3e4428d047f1327648a56",
+        "width": 518,
+        "height": 73,
+        "x": 461,
+        "y": 326
+      },
+      {
+        "name": "Select field",
+        "file": "shared-3.png",
+        "sha256": "66d1f031f560ab4e55e629fa4d2732de4ccbfebe8391c06a9dfdc9b25430b6f5",
+        "width": 518,
+        "height": 49,
+        "x": 461,
+        "y": 432
+      },
+      {
+        "name": "Close icon action",
+        "file": "shared-4.png",
+        "sha256": "4b06163cf128e2112e1fd3eca069d02c4ec7fffeefd3d7705592267bb9d0fb9f",
+        "width": 40,
+        "height": 41,
+        "x": 943,
+        "y": 255
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0017418,
+          "minutes": 2.1736091597166665,
+          "usage": {
+            "input_tokens": 5448,
+            "output_tokens": 2394,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0013215000000000002,
+          "minutes": 0.7890458236166664,
+          "usage": {
+            "input_tokens": 2850,
+            "output_tokens": 2073,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0024395000000000003,
+          "minutes": 1.9137616298500002,
+          "usage": {
+            "input_tokens": 2690,
+            "output_tokens": 4341,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0013772,
+          "minutes": 0.5345030423666661,
+          "usage": {
+            "input_tokens": 2692,
+            "output_tokens": 2216,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.000556,
+          "minutes": 0.6978818541666667,
+          "usage": {
+            "input_tokens": 2535,
+            "output_tokens": 605,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010636999999999999,
+          "minutes": 0.7842305694500004,
+          "usage": {
+            "input_tokens": 4057,
+            "output_tokens": 1316,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011656000000000001,
+          "minutes": 1.225713946533333,
+          "usage": {
+            "input_tokens": 2246,
+            "output_tokens": 1882,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.00042659999999999996,
+          "minutes": 1.3364854374999995,
+          "usage": {
+            "input_tokens": 2201,
+            "output_tokens": 413,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.008728,
+          "minutes": 0.6000742382000006,
+          "usage": {
+            "input_tokens": 2294,
+            "output_tokens": 414,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-2-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.007128,
+          "minutes": 0.23544944444999952,
+          "usage": {
+            "input_tokens": 2449,
+            "output_tokens": 223,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.011932,
+          "minutes": 0.3102183972166657,
+          "usage": {
+            "input_tokens": 2208,
+            "output_tokens": 155,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-3-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.011912,
+          "minutes": 0.2976673104166655,
+          "usage": {
+            "input_tokens": 2383,
+            "output_tokens": 119,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 10.898640853483329,
+      "costUsd": 0.0497919,
+      "artboard": "designs/game-settings-page/Desktop.html",
+      "artboardBlob": "99aca24fca75ba42056fdfb537299c81d1c7c108"
+    },
+    "main": [
+      {
+        "name": "GameSettingsPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "View settings form",
+        "description": "The main content body of the game settings dialog, stacked vertically. It contains three settings rows: the View title row showing \"The courtyard\", the Dimension row showing \"2D\", and the Art direction block with the description text \"Lush illustrated garden, warm stone, soft sunlight. Preserve the player, key and door positions.\"",
+        "usedBy": [
+          "GameSettingsPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Dimension select",
+        "description": "Reusable dropdown-style control that displays the current dimension value (\"2D\") with a trailing chevron icon.",
+        "usedBy": [
+          "GameSettingsPage"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Settings list",
+        "description": "Container holding the stacked settings rows (View title, Dimension, Art direction) in the approved design's body area.",
+        "usedBy": [
+          "View settings form"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Settings row",
+        "description": "One repeated row inside the settings list, holding a label and its value or control. Three instances are visible: View title showing The courtyard, Dimension showing 2D with a chevron, and Art direction showing a multi-line description.",
+        "usedBy": [
+          "Settings list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Label and value pair",
+        "description": "A small caption label paired with its value text. Visible as View title with The courtyard, Dimension with 2D, and Art direction with the garden description paragraph.",
+        "usedBy": [
+          "Settings row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Select field",
+        "description": "Dropdown control showing the current choice 2D with a chevron icon at its right edge, shown in the Dimension row.",
+        "usedBy": [
+          "Dimension select"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Close icon action",
+        "description": "Icon-only action in the top bar with the accessible label Close and a 16x16 icon, placed beside the View settings title.",
+        "usedBy": [
+          "GameSettingsPage"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Game view settings store",
+        "description": "Holds the loaded view settings (title, dimension, art direction), the in-progress draft edits, and whether the draft differs from the saved values.",
+        "usedBy": [
+          "Game settings dialog content",
+          "Save view settings action",
+          "Settings dialog open/close controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Game view settings API client",
+        "description": "Reads the saved view settings for the game and writes an updated set of view settings.",
+        "usedBy": [
+          "Game view settings store",
+          "Save view settings action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Settings draft validation helper",
+        "description": "Pure helper that checks title, dimension choice and art direction text against their limits and reports only the fields that changed.",
+        "usedBy": [
+          "Game view settings store",
+          "Save view settings action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Save view settings action",
+        "description": "Submits the validated draft through the API client, updates the stored snapshot on success, and surfaces save errors without losing edits.",
+        "usedBy": [
+          "Game settings dialog footer",
+          "Game view settings store"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Settings dialog open/close controller",
+        "description": "Controls whether the View settings dialog or phone sheet is open, discards unsaved draft edits on close, and resets the draft from the stored snapshot on reopen.",
+        "usedBy": [
+          "Game settings dialog close control",
+          "Game view settings store"
+        ],
+        "repoPath": "packages/hub/src/utils/browserContext.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Page-scoped API service access",
+        "description": "Supplies the page-scoped API service through Svelte context so the settings reads and saves use the signed-in session.",
+        "usedBy": [
+          "Game view settings API client"
+        ],
+        "repoPath": "packages/hub/src/utils/browserContext.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "GameSettingsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e99",
+        "rect": {
+          "x": 440,
+          "y": 242,
+          "width": 560,
+          "height": 416
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/game-settings-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 440,
+          "y": 309,
+          "width": 560,
+          "height": 349
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "GameSettingsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e100",
+        "rect": {
+          "x": 441,
+          "y": 243,
+          "width": 558,
+          "height": 66
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/game-settings-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "GameSettingsPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full screenshot: sidebar, Game Views header, background cards, and the View settings dialog. Nothing of the page lies outside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c967c28664978119b15c4a9e57edff910442a7f3941b1348d010950787ffcba1",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e99"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e99.",
+        "sha256": "5c4b380994aa05110278542d3e9b5061e7f5ce3ffdfba12cd7614c11cadf707e"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e100"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e100.",
+        "sha256": "74af6421233162d903598d5f4d61b38794eb3280e22aaa6e9fd63e19026388aa"
+      },
+      {
+        "name": "View settings form",
+        "image": "main-0.png",
+        "elementIds": [
+          "e105"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop holds the complete body with View title, Dimension, and Art direction rows inside the card. It has no heading or other neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "67996af55c46b26025529b05b488d089f4976a186685a4e231401e84b265a853",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Dimension select",
+        "image": "main-1.png",
+        "elementIds": [
+          "e111"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full dropdown with its border, the '2D' value, and the trailing chevron. Nothing beside it is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "66d1f031f560ab4e55e629fa4d2732de4ccbfebe8391c06a9dfdc9b25430b6f5",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Settings list",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e106",
+          "e109",
+          "e115"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Shows all three stacked settings rows complete: View title field, Dimension select (2D), and the Art direction textarea, with nothing extra included.",
+        "model": "claude-opus-5-5",
+        "sha256": "7df513565bff052a21569c9fb89753ae510ec5d77f0d22641b642eb446860d06",
+        "priorFailures": [
+          "unrelated: Settings list has the same picture as Settings row: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Settings row",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e105"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows the three settings rows (View title, Dimension, Art direction) complete with their labels and fields, and nothing from outside them.",
+        "model": "claude-sonnet-5-5",
+        "sha256": "67996af55c46b26025529b05b488d089f4976a186685a4e231401e84b265a853",
+        "priorFailures": [
+          "unrelated: Settings row has the same picture as Label and value pair: pick a container showing multiple items instead of a single item.",
+          "unrelated: Settings row has the same picture as Label and value pair: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Label and value pair",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e107",
+          "e108"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'View title' caption and its 'The courtyard' value field together, with nothing beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6cec3cf7044b5cf13a6abd0a22af7fe418bbaf7340d3e4428d047f1327648a56",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Select field",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e111"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full dropdown with the '2D' value and the chevron at its right edge, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "66d1f031f560ab4e55e629fa4d2732de4ccbfebe8391c06a9dfdc9b25430b6f5",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Close icon action",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e102"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete icon-only action: the rounded button frame with the full X icon centred inside, and no neighbouring text.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4b06163cf128e2112e1fd3eca069d02c4ec7fffeefd3d7705592267bb9d0fb9f",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 10,
+    "layout": 2,
+    "main": 3,
+    "shared": 5,
+    "behaviors": 6,
+    "chargedAttempts": 12
+  },
+  "inputs": {
+    "manifest": "designs/pages/GameSettingsPage.json",
+    "artboards": [
+      {
+        "name": "Game settings: View settings dialog, desktop",
+        "path": "designs/game-settings-page/Desktop.html",
+        "blob": "99aca24fca75ba42056fdfb537299c81d1c7c108"
+      },
+      {
+        "name": "Game settings: View settings sheet (phone)",
+        "path": "designs/game-settings-page/Phone.html",
+        "blob": "0c1334c226427a4a6e16b1e7403744b772b4e01a"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Game view settings store",
+          "description": "Holds the loaded view settings (title, dimension, art direction), the in-progress draft edits, and whether the draft differs from the saved values.",
+          "usedBy": [
+            "Game settings dialog content",
+            "Save view settings action",
+            "Settings dialog open/close controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Game view settings API client",
+          "description": "Reads the saved view settings for the game and writes an updated set of view settings.",
+          "usedBy": [
+            "Game view settings store",
+            "Save view settings action"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Settings draft validation helper",
+          "description": "Pure helper that checks title, dimension choice and art direction text against their limits and reports only the fields that changed.",
+          "usedBy": [
+            "Game view settings store",
+            "Save view settings action"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Save view settings action",
+          "description": "Submits the validated draft through the API client, updates the stored snapshot on success, and surfaces save errors without losing edits.",
+          "usedBy": [
+            "Game settings dialog footer",
+            "Game view settings store"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Settings dialog open/close controller",
+          "description": "Controls whether the View settings dialog or phone sheet is open, discards unsaved draft edits on close, and resets the draft from the stored snapshot on reopen.",
+          "usedBy": [
+            "Game settings dialog close control",
+            "Game view settings store"
+          ],
+          "repoPath": "packages/hub/src/utils/browserContext.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Page-scoped API service access",
+          "description": "Supplies the page-scoped API service through Svelte context so the settings reads and saves use the signed-in session.",
+          "usedBy": [
+            "Game view settings API client"
+          ],
+          "repoPath": "packages/hub/src/utils/browserContext.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "View settings form",
+          "description": "The main content body of the game settings dialog, stacked vertically. It contains three settings rows: the View title row showing \"The courtyard\", the Dimension row showing \"2D\", and the Art direction block with the description text \"Lush illustrated garden, warm stone, soft sunlight. Preserve the player, key and door positions.\""
+        },
+        {
+          "name": "Dimension select",
+          "description": "Reusable dropdown-style control that displays the current dimension value (\"2D\") with a trailing chevron icon."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Settings list",
+          "description": "Container holding the stacked settings rows (View title, Dimension, Art direction) in the approved design's body area.",
+          "usedBy": [
+            "View settings form"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Settings row",
+          "description": "One repeated row inside the settings list, holding a label and its value or control. Three instances are visible: View title showing The courtyard, Dimension showing 2D with a chevron, and Art direction showing a multi-line description.",
+          "usedBy": [
+            "Settings list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label and value pair",
+          "description": "A small caption label paired with its value text. Visible as View title with The courtyard, Dimension with 2D, and Art direction with the garden description paragraph.",
+          "usedBy": [
+            "Settings row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Select field",
+          "description": "Dropdown control showing the current choice 2D with a chevron icon at its right edge, shown in the Dimension row.",
+          "usedBy": [
+            "Dimension select"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Close icon action",
+          "description": "Icon-only action in the top bar with the accessible label Close and a 16x16 icon, placed beside the View settings title.",
+          "usedBy": [
+            "GameSettingsPage"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "GameSettingsPage",
+      "file": "artboard-0.png",
+      "sha256": "c967c28664978119b15c4a9e57edff910442a7f3941b1348d010950787ffcba1",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-0.png",
+      "sha256": "5c4b380994aa05110278542d3e9b5061e7f5ce3ffdfba12cd7614c11cadf707e",
+      "width": 560,
+      "height": 416,
+      "x": 440,
+      "y": 242
+    },
+    {
+      "name": "Page header",
+      "file": "layout-1.png",
+      "sha256": "74af6421233162d903598d5f4d61b38794eb3280e22aaa6e9fd63e19026388aa",
+      "width": 558,
+      "height": 70,
+      "x": 441,
+      "y": 243
+    },
+    {
+      "name": "View settings form",
+      "file": "main-0.png",
+      "sha256": "67996af55c46b26025529b05b488d089f4976a186685a4e231401e84b265a853",
+      "width": 558,
+      "height": 353,
+      "x": 441,
+      "y": 304
+    },
+    {
+      "name": "Dimension select",
+      "file": "main-1.png",
+      "sha256": "66d1f031f560ab4e55e629fa4d2732de4ccbfebe8391c06a9dfdc9b25430b6f5",
+      "width": 518,
+      "height": 49,
+      "x": 461,
+      "y": 432
+    },
+    {
+      "name": "Settings list",
+      "file": "shared-0.png",
+      "sha256": "7df513565bff052a21569c9fb89753ae510ec5d77f0d22641b642eb446860d06",
+      "width": 518,
+      "height": 309,
+      "x": 461,
+      "y": 326
+    },
+    {
+      "name": "Settings row",
+      "file": "shared-1.png",
+      "sha256": "67996af55c46b26025529b05b488d089f4976a186685a4e231401e84b265a853",
+      "width": 558,
+      "height": 353,
+      "x": 441,
+      "y": 304
+    },
+    {
+      "name": "Label and value pair",
+      "file": "shared-2.png",
+      "sha256": "6cec3cf7044b5cf13a6abd0a22af7fe418bbaf7340d3e4428d047f1327648a56",
+      "width": 518,
+      "height": 73,
+      "x": 461,
+      "y": 326
+    },
+    {
+      "name": "Select field",
+      "file": "shared-3.png",
+      "sha256": "66d1f031f560ab4e55e629fa4d2732de4ccbfebe8391c06a9dfdc9b25430b6f5",
+      "width": 518,
+      "height": 49,
+      "x": 461,
+      "y": 432
+    },
+    {
+      "name": "Close icon action",
+      "file": "shared-4.png",
+      "sha256": "4b06163cf128e2112e1fd3eca069d02c4ec7fffeefd3d7705592267bb9d0fb9f",
+      "width": 40,
+      "height": 41,
+      "x": 943,
+      "y": 255
+    }
+  ]
+}

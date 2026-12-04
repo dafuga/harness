@@ -1,0 +1,39 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Settings list\",\"description\":\"Container holding the stacked settings rows (View title, Dimension, Art direction) in the approved design's body area.\",\"priorIds\":[\"e105\"],\"failed\":[\"unrelated: Settings list has the same picture as Settings row: pick a container showing multiple items instead of a single item.\"]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne99|-|div|dialog|||560x416\ne100|e99|header||||560x64\ne101|e100|h2|||View settings|112x24\ne102|e100|span||Close||32x32\ne103|e102|svg||||16x16\ne105|e99|div||||560x352\ne106|e105|div||||512x64\ne107|e106|div|||View title|512x16\ne108|e106|div|||The courtyard|512x40\ne109|e105|div||||512x64\ne110|e109|div|||Dimension|512x16\ne111|e109|div||||512x40\ne112|e111|span|||2D|512x40\ne113|e111|svg||||16x16\ne115|e105|div||||512x136\ne116|e115|div|||Art direction|512x16\ne117|e115|div|||Lush illustrated garden, warm stone, soft sunlight. Preserve the player, key and door positions.|512x112",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-3",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "costUsd": 0.011932,
+    "minutes": 0.3102183972166657,
+    "usage": {
+      "input_tokens": 2208,
+      "output_tokens": 155,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Settings list",
+        "ids": [
+          "e106",
+          "e109",
+          "e115"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

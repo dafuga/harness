@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Settings row",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e106"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Settings row has the same picture as Label and value pair: pick a container showing multiple items instead of a single item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6cec3cf7044b5cf13a6abd0a22af7fe418bbaf7340d3e4428d047f1327648a56",
+      "priorFailures": [
+        "unrelated: Settings row has the same picture as Label and value pair: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    }
+  ]
+}

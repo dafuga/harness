@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Settings list",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e105"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Settings list has the same picture as Settings row: pick a container showing multiple items instead of a single item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "67996af55c46b26025529b05b488d089f4976a186685a4e231401e84b265a853",
+      "priorFailures": [
+        "unrelated: Settings list has the same picture as Settings row: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    }
+  ]
+}

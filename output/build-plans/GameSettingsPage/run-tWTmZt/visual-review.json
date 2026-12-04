@@ -1,0 +1,154 @@
+[
+  {
+    "name": "GameSettingsPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full screenshot: sidebar, Game Views header, background cards, and the View settings dialog. Nothing of the page lies outside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c967c28664978119b15c4a9e57edff910442a7f3941b1348d010950787ffcba1",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e99"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e99.",
+    "sha256": "5c4b380994aa05110278542d3e9b5061e7f5ce3ffdfba12cd7614c11cadf707e"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e100"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e100.",
+    "sha256": "74af6421233162d903598d5f4d61b38794eb3280e22aaa6e9fd63e19026388aa"
+  },
+  {
+    "name": "View settings form",
+    "image": "main-0.png",
+    "elementIds": [
+      "e105"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop holds the complete body with View title, Dimension, and Art direction rows inside the card. It has no heading or other neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "67996af55c46b26025529b05b488d089f4976a186685a4e231401e84b265a853",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Dimension select",
+    "image": "main-1.png",
+    "elementIds": [
+      "e111"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full dropdown with its border, the '2D' value, and the trailing chevron. Nothing beside it is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "66d1f031f560ab4e55e629fa4d2732de4ccbfebe8391c06a9dfdc9b25430b6f5",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Settings list",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e106",
+      "e109",
+      "e115"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "Shows all three stacked settings rows complete: View title field, Dimension select (2D), and the Art direction textarea, with nothing extra included.",
+    "model": "claude-opus-5-5",
+    "sha256": "7df513565bff052a21569c9fb89753ae510ec5d77f0d22641b642eb446860d06",
+    "priorFailures": [
+      "unrelated: Settings list has the same picture as Settings row: pick a container showing multiple items instead of a single item."
+    ],
+    "retries": []
+  },
+  {
+    "name": "Settings row",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e105"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "The crop shows the three settings rows (View title, Dimension, Art direction) complete with their labels and fields, and nothing from outside them.",
+    "model": "claude-sonnet-5-5",
+    "sha256": "67996af55c46b26025529b05b488d089f4976a186685a4e231401e84b265a853",
+    "priorFailures": [
+      "unrelated: Settings row has the same picture as Label and value pair: pick a container showing multiple items instead of a single item.",
+      "unrelated: Settings row has the same picture as Label and value pair: pick a container showing multiple items instead of a single item."
+    ],
+    "retries": []
+  },
+  {
+    "name": "Label and value pair",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e107",
+      "e108"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the 'View title' caption and its 'The courtyard' value field together, with nothing beside them.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6cec3cf7044b5cf13a6abd0a22af7fe418bbaf7340d3e4428d047f1327648a56",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Select field",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e111"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full dropdown with the '2D' value and the chevron at its right edge, with no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "66d1f031f560ab4e55e629fa4d2732de4ccbfebe8391c06a9dfdc9b25430b6f5",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Close icon action",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e102"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete icon-only action: the rounded button frame with the full X icon centred inside, and no neighbouring text.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4b06163cf128e2112e1fd3eca069d02c4ec7fffeefd3d7705592267bb9d0fb9f",
+    "priorFailures": [],
+    "retries": []
+  }
+]

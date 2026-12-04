@@ -1,0 +1,50 @@
+{
+  "components": [
+    {
+      "name": "Settings list",
+      "description": "Container holding the stacked settings rows (View title, Dimension, Art direction) in the approved design's body area.",
+      "usedBy": [
+        "View settings form"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Settings row",
+      "description": "One repeated row inside the settings list, holding a label and its value or control. Three instances are visible: View title showing The courtyard, Dimension showing 2D with a chevron, and Art direction showing a multi-line description.",
+      "usedBy": [
+        "Settings list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label and value pair",
+      "description": "A small caption label paired with its value text. Visible as View title with The courtyard, Dimension with 2D, and Art direction with the garden description paragraph.",
+      "usedBy": [
+        "Settings row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Select field",
+      "description": "Dropdown control showing the current choice 2D with a chevron icon at its right edge, shown in the Dimension row.",
+      "usedBy": [
+        "Dimension select"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon action",
+      "description": "Icon-only action in the top bar with the accessible label Close and a 16x16 icon, placed beside the View settings title.",
+      "usedBy": [
+        "GameSettingsPage"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
