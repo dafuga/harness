@@ -2,13 +2,15 @@
 /**
  * `default` is the shared sidebar; `vault-requests` draws the VaultRequestsPage sidebar;
  * `vault-request-review-dialog` draws the VaultRequestReviewDialog sidebar;
- * `hub-members-page` draws the HubMembersPage sidebar.
+ * `hub-members-page` draws the HubMembersPage sidebar; `private-browsers-page` draws the
+ * PrivateBrowsersPage sidebar (220x760 with a card-line border).
  */
 export type SidebarVariant =
 	| 'default'
 	| 'vault-requests'
 	| 'vault-request-review-dialog'
-	| 'hub-members-page';
+	| 'hub-members-page'
+	| 'private-browsers-page';
 
 export interface SidebarItem {
 	label: string;
