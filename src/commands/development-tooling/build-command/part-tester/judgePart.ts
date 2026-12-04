@@ -214,7 +214,7 @@ function looker(
 		const proof = draw.proof && first ? proofShot(draw.proof) : undefined;
 		const layouts = first ? draw.layouts : undefined;
 		const seen = { html: document, viewport, rows: rows.rows, values, shot, whole, loose };
-		const look = { ...seen, proof, layouts };
+		const look = { ...seen, proof, layouts, screen: name === 'phone' };
 		const sight = await page.look(look);
 		if (draw.proof && proof) {
 			draw.proof.seen = sight.pictured;
