@@ -295,6 +295,14 @@ def phone_poll_line() -> str:
     return f"  - phone-poll: {age_s} ago ({dev}, status {status}, reqs={reqs})"
 
 
+def find_usage_helper(name: str) -> Path | None:
+    for directory in (BIN_DIR, Path(__file__).resolve().parent):
+        candidate = directory / name
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
 def section_quota() -> list[str]:
     lines = ["QUOTA & AUTOLAUNCH"]
     auto = run_json(["tracker", "autolaunch", "status"])
@@ -304,13 +312,18 @@ def section_quota() -> list[str]:
         stuck = len(auto.get("stuck") or [])
         ready = len(auto.get("ready") or [])
         lines.append(f"  - autolaunch: enabled={enabled}, active={active}, ready={ready}, stuck={stuck}")
-        for key in ("quota", "providers", "paused", "preference"):
+        holds = auto.get("quota_holds")
+        if isinstance(holds, dict):
+            active_holds = {provider: since for provider, since in holds.items() if since}
+            if active_holds:
+                lines.append(f"  - quota_holds: {clip(json.dumps(active_holds), 100)}")
+        for key in ("quota", "providers", "paused", "preference", "provider_preference"):
             if auto.get(key):
                 lines.append(f"  - {key}: {clip(json.dumps(auto[key]), 100)}")
-    for helper in ("claude-usage",):
-        path = BIN_DIR / helper
-        if path.is_file() and os.access(path, os.X_OK):
-            rc, out = run_cmd([str(path)], timeout=10)
+    for helper, timeout in (("claude-usage", 10), ("gemini-usage", 20)):
+        path = find_usage_helper(helper)
+        if path is not None:
+            rc, out = run_cmd([str(path)], timeout=timeout)
             summary = clip(out.replace("\n", " | "), 105) if out else f"exit {rc}"
             lines.append(f"  - {helper}: {summary}")
     codex = codex_usage_line()
