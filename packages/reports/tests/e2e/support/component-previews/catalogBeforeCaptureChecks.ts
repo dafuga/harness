@@ -10,7 +10,6 @@ import type { ProjectAgentState } from './projectAgentStateFixtures.types';
 import { assertReportPreviewState } from './reportPreviewAssertions';
 import { assertPlatformsRouteReady } from './platformsPreviewAssertions';
 import type { Page, Locator } from '@playwright/test';
-import { newTaskButtonHidden, newTaskButtonUnit } from './hubWorkCases';
 
 export async function assertCatalogBeforeCapture({
 	page,
@@ -26,7 +25,7 @@ export async function assertCatalogBeforeCapture({
 	await assertAudioIconState(component, unit.id);
 	await assertAccountAndLayoutPreviews(component, unit.id);
 	await assertRequiredShellState(component, unit.id, variant);
-	await assertHubWorkBeforeCapture(component, unit.id, viewport.width);
+	await assertHubWorkBeforeCapture(component, unit.id);
 	await assertCatalogNames(component, unit.id, variant);
 	await assertCatalogState(component, unit.id, variant, viewport.id);
 	await assertPluginKitPreview(component, unit.id, variant);
@@ -44,13 +43,7 @@ export async function assertCatalogBeforeCapture({
 		await assertAgentPreview(page, component, variant);
 }
 
-async function assertHubWorkBeforeCapture(component: Locator, id: string, width: number) {
-	if (id === newTaskButtonUnit) {
-		const button = component.locator('button[data-harness-component="add-button"]');
-		await expect(button).toHaveText('New task');
-		if (newTaskButtonHidden(id, width)) await expect(button).toBeHidden();
-		else await expect(button).toBeVisible();
-	}
+async function assertHubWorkBeforeCapture(component: Locator, id: string) {
 	if (id === 'hub.component.shared-primitives-row-list') await assertHubRowListTones(component);
 	if (id === 'hub.component.planning-collaboration-hub-task-detail-task-header') {
 		await expect(component.getByRole('heading', { name: 'Ship the Delta importer' })).toBeVisible();

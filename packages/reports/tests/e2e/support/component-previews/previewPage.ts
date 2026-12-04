@@ -1,5 +1,4 @@
 import { isHubHomePreview } from './hubHomeCatalogData';
-import { newTaskButtonHidden } from './hubWorkCases';
 import { allStatesSnapshot, NOW } from '../projectOverviewFixture';
 import { previewMountMarkup } from './previewMountMarkup';
 import { recordPreviewCapture } from './recordPreviewCapture';
@@ -101,8 +100,7 @@ export async function readyPreview(page: Page, id: string, variant = '') {
 	await applyActivityPreviewContext(page, content, id);
 	await readyRoute(page, id);
 	await openDeploymentDialog(page, content, id);
-	const emptyComponent =
-		emptyPreviews.has(`${id}:${variant}`) || newTaskButtonHidden(id, page.viewportSize()?.width);
+	const emptyComponent = emptyPreviews.has(`${id}:${variant}`);
 	if (!emptyComponent) {
 		await expect.poll(() => content.locator(':visible').count()).toBeGreaterThan(0);
 		await expect.poll(() => content.evaluate((node) => node.childElementCount)).toBeGreaterThan(0);
@@ -176,6 +174,7 @@ async function routeProjectOverview(page: Page, id: string) {
 			route.fulfill({ status: 200, contentType: 'application/zip' })
 		);
 }
+
 function isBrokenPreviewImage(id: string, variant: string) {
 	return (
 		variant === 'image-error' &&

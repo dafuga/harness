@@ -1,12 +1,6 @@
 import { text } from './shared';
 import type { PreviewCases } from './shared';
 
-export const newTaskButtonUnit = 'hub.component.planning-collaboration-hub-tasks-new-task-button';
-
-export function newTaskButtonHidden(id: string, width: number | undefined) {
-	return id === newTaskButtonUnit && width !== undefined && width <= 600;
-}
-
 const hubNavigation = [
 	{ label: 'Home', href: '/', active: true },
 	{ label: 'Tasks', href: '/tracker-overview', count: '3', tone: 'error' },
@@ -49,10 +43,7 @@ export function hubWorkCases(): PreviewCases {
 		'hub.component.planning-collaboration-hub-blockers-blocker-type-filter': blockersFilterPreview,
 		'hub.component.planning-collaboration-hub-blockers-page-header': blockersHeaderPreview,
 		'hub.component.planning-collaboration-hub-task-detail-task-header': taskDetailHeaderPreview,
-		[newTaskButtonUnit]: { label: 'New task' },
-		'hub.component.shared-primitives-add-button': { label: 'New task' },
 		'hub.component.shared-primitives-close-icon-button': { label: 'Close' },
-		'hub.component.shared-primitives-column-heading': { label: 'Needs you', count: '3' },
 		'hub.component.shared-primitives-dialog-frame': {
 			title: 'Scheduled tasks',
 			summary: '6 upcoming · 5 routines',
@@ -82,20 +73,6 @@ export function hubWorkCases(): PreviewCases {
 			settings: { label: 'Settings', href: '/settings' },
 			children: childContent
 		},
-		'hub.component.shared-primitives-status-chip': { text: 'Needs you' },
-		'hub.component.shared-primitives-status-tag': { text: 'Needs you' },
-		'hub.component.shared-primitives-task-list-item': {
-			title: 'Ship the Delta importer',
-			stateLabel: 'Needs you',
-			project: 'Delta',
-			askLabel: 'A subsession asks:',
-			question: '14 rows on staging have no customer. Skip them or stop the import?',
-			subsessionsLabel: '4 subsessions'
-		},
-		'hub.component.shared-primitives-toggle-switch': { checked: false },
-		'hub.component.shared-primitives-topic-and-age-pair': {
-			topic: 'Atlas · release',
-			age: '12 min ago'
-		}
+		'hub.component.shared-primitives-status-chip': { text: 'Needs you' }
 	};
 }

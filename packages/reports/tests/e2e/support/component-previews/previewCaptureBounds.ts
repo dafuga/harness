@@ -1,7 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { measurePreviewBounds } from './measurePreviewBounds';
 import { explorerPreviewInteraction } from './explorerCatalogVariants';
-import { newTaskButtonHidden } from './hubWorkCases';
 
 const tooltipUnits = new Set([
 	'reports.component.harness-harness-verdict',
@@ -27,7 +26,7 @@ export async function previewCaptureBounds(page: Page, id: string, variant = '')
 		return { x: 0, y: 0, ...viewport };
 	}
 	const content = page.locator(`[data-preview-unit="${id}"]`);
-	const empty = emptyPreviewSelector(page, id, variant);
+	const empty = emptyStates[`${id}:${variant}`];
 	if (empty) return emptyContentBounds(content, empty);
 	const selected = await previewTarget(content, id, variant);
 	const bounds = await measurePreviewBounds(selected.target, {
@@ -43,11 +42,6 @@ export async function previewCaptureBounds(page: Page, id: string, variant = '')
 	if (id === 'reports.component.explorer-ui-explorer-platforms' && interaction === 'card-hovered')
 		bounds.width += await page.evaluate(() => innerWidth - document.documentElement.clientWidth);
 	return bounds;
-}
-
-function emptyPreviewSelector(page: Page, id: string, variant: string) {
-	if (newTaskButtonHidden(id, page.viewportSize()?.width)) return ':self';
-	return emptyStates[`${id}:${variant}`];
 }
 
 function captureEdge(id: string, modal: boolean) {
