@@ -3249,7 +3249,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "awaiting-design",
+  "status": "registering-target",
   "costUsd": 0,
   "inventoryMinutes": 0.02106555,
   "taskBuild": {
@@ -3330,7 +3330,10 @@
         "task": "build-ym6chx3f2k-answer-textarea",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-answer-textarea",
+        "registered": "55f0944d612aa0830164534d1fb8c4cf0c6bf751",
+        "scaffold": "atomic"
       },
       {
         "name": "Cancel button",
@@ -3344,7 +3347,10 @@
         "task": "build-ym6chx3f2k-cancel-button",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-cancel-button",
+        "registered": "55f0944d612aa0830164534d1fb8c4cf0c6bf751",
+        "scaffold": "atomic"
       },
       {
         "name": "Send answer button",
@@ -3358,7 +3364,10 @@
         "task": "build-ym6chx3f2k-send-answer-button",
         "uses": [],
         "reused": false,
-        "stages": []
+        "stages": [],
+        "module": "hub.component.shared-primitives-send-answer-button",
+        "registered": "55f0944d612aa0830164534d1fb8c4cf0c6bf751",
+        "scaffold": "atomic"
       },
       {
         "name": "Agent question",
@@ -3422,6 +3431,8 @@
         "reused": false,
         "stages": []
       }
-    ]
+    ],
+    "reserveUsd": 0.25,
+    "featureAdded": true
   }
 }
