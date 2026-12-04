@@ -9,30 +9,47 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-rect",
+			"reports.component.shared-primitives-atoms-svg-svg"
 		]
 	},
 	"owns": {
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubLinkedComputerDialogLinkedComputerRow.svelte"
 		],
-		"symbols": ["HubLinkedComputerDialogLinkedComputerRow"]
+		"symbols": ["HubLinkedComputerDialogLinkedComputerRow", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubLinkedComputerDialogLinkedComputerRow.label",
+				"name": "HubLinkedComputerDialogLinkedComputerRow.name",
 				"type": "string",
-				"required": false,
-				"default": "HubLinkedComputerDialogLinkedComputerRow"
+				"required": true
+			},
+			{
+				"name": "HubLinkedComputerDialogLinkedComputerRow.status",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubLinkedComputerDialogLinkedComputerRow.online",
+				"type": "boolean",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubLinkedComputerDialogLinkedComputerRow",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,12 +59,32 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-rect",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
 			"via": "import",
 			"origin": "derived"
 		}
