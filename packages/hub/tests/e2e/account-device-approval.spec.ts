@@ -5,6 +5,7 @@ import { readSealedDeviceSession } from '../../../remote/src/utils/networking-se
 import { bootstrapCandidate } from '../../test/support/syncBootstrapCandidate';
 import { startSync } from '../../test/support/syncFixture';
 import { hostedFixture, ada, clientId } from './hosted-fixture';
+import { liveWorkspaceFixture } from './hub-workspace-fixture';
 import { pushAddress, pushBrowser } from './hub-web-push-fixture';
 import { captureDeviceApproval, shown } from './hub-web-push-page';
 
@@ -20,6 +21,7 @@ const waiting = { name: 'Waiting for approval' };
 async function startBrowser(page: Page, origin: string, sessions: string[]) {
 	const identity = { ...ada, id: account };
 	const state = await hostedFixture(page, { actor: identity, signedIn: false });
+	await liveWorkspaceFixture(page);
 	await page.route('**/api/auth/status', (route) =>
 		route.fulfill({
 			json: {
