@@ -8,6 +8,12 @@
 		scheduleLabel: 'Schedule',
 		closeLabel: 'Close'
 	};
+	export const examples = {
+		PrivateTakeoverDialog: {
+			title: 'The agent needs you to enter a password',
+			variant: 'takeover' as const
+		}
+	};
 </script>
 
 <script lang="ts">
@@ -23,6 +29,7 @@
 		summary,
 		scheduleLabel,
 		closeLabel,
+		variant = 'panel',
 		children
 	}: {
 		title: string;
@@ -31,6 +38,7 @@
 		summary?: string;
 		scheduleLabel?: string;
 		closeLabel?: string;
+		variant?: 'panel' | 'takeover';
 		children?: Snippet;
 	} = $props();
 </script>
@@ -40,9 +48,10 @@
 	{#if closeLabel}<CloseIconButton label={closeLabel} />{/if}
 {/snippet}
 
-<hx-section class="dialog-frame" data-harness-component="dialog-frame">
+<hx-section class="dialog-frame" data-harness-component="dialog-frame" data-variant={variant}>
 	<PageHeader
 		{title}
+		{variant}
 		subtitle={subtitle ?? summary}
 		actions={actions ?? (scheduleLabel || closeLabel ? scheduledActions : undefined)}
 	/>
@@ -78,6 +87,18 @@
 		overflow: auto;
 	}
 
+	.dialog-frame[data-variant='takeover'] {
+		width: 560px;
+		height: 340px;
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border-radius: var(--hx-radius-xlarge);
+		background: var(--hx-color-surface);
+	}
+
+	.dialog-frame[data-variant='takeover'] .dialog-frame-body {
+		background: var(--hx-color-option);
+	}
+
 	@media (max-width: 600px) {
 		.dialog-frame {
 			width: 100%;
@@ -88,6 +109,18 @@
 
 		.dialog-frame-body {
 			flex: 1 1 auto;
+		}
+
+		.dialog-frame[data-variant='takeover'] {
+			width: 100%;
+			height: auto;
+			min-height: 100vh;
+			border: 0;
+			border-radius: 0;
+		}
+
+		.dialog-frame[data-variant='takeover'] .dialog-frame-body {
+			background: var(--hx-color-surface);
 		}
 	}
 </style>
