@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubBrowserViewerDialog",
+  "decision": "approved",
+  "approvalItem": "3375zyyp87",
+  "revision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+  "artboards": [
+    {
+      "name": "Browser viewer dialog: desktop",
+      "path": "designs/hub-browser-viewer-dialog/Desktop.html",
+      "blob": "093d1e325ecc0fbb0125af680773c71d518dc36f"
+    },
+    {
+      "name": "Browser viewer: phone",
+      "path": "designs/hub-browser-viewer-dialog/Phone.html",
+      "blob": "859be5171a3f532402bb0d19075dad20deb72f05"
+    }
+  ],
+  "library": []
+}

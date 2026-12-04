@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubAddSessionDialog",
+  "decision": "approved",
+  "approvalItem": "380kd6611n",
+  "revision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+  "artboards": [
+    {
+      "name": "Hub add session: dialog desktop",
+      "path": "designs/hub-add-session-dialog/Desktop.html",
+      "blob": "2130697f5d90616b7088d5079e2defd82c531f96"
+    },
+    {
+      "name": "Hub sessions you created: phone",
+      "path": "designs/hub-add-session-dialog/Phone.html",
+      "blob": "bc3afd0f54ad96e30f62c8b783a20ebfed162da5"
+    }
+  ],
+  "library": []
+}
