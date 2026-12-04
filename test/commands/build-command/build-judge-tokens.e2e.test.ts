@@ -75,7 +75,9 @@ describe('the theme token of each colour a part draws', () => {
 		await expect(fix(themeWithout)).rejects.toThrow(refusal);
 		expect(existsSync(join(workspace.root, rows))).toBe(false);
 	}, 120_000);
+});
 
+describe('remapping split fill tokens in row paint', () => {
 	test('a row paint token whose board shade moved to a -fill token in the app theme is remapped', () => {
 		const theme = {
 			'--hx-color-primary': 'rgb(117,82,0)',
