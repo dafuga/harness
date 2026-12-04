@@ -3,7 +3,7 @@ Layout components
 | --- | --- | --- | --- | --- | --- | --- |
 | Sidebar | Sidebar | Shared sidebar navigation shell with a page-content slot. | HubAgentsPage | reuse | packages/hub/src/components/shared-primitives/Sidebar.svelte | [View](./layout-0.png) |
 | Phone tab bar | PhoneTabBar | Shared bottom navigation tab bar for phone screens. | HubAgentsPage | reuse | packages/hub/src/components/shared-primitives/PhoneTabBar.svelte | [View](./layout-1.png) |
-| Page header | PageHeader | Shared page heading displaying Agents. | HubAgentsPage | reuse | packages/hub/src/components/shared-primitives/PageHeader.svelte | [View](./shared-0.png) |
+| Page header | PageHeader | Shared PageHeader title variant displaying Agents. | HubAgentsPage | reuse | packages/hub/src/components/shared-primitives/PageHeader.svelte | [View](./shared-0.png) |
 | Alert top bar | TopBar | Drop the legacy layout. Retain the heading and chips as PageHeader and page content. | — | drop | — | [View](./main-0.png) |
 
 Main page components
@@ -30,11 +30,11 @@ Shared components
 Non-visual modules
 | Module | What it does | Used by | Repo path | Status |
 | --- | --- | --- | --- | --- |
-| Agent roster endpoint | Serves the signed-in account's agent list, including each agent's status, current activity, and last-active details. | Agents page roster section, Agent cards list | packages/hub/src/routes/api/hub-home/agents/+server.ts | exists |
+| Agent roster endpoint | Reads signed-in Hub Home state. The /api/hub-home/agents endpoint controls tracked agents and does not serve the roster. | Agents page roster section, Agent cards list | packages/hub/src/routes/api/hub-home/+server.ts | exists |
 | Hub Home reading store | Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot for the agents roster. | Agents page data load, Agent cards list | packages/hub/src/components/projects-sessions/hubHomeReading.ts | exists |
 | Hub Home shared source | Provides the shared Hub Home reading and snapshot cache to the Agents page through Svelte context. | Agents page context provider, Agent cards list | packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts | exists |
 | Live agent status updates | Pushes agent status and activity changes into the roster so working, needs-you, and offline states stay current. | Agent cards list, Agents page roster section | packages/hub/src/lib/networking-security/hubLiveUpdates.ts | exists |
 | Agent grouping and summary helper | Pure helper that orders agents (Chief of Staff first, then needs you, working, idle, offline) and builds the summary counts line. | Agent cards list, Agents page summary line | NEW | new |
 | Needs-you link target | Resolves an agent alert to the matching ask's chat or the needs-you list. | Agent card needs-you alert, Attention status chips | packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts | exists |
-| Agent chat dock state | Tracks which agent chat is open in the bottom-right chat dock and opens it from an agent card's Open chat button. | Open chat action on agent cards | packages/hub/src/routes/api/hub-home/homeChatStore.ts | changes |
-| Add agent action | Creates a new agent for the account from the Add agent button and refreshes the roster when it succeeds. | Add agent button in roster toolbar | NEW | new |
+| Agent chat dock state | Opens the shared floating agent chat when a page requests that agent. | Open chat action on agent cards | packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte | exists |
+| Add agent action | Uses the existing personal-workspace create-agent client and refreshes the roster through its current action where available. | Add agent button in roster toolbar | packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts | exists |
