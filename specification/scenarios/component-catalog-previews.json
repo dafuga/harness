@@ -123,6 +123,7 @@
 		"hub.component.planning-collaboration-hub-blockers-page-header",
 		"hub.component.planning-collaboration-hub-task-detail-task-header",
 		"hub.component.planning-collaboration-hub-tasks-new-task-button",
+		"hub.component.planning-collaboration-hub-work-dialog-show-done-toggle",
 		"hub.component.project-create",
 		"hub.component.project-list",
 		"hub.component.projects-sessions-delivered-features",
@@ -184,6 +185,7 @@
 		"hub.component.shared-primitives-search-input",
 		"hub.component.shared-primitives-sidebar",
 		"hub.component.shared-primitives-status-chip",
+		"hub.component.shared-primitives-work-item-row",
 		"hub.page.accounts-access-devices",
 		"hub.page.invite-project-id-invitation-id",
 		"hub.page.native-handoff-id",
@@ -2318,6 +2320,12 @@
 			"units": ["hub.component.planning-collaboration-hub-tasks-new-task-button"]
 		},
 		{
+			"id": "hub-component-planning-collaboration-hub-work-dialog-show-done-toggle",
+			"title": "HubWorkDialogShowDoneToggle",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-work-dialog-show-done-toggle"]
+		},
+		{
 			"id": "hub-component-project-create",
 			"title": "Project create",
 			"coverage": "required",
@@ -2682,6 +2690,12 @@
 			"title": "StatusChip",
 			"coverage": "required",
 			"units": ["hub.component.shared-primitives-status-chip"]
+		},
+		{
+			"id": "hub-component-shared-primitives-work-item-row",
+			"title": "WorkItemRow",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-work-item-row"]
 		},
 		{
 			"id": "hub-page-accounts-access-devices",
@@ -9678,6 +9692,7 @@
 				"hub-component-planning-collaboration-hub-blockers-page-header",
 				"hub-component-planning-collaboration-hub-task-detail-task-header",
 				"hub-component-planning-collaboration-hub-tasks-new-task-button",
+				"hub-component-planning-collaboration-hub-work-dialog-show-done-toggle",
 				"hub-component-project-create",
 				"hub-component-project-list",
 				"hub-component-projects-sessions-delivered-features",
@@ -9739,6 +9754,7 @@
 				"hub-component-shared-primitives-search-input",
 				"hub-component-shared-primitives-sidebar",
 				"hub-component-shared-primitives-status-chip",
+				"hub-component-shared-primitives-work-item-row",
 				"hub-page-accounts-access-devices",
 				"hub-page-invite-project-id-invitation-id",
 				"hub-page-native-handoff-id",

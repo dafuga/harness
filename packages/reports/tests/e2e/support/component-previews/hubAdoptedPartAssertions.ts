@@ -2,7 +2,12 @@ import type { Locator } from '@playwright/test';
 import { expect } from '../../../../../../test/support/browserTest';
 import type { CatalogCheckContext } from './catalogChecks.types';
 import { hubAddButtonIsOmitted, hubAddButtonUnits } from './hubWorkCases';
+
+const showDoneSection = 'hub.component.planning-collaboration-hub-work-dialog-show-done-toggle';
+const workItemRow = 'hub.component.shared-primitives-work-item-row';
 const labels: Record<string, { text: string; token: string }> = {
+	[showDoneSection]: { text: 'Show done', token: '--hx-color-surface-card' },
+	[workItemRow]: { text: 'in 25m', token: '--hx-color-primary-soft' },
 	'hub.component.shared-primitives-done-filter-toggle': {
 		text: 'Show done',
 		token: '--hx-color-surface-card'
@@ -20,6 +25,16 @@ const labels: Record<string, { text: string; token: string }> = {
 export async function assertHubAdoptedParts({ component, unit, viewport }: CatalogCheckContext) {
 	const label = labels[unit.id];
 	if (label) await assertHubFill(component.getByText(label.text, { exact: true }), label.token);
+	if (unit.id === showDoneSection)
+		await expect(component.getByRole('button', { name: 'Show done', exact: true })).toBeVisible();
+	if (unit.id === workItemRow) {
+		await expect(
+			component.getByText('Nudge real-call tests on staging', { exact: true })
+		).toBeVisible();
+		await expect(
+			component.getByText('Nudge · Grok Bot · In progress', { exact: true })
+		).toBeVisible();
+	}
 	if (!hubAddButtonUnits.has(unit.id)) return;
 
 	const button = component.locator('[data-harness-component="add-button"]');
