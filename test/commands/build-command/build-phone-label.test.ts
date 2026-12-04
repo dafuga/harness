@@ -84,14 +84,14 @@ describe('the page at the phone size, with a title and a button of one name', ()
 	const wanted = { part: page, rows: [], phone: { width: 390, height: 600, rows, absent: [] } };
 	const view = { width: 390, height: 600 };
 	const shown = (times: number) => ({
-		...{ values: [], built: null },
+		...{ values: [], built: null, texts: [] },
 		rows: rows.map((row) => ({
 			...{ ok: true, seen: 'visible', edges: null },
 			count: row.value === 'Confirm answer' && row.kind === 'text' ? times : 1
 		}))
 	});
 	const judged = (times: number) =>
-		phoneFailures(wanted, { rows: [], values: [], built: null }, shown(times), view).map(
+		phoneFailures(wanted, { ...shown(0), rows: [] }, shown(times), view).map(
 			({ row, expected, seen: found }) => `${row}: ${expected}; ${found}`
 		);
 
