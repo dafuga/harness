@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artboard-size" content="390x680">
+<title>Harness · Designs</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:390px;overflow:hidden}
+body{background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body);-webkit-font-smoothing:antialiased}
+.screen{width:390px;min-height:680px;background:var(--hx-color-background);display:flex;flex-direction:column}
+
+.page-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px;background:var(--hx-color-background);border-bottom:1px solid var(--hx-color-border)}
+.page-title{margin:0;min-width:0;font-size:22px;line-height:28px;font-weight:700;color:var(--hx-color-text);overflow-wrap:anywhere}
+
+.btn-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;margin:0;border:1px solid var(--hx-color-border-strong);border-radius:10px;background:var(--hx-color-surface);color:var(--hx-color-text);font-family:inherit;font-size:15px;font-weight:600;line-height:20px;white-space:nowrap;cursor:pointer}
+
+.list{padding:16px}
+.canvas-card{margin:0;padding:0;list-style:none;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;overflow:hidden}
+.canvas-card li+li{border-top:1px solid var(--hx-color-border)}
+
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:14px 16px;border:0;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+.row-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.name{font-size:16px;line-height:22px;font-weight:600;color:var(--hx-color-text);overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.count{font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+
+.status{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:4px 10px;border-radius:999px;font-size:13px;line-height:18px;font-weight:600;white-space:nowrap}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.s-warn{background:var(--hx-color-warning-soft);color:var(--hx-color-warning-ink)}
+.s-ok{background:var(--hx-color-success-soft);color:var(--hx-color-success-ink)}
+.s-err{background:var(--hx-color-error-soft);color:var(--hx-color-error-ink)}
+
+.chev{flex:none;width:16px;height:16px;display:block}
+.chev path{fill:none;stroke:var(--hx-color-text-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div class="screen">
+  <header class="page-header">
+    <h1 class="page-title">Harness &middot; Designs</h1>
+    <button type="button" class="btn-secondary">New design</button>
+  </header>
+
+  <main class="list">
+    <ul class="canvas-card">
+      <li>
+        <button type="button" class="row">
+          <span class="row-main">
+            <span class="name">Tracker inbox page</span>
+            <span class="meta">
+              <span class="count">2 artboards</span>
+              <span class="status s-warn"><span class="dot"></span>waiting for review</span>
+            </span>
+          </span>
+          <svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="row">
+          <span class="row-main">
+            <span class="name">Vault requests page</span>
+            <span class="meta">
+              <span class="count">2 artboards</span>
+              <span class="status s-ok"><span class="dot"></span>approved 3 Dec</span>
+            </span>
+          </span>
+          <svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="row">
+          <span class="row-main">
+            <span class="name">Hub needs you page</span>
+            <span class="meta">
+              <span class="count">2 artboards</span>
+              <span class="status s-ok"><span class="dot"></span>approved 3 Dec</span>
+            </span>
+          </span>
+          <svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="row">
+          <span class="row-main">
+            <span class="name">Model picker dialog</span>
+            <span class="meta">
+              <span class="count">2 artboards</span>
+              <span class="status s-err"><span class="dot"></span>redraw requested</span>
+            </span>
+          </span>
+          <svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="row">
+          <span class="row-main">
+            <span class="name">Project gate page</span>
+            <span class="meta">
+              <span class="count">2 artboards</span>
+              <span class="status s-warn"><span class="dot"></span>waiting for review</span>
+            </span>
+          </span>
+          <svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="row">
+          <span class="row-main">
+            <span class="name">Hub settings home</span>
+            <span class="meta">
+              <span class="count">2 artboards</span>
+              <span class="status s-ok"><span class="dot"></span>approved 3 Dec</span>
+            </span>
+          </span>
+          <svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+      </li>
+    </ul>
+  </main>
+</div>
+</body>
+</html>
