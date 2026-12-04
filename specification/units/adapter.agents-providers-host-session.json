@@ -7,6 +7,14 @@
 	"responsibility": "Exchange structured model and build task requests with an outer cloud subscription session through a private local queue.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
+	"configControls": [
+		{
+			"source": "src/adapters/agents-providers/HostSessionAdapter.ts",
+			"name": "HARNESS_HOST_SESSION_QUEUE",
+			"audience": "operator",
+			"purpose": "Route pilot model turns through the outer cloud session using an existing private local directory."
+		}
+	],
 	"owns": {
 		"source": [
 			"src/adapters/agents-providers/HostSessionAdapter.ts",
@@ -83,7 +91,7 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "ExpectedCliError",
 				"type": "thrown"
 			}
 		],
@@ -195,6 +203,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.agents-providers-module-task",
 			"via": "import",
 			"origin": "derived"
@@ -215,13 +228,5 @@
 		"size": "frozen",
 		"complexity": "frozen",
 		"performance": []
-	},
-	"configControls": [
-		{
-			"source": "src/adapters/agents-providers/HostSessionAdapter.ts",
-			"name": "HARNESS_HOST_SESSION_QUEUE",
-			"audience": "operator",
-			"purpose": "Route pilot model turns through the outer cloud session using an existing private local directory."
-		}
-	]
+	}
 }
