@@ -74,6 +74,10 @@ export class ResourceMonitorService {
 				config = resourceConfig(this.options.home);
 			lastSample = sample;
 			check();
+			if (sample.status === 'unavailable' && sample.retryable === false)
+				throw new ExpectedCliError(
+					`Resource admission cannot read host telemetry: ${sample.reason ?? 'probe failed'}`
+				);
 			if (impossibleRequest(request, sample, config))
 				throw new ExpectedCliError('Resource request exceeds usable capacity after reserves');
 			lastJobs = this.options.queue.schedule(sample, config);
