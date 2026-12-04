@@ -295,9 +295,12 @@
         "usedBy": [
           "Answer actions"
         ],
-        "decision": "new",
+        "decision": "keep",
         "designMatch": null,
-        "image": "shared-1.png"
+        "image": "shared-1.png",
+        "source": "packages/hub/src/components/shared-primitives/TextButton.svelte",
+        "unit": "hub.component.shared-primitives-text-button",
+        "contract": "specification/units/hub.component.shared-primitives-text-button.json"
       },
       {
         "name": "ConfirmAnswerButton",
@@ -305,9 +308,12 @@
         "usedBy": [
           "Answer actions"
         ],
-        "decision": "new",
+        "decision": "keep",
         "designMatch": null,
-        "image": "shared-2.png"
+        "image": "shared-2.png",
+        "source": "packages/hub/src/components/shared-primitives/TextButton.svelte",
+        "unit": "hub.component.shared-primitives-text-button",
+        "contract": "specification/units/hub.component.shared-primitives-text-button.json"
       }
     ],
     "data": [
