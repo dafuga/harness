@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { readSealedDeviceSession } from '../../../remote/src/utils/networking-security/readSealedDeviceSession';
 import {
 	chainEntryHash,
+	sealedCanonical,
 	sealedChainEntry
 } from '../../../remote/src/utils/networking-security/sealedChainEntry';
 import {
@@ -9,7 +10,11 @@ import {
 	sealedDevicePublic
 } from '../../../remote/src/utils/networking-security/sealedDevice';
 import { sealedGrant } from '../../../remote/src/utils/networking-security/sealedGrant';
-import { toBase64Url } from '../../../remote/src/utils/networking-security/remoteBytes';
+import {
+	cryptoSource,
+	remoteBytes,
+	toBase64Url
+} from '../../../remote/src/utils/networking-security/remoteBytes';
 import { sealedEnrollCommit } from '../../../remote/src/utils/networking-security/sealedSas';
 import { bootstrapCandidate } from '../support/syncBootstrapCandidate';
 import { startSync } from '../support/syncFixture';
@@ -68,6 +73,7 @@ test('an approved device can deny a request and prevent its concurrent publicati
 	});
 
 	const competing = await requestEnrollment(candidate);
+	await refuseUnsignedChanges(competing.publication);
 	const [published, denied] = await Promise.all([
 		fixture.call(approver, 'POST', 'devices', competing.publication),
 		fixture.call(approver, 'POST', competing.path, denial)
@@ -81,6 +87,23 @@ test('an approved device can deny a request and prevent its concurrent publicati
 	};
 	expect(entries.slice(1)).toEqual(published.status === 201 ? [entry] : []);
 }, 60_000);
+
+async function refuseUnsignedChanges(
+	publication: Awaited<ReturnType<typeof requestEnrollment>>['publication']
+) {
+	const { headers, body } = publication;
+	const unsigned = { ...body, signature: undefined };
+	const [grant] = body.grants;
+	const ct = (grant.ct[0] === 'A' ? 'B' : 'A') + grant.ct.slice(1);
+	for (const changed of [
+		unsigned,
+		{ ...body, enrollment: 'f'.repeat(32) },
+		{ ...body, grants: [{ ...grant, ct }] }
+	]) {
+		const answer = await fixture.call(approver, 'POST', 'devices', { headers, body: changed });
+		expect(answer.status).toBe(400);
+	}
+}
 
 async function requestEnrollment(candidate: Awaited<ReturnType<typeof bootstrapCandidate>>) {
 	const { admin, key } = candidate;
@@ -122,12 +145,29 @@ async function requestEnrollment(candidate: Awaited<ReturnType<typeof bootstrapC
 		by: admin.deviceId,
 		body: { type: 'enroll', device }
 	});
+	const payload = {
+		entries: [entry],
+		grants: [await sealedGrant(account, key, device)],
+		enrollment: id
+	};
 	return {
 		path,
 		headers,
 		publication: {
 			headers: candidate.headers,
-			body: { entries: [entry], grants: [await sealedGrant(account, key, device)], enrollment: id }
+			body: { ...payload, signature: await signPublication(payload, admin.signing.privateKey) }
 		}
 	};
+}
+
+async function signPublication(payload: object, key: CryptoKey): Promise<string> {
+	const bytes = remoteBytes(
+		'harness/enrollment/publication/v1\0' + sealedCanonical({ account, ...payload })
+	);
+	const signature = await crypto.subtle.sign(
+		{ name: 'ECDSA', hash: 'SHA-256' },
+		key,
+		cryptoSource(bytes)
+	);
+	return toBase64Url(new Uint8Array(signature));
 }

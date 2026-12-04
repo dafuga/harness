@@ -5,4 +5,5 @@ export interface DeviceChange {
 	entries: SealedChainEntry[];
 	grants: Grant[];
 	enrollment?: string;
+	signature?: string;
 }

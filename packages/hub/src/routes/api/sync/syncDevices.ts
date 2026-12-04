@@ -8,7 +8,7 @@ import { isEntry } from './syncChain';
 import { asGrant } from './syncGrants';
 import { fromBase64Url } from './syncBase64';
 import { readSyncJson, syncJson, syncProblem } from './syncHttp';
-import { matchesDeviceChange } from './syncDeviceGrants';
+import { matchesDeviceChange, verifyEnrollmentPublication } from './syncDeviceGrants';
 import { askAccount } from './syncAccount';
 import { requireEnrollmentApprover } from './syncDeviceSession';
 import { isEnrollmentId } from './syncEnroll';
@@ -18,8 +18,9 @@ const maxStatements = 96;
 
 function readChange(value: unknown, call: SyncCall): DeviceChange | null {
 	if (!value || typeof value !== 'object') return null;
-	const { entries, grants, enrollment } = value as Record<string, unknown>;
-	if (enrollment !== undefined && !isEnrollmentId(enrollment)) return null;
+	const { entries, grants, enrollment, signature } = value as Record<string, unknown>;
+	const mailbox = readSignedMailbox(enrollment, signature);
+	if (!mailbox) return null;
 	if (!Array.isArray(entries) || !entries.length || !Array.isArray(grants)) return null;
 	if (entries.length + grants.length > maxStatements) return null;
 	if (
@@ -39,8 +40,15 @@ function readChange(value: unknown, call: SyncCall): DeviceChange | null {
 	return {
 		entries: entries as SealedChainEntry[],
 		grants: wrapped as DeviceChange['grants'],
-		enrollment
+		...mailbox
 	};
+}
+
+function readSignedMailbox(enrollment: unknown, signature: unknown) {
+	if (enrollment === undefined && signature === undefined) return {};
+	if (!isEnrollmentId(enrollment) || typeof signature !== 'string' || signature.length !== 86)
+		return null;
+	return { enrollment, signature };
 }
 
 /** Publishes an existing admin's signed change and HPKE grants in a single D1 transaction. */
@@ -82,6 +90,8 @@ async function verifyDeviceChange(
 		if (change.entries[0].prev !== before.head) return syncProblem(409, 'chain-conflict');
 		const after = await sealedChain([...prefix, ...change.entries], account);
 		if (!matchesDeviceChange(change, before, after, call.device))
+			return syncProblem(400, 'invalid-change');
+		if (change.enrollment && !(await verifyEnrollmentPublication(change, before, call.device)))
 			return syncProblem(400, 'invalid-change');
 		return { seq: after.seq, hash: after.head };
 	} catch {

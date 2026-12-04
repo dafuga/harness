@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 private let requestsPath = "/api/sync/v1/enroll"
@@ -114,6 +115,9 @@ private final class ApprovalMailbox {
         guard let request = bench.hub.asked(changesPath).last else { throw HubAccountFailure.failed }
         let (mailbox, entry, grant) = try Self.publication(request)
         let (approver, credential) = try approver()
+        let validSignature = try Self.validPublicationSignature(request, account: credential.subject, device: approver)
+        check(validSignature,
+              "approval: the admitted device signs the mailbox, chain entry and exact HPKE grants")
         guard let data = bench.vault.firstDeviceReplies[approver.deviceId]?["chain"]?.data,
             let genesis = try SealedJson.parse(data)["entries"]?.items?.first else { throw HubAccountFailure.failed }
         let chain = try SealedChain.verify([try SealedChainEntry(json: genesis), entry], account: credential.subject)
@@ -147,5 +151,16 @@ private final class ApprovalMailbox {
         guard let mailbox = json["enrollment"]?.text, let entry = json["entries"]?.items?.first,
             let grant = json["grants"]?.items?.first else { throw HubAccountFailure.failed }
         return try (mailbox, SealedChainEntry(json: entry), SealedGrant(enrollmentJson: grant))
+    }
+
+    private static func validPublicationSignature(_ request: URLRequest, account: String,
+                                                  device: SealedDevice) throws -> Bool {
+        guard case .object(var fields) = try SealedJson.parse(request.httpBody ?? Data()),
+            let encoded = fields.removeValue(forKey: "signature")?.text,
+            let raw = RemoteCoding.data(base64url: encoded) else { return false }
+        fields["account"] = .string(account)
+        let data = Data(("harness/enrollment/publication/v1\0" + SealedJson.object(fields).canonical).utf8)
+        let key = try P256.Signing.PublicKey(x963Representation: device.signingPublic)
+        return key.isValidSignature(try P256.Signing.ECDSASignature(rawRepresentation: raw), for: data)
     }
 }
