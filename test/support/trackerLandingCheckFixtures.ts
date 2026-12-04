@@ -13,18 +13,18 @@ console.log(JSON.stringify(result));`;
 const fluoraTools = `#!/bin/sh
 set -eu
 root="$HOME/.."
-test "\$(pwd)" != "\$(cd "$root/author" && pwd)"
+test "$(pwd)" != "$(cd "$root/author" && pwd)"
 bin=\${0##*/}
 case "$bin" in
   svelte-kit) test "$*" = sync ;;
   svelte-check) test "$*" = '--tsconfig ./tsconfig.json' || test "$*" = '--workspace extensions/chrome --tsconfig ./tsconfig.json' ;;
   vitest)
-    sha=\$(git rev-parse HEAD)
-    base=\$(git rev-parse origin/dev)
+    sha=$(git rev-parse HEAD)
+    base=$(git rev-parse origin/dev)
     case "$*" in
       "run test/smoke.test.ts --maxWorkers=1")
         test -f "$root/pass-fluora"
-        tree=\$(git rev-parse 'HEAD^{tree}')
+        tree=$(git rev-parse 'HEAD^{tree}')
         printf '{"commit":"%s","base":"%s","tree":"%s"}' "$sha" "$base" "$tree" > "$root/check.json"
         ;;
       "run --changed $base --maxWorkers=1 --passWithNoTests") ;;
