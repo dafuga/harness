@@ -3429,7 +3429,16 @@
           "owner": "HubDesignsPage",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-wfgz1w8wb6-icon-tile for hub.component.shared-primitives-icon-tile at 38ba1648227a8e5748ea3bd57bb2a84c9e39c880",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.1119203840833332
+          }
+        ],
         "module": "hub.component.shared-primitives-icon-tile",
         "registered": "38ba1648227a8e5748ea3bd57bb2a84c9e39c880",
         "scaffold": "atomic"
