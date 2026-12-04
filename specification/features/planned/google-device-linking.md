@@ -16,6 +16,11 @@ device starts syncing without a QR scanner or manual server settings. A trusted
 device is an active, approval-capable device on the
 signed [account device chain](sealed-account-sync.md).
 
+Google sign-in establishes the Hub account that anchors device trust. For an
+existing account, an enrolled device issues trust by signing the new chain
+entry after code confirmation and Face ID or Touch ID. The Hub verifies the
+signature against the account's enrolled devices and records the result.
+
 ## Request and approval
 
 1. Before the browser handoff, the native app creates a random device ID and
@@ -44,8 +49,9 @@ signed [account device chain](sealed-account-sync.md).
    Keep the verifier and an atomic attempt counter at the identity authority.
    The code expires with the request. The new app shows the code and where to
    enter it. The trusted device shows one prompt with the account, request time,
-   platform, requester-supplied device name and a code field. Keep the code out
-   of URLs, notifications, logs, the relay and captured live evidence.
+   platform, requester-supplied device name and an empty code field. Keep the
+   code out of the approver's review response, URLs, notifications, logs, the
+   relay and captured live evidence.
 4. The approver verifies the assertion, request expiry, key encodings and current
    signed chain head before accepting code input. The identity authority checks
    the typed code over HTTPS from the authenticated approver and limits the
@@ -95,10 +101,11 @@ can still be withheld from an isolated client until it learns a newer head.
   devices are committed. Previously downloaded plaintext stays readable by its
   holder. The existing stable index key permits correlation of opaque object IDs.
 - Provision the account chain anchor through the existing verified Vault trust
-  during migration. A new empty account requires explicit, one-time bootstrap
-  and a recovery package before it can approve another device. Authorize bootstrap
-  through the identity authority with a durable account binding. An empty
-  response from the sync relay cannot authorize a second genesis.
+  during migration. The first successful Google sign-in for a new account
+  triggers its one-time bootstrap without a second approval prompt. Bind the
+  genesis durably to the verified account and prepare a recovery package before
+  the device can approve another device. An empty response from the sync relay
+  cannot authorize a second genesis.
 - If all trusted devices are lost, use the separately kept recovery secret and
   encrypted recovery device from sealed sync, together with a recovery copy of
   the pinned account anchor. Recover from an offline copy if the Vault is also

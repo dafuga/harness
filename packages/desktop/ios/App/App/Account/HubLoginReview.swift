@@ -53,10 +53,9 @@ final class HubLoginReview {
             SealedEnroll.checkCommit(received.keys, nonce: nonce, commitment: received.commit)
         else { return done(.failure(.refused)) }
         reveal = nonce
-        let matching = try SealedEnroll.code(request: received.keys, requestNonce: nonce,
-                                             approverSigningPublic: device.signingPublic, approverNonce: claim.nonce)
-        code = matching
-        done(.success(["state": "compare", "code": matching]))
+        code = try SealedEnroll.code(request: received.keys, requestNonce: nonce,
+                                     approverSigningPublic: device.signingPublic, approverNonce: claim.nonce)
+        done(.success(["state": "ready"]))
     }
 
     @available(iOS 17.0, macOS 14.0, *)
