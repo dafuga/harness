@@ -1,10 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { createTempDirectory } from '../../support/temporary';
 import {
 	indexBuiltUnits,
+	isCompanion,
 	landBuiltParts
 } from '../../../src/commands/development-tooling/build-command/landBuiltParts';
 
@@ -15,7 +16,10 @@ const git = (...args: string[]) =>
 /** A worker checkpoint: one commit on HEAD that changes these files, as a detached task worktree leaves it. */
 function checkpoint(files: Record<string, string>) {
 	const head = git('rev-parse', 'HEAD');
-	for (const [path, text] of Object.entries(files)) writeFileSync(join(root, path), text);
+	for (const [path, text] of Object.entries(files)) {
+		mkdirSync(dirname(join(root, path)), { recursive: true });
+		writeFileSync(join(root, path), text);
+	}
 	git('add', '--', ...Object.keys(files));
 	const commit = git('commit-tree', git('write-tree'), '-p', head, '-m', 'chore: preserve work');
 	git('reset', '--hard', '-q', head);
@@ -62,6 +66,47 @@ describe('landing built parts', () => {
 		expect(git('log', '-1', '--format=%s')).toBe('feat: land the built Pill');
 		expect(await landBuiltParts(root, [part])).toBe(first);
 		expect(git('rev-list', '--count', 'HEAD')).toBe('2');
+	});
+
+	test('a shared part lands the companion files its checkpoint changed beside it, and only those', async () => {
+		writeFileSync(join(root, 'Pill.types.ts'), 'export type Pill = string;\n');
+		git('add', 'Pill.types.ts');
+		git('commit', '-q', '-m', 'chore: type the pill');
+		const before = git('rev-parse', 'HEAD');
+		const pill = checkpoint({
+			'Pill.svelte': "<script module>export { examples } from './Pill.examples';</script>\n",
+			'Pill.examples.ts': 'export const examples = { HubPlansPage };\n',
+			'Pill.examples/HubPlansPage.ts': 'export const HubPlansPage = { label: "Plans" };\n',
+			'Pill.HubPlansPage.svelte': '<span>Plans</span>\n',
+			'PillRow.svelte': '<li>not the pill</li>\n',
+			'other.txt': 'stray\n'
+		});
+		await landBuiltParts(root, [
+			{ component: 'Pill', checkpoint: pill, files: ['Pill.svelte', 'pill.test.ts'] }
+		]);
+		expect(git('diff', '--name-only', before, 'HEAD').split('\n')).toEqual([
+			'Pill.HubPlansPage.svelte',
+			'Pill.examples.ts',
+			'Pill.examples/HubPlansPage.ts',
+			'Pill.svelte'
+		]);
+		expect(git('status', '--porcelain')).toBe('');
+	});
+
+	test('a companion is a path beside the target that starts with its name and a dot', () => {
+		const target = 'packages/hub/src/Sidebar.svelte';
+		const beside = (name: string) => isCompanion(target, `packages/hub/src/${name}`);
+		expect(
+			['Sidebar.examples.ts', 'Sidebar.Plans.svelte', 'Sidebar.examples/Plans.ts'].map(beside)
+		).toEqual([true, true, true]);
+		expect(
+			['Sidebar.svelte', 'SidebarItem.svelte', 'sidebar.examples.ts', 'Other.Sidebar.ts'].map(
+				beside
+			)
+		).toEqual([false, false, false, false]);
+		expect(isCompanion(target, 'packages/hub/Sidebar.examples.ts')).toBe(false);
+		expect(isCompanion('Pill.svelte', 'Pill.examples.ts')).toBe(true);
+		expect(isCompanion('Pill.svelte', 'nested/Pill.examples.ts')).toBe(false);
 	});
 });
 

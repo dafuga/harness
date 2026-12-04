@@ -29,6 +29,35 @@ describe('adopting a kept candidate', () => {
 		// Its two turns stay spent: adoption is no third try.
 		expect(turnsLeft(made.pill)).toBe(0);
 	});
+
+	test('the companion files a shared part keeps its page variants in are checked and landed with it', async () => {
+		const asked: string[] = [];
+		const made = rig('pass', {
+			companions: async (commit, target) => {
+				asked.push(`${commit} ${target}`);
+				return ['src/Pill.examples.ts', 'src/Pill.HubPlansPage.svelte'];
+			}
+		});
+		await adopt(made);
+		expect(asked).toEqual([`${kept} ${made.pill.target}`]);
+		const files = [
+			made.pill.target,
+			made.pill.test,
+			'src/Pill.examples.ts',
+			'src/Pill.HubPlansPage.svelte'
+		];
+		expect(made.calls[0]).toBe(`restore ${kept} ${files.join(' ')}`);
+		expect(made.ports.land).toHaveBeenCalledWith([{ component: 'Pill', checkpoint: kept, files }]);
+	});
+
+	test('a failing candidate puts its companion files back as HEAD has them', async () => {
+		const made = rig('fail', { companions: async () => ['src/Pill.examples.ts'] });
+		await adopt(made);
+		expect(made.calls.at(-1)).toBe(
+			`restore HEAD ${made.pill.target} ${made.pill.test} src/Pill.examples.ts`
+		);
+		expect(made.ports.land).not.toHaveBeenCalled();
+	});
 });
 
 describe('the check of an adoption', () => {
