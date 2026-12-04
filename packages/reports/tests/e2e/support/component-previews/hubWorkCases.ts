@@ -20,15 +20,23 @@ const pageHeaderToolbarPreview = {
 	leading: text('<button type="button">Done</button>'),
 	actions: text('<button type="button" aria-label="Refresh requests">Refresh</button>')
 };
+const blockersHeaderPreview = {
+	eyebrow: 'Blockers',
+	title: '8 blockers',
+	summary: '3 need you · 2 wait on another item · duplicates merged'
+};
+const rowListPreview = {
+	rows: [
+		{ title: 'Check the importer', meta: 'Asked 12 min ago', status: 'Needs you', tone: 'need' },
+		{ title: 'Map the customer fields', meta: 'Started 14:31', status: 'Running', tone: 'run' },
+		{ title: 'Review the importer', meta: 'After the mapping', status: 'Queued', tone: 'grey' }
+	]
+};
 
 export function hubWorkCases(): PreviewCases {
 	return {
 		'hub.component.planning-collaboration-hub-blockers-blocker-type-filter': blockersFilterPreview,
-		'hub.component.planning-collaboration-hub-blockers-page-header': {
-			eyebrow: 'Blockers',
-			title: '8 blockers',
-			summary: '3 need you · 2 wait on another item · duplicates merged'
-		},
+		'hub.component.planning-collaboration-hub-blockers-page-header': blockersHeaderPreview,
 		'hub.component.shared-primitives-add-button': { label: 'New task' },
 		'hub.component.shared-primitives-close-icon-button': { label: 'Close' },
 		'hub.component.shared-primitives-column-heading': { label: 'Needs you', count: '3' },
@@ -48,18 +56,7 @@ export function hubWorkCases(): PreviewCases {
 		'hub.component.shared-primitives-phone-tab-bar': {
 			items: [...hubNavigation, { label: 'More' }]
 		},
-		'hub.component.shared-primitives-row-list': {
-			rows: [
-				{
-					title: 'Check the importer',
-					meta: 'Asked 12 min ago',
-					status: 'Needs you',
-					tone: 'need'
-				},
-				{ title: 'Map the customer fields', meta: 'Started 14:31', status: 'Running', tone: 'run' },
-				{ title: 'Review the importer', meta: 'After the mapping', status: 'Queued', tone: 'grey' }
-			]
-		},
+		'hub.component.shared-primitives-row-list': rowListPreview,
 		'hub.component.shared-primitives-schedule-button': { label: 'Schedule' },
 		'hub.component.shared-primitives-sidebar': {
 			brand: 'Harness Hub',
