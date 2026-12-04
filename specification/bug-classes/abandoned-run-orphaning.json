@@ -43,15 +43,7 @@
 				"weight": 5
 			}
 		],
-		"contextTerms": [
-			"abandoned",
-			"attempt",
-			"open",
-			"retry",
-			"queued",
-			"launch",
-			"alert"
-		],
+		"contextTerms": ["abandoned", "attempt", "open", "retry", "queued", "launch", "alert"],
 		"pathHints": [
 			{
 				"contains": "src/services/",
