@@ -38,17 +38,35 @@ describe('a build follows its plan: PageHeader and StatusChip marked reuse-exist
 			'reuse: PageHeader (bgpgkd), StatusChip (xy6k6y)'
 		);
 	});
+});
 
-	test('one that exists but is not this page’s drawing is neither rebuilt nor copied', async () => {
-		const differs = { passed: false, detail: 'e4 [text] expected: Lists; seen: Scheduled' };
+describe('a reused part that is not this page’s drawing', () => {
+	test('a component that exists but is not this page’s drawing is neither rebuilt, edited nor copied', async () => {
+		const differs = { passed: false, detail: 'e4 [fill] expected: #1f2937; seen: #0f766e' };
 		const built = await registryBuild({
 			rows: existing(),
-			judged: (part) => (part.component === 'PageHeader' ? differs : { passed: true, detail: '' })
+			judged: (part) => (part.component === 'StatusChip' ? differs : { passed: true, detail: '' })
 		});
-		expect(built.modelCalls('PageHeader')).toEqual([]);
-		expect(built.part('PageHeader').registry).toMatchObject({ state: 'differs' });
-		expect(built.part('PageHeader').stages.at(-1)).toMatchObject({ cause: 'differs' });
+		expect(built.modelCalls('StatusChip')).toEqual([]);
+		expect(built.part('StatusChip').registry).toMatchObject({ state: 'differs' });
+		expect(built.part('StatusChip').stages.at(-1)).toMatchObject({ cause: 'differs' });
+		expect(built.part('StatusChip').action).toBeUndefined();
 		expect(built.result.status).toBe('build-blocked');
+	});
+
+	test('a layout part that differs is still extended for this page by one additive edit of its own file', async () => {
+		const differs = { passed: false, detail: 'e4 [text] expected: Lists; seen: Scheduled' };
+		let judged = 0;
+		const built = await registryBuild({
+			rows: existing(),
+			judged: (part) =>
+				part.component === 'PageHeader' && judged++ === 0 ? differs : { passed: true, detail: '' }
+		});
+		expect(built.part('PageHeader')).toMatchObject({ action: 'edit', extended: me });
+		expect(built.part('PageHeader').target).toBe(`${layoutFiles}/PageHeader.svelte`);
+		expect(built.fake.calls.filter((call) => call.startsWith('register')).join(' ')).toContain(
+			'PageHeader'
+		);
 	});
 });
 
