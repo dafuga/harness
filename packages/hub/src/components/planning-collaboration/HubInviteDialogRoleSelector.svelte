@@ -31,14 +31,34 @@
 		roleText: string;
 		expanded: boolean;
 		listboxId: string;
-		rows: { text: string; selected: boolean }[];
+		rows: { value?: string; text: string; selected: boolean }[];
 		ontoggle?: () => void;
-		onselect?: (text: string) => void;
+		onselect?: (value: string) => void;
 	} = $props();
 
+	let rootEl: HTMLElement | undefined = $state();
 	const labelId = $derived(`${listboxId}-label`);
-	/** Interactive use (any callback supplied) hides the list while collapsed; the static fixture keeps it. */
-	const showListbox = $derived(expanded || !(ontoggle || onselect));
+	/** Interactive use (any callback supplied) keeps the list mounted and hides it while collapsed; the static fixture shows it. */
+	const listboxHidden = $derived(Boolean(ontoggle || onselect) && !expanded);
+
+	function focusTrigger() {
+		rootEl?.querySelector<HTMLElement>('.role-dropdown-trigger')?.focus();
+	}
+
+	/** Selecting an option returns focus to the trigger, because the hidden option cannot keep it. */
+	function select(value: string) {
+		onselect?.(value);
+		focusTrigger();
+	}
+
+	/** Escape closes an open popup here, before the surrounding modal sees the key. */
+	function closeOnEscape(event: KeyboardEvent) {
+		if (event.key !== 'Escape' || !expanded || !ontoggle) return;
+		event.preventDefault();
+		event.stopPropagation();
+		ontoggle();
+		focusTrigger();
+	}
 </script>
 
 <hx-div
@@ -46,6 +66,8 @@
 	role="group"
 	aria-label={label}
 	data-harness-component="hub-invite-dialog-role-selector"
+	bind:this={rootEl}
+	onkeydown={closeOnEscape}
 >
 	<hx-span class="hub-invite-role-selector-label" id={labelId}>{label}</hx-span>
 	<hx-div
@@ -58,16 +80,13 @@
 	>
 		<RoleDropdownTrigger {roleText} {expanded} {listboxId} {ontoggle} />
 	</hx-div>
-	{#if showListbox}
-		<hx-div
-			class="hub-invite-role-selector-listbox"
-			id={listboxId}
-			role="listbox"
-			aria-labelledby={labelId}
-		>
-			<RoleOptionList {rows} {onselect} />
-		</hx-div>
-	{/if}
+	<RoleOptionList
+		{rows}
+		onselect={onselect ? select : undefined}
+		{listboxId}
+		labelledBy={labelId}
+		hidden={listboxHidden}
+	/>
 </hx-div>
 
 <style>
@@ -92,8 +111,7 @@
 		color: var(--hx-color-text-dialog);
 	}
 
-	.hub-invite-role-selector-combobox,
-	.hub-invite-role-selector-listbox {
+	.hub-invite-role-selector-combobox {
 		display: block;
 		max-width: 100%;
 	}

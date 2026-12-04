@@ -15,8 +15,20 @@
 
 	let {
 		rows,
-		onselect
-	}: { rows: { text: string; selected: boolean }[]; onselect?: (text: string) => void } = $props();
+		onselect,
+		listboxId,
+		labelledBy,
+		hidden = false
+	}: {
+		rows: { value?: string; text: string; selected: boolean }[];
+		onselect?: (value: string) => void;
+		listboxId?: string;
+		labelledBy?: string;
+		hidden?: boolean;
+	} = $props();
+
+	/** The stable role ID when given, otherwise the display text. Display copy is never the persisted value. */
+	const optionValue = (row: { value?: string; text: string }) => row.value ?? row.text;
 </script>
 
 {#snippet optionContent(row: { text: string; selected: boolean })}
@@ -29,17 +41,32 @@
 	{/if}
 {/snippet}
 
-<hx-ul class="role-option-list" role="listbox" data-harness-component="role-option-list">
-	{#each rows as row (row.text)}
-		<hx-li class="role-option-list-item" role="option" aria-selected={row.selected}>
-			{#if onselect}
-				<hx-button type="button" class="role-option-list-action" onclick={() => onselect?.(row.text)}>
+<hx-ul
+	class="role-option-list"
+	role="listbox"
+	id={listboxId}
+	aria-labelledby={labelledBy}
+	{hidden}
+	data-harness-component="role-option-list"
+>
+	{#each rows as row (optionValue(row))}
+		{#if onselect}
+			<hx-li class="role-option-list-item" role="none">
+				<hx-button
+					type="button"
+					role="option"
+					aria-selected={row.selected}
+					class="role-option-list-action"
+					onclick={() => onselect?.(optionValue(row))}
+				>
 					{@render optionContent(row)}
 				</hx-button>
-			{:else}
+			</hx-li>
+		{:else}
+			<hx-li class="role-option-list-item" role="option" aria-selected={row.selected}>
 				{@render optionContent(row)}
-			{/if}
-		</hx-li>
+			</hx-li>
+		{/if}
 	{/each}
 </hx-ul>
 
@@ -57,6 +84,11 @@
 		border: 1px solid var(--hx-color-surface-card-line);
 		border-radius: 8px;
 		background: var(--hx-color-surface-card);
+	}
+
+	/* A collapsed interactive list stays mounted for aria-controls but is not rendered. */
+	.role-option-list[hidden] {
+		display: none;
 	}
 
 	.role-option-list-item {
