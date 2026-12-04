@@ -1,0 +1,88 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Connection details\",\"description\":\"The Details section (e50) in the dialog body. It holds the status line (e51) with an awake indicator dot (e52/e53) and the text \\\"Computer awake · works while its screen is locked\\\". Below it is the summary line (e55), \\\"2 projects · Plan and Change allowed\\\". A definition list (e56) follows with two repeated label/value rows (e57, e60): \\\"This phone:\\\" with \\\"Priya's iPhone\\\", and \\\"Key\\\" with the grouped hex fingerprint \\\"4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31\\\".\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Connection actions\",\"description\":\"The footer (e63) at the bottom of the dialog content. It holds two buttons: a \\\"Disconnect\\\" button (e64, 112x40) and a \\\"Sign out\\\" button (e65, 80x40). Both are page actions that end the phone's link to the computer or the signed-in browser session.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Details list\",\"description\":\"Definition list (dl) on the Details section that holds the connection facts as stacked label and value rows. It shows two rows: 'This phone:' with 'Priya's iPhone', and 'Key' with the key value 4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31. It has no controls.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Details row\",\"description\":\"One repeated row inside the Details list. Each row wraps one label and value pair, and the list shows two of them, one for the phone name and one for the key.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Label value pair\",\"description\":\"A text label (dt) paired with its value (dd). The label shows 'This phone:' or 'Key', and the value shows 'Priya's iPhone' or the key string. Both are plain text with no controls.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Close icon button\",\"description\":\"Icon-only button labeled Close in the dialog's top bar. It shows a single 16x16 icon and has no visible text.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Disconnect button\",\"description\":\"Labeled action button with the visible text 'Disconnect', placed in the Connection actions footer.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Sign out button\",\"description\":\"Labeled action button with the visible text 'Sign out', placed in the Connection actions footer next to Disconnect.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne43|-|div|dialog|||560x368\ne44|e43|header||||560x72\ne45|e44|h2|||Connection|96x24\ne46|e44|button||Close||32x32\ne47|e46|svg||||16x16\ne49|e43|div||||560x224\ne50|e49|section||Details||512x184\ne51|e50|p|||Computer awake · works while its screen is locked|472x24\nt8|e51|text|||Computer awake · works while its screen is locked|336x16\ne52|e51|span||||8x8\ne53|e52|svg||||8x8\ne55|e50|p|||2 projects · Plan and Change allowed|456x16\ne56|e50|dl||||472x88\ne57|e56|div||||472x48\ne58|e57|dt|||This phone:|120x16\ne59|e57|dd|||Priya's iPhone|344x24\ne60|e56|div||||472x48\ne61|e60|dt|||Key|120x16\ne62|e60|dd|||4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31|344x24\ne63|e43|footer||||560x72\ne64|e63|button|||Disconnect|112x40\ne65|e63|button|||Sign out|80x40",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010292,
+    "minutes": 1.270911988183333,
+    "usage": {
+      "input_tokens": 3087,
+      "output_tokens": 1441,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Connection details",
+        "ids": [
+          "e50"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Connection actions",
+        "ids": [
+          "e63"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Details list",
+        "ids": [
+          "e56"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Details row",
+        "ids": [
+          "e57"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Label value pair",
+        "ids": [
+          "e58",
+          "e59"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Close icon button",
+        "ids": [
+          "e46"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Disconnect button",
+        "ids": [
+          "e64"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Sign out button",
+        "ids": [
+          "e65"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}

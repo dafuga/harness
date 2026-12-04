@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"PhoneConnectionDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h2: Connection\",\"svg\",\"p: Computer awake · works while its screen is locke\",\"p: 2 projects · Plan and Change allowed\",\"dt: This phone:\",\"dd: Priya's iPhone\",\"dt: Key\",\"dd: 4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31\",\"button: Disconnect\",\"button: Sign out\"],\"holdsWhole\":[]},{\"name\":\"Connection details\",\"description\":\"The Details section (e50) in the dialog body. It holds the status line (e51) with an awake indicator dot (e52/e53) and the text \\\"Computer awake · works while its screen is locked\\\". Below it is the summary line (e55), \\\"2 projects · Plan and Change allowed\\\". A definition list (e56) follows with two repeated label/value rows (e57, e60): \\\"This phone:\\\" with \\\"Priya's iPhone\\\", and \\\"Key\\\" with the grouped hex fingerprint \\\"4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31\\\".\",\"contains\":[\"p: Computer awake · works while its screen is locke\",\"svg\",\"p: 2 projects · Plan and Change allowed\",\"dt: This phone:\",\"dd: Priya's iPhone\",\"dt: Key\",\"dd: 4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Connection actions\",\"description\":\"The footer (e63) at the bottom of the dialog content. It holds two buttons: a \\\"Disconnect\\\" button (e64, 112x40) and a \\\"Sign out\\\" button (e65, 80x40). Both are page actions that end the phone's link to the computer or the signed-in browser session.\",\"contains\":[\"button: Disconnect\",\"button: Sign out\"],\"holdsWhole\":[\"footer\"],\"section\":true},{\"name\":\"Details list\",\"description\":\"Definition list (dl) on the Details section that holds the connection facts as stacked label and value rows. It shows two rows: 'This phone:' with 'Priya's iPhone', and 'Key' with the key value 4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31. It has no controls.\",\"contains\":[\"dt: This phone:\",\"dd: Priya's iPhone\",\"dt: Key\",\"dd: 4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31\"],\"holdsWhole\":[\"dl\"]},{\"name\":\"Details row\",\"description\":\"One repeated row inside the Details list. Each row wraps one label and value pair, and the list shows two of them, one for the phone name and one for the key.\",\"contains\":[\"dt: This phone:\",\"dd: Priya's iPhone\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "45bf4ffdb5bc195bc860dd36f6f1d64f88f747a70c8d57846461d643d931661a",
+      "93ca6c9a33e3aea438e4d38e70a65c7d642e02ef6a3a43bd2cbf143a8fff3a6a",
+      "57617ca42b5f117e7db443181744d1f88c3215bc3a049cb52856ecc613cf90fe",
+      "26c1a63fa692dc116ef7bfa210b7c5cfd4ad033b8ec4472ef2de01a0d038d874",
+      "2ae4f0f80c3cb6779558159c53524aec649ea299e752efb44971e8453da9ca7d"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0009737999999999999,
+    "minutes": 1.2446216833333335,
+    "usage": {
+      "input_tokens": 4063,
+      "output_tokens": 1135,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "PhoneConnectionDialog",
+        "problem": "none",
+        "reason": "Full screenshot shows the whole Connection dialog with heading, details card, and footer buttons, with nothing cut off."
+      },
+      {
+        "name": "Connection details",
+        "problem": "none",
+        "reason": "Crop shows the status line with green dot, the summary line, and both dt/dd rows of the definition list, with nothing missing and no extra content."
+      },
+      {
+        "name": "Connection actions",
+        "problem": "none",
+        "reason": "Crop shows both the Disconnect and Sign out buttons in the footer, complete and with no neighbouring content."
+      },
+      {
+        "name": "Details list",
+        "problem": "none",
+        "reason": "Crop shows the definition list with both label/value rows, This phone and Key, complete and with nothing beside them."
+      },
+      {
+        "name": "Details row",
+        "problem": "none",
+        "reason": "Crop shows one complete label/value row, This phone and Priya's iPhone, with no second row or other content."
+      }
+    ]
+  },
+  "validation": "passed"
+}

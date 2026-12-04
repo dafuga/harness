@@ -1,0 +1,85 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for PhoneConnectionDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne43|-|div|dialog|||560x368\ne44|e43|header||||560x72\ne45|e44|h2|||Connection|96x24\ne46|e44|button||Close||32x32\ne47|e46|svg||||16x16\ne49|e43|div||||560x224\ne50|e49|section||Details||512x184\ne51|e50|p|||Computer awake · works while its screen is locked|472x24\nt8|e51|text|||Computer awake · works while its screen is locked|336x16\ne52|e51|span||||8x8\ne53|e52|svg||||8x8\ne55|e50|p|||2 projects · Plan and Change allowed|456x16\ne56|e50|dl||||472x88\ne57|e56|div||||472x48\ne58|e57|dt|||This phone:|120x16\ne59|e57|dd|||Priya's iPhone|344x24\ne60|e56|div||||472x48\ne61|e60|dt|||Key|120x16\ne62|e60|dd|||4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31|344x24\ne63|e43|footer||||560x72\ne64|e63|button|||Disconnect|112x40\ne65|e63|button|||Sign out|80x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Connection: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|section|dialog|||392x600\\ne2|e1|div||||40x8\\ne3|e1|header||||360x56\\ne4|e3|h2|||Connection|112x32\\ne5|e3|button||Close||48x48\\ne6|e5|svg||||24x24\\ne8|e1|div||Details||360x296\\ne9|e8|p||||328x40\\ne10|e9|svg||||8x8\\ne12|e9|span|||Computer awake · works while its screen is locked|304x40\\ne13|e8|p||||328x24\\ne14|e13|span|||2 projects · Plan and Change allowed|240x24\\ne15|e8|div||||328x8\\ne16|e8|div|||This phone:|328x24\\ne17|e8|div|||Priya's iPhone|328x24\\ne18|e8|div||||328x8\\ne19|e8|div|||Key|328x24\\ne20|e8|div|||4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31|328x48\\ne21|e1|div||||360x104\\ne22|e21|button|||Disconnect|360x48\\ne23|e21|button|||Sign out|360x48\"}]\nPage sections [\"PhoneConnectionDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Connection details\",\"Connection actions\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0025404000000000004,
+    "minutes": 1.4661766138833334,
+    "usage": {
+      "input_tokens": 2844,
+      "output_tokens": 4512,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Details list",
+        "description": "Definition list (dl) on the Details section that holds the connection facts as stacked label and value rows. It shows two rows: 'This phone:' with 'Priya's iPhone', and 'Key' with the key value 4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31. It has no controls.",
+        "usedBy": [
+          "Connection details"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Details row",
+        "description": "One repeated row inside the Details list. Each row wraps one label and value pair, and the list shows two of them, one for the phone name and one for the key.",
+        "usedBy": [
+          "Details list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Label value pair",
+        "description": "A text label (dt) paired with its value (dd). The label shows 'This phone:' or 'Key', and the value shows 'Priya's iPhone' or the key string. Both are plain text with no controls.",
+        "usedBy": [
+          "Details row"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only button labeled Close in the dialog's top bar. It shows a single 16x16 icon and has no visible text.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Disconnect button",
+        "description": "Labeled action button with the visible text 'Disconnect', placed in the Connection actions footer.",
+        "usedBy": [
+          "Connection actions"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Sign out button",
+        "description": "Labeled action button with the visible text 'Sign out', placed in the Connection actions footer next to Disconnect.",
+        "usedBy": [
+          "Connection actions"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

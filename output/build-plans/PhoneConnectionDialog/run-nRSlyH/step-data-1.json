@@ -1,0 +1,76 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/routes/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/push/sender/+server.ts: Lets the Tracker hub, proving its key, read subscriptions and report deliveries.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/HubAgentController.ts: Checks current Write membership and the exact project revision before handing a request to its connected execu\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts: Combine committed unit manifests and plans into catalog entries and relationships.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/services/installation-token-service/githubAppJwt.ts: Import an RSA app key and sign a short-lived GitHub App JWT.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/verification-evidence/githubAppJwt.ts: Import an RSA app key and sign a short-lived GitHub App JWT.\n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/lib/networking-security/hubPushBrowser.ts: Reads and changes this browser's own push support, subscription and confirmation.\n- packages/hub/src/utils/accounts-access/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconnects as the same devi\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1EmailStores.ts: Provide email proof, send-rate and verified-address storage methods.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1OneTimeStores.ts: Provide conditional database operations for login challenges, GitHub state and native handoffs.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubDesignCanvasRead.ts: hub Design Canvas Read\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubHttp.ts: Build uncached hub JSON responses and validate common query and body fields.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubEvidenceScope.ts: Bind authorized evidence reads to a project, branch and immutable notes/evidence revisions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesignCanvases.ts: hub Design Canvases\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntityContract.ts: Prefer the plan contract, otherwise hash the registered unit contract.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPng.ts: Check PNG structure and bounded decompressed scanlines before exposing dimensions.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubPngChunks.ts: Validate PNG headers, chunk checksums and ordering and collect compressed image data.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubThreads.ts: Convert shared threads and comments into desktop display records.\n- packages/hub/src/routes/api/[...path]/hubRuntime.ts: Create authentication and optional relay services and a connector for GitHub-backed collaboration.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/api/hub-home/handleHome.ts: handle Home\nApproved primary design for PhoneConnectionDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne43|-|div|dialog|||560x368\ne44|e43|header||||560x72\ne45|e44|h2|||Connection|96x24\ne46|e44|button||Close||32x32\ne47|e46|svg||||16x16\ne49|e43|div||||560x224\ne50|e49|section||Details||512x184\ne51|e50|p|||Computer awake · works while its screen is locked|472x24\nt8|e51|text|||Computer awake · works while its screen is locked|336x16\ne52|e51|span||||8x8\ne53|e52|svg||||8x8\ne55|e50|p|||2 projects · Plan and Change allowed|456x16\ne56|e50|dl||||472x88\ne57|e56|div||||472x48\ne58|e57|dt|||This phone:|120x16\ne59|e57|dd|||Priya's iPhone|344x24\ne60|e56|div||||472x48\ne61|e60|dt|||Key|120x16\ne62|e60|dd|||4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31|344x24\ne63|e43|footer||||560x72\ne64|e63|button|||Disconnect|112x40\ne65|e63|button|||Sign out|80x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Connection: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|section|dialog|||392x600\\ne2|e1|div||||40x8\\ne3|e1|header||||360x56\\ne4|e3|h2|||Connection|112x32\\ne5|e3|button||Close||48x48\\ne6|e5|svg||||24x24\\ne8|e1|div||Details||360x296\\ne9|e8|p||||328x40\\ne10|e9|svg||||8x8\\ne12|e9|span|||Computer awake · works while its screen is locked|304x40\\ne13|e8|p||||328x24\\ne14|e13|span|||2 projects · Plan and Change allowed|240x24\\ne15|e8|div||||328x8\\ne16|e8|div|||This phone:|328x24\\ne17|e8|div|||Priya's iPhone|328x24\\ne18|e8|div||||328x8\\ne19|e8|div|||Key|328x24\\ne20|e8|div|||4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31|328x48\\ne21|e1|div||||360x104\\ne22|e21|button|||Disconnect|360x48\\ne23|e21|button|||Sign out|360x48\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0021568000000000004,
+    "minutes": 0.49046206179999996,
+    "usage": {
+      "input_tokens": 5778,
+      "output_tokens": 3158,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Linked computer connection reader",
+        "description": "Reads this phone's connection to its linked computer: whether the computer is awake, how many projects it can reach, and the granted access level. Shared by the dialog's status line and details.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Connection summary formatter",
+        "description": "Pure helper that turns the awake state, project count and access level into the one-line summary shown under the title.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Device key fingerprint helper",
+        "description": "Reads this phone's device key from browser storage and formats it into grouped hex segments for display.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/browserDeviceKeys.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Disconnect and sign-out actions",
+        "description": "Mutation actions that remove this phone's link to the computer and end the signed-in browser session, each reporting pending and failure state back to the dialog.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Connection dialog open/close controller",
+        "description": "Owns the dialog's open and closed state, closes it on success or Escape, and guards against closing while a disconnect or sign-out is in flight.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

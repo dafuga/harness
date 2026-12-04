@@ -1,0 +1,59 @@
+{
+  "components": [
+    {
+      "name": "Details list",
+      "description": "Definition list (dl) on the Details section that holds the connection facts as stacked label and value rows. It shows two rows: 'This phone:' with 'Priya's iPhone', and 'Key' with the key value 4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31. It has no controls.",
+      "usedBy": [
+        "Connection details"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Details row",
+      "description": "One repeated row inside the Details list. Each row wraps one label and value pair, and the list shows two of them, one for the phone name and one for the key.",
+      "usedBy": [
+        "Details list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label value pair",
+      "description": "A text label (dt) paired with its value (dd). The label shows 'This phone:' or 'Key', and the value shows 'Priya's iPhone' or the key string. Both are plain text with no controls.",
+      "usedBy": [
+        "Details row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "Icon-only button labeled Close in the dialog's top bar. It shows a single 16x16 icon and has no visible text.",
+      "usedBy": [
+        "PhoneConnectionDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Disconnect button",
+      "description": "Labeled action button with the visible text 'Disconnect', placed in the Connection actions footer.",
+      "usedBy": [
+        "Connection actions"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Sign out button",
+      "description": "Labeled action button with the visible text 'Sign out', placed in the Connection actions footer next to Disconnect.",
+      "usedBy": [
+        "Connection actions"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

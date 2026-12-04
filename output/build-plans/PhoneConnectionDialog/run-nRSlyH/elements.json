@@ -1,0 +1,376 @@
+[
+  {
+    "id": "e43",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "560x368",
+    "rect": {
+      "x": 556,
+      "y": 268,
+      "width": 560,
+      "height": 364
+    }
+  },
+  {
+    "id": "e44",
+    "parent": "e43",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "560x72",
+    "rect": {
+      "x": 557,
+      "y": 269,
+      "width": 558,
+      "height": 70
+    }
+  },
+  {
+    "id": "e45",
+    "parent": "e44",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Connection",
+    "painted": false,
+    "trimmed": false,
+    "size": "96x24",
+    "rect": {
+      "x": 581,
+      "y": 290,
+      "width": 98,
+      "height": 27
+    }
+  },
+  {
+    "id": "e46",
+    "parent": "e44",
+    "tag": "button",
+    "role": "",
+    "label": "Close",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 1063,
+      "y": 287,
+      "width": 32,
+      "height": 33
+    }
+  },
+  {
+    "id": "e47",
+    "parent": "e46",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 1071,
+      "y": 295,
+      "width": 16,
+      "height": 17
+    }
+  },
+  {
+    "id": "e49",
+    "parent": "e43",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "560x224",
+    "rect": {
+      "x": 557,
+      "y": 338,
+      "width": 558,
+      "height": 222
+    }
+  },
+  {
+    "id": "e50",
+    "parent": "e49",
+    "tag": "section",
+    "role": "",
+    "label": "Details",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "512x184",
+    "rect": {
+      "x": 581,
+      "y": 358,
+      "width": 510,
+      "height": 182
+    }
+  },
+  {
+    "id": "e51",
+    "parent": "e50",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Computer awake · works while its screen is locked",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x24",
+    "rect": {
+      "x": 600,
+      "y": 375,
+      "width": 472,
+      "height": 21
+    }
+  },
+  {
+    "parent": "e51",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Computer awake · works while its screen is locked",
+    "trimmed": false,
+    "id": "t8",
+    "size": "336x16",
+    "rect": {
+      "x": 618,
+      "y": 376,
+      "width": 337,
+      "height": 18
+    }
+  },
+  {
+    "id": "e52",
+    "parent": "e51",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x8",
+    "rect": {
+      "x": 600,
+      "y": 380,
+      "width": 10,
+      "height": 11
+    }
+  },
+  {
+    "id": "e53",
+    "parent": "e52",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x8",
+    "rect": {
+      "x": 600,
+      "y": 380,
+      "width": 10,
+      "height": 11
+    }
+  },
+  {
+    "id": "e55",
+    "parent": "e50",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "2 projects · Plan and Change allowed",
+    "painted": false,
+    "trimmed": false,
+    "size": "456x16",
+    "rect": {
+      "x": 618,
+      "y": 401,
+      "width": 454,
+      "height": 19
+    }
+  },
+  {
+    "id": "e56",
+    "parent": "e50",
+    "tag": "dl",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "472x88",
+    "rect": {
+      "x": 600,
+      "y": 433,
+      "width": 472,
+      "height": 90
+    }
+  },
+  {
+    "id": "e57",
+    "parent": "e56",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x48",
+    "rect": {
+      "x": 600,
+      "y": 433,
+      "width": 472,
+      "height": 45
+    }
+  },
+  {
+    "id": "e58",
+    "parent": "e57",
+    "tag": "dt",
+    "role": "",
+    "label": "",
+    "text": "This phone:",
+    "painted": false,
+    "trimmed": false,
+    "size": "120x16",
+    "rect": {
+      "x": 600,
+      "y": 447,
+      "width": 116,
+      "height": 19
+    }
+  },
+  {
+    "id": "e59",
+    "parent": "e57",
+    "tag": "dd",
+    "role": "",
+    "label": "",
+    "text": "Priya's iPhone",
+    "painted": false,
+    "trimmed": false,
+    "size": "344x24",
+    "rect": {
+      "x": 728,
+      "y": 446,
+      "width": 344,
+      "height": 20
+    }
+  },
+  {
+    "id": "e60",
+    "parent": "e56",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "472x48",
+    "rect": {
+      "x": 600,
+      "y": 477,
+      "width": 472,
+      "height": 46
+    }
+  },
+  {
+    "id": "e61",
+    "parent": "e60",
+    "tag": "dt",
+    "role": "",
+    "label": "",
+    "text": "Key",
+    "painted": false,
+    "trimmed": false,
+    "size": "120x16",
+    "rect": {
+      "x": 600,
+      "y": 491,
+      "width": 116,
+      "height": 19
+    }
+  },
+  {
+    "id": "e62",
+    "parent": "e60",
+    "tag": "dd",
+    "role": "",
+    "label": "",
+    "text": "4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31",
+    "painted": false,
+    "trimmed": false,
+    "size": "344x24",
+    "rect": {
+      "x": 728,
+      "y": 490,
+      "width": 344,
+      "height": 21
+    }
+  },
+  {
+    "id": "e63",
+    "parent": "e43",
+    "tag": "footer",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "560x72",
+    "rect": {
+      "x": 557,
+      "y": 559,
+      "width": 558,
+      "height": 72
+    }
+  },
+  {
+    "id": "e64",
+    "parent": "e63",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Disconnect",
+    "painted": true,
+    "trimmed": false,
+    "size": "112x40",
+    "rect": {
+      "x": 882,
+      "y": 576,
+      "width": 115,
+      "height": 39
+    }
+  },
+  {
+    "id": "e65",
+    "parent": "e63",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "Sign out",
+    "painted": false,
+    "trimmed": false,
+    "size": "80x40",
+    "rect": {
+      "x": 1008,
+      "y": 576,
+      "width": 83,
+      "height": 39
+    }
+  }
+]

@@ -1,0 +1,976 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "PhoneConnectionDialog",
+    "designRevision": "1c0462d7db50a438cc733c49613e668fbfd0adab",
+    "approvalItem": "nkbwtpqyv3",
+    "imageFolder": "output/build-plans/PhoneConnectionDialog/run-nRSlyH",
+    "pictures": [
+      {
+        "name": "PhoneConnectionDialog",
+        "file": "artboard-0.png",
+        "sha256": "19e222b3e2fd926af693b697237149cf8abe74dc54eee8fa2fa08cc50da41f2b",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "bbe8a96b81620f1aa1c4e0d1c2ac7080f2c5f063f2308d92261349d4370cac7a",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "5744ae4c40dbc04112fe6f0e21f73d2657468ea0780e0a3a109a033e3ea29cbf",
+        "width": 560,
+        "height": 364,
+        "x": 556,
+        "y": 268
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "afdc7c103a57d79388bd383c39720d70c1b5de51ce132dead76c844b404c9f1a",
+        "width": 558,
+        "height": 74,
+        "x": 557,
+        "y": 269
+      },
+      {
+        "name": "Connection details",
+        "file": "main-0.png",
+        "sha256": "2cadbc1cb5ba454b2553efbd3ac55a3aa03c1513f80d3b4010d4a760ef7d69c2",
+        "width": 518,
+        "height": 190,
+        "x": 577,
+        "y": 354
+      },
+      {
+        "name": "Connection actions",
+        "file": "main-1.png",
+        "sha256": "ada05a02670c85325520b27e5c4f8fb0dc0929b1f07d1a335eddbb6823e0fcc8",
+        "width": 558,
+        "height": 76,
+        "x": 557,
+        "y": 555
+      },
+      {
+        "name": "Details list",
+        "file": "shared-0.png",
+        "sha256": "f991dc2c2e5708d8e0f2a26a21725dc022ffa752e20f8381cbcd1f8452609d22",
+        "width": 480,
+        "height": 98,
+        "x": 596,
+        "y": 429
+      },
+      {
+        "name": "Details row",
+        "file": "shared-1.png",
+        "sha256": "0d47fdfcfe15c64a9dcb3d5ba8627e95bc8ae526cd1441b830f35c69b9418c89",
+        "width": 480,
+        "height": 49,
+        "x": 596,
+        "y": 429
+      },
+      {
+        "name": "Label value pair",
+        "file": "shared-2.png",
+        "sha256": "b79c656a4909312b3e04a88896cf889975de5a0e3d18addfc21daab49996325f",
+        "width": 480,
+        "height": 20,
+        "x": 596,
+        "y": 446
+      },
+      {
+        "name": "Close icon button",
+        "file": "shared-3.png",
+        "sha256": "efab67598f5cd1ddd3888eeeb711cb3b4e5c6476c2f7b4ac40ba750737a8b61e",
+        "width": 40,
+        "height": 41,
+        "x": 1059,
+        "y": 283
+      },
+      {
+        "name": "Disconnect button",
+        "file": "shared-4.png",
+        "sha256": "cb67260f5bfa106aa30133e69733d429e0520f3d869196f4783f55559805616c",
+        "width": 123,
+        "height": 47,
+        "x": 878,
+        "y": 572
+      },
+      {
+        "name": "Sign out button",
+        "file": "shared-5.png",
+        "sha256": "9b504a91f0d0141d7bb47251a1b988812d7c1c2650b40d76b891f22badd8bbbc",
+        "width": 91,
+        "height": 47,
+        "x": 1004,
+        "y": 572
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0021568000000000004,
+          "minutes": 0.49046206179999996,
+          "usage": {
+            "input_tokens": 5778,
+            "output_tokens": 3158,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001087,
+          "minutes": 0.8908946125,
+          "usage": {
+            "input_tokens": 2920,
+            "output_tokens": 1590,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0025404000000000004,
+          "minutes": 1.4661766138833334,
+          "usage": {
+            "input_tokens": 2844,
+            "output_tokens": 4512,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010292,
+          "minutes": 1.270911988183333,
+          "usage": {
+            "input_tokens": 3087,
+            "output_tokens": 1441,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005788,
+          "minutes": 1.1253130541666663,
+          "usage": {
+            "input_tokens": 2718,
+            "output_tokens": 614,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009737999999999999,
+          "minutes": 1.2446216833333335,
+          "usage": {
+            "input_tokens": 4063,
+            "output_tokens": 1135,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 6.488380013866666,
+      "costUsd": 0.008366000000000002,
+      "artboard": "designs/phone-connection-dialog/Desktop.html",
+      "artboardBlob": "cd59659b405e1c81554659f8e07cabe07e095644"
+    },
+    "main": [
+      {
+        "name": "PhoneConnectionDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Connection details",
+        "description": "The Details section (e50) in the dialog body. It holds the status line (e51) with an awake indicator dot (e52/e53) and the text \"Computer awake · works while its screen is locked\". Below it is the summary line (e55), \"2 projects · Plan and Change allowed\". A definition list (e56) follows with two repeated label/value rows (e57, e60): \"This phone:\" with \"Priya's iPhone\", and \"Key\" with the grouped hex fingerprint \"4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31\".",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Connection actions",
+        "description": "The footer (e63) at the bottom of the dialog content. It holds two buttons: a \"Disconnect\" button (e64, 112x40) and a \"Sign out\" button (e65, 80x40). Both are page actions that end the phone's link to the computer or the signed-in browser session.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Details list",
+        "description": "Definition list (dl) on the Details section that holds the connection facts as stacked label and value rows. It shows two rows: 'This phone:' with 'Priya's iPhone', and 'Key' with the key value 4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31. It has no controls.",
+        "usedBy": [
+          "Connection details"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Details row",
+        "description": "One repeated row inside the Details list. Each row wraps one label and value pair, and the list shows two of them, one for the phone name and one for the key.",
+        "usedBy": [
+          "Details list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Label value pair",
+        "description": "A text label (dt) paired with its value (dd). The label shows 'This phone:' or 'Key', and the value shows 'Priya's iPhone' or the key string. Both are plain text with no controls.",
+        "usedBy": [
+          "Details row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Close icon button",
+        "description": "Icon-only button labeled Close in the dialog's top bar. It shows a single 16x16 icon and has no visible text.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Disconnect button",
+        "description": "Labeled action button with the visible text 'Disconnect', placed in the Connection actions footer.",
+        "usedBy": [
+          "Connection actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Sign out button",
+        "description": "Labeled action button with the visible text 'Sign out', placed in the Connection actions footer next to Disconnect.",
+        "usedBy": [
+          "Connection actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Linked computer connection reader",
+        "description": "Reads this phone's connection to its linked computer: whether the computer is awake, how many projects it can reach, and the granted access level. Shared by the dialog's status line and details.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Connection summary formatter",
+        "description": "Pure helper that turns the awake state, project count and access level into the one-line summary shown under the title.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Device key fingerprint helper",
+        "description": "Reads this phone's device key from browser storage and formats it into grouped hex segments for display.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/browserDeviceKeys.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Disconnect and sign-out actions",
+        "description": "Mutation actions that remove this phone's link to the computer and end the signed-in browser session, each reporting pending and failure state back to the dialog.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Connection dialog open/close controller",
+        "description": "Owns the dialog's open and closed state, closes it on success or Escape, and guards against closing while a disconnect or sign-out is in flight.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/phone-connection-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 900
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e43",
+        "rect": {
+          "x": 556,
+          "y": 268,
+          "width": 560,
+          "height": 364
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/phone-connection-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 556,
+          "y": 339,
+          "width": 560,
+          "height": 293
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "PhoneConnectionDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e44",
+        "rect": {
+          "x": 557,
+          "y": 269,
+          "width": 558,
+          "height": 70
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/phone-connection-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "PhoneConnectionDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full screenshot shows the whole Connection dialog with heading, details card, and footer buttons, with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "19e222b3e2fd926af693b697237149cf8abe74dc54eee8fa2fa08cc50da41f2b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "bbe8a96b81620f1aa1c4e0d1c2ac7080f2c5f063f2308d92261349d4370cac7a"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e43"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e43.",
+        "sha256": "5744ae4c40dbc04112fe6f0e21f73d2657468ea0780e0a3a109a033e3ea29cbf"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e44"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e44.",
+        "sha256": "afdc7c103a57d79388bd383c39720d70c1b5de51ce132dead76c844b404c9f1a"
+      },
+      {
+        "name": "Connection details",
+        "image": "main-0.png",
+        "elementIds": [
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the status line with green dot, the summary line, and both dt/dd rows of the definition list, with nothing missing and no extra content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2cadbc1cb5ba454b2553efbd3ac55a3aa03c1513f80d3b4010d4a760ef7d69c2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Connection actions",
+        "image": "main-1.png",
+        "elementIds": [
+          "e63"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows both the Disconnect and Sign out buttons in the footer, complete and with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ada05a02670c85325520b27e5c4f8fb0dc0929b1f07d1a335eddbb6823e0fcc8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Details list",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e56"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the definition list with both label/value rows, This phone and Key, complete and with nothing beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f991dc2c2e5708d8e0f2a26a21725dc022ffa752e20f8381cbcd1f8452609d22",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Details row",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e57"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows one complete label/value row, This phone and Priya's iPhone, with no second row or other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0d47fdfcfe15c64a9dcb3d5ba8627e95bc8ae526cd1441b830f35c69b9418c89",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Label value pair",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e58",
+          "e59"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows only the dt 'This phone:' and its dd value 'Priya's iPhone', both whole, with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b79c656a4909312b3e04a88896cf889975de5a0e3d18addfc21daab49996325f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Close icon button",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e46"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the single X icon fully inside its surrounding blank button area, with no text or other parts beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "efab67598f5cd1ddd3888eeeb711cb3b4e5c6476c2f7b4ac40ba750737a8b61e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Disconnect button",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e64"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete bordered button with its full 'Disconnect' label and no footer or neighbouring button.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cb67260f5bfa106aa30133e69733d429e0520f3d869196f4783f55559805616c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sign out button",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e65"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full 'Sign out' label with its surrounding space; no neighbouring Disconnect button or footer is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9b504a91f0d0141d7bb47251a1b988812d7c1c2650b40d76b891f22badd8bbbc",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 12,
+    "layout": 3,
+    "main": 3,
+    "shared": 6,
+    "behaviors": 5,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/PhoneConnectionDialog.json",
+    "artboards": [
+      {
+        "name": "PhoneConnectionDialog: desktop",
+        "path": "designs/phone-connection-dialog/Desktop.html",
+        "blob": "cd59659b405e1c81554659f8e07cabe07e095644"
+      },
+      {
+        "name": "Connection: phone",
+        "path": "designs/phone-connection-dialog/Phone.html",
+        "blob": "11dcafdc05c39127a4e522ba78f147f3fbb56a8f"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Linked computer connection reader",
+          "description": "Reads this phone's connection to its linked computer: whether the computer is awake, how many projects it can reach, and the granted access level. Shared by the dialog's status line and details.",
+          "usedBy": [
+            "PhoneConnectionDialog"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Connection summary formatter",
+          "description": "Pure helper that turns the awake state, project count and access level into the one-line summary shown under the title.",
+          "usedBy": [
+            "PhoneConnectionDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Device key fingerprint helper",
+          "description": "Reads this phone's device key from browser storage and formats it into grouped hex segments for display.",
+          "usedBy": [
+            "PhoneConnectionDialog"
+          ],
+          "repoPath": "packages/hub/src/utils/networking-security/browserDeviceKeys.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Disconnect and sign-out actions",
+          "description": "Mutation actions that remove this phone's link to the computer and end the signed-in browser session, each reporting pending and failure state back to the dialog.",
+          "usedBy": [
+            "PhoneConnectionDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Connection dialog open/close controller",
+          "description": "Owns the dialog's open and closed state, closes it on success or Escape, and guards against closing while a disconnect or sign-out is in flight.",
+          "usedBy": [
+            "PhoneConnectionDialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Connection details",
+          "description": "The Details section (e50) in the dialog body. It holds the status line (e51) with an awake indicator dot (e52/e53) and the text \"Computer awake · works while its screen is locked\". Below it is the summary line (e55), \"2 projects · Plan and Change allowed\". A definition list (e56) follows with two repeated label/value rows (e57, e60): \"This phone:\" with \"Priya's iPhone\", and \"Key\" with the grouped hex fingerprint \"4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31\"."
+        },
+        {
+          "name": "Connection actions",
+          "description": "The footer (e63) at the bottom of the dialog content. It holds two buttons: a \"Disconnect\" button (e64, 112x40) and a \"Sign out\" button (e65, 80x40). Both are page actions that end the phone's link to the computer or the signed-in browser session."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Details list",
+          "description": "Definition list (dl) on the Details section that holds the connection facts as stacked label and value rows. It shows two rows: 'This phone:' with 'Priya's iPhone', and 'Key' with the key value 4f2a 91c0 7b3e 58de 0a9c 2f17 d4b8 6e31. It has no controls.",
+          "usedBy": [
+            "Connection details"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Details row",
+          "description": "One repeated row inside the Details list. Each row wraps one label and value pair, and the list shows two of them, one for the phone name and one for the key.",
+          "usedBy": [
+            "Details list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Label value pair",
+          "description": "A text label (dt) paired with its value (dd). The label shows 'This phone:' or 'Key', and the value shows 'Priya's iPhone' or the key string. Both are plain text with no controls.",
+          "usedBy": [
+            "Details row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Close icon button",
+          "description": "Icon-only button labeled Close in the dialog's top bar. It shows a single 16x16 icon and has no visible text.",
+          "usedBy": [
+            "PhoneConnectionDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Disconnect button",
+          "description": "Labeled action button with the visible text 'Disconnect', placed in the Connection actions footer.",
+          "usedBy": [
+            "Connection actions"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Sign out button",
+          "description": "Labeled action button with the visible text 'Sign out', placed in the Connection actions footer next to Disconnect.",
+          "usedBy": [
+            "Connection actions"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "PhoneConnectionDialog",
+      "file": "artboard-0.png",
+      "sha256": "19e222b3e2fd926af693b697237149cf8abe74dc54eee8fa2fa08cc50da41f2b",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "bbe8a96b81620f1aa1c4e0d1c2ac7080f2c5f063f2308d92261349d4370cac7a",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "5744ae4c40dbc04112fe6f0e21f73d2657468ea0780e0a3a109a033e3ea29cbf",
+      "width": 560,
+      "height": 364,
+      "x": 556,
+      "y": 268
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "afdc7c103a57d79388bd383c39720d70c1b5de51ce132dead76c844b404c9f1a",
+      "width": 558,
+      "height": 74,
+      "x": 557,
+      "y": 269
+    },
+    {
+      "name": "Connection details",
+      "file": "main-0.png",
+      "sha256": "2cadbc1cb5ba454b2553efbd3ac55a3aa03c1513f80d3b4010d4a760ef7d69c2",
+      "width": 518,
+      "height": 190,
+      "x": 577,
+      "y": 354
+    },
+    {
+      "name": "Connection actions",
+      "file": "main-1.png",
+      "sha256": "ada05a02670c85325520b27e5c4f8fb0dc0929b1f07d1a335eddbb6823e0fcc8",
+      "width": 558,
+      "height": 76,
+      "x": 557,
+      "y": 555
+    },
+    {
+      "name": "Details list",
+      "file": "shared-0.png",
+      "sha256": "f991dc2c2e5708d8e0f2a26a21725dc022ffa752e20f8381cbcd1f8452609d22",
+      "width": 480,
+      "height": 98,
+      "x": 596,
+      "y": 429
+    },
+    {
+      "name": "Details row",
+      "file": "shared-1.png",
+      "sha256": "0d47fdfcfe15c64a9dcb3d5ba8627e95bc8ae526cd1441b830f35c69b9418c89",
+      "width": 480,
+      "height": 49,
+      "x": 596,
+      "y": 429
+    },
+    {
+      "name": "Label value pair",
+      "file": "shared-2.png",
+      "sha256": "b79c656a4909312b3e04a88896cf889975de5a0e3d18addfc21daab49996325f",
+      "width": 480,
+      "height": 20,
+      "x": 596,
+      "y": 446
+    },
+    {
+      "name": "Close icon button",
+      "file": "shared-3.png",
+      "sha256": "efab67598f5cd1ddd3888eeeb711cb3b4e5c6476c2f7b4ac40ba750737a8b61e",
+      "width": 40,
+      "height": 41,
+      "x": 1059,
+      "y": 283
+    },
+    {
+      "name": "Disconnect button",
+      "file": "shared-4.png",
+      "sha256": "cb67260f5bfa106aa30133e69733d429e0520f3d869196f4783f55559805616c",
+      "width": 123,
+      "height": 47,
+      "x": 878,
+      "y": 572
+    },
+    {
+      "name": "Sign out button",
+      "file": "shared-5.png",
+      "sha256": "9b504a91f0d0141d7bb47251a1b988812d7c1c2650b40d76b891f22badd8bbbc",
+      "width": 91,
+      "height": 47,
+      "x": 1004,
+      "y": 572
+    }
+  ]
+}
