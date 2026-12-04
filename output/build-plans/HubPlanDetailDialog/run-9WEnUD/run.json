@@ -74,11 +74,11 @@
       {
         "name": "Page header",
         "file": "layout-2.png",
-        "sha256": "fea019359e22bec625665b06da8240f17b5967646a34a0789aff6fd256f5ecb8",
+        "sha256": "9d1101baf1f735700ff447450fe4e21e818bd203de864f852d2f2daedfbd56f2",
         "width": 678,
-        "height": 92,
+        "height": 93,
         "x": 381,
-        "y": 264
+        "y": 263
       },
       {
         "name": "Stage and planning details",
@@ -473,9 +473,9 @@
         "elementId": "e191",
         "rect": {
           "x": 381,
-          "y": 264,
+          "y": 263,
           "width": 678,
-          "height": 88
+          "height": 89
         },
         "viewport": {
           "width": 1440,
@@ -829,11 +829,11 @@
     {
       "name": "Page header",
       "file": "layout-2.png",
-      "sha256": "fea019359e22bec625665b06da8240f17b5967646a34a0789aff6fd256f5ecb8",
+      "sha256": "9d1101baf1f735700ff447450fe4e21e818bd203de864f852d2f2daedfbd56f2",
       "width": 678,
-      "height": 92,
+      "height": 93,
       "x": 381,
-      "y": 264
+      "y": 263
     },
     {
       "name": "Stage and planning details",
