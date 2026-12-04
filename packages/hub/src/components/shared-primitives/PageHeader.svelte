@@ -6,6 +6,18 @@
 	import ScheduleButton from './ScheduleButton.svelte';
 	import PageHeaderToolbar, { example as toolbarExample } from './PageHeaderToolbar.svelte';
 
+	type PageHeaderVariant =
+		| 'panel'
+		| 'dialog'
+		| 'page'
+		| 'title'
+		| 'toolbar'
+		| 'takeover'
+		| 'docked'
+		| 'notification-settings'
+		| 'vault-approval'
+		| 'heading';
+
 	export const example = {
 		title: 'Scheduled tasks',
 		subtitle: '6 upcoming · 5 routines',
@@ -44,8 +56,12 @@
 			get actions() {
 				return reviewActions;
 			}
-		}
-	};
+		},
+		HubMembersPage: { title: 'Members of Harness', variant: 'heading' }
+	} satisfies Record<
+		string,
+		{ title: string; subtitle?: string; variant?: PageHeaderVariant; actions?: Snippet }
+	>;
 </script>
 
 <script lang="ts">
@@ -62,16 +78,7 @@
 		subtitle?: string;
 		actions?: Snippet;
 		leading?: Snippet;
-		variant?:
-			| 'panel'
-			| 'dialog'
-			| 'page'
-			| 'title'
-			| 'toolbar'
-			| 'takeover'
-			| 'docked'
-			| 'notification-settings'
-			| 'vault-approval';
+		variant?: PageHeaderVariant;
 	} = $props();
 </script>
 
@@ -136,7 +143,7 @@
 			</hx-div>
 		{/if}
 		<hx-div class="page-header-copy">
-			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval'}
+			{#if variant === 'page' || variant === 'title' || variant === 'vault-approval' || variant === 'heading'}
 				<hx-h1 class="page-header-title">{title}</hx-h1>
 			{:else}
 				<hx-h2 class="page-header-title">{title}</hx-h2>
@@ -302,6 +309,19 @@
 		line-height: normal;
 		white-space: nowrap;
 	}
+	.page-header[data-variant='heading'] {
+		width: max-content;
+		max-width: 100%;
+		padding: 0;
+		border: 0;
+		background: transparent;
+	}
+	.page-header[data-variant='heading'] .page-header-title {
+		font-size: var(--hx-space-28);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: normal;
+		white-space: nowrap;
+	}
 	.review-close {
 		box-sizing: border-box;
 		display: inline-flex;
@@ -420,6 +440,16 @@
 			background: var(--hx-color-background);
 		}
 		.page-header[data-variant='vault-approval'] .page-header-title {
+			line-height: var(--hx-space-26);
+		}
+		.page-header[data-variant='heading'] {
+			width: 100%;
+			padding: var(--hx-space-20) var(--hx-space-16) var(--hx-space-16);
+			border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+			background: var(--hx-color-background);
+		}
+		.page-header[data-variant='heading'] .page-header-title {
+			font-size: var(--hx-type-size-xl);
 			line-height: var(--hx-space-26);
 		}
 		.review-close {
