@@ -106,3 +106,5 @@ test('check steps report time, stop at failure and preserve the complete broad g
 		'check:game'
 	]);
 });
+
+// Exact-check smoke candidate for the primary worker.
