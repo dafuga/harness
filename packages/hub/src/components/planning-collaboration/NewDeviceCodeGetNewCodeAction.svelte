@@ -7,11 +7,19 @@
 <script lang="ts">
 	import TextButton from '../shared-primitives/TextButton.svelte';
 
-	let { label }: { label: string } = $props();
+	let {
+		label,
+		busy = false,
+		onRequestNewCode
+	}: {
+		label: string;
+		busy?: boolean;
+		onRequestNewCode?: (event: MouseEvent) => void;
+	} = $props();
 </script>
 
 <hx-div class="get-new-code" data-harness-component="new-device-code-get-new-code-action">
-	<TextButton {label} />
+	<TextButton {label} {busy} onclick={onRequestNewCode} />
 </hx-div>
 
 <style>
@@ -20,10 +28,9 @@
 	}
 
 	@media (max-width: 600px) {
-		.get-new-code :global(hx-button.text-button) {
-			width: 100%;
-			min-width: 0;
-			height: 48px;
+		.get-new-code {
+			--hx-text-button-width: 100%;
+			--hx-text-button-height: 48px;
 		}
 	}
 </style>
