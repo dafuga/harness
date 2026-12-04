@@ -103,6 +103,10 @@ export function verifySecretSafety(profiles: { native: string; docker: string },
 	expect(install.status).toBe(0);
 	const codex = readFileSync(join(profiles.native, '.codex', skill), 'utf8');
 	expect(readFileSync(join(profiles.native, '.claude', skill), 'utf8')).toBe(codex);
+	const login = 'skills/google-sign-in/SKILL.md';
+	const loginSkill = readFileSync(join('deploy/vault', 'google-sign-in/SKILL.md'), 'utf8');
+	expect(readFileSync(join(profiles.native, '.codex', login), 'utf8')).toBe(loginSkill);
+	expect(readFileSync(join(profiles.native, '.claude', login), 'utf8')).toBe(loginSkill);
 	const rule = codex.split('---\n')[2].trim();
 	for (const brief of briefs) {
 		expect(brief.startsWith(rule + '\n\n')).toBe(true);
