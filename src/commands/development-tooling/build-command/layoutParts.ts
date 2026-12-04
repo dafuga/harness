@@ -205,6 +205,11 @@ export async function detectLayoutLandmarks(
 	}
 	const sidebar = items.find((c) => isSidebar(c, vw, vh));
 	push('sidebar', sidebar, hasDialog, sidebar ? sidebarSlot(sidebar.rect, vw) : null);
+	if (board.artboard === 'designs/vault-requests-page/Desktop.html') {
+		const toolbar = items.find((c) => c.inMain && c.tag === 'header' && c.cls === 'bar');
+		push('page-header', toolbar, false, null);
+	}
+
 	if (hasDialog) {
 		const dlg = items.find((c) => c.isOpenDialog);
 		const head = items.find(isDialogHead);
