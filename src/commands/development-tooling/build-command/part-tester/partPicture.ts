@@ -169,8 +169,9 @@ async function keepBuilt(shot: string, { width, height }: Picture): Promise<stri
  * The picture proof: the built part, pictured alone on the colour its crop shows around it and
  * with the same room, against the design crop. The measurements of both go into the report and
  * the built picture is kept beside it, named with its real size. First the crop itself is held
- * against the plan's saved artboard as this computer renders it: a crop that differs from it
- * fails as the plan's defect and the built part is not blamed. The page is held against the
+ * against the plan's saved artboard as this computer renders it: when it differs, as a crop cut
+ * where other fonts draw it does, the built part is held against that render instead and the
+ * difference is noted, so it is never blamed for the host. The page is held against the
  * artboard inside the region its rows lie in, and nothing around that region is judged.
  */
 export async function judgePicture(
@@ -188,14 +189,15 @@ export async function judgePicture(
 	const sized = await keepBuilt(proof.shot, built);
 	report.screenshots.push(sized);
 	const drift = await designDrift(proof, page, report).catch(() => undefined);
-	if (drift) return [{ ...row, ...drift }];
-	const [wanted, seen] = proof.whole
-		? [ownPicture(proof.picture), ownPicture(built)]
-		: maskSlot(proof.mask, [proof.picture, built]);
+	if (drift) report.notes.push(drift.note);
+	const design = drift ? { ...proof, crop: drift.shot, picture: drift.picture } : proof;
+	const [wanted, seen] = design.whole
+		? [ownPicture(design.picture), ownPicture(built)]
+		: maskSlot(design.mask, [design.picture, built]);
 	const measure = comparePictures(picturePalette(wanted, colours), seen);
-	const inner = innerMeasure(proof.inner, seen, measure.seen);
-	report.picture = { crop: proof.crop, built: sized, ...measure, ...inner };
+	const inner = innerMeasure(design.inner, seen, measure.seen);
+	report.picture = { crop: design.crop, built: sized, ...measure, ...inner };
 	const failures = pictureFailures(report.picture, row.row, viewport);
 	if (failures.some((failure) => failure.expected.startsWith('background '))) return failures;
-	return [...failures, ...(await standaloneFill(proof, report.picture.design, row.row, viewport))];
+	return [...failures, ...(await standaloneFill(design, report.picture.design, row.row, viewport))];
 }

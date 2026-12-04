@@ -1,16 +1,28 @@
 // @harness-uid u_kw7hf3onif
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { pictureFailures } from './partPictureChecks';
+import { cropPieces, keepPieces } from './partPicturePieces';
 import { maskSlot } from './partShell';
 import { comparePictures } from './pictureDifference';
+import { pngBytes } from './pngBytes';
 import { pngPixels } from './pngPixels';
-import type { DesignProof, RenderRecord } from './partPicture.types';
-import type { PartPage, PartReport, RowFailure } from './partTester.types';
+import type { DesignProof, PartPicture, RenderRecord } from './partPicture.types';
+import type { PartPage, PartReport } from './partTester.types';
 
-/** How the failed check of a crop this computer draws otherwise starts: reports find it by this. */
+/** How the failed check of a crop this computer draws otherwise started: older reports hold it. */
 export const driftSeen =
 	'the design crop does not match how this computer renders the design (fonts differ?)';
+
+/** This computer's render of the design, when the stored crop differs from it, and why. */
+export interface DesignDrift {
+	/** The render, with the part's box where the crop has it: the design the part is held against. */
+	picture: PartPicture;
+	/** Its file, kept with the report: the design picture of the pair. */
+	shot: string;
+	/** What differs, for the report's notes. */
+	note: string;
+}
 
 /** The render the plan measured: its saved artboard and the size it was pictured at. */
 async function planRender(
@@ -27,17 +39,33 @@ async function planRender(
 }
 
 /**
- * Before a built part is blamed: the saved crop against the same region of the plan's saved
+ * The region of the crop as this computer renders the plan's artboard, cut as the plan cut the
+ * crop: a crop of separate places keeps only its pieces, white between them, and the picture
+ * saved is the one compared.
+ */
+async function renderedHere(proof: DesignProof, shot: string, render: RenderRecord) {
+	const drawn = pngPixels(await readFile(shot));
+	const { crop, place, board } = proof;
+	const pieces = place && !board ? await cropPieces(crop, place, render.viewport) : undefined;
+	if (!pieces) return drawn;
+	const kept = keepPieces(drawn, pieces);
+	await writeFile(shot, pngBytes(kept));
+	return kept;
+}
+
+/**
+ * Before a built part is compared: the saved crop against the same region of the plan's saved
  * artboard as this computer renders it now, in the browser that is already open. A crop cut on
- * a computer with other fonts differs from it, and no part built here could match that crop:
- * the failure is the plan's or the host's, not the part's. Nothing when they agree, and
- * nothing when the plan saved no artboard or did not record where it cut the crop.
+ * a computer with other fonts differs from it, and no part built here could match that crop;
+ * the plan's approved artboard is the same, so the built part is held against this computer's
+ * render of it instead, and the difference is noted. Nothing when they agree, and nothing when
+ * the plan saved no artboard or did not record where it cut the crop.
  */
 export async function designDrift(
 	proof: DesignProof,
 	page: PartPage | undefined,
 	report: Pick<PartReport, 'screenshots'>
-): Promise<Pick<RowFailure, 'expected' | 'seen'> | undefined> {
+): Promise<DesignDrift | undefined> {
 	const { picture, place, crop } = proof;
 	const render = place && page?.board ? await planRender(dirname(crop), proof.board) : undefined;
 	if (!render || !place || !page?.board) return undefined;
@@ -49,14 +77,13 @@ export async function designDrift(
 		shot
 	});
 	report.screenshots.push(shot);
-	const now = { ...pngPixels(await readFile(shot)), box: picture.box };
+	const now = { ...(await renderedHere(proof, shot, render)), box: picture.box };
 	const [wanted, fresh] = maskSlot(proof.mask, [picture, now]);
 	const measure = { crop, built: shot, ...comparePictures(wanted, fresh) };
 	const [first] = pictureFailures(measure, basename(crop), '');
 	if (!first) return undefined;
 	const view = `${render.viewport.width}x${render.viewport.height}`;
-	return {
-		expected: `the design crop ${basename(crop)} as this computer renders the plan's saved artboard at ${view}; when it is not, that is a plan/host defect the worker cannot fix: re-plan the page on this computer`,
-		seen: `${driftSeen}: the crop has ${first.expected}; rendered here: ${first.seen}`
-	};
+	const differs = `the crop has ${first.expected}; rendered here: ${first.seen}`;
+	const note = `the design crop ${basename(crop)} differs from how this computer renders the plan's saved artboard at ${view} (${differs}): the built part is held against this computer's render, ${basename(shot)}`;
+	return { picture: now, shot, note };
 }
