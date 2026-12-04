@@ -1,0 +1,77 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Box surface that encloses one group's heading and blocker rows. Used as the base for each blocker group card.",
+      "usedBy": [
+        "Blocker group card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Blocker group card",
+      "description": "A specific card built from the card frame, holding a group heading and its blocker list. Six appear under Blocker type groups: Your decision · 2, Payment / cost · 1, Credential / access · 1, Waiting on another item · 2, External person · 1, Technical · 1.",
+      "usedBy": [
+        "Blocker type groups"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Section heading",
+      "description": "Heading text at the top of a blocker group card, such as 'Your decision · 2' or 'Technical · 1'.",
+      "usedBy": [
+        "Blocker group card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Blocker list",
+      "description": "Set of blocker rows shown beneath a group's section heading inside its group card.",
+      "usedBy": [
+        "Blocker group card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Blocker row",
+      "description": "One repeated blocker entry. Its title line shows the blocker text, and its meta line shows owner, state, and age, such as 'Notes Coder · Needs you · 46m'.",
+      "usedBy": [
+        "Blocker list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Duplicate count tag",
+      "description": "Small text label on a blocker title line reading '2 duplicates merged' or '3 duplicates merged'.",
+      "usedBy": [
+        "Blocker row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Recheck status badge",
+      "description": "Small labeled status element reading 'Rechecking' on the title line of a waiting blocker.",
+      "usedBy": [
+        "Blocker row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter option button",
+      "description": "Labeled button for one blocker type: All, Decision, Cost, Access, Waiting, Person, Technical. Shown in the Blocker type filter row, with no icon-only buttons present.",
+      "usedBy": [
+        "Blocker type filter"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

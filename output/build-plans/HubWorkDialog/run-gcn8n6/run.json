@@ -1,0 +1,1042 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubWorkDialog",
+    "designRevision": "39c75ff1f9db27d0bbcc43a8a6cb7d44cad12c59",
+    "approvalItem": "b433r5mg90",
+    "imageFolder": "output/build-plans/HubWorkDialog/run-gcn8n6",
+    "pictures": [
+      {
+        "name": "HubWorkDialog",
+        "file": "artboard-0.png",
+        "sha256": "ba02d052c1482c2eab97868a48f115dc53f3bee2ac432df38e4721657afd980b",
+        "width": 1440,
+        "height": 960,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d",
+        "width": 1440,
+        "height": 898,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "f8fe251f957b9407769e48435389d7c4b24a141d7592370d595dd61d86d59a5f",
+        "width": 680,
+        "height": 708,
+        "x": 380,
+        "y": 126
+      },
+      {
+        "name": "Page header",
+        "file": "layout-2.png",
+        "sha256": "34cca4b50a554404eb318a5b7ca9fb296c769d151c1ce9eabe8535c6ed6afcb6",
+        "width": 678,
+        "height": 69,
+        "x": 381,
+        "y": 127
+      },
+      {
+        "name": "Sort controls",
+        "file": "main-0.png",
+        "sha256": "7ac0d9385e4bfdc3d4d49fc9456670a999ebeda3116c92891a2dbed13d6c3054",
+        "width": 207,
+        "height": 40,
+        "x": 397,
+        "y": 192
+      },
+      {
+        "name": "Show done toggle",
+        "file": "main-1.png",
+        "sha256": "87489b5e3b3698d6f21b48b90467c4bd7cee27153af068007d50798571ad3610",
+        "width": 109,
+        "height": 36,
+        "x": 934,
+        "y": 194
+      },
+      {
+        "name": "Task list",
+        "file": "main-2.png",
+        "sha256": "b5c629c17d3b39240e53c367eecac148834e375657790798d7a4a65d14fc2de6",
+        "width": 646,
+        "height": 581,
+        "x": 397,
+        "y": 236
+      },
+      {
+        "name": "Close icon button",
+        "file": "shared-0.png",
+        "sha256": "42b8db2a700be91139c90ace88106821adedeb5744bebd06ad0bf28a85a5bd71",
+        "width": 40,
+        "height": 40,
+        "x": 1003,
+        "y": 141
+      },
+      {
+        "name": "Sort option button",
+        "file": "shared-1.png",
+        "sha256": "90c4afd3eae283f42c6721d07a2b00e49cff19af085cc1448bf8d98cf39ecb36",
+        "width": 106,
+        "height": 28,
+        "x": 403,
+        "y": 198
+      },
+      {
+        "name": "Done filter toggle",
+        "file": "shared-2.png",
+        "sha256": "87489b5e3b3698d6f21b48b90467c4bd7cee27153af068007d50798571ad3610",
+        "width": 109,
+        "height": 36,
+        "x": 934,
+        "y": 194
+      },
+      {
+        "name": "Work item list",
+        "file": "shared-3.png",
+        "sha256": "b5c629c17d3b39240e53c367eecac148834e375657790798d7a4a65d14fc2de6",
+        "width": 646,
+        "height": 581,
+        "x": 397,
+        "y": 236
+      },
+      {
+        "name": "Work item row",
+        "file": "shared-4.png",
+        "sha256": "c2c6b365db99d957b9e3b2063499a2e07434ac7220b183560de745590d4b2638",
+        "width": 636,
+        "height": 56,
+        "x": 402,
+        "y": 288
+      },
+      {
+        "name": "Due time badge",
+        "file": "shared-5.png",
+        "sha256": "21f78fdcd0cd0212c04630f0be7ad13f73c54b3224ec93b45bc0906058436bfd",
+        "width": 69,
+        "height": 27,
+        "x": 959,
+        "y": 305
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0028557,
+          "minutes": 0.34641804966666667,
+          "usage": {
+            "input_tokens": 7572,
+            "output_tokens": 4197,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0016199,
+          "minutes": 0.19823990791666668,
+          "usage": {
+            "input_tokens": 4774,
+            "output_tokens": 2285,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0036105,
+          "minutes": 0.4978565622833333,
+          "usage": {
+            "input_tokens": 4735,
+            "output_tokens": 6274,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011598000000000001,
+          "minutes": 0.1209855137999999,
+          "usage": {
+            "input_tokens": 4138,
+            "output_tokens": 1492,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010544,
+          "minutes": 0.1101066816999999,
+          "usage": {
+            "input_tokens": 4739,
+            "output_tokens": 1161,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0014323,
+          "minutes": 0.1892398598500001,
+          "usage": {
+            "input_tokens": 3773,
+            "output_tokens": 2110,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 1.4628465752166666,
+      "costUsd": 0.0117326,
+      "artboard": "designs/hub-work-dialog/Desktop.html",
+      "artboardBlob": "4cdf1f590dd773ff85e32f5f3d47ee40abba0525"
+    },
+    "main": [
+      {
+        "name": "HubWorkDialog",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Sort controls",
+        "description": "Top-bar group (e199) with two sibling buttons, \"Soonest first\" and \"By project\", that switch the order of the task list. Sits inside the dialog's top bar and is ordinary page content, not the dialog header.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Show done toggle",
+        "description": "Top-bar span (e202) labeled \"Show done\" at the right end of the same top bar. Toggles whether completed tasks appear in the task list.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Task list",
+        "description": "Main 640x576 content area (e203) holding 11 repeated task rows (e204, e209, e214, e219, e224, e229, e234, e239, e244, e249, e254) in a single vertical stack. Each row has a left block with a bold task title and a secondary project · owner · status line, plus a right-aligned due label. The first row (e204) is the overdue item, shown with the \"overdue 20m\" label; the remaining rows show relative or clock due labels such as \"in 25m\", \"tomorrow 07:00\", \"Mon\", \"Tue\", \"Wed\", and \"Thu\". Rows are grouped by repeated structure only; no day-section headers exist in the inventory.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Close icon button",
+        "description": "Icon-only action button in the dialog header, 32x32, accessible label \"×\", containing a 16x16 svg glyph. It has no visible text.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Sort option button",
+        "description": "Text button used for sorting the task list. The approved design shows two of them, \"Soonest first\" (104x24) and \"By project\" (88x24), placed together in a 200x32 group. Each shows text only.",
+        "usedBy": [
+          "Sort controls"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Done filter toggle",
+        "description": "Labeled control reading \"Show done\" at 104x32, placed in the top row beside the sort options. The approved design shows only this text label, with no separate switch or track element.",
+        "usedBy": [
+          "Show done toggle"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Work item list",
+        "description": "Container at 640x576 that holds the repeated work item rows. The approved design shows 11 rows: the first is 640x48 and the rest are 640x56.",
+        "usedBy": [
+          "Task list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Work item row",
+        "description": "Repeated row in the work item list, one per task. Each row shows a task title line and a meta line (project · owner · status) in a text group of about 168 to 288 wide, plus a due-time text beside it.",
+        "usedBy": [
+          "Work item list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Due time badge",
+        "description": "Short span shown in each work item row with due or status text such as \"overdue 20m\", \"in 25m\", \"tomorrow 07:00\", or \"Mon\". Widths range from 48 to 120, height 16.",
+        "usedBy": [
+          "Work item row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Work-in-progress tasks store / API",
+        "description": "Loads the signed-in account's in-progress tasks across projects, keeps the last complete list, and exposes the task and project totals.",
+        "usedBy": [
+          "HubWorkDialog task list",
+          "HubWorkDialog header task count"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Task sort and project grouping helper",
+        "description": "Pure functions that order tasks soonest first or group them under their project.",
+        "usedBy": [
+          "HubWorkDialog task list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Day-bucket grouping helper",
+        "description": "Pure function that splits soonest-first tasks into overdue, today, tomorrow and weekday sections.",
+        "usedBy": [
+          "HubWorkDialog day sections"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Task due and meta formatter",
+        "description": "Pure functions that format relative and clock due labels and split each row's project, owner and status line.",
+        "usedBy": [
+          "HubWorkDialog task rows"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Show-done and sort view state",
+        "description": "Holds the chosen sort mode and the show-done toggle, and applies them to the task list.",
+        "usedBy": [
+          "HubWorkDialog sort controls",
+          "HubWorkDialog show-done toggle"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Work dialog open/close controller",
+        "description": "Opens and closes the work-in-progress dialog from its trigger and its close control.",
+        "usedBy": [
+          "HubWorkDialog close control"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e3",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 898
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-work-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 898
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e190",
+        "rect": {
+          "x": 380,
+          "y": 126,
+          "width": 680,
+          "height": 708
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-work-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 380,
+          "y": 196,
+          "width": 680,
+          "height": 638
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "HubWorkDialog"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e191",
+        "rect": {
+          "x": 381,
+          "y": 127,
+          "width": 678,
+          "height": 69
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-work-dialog/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-2.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubWorkDialog",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full screenshot shows the sidebar, top bar, dashboard cards and the complete Work in progress dialog with its header, sort controls, Show done toggle and all task rows.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ba02d052c1482c2eab97868a48f115dc53f3bee2ac432df38e4721657afd980b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e3"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e3.",
+        "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e190"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e190.",
+        "sha256": "f8fe251f957b9407769e48435389d7c4b24a141d7592370d595dd61d86d59a5f"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-2.png",
+        "elementIds": [
+          "e191"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e191.",
+        "sha256": "34cca4b50a554404eb318a5b7ca9fb296c769d151c1ce9eabe8535c6ed6afcb6"
+      },
+      {
+        "name": "Sort controls",
+        "image": "main-0.png",
+        "elementIds": [
+          "e199"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole grey segmented group with both \"Soonest first\" (selected) and \"By project\" buttons, with no other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7ac0d9385e4bfdc3d4d49fc9456670a999ebeda3116c92891a2dbed13d6c3054",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Show done toggle",
+        "image": "main-1.png",
+        "elementIds": [
+          "e202"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete \"Show done\" pill with its full label and border, and no neighbouring top-bar content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "87489b5e3b3698d6f21b48b90467c4bd7cee27153af068007d50798571ad3610",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Task list",
+        "image": "main-2.png",
+        "elementIds": [
+          "e203"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all 11 task rows from \"Approve the Nudge production window\" through \"iOS paired overview checks\" inside the card, with no header or other page content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b5c629c17d3b39240e53c367eecac148834e375657790798d7a4a65d14fc2de6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Close icon button",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e195"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete rounded square button with its border and the × glyph centred inside, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "42b8db2a700be91139c90ace88106821adedeb5744bebd06ad0bf28a85a5bd71",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sort option button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e200"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full 'Soonest first' button with its rounded edges and margin on every side. Only the button's text is present.",
+        "model": "claude-haiku-5-5",
+        "sha256": "90c4afd3eae283f42c6721d07a2b00e49cff19af085cc1448bf8d98cf39ecb36",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Done filter toggle",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e202"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete pill outline and the 'Show done' label. No switch or track element is present.",
+        "model": "claude-haiku-5-5",
+        "sha256": "87489b5e3b3698d6f21b48b90467c4bd7cee27153af068007d50798571ad3610",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Work item list",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e203"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole rounded container with its border and all 11 rows, from the first row through the iOS paired overview checks row.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b5c629c17d3b39240e53c367eecac148834e375657790798d7a4a65d14fc2de6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Work item row",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e209"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one full row: the title line, the meta line, and the 'in 25m' due badge, with the top divider and surrounding padding visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c2c6b365db99d957b9e3b2063499a2e07434ac7220b183560de745590d4b2638",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Due time badge",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e213"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete 'in 25m' pill with both rounded ends and its full background. No text or edges are cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "21f78fdcd0cd0212c04630f0be7ad13f73c54b3224ec93b45bc0906058436bfd",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 13,
+    "layout": 3,
+    "main": 4,
+    "shared": 6,
+    "behaviors": 6,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubWorkDialog.json",
+    "artboards": [
+      {
+        "name": "Work in progress: desktop",
+        "path": "designs/hub-work-dialog/Desktop.html",
+        "blob": "4cdf1f590dd773ff85e32f5f3d47ee40abba0525"
+      },
+      {
+        "name": "Work in progress: phone",
+        "path": "designs/hub-work-dialog/Phone.html",
+        "blob": "5392381af3f8660cb64c1e16359ccddde96cf2e3"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Work-in-progress tasks store / API",
+          "description": "Loads the signed-in account's in-progress tasks across projects, keeps the last complete list, and exposes the task and project totals.",
+          "usedBy": [
+            "HubWorkDialog task list",
+            "HubWorkDialog header task count"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Task sort and project grouping helper",
+          "description": "Pure functions that order tasks soonest first or group them under their project.",
+          "usedBy": [
+            "HubWorkDialog task list"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Day-bucket grouping helper",
+          "description": "Pure function that splits soonest-first tasks into overdue, today, tomorrow and weekday sections.",
+          "usedBy": [
+            "HubWorkDialog day sections"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Task due and meta formatter",
+          "description": "Pure functions that format relative and clock due labels and split each row's project, owner and status line.",
+          "usedBy": [
+            "HubWorkDialog task rows"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Show-done and sort view state",
+          "description": "Holds the chosen sort mode and the show-done toggle, and applies them to the task list.",
+          "usedBy": [
+            "HubWorkDialog sort controls",
+            "HubWorkDialog show-done toggle"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Work dialog open/close controller",
+          "description": "Opens and closes the work-in-progress dialog from its trigger and its close control.",
+          "usedBy": [
+            "HubWorkDialog close control"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Sort controls",
+          "description": "Top-bar group (e199) with two sibling buttons, \"Soonest first\" and \"By project\", that switch the order of the task list. Sits inside the dialog's top bar and is ordinary page content, not the dialog header."
+        },
+        {
+          "name": "Show done toggle",
+          "description": "Top-bar span (e202) labeled \"Show done\" at the right end of the same top bar. Toggles whether completed tasks appear in the task list."
+        },
+        {
+          "name": "Task list",
+          "description": "Main 640x576 content area (e203) holding 11 repeated task rows (e204, e209, e214, e219, e224, e229, e234, e239, e244, e249, e254) in a single vertical stack. Each row has a left block with a bold task title and a secondary project · owner · status line, plus a right-aligned due label. The first row (e204) is the overdue item, shown with the \"overdue 20m\" label; the remaining rows show relative or clock due labels such as \"in 25m\", \"tomorrow 07:00\", \"Mon\", \"Tue\", \"Wed\", and \"Thu\". Rows are grouped by repeated structure only; no day-section headers exist in the inventory."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Close icon button",
+          "description": "Icon-only action button in the dialog header, 32x32, accessible label \"×\", containing a 16x16 svg glyph. It has no visible text.",
+          "usedBy": [
+            "HubWorkDialog"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Sort option button",
+          "description": "Text button used for sorting the task list. The approved design shows two of them, \"Soonest first\" (104x24) and \"By project\" (88x24), placed together in a 200x32 group. Each shows text only.",
+          "usedBy": [
+            "Sort controls"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Done filter toggle",
+          "description": "Labeled control reading \"Show done\" at 104x32, placed in the top row beside the sort options. The approved design shows only this text label, with no separate switch or track element.",
+          "usedBy": [
+            "Show done toggle"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Work item list",
+          "description": "Container at 640x576 that holds the repeated work item rows. The approved design shows 11 rows: the first is 640x48 and the rest are 640x56.",
+          "usedBy": [
+            "Task list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Work item row",
+          "description": "Repeated row in the work item list, one per task. Each row shows a task title line and a meta line (project · owner · status) in a text group of about 168 to 288 wide, plus a due-time text beside it.",
+          "usedBy": [
+            "Work item list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Due time badge",
+          "description": "Short span shown in each work item row with due or status text such as \"overdue 20m\", \"in 25m\", \"tomorrow 07:00\", or \"Mon\". Widths range from 48 to 120, height 16.",
+          "usedBy": [
+            "Work item row"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubWorkDialog",
+      "file": "artboard-0.png",
+      "sha256": "ba02d052c1482c2eab97868a48f115dc53f3bee2ac432df38e4721657afd980b",
+      "width": 1440,
+      "height": 960,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d",
+      "width": 1440,
+      "height": 898,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "f8fe251f957b9407769e48435389d7c4b24a141d7592370d595dd61d86d59a5f",
+      "width": 680,
+      "height": 708,
+      "x": 380,
+      "y": 126
+    },
+    {
+      "name": "Page header",
+      "file": "layout-2.png",
+      "sha256": "34cca4b50a554404eb318a5b7ca9fb296c769d151c1ce9eabe8535c6ed6afcb6",
+      "width": 678,
+      "height": 69,
+      "x": 381,
+      "y": 127
+    },
+    {
+      "name": "Sort controls",
+      "file": "main-0.png",
+      "sha256": "7ac0d9385e4bfdc3d4d49fc9456670a999ebeda3116c92891a2dbed13d6c3054",
+      "width": 207,
+      "height": 40,
+      "x": 397,
+      "y": 192
+    },
+    {
+      "name": "Show done toggle",
+      "file": "main-1.png",
+      "sha256": "87489b5e3b3698d6f21b48b90467c4bd7cee27153af068007d50798571ad3610",
+      "width": 109,
+      "height": 36,
+      "x": 934,
+      "y": 194
+    },
+    {
+      "name": "Task list",
+      "file": "main-2.png",
+      "sha256": "b5c629c17d3b39240e53c367eecac148834e375657790798d7a4a65d14fc2de6",
+      "width": 646,
+      "height": 581,
+      "x": 397,
+      "y": 236
+    },
+    {
+      "name": "Close icon button",
+      "file": "shared-0.png",
+      "sha256": "42b8db2a700be91139c90ace88106821adedeb5744bebd06ad0bf28a85a5bd71",
+      "width": 40,
+      "height": 40,
+      "x": 1003,
+      "y": 141
+    },
+    {
+      "name": "Sort option button",
+      "file": "shared-1.png",
+      "sha256": "90c4afd3eae283f42c6721d07a2b00e49cff19af085cc1448bf8d98cf39ecb36",
+      "width": 106,
+      "height": 28,
+      "x": 403,
+      "y": 198
+    },
+    {
+      "name": "Done filter toggle",
+      "file": "shared-2.png",
+      "sha256": "87489b5e3b3698d6f21b48b90467c4bd7cee27153af068007d50798571ad3610",
+      "width": 109,
+      "height": 36,
+      "x": 934,
+      "y": 194
+    },
+    {
+      "name": "Work item list",
+      "file": "shared-3.png",
+      "sha256": "b5c629c17d3b39240e53c367eecac148834e375657790798d7a4a65d14fc2de6",
+      "width": 646,
+      "height": 581,
+      "x": 397,
+      "y": 236
+    },
+    {
+      "name": "Work item row",
+      "file": "shared-4.png",
+      "sha256": "c2c6b365db99d957b9e3b2063499a2e07434ac7220b183560de745590d4b2638",
+      "width": 636,
+      "height": 56,
+      "x": 402,
+      "y": 288
+    },
+    {
+      "name": "Due time badge",
+      "file": "shared-5.png",
+      "sha256": "21f78fdcd0cd0212c04630f0be7ad13f73c54b3224ec93b45bc0906058436bfd",
+      "width": 69,
+      "height": 27,
+      "x": 959,
+      "y": 305
+    }
+  ]
+}

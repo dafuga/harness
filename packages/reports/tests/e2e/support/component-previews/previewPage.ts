@@ -19,6 +19,7 @@ import { routeLoadingZoom } from './imageZoomActions';
 import { settlePreviewAudio } from './audioPreviewReadiness';
 import { prepareDesktopPage, frameDesktopCapture } from './desktopStateActions';
 import { explorerPreviewInteraction } from './explorerCatalogVariants';
+import { hubAddButtonIsOmitted } from './hubWorkCases';
 import {
 	assertPreviewCaptureState,
 	assertPreviewLoading,
@@ -100,7 +101,8 @@ export async function readyPreview(page: Page, id: string, variant = '') {
 	await applyActivityPreviewContext(page, content, id);
 	await readyRoute(page, id);
 	await openDeploymentDialog(page, content, id);
-	const emptyComponent = emptyPreviews.has(`${id}:${variant}`);
+	const emptyComponent =
+		emptyPreviews.has(`${id}:${variant}`) || hubAddButtonIsOmitted(id, page.viewportSize()?.width);
 	if (!emptyComponent) {
 		await expect.poll(() => content.locator(':visible').count()).toBeGreaterThan(0);
 		await expect.poll(() => content.evaluate((node) => node.childElementCount)).toBeGreaterThan(0);

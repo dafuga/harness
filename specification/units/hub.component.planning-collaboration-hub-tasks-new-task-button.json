@@ -1,0 +1,76 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-tasks-new-task-button",
+	"uid": "u_57wgletrcq",
+	"kind": "component",
+	"title": "HubTasksNewTaskButton",
+	"responsibility": "Composes the Add button for the Tasks Board’s New task section.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-add-button",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/planning-collaboration/HubTasksNewTaskButton.svelte"],
+		"symbols": ["HubTasksNewTaskButton", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubTasksNewTaskButton.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible button text and its accessible name."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubTasksNewTaskButton",
+				"type": "markup",
+				"description": "A container with the Add button, omitted at viewport widths up to 600 pixels."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The New task label from the approved Tasks Board."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-add-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubTasksNewTaskButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubTasksNewTaskButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubNeedsYouPage\",\"description\":\"The entire primary page\",\"contains\":[\"span: Sessions running\",\"span: 7\",\"span: 4 Claude · 3 Codex\",\"span: Needs you\",\"span: 3\",\"span: Oldest waiting 2h 14m\",\"span: Computers\",\"span: Primary Mac\",\"span: Healthy\",\"span: 4 sessions · 62% load\",\"span: MacBook 2\",\"span: High load\",\"span: 3 sessions · 91% load\",\"span: Box\"],\"holdsWhole\":[]},{\"name\":\"Overview strip\",\"description\":\"Row of summary tiles at the top of the page: sessions running with the Claude and Codex split, and needs-you count with the oldest waiting time.\",\"contains\":[\"span: Sessions running\",\"span: 7\",\"span: 4 Claude · 3 Codex\",\"span: Needs you\",\"span: 3\",\"span: Oldest waiting 2h 14m\"],\"holdsWhole\":[\"button\",\"button\"],\"section\":true,\"enlarged\":2},{\"name\":\"Computers summary\",\"description\":\"Card listing the computers (Primary Mac, MacBook 2, Box) with each one's status, session count, and load or last-seen time.\",\"contains\":[\"span: Computers\",\"span: Primary Mac\",\"span: Healthy\",\"span: 4 sessions · 62% load\",\"span: MacBook 2\",\"span: High load\",\"span: 3 sessions · 91% load\",\"span: Box\",\"span: Offline\",\"span: Last seen 16:40\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Quota summary\",\"description\":\"Card showing remaining Claude 5-hour and Codex weekly quota as percentages, with reset times.\",\"contains\":[\"span: Quota\",\"span: Claude\",\"span: 5 hour\",\"span: left · resets 21:10\",\"span: 64%\",\"span: Codex\",\"span: weekly\",\"span: left · resets Mon\",\"span: 22%\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":2},{\"name\":\"Live status line\",\"description\":\"Freshness text below the main content reading 'Live · updated 12 seconds ago' with a live indicator dot.\",\"contains\":[\"p: Live · updated 12 seconds ago\"],\"holdsWhole\":[\"p\"],\"section\":true,\"enlarged\":3}]",
+    "images": [
+      "341bda375a45317bc0672d3effe597d9710cb5dd12222659e962fed851749958",
+      "2ac4f51d32906c642e5f79c56624369c8323984f7e5fb38425f3df3fd0bb75d2",
+      "15abd37c8a536113aff28d11eec0401836698ef5390a6c08e0d8d6720dda364e",
+      "00a96cf4fc0c0788852b048a7d8af06b655b174f8a3306a52efd6395e9180d63",
+      "a4a4fb3329c9bfb77d0cbc199de2db3187d25dc44a346b1816c21cecb7fd13d0"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0013785,
+    "minutes": 0.16284759033333346,
+    "usage": {
+      "input_tokens": 4340,
+      "output_tokens": 1889,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubNeedsYouPage",
+        "problem": "none",
+        "reason": "The crop shows the full page: the overview tiles, search and New task controls, the three project columns with their cards, the Live footer and the Agents chip."
+      },
+      {
+        "name": "Overview strip",
+        "problem": "none",
+        "reason": "Both named tiles are fully shown, Sessions running (7, 4 Claude · 3 Codex) and Needs you (3, Oldest waiting 2h 14m), with their borders intact. The Computers and Quota tiles beside them are not named in the description, so they are not missing."
+      },
+      {
+        "name": "Computers summary",
+        "problem": "none",
+        "reason": "The card is whole: the Computers heading, Primary Mac (Healthy, 4 sessions · 62% load), MacBook 2 (High load, 3 sessions · 91% load), Box (Offline, Last seen 16:40), and the card border."
+      },
+      {
+        "name": "Quota summary",
+        "problem": "none",
+        "reason": "The whole card is visible: the Quota heading, the Claude 5 hour and Codex weekly rows with their bars, the 64% and 22% left lines with reset times, and the card border."
+      },
+      {
+        "name": "Live status line",
+        "problem": "none",
+        "reason": "The live dot and the full text 'Live · updated 12 seconds ago' are visible with no cut-off."
+      }
+    ]
+  },
+  "validation": "passed"
+}

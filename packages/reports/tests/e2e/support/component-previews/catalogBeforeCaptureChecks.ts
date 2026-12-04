@@ -9,15 +9,11 @@ import { assertProjectAgentState } from './projectAgentStateAssertions';
 import type { ProjectAgentState } from './projectAgentStateFixtures.types';
 import { assertReportPreviewState } from './reportPreviewAssertions';
 import { assertPlatformsRouteReady } from './platformsPreviewAssertions';
+import { assertHubAdoptedParts, assertHubFill } from './hubAdoptedPartAssertions';
 import type { Page, Locator } from '@playwright/test';
 
-export async function assertCatalogBeforeCapture({
-	page,
-	component,
-	unit,
-	variant,
-	viewport
-}: CatalogCheckContext) {
+export async function assertCatalogBeforeCapture(context: CatalogCheckContext) {
+	const { page, component, unit, variant, viewport } = context;
 	if (unit.id === 'reports.component.harness-harness-action' && variant === 'long')
 		await expect(component.getByRole('link')).toHaveText(
 			'Review every recorded result for this selected revision'
@@ -25,6 +21,8 @@ export async function assertCatalogBeforeCapture({
 	await assertAudioIconState(component, unit.id);
 	await assertAccountAndLayoutPreviews(component, unit.id);
 	await assertRequiredShellState(component, unit.id, variant);
+	await assertHubWorkBeforeCapture(component, unit.id);
+	await assertHubAdoptedParts(context);
 	await assertCatalogNames(component, unit.id, variant);
 	await assertCatalogState(component, unit.id, variant, viewport.id);
 	await assertPluginKitPreview(component, unit.id, variant);
@@ -40,6 +38,56 @@ export async function assertCatalogBeforeCapture({
 		await assertPermissionPanelStyles(component);
 	if (unit.id === 'desktop.component.project-agent')
 		await assertAgentPreview(page, component, variant);
+}
+
+async function assertHubWorkBeforeCapture(component: Locator, id: string) {
+	if (id === 'hub.component.shared-primitives-answer-action')
+		await expect(component.getByRole('button', { name: 'Answer', exact: true })).toBeVisible();
+	if (id === 'hub.component.shared-primitives-attention-badge') {
+		const label = component.locator('[data-harness-component="attention-badge"]');
+		await expect(label).toHaveText('1 needs you');
+		await expect(label).toBeVisible();
+	}
+	if (id === 'hub.component.shared-primitives-filter-pill') {
+		const filter = component.getByRole('button', { name: 'All projects', exact: true });
+		await expect(filter).toHaveAttribute('aria-pressed', 'true');
+		await expect(filter.getByText('17', { exact: true })).toBeVisible();
+	}
+	if (id === 'hub.component.shared-primitives-initials-avatar')
+		await expect(component.getByText('HC', { exact: true })).toBeVisible();
+	if (id === 'hub.component.shared-primitives-row-list') await assertHubRowListTones(component);
+	if (id === 'hub.component.shared-primitives-search-input') await assertHubSearchInput(component);
+	if (id === 'hub.component.planning-collaboration-hub-task-detail-task-header') {
+		await expect(component.getByRole('heading', { name: 'Ship the Delta importer' })).toBeVisible();
+		await expect(component.getByText('Delta · started 14:05')).toBeVisible();
+		await assertHubFill(component.getByText('Needs you', { exact: true }), '--hx-color-chip-need');
+	}
+	if (id === 'hub.component.shared-primitives-status-chip')
+		await assertHubFill(component.getByText('Needs you', { exact: true }), '--hx-color-chip-need');
+}
+
+async function assertHubSearchInput(component: Locator) {
+	const search = component.getByRole('searchbox', { name: 'Search tasks', exact: true });
+	await expect(search).toBeEditable();
+	await expect(search).toHaveValue('');
+	await search.press('a');
+	await expect(search).toHaveValue('a');
+	await search.press('Backspace');
+	await expect(search).toHaveValue('');
+	await search.blur();
+}
+
+async function assertHubRowListTones(component: Locator) {
+	const list = component.getByRole('list');
+	await expect(list.getByRole('listitem')).toHaveCount(3);
+	const tones = [
+		{ label: 'Needs you', token: '--hx-color-chip-need' },
+		{ label: 'Running', token: '--hx-color-chip-run' },
+		{ label: 'Queued', token: '--hx-color-chip-grey' }
+	];
+	for (const { label, token } of tones) {
+		await assertHubFill(list.getByText(label, { exact: true }), token);
+	}
 }
 
 async function assertAgentPreview(page: Page, component: Locator, variant: string) {
