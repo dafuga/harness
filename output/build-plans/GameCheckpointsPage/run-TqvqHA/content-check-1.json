@@ -1,0 +1,24 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Checkpoint list row",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e60",
+        "e68"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "The crop shows the full checkpoint card with its title and saved time, but also an arrow connector sticking out past the card's right edge. That connector is a neighbouring flow element, not part of the row.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8c7228528efedb8ca35ef36611405bfea92a76cdb151fb63f33809f8cfff1896",
+      "priorFailures": [
+        "unrelated: Checkpoint list row has the same picture as Card frame: each part must picture its own element.",
+        "extra: The crop shows the full checkpoint card with its title and saved time, but also an arrow connector sticking out past the card's right edge. That connector is a neighbouring flow element, not part of the row."
+      ],
+      "retries": []
+    }
+  ]
+}
