@@ -26,6 +26,18 @@
 				"name": "PrimaryActionButton.label",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "PrimaryActionButton.onActivate",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "PrimaryActionButton.ariaHaspopup",
+				"type": "'dialog'",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
