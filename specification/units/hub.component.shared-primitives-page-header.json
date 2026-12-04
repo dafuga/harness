@@ -67,7 +67,14 @@
 				"type": "string",
 				"required": false,
 				"default": "undefined (omitted)",
-				"description": "Accessible label for the Agents dialog example's close control. Live callers supply actions through the actions snippet."
+				"description": "Accessible label for the close control in the Agents and Plans examples. Live callers supply actions through the actions snippet."
+			},
+			{
+				"name": "PageHeader.primaryLabel",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Visible label of the Plans example's primary action."
 			},
 			{
 				"name": "PageHeader.variant",
