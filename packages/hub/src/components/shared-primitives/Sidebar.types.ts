@@ -1,6 +1,9 @@
 // @harness-uid u_hfjbd7lkr5
-/** `default` is the shared sidebar; `vault-requests` draws the VaultRequestsPage sidebar. */
-export type SidebarVariant = 'default' | 'vault-requests';
+/**
+ * `default` is the shared sidebar; `vault-requests` draws the VaultRequestsPage sidebar;
+ * `vault-request-review-dialog` draws the VaultRequestReviewDialog sidebar.
+ */
+export type SidebarVariant = 'default' | 'vault-requests' | 'vault-request-review-dialog';
 
 export interface SidebarItem {
 	label: string;
