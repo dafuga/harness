@@ -2,38 +2,46 @@
 	"name": "mvex0j-cloud-process-cleanup",
 	"goal": "Linux managed checks count only running descendants after a successful command, while still rejecting owned live children.",
 	"createdAt": "2026-12-04T09:56:38.260Z",
-	"updatedAt": "2026-12-04T09:56:38.260Z",
+	"updatedAt": "2026-12-04T10:00:30.596Z",
 	"template": "bug-fix",
-	"templateLineage": [
-		"bug-fix"
-	],
+	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
 	"regressionCommits": 1,
 	"steps": [
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T09:59:38.728Z",
+			"evidence": "The live Codex part check exited successfully in Vitest and failed cleanup because its esbuild process had already exited and remained as a Z row adopted by PID 1."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T09:59:41.686Z",
+			"evidence": "The existing process-descendant cases modeled only live rows. Exercise an adopted Z row next to a real live survivor and preserve process identity start times when parsing ps stat."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T10:00:04.186Z",
+			"evidence": "The survivor assertion sees unexpected PID 4244 even after it transitions to state Z."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T10:00:07.303Z",
+			"evidence": "Read process status directly with identity columns and omit confirmed zombie rows from active descendant listings and signals."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-04T10:00:30.596Z",
+			"evidence": "The same cases pass and still identify the real live child and unproven group members. Five focused suites passed 26 tests."
 		},
 		{
 			"id": "siblings",
