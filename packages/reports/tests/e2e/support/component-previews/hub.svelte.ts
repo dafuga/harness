@@ -92,6 +92,12 @@ const childContent = text('<p>Child content</p>');
 
 function hubWorkCases(): PreviewCases {
 	return {
+		'hub.component.planning-collaboration-hub-blockers-blocker-type-filter': {
+			groupLabel: 'Blocker type',
+			filters: ['All', 'Decision', 'Cost', 'Access', 'Waiting', 'Person', 'Technical'].map(
+				(label) => ({ label, selected: label === 'All' })
+			)
+		},
 		'hub.component.shared-primitives-add-button': { label: 'New task' },
 		'hub.component.shared-primitives-close-icon-button': { label: 'Close' },
 		'hub.component.shared-primitives-column-heading': { label: 'Needs you', count: '3' },

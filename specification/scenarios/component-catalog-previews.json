@@ -119,6 +119,7 @@
 		"hub.component.native-approval",
 		"hub.component.planning-collaboration-designs-header",
 		"hub.component.planning-collaboration-hosted-designs",
+		"hub.component.planning-collaboration-hub-blockers-blocker-type-filter",
 		"hub.component.project-create",
 		"hub.component.project-list",
 		"hub.component.projects-sessions-delivered-features",
@@ -2282,6 +2283,12 @@
 			"title": "HostedDesigns",
 			"coverage": "required",
 			"units": ["hub.component.planning-collaboration-hosted-designs"]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-blockers-blocker-type-filter",
+			"title": "HubBlockersBlockerTypeFilter",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-blockers-blocker-type-filter"]
 		},
 		{
 			"id": "hub-component-project-create",
@@ -9604,6 +9611,7 @@
 				"hub-component-native-approval",
 				"hub-component-planning-collaboration-designs-header",
 				"hub-component-planning-collaboration-hosted-designs",
+				"hub-component-planning-collaboration-hub-blockers-blocker-type-filter",
 				"hub-component-project-create",
 				"hub-component-project-list",
 				"hub-component-projects-sessions-delivered-features",

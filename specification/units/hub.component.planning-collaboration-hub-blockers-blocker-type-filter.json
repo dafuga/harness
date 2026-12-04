@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-blockers-blocker-type-filter",
+	"uid": "u_f7k2455xrg",
 	"kind": "component",
 	"title": "HubBlockersBlockerTypeFilter",
-	"responsibility": "Owns the HubBlockersBlockerTypeFilter Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Presents the available blocker-type filters and their selected states.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -23,27 +24,31 @@
 		"symbols": ["HubBlockersBlockerTypeFilter", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubBlockersBlockerTypeFilter.groupLabel",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Accessible name for the group of blocker type buttons."
 			},
 			{
 				"name": "HubBlockersBlockerTypeFilter.filters",
 				"type": "{ label: string; selected: boolean }[]",
-				"required": true
+				"required": true,
+				"description": "Ordered option labels and their current selected states."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubBlockersBlockerTypeFilter",
-				"type": "markup"
+				"type": "markup",
+				"description": "A labelled group of shared filter buttons that wraps on small screens."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Representative filter group with All selected for the approved-design tester."
 			}
 		],
 		"errors": [],
