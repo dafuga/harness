@@ -7,6 +7,9 @@ model requests. You never write or edit the built code yourself.
    Playwright browsers by exporting `PLAYWRIGHT_BROWSERS_PATH` to their folder. The pinned revision
    must match; if none matches, stop and report it.
 2. `bun scripts/cloud-wave.ts start cloud-wave.json`
+   Right after it starts, run `git commit --allow-empty -m "cloud-wave: started"` and
+   `git push origin HEAD`, so the dispatcher can see progress. If any step fails for good, commit a
+   short note under `output/cloud-waves/<wave>/problem.md` and push it before you stop.
 3. Loop: `bun scripts/cloud-wave.ts next` (Bash timeout 600000).
    - `requests`: for each request, start one subagent with the Agent tool, `model: "haiku"`; run
      independent requests in parallel. Its prompt is: "Work only inside <cwd>. Read <promptFile> and
