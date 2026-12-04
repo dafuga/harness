@@ -3409,6 +3409,14 @@
             "turns": 1,
             "result": "pass",
             "minutes": 1.4330948518500004
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge 3d4db2f775cb4b82478efee564398a12c59ff25c647e17adbaea134461a5a2ac: 2 rows seen",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 1.0848333283017079e-7
           }
         ],
         "module": "hub.component.shared-primitives-add-design-button",
