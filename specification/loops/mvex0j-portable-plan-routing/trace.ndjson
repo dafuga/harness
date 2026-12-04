@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-04T02:23:15.257Z","name":"mvex0j-portable-plan-routing","goal":"harness plan page succeeds with the bundled model ladder when a machine has no model-status.md; explicit operators retain their routing file.","template":"bug-fix","templateLineage":["bug-fix"]}
