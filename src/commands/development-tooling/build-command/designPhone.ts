@@ -73,14 +73,16 @@ export async function readPhoneDesign(root: string, name: string): Promise<Phone
 export function phoneRows(sight: DesignSight): ContractRow[] {
 	const rows: ContractRow[] = [];
 	const held = new Map<string, ContractRow>();
-	const add = ({ role, text, edges }: DesignSeen, id: string) => {
+	const add = ({ role, text, edges, style }: DesignSeen, id: string) => {
 		const key = `${role ?? ''}|${fold(text)}`;
 		const first = held.get(key);
 		// A badge drawn twice is one row shown twice: the build shows it as often.
 		if (first && !role) first.times = (first.times ?? 1) + 1;
 		if (first) return;
 		const kind = role ? { kind: 'control' as const, role } : { kind: 'text' as const };
-		rows.push({ id, ...kind, value: tidy(text), box: boxOf(edges) });
+		// A text holds how the phone artboard sets it: its own size, weight, tracking and lines.
+		const look = style && !role ? { look: { style } } : {};
+		rows.push({ id, ...kind, value: tidy(text), box: boxOf(edges), ...look });
 		held.set(key, rows.at(-1)!);
 	};
 	sight.texts.forEach((seen, index) => add(seen, `p${index + 1}`));

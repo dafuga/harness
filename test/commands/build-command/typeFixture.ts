@@ -39,7 +39,9 @@ export const typeArtboard = board('800x600', desktopCss);
 /** The approved phone artboard of the same hero: smaller, heavier, the highlight padded 4px. */
 export const phoneTypeArtboard = board('390x844', phoneCss);
 
-const built = (css: string) => `<style>${css}</style>${markup('k', 't', 'a')}`;
+/** A built part in the artboard's own font family: its texts wrap where the artboard's do. */
+const built = (css: string) =>
+	`<style>.hero { font-family: sans-serif; } ${css}</style>${markup('k', 't', 'a')}`;
 
 const rightDesktop = `.hero { width: 300px; } .k, .t { margin: 0; }
 .k { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; line-height: 1.5; color: #6b4a00; }

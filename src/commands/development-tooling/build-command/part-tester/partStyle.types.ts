@@ -33,6 +33,27 @@ export interface StyleFacts {
 	colour?: string;
 	fontSize?: number;
 	fontWeight?: number;
+	/**
+	 * The space added between its letters, in pixels to a hundredth: 0 when none. Every reading
+	 * that states typography exactly writes it, so a contract that holds it is judged on the
+	 * numeric weight, the tracking and the line height; one without it as bold against regular.
+	 */
+	letterSpacing?: number;
+	/** The height of one line of its text, in pixels to a tenth; left out when the font's own. */
+	lineHeight?: number;
+	/** An inline box that takes more than one line: the pieces a person sees of it. */
+	fragments?: StyleFragments;
+}
+
+/** The pieces of an inline box that wraps: one on each line, cut there or each drawn whole. */
+export interface StyleFragments {
+	/** How many lines the box is drawn on. */
+	count: number;
+	/** `box-decoration-break: clone`: every piece has its own corners and padding. */
+	clone: boolean;
+	/** Cloned: the corner radius and the padding (top, right, bottom, left) of each piece. */
+	radius?: number | 'pill';
+	padding?: number[];
 }
 
 /** What a colour paints: a fill, a line, text, or an icon. */
