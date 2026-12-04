@@ -8,14 +8,29 @@
 </script>
 
 <script lang="ts">
-	let { text }: { text: string } = $props();
+	let {
+		text,
+		variant
+	}: {
+		text: string;
+		variant?: 'in-review' | 'in-progress' | 'approved' | 'draft' | 'done';
+	} = $props();
 </script>
 
-<hx-span class="status-badge" data-harness-component="status-badge"
-	><hx-span class="status-badge-dot" aria-hidden="true"></hx-span><hx-span class="status-badge-text"
-		>{text}</hx-span
-	></hx-span
->
+{#if variant}
+	<hx-span
+		class="status-badge status-badge-plan status-badge-{variant}"
+		data-status-variant={variant}
+		data-harness-component="status-badge"
+		><hx-span class="status-badge-text">{text}</hx-span></hx-span
+	>
+{:else}
+	<hx-span class="status-badge" data-harness-component="status-badge"
+		><hx-span class="status-badge-dot" aria-hidden="true"></hx-span><hx-span
+			class="status-badge-text">{text}</hx-span
+		></hx-span
+	>
+{/if}
 
 <style>
 	.status-badge {
@@ -53,5 +68,34 @@
 	.status-badge-text {
 		display: inline;
 		white-space: nowrap;
+	}
+
+	/* Plan status chips: text only, 22px pill, no dot, no border. */
+	.status-badge-plan {
+		height: 22px;
+		padding: 0 9px;
+		border: 0;
+		line-height: 22px;
+	}
+
+	.status-badge-in-review {
+		background: var(--hx-color-warning-soft);
+		color: var(--hx-color-warning-ink);
+	}
+
+	.status-badge-in-progress {
+		background: var(--hx-color-info-soft);
+		color: var(--hx-color-info-ink);
+	}
+
+	.status-badge-approved,
+	.status-badge-done {
+		background: var(--hx-color-success-soft);
+		color: var(--hx-color-success-ink);
+	}
+
+	.status-badge-draft {
+		background: var(--hx-color-selected);
+		color: var(--hx-color-text-supporting);
 	}
 </style>
