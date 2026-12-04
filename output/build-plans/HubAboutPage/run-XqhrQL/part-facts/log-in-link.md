@@ -23,7 +23,7 @@ The tester reads the same values from the built part and fails a difference: col
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - background: var(--hx-color-primary-fill) = #f3c33b
-- border #e2c262: no theme token has this value
+- border: var(--hx-color-primary-line-strong) = #e2c262
 - text: var(--hx-color-text) = #0d1a26
 - background: var(--hx-color-surface) = #f2f5fa
 - border: var(--hx-color-info-line) = #b6c8db (board #b7c1cf)

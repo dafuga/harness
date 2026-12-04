@@ -93,15 +93,15 @@ Look, read from the approved design by script and judged by the shared tester:
 - one box (e114) around the 2 rows from text "Shared with your team" (e115) to text "Invite readers, commenters and writers. Every..." (e116)
 - one box (e117) around the 2 rows from text "On your Mac and in the browser" (e118) to text "The Mac app runs your local projects with you..." (e119)
 - one box (e121) around the 6 rows from text "DOWNLOAD" (e122) to text "The Mac build is being prepared and will be p..." (e128)
-- icon beside "Harness" (e54) and 1 more like it: <svg viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M6 7l3 2.5L6 12M10.5 13h3.5"/></svg>
-- icon beside "Home" (e7): <svg viewBox="0 0 16 16"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/></svg>
-- icon beside "Tasks" (e12): <svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h6"/></svg>
-- icon beside "Reminders" (e17): <svg viewBox="0 0 16 16"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1.5H3z"/><path d="M6.5 14.5a1.5 1.5 0 0 0 3 0"/></svg>
-- icon beside "Agents" (e23): <svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 2.5V5M6 9h.01M10 9h.01"/></svg>
-- icon beside "Projects" (e29): <svg viewBox="0 0 16 16"><path d="M2.5 4.5A1 1 0 0 1 3.5 3.5H6l1.5 1.5h5a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
-- icon beside "Scheduled" (e34): <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>
-- icon beside "Plans" (e40): <svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3V13a.5.5 0 0 1-.5.5h-7A.5.5 0 0 1 4 13z"/><path d="M6 9h4M6 11.5h3"/></svg>
-- icon beside "Settings" (e46): <svg viewBox="0 0 16 16"><path d="M3 5h5M12 5h1M3 11h1M8 11h5"/><circle cx="10" cy="5" r="1.5"/><circle cx="6" cy="11" r="1.5"/></svg>
+- icon beside "Harness" (e54) and 1 more like it: <svg viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="5"/><path d="M6 7l3 2.5L6 12M10.5 13h3.5"/></svg>; 20x20px; colour var(--hx-color-primary-fill) = #f3c33b
+- icon beside "Home" (e7): <svg viewBox="0 0 16 16"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Tasks" (e12): <svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h6"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Reminders" (e17): <svg viewBox="0 0 16 16"><path d="M4 11.5V7a4 4 0 0 1 8 0v4.5l1 1.5H3z"/><path d="M6.5 14.5a1.5 1.5 0 0 0 3 0"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Agents" (e23): <svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 2.5V5M6 9h.01M10 9h.01"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Projects" (e29): <svg viewBox="0 0 16 16"><path d="M2.5 4.5A1 1 0 0 1 3.5 3.5H6l1.5 1.5h5a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Scheduled" (e34): <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Plans" (e40): <svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3V13a.5.5 0 0 1-.5.5h-7A.5.5 0 0 1 4 13z"/><path d="M6 9h4M6 11.5h3"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
+- icon beside "Settings" (e46): <svg viewBox="0 0 16 16"><path d="M3 5h5M12 5h1M3 11h1M8 11h5"/><circle cx="10" cy="5" r="1.5"/><circle cx="6" cy="11" r="1.5"/></svg>; 16x16px; colour var(--hx-color-chip-grey-text) = #33414f
 - 46px text: "Build with agents.", "Ship what you can prove."
 - 30px text: "From an idea to a proven chan...", "Built for people and agents w...", "Get Harness on your Mac"
 - 17px text: "Harness gives every project a...", "Describe the change", "Run the loop", "Ship the proof", "One structure agents can follow", "Proof, not promises" and 2 more
@@ -110,7 +110,7 @@ Look, read from the approved design by script and judged by the shared tester:
 - 13px text: "Mac app · Shared projects in ...", "1", "2", "3", "Structure, loops and proof fo..."
 - 12px text: "FOR PEOPLE WHO BUILD SOFTWARE...", "spec", "red", "green", "proof", "HOW IT WORKS" and 2 more
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
 - text "1" (e93): 28x28px, background rgb(243,195,59), radius pill, text rgb(13,26,38) 13px bold
@@ -130,7 +130,7 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - text: var(--hx-color-text) = #0d1a26
 - text: var(--hx-color-chip-grey-text) = #33414f
 - background: var(--hx-color-primary-fill) = #f3c33b
-- border #e2c262: no theme token has this value
+- border: var(--hx-color-primary-line-strong) = #e2c262
 - text: var(--hx-color-primary-ink) = #6b4a00
 - background: var(--hx-color-primary-tint) = #fbebbc (board #f6e7b4)
 - background: var(--hx-color-surface) = #f2f5fa

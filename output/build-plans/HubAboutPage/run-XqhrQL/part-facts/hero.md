@@ -38,7 +38,7 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-color-primary-tint) = #fbebbc (board #f6e7b4)
 - text: var(--hx-color-chip-grey-text) = #33414f
 - background: var(--hx-color-primary-fill) = #f3c33b
-- border #e2c262: no theme token has this value
+- border: var(--hx-color-primary-line-strong) = #e2c262
 - background: var(--hx-color-surface) = #f2f5fa
 - border: var(--hx-color-surface-card-line) = #cfd6e0 (board #d4dae3)
 - text: var(--hx-color-text-muted) = #56606a (board #5a6674)
