@@ -1,0 +1,1 @@
+{"name":"viewer-footer-1","page":"PrivateBrowserViewerPage","target":"packages/hub/src/routes/(accounts-access)/private-browsers/[sessionId]/+page.svelte","parts":["Session status footer"],"budgetUsd":1.5,"concurrency":3,"goal":"Build the approved PrivateBrowserViewerPage design with fixture data only","owner":"vsg883"}
