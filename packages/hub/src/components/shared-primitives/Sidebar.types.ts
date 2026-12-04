@@ -1,9 +1,14 @@
 // @harness-uid u_hfjbd7lkr5
 /**
  * `default` is the shared sidebar; `vault-requests` draws the VaultRequestsPage sidebar;
- * `vault-request-review-dialog` draws the VaultRequestReviewDialog sidebar.
+ * `vault-request-review-dialog` draws the VaultRequestReviewDialog sidebar;
+ * `hub-members-page` draws the HubMembersPage sidebar.
  */
-export type SidebarVariant = 'default' | 'vault-requests' | 'vault-request-review-dialog';
+export type SidebarVariant =
+	| 'default'
+	| 'vault-requests'
+	| 'vault-request-review-dialog'
+	| 'hub-members-page';
 
 export interface SidebarItem {
 	label: string;
