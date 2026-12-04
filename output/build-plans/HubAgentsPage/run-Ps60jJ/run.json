@@ -345,14 +345,6 @@
         "image": "artboard-0.png"
       },
       {
-        "name": "Agents page header",
-        "description": "Top bar with the Agents title (h1) and a row of four attention chips: Laptop overloaded (with icon), 3 need you (with dot marker), 2 reminders due (with icon), and 1 login needed (with icon).",
-        "usedBy": [
-          "HubAgentsPage"
-        ],
-        "image": "main-0.png"
-      },
-      {
         "name": "Roster toolbar",
         "description": "Row above the agent list with the summary line '6 · 1 needs you · 3 working' on the left and an Add agent button on the right.",
         "usedBy": [
@@ -378,26 +370,6 @@
       }
     ],
     "shared": [
-      {
-        "name": "Section heading",
-        "description": "Page title heading reading \"Agents\" at the top of the main area, shown as the h1 of the page header.",
-        "usedBy": [
-          "Agents page header"
-        ],
-        "decision": "new",
-        "designMatch": null,
-        "image": "shared-0.png"
-      },
-      {
-        "name": "Alert chip",
-        "description": "Small rounded status pill in the top bar with a short text label and a leading icon or dot: \"Laptop overloaded\", \"3 need you\", \"2 reminders due\", and \"1 login needed\".",
-        "usedBy": [
-          "Agents page header"
-        ],
-        "decision": "new",
-        "designMatch": null,
-        "image": "shared-1.png"
-      },
       {
         "name": "Status badge",
         "description": "Compact text label showing an agent's state inside its card, such as \"Working\", \"Needs you\", \"Idle\", or \"Offline\".",
@@ -482,10 +454,10 @@
       },
       {
         "name": "Hub Home reading store",
-        "description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot for the agents roster and header counts.",
+        "description": "Starts and refreshes the signed-in Hub Home reading and keeps its last complete snapshot for the agents roster.",
         "usedBy": [
           "Agents page data load",
-          "Header attention counts"
+          "Agent cards list"
         ],
         "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
         "status": "exists"
@@ -522,9 +494,8 @@
       },
       {
         "name": "Needs-you link target",
-        "description": "Resolves a needs-you chip or agent alert to the matching ask's chat or the needs-you list.",
+        "description": "Resolves an agent alert to the matching ask's chat or the needs-you list.",
         "usedBy": [
-          "Header attention chips",
           "Agent card needs-you alert"
         ],
         "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
@@ -613,6 +584,55 @@
         "slot": null,
         "backdrop": false,
         "image": "layout-1.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Reuse the shared PageHeader page variant with the Agents title.",
+        "usedBy": [
+          "HubAgentsPage"
+        ],
+        "decision": "reuse",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e49",
+        "rect": {
+          "x": 252,
+          "y": 20,
+          "width": 58,
+          "height": 21
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-drawn-pages/AgentsDesktop.html",
+        "artboardIndex": 0,
+        "image": "shared-0.png"
+      },
+      {
+        "id": "TopBar",
+        "layoutRole": "top-bar",
+        "kind": "layout",
+        "name": "Alert top bar",
+        "description": "Omit the attention chips drawn in the older top bar.",
+        "usedBy": [],
+        "decision": "drop",
+        "elementId": "e48",
+        "rect": {
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 63
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "artboard": "designs/hub-drawn-pages/AgentsDesktop.html",
+        "artboardIndex": 0,
+        "image": "main-0.png"
       }
     ]
   },
