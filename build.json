@@ -3779,7 +3779,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.0400341,
+  "costUsd": 0.10381426000000002,
   "inventoryMinutes": 0.024907820133333335,
   "taskBuild": {
     "plan": "output/build-plans/HubSignInPage/run-2ez9ot",
@@ -3820,11 +3820,22 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.03829984861666665
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Declared task check failed after 2 rounds.",
+            "costUsd": 0.06378016000000002,
+            "turns": 2,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 6.9923513625
           }
         ],
         "module": "hub.component.shared-primitives-brand-mark",
         "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "fa861fa6a0c94e3d50b8cda67a3fba4b2c3a43c2"
       },
       {
         "name": "Social sign-in button",
