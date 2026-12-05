@@ -1,0 +1,153 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.26
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.151
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling syn v3.0.7
+   Compiling serde_derive v1.0.229
+   Compiling impact-kernel v0.1.0 (/private/tmp/harness-snapshot-t92rCI/source/crates/impact-kernel)
+    Finished `release` profile [optimized] target(s) in 9.65s
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.151
+   Compiling impact-kernel v0.1.0 (/private/tmp/harness-snapshot-t92rCI/source/crates/impact-kernel)
+    Finished `release` profile [optimized] target(s) in 3.66s
+Built impact kernel: wasm 161296 bytes (wasm-opt not applied), native 402080 bytes.
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-t92rCI/source
+
+ ❯ test/adapters/wasm-module-runtime.test.ts (4 tests | 1 failed) 17ms
+   ✓ a precompiled module, its bytes and a loader all run the same unit as the file adapter 4ms
+   ✓ a module without the JSON ABI, or bytes that are not Wasm, are unavailable 3ms
+   × an invocation trap reports pointer, input bytes, and linear memory size 5ms
+     → expected { ok: false, error: { …(2) } } to deeply equal { ok: false, error: { …(2) } }
+   ✓ the file adapter still reports an unreadable file as unavailable 0ms
+ ❯ test/examples/workflow.projects-sessions-generate-code-generate-elements.test.ts (3 tests | 1 failed) 85ms
+   × Installs canonical atoms in an app project 75ms
+     → expected '<!-- @harness-tier atom -->\n<!-- @ha…' to be '<!-- @harness-uid u_abcdefghij -->\n<…' // Object.is equality
+   ✓ Retains an existing shared native atom library 5ms
+   ✓ Rejects a non-app project 1ms
+ ❯ test/examples/command.audit.test.ts (3 tests | 1 failed) 41ms
+   ✓ registerAuditCommand added the audit command and its options 3ms
+   ✓ commander stopped help and refused options before runAudit 3ms
+   × audit on a temp directory ran runAudit and printed the audit 25ms
+     → expected Error: ENOTDIR: not a directory, scandir … { …(4) } to be an instance of ExpectedCliError
+ ❯ test/examples/workflow.run-audit.test.ts (6 tests | 1 failed) 639ms
+   ✓ Prints the coverage view for an audit 24ms
+   ✓ Prints the audit as JSON and exits 1 for findings 9ms
+   ✓ Reports a dry-run clean-code review  579ms
+   ✓ Rejects an unsupported audit profile 2ms
+   ✓ Checks loop and step options against the loop state 5ms
+   × Rejects an invalid report ID or a missing manifest 9ms
+     → expected { name: 'Error', …(2) } to match object { name: 'ExpectedCliError', …(1) }
+(1 matching property omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/adapters/wasm-module-runtime.test.ts > an invocation trap reports pointer, input bytes, and linear memory size
+AssertionError: expected { ok: false, error: { …(2) } } to deeply equal { ok: false, error: { …(2) } }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "error": {[22m
+[2m      "code": "runtime-failed",[22m
+[32m-     "message": StringMatching /unreachable[\s\S]*harness_invoke\(pointer=8, inputBytes=23, memoryBytes=65536\)/i,[39m
+[31m+     "message": "unreachable",[39m
+[2m    },[22m
+[2m    "ok": false,[22m
+[2m  }[22m
+
+ ❯ test/adapters/wasm-module-runtime.test.ts:54:18
+     52| test('an invocation trap reports pointer, input bytes, and linear memo…
+     53|  const trapped = await new WasmModuleRuntimeAdapter(trappingModule()).…
+     54|  expect(trapped).toEqual({
+       |                  ^
+     55|   ok: false,
+     56|   error: {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/examples/command.audit.test.ts > audit on a temp directory ran runAudit and printed the audit
+AssertionError: expected Error: ENOTDIR: not a directory, scandir … { …(4) } to be an instance of ExpectedCliError
+ ❯ test/examples/command.audit.test.ts:194:22
+    192|   expect(text.error ?? json.error ?? coverage.error).toBeUndefined();
+    193|   expect(unsupported.error).toBeInstanceOf(ExpectedCliError);
+    194|   expect(file.error).toBeInstanceOf(ExpectedCliError);
+       |                      ^
+    195|   expect(file.logged).toEqual([]);
+    196|   expect(result.findings).toMatchObject([
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ test/examples/command.audit.test.ts:189:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/examples/workflow.projects-sessions-generate-code-generate-elements.test.ts > Installs canonical atoms in an app project
+AssertionError: expected '<!-- @harness-tier atom -->\n<!-- @ha…' to be '<!-- @harness-uid u_abcdefghij -->\n<…' // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,6 +1,5 @@[39m
+[32m- <!-- @harness-uid u_abcdefghij -->[39m
+[2m  <!-- @harness-tier atom -->[22m
+[2m  <!-- @harness-element button -->[22m
+[2m  <script lang="ts">[22m
+[2m  	import type { Snippet } from 'svelte';[22m
+[2m  	let { children, ...attributes }: { children?: Snippet; [attribute: string]: unknown } = $props();[22m
+
+ ❯ assertAtomRegeneration test/examples/workflow.projects-sessions-generate-code-generate-elements.test.ts:26:51
+     24| 
+     25|  const forced = await generateElements({ root, force: true });
+     26|  expect(readFileSync(join(root, button), 'utf8')).toBe(`${buttonUid}\n…
+       |                                                   ^
+     27|  expect(forced.writes.find(({ path }) => path === button)?.status).toB…
+     28|  expect(readFileSync(join(root, svg), 'utf8')).toBe(registeredSvg);
+ ❯ test/examples/workflow.projects-sessions-generate-code-generate-elements.test.ts:59:3
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ test/examples/workflow.projects-sessions-generate-code-generate-elements.test.ts:53:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/examples/workflow.run-audit.test.ts > Rejects an invalid report ID or a missing manifest
+AssertionError: expected { name: 'Error', …(2) } to match object { name: 'ExpectedCliError', …(1) }
+(1 matching property omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "message": StringContaining "Audit expects a project directory.",[39m
+[32m-   "name": "ExpectedCliError",[39m
+[31m+   "message": "ENOTDIR: not a directory, scandir '/tmp/run-audit-2tDep3/project/src/index.ts'",[39m
+[31m+   "name": "Error",[39m
+[2m  }[22m
+
+ ❯ test/examples/workflow.run-audit.test.ts:206:22
+    204|   expect(missing?.code).toBe('ENOENT');
+    205|   expect(missing?.message).toContain('manifest.json');
+    206|   expect(fileTarget).toMatchObject({
+       |                      ^
+    207|    name: 'ExpectedCliError',
+    208|    message: expect.stringContaining('Audit expects a project directory…
+ ❯ test/examples/workflow.run-audit.test.ts:53:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ withSandbox test/examples/workflow.run-audit.test.ts:45:2
+ ❯ test/examples/workflow.run-audit.test.ts:198:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  4 failed | 12 passed (16)
+   Start at  22:13:09
+   Duration  6.13s (transform 506ms, setup 772ms, collect 2.08s, tests 781ms, environment 0ms, prepare 172ms)
+
