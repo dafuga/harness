@@ -1,0 +1,83 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-text-input",
+	"uid": "u_pnfd3eekmj",
+	"kind": "component",
+	"title": "TextInput",
+	"responsibility": "Draws a single-line text input in the shared field style.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-input-text"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/TextInput.svelte"],
+		"symbols": ["TextInput", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "TextInput.value",
+				"type": "string",
+				"required": false,
+				"default": "",
+				"description": "The typed text; bindable, empty by default."
+			},
+			{
+				"name": "TextInput.maxlength",
+				"type": "number",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Longest text accepted; unlimited when omitted."
+			},
+			{
+				"name": "TextInput.required",
+				"type": "boolean",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Marks the input as required in its form; off when omitted."
+			}
+		],
+		"outputs": [
+			{
+				"name": "TextInput",
+				"type": "markup",
+				"description": "A text input."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Fixture props."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-input-text",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/TextInput.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/TextInput.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

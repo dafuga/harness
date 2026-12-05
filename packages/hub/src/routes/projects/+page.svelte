@@ -6,9 +6,9 @@
 	import { resolve } from '$app/paths';
 	import type { ProjectSummary } from 'collaboration';
 	import { ProjectSyncService } from '$desktop/services/projects-sessions/ProjectSyncService';
-	import Modal from '$shared/Modal.svelte';
 	import HubFrame from '../../components/shared-primitives/HubFrame.svelte';
 	import LoginPanel from '../../components/accounts-access/login-panel/LoginPanel.svelte';
+	import HubNewProjectDialog from '../../components/projects-sessions/HubNewProjectDialog.svelte';
 	import ProjectCreate from '../../components/projects-sessions/ProjectCreate.svelte';
 	import ProjectList from '../../components/projects-sessions/ProjectList.svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
@@ -123,8 +123,8 @@
 			>{:else if github === 'failed'}<hx-p class="error" role="alert"
 				>GitHub could not be connected. Try again.</hx-p
 			>{/if}
-		<Modal open={creating} title="New project" variant="text" onClose={() => (creating = false)}
-			><ProjectCreate created={open} /></Modal
+		<HubNewProjectDialog open={creating} onClose={() => (creating = false)}
+			><ProjectCreate created={open} /></HubNewProjectDialog
 		>
 	{/if}
 </HubFrame>

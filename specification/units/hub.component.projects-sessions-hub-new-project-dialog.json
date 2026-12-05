@@ -1,0 +1,116 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.projects-sessions-hub-new-project-dialog",
+	"uid": "u_u3luxqbbgo",
+	"kind": "component",
+	"title": "HubNewProjectDialog",
+	"responsibility": "Shows the New project dialog: the shared dialog frame and header in a modal, full screen on phones.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-dialog-frame",
+			"hub.component.shared-primitives-page-header-actions",
+			"reports.component.shared-primitives-atoms-html-dialog",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/projects-sessions/HubNewProjectDialog.svelte"],
+		"symbols": ["HubNewProjectDialog", "example", "HubNewProjectDialog.close"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubNewProjectDialog.open",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether the modal is shown; while false nothing is rendered, so the body starts fresh on each opening."
+			},
+			{
+				"name": "HubNewProjectDialog.onClose",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Called when the person presses Close, presses Escape or clicks the backdrop. The parent closes the dialog by setting open to false."
+			},
+			{
+				"name": "HubNewProjectDialog.children",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "The dialog body drawn under the New project header."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubNewProjectDialog",
+				"type": "markup",
+				"description": "A modal dialog titled New project with a Close button and the body below it."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Closed fixture props."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "HubNewProjectDialog.close",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubNewProjectDialog.close",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-dialog-frame",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-actions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/projects-sessions/HubNewProjectDialog.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/projects-sessions/HubNewProjectDialog.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
