@@ -1,11 +1,16 @@
 // @harness-uid u_bt6e76o6y5
+import { MacDeviceApprovalError } from './MacDeviceApprovalError';
+import type {
+	DeviceApprovalAction,
+	DeviceApprovalResult
+} from '../../../models/development-tooling/Environment.types';
 import { homeOutgoingPath } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft';
 import type { Pending, AuthOptions } from './NativeAuthService.types';
 import { NativeSignInError } from './NativeAuthService.types';
 import { NativeSignInService } from '../../../services/accounts-access/NativeSignInService';
 import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';
 import type { NativeHostedStatus } from '../../../models/projects-sessions/ProjectContext.types';
-import { NativeAccountStatusService } from './NativeAccountStatusService';
+import { admitMacDevice, NativeAccountStatusService } from './NativeAccountStatusService';
 import { responseRecord } from '../../../validators/projects-sessions/RemoteProjectResponseValidator';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 
@@ -55,6 +60,31 @@ async function outgoingDrafts(
 	return result;
 }
 
+async function clearNativeSession(options: AuthOptions): Promise<void> {
+	const credential = await options.store.read();
+	try {
+		if (credential?.origin === options.origin)
+			await options.http.request('/api/auth/logout', credential, {
+				method: 'POST',
+				body: '{}'
+			});
+	} finally {
+		await options.store.clear();
+		await options.clearCache?.();
+	}
+}
+
+async function readHomeDesign(
+	{ http, store }: AuthOptions,
+	id: string,
+	isCurrent: () => boolean
+): Promise<DesignCanvasData | null> {
+	if (!/^[a-f0-9]{64}$/.test(id)) return null;
+	const session = store.generation;
+	const value = await http.json(`/api/hub-home/design?id=${id}`);
+	return isCurrent() && store.generation === session ? (value as DesignCanvasData) : null;
+}
+
 export class NativeAuthService {
 	private pending: Pending | null = null;
 	private signedIn = false;
@@ -75,38 +105,31 @@ export class NativeAuthService {
 		return this.serial(() => this.refresh());
 	}
 	disconnect(): Promise<NativeHostedStatus> {
-		this.generation++;
-		this.signedIn = false;
+		this.closeDeviceApproval();
 		return this.serial(async () => {
 			this.options.onDisconnect?.();
 			this.clearPending();
-			const credential = await this.options.store.read();
-			try {
-				if (credential?.origin === this.options.origin)
-					await this.options.http.request('/api/auth/logout', credential, {
-						method: 'POST',
-						body: '{}'
-					});
-			} finally {
-				await this.options.store.clear();
-				await this.options.clearCache?.();
-			}
+			await clearNativeSession(this.options);
 			return { configured: true, state: 'signed-out' };
 		});
 	}
 	overview(): Promise<OverviewSnapshot> {
 		return readOverview(this.options);
 	}
+	closeDeviceApproval(): void {
+		this.generation++;
+		this.signedIn = false;
+		this.options.deviceApproval?.close();
+	}
+	deviceApproval(action: DeviceApprovalAction): Promise<DeviceApprovalResult> {
+		if (!this.signedIn || !this.options.deviceApproval)
+			throw new MacDeviceApprovalError('session-required');
+		return this.options.deviceApproval.action(action);
+	}
 
-	async homeAskDesign(id: string): Promise<DesignCanvasData | null> {
-		if (!/^[a-f0-9]{64}$/.test(id)) return null;
+	homeAskDesign(id: string): Promise<DesignCanvasData | null> {
 		const generation = this.generation;
-		const { http, store } = this.options;
-		const session = store.generation;
-		const value = await http.json(`/api/hub-home/design?id=${id}`);
-		return this.generation === generation && store.generation === session
-			? (value as DesignCanvasData)
-			: null;
+		return readHomeDesign(this.options, id, () => this.generation === generation);
 	}
 
 	outgoingDrafts(input: Record<string, unknown>): Promise<unknown> {
@@ -116,13 +139,20 @@ export class NativeAuthService {
 
 	private serial(action: () => Promise<NativeHostedStatus>): Promise<NativeHostedStatus> {
 		const generation = this.generation;
-		const next = this.queue.then(action).then((status) => {
-			if (generation === this.generation) {
-				this.signedIn = status.state === 'signed-in';
-				if (this.signedIn && status.actor) this.options.onSignIn?.(status.actor.id);
-			}
-			return status;
-		});
+		const next = this.queue
+			.then(action)
+			.then((status) =>
+				generation === this.generation
+					? admitMacDevice(status, this.options)
+					: ({ configured: true, state: 'signed-out' } as const)
+			)
+			.then((status) => {
+				if (generation === this.generation) {
+					this.signedIn = status.state === 'signed-in';
+					if (this.signedIn && status.actor) this.options.onSignIn?.(status.actor.id);
+				}
+				return status;
+			});
 		this.queue = next.catch(() => undefined);
 		return next;
 	}

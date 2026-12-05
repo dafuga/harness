@@ -121,10 +121,10 @@
 {/if}
 
 {#if board}
-	{#if view.providerPreference || (view.owner && notifications)}
+	{#if view.providerPreference || notifications}
 		<hx-div class="po-page hh-page hb-header-extras">
 			<HubHomePreference preference={view.providerPreference} now={view.now} />
-			{#if view.owner}{@render notifications?.()}{/if}
+			{@render notifications?.()}
 		</hx-div>
 	{/if}
 {:else}
@@ -209,7 +209,7 @@
 			{/if}
 			<HubHomePreference preference={view.providerPreference} now={view.now} />
 			{#if view.quota?.length}<HubHomeQuotaPills subscriptions={view.quota} now={view.now} />{/if}
-			{#if view.owner}{@render notifications?.()}{/if}
+			{@render notifications?.()}
 		</hx-div>
 	</hx-header>
 {/if}

@@ -10,7 +10,7 @@
 	import type { ProjectSummary } from 'collaboration';
 	import type { ProjectSnapshot } from '../../../../desktop/src/models/development-tooling/Desktop.types';
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, type Snippet } from 'svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { homeSnapshot } from './hubHomeClient';
 	import { hubHomeSource } from './hubHomeSource.svelte';
@@ -30,6 +30,7 @@
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
+	let { approvals }: { approvals?: Snippet } = $props();
 	const { api, session, projects } = browserContext();
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
 	const initialPage = $derived((page.url.searchParams.get('page') as HubPageId | null) ?? 'home');
@@ -58,9 +59,8 @@
 	);
 	const board = $derived(snapshot ? homeBoard(snapshot, routinesConnected, now) : null);
 	const pastDue = $derived(board?.pastDue ?? []);
-	const unavailable = { status: 'unavailable' } as const;
 	const overview = $derived(
-		workOverview(snapshot?.overview ?? (settled ? unavailable : null), pastDue)
+		workOverview(snapshot?.overview ?? (settled ? { status: 'unavailable' } : null), pastDue)
 	);
 	const linkedComputers = $derived(live?.linked ?? 0);
 	const projectsFailed = $derived(projectError && !list?.length);
@@ -165,11 +165,13 @@
 
 <hx-div class="home-scheme">
 	<hx-div class="home-page hh-home">
+		{#snippet notifications()}<HubHomeNotifications owner={view.owner} />{/snippet}
 		<!-- prettier-ignore -->
-		<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} freshness={source.freshness} accountName={session.actor?.name}>
+		<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} freshness={source.freshness} accountName={session.actor?.name}
+			notifications={view.owner || session.status?.deviceApproval ? notifications : undefined}>
 			{#snippet accountMenu()}<AccountMenu />{/snippet}
-			{#snippet notifications()}<HubHomeNotifications />{/snippet}
 		</HubHomeHeader>
+		{@render approvals?.()}
 		{#if link === 'live'}
 			<hx-p class="po-page hh-page hh-live" role="status" aria-label="Updates" data-state={link}>
 				Live

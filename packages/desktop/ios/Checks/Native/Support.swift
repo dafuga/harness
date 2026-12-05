@@ -65,11 +65,17 @@ final class MemoryVault: RemoteVault {
 
 /// Where a check keeps an account session: memory only.
 final class MemoryAccountVault: HubAccountVault {
+    let deviceKeys = MemoryLoginDeviceKeys()
+    var firstDeviceReplies: [String: [String: HubAccountReply]] = [:]
     var credential: HubAccountCredential?
     var wipes = 0
     init(_ credential: HubAccountCredential? = nil) { self.credential = credential }
     func load() -> HubAccountCredential? { credential }
-    func save(_ credential: HubAccountCredential) throws { self.credential = credential }
+    func save(_ credential: HubAccountCredential) throws {
+        var kept = credential
+        if kept.installationBinding == nil { kept.installationBinding = UUID() }
+        self.credential = kept
+    }
     func wipe() {
         credential = nil
         wipes += 1
