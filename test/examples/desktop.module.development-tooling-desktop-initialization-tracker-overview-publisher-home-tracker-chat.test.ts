@@ -3,7 +3,7 @@ import type {
 	HomeChatInput,
 	HomeOpenAsk,
 	OwnerHomeSnapshot
-} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+} from '../../packages/reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import { test, vi } from 'vitest';
 import { deliverHomeChat } from '../../packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/homeTrackerChat';
 import { recordExampleCases } from '../support/recordExampleCases';

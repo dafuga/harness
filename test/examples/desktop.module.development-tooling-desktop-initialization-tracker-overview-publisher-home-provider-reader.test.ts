@@ -3,7 +3,7 @@ import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { createHomeProviderReader } from '../../packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/homeProviderReader';
 import type { QuotaSource } from '../../packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/codexQuotaSource.types';
-import type { HomeSubscription } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { HomeSubscription } from '../../packages/reports/src/lib/projects-sessions/hub-home/hubHome.types';
 
 const unitId =
 	'desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-home-provider-reader';

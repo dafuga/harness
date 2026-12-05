@@ -133,6 +133,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "hub.function.api-sync-agent-chat-agent-chat-routes",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.api-sync-sync-chain",
 			"via": "import",
 			"origin": "derived"

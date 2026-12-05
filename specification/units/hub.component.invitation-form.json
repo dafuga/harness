@@ -17,7 +17,8 @@
 			"reports.component.shared-primitives-atoms-html-input",
 			"reports.component.shared-primitives-atoms-html-label",
 			"reports.component.shared-primitives-atoms-html-option",
-			"reports.component.shared-primitives-atoms-html-p"
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-dictation-field"
 		]
 	},
 	"owns": {
@@ -98,6 +99,11 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-dictation-field",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -97,6 +97,11 @@
 	},
 	"dependencies": [
 		{
+			"unit": "desktop.adapter.ios-dictation",
+			"via": "url",
+			"origin": "derived"
+		},
+		{
 			"unit": "desktop.module.development-tooling-speech-dictation-dictation-channels",
 			"via": "import",
 			"origin": "derived"

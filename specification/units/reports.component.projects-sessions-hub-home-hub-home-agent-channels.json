@@ -10,6 +10,9 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.modal",
+			"reports.component.select",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-form",
@@ -30,7 +33,7 @@
 	},
 	"contract": {
 		"origin": "declared",
-		"primitives": [],
+		"primitives": ["reports.component.explorer-ui-explorer-kit-pill", "reports.component.select"],
 		"inputs": [
 			{
 				"name": "HubHomeAgentChannels.agentId",
@@ -58,6 +61,21 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.modal",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.select",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-button",
 			"via": "import",

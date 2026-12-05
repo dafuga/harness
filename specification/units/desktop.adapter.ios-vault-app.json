@@ -10,8 +10,10 @@
 	"owns": {
 		"source": [
 			"packages/desktop/ios/App/App/Vault/App/HarnessVaultPlugin.swift",
+			"packages/desktop/ios/App/App/Vault/App/PhoneSignInBrowser.swift",
 			"packages/desktop/ios/App/App/Vault/App/VaultNotifications+Delegate.swift",
 			"packages/desktop/ios/App/App/Vault/App/VaultNotifications.swift",
+			"packages/desktop/ios/App/App/Vault/App/VaultPairingHandoffSheet.swift",
 			"packages/desktop/ios/App/App/Vault/App/VaultRootView+Notifications.swift",
 			"packages/desktop/ios/App/App/Vault/App/VaultRootView+Polling.swift",
 			"packages/desktop/ios/App/App/Vault/App/VaultRootView.swift",

@@ -4962,6 +4962,150 @@
 			"specifier": "$reports/lib/projects-sessions/hub-home/homeChat.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeChat.types.ts",
 			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInbox.svelte",
+			"specifier": "$reports/components/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "Desktop Tracker inbox imports the shared dictation input component via the reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/explorer-ui/CatalogView.svelte",
+			"specifier": "$reports/components/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "Desktop catalog view imports the shared dictation input component via the reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/game-authoring/GameCheckpointImage.svelte",
+			"specifier": "$reports/components/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "Desktop game checkpoint image view imports the shared dictation input component via the reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/game-authoring/GameCheckpointPane.svelte",
+			"specifier": "$reports/components/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "Desktop game checkpoint pane imports the shared dictation input component via the reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/game-authoring/GameCreate.svelte",
+			"specifier": "$reports/components/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "Desktop game creation view imports the shared dictation input component via the reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/game-authoring/GameLevelBrief.svelte",
+			"specifier": "$reports/components/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "Desktop game level brief imports the shared dictation input component via the reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/game-authoring/GameLevelReview.svelte",
+			"specifier": "$reports/components/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "Desktop game level review imports the shared dictation input component via the reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/game-authoring/GameMechanics.svelte",
+			"specifier": "$reports/components/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "Desktop game mechanics editor imports the shared dictation input component via the reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/game-authoring/GameTextField.svelte",
+			"specifier": "$reports/components/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "Desktop game text field imports the shared dictation input component via the reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/game-authoring/GameViewFields.svelte",
+			"specifier": "$reports/components/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "Desktop game view fields component imports the shared dictation input component via the reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/components/shared-primitives/RevisionPicker.svelte",
+			"specifier": "$reports/components/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "Desktop revision picker imports the shared dictation input component via the reports build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeSnapshotReader.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeForYou",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeForYou.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createTrackerOverviewPublisher.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/trackerJsonRead",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/trackerJsonRead.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createTrackerOverviewPublisher.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/trackerReadTargets",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/trackerReadTargets.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createTrackerOverviewPublisher.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/projectOverview.types",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/projectOverview.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HostedWorkspace.svelte",
+			"specifier": "$shared/Modal.svelte",
+			"to": "packages/reports/src/components/Modal.svelte",
+			"reason": "Hub hosted workspace imports the shared Modal component via the shared build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/ProjectCreate.svelte",
+			"specifier": "$reports/components/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "Hub project create view imports the shared dictation input component via the reports build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/invitation-form/InvitationForm.svelte",
+			"specifier": "$reports/components/shared-primitives/DictationField.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DictationField.svelte",
+			"reason": "Hub invitation form imports the shared dictation input component via the reports build alias."
+		},
+		{
+			"from": "packages/hub/src/routes/api/hub-home/homeLivePayload.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeForYou",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeForYou.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAgentChannels.svelte",
+			"specifier": "$reports/components/Modal.svelte",
+			"to": "packages/reports/src/components/Modal.svelte",
+			"reason": "HubHomeAgentChannels imports Modal through the reports build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAgentChannels.svelte",
+			"specifier": "$reports/components/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
+			"reason": "HubHomeAgentChannels imports Select through the reports build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeAgentChannels.svelte",
+			"specifier": "$reports/components/explorer-ui/explorer-kit/Pill.svelte",
+			"to": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+			"reason": "HubHomeAgentChannels imports Pill through the reports build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/forYouBoardCards.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeForYou.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeForYou.types.ts",
+			"reason": "forYouBoardCards imports homeForYou types through the reports build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/hubHomeBoardView.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeForYou.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeForYou.types.ts",
+			"reason": "hubHomeBoardView types import homeForYou types through the reports build alias."
 		}
 	]
 }

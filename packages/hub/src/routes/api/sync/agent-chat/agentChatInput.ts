@@ -1,3 +1,4 @@
+// @harness-uid u_gq7m347um3
 import { recordHeader } from '../syncEnvelope';
 import { isDeviceId } from '../syncHttp';
 import type { AgentChatCall } from './agentChatCall.types';

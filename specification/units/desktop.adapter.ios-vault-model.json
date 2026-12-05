@@ -10,6 +10,7 @@
 	"owns": {
 		"source": [
 			"packages/desktop/ios/App/App/Vault/Model/BrokerConfiguration.swift",
+			"packages/desktop/ios/App/App/Vault/Model/CredentialVaultLegacyStore.swift",
 			"packages/desktop/ios/App/App/Vault/Model/DeviceKeys.swift",
 			"packages/desktop/ios/App/App/Vault/Model/FixtureBroker+Approval.swift",
 			"packages/desktop/ios/App/App/Vault/Model/FixtureBroker+Deliveries.swift",
@@ -23,6 +24,7 @@
 			"packages/desktop/ios/App/App/Vault/Model/VaultAddFixture.swift",
 			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Backup.swift",
 			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Connections.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+CredentialVaultMove.swift",
 			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Decisions.swift",
 			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Entries.swift",
 			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Fixture.swift",
@@ -30,7 +32,9 @@
 			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Messages.swift",
 			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Pairing.swift",
 			"packages/desktop/ios/App/App/Vault/Model/VaultModel+PairingSubmission.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+PhoneSignIn.swift",
 			"packages/desktop/ios/App/App/Vault/Model/VaultModel+Queues.swift",
+			"packages/desktop/ios/App/App/Vault/Model/VaultModel+RecoveryBackup.swift",
 			"packages/desktop/ios/App/App/Vault/Model/VaultModel+VaultAdd.swift",
 			"packages/desktop/ios/App/App/Vault/Model/VaultModel+VaultAddReceipts.swift",
 			"packages/desktop/ios/App/App/Vault/Model/VaultModel.swift",

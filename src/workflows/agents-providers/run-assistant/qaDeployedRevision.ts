@@ -1,5 +1,5 @@
 // @harness-uid u_wdsnuzioed
-import { shortCommit } from '$reports/helpers/strings/shortCommit';
+import { shortCommit } from '../../../../packages/reports/src/helpers/strings/shortCommit';
 import { z } from 'zod';
 import type { GitHubAppAdapter } from '../../../adapters/agents-providers/GitHubAppAdapter';
 import type { AssistantQaConfig } from './readAssistantConfig.types';
