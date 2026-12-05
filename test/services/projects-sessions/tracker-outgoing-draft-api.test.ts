@@ -49,7 +49,7 @@ function fixture() {
 		const headers = new Headers({
 			'x-tracker-node': 'agent-host',
 			'x-tracker-as': 'Daniel',
-			...(key && { authorization: key.authorizationHeader(signature, now()) })
+			...(key && { authorization: key.authorizationHeader(signature) })
 		});
 		return runtime.sync!.handle({
 			...signature,
