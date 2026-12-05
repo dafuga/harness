@@ -8,7 +8,13 @@ import { judgeVerdict } from '../../../src/commands/development-tooling/build-co
 import { partTesterEntry } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import { createTempDirectory } from '../../support/temporary';
-import { elsewhere, handedEnv, judgingHost, judgingProject } from './judgeHostFixture';
+import {
+	elsewhere,
+	generatedKitConfig,
+	handedEnv,
+	judgingHost,
+	judgingProject
+} from './judgeHostFixture';
 import { approveRealReplica } from './partReplicaFixture';
 import { fixRealRows, itemRowPlan, partTesterWorkspace, realPlanFolder } from './partTesterFixture';
 
@@ -43,6 +49,7 @@ beforeAll(async () => {
 	standIn = await createTempDirectory('judge-stand-in-');
 	out = join(workspace.root, '.cache/out');
 	judgingProject(workspace.root);
+	generatedKitConfig(workspace.root, target);
 });
 afterAll(() => workspace?.remove());
 

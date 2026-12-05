@@ -1,5 +1,5 @@
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { appendFileSync, chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 /** The host the repository's own `harness.build.json` judges on. */
 export const judgingHost = 'dcnuc3';
@@ -14,6 +14,22 @@ const ssh = (config: string) => ({
 export function judgingProject(root: string, config = '~/nuc.conf') {
 	const judging = { host: judgingHost, ssh: ssh(config) };
 	writeFileSync(join(root, 'harness.build.json'), JSON.stringify({ judging }));
+}
+
+/**
+ * As the real Hub is committed: its tsconfig extends the one SvelteKit generates, which is
+ * ignored by git and so is never in the tree sent to the judging host, and the part imports a
+ * TypeScript module, which cannot be loaded without it.
+ */
+export function generatedKitConfig(root: string, part: string) {
+	const file = join(root, part);
+	const script = '<script lang="ts">';
+	const source = readFileSync(file, 'utf8').replace(script, `${script}\n\timport './shownNote';`);
+	writeFileSync(file, source);
+	writeFileSync(join(dirname(file), 'shownNote.ts'), 'export const shown: boolean = true;\n');
+	const config = { extends: './.svelte-kit/tsconfig.json' };
+	writeFileSync(join(root, 'packages/hub/tsconfig.json'), JSON.stringify(config, null, '\t'));
+	appendFileSync(join(root, '.gitignore'), '.svelte-kit/\n');
 }
 
 /** A MOCK run on another computer: the folder stands in for the judging host. */
