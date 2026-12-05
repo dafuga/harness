@@ -415,6 +415,20 @@
 			"at": "2026-12-04T19:14:38.088Z"
 		},
 		{
+			"component": "NewReminderButton",
+			"target": "packages/hub/src/components/shared-primitives/NewReminderButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/NewReminderButton.svelte",
+				"packages/hub/test/components/shared-primitives/new-reminder-button.test.ts"
+			],
+			"owner": "HubRemindersPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "d203571720ab99fef2a5ec098ae6d7443f3e88c3",
+			"receipt": "2bc568498b19e19f873ca2a0d6cbdbcde7656aee399a1034a84c5049f495f767",
+			"at": "2026-12-05T21:15:28.565Z"
+		},
+		{
 			"component": "PageHeader",
 			"target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
 			"files": [
