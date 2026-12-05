@@ -10,7 +10,10 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('HubSignInGoogleSignInButton shows its design', () => {
-	const { body } = render(HubSignInGoogleSignInButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('HubSignInGoogleSignInButton shows the label it is given', () => {
+	const first = render(HubSignInGoogleSignInButton, { props: { label: 'Sign in with Google' } });
+	expect(visibleText(first.body)).toBe('Sign in with Google');
+
+	const second = render(HubSignInGoogleSignInButton, { props: { label: 'Continue with Google' } });
+	expect(visibleText(second.body)).toBe('Continue with Google');
 });
