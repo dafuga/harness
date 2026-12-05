@@ -1,5 +1,6 @@
 // @harness-uid u_gs5pnxnxt4
-import { ladderFrom, parseTrackerModelSpec } from './parseTrackerModelSpec';
+import { isAntigravityClaude, ladderFrom, parseTrackerModelSpec } from './parseTrackerModelSpec';
+import { antigravityPinnedSelection } from './antigravityRoute';
 import {
 	classifyTrackerTask,
 	floorReasons,
@@ -15,14 +16,9 @@ import {
 	geminiPreferenceNote,
 	switchedPinSelection
 } from './preferredClaudeRoute';
-import type {
-	TrackerLadderConfig,
-	TrackerLearningConfig,
-	TrackerModelRung
-} from './parseTrackerModelSpec.types';
+import type { TrackerModelRung } from './parseTrackerModelSpec.types';
 import type {
 	ClaudeRoute,
-	TrackerModelHistory,
 	PinContext,
 	SelectionContext,
 	TrackerModelSelection,
@@ -38,6 +34,7 @@ import {
 	trackerModelRoute
 } from './trackerModelRoute';
 import { trackerTaskType } from './trackerTaskType';
+import { adjustByHistory } from './adjustByHistory';
 
 const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
 
@@ -72,15 +69,16 @@ export function pickTrackerModel(
 ): TrackerModelSelection {
 	const ladder = ladderFrom(options.cfg);
 	const context = trackerSelectionContext(item, options);
-	const taskType = trackerTaskType(item);
 	const selection =
+		antigravityPinnedSelection(item, ladder, context) ??
 		trackerExplicitModel(item, ladder, context.kind) ??
 		(item.model
 			? pinnedSelection(item, ladder, context)
 			: automaticSelection(item, ladder, context, options));
-	const hold = selection.rung.cli === 'gemini' ? geminiTaskHold(item) : null;
+	const { cli, model } = selection.rung;
+	const hold = cli === 'gemini' && !isAntigravityClaude(model) && geminiTaskHold(item);
 	if (hold) throw new RangeError(hold);
-	return { ...selection, taskType };
+	return { ...selection, taskType: trackerTaskType(item) };
 }
 
 function pinnedSelection(
@@ -188,32 +186,4 @@ function raisedPinReason(
 	if (!claude && haiku && route !== 'visual' && !isHarnessModule(item))
 		return 'Haiku is reserved for visual and Harness module work';
 	return null;
-}
-
-function adjustByHistory(
-	ladder: readonly TrackerModelRung[],
-	history?: TrackerModelHistory,
-	cfg?: TrackerLadderConfig
-) {
-	const why: string[] = [];
-	let index = 0;
-	for (;;) {
-		const { id } = ladder[index];
-		// Further efforts of the same model share its record, so learning moves to the next model.
-		const next = ladder.findIndex((step, at) => at > index && step.id !== id);
-		const poor = next < 0 ? undefined : poorSuccess(history?.[id], cfg?.autolaunch?.learning);
-		if (poor === undefined) break;
-		why.push(`${id} succeeded ${Math.round(poor * 100)}% on similar tasks`);
-		index = next;
-	}
-	return { index, why };
-}
-
-function poorSuccess(
-	counts: TrackerModelHistory[string],
-	{ minSamples = 3, upBelow = 0.5 }: TrackerLearningConfig = {}
-) {
-	if (!counts || counts.ok + counts.fail < minSamples) return undefined;
-	const rate = counts.ok / (counts.ok + counts.fail);
-	return rate < upBelow ? rate : undefined;
 }

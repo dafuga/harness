@@ -15,10 +15,10 @@ const visualModule = { title: 'Review module screenshots', agent: 'Harness' };
 test('picks the cheapest eligible model for the requested activity', () => {
 	const routes = [
 		['Review screenshots', 'gpt-6.2-sol', 'medium'],
-		['Review the designs', 'claude-fable-5-2', 'high'],
-		['Create a visual design', 'claude-fable-5-2', 'high'],
-		['Build a dashboard mock-up', 'claude-fable-5-2', 'high'],
-		['Design a dashboard mockup', 'claude-fable-5-2', 'high'],
+		['Review the designs', 'claude-opus-5-5', 'high'],
+		['Create a visual design', 'claude-opus-5-5', 'high'],
+		['Build a dashboard mock-up', 'claude-opus-5-5', 'high'],
+		['Design a dashboard mockup', 'claude-opus-5-5', 'high'],
 		['Polish the dashboard layout', 'gpt-6.2-sol', 'medium'],
 		['Open the dashboard in Chrome and review its layout', 'gpt-6.1-terra', 'medium'],
 		['Use computer use to inspect the dashboard', 'gpt-6.1-terra', 'medium'],

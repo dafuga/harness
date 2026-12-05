@@ -4,6 +4,7 @@ import { expect, test, vi } from 'vitest';
 import { trackerHostAdmission } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission';
 import { trackerHostModelPolicy } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostModelPick';
 import { configuredLaunchRuntime, fixtureNow } from '../../support/trackerLaunchConfigFixture';
+import { geminiModelFixture } from '../../support/trackerGeminiModelFixture';
 import { withTempDir } from '../../support/temporary';
 
 test('Gemini admission requires a native Antigravity binding and protects BuildFlexity deploys', () =>
@@ -49,30 +50,6 @@ test('Gemini admission requires a native Antigravity binding and protects BuildF
 			database.close();
 		}
 	}));
-
-function geminiModelFixture(root: string) {
-	const { database, runtime } = configuredLaunchRuntime(root);
-	const config = {
-		managed: {
-			tmux: `${root}/tmux`,
-			stateDirectory: root,
-			trackerBinDirectory: root,
-			native: {
-				agy: `${root}/agy`,
-				codex: `${root}/codex`,
-				claude: `${root}/claude`,
-				profile: root
-			}
-		},
-		repositories: {}
-	};
-	const item = { id: 'gemini0002', title: 'Update README', kind: 'task', status: 'open' } as const;
-	runtime.store.appendLocal({
-		itemId: item.id,
-		fields: { title: item.title, status: 'open', kind: 'task' }
-	});
-	return { database, runtime, config, item };
-}
 
 test('the receiving native host picks Hydrogen for a due item without an explicit model', () =>
 	withTempDir('hnt-gemini-due-', (root) => {
@@ -123,45 +100,6 @@ test('the Neon default uses a fresh quota observation and falls back to an avail
 			expect(neonModels.pickModel(item, runtime.store.node)).toMatchObject({
 				rung: { cli: 'claude' }
 			});
-		} finally {
-			vi.unstubAllEnvs();
-			database.close();
-		}
-	}));
-
-test('Antigravity partner quota precedes Codex, Claude and Gemini in that order', () =>
-	withTempDir('hnt-antigravity-default-', (root) => {
-		const { database, runtime, config, item } = geminiModelFixture(root);
-		try {
-			const file = join(root, 'model-status.md');
-			writeFileSync(file, '## DEFAULT = ANTIGRAVITY CLAUDE AND GPT\n');
-			vi.stubEnv('HOME', root);
-			const at = Date.parse('2026-12-04T13:00:00Z');
-			const models = trackerHostModelPolicy(runtime.store, config, {
-				now: () => at,
-				platform: 'darwin',
-				ladderConfig: { autolaunch: { modelStatusFile: file } }
-			});
-			const directory = join(root, '.cache', 'harness', 'tracker-quota');
-			mkdirSync(directory, { recursive: true, mode: 0o700 });
-			const publish = (name: string, left: number) =>
-				writeFileSync(join(directory, name + '.json'), JSON.stringify([at, left]), { mode: 0o600 });
-			const pick = () => models.pickModel(item, runtime.store.node);
-			publish('gemini', 0);
-			publish('antigravity-claude-gpt', 70);
-			expect(pick()).toMatchObject({
-				rung: { cli: 'gemini', model: 'antigravity-claude-sonnet-5-5' }
-			});
-			expect(models.pickModel({ ...item, task_type: 'design' }, runtime.store.node)).toMatchObject({
-				rung: { cli: 'claude', id: 'fable' }
-			});
-			publish('antigravity-claude-gpt', 0);
-			publish('gemini', 90);
-			expect(pick()).toMatchObject({ rung: { cli: 'codex', id: 'sol' } });
-			runtime.store.writeMeta({ autolaunch_quota_codex: 'held' });
-			expect(pick()).toMatchObject({ rung: { cli: 'claude', id: 'sonnet' } });
-			runtime.store.writeMeta({ autolaunch_quota_claude: 'held' });
-			expect(pick()).toMatchObject({ rung: { cli: 'gemini', model: 'gemini-4-neon' } });
 		} finally {
 			vi.unstubAllEnvs();
 			database.close();

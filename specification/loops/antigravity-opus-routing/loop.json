@@ -1,0 +1,67 @@
+{
+	"name": "antigravity-opus-routing",
+	"goal": "Every new launch except Haiku modules, Terra computer use and Fable pins runs Opus via Antigravity",
+	"createdAt": "2026-12-05T09:49:18.835Z",
+	"updatedAt": "2026-12-05T10:35:50.439Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T10:25:51.122Z",
+			"evidence": "Sonnet and Opus pins and design/coordinator/deploy launches skipped Antigravity; the 17:3x heading did not enable it; design defaulted to Fable (42tf4q). Expected: Opus on agy, Codex Sol then Anthropic fallback."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T10:26:22.523Z",
+			"evidence": "tracker-host-launch-gemini covered only an unpinned default item under the old heading and asserted design->Fable; no pinned, typed or current-heading inputs. Moved and strengthened it as tracker-host-launch-antigravity."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-05T10:30:53.034Z",
+			"evidence": "ebaae8cf36 strengthened test fails, Sonnet pin stays on Anthropic"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-05T10:34:10.265Z",
+			"evidence": "4cc63c18e6: antigravityRoute.ts, allowance route for every task type, pinned selection, retry and redirect, Fable only when pinned"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T10:35:50.439Z",
+			"evidence": "4cc63c18e6 same unchanged test passes"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

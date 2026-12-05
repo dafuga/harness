@@ -24,6 +24,13 @@ import {
 } from './fixedTaskRoute';
 import { trackerTaskType } from './trackerTaskType';
 import { geminiOverflowRungs } from './trackerEscalation';
+import {
+	antigravityEffort,
+	antigravityModel,
+	antigravityTask,
+	deployWork
+} from './antigravityRoute';
+import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 
 export const subscriptionRouteReason = 'Subscription allowance order';
 export const fixedModuleRouteReason = 'Module job: Haiku medium';
@@ -86,7 +93,7 @@ export function trackerModelRoute(
 ): ClaudeRoute {
 	const restricted = context.restrictions.length > 0;
 	const type = trackerTaskType(item);
-	const allowance = allowanceRoute(item, ladder, type, context.allowanceOrder);
+	const allowance = allowanceRoute(item, ladder, type, context);
 	if (allowance) return allowance;
 	const preferredRoute = preferredProviderRoute(item, ladder, restricted, context);
 	if (preferredRoute) return preferredRoute;
@@ -101,36 +108,35 @@ function allowanceRoute(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
 	type: TrackerTaskType,
-	order: SelectionContext['allowanceOrder']
+	{ allowanceOrder: order, table }: SelectionContext
 ) {
 	if (!order) return undefined;
 	if (type === 'module-job')
 		return { steps: [{ ...ladder[0], effort: 'medium' }], why: fixedModuleRouteReason };
-	if (
-		(type === 'simple' || type === 'default' || type === 'hard') &&
-		trackerTaskRoute(item) === 'default'
-	)
-		return subscriptionRoute(item, ladder, type, order);
-	return undefined;
+	return antigravityTask(item, type)
+		? subscriptionRoute(item, ladder, { type, table }, order)
+		: undefined;
 }
 
+// Antigravity Opus, then Codex Sol, the Anthropic route for this task type, and Gemini last.
 function subscriptionRoute(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
-	type: 'simple' | 'default' | 'hard',
+	{ type, table }: { type: TrackerTaskType; table?: TrackerTaskTable },
 	{ partner, codex, claude, gemini }: NonNullable<SelectionContext['allowanceOrder']>
 ): ClaudeRoute {
-	const effort = { simple: 'low', default: 'medium', hard: 'high' }[type];
+	const deploy = deployWork(item, type);
+	const opus = antigravityModel('opus', antigravityEffort(item, type), ladder);
+	const anthropic =
+		fixedTaskRoute(item, ladder, type, table) ?? claudeTaskRoute(type, ladder, false);
 	const steps = [
-		...(partner ? [parseUnpinned(`antigravity-claude-sonnet-5-5:${effort}`, ladder)] : []),
-		...(codex ? codexRoute(item, [ladder[3]], type).steps : []),
-		...(claude ? claudeTaskRoute(type, ladder, false).steps : []),
-		...(gemini ? [parseUnpinned('gemini-4-neon:medium', ladder)] : [])
+		...(partner ? [opus] : []),
+		...(codex && !deploy ? codexRoute(item, [ladder[3]], type).steps : []),
+		...(claude ? anthropic.steps : []),
+		...(gemini && !deploy ? [parseUnpinned('gemini-4-neon:medium', ladder)] : [])
 	];
-	return {
-		steps: steps.length ? steps : [parseUnpinned('gemini-4-neon:medium', ladder)],
-		why: subscriptionRouteReason
-	};
+	const last = deploy ? opus : parseUnpinned('gemini-4-neon:medium', ladder);
+	return { steps: steps.length ? steps : [last], why: subscriptionRouteReason };
 }
 
 function preferredProviderRoute(
