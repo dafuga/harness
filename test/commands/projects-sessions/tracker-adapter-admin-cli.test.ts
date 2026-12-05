@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { compatibilityFixture } from '../../support/trackerCliCompatibilityFixture';
 import { adapterIssue } from '../../support/trackerAdapterFixture';
+import { wayfinderMap, wayfinderTicket } from '../../support/trackerWayfinderFixture';
 import { primary } from '../../support/trackerDispatcherFixture';
 import type { TrackerAdapterReadQuery } from '../../../src/services/projects-sessions/TrackerAdapterPollService.types';
 
@@ -24,6 +25,12 @@ async function adminFixture(owner: string = primary) {
 			readIssues,
 			async readTimeline() {
 				return [];
+			},
+			async readFrontier() {
+				const ticket = wayfinderTicket(2, 'task', {
+					html_url: 'https://github.com/fixture/repo/issues/2'
+				});
+				return [wayfinderMap([ticket], '- **Pause:** wait.')];
 			}
 		}
 	});
@@ -132,4 +139,20 @@ test('adapter add --dry-run and run --backfill preview older open issues', async
 	});
 	expect((await run('adapter', 'run', id, '--backfill')).code).toBe(0);
 	expect(runtime.store.maxSeq()).toBeGreaterThan(seq);
+});
+
+test('adapter add wayfinder previews a held map and rejects intake filters', async () => {
+	const { run } = await adminFixture();
+	const add = ['adapter', 'add', 'wayfinder', '--repo', 'fixture/repo', '--agent', 'harness'];
+	expect((await run(...add, '--dry-run')).out).toBe(
+		'would hold repo#2: Ticket 2 (https://github.com/fixture/repo/issues/2) [held: the map Notes hold a Pause line]'
+	);
+	expect((await run(...add, '--include-labels', 'bug')).err).toContain(
+		'no kind, schedule or label'
+	);
+	expect((await run(...add, '--auto-launch', 'unlabeled')).err).toContain('never or frontier');
+	expect((await run(...add)).code).toBe(0);
+	expect(JSON.parse((await run('adapter', 'list', '--json')).out)).toMatchObject([
+		{ id: 'wayfinder:fixture/repo', type: 'wayfinder', kind: 'task', auto_launch: 'frontier' }
+	]);
 });

@@ -3,7 +3,7 @@ import type { GithubIssueIntakeSource } from '../../helpers/planning-collaborati
 
 export interface TrackerAdapterSource extends GithubIssueIntakeSource {
 	id: string;
-	type: 'github';
+	type: 'github' | 'wayfinder';
 	agent: string;
 	project: string;
 	owner: string | null;

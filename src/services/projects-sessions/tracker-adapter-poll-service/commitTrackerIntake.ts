@@ -13,6 +13,7 @@ import type {
 	TrackerAdapterIntakeContext,
 	TrackerAdapterIntakeRecord
 } from '../TrackerAdapterPollService.types';
+import { matchesWayfinderItem } from './matchesWayfinderIssue';
 import { matchesGithubIssue } from './githubIntakeRecord';
 
 export function planTrackerIntake(
@@ -71,7 +72,9 @@ function existingIntakeItem(
 		? repository.candidates().find((item) => item.id === coveredId)
 		: repository.candidates().find(
 				(item) =>
-					matchesGithubIssue(source, record, item, policy?.matchesItem) &&
+					(source.type === 'wayfinder'
+						? matchesWayfinderItem(source, record.key, item.title)
+						: matchesGithubIssue(source, record, item, policy?.matchesItem)) &&
 					matchesTrackerIntakeScope(item, record, {
 						issueItem,
 						followUps: Boolean(policy?.followUp)
@@ -176,8 +179,8 @@ function newItemFields(
 		created_by: context.store.node,
 		agent: source.agent,
 		project: source.project,
-		owner: source.owner,
-		model: source.model,
+		owner: record.owner ?? source.owner,
+		model: record.model ?? source.model,
 		computer: dueOwner ?? source.computer,
 		...(source.every && { every: source.every, every_tz: source.every_tz }),
 		title: record.title,
@@ -185,7 +188,7 @@ function newItemFields(
 		...(instructions && { adapter_instructions: instructions }),
 		...(record.autoLaunch
 			? { due: time }
-			: { schedule_off: 1, schedule_hold_reason: manualIntakeReason }),
+			: { schedule_off: 1, schedule_hold_reason: record.holdReason ?? manualIntakeReason }),
 		...(dueOwner && { adapter_due_owner: dueOwner })
 	};
 }

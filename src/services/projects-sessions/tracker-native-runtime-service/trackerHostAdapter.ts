@@ -16,7 +16,8 @@ import {
 	adapterIssue,
 	adapterIssues,
 	adapterTimeline,
-	adapterWrite
+	adapterWrite,
+	wayfinderMaps
 } from './trackerHostAdapterSchema';
 import { TrackerAdapterPollService } from '../TrackerAdapterPollService';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
@@ -75,6 +76,9 @@ function githubProcessProvider(executable: string): TrackerGithubAdapterProvider
 			return adapterTimeline.parse(
 				await driver.request('adapter-timeline', { target, issue }, signal)
 			);
+		},
+		async readFrontier({ target }, signal) {
+			return wayfinderMaps.parse(await driver.request('adapter-wayfinder', { target }, signal));
 		},
 		async *readComments({ target }, query) {
 			yield* adapterComments.parse(

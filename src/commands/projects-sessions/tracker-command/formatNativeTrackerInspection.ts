@@ -167,13 +167,18 @@ export function formatNativeTrackerAdapterReply(reply: NativeTrackerAdapterReply
 function formatNativeTrackerAdapterRun(
 	result: Extract<TrackerAdapterPollResult, { status: 'polled' }>
 ): string {
-	const lines = result.actions.map(({ action, title, url, item_id, auto_launch }) => {
+	const lines = result.actions.map((entry) => {
+		const { action, title, url, item_id, auto_launch, chief, reason } = entry;
 		const verb =
 			action === 'covered'
 				? 'already covered'
-				: [result.dry_run ? 'would' : '', action].filter(Boolean).join(' ');
+				: [result.dry_run ? 'would' : '', action === 'held' ? 'hold' : action]
+						.filter(Boolean)
+						.join(' ');
 		const link = item_id && action !== 'create' ? ` → ${item_id.slice(0, 6)}` : '';
-		const due = auto_launch ? ' [due for auto-launch]' : '';
+		const route = action === 'held' ? 'held' : chief ? 'to Chief of Staff' : '';
+		const due =
+			auto_launch && !route ? ' [due for auto-launch]' : route && ` [${route}: ${reason}]`;
 		return `${verb} ${title} (${url})${link}${due}`;
 	});
 	return lines.join('\n') || 'No items to create or link.';

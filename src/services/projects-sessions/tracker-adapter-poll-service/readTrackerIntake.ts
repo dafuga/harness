@@ -14,6 +14,7 @@ import {
 	applyTrackerIntakeEvents,
 	recordIssueAcceptance
 } from './applyTrackerIntakeEvents';
+import { isWayfinderIssue } from './matchesWayfinderIssue';
 import { assertTrackerPollActive } from './trackerAdapterPollError';
 import { commitTrackerIntake, planTrackerIntake } from './commitTrackerIntake';
 import {
@@ -42,6 +43,7 @@ export async function readTrackerIssues(
 		if (seen.has(issue.id) || issue.pull_request) continue;
 		seen.add(issue.id);
 		let link = repository.link(source.id, String(issue.id));
+		if (!link && context.wayfinderEnrolled && isWayfinderIssue(issue)) continue;
 		const options = {
 			mapped: Boolean(link),
 			backfill: query.backfill,
