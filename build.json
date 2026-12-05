@@ -3809,7 +3809,8 @@
           "mark": "new-shared",
           "component": "BrandMark",
           "target": "packages/hub/src/components/shared-primitives/BrandMark.svelte",
-          "owner": "HubSignInPage"
+          "owner": "HubSignInPage",
+          "state": "build"
         },
         "stages": []
       },
