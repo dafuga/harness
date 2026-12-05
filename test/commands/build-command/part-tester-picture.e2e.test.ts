@@ -150,5 +150,9 @@ describe('a container part against its design crop, with what it is passed at th
 		const padded = await container(proofRow, 'proof-row-padded', { padded: true });
 		expect(padded).toMatchObject({ exit: 0, failures: [] });
 		expect(padded.picture?.seen).toMatchObject({ width: 28, height: 22 });
+		// A shrink-wrapped inline-flex frame with horizontal padding must not collapse to its padding.
+		const inline = await container(proofRow, 'proof-row-inline', { inline: true });
+		expect(inline).toMatchObject({ exit: 0, failures: [] });
+		expect(inline.picture?.seen).toMatchObject({ width: 28, height: 22 });
 	}, 180_000);
 });

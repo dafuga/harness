@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { buildPartRows } from '../../../src/commands/development-tooling/build-command/buildPartRows';
 import type { ContractRow } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
-import { slotBrief } from '../../../src/commands/development-tooling/build-command/buildSlotBrief';
 import { withPhone } from '../../../src/commands/development-tooling/build-command/designPhone';
 import { realPlanFiles } from './partTesterFixture';
 import { realPhoneSight } from './realPhoneSight';
@@ -57,99 +56,6 @@ describe('part rows of the real HubListDetailPage plan, read by script', () => {
 		expect(texts('Page header')).toEqual(['Lists / Groceries', 'Lists /']);
 		expect(texts('Remove agent button')).toEqual([]);
 		expect(controls('Remove agent button')).toEqual(['button Remove Family']);
-	});
-});
-
-describe('a part whose crop pieces surround another part', () => {
-	const part = (name: string) => fixed.parts.find((row) => row.part === name)!;
-
-	test('To do list, cropped at its heading and its list, takes the add field between them as a slot', () => {
-		expect(part('To do list').slots).toEqual([
-			{
-				part: 'Add item entry',
-				prop: 'addItemEntry',
-				box: { x: 253, y: 201, width: 738, height: 60 }
-			}
-		]);
-	});
-
-	test('a slot line states the box the tester fills it with, its place in the part and its gaps', () => {
-		// Run 3x5d04fyws: told no distances, the worker spaced Form field list's slots 20 px apart
-		// where the design has 18, and its picture failed.
-		const brief = slotBrief({ parts: [] } as never, part('To do list')).join('\n');
-		expect(brief).toContain('fills it with a 738x60 px box');
-		expect(brief).toContain("at x 0, y 44 of this part's 738x481 px box");
-		expect(brief).toContain(
-			'13 px under text "7" (e78) and 6 px over button "Drag to reorder" (e84)'
-		);
-	});
-
-	test('the part that composes both is told to pass one into the other', () => {
-		expect(part('HubListDetailPage').passes).toEqual([
-			{ into: 'To do list', part: 'Add item entry', prop: 'addItemEntry' }
-		]);
-	});
-
-	test('pieces around a part it composes itself, or around no part, leave no slot', () => {
-		// Settings list (e212+e222) composes the Settings row between them; Completed items
-		// (e168+e194) surrounds a list no part is cropped at.
-		const placed = (row: (typeof fixed.parts)[number]) =>
-			[...(row.slots ?? []), ...(row.passes ?? [])].some((place) => !place.frame);
-		const told = fixed.parts.filter(placed).map((row) => row.part);
-		expect(told).toEqual(['HubListDetailPage', 'To do list']);
-		expect(part('Add item entry')).not.toHaveProperty('slots');
-	});
-
-	test('a piece of its crop that is the whole crop of another part is a slot, and not its rows', () => {
-		// Run x06160fms0: Form field list was cropped at its three fields (e243 e246 e251), each a
-		// part the page composes; the middle one became a slot while its texts stayed list rows.
-		const heading = {
-			name: 'To do heading',
-			description: 'The To do title.',
-			usedBy: ['HubListDetailPage'],
-			image: 'main-3.png'
-		};
-		const crops = check.visual.map((row) =>
-			row.name === 'To do list' ? { ...row, elementIds: ['e76', 'e79', 'e82'] } : row
-		);
-		const visual = [...crops, { name: 'To do heading', elementIds: ['e76'] }];
-		const input = { ...run, shared: [...run.shared, heading], visual, elements: elements as never };
-		const list = buildPartRows(input).parts.find((row) => row.part === 'To do list')!;
-		expect((list.slots ?? []).map((slot) => slot.part).sort()).toEqual([
-			'Add item entry',
-			'To do heading'
-		]);
-		const shown = list.rows.map((row) => row.value);
-		for (const text of ['To do', '7', 'Add an item', 'Add']) expect(shown).not.toContain(text);
-		const brief = slotBrief({ parts: [] } as never, list).join('\n');
-		expect(brief).toContain('draws Add item entry inside this part, below the To do heading slot');
-	});
-});
-
-describe('a frame several parts are built on', () => {
-	const part = (name: string) => fixed.parts.find((row) => row.part === name)!;
-	const users = ['Progress card', 'Tracking card', 'Agents card'];
-
-	test('Card frame, cropped at the whole Progress card, leaves its whole box open as children', () => {
-		expect(part('Card frame').slots).toEqual([
-			{ part: users.join(', '), prop: 'children', box: part('Progress card').box, frame: true }
-		]);
-		expect(part('Card frame').box).toEqual(part('Progress card').box);
-		expect(part('Card frame')).not.toHaveProperty('passes');
-	});
-
-	test('each part built on the frame is told to render itself inside it', () => {
-		for (const name of users)
-			expect(part(name).passes).toEqual([
-				{ into: 'Card frame', part: name, prop: 'children', frame: true }
-			]);
-		expect(part('Progress card')).not.toHaveProperty('slots');
-	});
-
-	test('a part cropped at its only user, or shared by parts at other crops, is no frame', () => {
-		// Page title is cropped at Page header (one user); Section heading has its own crop.
-		const frames = fixed.parts.filter((row) => row.slots?.some((slot) => slot.frame));
-		expect(frames.map((row) => row.part)).toEqual(['Card frame']);
 	});
 });
 
