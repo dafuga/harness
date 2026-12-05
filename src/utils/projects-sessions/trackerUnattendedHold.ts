@@ -6,6 +6,9 @@ const nonWorkTitle = /^\s*(?:decision|brainstorm(?:ing)?)(?::|\s+for\b)/i;
 const reminderTitle = /^\s*(?:remind(?:er)?\b|watch:)/i;
 const deployTitle = /\bPROD\s+DEPLOY/i;
 
+export const trackerPlanLaunchHold =
+	'item is a plan; only tasks can launch. Change it to a task before requesting launch.';
+
 /** Personal and family agents, including the Chief of Staff's own list. */
 export function trackerNonWorkAgent(agent: string | null | undefined): boolean {
 	return nonWorkAgent.test((agent ?? '').trim());
