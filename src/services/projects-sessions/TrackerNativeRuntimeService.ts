@@ -57,6 +57,7 @@ export class TrackerNativeRuntimeService {
 	readonly store: TrackerPersistenceService;
 	readonly items: TrackerLocalApiService;
 	readonly notifications?: TrackerNotificationService;
+	readonly notificationSource: TrackerNotificationSourceRepository;
 	readonly webPush?: ReturnType<typeof composeTrackerWebPush>;
 	readonly adapter?: TrackerAdapterPollService;
 	readonly watchdog?: ReturnType<typeof trackerHostWatchdog>;
@@ -79,7 +80,7 @@ export class TrackerNativeRuntimeService {
 		this.hostEffectsHeld = options.hostEffectsHeld === true;
 		const runs = new TrackerRunReadRepository(database, node);
 		this.machines = new TrackerMachineService(store, { now, sampler: options.machineSampler });
-		[this.notifications, this.webPush] = composeOutbound(store, options);
+		[this.notifications, this.webPush, this.notificationSource] = composeOutbound(store, options);
 		const recurring = composeTrackerRecurrence(store, options, this.notifications);
 		this.recurring = recurring?.worker;
 		this.ignoreExpiry = composeTrackerIgnoreExpiry(store, options);
@@ -184,30 +185,30 @@ function validateLinks({
 	if (kinds.size !== links.length) throw new TypeError('Duplicate Tracker spoke link');
 }
 function composeOutbound(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {
-	return [composeNotifications(store, options), composeTrackerWebPush(store, options)] as const;
-}
-
-function composeNotifications(
-	store: TrackerPersistenceService,
-	options: TrackerNativeRuntimeOptions
-) {
 	const notification = configuredTrackerReminderHost(options);
-	if (!notification) return undefined;
-	const { resolveDestination, legacyDestinations, queue, ...delivery } = notification;
+	const { resolveDestination, legacyDestinations, queue, ...delivery } = notification ?? {};
 	const resolve = resolveDestination ?? configuredTrackerDestinations(legacyDestinations ?? {});
 	const now = options.now ?? Date.now;
-	return new TrackerNotificationService({
-		...delivery,
-		role: options.role,
-		now,
-		queue:
-			queue ??
-			new TrackerNotificationQueueRepository(store.database, { resolveDestination: resolve, now }),
-		source: new TrackerNotificationSourceRepository(store, {
-			timeZone: options.timeZone ?? 'Europe/Lisbon',
-			resolveDestination: resolve
-		})
+	const source = new TrackerNotificationSourceRepository(store, {
+		timeZone: options.timeZone ?? 'Europe/Lisbon',
+		resolveDestination: resolve
 	});
+	const service =
+		notification &&
+		new TrackerNotificationService({
+			...delivery,
+			destinations: notification.destinations,
+			role: options.role,
+			now,
+			queue:
+				queue ??
+				new TrackerNotificationQueueRepository(store.database, {
+					resolveDestination: resolve,
+					now
+				}),
+			source
+		});
+	return [service, composeTrackerWebPush(store, options), source] as const;
 }
 
 export {

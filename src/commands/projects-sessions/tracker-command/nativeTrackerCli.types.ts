@@ -25,6 +25,16 @@ export interface NativeTrackerRequest {
 	body?: Readonly<Record<string, unknown>>;
 }
 
+export interface NativeTrackerAgentSummary {
+	name: string;
+	target: string;
+}
+
+export type NativeTrackerAgentResponse =
+	| NativeTrackerAgentSummary
+	| NativeTrackerAgentSummary[]
+	| { ok: true };
+
 /** The parsed command-line words of one `tracker` command, as `parseArgs` returns them. */
 export type NativeTrackerAskValues = Record<string, string | string[] | boolean | undefined>;
 
