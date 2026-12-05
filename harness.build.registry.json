@@ -28,6 +28,21 @@
 			"at": "2026-12-05T08:28:09.728Z"
 		},
 		{
+			"component": "BrokerStatusList",
+			"target": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/BrokerStatusList.svelte"
+			],
+			"owner": "VaultRequestsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "30a230bbf0a7a3a86f1647f10664ca6fbf707fb4",
+			"at": "2026-12-05T08:29:04.483Z",
+			"aliases": [
+				"BrokerList"
+			]
+		},
+		{
 			"component": "BrokerStatusRow",
 			"target": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
 			"files": [
