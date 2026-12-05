@@ -70,6 +70,10 @@ for (const { name, width, height, method } of views) {
 		await expect(field).toHaveAttribute('inputmode', 'numeric');
 		await expect(approve).toBeDisabled();
 		await screenshot(page, directory, `device-access-${name}`);
+		await expect(page).toHaveTitle('Harness · Home');
+		await expect(
+			page.getByRole('heading', { name: 'Home', exact: true, includeHidden: true })
+		).toBeVisible();
 		if (name === 'desktop') {
 			await expect(page.locator('.sidebar-icon').first()).toHaveCSS('width', '16px');
 		} else {

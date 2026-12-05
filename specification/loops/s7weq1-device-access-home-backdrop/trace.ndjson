@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-05T08:11:00.030Z","name":"s7weq1-device-access-home-backdrop","goal":"Prove the mock Device Access dialog opens over the real Hub Home route at desktop and phone width while retaining the existing approval interaction assertions.","template":"bug-fix","templateLineage":["bug-fix"]}
