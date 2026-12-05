@@ -8,7 +8,13 @@ import type { TrackerCosSafetyNotice } from './trackerCosDelivery.types';
 const minute = 60_000;
 const noticeId = 'chief-review-safety';
 const episodeKey = 'chief_review_safety_episode';
-const reviewKinds = new Set(['chief-review', 'alert', 'flag-refused', 'cos-message']);
+const reviewKinds = new Set([
+	'chief-review',
+	'alert',
+	'urgent-alert',
+	'flag-refused',
+	'cos-message'
+]);
 
 const emergencies = [
 	/\bprod(?:uction)?\b[^.;]{0,40}\b(?:is |went )?(?:down|outage)\b|\boutage in prod(?:uction)?\b/i,

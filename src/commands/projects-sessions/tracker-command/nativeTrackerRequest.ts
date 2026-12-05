@@ -176,8 +176,8 @@ function unlaunchAction(path: string, rest: string[], never: boolean): NativeTra
 	return { method: 'POST', path: path + (never ? '/unlaunch-never' : '/unlaunch') };
 }
 
-function textActionBody(command: string, text: string, peer: unknown) {
-	if (command === 'alert') return { text, peer };
+function textActionBody(command: string, text: string, values: Record<string, unknown>) {
+	if (command === 'alert') return { text, peer: values.peer, urgent: values.urgent };
 	return { text };
 }
 
@@ -185,7 +185,7 @@ const textVerbs = new Set(['note', 'progress', 'alert']);
 
 function actionBody(command: string, words: string[], values: Record<string, unknown>) {
 	const text = words.join(' ');
-	if (textVerbs.has(command)) return textActionBody(command, text, values.peer);
+	if (textVerbs.has(command)) return textActionBody(command, text, values);
 	switch (command) {
 		case 'reject':
 			return { reason: text };
