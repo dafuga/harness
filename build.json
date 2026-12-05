@@ -4206,7 +4206,10 @@
           "component": "ConfirmAnswerButton",
           "target": "packages/hub/src/components/shared-primitives/ConfirmAnswerButton.svelte",
           "owner": "HubConfirmAnswerDialog",
-          "state": "build"
+          "state": "build",
+          "branch": "build/integration-4dec",
+          "commit": "5cbf6b24304446c6c982e8e68aec16b574ebfc7f",
+          "published": true
         },
         "stages": [
           {
@@ -4238,7 +4241,8 @@
         "module": "hub.component.shared-primitives-confirm-answer-button",
         "registered": "736448d743bf990e6f1e48541ccf81b4af798e22",
         "scaffold": "atomic",
-        "checkpoint": "86167f39ca31a4336212afeb4ccf89659a486dbc"
+        "checkpoint": "86167f39ca31a4336212afeb4ccf89659a486dbc",
+        "landed": "d39c205ad0bb0a0e92aa782fa0d39cc4ea279474"
       },
       {
         "name": "Decision summary",
@@ -4281,7 +4285,8 @@
         "module": "hub.component.planning-collaboration-hub-confirm-answer-dialog-decision-summary",
         "registered": "736448d743bf990e6f1e48541ccf81b4af798e22",
         "scaffold": "atomic",
-        "checkpoint": "53c9843b26e45e3bd5232a20ab49056892c91211"
+        "checkpoint": "53c9843b26e45e3bd5232a20ab49056892c91211",
+        "landed": "d39c205ad0bb0a0e92aa782fa0d39cc4ea279474"
       },
       {
         "name": "Answer actions",
