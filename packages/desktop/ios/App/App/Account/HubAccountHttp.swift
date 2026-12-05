@@ -28,7 +28,8 @@ enum HubAccountPolicy {
     /// The one owner-only tracker overview: a plain GET with no query and no body. Only this exact
     /// path is admitted, so no alias of it (trailing slash, escape, query text) is.
     private static let overview = "/api/tracker-overview"
-    private static let outgoing = "/api/outgoing-drafts"
+    /// The owner-only routes the page reads and changes, with the largest body the Hub reads for each.
+    private static let ownerBodies = ["/api/outgoing-drafts": 96 * 1024, "/api/hub-lists": 256 * 1024]
     private static let askDesign = "/api/hub-home/design"
 
     /// The project list, the reads, media and evidence of one project, and its comments and
@@ -40,10 +41,10 @@ enum HubAccountPolicy {
             return call.method == "GET" && call.body == nil && call.query.count == 1
                 && matches(call.query["id"] ?? "", #"\A[a-f0-9]{64}\z"#)
         }
-        if call.path == outgoing {
+        if let largest = ownerBodies[call.path] {
             guard call.query.isEmpty else { return false }
             if call.method == "GET" { return call.body == nil }
-            return call.method == "POST" && (1...96 * 1024).contains(call.body?.count ?? 0)
+            return call.method == "POST" && (1...largest).contains(call.body?.count ?? 0)
         }
         let parts = call.path.components(separatedBy: "/")
         guard parts.count == 3 || parts.count == 5, parts[0].isEmpty, parts[1] == "api", parts[2] == "projects",

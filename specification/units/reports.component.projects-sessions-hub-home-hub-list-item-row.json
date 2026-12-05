@@ -1,0 +1,217 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+	"uid": "u_hlrowsvelt",
+	"kind": "component",
+	"title": "HubListItemRow",
+	"responsibility": "Render one list item with status, attribution, editing, reordering, and delete or undo controls.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-a",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-input",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-small",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubListItemRow.svelte"],
+		"symbols": ["HubListItemRow"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubListItemRow.item",
+				"type": "HubListItem",
+				"required": true,
+				"description": "List item displayed in the row, including completion and attribution."
+			},
+			{
+				"name": "HubListItemRow.index",
+				"type": "number",
+				"required": true,
+				"description": "Zero-based position in the active item order."
+			},
+			{
+				"name": "HubListItemRow.totalActive",
+				"type": "number",
+				"required": true,
+				"description": "Number of active items used to disable reordering at the ends."
+			},
+			{
+				"name": "HubListItemRow.pendingDone",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Whether an optimistic tick is waiting for its undo window."
+			},
+			{
+				"name": "HubListItemRow.isDragging",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Whether the user is dragging this row."
+			},
+			{
+				"name": "HubListItemRow.isDropTarget",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Whether the active drag is targeting this row."
+			},
+			{
+				"name": "HubListItemRow.readOnly",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Whether mutation controls must be disabled."
+			},
+			{
+				"name": "HubListItemRow.onToggle",
+				"type": "(itemId: string) => void",
+				"required": true,
+				"description": "Changes completion for this item."
+			},
+			{
+				"name": "HubListItemRow.onUndoTick",
+				"type": "(itemId: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Cancels a pending tick before it is saved."
+			},
+			{
+				"name": "HubListItemRow.onEdit",
+				"type": "(itemId: string, text: string) => void",
+				"required": true,
+				"description": "Saves nonblank edited text for an item."
+			},
+			{
+				"name": "HubListItemRow.onDelete",
+				"type": "(itemId: string) => void",
+				"required": true,
+				"description": "Requests deletion of this item."
+			},
+			{
+				"name": "HubListItemRow.onMoveKeyboard",
+				"type": "(itemId: string, direction: 'up' | 'down') => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Requests a move in the selected direction in the active order."
+			},
+			{
+				"name": "HubListItemRow.onDragStart",
+				"type": "(itemId: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Records the item being dragged."
+			},
+			{
+				"name": "HubListItemRow.onDragOver",
+				"type": "(itemId: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Updates the proposed drop target."
+			},
+			{
+				"name": "HubListItemRow.onDrop",
+				"type": "(itemId: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Commits the dragged item’s new position."
+			},
+			{
+				"name": "HubListItemRow.onDragEnd",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Clears drag state after a drop or cancellation."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubListItemRow",
+				"type": "markup",
+				"description": "Render one list item with status, attribution, editing, reordering, and delete or undo controls."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-small",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-list-item-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubListItemRow.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubListItemRow.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

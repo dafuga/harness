@@ -1,0 +1,263 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.module.projects-sessions-hub-lists-mock-store",
+	"uid": "u_hl52mockst",
+	"kind": "module",
+	"title": "HubListsMockStore",
+	"responsibility": "Serve deterministic owner-specific Lists snapshots and mutations in memory for mock sessions.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/lib/projects-sessions/HubListsMockStore.ts"],
+		"symbols": [
+			"HubListsMockStore",
+			"HubListsMockStore.constructor",
+			"HubListsMockStore.read",
+			"HubListsMockStore.mutate",
+			"HubListsMockStore.triggerFakeAgentAdd"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubListsMockStore.constructor.options",
+				"type": "HubListsMockStoreOptions",
+				"required": false,
+				"default": {},
+				"description": "Optional owner identifier, fixed clock time, and mock log callback."
+			},
+			{
+				"name": "HubListsMockStore.read.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "Owner identifier that selects one isolated snapshot."
+			},
+			{
+				"name": "HubListsMockStore.mutate.ownerId",
+				"type": "string",
+				"required": true,
+				"description": "Owner identifier that selects one isolated snapshot."
+			},
+			{
+				"name": "HubListsMockStore.mutate.action",
+				"type": "HubListAction",
+				"required": true,
+				"description": "One Lists operation to apply to the current snapshot."
+			},
+			{
+				"name": "HubListsMockStore.mutate.expectedRevision",
+				"type": "number",
+				"required": false,
+				"description": "Caller’s last observed snapshot revision, when it requests conflict detection."
+			},
+			{
+				"name": "HubListsMockStore.triggerFakeAgentAdd.listId",
+				"type": "string",
+				"required": false,
+				"default": "groceries",
+				"description": "Identifier of the list receiving the simulated agent update."
+			},
+			{
+				"name": "HubListsMockStore.triggerFakeAgentAdd.agentId",
+				"type": "string",
+				"required": false,
+				"default": "family",
+				"description": "Identifier of the agent whose attribution or permissions are being applied."
+			},
+			{
+				"name": "HubListsMockStore.triggerFakeAgentAdd.agentName",
+				"type": "string",
+				"required": false,
+				"default": "Family",
+				"description": "Display name for the simulated agent’s changes."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubListsMockStore.read",
+				"type": "Promise<HubListsSnapshot>",
+				"description": "The owner’s current mock Lists snapshot."
+			},
+			{
+				"name": "HubListsMockStore.mutate",
+				"type": "Promise<HubListsSnapshot>",
+				"description": "The updated mock snapshot after applying the authorized action."
+			},
+			{
+				"name": "HubListsMockStore.triggerFakeAgentAdd",
+				"type": "Promise<HubListsSnapshot>",
+				"description": "The mock snapshot after inserting an attributed agent item and receipt."
+			}
+		],
+		"errors": [
+			{
+				"name": "HubListsStoreError",
+				"type": "thrown",
+				"description": "Lists operation rejected for a revision conflict, invalid action, missing list, permission failure, or unavailable storage."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "HubListsMockStore.read",
+				"inputs": [
+					{
+						"name": "HubListsMockStore.read.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "Owner identifier that selects one isolated snapshot."
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubListsMockStore.read",
+						"type": "Promise<HubListsSnapshot>",
+						"description": "The owner’s current mock Lists snapshot."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "HubListsMockStore.mutate",
+				"inputs": [
+					{
+						"name": "HubListsMockStore.mutate.ownerId",
+						"type": "string",
+						"required": true,
+						"description": "Owner identifier that selects one isolated snapshot."
+					},
+					{
+						"name": "HubListsMockStore.mutate.action",
+						"type": "HubListAction",
+						"required": true,
+						"description": "One Lists operation to apply to the current snapshot."
+					},
+					{
+						"name": "HubListsMockStore.mutate.expectedRevision",
+						"type": "number",
+						"required": false,
+						"description": "Caller’s last observed snapshot revision, when it requests conflict detection."
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubListsMockStore.mutate",
+						"type": "Promise<HubListsSnapshot>",
+						"description": "The updated mock snapshot after applying the authorized action."
+					}
+				],
+				"errors": [
+					{
+						"name": "HubListsStoreError",
+						"type": "thrown",
+						"description": "Lists operation rejected for a revision conflict, invalid action, missing list, permission failure, or unavailable storage."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "HubListsMockStore.triggerFakeAgentAdd",
+				"inputs": [
+					{
+						"name": "HubListsMockStore.triggerFakeAgentAdd.listId",
+						"type": "string",
+						"required": false,
+						"default": "groceries",
+						"description": "Identifier of the list receiving the simulated agent update."
+					},
+					{
+						"name": "HubListsMockStore.triggerFakeAgentAdd.agentId",
+						"type": "string",
+						"required": false,
+						"default": "family",
+						"description": "Identifier of the agent whose attribution or permissions are being applied."
+					},
+					{
+						"name": "HubListsMockStore.triggerFakeAgentAdd.agentName",
+						"type": "string",
+						"required": false,
+						"default": "Family",
+						"description": "Display name for the simulated agent’s changes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubListsMockStore.triggerFakeAgentAdd",
+						"type": "Promise<HubListsSnapshot>",
+						"description": "The mock snapshot after inserting an attributed agent item and receipt."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "HubListsMockStore.constructor",
+				"inputs": [
+					{
+						"name": "HubListsMockStore.constructor.options",
+						"type": "HubListsMockStoreOptions",
+						"required": false,
+						"default": {},
+						"description": "Optional owner identifier, fixed clock time, and mock log callback."
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubListsMockStore.constructor",
+						"type": "unknown",
+						"description": "In-memory store initialized for one owner with deterministic fixture data."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.module.projects-sessions-hub-lists-store-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.projects-sessions-hub-lists-store-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.projects-sessions-lists-mock-fixtures",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists-reducer",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/lib/projects-sessions/HubListsMockStore.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/lib/projects-sessions/HubListsMockStore.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

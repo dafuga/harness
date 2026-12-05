@@ -1,0 +1,126 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.module.projects-sessions-hub-lists-store-error",
+	"uid": "u_hl52storer",
+	"kind": "module",
+	"title": "HubListsStoreError",
+	"responsibility": "Translate domain permission and lookup errors into the error kinds used by the Lists HTTP boundary.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/lib/projects-sessions/HubListsStoreError.ts"],
+		"symbols": ["HubListsStoreError", "HubListsStoreError.constructor", "toHubListsStoreError"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubListsStoreError.constructor.kind",
+				"type": "HubListsStoreErrorKind",
+				"required": true,
+				"description": "Store error category used to choose the HTTP status."
+			},
+			{
+				"name": "HubListsStoreError.constructor.message",
+				"type": "string",
+				"required": true,
+				"description": "Human-readable reason for the refused operation."
+			},
+			{
+				"name": "toHubListsStoreError.cause",
+				"type": "unknown",
+				"required": true,
+				"description": "Thrown reducer value to normalize when it identifies a Lists permission failure.",
+				"unknownReason": "JavaScript may throw values of any type. The mapper narrows known domain failures with instanceof and returns every other value unchanged."
+			}
+		],
+		"outputs": [
+			{
+				"name": "toHubListsStoreError",
+				"type": "unknown",
+				"description": "A normalized Lists store error for domain permission failures, or the original thrown value."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "toHubListsStoreError",
+				"inputs": [
+					{
+						"name": "toHubListsStoreError.cause",
+						"type": "unknown",
+						"required": true,
+						"description": "Thrown reducer value to normalize when it identifies a Lists permission failure.",
+						"unknownReason": "JavaScript may throw values of any type. The mapper narrows known domain failures with instanceof and returns every other value unchanged."
+					}
+				],
+				"outputs": [
+					{
+						"name": "toHubListsStoreError",
+						"type": "unknown",
+						"description": "A normalized Lists store error for domain permission failures, or the original thrown value."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": [
+			{
+				"name": "HubListsStoreError.constructor",
+				"inputs": [
+					{
+						"name": "HubListsStoreError.constructor.kind",
+						"type": "HubListsStoreErrorKind",
+						"required": true,
+						"description": "Store error category used to choose the HTTP status."
+					},
+					{
+						"name": "HubListsStoreError.constructor.message",
+						"type": "string",
+						"required": true,
+						"description": "Human-readable reason for the refused operation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubListsStoreError.constructor",
+						"type": "unknown",
+						"description": "Store error with a typed category and descriptive message."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.module.projects-sessions-hub-lists-store-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-list-permission-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/lib/projects-sessions/HubListsStoreError.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/lib/projects-sessions/HubListsStoreError.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

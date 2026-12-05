@@ -1,5 +1,10 @@
 // @harness-uid u_ksys4ssrwt
 import type {
+	AccountNativeCall,
+	AccountNativeReply
+} from '../../../models/development-tooling/Environment.types';
+import { json, plain } from './capacitor-account-adapter/capacitorAccountCodec';
+import type {
 	Key,
 	Input,
 	CapacitorProjectsServiceConfig,
@@ -35,6 +40,18 @@ function cancelledRun(key: Key, input?: Input): string | undefined {
 
 function both(...releases: Array<(() => void) | undefined>): () => void {
 	return () => releases.forEach((release) => release?.());
+}
+
+/** One owner-only Hub route, read with a GET and changed with a POST of the whole body. */
+export function ownerRoute(
+	send: (call: AccountNativeCall) => Promise<AccountNativeReply>,
+	path: string
+) {
+	return {
+		read: async <T>() => json<T>(await send({ method: 'GET', path })),
+		write: async <T>(body: unknown) =>
+			json<T>(await send({ method: 'POST', path, body: plain(body) }))
+	};
 }
 
 /**
@@ -111,7 +128,8 @@ export class CapacitorProjectsService {
 		return {
 			...Object.fromEntries(optional.map((key) => [key, descriptor(key)])),
 			projectOverview: { enumerable: true, get: () => this.config.cloud.projectOverview },
-			homeAskDesign: { enumerable: true, get: () => this.config.cloud.homeAskDesign }
+			homeAskDesign: { enumerable: true, get: () => this.config.cloud.homeAskDesign },
+			homeLists: { enumerable: true, get: () => this.config.cloud.homeLists }
 		};
 	}
 

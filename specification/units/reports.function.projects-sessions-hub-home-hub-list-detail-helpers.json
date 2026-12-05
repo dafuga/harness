@@ -1,0 +1,733 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-list-detail-helpers",
+	"uid": "u_bgsq3nhqzc",
+	"kind": "function",
+	"title": "hubListDetailHelpers",
+	"responsibility": "Project list detail state and drive its item completion delay, undo toast, ordering, and agent controls.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubListDetailHelpers.ts"
+		],
+		"symbols": [
+			"TICK_DELAY_MS",
+			"UNDO_TOAST_MS",
+			"DONE_PREVIEW_COUNT",
+			"HubListDetailPageProps",
+			"activeItems",
+			"doneItems",
+			"visibleDoneItems",
+			"hiddenDoneCount",
+			"deleteNeedsConfirm",
+			"moveTarget",
+			"dropTarget",
+			"itemsFromAddText",
+			"formatDueLine",
+			"areaLabel",
+			"agentInitials",
+			"allowedAgents",
+			"availableAgents",
+			"nextAgentIds",
+			"HubListToast",
+			"createTickQueue",
+			"createToastTimer"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "activeItems.items",
+				"type": "readonly HubListItem[]",
+				"required": true,
+				"description": "List items in their current order."
+			},
+			{
+				"name": "doneItems.items",
+				"type": "readonly HubListItem[]",
+				"required": true,
+				"description": "List items in their current order."
+			},
+			{
+				"name": "visibleDoneItems.done",
+				"type": "readonly HubListItem[]",
+				"required": true,
+				"description": "Completed items in their displayed order."
+			},
+			{
+				"name": "visibleDoneItems.expanded",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether the owner expanded the Done preview."
+			},
+			{
+				"name": "hiddenDoneCount.done",
+				"type": "readonly HubListItem[]",
+				"required": true,
+				"description": "Completed items in their displayed order."
+			},
+			{
+				"name": "hiddenDoneCount.expanded",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether the owner expanded the Done preview."
+			},
+			{
+				"name": "deleteNeedsConfirm.items",
+				"type": "readonly HubListItem[]",
+				"required": true,
+				"description": "List items in their current order."
+			},
+			{
+				"name": "moveTarget.items",
+				"type": "readonly HubListItem[]",
+				"required": true,
+				"description": "List items in their current order."
+			},
+			{
+				"name": "moveTarget.itemId",
+				"type": "string",
+				"required": true,
+				"description": "Identifier of the item being moved."
+			},
+			{
+				"name": "moveTarget.direction",
+				"type": "'up' | 'down'",
+				"required": true,
+				"description": "One position up or down in the active order."
+			},
+			{
+				"name": "dropTarget.items",
+				"type": "readonly HubListItem[]",
+				"required": true,
+				"description": "List items in their current order."
+			},
+			{
+				"name": "dropTarget.fromId",
+				"type": "string | null",
+				"required": true,
+				"description": "Identifier of the dragged item, if dragging is active."
+			},
+			{
+				"name": "dropTarget.overId",
+				"type": "string",
+				"required": true,
+				"description": "Identifier of the target row, if a row is under the pointer."
+			},
+			{
+				"name": "itemsFromAddText.raw",
+				"type": "string",
+				"required": true,
+				"description": "Raw multiline content from the list item input."
+			},
+			{
+				"name": "formatDueLine.iso",
+				"type": "string | null | undefined",
+				"required": true,
+				"description": "ISO date or time value, if one is available."
+			},
+			{
+				"name": "areaLabel.area",
+				"type": "HubListArea",
+				"required": true,
+				"description": "Work or Personal classification of the list."
+			},
+			{
+				"name": "agentInitials.name",
+				"type": "string",
+				"required": true,
+				"description": "Display name from which to derive agent initials."
+			},
+			{
+				"name": "allowedAgents.agents",
+				"type": "readonly HubListAgentOption[]",
+				"required": true,
+				"description": "Agents available to be assigned given the selected list scope."
+			},
+			{
+				"name": "allowedAgents.allowedIds",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "Current agent identifiers allowed on the list."
+			},
+			{
+				"name": "availableAgents.agents",
+				"type": "readonly HubListAgentOption[]",
+				"required": true,
+				"description": "Agents available to be assigned given the selected list scope."
+			},
+			{
+				"name": "availableAgents.allowedIds",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "Current agent identifiers allowed on the list."
+			},
+			{
+				"name": "nextAgentIds.allowedIds",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "Current agent identifiers allowed on the list."
+			},
+			{
+				"name": "nextAgentIds.agentId",
+				"type": "string",
+				"required": true,
+				"description": "Agent whose access is being toggled."
+			},
+			{
+				"name": "nextAgentIds.allow",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether to add the agent or remove the agent."
+			},
+			{
+				"name": "createTickQueue.settle",
+				"type": "(itemId: string) => void",
+				"required": true,
+				"description": "Persists a tick after its undo window expires."
+			},
+			{
+				"name": "createTickQueue.onChange",
+				"type": "(pendingIds: string[]) => void",
+				"required": true,
+				"description": "Notifies the view which item identifiers are still waiting."
+			},
+			{
+				"name": "createToastTimer.onChange",
+				"type": "(toast: HubListToast | null) => void",
+				"required": true,
+				"description": "Receives the current undo toast or null when it clears."
+			},
+			{
+				"name": "createToastTimer.ms",
+				"type": "number",
+				"required": true,
+				"description": "Time in milliseconds before the undo toast clears."
+			}
+		],
+		"outputs": [
+			{
+				"name": "TICK_DELAY_MS",
+				"type": "unknown",
+				"description": "Milliseconds before a pending tick moves to Done."
+			},
+			{
+				"name": "UNDO_TOAST_MS",
+				"type": "unknown",
+				"description": "Milliseconds an undo toast remains available by default."
+			},
+			{
+				"name": "DONE_PREVIEW_COUNT",
+				"type": "unknown",
+				"description": "Number of completed items displayed before expanding Done."
+			},
+			{
+				"name": "activeItems",
+				"type": "HubListItem[]",
+				"description": "Uncompleted items in their stored order."
+			},
+			{
+				"name": "doneItems",
+				"type": "HubListItem[]",
+				"description": "Completed items in their displayed order."
+			},
+			{
+				"name": "visibleDoneItems",
+				"type": "HubListItem[]",
+				"description": "The full Done list when expanded or the most recent preview rows."
+			},
+			{
+				"name": "hiddenDoneCount",
+				"type": "number",
+				"description": "Number of completed rows omitted from the collapsed Done preview."
+			},
+			{
+				"name": "deleteNeedsConfirm",
+				"type": "boolean",
+				"description": "Whether an unfinished item requires a confirmation before deleting the list."
+			},
+			{
+				"name": "moveTarget",
+				"type": "number | null",
+				"description": "Destination index for a keyboard move, or null if the move is unavailable."
+			},
+			{
+				"name": "dropTarget",
+				"type": "number | null",
+				"description": "Destination index for a drag, or null if the drop changes nothing."
+			},
+			{
+				"name": "itemsFromAddText",
+				"type": "string[]",
+				"description": "Nonblank item text lines in entry order."
+			},
+			{
+				"name": "formatDueLine",
+				"type": "string",
+				"description": "Due date and time in Lisbon, or None when unset."
+			},
+			{
+				"name": "areaLabel",
+				"type": "string",
+				"description": "Work or Personal label used in the list subtitle."
+			},
+			{
+				"name": "agentInitials",
+				"type": "string",
+				"description": "Up to two initials for an agent badge."
+			},
+			{
+				"name": "allowedAgents",
+				"type": "HubListAgentOption[]",
+				"description": "Available agent records already assigned to the list."
+			},
+			{
+				"name": "availableAgents",
+				"type": "HubListAgentOption[]",
+				"description": "Eligible agent records not yet assigned to the list."
+			},
+			{
+				"name": "nextAgentIds",
+				"type": "string[]",
+				"description": "Updated set of allowed agent identifiers after the requested toggle."
+			},
+			{
+				"name": "createTickQueue",
+				"type": "unknown",
+				"description": "Controls to delay, undo, or clear pending item ticks."
+			},
+			{
+				"name": "createToastTimer",
+				"type": "unknown",
+				"description": "Controls to show, undo, or clear one timed toast."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "activeItems",
+				"inputs": [
+					{
+						"name": "activeItems.items",
+						"type": "readonly HubListItem[]",
+						"required": true,
+						"description": "List items in their current order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "activeItems",
+						"type": "HubListItem[]",
+						"description": "Uncompleted items in their stored order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "doneItems",
+				"inputs": [
+					{
+						"name": "doneItems.items",
+						"type": "readonly HubListItem[]",
+						"required": true,
+						"description": "List items in their current order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "doneItems",
+						"type": "HubListItem[]",
+						"description": "Completed items in their displayed order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "visibleDoneItems",
+				"inputs": [
+					{
+						"name": "visibleDoneItems.done",
+						"type": "readonly HubListItem[]",
+						"required": true,
+						"description": "Completed items in their displayed order."
+					},
+					{
+						"name": "visibleDoneItems.expanded",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether the owner expanded the Done preview."
+					}
+				],
+				"outputs": [
+					{
+						"name": "visibleDoneItems",
+						"type": "HubListItem[]",
+						"description": "The full Done list when expanded or the most recent preview rows."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hiddenDoneCount",
+				"inputs": [
+					{
+						"name": "hiddenDoneCount.done",
+						"type": "readonly HubListItem[]",
+						"required": true,
+						"description": "Completed items in their displayed order."
+					},
+					{
+						"name": "hiddenDoneCount.expanded",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether the owner expanded the Done preview."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hiddenDoneCount",
+						"type": "number",
+						"description": "Number of completed rows omitted from the collapsed Done preview."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "deleteNeedsConfirm",
+				"inputs": [
+					{
+						"name": "deleteNeedsConfirm.items",
+						"type": "readonly HubListItem[]",
+						"required": true,
+						"description": "List items in their current order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "deleteNeedsConfirm",
+						"type": "boolean",
+						"description": "Whether an unfinished item requires a confirmation before deleting the list."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "moveTarget",
+				"inputs": [
+					{
+						"name": "moveTarget.items",
+						"type": "readonly HubListItem[]",
+						"required": true,
+						"description": "List items in their current order."
+					},
+					{
+						"name": "moveTarget.itemId",
+						"type": "string",
+						"required": true,
+						"description": "Identifier of the item being moved."
+					},
+					{
+						"name": "moveTarget.direction",
+						"type": "'up' | 'down'",
+						"required": true,
+						"description": "One position up or down in the active order."
+					}
+				],
+				"outputs": [
+					{
+						"name": "moveTarget",
+						"type": "number | null",
+						"description": "Destination index for a keyboard move, or null if the move is unavailable."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "dropTarget",
+				"inputs": [
+					{
+						"name": "dropTarget.items",
+						"type": "readonly HubListItem[]",
+						"required": true,
+						"description": "List items in their current order."
+					},
+					{
+						"name": "dropTarget.fromId",
+						"type": "string | null",
+						"required": true,
+						"description": "Identifier of the dragged item, if dragging is active."
+					},
+					{
+						"name": "dropTarget.overId",
+						"type": "string",
+						"required": true,
+						"description": "Identifier of the target row, if a row is under the pointer."
+					}
+				],
+				"outputs": [
+					{
+						"name": "dropTarget",
+						"type": "number | null",
+						"description": "Destination index for a drag, or null if the drop changes nothing."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "itemsFromAddText",
+				"inputs": [
+					{
+						"name": "itemsFromAddText.raw",
+						"type": "string",
+						"required": true,
+						"description": "Raw multiline content from the list item input."
+					}
+				],
+				"outputs": [
+					{
+						"name": "itemsFromAddText",
+						"type": "string[]",
+						"description": "Nonblank item text lines in entry order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatDueLine",
+				"inputs": [
+					{
+						"name": "formatDueLine.iso",
+						"type": "string | null | undefined",
+						"required": true,
+						"description": "ISO date or time value, if one is available."
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatDueLine",
+						"type": "string",
+						"description": "Due date and time in Lisbon, or None when unset."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "areaLabel",
+				"inputs": [
+					{
+						"name": "areaLabel.area",
+						"type": "HubListArea",
+						"required": true,
+						"description": "Work or Personal classification of the list."
+					}
+				],
+				"outputs": [
+					{
+						"name": "areaLabel",
+						"type": "string",
+						"description": "Work or Personal label used in the list subtitle."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "agentInitials",
+				"inputs": [
+					{
+						"name": "agentInitials.name",
+						"type": "string",
+						"required": true,
+						"description": "Display name from which to derive agent initials."
+					}
+				],
+				"outputs": [
+					{
+						"name": "agentInitials",
+						"type": "string",
+						"description": "Up to two initials for an agent badge."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "allowedAgents",
+				"inputs": [
+					{
+						"name": "allowedAgents.agents",
+						"type": "readonly HubListAgentOption[]",
+						"required": true,
+						"description": "Agents available to be assigned given the selected list scope."
+					},
+					{
+						"name": "allowedAgents.allowedIds",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "Current agent identifiers allowed on the list."
+					}
+				],
+				"outputs": [
+					{
+						"name": "allowedAgents",
+						"type": "HubListAgentOption[]",
+						"description": "Available agent records already assigned to the list."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "availableAgents",
+				"inputs": [
+					{
+						"name": "availableAgents.agents",
+						"type": "readonly HubListAgentOption[]",
+						"required": true,
+						"description": "Agents available to be assigned given the selected list scope."
+					},
+					{
+						"name": "availableAgents.allowedIds",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "Current agent identifiers allowed on the list."
+					}
+				],
+				"outputs": [
+					{
+						"name": "availableAgents",
+						"type": "HubListAgentOption[]",
+						"description": "Eligible agent records not yet assigned to the list."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nextAgentIds",
+				"inputs": [
+					{
+						"name": "nextAgentIds.allowedIds",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "Current agent identifiers allowed on the list."
+					},
+					{
+						"name": "nextAgentIds.agentId",
+						"type": "string",
+						"required": true,
+						"description": "Agent whose access is being toggled."
+					},
+					{
+						"name": "nextAgentIds.allow",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether to add the agent or remove the agent."
+					}
+				],
+				"outputs": [
+					{
+						"name": "nextAgentIds",
+						"type": "string[]",
+						"description": "Updated set of allowed agent identifiers after the requested toggle."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "createTickQueue",
+				"inputs": [
+					{
+						"name": "createTickQueue.settle",
+						"type": "(itemId: string) => void",
+						"required": true,
+						"description": "Persists a tick after its undo window expires."
+					},
+					{
+						"name": "createTickQueue.onChange",
+						"type": "(pendingIds: string[]) => void",
+						"required": true,
+						"description": "Notifies the view which item identifiers are still waiting."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createTickQueue",
+						"type": "unknown",
+						"description": "Controls to delay, undo, or clear pending item ticks."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "createToastTimer",
+				"inputs": [
+					{
+						"name": "createToastTimer.onChange",
+						"type": "(toast: HubListToast | null) => void",
+						"required": true,
+						"description": "Receives the current undo toast or null when it clears."
+					},
+					{
+						"name": "createToastTimer.ms",
+						"type": "number",
+						"required": true,
+						"description": "Time in milliseconds before the undo toast clears."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createToastTimer",
+						"type": "unknown",
+						"description": "Controls to show, undo, or clear one timed toast."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-calendar-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubListDetailHelpers.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubListDetailHelpers.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

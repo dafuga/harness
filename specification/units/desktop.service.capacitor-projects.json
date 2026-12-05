@@ -13,6 +13,7 @@
 			"packages/desktop/src/lib/verification-evidence/select-environment/CapacitorProjectsService.types.ts"
 		],
 		"symbols": [
+			"ownerRoute",
 			"CapacitorProjectsService",
 			"CapacitorProjectsService.constructor",
 			"CapacitorProjectsService.connect",
@@ -26,6 +27,18 @@
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "ownerRoute.send",
+				"type": "(call: AccountNativeCall) => Promise<AccountNativeReply>",
+				"required": true,
+				"description": "Native bridge dispatcher that performs authenticated owner-route calls."
+			},
+			{
+				"name": "ownerRoute.path",
+				"type": "string",
+				"required": true,
+				"description": "Hub route for this owner-only read and write pair."
+			},
 			{
 				"name": "CapacitorProjectsService.constructor.config",
 				"type": "CapacitorProjectsServiceConfig",
@@ -57,6 +70,32 @@
 		],
 		"errorStatus": "declared",
 		"operations": [
+			{
+				"name": "ownerRoute",
+				"inputs": [
+					{
+						"name": "ownerRoute.send",
+						"type": "(call: AccountNativeCall) => Promise<AccountNativeReply>",
+						"required": true,
+						"description": "Native bridge dispatcher that performs authenticated owner-route calls."
+					},
+					{
+						"name": "ownerRoute.path",
+						"type": "string",
+						"required": true,
+						"description": "Hub route for this owner-only read and write pair."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownerRoute",
+						"type": "{ read<T>(): Promise<T>; write<T>(body: unknown): Promise<T> }",
+						"description": "Read and write methods that return decoded JSON or reject on a refused call."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
 			{
 				"name": "CapacitorProjectsService.connect",
 				"inputs": [],
@@ -96,7 +135,17 @@
 	},
 	"dependencies": [
 		{
+			"unit": "desktop.adapter.capacitor-account",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "desktop.model.desktop-bridge-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.model.environment-types",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -1,0 +1,295 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-list-item-row",
+	"uid": "u_hlrowtypes",
+	"kind": "function",
+	"title": "hubListItemRow",
+	"responsibility": "Derive item attribution and translate row keyboard, editing, and swipe inputs into actions.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubListItemRow.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/hubListItemRow.types.ts"
+		],
+		"symbols": [
+			"SWIPE_REVEAL_PX",
+			"ROW_ICON_PATHS",
+			"RowKeyAction",
+			"formatClock",
+			"attributionLabel",
+			"rowKeyAction",
+			"swipeReveals",
+			"editedText",
+			"nextSwipeOpen",
+			"HubListItemRowProps"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "formatClock.iso",
+				"type": "string | null | undefined",
+				"required": true,
+				"description": "ISO date or time value, if one is available."
+			},
+			{
+				"name": "attributionLabel.item",
+				"type": "HubListItem",
+				"required": true,
+				"description": "List item displayed in the row, including completion and attribution."
+			},
+			{
+				"name": "rowKeyAction.key",
+				"type": "string",
+				"required": true,
+				"description": "Keyboard event key from the focused list row."
+			},
+			{
+				"name": "rowKeyAction.altKey",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether Alt was held to reorder with arrow keys."
+			},
+			{
+				"name": "swipeReveals.deltaX",
+				"type": "number",
+				"required": true,
+				"description": "Horizontal travel in pixels, negative for a leftward swipe."
+			},
+			{
+				"name": "editedText.draft",
+				"type": "string",
+				"required": true,
+				"description": "Text entered in the item editor."
+			},
+			{
+				"name": "editedText.original",
+				"type": "string",
+				"required": true,
+				"description": "Previously saved item text."
+			},
+			{
+				"name": "nextSwipeOpen.open",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether the row delete action was already revealed."
+			},
+			{
+				"name": "nextSwipeOpen.deltaX",
+				"type": "number",
+				"required": true,
+				"description": "Horizontal travel in pixels, negative for a leftward swipe."
+			}
+		],
+		"outputs": [
+			{
+				"name": "SWIPE_REVEAL_PX",
+				"type": "unknown",
+				"description": "Minimum leftward swipe length in pixels to reveal Delete."
+			},
+			{
+				"name": "ROW_ICON_PATHS",
+				"type": "unknown",
+				"description": "SVG path data for item grip, check, and delete glyphs."
+			},
+			{
+				"name": "formatClock",
+				"type": "string",
+				"description": "Lisbon HH:MM clock label, or an empty string when the time is invalid."
+			},
+			{
+				"name": "attributionLabel",
+				"type": "string | null",
+				"description": "Agent or member activity label, or null for unattributed owner changes."
+			},
+			{
+				"name": "rowKeyAction",
+				"type": "RowKeyAction | null",
+				"description": "Reorder, edit, or delete action for a supported key, or null."
+			},
+			{
+				"name": "swipeReveals",
+				"type": "boolean",
+				"description": "Whether horizontal travel is sufficient to reveal Delete."
+			},
+			{
+				"name": "editedText",
+				"type": "string | null",
+				"description": "Trimmed changed text, or null when blank or unchanged."
+			},
+			{
+				"name": "nextSwipeOpen",
+				"type": "boolean",
+				"description": "Whether the row should reveal Delete after the swipe ends."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "formatClock",
+				"inputs": [
+					{
+						"name": "formatClock.iso",
+						"type": "string | null | undefined",
+						"required": true,
+						"description": "ISO date or time value, if one is available."
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatClock",
+						"type": "string",
+						"description": "Lisbon HH:MM clock label, or an empty string when the time is invalid."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "attributionLabel",
+				"inputs": [
+					{
+						"name": "attributionLabel.item",
+						"type": "HubListItem",
+						"required": true,
+						"description": "List item displayed in the row, including completion and attribution."
+					}
+				],
+				"outputs": [
+					{
+						"name": "attributionLabel",
+						"type": "string | null",
+						"description": "Agent or member activity label, or null for unattributed owner changes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "rowKeyAction",
+				"inputs": [
+					{
+						"name": "rowKeyAction.key",
+						"type": "string",
+						"required": true,
+						"description": "Keyboard event key from the focused list row."
+					},
+					{
+						"name": "rowKeyAction.altKey",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether Alt was held to reorder with arrow keys."
+					}
+				],
+				"outputs": [
+					{
+						"name": "rowKeyAction",
+						"type": "RowKeyAction | null",
+						"description": "Reorder, edit, or delete action for a supported key, or null."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "swipeReveals",
+				"inputs": [
+					{
+						"name": "swipeReveals.deltaX",
+						"type": "number",
+						"required": true,
+						"description": "Horizontal travel in pixels, negative for a leftward swipe."
+					}
+				],
+				"outputs": [
+					{
+						"name": "swipeReveals",
+						"type": "boolean",
+						"description": "Whether horizontal travel is sufficient to reveal Delete."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "editedText",
+				"inputs": [
+					{
+						"name": "editedText.draft",
+						"type": "string",
+						"required": true,
+						"description": "Text entered in the item editor."
+					},
+					{
+						"name": "editedText.original",
+						"type": "string",
+						"required": true,
+						"description": "Previously saved item text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "editedText",
+						"type": "string | null",
+						"description": "Trimmed changed text, or null when blank or unchanged."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nextSwipeOpen",
+				"inputs": [
+					{
+						"name": "nextSwipeOpen.open",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether the row delete action was already revealed."
+					},
+					{
+						"name": "nextSwipeOpen.deltaX",
+						"type": "number",
+						"required": true,
+						"description": "Horizontal travel in pixels, negative for a leftward swipe."
+					}
+				],
+				"outputs": [
+					{
+						"name": "nextSwipeOpen",
+						"type": "boolean",
+						"description": "Whether the row should reveal Delete after the swipe ends."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubListItemRow.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubListItemRow.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

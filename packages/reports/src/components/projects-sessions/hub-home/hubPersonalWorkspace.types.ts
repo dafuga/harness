@@ -1,6 +1,10 @@
 // @harness-uid u_qw7hofbasq
 import type { Snippet } from 'svelte';
 import type { HomeChatReceipt } from '../../../lib/projects-sessions/hub-home/hubHome.types';
+import type {
+	HubListsActions,
+	HubListsSnapshot
+} from '$reports/lib/projects-sessions/hub-home/hubLists.types';
 import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 import type { HubPageId } from './hubPagesShell.types';
 import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
@@ -98,6 +102,19 @@ export interface PersonalWorkspaceSnapshot {
 	messages?: PersonalChatMessage[];
 }
 
+/** The Lists store a host hands to the workspace; both the Hub and native clients satisfy it. */
+export interface PersonalWorkspaceLists {
+	readonly snapshot: HubListsSnapshot | null;
+	readonly offline: boolean;
+	readonly error: string | null;
+	actions: HubListsActions;
+}
+
+/** A Lists request read from a chat message. */
+export type ListChatCommand =
+	| { kind: 'add'; listId: string; texts: string[] }
+	| { kind: 'start'; name: string };
+
 export interface PersonalWorkspaceActions {
 	setScope: (scope: HubScope) => Promise<void>;
 	createAgent: (input: CreatePersonalAgentInput) => Promise<void>;
@@ -121,6 +138,7 @@ export interface PairedReplyItem {
 export interface PersonalWorkspaceProps {
 	view: HomeView;
 	personal?: PersonalWorkspaceSnapshot | null;
+	lists?: PersonalWorkspaceLists | null;
 	actions: PersonalWorkspaceActions;
 	open: OpenHomeSection;
 	send: SendHomeChat;

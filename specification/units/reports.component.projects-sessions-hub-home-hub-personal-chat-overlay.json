@@ -11,6 +11,7 @@
 		"level": "organism",
 		"uses": [
 			"reports.component.projects-sessions-hub-home-hub-chess-board",
+			"reports.component.projects-sessions-hub-home-hub-list-chat-receipt-card",
 			"reports.component.projects-sessions-hub-home-hub-send-card",
 			"reports.component.shared-primitives-atoms-html-aside",
 			"reports.component.shared-primitives-atoms-html-button",
@@ -28,7 +29,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubPersonalChatOverlay.svelte"
 		],
-		"symbols": ["HubPersonalChatOverlay"]
+		"symbols": ["HubPersonalChatOverlay", "parseListChatCommand", "runListChatCommand"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -82,6 +83,20 @@
 				"type": "Pick<HomeOutgoingActions, 'send' | 'discard' | 'edit'>",
 				"required": true,
 				"description": "Handlers for sending, discarding, and editing outgoing drafts within the chat thread."
+			},
+			{
+				"name": "HubPersonalChatOverlay.lists",
+				"type": "PersonalWorkspaceLists | null",
+				"required": false,
+				"default": null,
+				"description": "Optional Lists store handle used to render agent list receipts and run mock-mode chat list commands."
+			},
+			{
+				"name": "HubPersonalChatOverlay.onOpenList",
+				"type": "(listId: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional callback invoked when the user opens a list from a chat receipt card."
 			}
 		],
 		"outputs": [
@@ -93,12 +108,74 @@
 		],
 		"errors": [],
 		"errorStatus": "none-found",
-		"operations": [],
+		"operations": [
+			{
+				"name": "parseListChatCommand",
+				"inputs": [
+					{
+						"name": "parseListChatCommand.text",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "parseListChatCommand.snapshot",
+						"type": "HubListsSnapshot",
+						"required": true
+					},
+					{
+						"name": "parseListChatCommand.agentId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseListChatCommand",
+						"type": "ListChatCommand | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runListChatCommand",
+				"inputs": [
+					{
+						"name": "runListChatCommand.lists",
+						"type": "PersonalWorkspaceLists",
+						"required": true
+					},
+					{
+						"name": "runListChatCommand.agent",
+						"type": "PersonalAgentSummary",
+						"required": true
+					},
+					{
+						"name": "runListChatCommand.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runListChatCommand",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
 		"initialization": []
 	},
 	"dependencies": [
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-chess-board",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-list-chat-receipt-card",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -169,6 +246,11 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
 			"via": "import",
 			"origin": "derived"
 		},

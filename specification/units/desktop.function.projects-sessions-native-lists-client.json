@@ -1,0 +1,109 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.function.projects-sessions-native-lists-client",
+	"uid": "u_nlcl2svl4q",
+	"kind": "function",
+	"title": "nativeListsClient",
+	"responsibility": "Keep the native Lists view in sync through the owner bridge and serve a read-only cached snapshot when offline.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/desktop/src/utils/projects-sessions/nativeListsClient.svelte.ts"],
+		"symbols": ["createNativeListsClient"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "createNativeListsClient.getSource",
+				"type": "() => HomeListsSource | undefined",
+				"required": true,
+				"description": "Current native owner-session source, looked up when a request runs."
+			},
+			{
+				"name": "createNativeListsClient.options",
+				"type": "NativeListsOptions",
+				"required": false,
+				"default": {},
+				"description": "Optional browser storage and connectivity dependencies for the native client."
+			}
+		],
+		"outputs": [
+			{
+				"name": "createNativeListsClient",
+				"type": "NativeListsClient",
+				"description": "Reactive Lists state and operations for one native renderer."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "createNativeListsClient",
+				"inputs": [
+					{
+						"name": "createNativeListsClient.getSource",
+						"type": "() => HomeListsSource | undefined",
+						"required": true,
+						"description": "Current native owner-session source, looked up when a request runs."
+					},
+					{
+						"name": "createNativeListsClient.options",
+						"type": "NativeListsOptions",
+						"required": false,
+						"default": {},
+						"description": "Optional browser storage and connectivity dependencies for the native client."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createNativeListsClient",
+						"type": "NativeListsClient",
+						"description": "Reactive Lists state and operations for one native renderer."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.function.projects-sessions-native-lists-bridge",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.function.projects-sessions-native-lists-client-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists-actions",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/utils/projects-sessions/nativeListsClient.svelte.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/utils/projects-sessions/nativeListsClient.svelte.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

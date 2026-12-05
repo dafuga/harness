@@ -1,0 +1,178 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.function.projects-sessions-native-lists-bridge",
+	"uid": "u_nlcl2brg7c",
+	"kind": "function",
+	"title": "nativeListsBridge",
+	"responsibility": "Name the native Lists endpoint and read or save the last valid snapshot for each owner in local storage.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/desktop/src/utils/projects-sessions/nativeListsBridge.ts"],
+		"symbols": ["HUB_LISTS_PATH", "cacheKey", "readCachedLists", "writeCachedLists"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "cacheKey.userId",
+				"type": "string",
+				"required": true,
+				"description": "Owner identifier used to isolate the stored snapshot."
+			},
+			{
+				"name": "readCachedLists.storage",
+				"type": "Storage | null",
+				"required": true,
+				"description": "Optional local storage. A missing or inaccessible store leaves the live Lists view usable."
+			},
+			{
+				"name": "readCachedLists.userId",
+				"type": "string",
+				"required": true,
+				"description": "Owner identifier used to isolate the stored snapshot."
+			},
+			{
+				"name": "writeCachedLists.storage",
+				"type": "Storage | null",
+				"required": true,
+				"description": "Optional local storage. A missing or inaccessible store leaves the live Lists view usable."
+			},
+			{
+				"name": "writeCachedLists.userId",
+				"type": "string",
+				"required": true,
+				"description": "Owner identifier used to isolate the stored snapshot."
+			},
+			{
+				"name": "writeCachedLists.snapshot",
+				"type": "HubListsSnapshot",
+				"required": true,
+				"description": "Lists snapshot to save for this owner."
+			}
+		],
+		"outputs": [
+			{
+				"name": "cacheKey",
+				"type": "string",
+				"description": "Stable local storage key for one owner."
+			},
+			{
+				"name": "readCachedLists",
+				"type": "HubListsSnapshot | null",
+				"description": "Previously saved and validated snapshot, or null if unavailable."
+			},
+			{
+				"name": "writeCachedLists",
+				"type": "void",
+				"description": "Updates local storage when available and returns no value."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "cacheKey",
+				"inputs": [
+					{
+						"name": "cacheKey.userId",
+						"type": "string",
+						"required": true,
+						"description": "Owner identifier used to isolate the stored snapshot."
+					}
+				],
+				"outputs": [
+					{
+						"name": "cacheKey",
+						"type": "string",
+						"description": "Stable local storage key for one owner."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "readCachedLists",
+				"inputs": [
+					{
+						"name": "readCachedLists.storage",
+						"type": "Storage | null",
+						"required": true,
+						"description": "Optional local storage. A missing or inaccessible store leaves the live Lists view usable."
+					},
+					{
+						"name": "readCachedLists.userId",
+						"type": "string",
+						"required": true,
+						"description": "Owner identifier used to isolate the stored snapshot."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCachedLists",
+						"type": "HubListsSnapshot | null",
+						"description": "Previously saved and validated snapshot, or null if unavailable."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "writeCachedLists",
+				"inputs": [
+					{
+						"name": "writeCachedLists.storage",
+						"type": "Storage | null",
+						"required": true,
+						"description": "Optional local storage. A missing or inaccessible store leaves the live Lists view usable."
+					},
+					{
+						"name": "writeCachedLists.userId",
+						"type": "string",
+						"required": true,
+						"description": "Owner identifier used to isolate the stored snapshot."
+					},
+					{
+						"name": "writeCachedLists.snapshot",
+						"type": "HubListsSnapshot",
+						"required": true,
+						"description": "Lists snapshot to save for this owner."
+					}
+				],
+				"outputs": [
+					{
+						"name": "writeCachedLists",
+						"type": "void",
+						"description": "Updates local storage when available and returns no value."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/utils/projects-sessions/nativeListsBridge.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/utils/projects-sessions/nativeListsBridge.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

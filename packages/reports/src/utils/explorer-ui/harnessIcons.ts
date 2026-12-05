@@ -62,6 +62,18 @@ export const harnessIcons = {
 	environment: cylinder,
 	database: cylinder,
 	shield: 'M12 3l7.5 3v5.5c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V6L12 3z',
+	// Hub Pages navigation, from the HomeDesktop and HomePhone artboards.
+	home: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
+	tasks: 'M5 5h3v14H5z M10.5 5h3v9h-3z M16 5h3v11h-3z',
+	reminders: 'M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0',
+	agents:
+		'M12 4v3M6 7h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 12v2M15 12v2',
+	projects: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+	scheduled:
+		'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 4v4M16 4v4',
+	plans: 'M7 4h8l4 4v12H7zM15 4v4h4M10 12h6M10 16h6',
+	settings: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
+	more: 'M5 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0z M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0z M17 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0z',
 	fixture:
 		'M6 4h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 9h6M9 13h6M9 17h3',
 	state: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',

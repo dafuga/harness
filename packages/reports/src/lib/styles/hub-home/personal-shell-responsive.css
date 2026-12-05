@@ -1,32 +1,7 @@
 /* @harness-uid u_5wq7ybd3nk */
-/* Responsive shell: tablet rail (720 to 1099px) and phone bottom tab bar (719px and down). */
+/* Tablet content gutters and the phone bottom tab bar. */
 
-/* Tablet rail: icons only, the words stay for screen readers. */
 @media (min-width: 720px) and (max-width: 1099px) {
-	.hs-shell {
-		grid-template-columns: 72px minmax(0, 1fr);
-	}
-
-	.hs-brand,
-	.hs-nav-label {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
-	}
-
-	.hs-nav-item {
-		justify-content: center;
-		padding: 0;
-	}
-
-	.hs-badge {
-		position: absolute;
-		margin: calc(-1 * var(--hx-space-8)) 0 0 var(--hx-space-28);
-	}
-
 	.hs-topbar,
 	.hs-page-head,
 	.hs-content {
@@ -67,12 +42,7 @@
 	}
 
 	.hs-tabbar .hs-nav-item {
-		position: relative;
-		flex-direction: column;
-		justify-content: center;
-		gap: var(--hx-space-2);
-		padding: var(--hx-space-12) var(--hx-space-2) var(--hx-space-2);
-		font-size: var(--hx-type-size-2xs);
+		padding: 0 var(--hx-space-2);
 	}
 
 	.hs-tabbar .hs-badge {
@@ -89,16 +59,30 @@
 
 	.hs-more-list {
 		position: absolute;
-		bottom: 100%;
+		bottom: calc(100% + var(--hx-space-8));
 		right: 0;
 		display: flex;
 		flex-direction: column;
 		gap: var(--hx-space-4);
 		min-width: 180px;
+		max-height: calc(
+			100dvh - var(--hs-tabbar-height) - var(--hh-dock-band, 0px) - env(safe-area-inset-top, 0px) -
+				env(safe-area-inset-bottom, 0px) - var(--hx-space-24)
+		);
+		overflow-y: auto;
+		overscroll-behavior: contain;
 		padding: var(--hx-space-8);
 		border: var(--hx-border-thin) solid var(--hx-color-border);
 		border-radius: var(--hx-radius-large);
 		background: var(--hx-color-surface-raised);
+	}
+
+	.hs-more-list .hs-nav-item {
+		flex: none;
+	}
+
+	body:has(.hd-bar) .hs-more-list {
+		bottom: calc(100% + var(--hh-dock-band) + env(safe-area-inset-bottom, 0px) + var(--hx-space-8));
 	}
 
 	.hs-more {

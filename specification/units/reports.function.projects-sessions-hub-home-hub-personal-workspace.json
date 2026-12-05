@@ -17,6 +17,7 @@
 			"defaultChannelOptions",
 			"mergedAgentSummaries",
 			"toOutgoingDraft",
+			"listsNow",
 			"buildGlobalAlerts",
 			"buildDashboardTiles",
 			"mergedCalendarEntries",
@@ -30,6 +31,8 @@
 			"PersonalWorkspaceChess",
 			"PersonalChatMessage",
 			"PersonalWorkspaceSnapshot",
+			"PersonalWorkspaceLists",
+			"ListChatCommand",
 			"PersonalWorkspaceActions",
 			"PairedReplyItem",
 			"PersonalWorkspaceProps"
@@ -45,6 +48,18 @@
 				"description": "Personal workspace draft record to normalize into a shared outgoing draft."
 			},
 			{
+				"name": "listsNow.view",
+				"type": "HomeView",
+				"required": true,
+				"description": "Current Home view whose wall-clock timestamp is used for live lists."
+			},
+			{
+				"name": "listsNow.lists",
+				"type": "HubListsSnapshot | null",
+				"required": true,
+				"description": "Current lists snapshot; when in mock mode, its fixed nowIso overrides the live clock."
+			},
+			{
 				"name": "buildGlobalAlerts.view",
 				"type": "HomeView",
 				"required": true,
@@ -55,6 +70,13 @@
 				"type": "PersonalWorkspaceSnapshot | null",
 				"required": true,
 				"description": "Personal workspace snapshot supplying reply tasks and personal reminders, or null."
+			},
+			{
+				"name": "buildGlobalAlerts.lists",
+				"type": "HubListsSnapshot | null",
+				"required": false,
+				"default": null,
+				"description": "Optional lists snapshot whose due lists are included in the global remindersDue alert count."
 			},
 			{
 				"name": "buildDashboardTiles.view",
@@ -79,6 +101,13 @@
 				"type": "PersonalWorkspaceSnapshot | null",
 				"required": true,
 				"description": "Personal workspace snapshot containing personal reminders and calendar items, or null."
+			},
+			{
+				"name": "mergedCalendarEntries.lists",
+				"type": "HubListsSnapshot | null",
+				"required": false,
+				"default": null,
+				"description": "Optional lists snapshot whose due lists are projected into combined calendar entries."
 			},
 			{
 				"name": "buildReplyPairs.personal",
@@ -138,6 +167,31 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "listsNow",
+				"inputs": [
+					{
+						"name": "listsNow.view",
+						"type": "HomeView",
+						"required": true,
+						"description": "Current Home view whose wall-clock timestamp is used for live lists."
+					},
+					{
+						"name": "listsNow.lists",
+						"type": "HubListsSnapshot | null",
+						"required": true,
+						"description": "Current lists snapshot; when in mock mode, its fixed nowIso overrides the live clock."
+					}
+				],
+				"outputs": [
+					{
+						"name": "listsNow",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "buildGlobalAlerts",
 				"inputs": [
 					{
@@ -151,6 +205,13 @@
 						"type": "PersonalWorkspaceSnapshot | null",
 						"required": true,
 						"description": "Personal workspace snapshot supplying reply tasks and personal reminders, or null."
+					},
+					{
+						"name": "buildGlobalAlerts.lists",
+						"type": "HubListsSnapshot | null",
+						"required": false,
+						"default": null,
+						"description": "Optional lists snapshot whose due lists are included in the global remindersDue alert count."
 					}
 				],
 				"outputs": [
@@ -203,6 +264,13 @@
 						"type": "PersonalWorkspaceSnapshot | null",
 						"required": true,
 						"description": "Personal workspace snapshot containing personal reminders and calendar items, or null."
+					},
+					{
+						"name": "mergedCalendarEntries.lists",
+						"type": "HubListsSnapshot | null",
+						"required": false,
+						"default": null,
+						"description": "Optional lists snapshot whose due lists are projected into combined calendar entries."
 					}
 				],
 				"outputs": [
@@ -276,6 +344,11 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-lists",
 			"via": "import",
 			"origin": "derived"
 		},

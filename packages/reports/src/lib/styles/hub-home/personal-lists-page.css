@@ -1,0 +1,154 @@
+/* @harness-uid u_fptyddadff */
+/* Personal lists page: the Lists index. A summary line and New list action sit above the cards,
+   with banners for offline and deleted lists. Cards fill a 3-column grid on desktop and one column
+   on a phone. Every colour and space comes from the --hx-* tokens, so light and dark follow the
+   theme. Motion is skipped for people who ask for reduced motion. */
+
+.hl-page {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-16);
+	width: 100%;
+	min-width: 0;
+	padding: var(--hx-space-16);
+	box-sizing: border-box;
+	color: var(--hx-color-text);
+}
+
+.hl-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-12);
+}
+.hl-summary {
+	margin: 0;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-base);
+}
+
+.hl-new {
+	min-height: var(--hx-space-44);
+	min-width: var(--hx-space-44);
+	padding: var(--hx-space-8) var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
+	font: inherit;
+	font-weight: var(--hx-style-weight-semibold);
+	cursor: pointer;
+}
+.hl-new:focus-visible {
+	outline: var(--hx-border-medium) solid var(--hx-color-primary);
+	outline-offset: var(--hx-border-medium);
+}
+.hl-new:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.hl-banner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-12);
+	margin: 0;
+	padding: var(--hx-space-12) var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+	background: var(--hx-color-surface);
+	color: var(--hx-color-text);
+}
+.hl-banner[data-tone='warning'] {
+	border-color: var(--hx-color-warning);
+}
+
+.hl-undo {
+	min-height: var(--hx-space-44);
+	min-width: var(--hx-space-44);
+	padding: var(--hx-space-8) var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-large);
+	background: transparent;
+	color: var(--hx-color-text);
+	font: inherit;
+	font-weight: var(--hx-style-weight-semibold);
+	cursor: pointer;
+}
+.hl-undo:focus-visible {
+	outline: var(--hx-border-medium) solid var(--hx-color-primary);
+	outline-offset: var(--hx-border-medium);
+}
+
+.hl-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--hx-space-12);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.hl-grid > li {
+	min-width: 0;
+}
+
+.hl-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--hx-space-12);
+	padding: var(--hx-space-24) var(--hx-space-16);
+	border: var(--hx-border-thin) dashed var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+}
+.hl-empty-title {
+	margin: 0;
+	font-size: var(--hx-type-size-xl);
+	font-weight: var(--hx-style-weight-semibold);
+}
+.hl-empty-text {
+	margin: 0;
+	color: var(--hx-color-text-muted);
+}
+.hl-empty-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--hx-space-8);
+}
+
+.hl-secondary {
+	min-height: var(--hx-space-44);
+	min-width: var(--hx-space-44);
+	padding: var(--hx-space-8) var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+	background: var(--hx-color-surface);
+	color: var(--hx-color-text);
+	font: inherit;
+	cursor: pointer;
+}
+.hl-secondary:focus-visible {
+	outline: var(--hx-border-medium) solid var(--hx-color-primary);
+	outline-offset: var(--hx-border-medium);
+}
+
+@media (max-width: 719px) {
+	.hl-page {
+		padding: var(--hx-space-16);
+	}
+	.hl-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.hl-head {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.hl-new,
+	.hl-undo,
+	.hl-secondary {
+		width: 100%;
+	}
+}

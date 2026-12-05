@@ -1,0 +1,177 @@
+/* @harness-uid u_hlitemscss1 */
+/* One list item row: handle, tick box, text, attribution, New, Undo and Delete. */
+.hh-home .hl-item {
+	position: relative;
+	display: grid;
+	grid-template-columns: auto auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--hx-space-8);
+	min-height: var(--hx-space-44);
+	padding: var(--hx-space-4) var(--hx-space-8) var(--hx-space-4) 0;
+	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+	background: var(--hx-color-surface);
+	color: var(--hx-color-text);
+	transition:
+		opacity 300ms ease,
+		background-color 160ms ease;
+}
+.hh-home .hl-item:focus-visible {
+	outline: var(--hx-border-thick) solid var(--hx-color-primary);
+	outline-offset: calc(var(--hx-space-2) * -1);
+}
+.hh-home .hl-item[data-dragging='true'] {
+	opacity: 0.5;
+}
+.hh-home .hl-item[data-pending-done='true'] {
+	opacity: 0.85;
+}
+.hh-home .hl-item-drop-target {
+	position: absolute;
+	top: calc(var(--hx-border-thin) * -1);
+	left: 0;
+	right: 0;
+	height: 2px;
+	background: var(--hx-color-primary);
+	pointer-events: none;
+}
+.hh-home .hl-grip,
+.hh-home .hl-grip-gap,
+.hh-home .hl-box,
+.hh-home .hl-delete,
+.hh-home .hl-undo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--hx-space-44);
+	min-height: var(--hx-space-44);
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--hx-color-text-muted);
+	cursor: pointer;
+}
+.hh-home .hl-grip {
+	cursor: grab;
+	touch-action: none;
+}
+.hh-home .hl-grip[data-disabled='true'] {
+	cursor: default;
+	opacity: 0.4;
+}
+.hh-home .hl-grip-gap {
+	cursor: default;
+}
+.hh-home .hl-box {
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-small);
+	width: var(--hx-space-44);
+	color: transparent;
+}
+.hh-home .hl-box[data-on='true'] {
+	border-color: var(--hx-color-primary);
+	background: var(--hx-color-primary);
+	color: var(--hx-color-surface);
+}
+.hh-home .hl-box:disabled {
+	cursor: default;
+	opacity: 0.6;
+}
+.hh-home .hl-ico {
+	width: var(--hx-space-20);
+	height: var(--hx-space-20);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.hh-home .hl-main {
+	display: grid;
+	gap: var(--hx-space-2);
+	min-width: 0;
+	padding: var(--hx-space-8) 0;
+}
+.hh-home .hl-text {
+	min-width: 0;
+	font-size: var(--hx-type-size-sm);
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+	white-space: normal;
+	cursor: text;
+}
+.hh-home .hl-text[data-checked='true'] {
+	color: var(--hx-color-text-muted);
+	text-decoration: line-through;
+}
+.hh-home .hl-text a {
+	color: var(--hx-color-primary);
+	text-decoration: underline;
+	overflow-wrap: anywhere;
+}
+.hh-home .hl-edit {
+	width: 100%;
+	min-height: var(--hx-space-44);
+	padding: var(--hx-space-8) var(--hx-space-12);
+	border: var(--hx-border-thin) solid var(--hx-color-primary);
+	border-radius: var(--hx-radius-control);
+	background: var(--hx-color-surface-raised);
+	color: var(--hx-color-text);
+	font: inherit;
+}
+.hh-home .hl-attr {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-2xs);
+	overflow-wrap: anywhere;
+}
+.hh-home .hl-end {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--hx-space-4);
+}
+.hh-home .hl-new {
+	padding: var(--hx-space-2) var(--hx-space-8);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-primary-soft);
+	color: var(--hx-color-primary);
+	font-size: var(--hx-type-size-2xs);
+	font-weight: var(--hx-style-weight-semibold);
+}
+.hh-home .hl-undo {
+	min-width: var(--hx-space-44);
+	color: var(--hx-color-primary);
+	font-size: var(--hx-type-size-xs);
+	font-weight: var(--hx-style-weight-semibold);
+	text-decoration: underline;
+}
+.hh-home .hl-delete {
+	opacity: 0;
+	transition: opacity 120ms ease;
+}
+.hh-home .hl-delete:hover,
+.hh-home .hl-item:hover .hl-delete,
+.hh-home .hl-item:focus-within .hl-delete,
+.hh-home .hl-item[data-swiped='true'] .hl-delete {
+	opacity: 1;
+}
+.hh-home .hl-delete:hover {
+	color: var(--hx-color-error);
+}
+@media (pointer: coarse) {
+	.hh-home .hl-delete {
+		opacity: 0;
+		pointer-events: none;
+	}
+	.hh-home .hl-item[data-swiped='true'] .hl-delete {
+		opacity: 1;
+		pointer-events: auto;
+	}
+	.hh-home .hl-item[data-swiped='true'] .hl-main {
+		transform: translateX(calc(var(--hx-space-44) * -1));
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.hh-home .hl-item,
+	.hh-home .hl-delete {
+		transition: none;
+	}
+}

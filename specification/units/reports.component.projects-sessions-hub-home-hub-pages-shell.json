@@ -10,6 +10,7 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.harness-harness-icon",
 			"reports.component.projects-sessions-hub-home-hub-home-dashboard",
 			"reports.component.projects-sessions-hub-home-hub-scope-switch",
 			"reports.component.shared-primitives-atoms-html-button",
@@ -25,10 +26,16 @@
 	},
 	"owns": {
 		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubPagesShell.svelte"],
-		"symbols": ["HubPagesShell", "HubPagesShell.pageLink", "HubPagesShell.vaultAction"]
+		"symbols": [
+			"HubPagesShell",
+			"HubPagesShell.navMark",
+			"HubPagesShell.pageLink",
+			"HubPagesShell.vaultAction"
+		]
 	},
 	"contract": {
 		"origin": "declared",
+		"primitives": [],
 		"inputs": [
 			{
 				"name": "HubPagesShell.activePage",
@@ -108,6 +115,27 @@
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Optional snippet passed through to HubHomeDashboard for the Quota section. Defaults to undefined."
+			},
+			{
+				"name": "HubPagesShell.lists",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional snippet forwarded to HubHomeDashboard to render the scoped Home Lists card."
+			},
+			{
+				"name": "HubPagesShell.workspace",
+				"type": "HubDashboardWorkspace",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional workspace bundle forwarded to HubHomeDashboard for Needs you, Computers, and Quota sections."
+			},
+			{
+				"name": "HubPagesShell.hidePageHead",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "When true, hides the default shell page header so nested detail views such as an open list render their own header."
 			}
 		],
 		"outputs": [
@@ -122,6 +150,29 @@
 		"operations": [],
 		"initialization": [],
 		"snippets": [
+			{
+				"name": "HubPagesShell.navMark",
+				"inputs": [
+					{
+						"name": "HubPagesShell.navMark.icon",
+						"type": "HarnessIconName",
+						"required": true
+					},
+					{
+						"name": "HubPagesShell.navMark.count",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "HubPagesShell.navMark",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
 			{
 				"name": "HubPagesShell.pageLink",
 				"inputs": [
@@ -155,6 +206,11 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "reports.component.harness-harness-icon",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-dashboard",
 			"via": "import",
@@ -207,6 +263,16 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-summary",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.harness-icons",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-attach-hub-nav-hints",
 			"via": "import",
 			"origin": "derived"
 		},

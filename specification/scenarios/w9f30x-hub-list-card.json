@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "w9f30x-hub-list-card",
+	"title": "Hub HubListCard: whole-card link with zero inner buttons, forms or fields",
+	"kind": "headless",
+	"units": ["reports.component.projects-sessions-hub-home-hub-list-card"],
+	"builds": [],
+	"states": [
+		{
+			"id": "card-single-interactive-target",
+			"title": "Whole card is one interactive control with zero nested buttons or form fields",
+			"coverage": "required"
+		},
+		{
+			"id": "card-hides-area-tag-in-single-scope",
+			"title": "Hides Work/Personal tag when scope is work or personal",
+			"coverage": "required"
+		},
+		{
+			"id": "card-due-now-all-done-and-empty-list",
+			"title": "Renders neutral Due now without red/overdue text, All done for completed lists, and No items yet for brand new lists",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "unit",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun run test:unit -- test/components/hub-list-card.test.ts",
+			"cwd": "packages/reports",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "card-output",
+			"kind": "output",
+			"states": [
+				"card-single-interactive-target",
+				"card-hides-area-tag-in-single-scope",
+				"card-due-now-all-done-and-empty-list"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "card-assertions",
+			"kind": "assertions",
+			"states": [
+				"card-single-interactive-target",
+				"card-hides-area-tag-in-single-scope",
+				"card-due-now-all-done-and-empty-list"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "card-cases",
+			"kind": "trace",
+			"states": [
+				"card-single-interactive-target",
+				"card-hides-area-tag-in-single-scope",
+				"card-due-now-all-done-and-empty-list"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

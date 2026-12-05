@@ -1,0 +1,13 @@
+{
+	"schemaVersion": 1,
+	"id": "w9f30x-lists-contracts",
+	"trackerItem": "w9f30xvhb6",
+	"feature": "hub-lists",
+	"designPr": 679,
+	"designCommit": "65cf9ccf70",
+	"contractAuthorModel": "gemini-4-neon:high",
+	"contractReviewerModel": "gemini-4-neon:high",
+	"moduleBuilderModel": "gemini-4-hydrogen:high",
+	"moduleCount": 12,
+	"status": "contracts-authored-pending-review"
+}
