@@ -3778,7 +3778,7 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "queued-task",
+  "status": "parts-built",
   "costUsd": 0.01807311,
   "inventoryMinutes": 0.032452308500000006,
   "taskBuild": {
@@ -4107,6 +4107,9 @@
           "props": "{ label }"
         }
       ]
+    },
+    "sheet": {
+      "path": "/home/harness/.local/state/tracker/managed/52f24b48d49dbd9884cf7000e0793b1fc93e927587d52d96b31d68d72508bcfb/worktree/.cache/harness/part-tester/HubSignInPage/run-2ez9ot/sheet.png"
     }
   }
 }
