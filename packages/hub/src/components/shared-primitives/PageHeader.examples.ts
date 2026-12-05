@@ -27,6 +27,7 @@ import { FilterDialog } from './PageHeader.examples/FilterDialog';
 import { TrackerInboxDetailDialog } from './PageHeader.examples/TrackerInboxDetailDialog';
 import { ThreadPage } from './PageHeader.examples/ThreadPage';
 import { DeployDialog } from './PageHeader.examples/DeployDialog';
+import { ModelPickerDialog } from './PageHeader.examples/ModelPickerDialog';
 import { exampleActions } from './PageHeader.examples/actions';
 
 export const example = {
@@ -65,5 +66,6 @@ export const examples = {
 	FilterDialog,
 	TrackerInboxDetailDialog,
 	ThreadPage,
-	DeployDialog
+	DeployDialog,
+	ModelPickerDialog
 } satisfies Record<string, PageHeaderProps>;

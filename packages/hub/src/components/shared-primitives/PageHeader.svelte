@@ -26,6 +26,7 @@
 	import PageHeaderTrackerInboxDetail from './PageHeader.TrackerInboxDetail.svelte';
 	import PageHeaderThread from './PageHeader.Thread.svelte';
 	import PageHeaderDeploy from './PageHeader.Deploy.svelte';
+	import PageHeaderModelPicker from './PageHeader.ModelPicker.svelte';
 
 	let {
 		title,
@@ -55,6 +56,9 @@
 	<PageHeaderVaultStyles />
 	<PageHeaderDetailStyles />
 	<PageHeaderAnswerStyles />
+	{#if variant === 'model-picker-dialog'}
+		<PageHeaderModelPicker />
+	{/if}
 	<hx-section data-harness-component="page-header" class="page-header" data-variant={variant}>
 		<PageHeaderMark {variant} />
 		<hx-div class="page-header-copy">
