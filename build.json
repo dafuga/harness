@@ -3688,7 +3688,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.22469089,
+  "costUsd": 0.24004707,
   "inventoryMinutes": 0.035792026383333335,
   "taskBuild": {
     "plan": "output/build-plans/HubOtherAnswerDialog/run-ytqwoL",
@@ -4080,10 +4080,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.03524860416666682
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 487f6c3b35dca741902a6f476e367c44943758ef",
+            "costUsd": 0.01535618,
+            "turns": 1,
+            "result": "pass",
+            "minutes": 1.0806487097166673
           }
         ],
         "module": "hub.component.planning-collaboration-hub-other-answer-dialog-agent-question",
-        "registered": "a19ecc8136dd64345d8f748924b9de6408143adb"
+        "registered": "a19ecc8136dd64345d8f748924b9de6408143adb",
+        "checkpoint": "487f6c3b35dca741902a6f476e367c44943758ef"
       },
       {
         "name": "Answer input",
