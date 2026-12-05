@@ -1,0 +1,52 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Panel heading\",\"description\":\"Single line of heading text at the top of a chooser panel: 'Branch' above the filter and options, and 'Commit' above the commit update row.\",\"contains\":[\"div: Branch\",\"div: Commit\"],\"holdsWhole\":[\"div\",\"div\"]},{\"name\":\"Filter text input\",\"description\":\"Field 416x32 with a leading 16x16 search icon and placeholder text 'Filter branches'.\",\"contains\":[\"div: Filter branches\",\"svg\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Branch option list\",\"description\":\"List container for branch option rows; in the Branch chooser it holds one visible option, feat/activity.\",\"contains\":[\"svg\",\"b: feat/activity\",\"span: last month\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Branch option row\",\"description\":\"Selectable row 416x32 with a 16x16 icon, the bold branch name feat/activity, and the text 'last month'.\",\"contains\":[\"svg\",\"b: feat/activity\",\"span: last month\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Label and value pair\",\"description\":\"Label text followed by its value: 'Last updated' with the date Oct 11, 2026, 1:00 AM; 'Commit updated' with 'Unknown'; and 'Branch tip committed' with the date Oct 11, 2026, 1:00 AM.\",\"contains\":[\"span: Commit updated\",\"span: Unknown\"],\"holdsWhole\":[\"div\"],\"enlarged\":2}]",
+    "images": [
+      "6c72ebbf0c95bd5e95d197177d0eb0f926441cdae7b438ac2031f63714851243",
+      "b020130a05653b714004ccb5e10fcdd1ddd0565e070028baa03cf9a460697b87",
+      "5f669ad7f8d08cbd63ce7b7a15b522d294cd0d78ab179b5ebbc1ca826af6b3a8",
+      "5f669ad7f8d08cbd63ce7b7a15b522d294cd0d78ab179b5ebbc1ca826af6b3a8",
+      "d35e934f0a016b0981b89a91f20e6e0b3f0fa1df49945907bf0cef1938c007a7"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.46786091135000024
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Panel heading",
+        "problem": "none",
+        "reason": "Shows both BRANCH and COMMIT headings, the two texts the part names, with nothing else beside them."
+      },
+      {
+        "name": "Filter text input",
+        "problem": "none",
+        "reason": "Shows the search icon and the placeholder Filter branches inside the field, complete and with nothing extra."
+      },
+      {
+        "name": "Branch option list",
+        "problem": "none",
+        "reason": "Shows the single feat/activity option the list holds, with its check icon and last month text; the list is complete as a representative instance."
+      },
+      {
+        "name": "Branch option row",
+        "problem": "none",
+        "reason": "Shows the full row with check icon, bold feat/activity and last month, intact and nothing beside it."
+      },
+      {
+        "name": "Label and value pair",
+        "problem": "none",
+        "reason": "Shows Commit updated followed by its value Unknown, matching the described pair, with no other content."
+      }
+    ]
+  },
+  "validation": "passed"
+}

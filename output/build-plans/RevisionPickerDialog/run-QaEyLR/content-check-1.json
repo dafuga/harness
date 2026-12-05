@@ -1,0 +1,23 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Branch option list",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e78"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "The crop shows the whole Branch card: the BRANCH heading, the Filter branches input and the Branch tip footer caption, which are neighbouring parts beyond the option list. The option row itself is complete.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7a77652b8ef3db64878ad6299e0a69a3ebc2694f5511942c7a4b901edfd66fb4",
+      "priorFailures": [
+        "unrelated: Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item.",
+        "extra: The crop shows the whole Branch card: the BRANCH heading, the Filter branches input and the Branch tip footer caption, which are neighbouring parts beyond the option list. The option row itself is complete."
+      ],
+      "retries": []
+    }
+  ]
+}

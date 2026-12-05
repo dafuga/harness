@@ -1,0 +1,231 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "RevisionPickerDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full app page screenshot with sidebar, header and background cards, with the dialog overlaid; nothing missing.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a256befbbad3518a306b85997c7ca39f0b929989c385cf3ae46a2252e8fa4c70",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "f2769accbe0e0d040cb758b17a808b4d6389936c54c0e931dc0c29c31a9980e3"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e56"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e56.",
+      "sha256": "f066ec88ff9d916aeecca3cfdbe2630a64dcc6bd986d52912c49696c7567df94"
+    },
+    {
+      "name": "Revision choices",
+      "image": "main-0.png",
+      "elementIds": [
+        "e57"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Top bar shows the Branch and Commit buttons, the feat/activity context line with its timestamp, and the Follow branch button, all whole.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b14e8fb27db6bdd2bb0c6783462a39ce59a93866c7a0f3d9c6faf50fbda7aa99",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Branch chooser",
+      "image": "main-1.png",
+      "elementIds": [
+        "e78"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Branch heading, filter field, feat/activity option with last month label, and the branch tip row are all visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7a77652b8ef3db64878ad6299e0a69a3ebc2694f5511942c7a4b901edfd66fb4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Commit chooser",
+      "image": "main-2.png",
+      "elementIds": [
+        "e93"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Commit card shows its heading and the Commit updated Unknown row, complete within its border.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7789c8ba81cfe7d433fac6360070793f89551a5db7095b2406d6c93c794bbe29",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e78",
+        "e93"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Both bordered panels, the Branch chooser box and the Commit chooser box, are shown whole with their contents.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ca7bba784c05fd343ba8f43370f01456fe208dd04aaffb8525292fd35218a93e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Panel heading",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e79",
+        "e94"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows both BRANCH and COMMIT headings, the two texts the part names, with nothing else beside them.",
+      "model": "claude-haiku-5-5",
+      "sha256": "56872df6b93370567bc4fff7cfd759ab0eb9196ed852b3fb28505ea3cdfed10a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Filter text input",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e80"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the search icon and the placeholder Filter branches inside the field, complete and with nothing extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6d5d29c27c6c7ada47d1295bbea71cbbb30635eca9e5625b7cd0793974b50b50",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Branch option list",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e85",
+        "e88"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "Shows the single feat/activity option row with check icon and last month text, complete.",
+      "model": "claude-sonnet-5-5",
+      "sha256": "ba4b9e3aa7c27947f828491f0c5e2966e59e4507e56fe2250f6f7c54989dc75b",
+      "priorFailures": [
+        "unrelated: Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item.",
+        "extra: The crop shows the whole Branch card: the BRANCH heading, the Filter branches input and the Branch tip footer caption, which are neighbouring parts beyond the option list. The option row itself is complete.",
+        "unrelated: Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item.",
+        "unrelated: Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item.",
+        "unrelated: Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item.",
+        "unrelated: Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": [
+        {
+          "attempt": 1,
+          "reason": "Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item.",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    {
+      "name": "Branch option row",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e84"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full row with check icon, bold feat/activity and last month, intact and nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3da8b53a7bb822f2e8939b1dc7dfa65645b53c55c12545c81c9a36e83343f7cf",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Label and value pair",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e95"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows Commit updated followed by its value Unknown, matching the described pair, with no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e7c1c548d570a1c35ce8b6ebae36cf1e563e4bea7e6793a47b0160ef9b887585",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Choice dropdown button",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e58"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Whole labeled button shows the Branch text, the branch icon and the chevron icon inside its border.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e7ab9bb24804a8d720e6c257f467033953092728b7b96a269226022893865db5",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Follow branch button",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e76"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Whole button with its Follow branch label is visible inside its dashed border, with no extra content beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "36460049c781ded4799299d642fd8ce730b842dbfda8b801957c68ef6e609a6b",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 14,
+  "layout": 2,
+  "main": 4,
+  "shared": 8,
+  "behaviors": 6,
+  "chargedAttempts": 19
+}

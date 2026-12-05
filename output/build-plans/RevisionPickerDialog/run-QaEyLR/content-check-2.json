@@ -1,0 +1,24 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Branch option list",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e84"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item.",
+      "model": "claude-sonnet-5-5",
+      "sha256": "3da8b53a7bb822f2e8939b1dc7dfa65645b53c55c12545c81c9a36e83343f7cf",
+      "priorFailures": [
+        "unrelated: Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item.",
+        "extra: The crop shows the whole Branch card: the BRANCH heading, the Filter branches input and the Branch tip footer caption, which are neighbouring parts beyond the option list. The option row itself is complete.",
+        "unrelated: Branch option list has the same picture as Branch option row: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    }
+  ]
+}

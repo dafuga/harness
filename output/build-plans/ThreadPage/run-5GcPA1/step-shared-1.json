@@ -1,0 +1,121 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for ThreadPage\nid|parent|tag|role|accessible label|visible text|rough size\ne55|-|aside|dialog|||520x904\ne56|e55|header||||520x72\ne57|e56|div||||200x40\ne58|e57|h2|||Order activity · Thread #3|200x24\ne59|e57|p|||Desktop · v3 · selected region|200x16\ne60|e56|button||Close conversation|×|32x32\ne61|e55|section||||520x592\ne62|e61|h3|||Conversation|480x16\ne63|e61|div||||480x32\ne64|e63|button|||Thread #1|80x32\ne65|e63|button|||Thread #3|88x32\ne66|e61|ol||||480x96\ne67|e66|li|||Move the search box above the results table.|304x40\ne68|e66|li|||Version 3 places the search box above the results table.|368x40\ne69|e55|div||||520x56\ne70|e69|span|status||Ready|72x24\nt16|e70|text|||Ready|72x24\ne71|e70|svg||||8x8\ne73|e55|div||||520x184\ne74|e73|p|||Visual plan · 3 design options|480x16\ne75|e73|textarea||Ask a question, plan a design, or request a code change. Ask a question, plan a design, or request a code change.||480x80\ne76|e73|div||||480x32\ne77|e76|button|||Comment|112x32\ne78|e76|button|||Ask|112x32\ne79|e76|button|||Plan|112x32\ne80|e76|button|||Change|112x32\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Thread page: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div|dialog|||392x720\\ne2|e1|svg||||40x8\\ne4|e1|header||||360x48\\ne5|e4|div||||304x48\\ne6|e5|h1|||Order activity · Thread #3|304x24\\ne7|e5|p|||Desktop · v3 · selected region|304x16\\ne8|e4|button||Close conversation|×|48x48\\ne9|e1|section||||360x72\\ne10|e9|h2|||Conversation|360x24\\ne11|e9|div||||360x48\\ne12|e11|button|||Thread #1|104x48\\ne13|e11|button|||Thread #3|104x48\\ne14|e1|ol||||360x320\\ne15|e14|li|||Move the search box above the results table.|280x64\\ne16|e14|li|||Version 3 places the search box above the results table.|280x64\\ne17|e1|div|status|||360x16\\ne18|e17|svg||||8x8\\ne20|e17|span|||Ready|40x16\\ne21|e1|div||||360x176\\ne22|e21|p|||Visual plan · 3 design options|336x16\\ne23|e21|div|group|||336x48\\ne24|e23|button|||Comment|80x48\\ne25|e23|button|||Ask|80x48\\ne26|e23|button|||Plan|80x48\\ne27|e23|button|||Change|80x48\\ne28|e21|textarea||Ask a question, plan a design, or request a code change. Ask a question, plan a design, or request a code change.||336x72\"}]\nPage sections [\"ThreadPage\",\"Dialog frame\",\"Page header\",\"Thread tabs\",\"Conversation list\",\"Status line\",\"Visual plan summary\",\"Composer\",\"Mode buttons\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.6221426850166667
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Card frame",
+        "description": "The bordered or filled box that groups a block of content. It shows as a rounded surface behind the conversation block and the composer block.",
+        "usedBy": [
+          "Conversation list",
+          "Composer"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Conversation card",
+        "description": "The specific card built from the card frame that holds the conversation heading, the thread tab buttons and the message list.",
+        "usedBy": [
+          "Conversation list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Composer card",
+        "description": "The specific card built from the card frame that holds the visual plan line, the request text input and the mode option buttons.",
+        "usedBy": [
+          "Composer"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Section heading",
+        "description": "A bold heading line at the top of a content block, showing the text Conversation.",
+        "usedBy": [
+          "Conversation list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Thread tab button",
+        "description": "A small labelled button that selects a thread, shown as Thread #1 and Thread #3 side by side.",
+        "usedBy": [
+          "Thread tabs"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Message list",
+        "description": "An ordered list that stacks the messages of the selected thread.",
+        "usedBy": [
+          "Conversation list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Message row",
+        "description": "One repeated list item showing a single message sentence, such as the search box move request and its version 3 reply.",
+        "usedBy": [
+          "Message list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Status badge",
+        "description": "A small status marker with a dot icon and the text Ready.",
+        "usedBy": [
+          "Status line"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Request text input",
+        "description": "A multi-line text field that shows the placeholder prompt asking for a question, design plan or code change.",
+        "usedBy": [
+          "Composer"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Mode option button",
+        "description": "One of four equal labelled buttons, Comment, Ask, Plan and Change, that sets the composer mode.",
+        "usedBy": [
+          "Mode buttons"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Close icon button",
+        "description": "An icon-only button showing a cross mark, labelled Close conversation, placed at the top right of the header.",
+        "usedBy": [
+          "Page header"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

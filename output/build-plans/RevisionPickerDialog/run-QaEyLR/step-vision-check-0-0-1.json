@@ -1,0 +1,52 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 2 shows its crop at 2 times its design size, each design pixel drawn as a block of 2 by 2 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"RevisionPickerDialog\",\"description\":\"The entire primary page\",\"contains\":[\"button: Branch\",\"svg\",\"button: Commit\",\"strong: feat/activity\",\"span: ·\",\"span: Oct 11, 2026, 1:00 AM\",\"button: Follow branch\",\"div: Branch\",\"div: Filter branches\",\"b: feat/activity\",\"span: last month\",\"span: Branch tip committed\",\"code: 8f3c21a\",\"div: Commit\"],\"holdsWhole\":[]},{\"name\":\"Revision choices\",\"description\":\"Top bar of the picker with the Branch and Commit selector buttons, the viewed context line showing the branch name, a separator and the last updated time, and the Follow branch toggle button.\",\"contains\":[\"button: Branch\",\"svg\",\"button: Commit\",\"strong: feat/activity\",\"span: ·\",\"span: Oct 11, 2026, 1:00 AM\",\"button: Follow branch\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Branch chooser\",\"description\":\"Branch list panel with a Branch heading, a Filter branches text field with a search icon, and a selectable branch option showing feat/activity with its last-activity period, followed by the branch tip row showing commit 8f3c21a and its committed time (Oct 11, 2026, 1:00 AM).\",\"contains\":[\"div: Branch\",\"div: Filter branches\",\"svg\",\"b: feat/activity\",\"span: last month\",\"span: Branch tip committed\",\"code: 8f3c21a\",\"span: Oct 11, 2026, 1:00 AM\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Commit chooser\",\"description\":\"Commit list panel with a Commit heading and a commit row showing the Commit updated label and its Unknown value.\",\"contains\":[\"div: Commit\",\"span: Commit updated\",\"span: Unknown\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":2},{\"name\":\"Card frame\",\"description\":\"Bordered or filled box around grouped content, shown as the panel boxes holding the Branch chooser (448x176) and the Commit chooser (320x72).\",\"contains\":[\"div: Branch\",\"div: Filter branches\",\"svg\",\"b: feat/activity\",\"span: last month\",\"span: Branch tip committed\",\"code: 8f3c21a\",\"span: Oct 11, 2026, 1:00 AM\",\"div: Commit\",\"span: Commit updated\",\"span: Unknown\"],\"holdsWhole\":[\"div\",\"div\"]}]",
+    "images": [
+      "7404c5b528c74b9d68cc956878b0a347025741bf5219b7ff129ae2aedecd9815",
+      "4dbfcfe5924f3a6a1bca865dde11aec577f4abf34f8fe8ac0b9802d0072c961c",
+      "c1f125b8303598e8eccc528b55e16e61e0eff3c93e52b75737aa4581d1edcf75",
+      "925c30fed69d2b6d604f7aee3ce01f987caca3c0e4bef3b90b764bab2417f6a6",
+      "8aa2fe347af2eba26bb36aa2cec0383b75860829650b0d24f82ff8db9363acf9"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.4678513716666668
+  },
+  "output": {
+    "items": [
+      {
+        "name": "RevisionPickerDialog",
+        "problem": "none",
+        "reason": "Full app page screenshot with sidebar, header and background cards, with the dialog overlaid; nothing missing."
+      },
+      {
+        "name": "Revision choices",
+        "problem": "none",
+        "reason": "Top bar shows the Branch and Commit buttons, the feat/activity context line with its timestamp, and the Follow branch button, all whole."
+      },
+      {
+        "name": "Branch chooser",
+        "problem": "none",
+        "reason": "Branch heading, filter field, feat/activity option with last month label, and the branch tip row are all visible."
+      },
+      {
+        "name": "Commit chooser",
+        "problem": "none",
+        "reason": "Commit card shows its heading and the Commit updated Unknown row, complete within its border."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "Both bordered panels, the Branch chooser box and the Commit chooser box, are shown whole with their contents."
+      }
+    ]
+  },
+  "validation": "passed"
+}

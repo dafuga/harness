@@ -1,0 +1,82 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts: Combine a catalog entity with its contract, sources, designs, shared threads and first history page.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubThreads.ts: Convert shared threads and comments into desktop display records.\n- packages/hub/src/utils/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts: Read approval records and select the latest approval that exactly binds a design version.\n- packages/hub/src/utils/networking-security/hub-catalog/hubImageOption.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/networking-security/hubPlans.ts: Validate committed plans and turn their current designs into catalog planning records.\n- packages/hub/src/utils/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hub-designs/hubOptions.ts: Check image ownership across design options and convert their metadata for display.\n- packages/hub/src/utils/networking-security/hubThreads.ts: Convert shared threads and comments into desktop display records.\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntityContract.ts: Prefer the plan contract, otherwise hash the registered unit contract.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts: Resolve the selected branch and commit and build or reuse a validated read-only catalog snapshot.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/api/push/subscription/+server.ts: Saves or removes the owner browser's push subscription.\n- packages/hub/src/routes/tracker-overview/overviewClient.ts: Owns the /tracker-overview route page.\n- packages/hub/src/utils/networking-security/hub-catalog/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/routes/x-feed/+page.server.ts: Owns the /x-feed route page.\n- packages/hub/src/utils/accounts-access/authFail.ts: Create stable authentication error codes with their mapped HTTP status.\n- packages/hub/src/utils/browser-bridge/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/browserBridge.ts: Connect project views, comments and permitted agent requests to the signed-in account on Web and native device\n- packages/hub/src/utils/development-tooling/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/hubDesigns.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/utils/hubSchemas.ts: Define runtime schemas for plans, designs and approvals and reject records that do not match.\n- packages/hub/src/utils/networking-security/hub-designs/design.ts: Validate committed design metadata and expose versions or exact verified image bytes.\n- packages/hub/src/utils/networking-security/hubDockPage.ts: Determines whether a Hub route ID should display the signed-in agents dock by excluding public-site, native, a\n- packages/hub/src/adapters/d1-auth-store-adapter/D1AuthStoreAdapter.ts: Owns the D1AuthStoreAdapter integration boundary.\n- packages/hub/src/adapters/d1-auth-store-adapter/d1GrantStore.ts: Store versioned GitHub grants and coordinate refreshes and revocation with conditional updates.\n- packages/hub/src/adapters/GithubApiAdapter.ts: Owns the GithubApiAdapter integration boundary.\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/lib/networking-security/hubLiveUpdates.ts: Owns the hubLiveUpdates library module.\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\n- packages/hub/src/repositories/projects-sessions/SessionRepository.ts: Owns the SessionRepository persistence boundary.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/+server.ts: Owns the /api/[...path] HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/D1AuthStoreAdapter.ts: Owns the D1AuthStoreAdapter integration boundary.\nApproved primary design for ThreadPage\nid|parent|tag|role|accessible label|visible text|rough size\ne55|-|aside|dialog|||520x904\ne56|e55|header||||520x72\ne57|e56|div||||200x40\ne58|e57|h2|||Order activity · Thread #3|200x24\ne59|e57|p|||Desktop · v3 · selected region|200x16\ne60|e56|button||Close conversation|×|32x32\ne61|e55|section||||520x592\ne62|e61|h3|||Conversation|480x16\ne63|e61|div||||480x32\ne64|e63|button|||Thread #1|80x32\ne65|e63|button|||Thread #3|88x32\ne66|e61|ol||||480x96\ne67|e66|li|||Move the search box above the results table.|304x40\ne68|e66|li|||Version 3 places the search box above the results table.|368x40\ne69|e55|div||||520x56\ne70|e69|span|status||Ready|72x24\nt16|e70|text|||Ready|72x24\ne71|e70|svg||||8x8\ne73|e55|div||||520x184\ne74|e73|p|||Visual plan · 3 design options|480x16\ne75|e73|textarea||Ask a question, plan a design, or request a code change. Ask a question, plan a design, or request a code change.||480x80\ne76|e73|div||||480x32\ne77|e76|button|||Comment|112x32\ne78|e76|button|||Ask|112x32\ne79|e76|button|||Plan|112x32\ne80|e76|button|||Change|112x32\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Thread page: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div|dialog|||392x720\\ne2|e1|svg||||40x8\\ne4|e1|header||||360x48\\ne5|e4|div||||304x48\\ne6|e5|h1|||Order activity · Thread #3|304x24\\ne7|e5|p|||Desktop · v3 · selected region|304x16\\ne8|e4|button||Close conversation|×|48x48\\ne9|e1|section||||360x72\\ne10|e9|h2|||Conversation|360x24\\ne11|e9|div||||360x48\\ne12|e11|button|||Thread #1|104x48\\ne13|e11|button|||Thread #3|104x48\\ne14|e1|ol||||360x320\\ne15|e14|li|||Move the search box above the results table.|280x64\\ne16|e14|li|||Version 3 places the search box above the results table.|280x64\\ne17|e1|div|status|||360x16\\ne18|e17|svg||||8x8\\ne20|e17|span|||Ready|40x16\\ne21|e1|div||||360x176\\ne22|e21|p|||Visual plan · 3 design options|336x16\\ne23|e21|div|group|||336x48\\ne24|e23|button|||Comment|80x48\\ne25|e23|button|||Ask|80x48\\ne26|e23|button|||Plan|80x48\\ne27|e23|button|||Change|80x48\\ne28|e21|textarea||Ask a question, plan a design, or request a code change. Ask a question, plan a design, or request a code change.||336x72\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.4189463513166667
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Thread entity source",
+        "description": "Combine a catalog entity with its contract, sources, designs, shared threads and first history page for the thread view.",
+        "usedBy": [
+          "Conversation list",
+          "Thread tabs",
+          "Thread header"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Thread display records",
+        "description": "Convert shared threads and their comments into display records for the conversation list and thread tabs.",
+        "usedBy": [
+          "Conversation list",
+          "Thread tabs"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubThreads.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Design version context",
+        "description": "Expose the committed design versions and option count behind the version label, selected region and visual plan summary.",
+        "usedBy": [
+          "Thread header",
+          "Visual plan summary"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Thread selection state",
+        "description": "Hold the selected thread and the conversation status (for example Ready) shown beside the composer.",
+        "usedBy": [
+          "Thread tabs",
+          "Status line"
+        ],
+        "repoPath": "packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Composer mode state",
+        "description": "Track the active composer mode (Comment, Ask, Plan or Change) and the composer text, and reset them when the thread changes.",
+        "usedBy": [
+          "Composer",
+          "Mode buttons"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Send composer message action",
+        "description": "Submit the composer text in the chosen mode as an outgoing draft for the selected thread.",
+        "usedBy": [
+          "Composer",
+          "Mode buttons"
+        ],
+        "repoPath": "packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts",
+        "status": "exists"
+      }
+    ]
+  },
+  "validation": "passed"
+}

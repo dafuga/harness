@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "RevisionPickerDialog",
+  "decision": "approved",
+  "approvalItem": "c1m32x65yq",
+  "revision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+  "artboards": [
+    {
+      "name": "Revision picker: desktop",
+      "path": "designs/revision-picker-dialog/Desktop.html",
+      "blob": "98f53003c5ed6f2633e19316fa03af561634bab7"
+    },
+    {
+      "name": "Revision picker: phone",
+      "path": "designs/revision-picker-dialog/Phone.html",
+      "blob": "50cf107c936da9b47493c587caf137b5d845dcf6"
+    }
+  ],
+  "library": []
+}

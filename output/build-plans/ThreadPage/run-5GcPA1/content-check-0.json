@@ -1,0 +1,39 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Conversation card",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e62"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "clipped",
+      "reason": "The crop shows only the Conversation heading; the card's thread tab buttons and message list are missing.",
+      "model": "claude-haiku-5-5",
+      "sha256": "404830bb7b57671cde56f304a7a934df6dc7c92c1bebce255503d0bbe1b507e2",
+      "priorFailures": [
+        "clipped: The crop shows only the Conversation heading; the card's thread tab buttons and message list are missing."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Composer card",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e73"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Composer card has the same picture as Card frame: each part must picture its own element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b8797334ad1364de4ea06aaf5a2c8b8e0012ceb4009a60aed6c3af7528e086cb",
+      "priorFailures": [
+        "unrelated: Composer card has the same picture as Card frame: each part must picture its own element."
+      ],
+      "retries": []
+    }
+  ]
+}

@@ -1,0 +1,1441 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "ThreadPage",
+    "designRevision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+    "approvalItem": "vfyha95hhk",
+    "imageFolder": "output/build-plans/ThreadPage/run-5GcPA1",
+    "pictures": [
+      {
+        "name": "ThreadPage",
+        "file": "artboard-0.png",
+        "sha256": "e09e24f6c8784a014a3eedbcc4532602e84816fad3806d606db169e5e58d2d46",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-0.png",
+        "sha256": "ff3cb2eb4edd12d07ad15a0bb6e29fab3fddacfa2f40d3757268b271103e4f6f",
+        "width": 520,
+        "height": 900,
+        "x": 920,
+        "y": 0
+      },
+      {
+        "name": "Page header",
+        "file": "layout-1.png",
+        "sha256": "35ad80390377b9cb394ba930712f8746f967d113afd3aacb1122fee196095ee3",
+        "width": 519,
+        "height": 79,
+        "x": 921,
+        "y": 0
+      },
+      {
+        "name": "Thread tabs",
+        "file": "main-0.png",
+        "sha256": "5323d9c0ade3cb933dd586853764d0209370bddae1bbcb2701b6cea2955d0735",
+        "width": 487,
+        "height": 37,
+        "x": 937,
+        "y": 114
+      },
+      {
+        "name": "Conversation list",
+        "file": "main-1.png",
+        "sha256": "b74edc6e1d3a40ae8ab404ccac8759261fd6cdd0612fa41d3364185a9de11618",
+        "width": 487,
+        "height": 102,
+        "x": 937,
+        "y": 154
+      },
+      {
+        "name": "Status line",
+        "file": "main-2.png",
+        "sha256": "bcbe85ca24affd5e567062f4f652e226ca5c15e53539cd80b6789a2a215542cf",
+        "width": 81,
+        "height": 35,
+        "x": 937,
+        "y": 674
+      },
+      {
+        "name": "Visual plan summary",
+        "file": "main-3.png",
+        "sha256": "276c7c92ba72722af0c46a3652b3fefa42f07b49f11c83fc1d98659142727fac",
+        "width": 487,
+        "height": 25,
+        "x": 937,
+        "y": 731
+      },
+      {
+        "name": "Composer",
+        "file": "main-4.png",
+        "sha256": "efae6c6d3b04712007163dec5c973258d95dbb764652501db580ff78834789ca",
+        "width": 487,
+        "height": 84,
+        "x": 937,
+        "y": 758
+      },
+      {
+        "name": "Mode buttons",
+        "file": "main-5.png",
+        "sha256": "4c74870b8237142b681ea5c79927606d16d4b39715d2916479ea29251a6978c8",
+        "width": 487,
+        "height": 42,
+        "x": 937,
+        "y": 844
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-0.png",
+        "sha256": "b8797334ad1364de4ea06aaf5a2c8b8e0012ceb4009a60aed6c3af7528e086cb",
+        "width": 519,
+        "height": 184,
+        "x": 921,
+        "y": 716
+      },
+      {
+        "name": "Conversation card",
+        "file": "shared-1.png",
+        "sha256": "17fb7d980a77c8bed695f859bbdedfb0f4668fdc6f042e42b0e28839fda70912",
+        "width": 487,
+        "height": 170,
+        "x": 937,
+        "y": 86
+      },
+      {
+        "name": "Composer card",
+        "file": "shared-2.png",
+        "sha256": "63708db88566ed7b9ed6e1414aa2a8c879540eeb244b4eea78f5159d6aa90084",
+        "width": 487,
+        "height": 155,
+        "x": 937,
+        "y": 731
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-3.png",
+        "sha256": "404830bb7b57671cde56f304a7a934df6dc7c92c1bebce255503d0bbe1b507e2",
+        "width": 487,
+        "height": 25,
+        "x": 937,
+        "y": 86
+      },
+      {
+        "name": "Thread tab button",
+        "file": "shared-4.png",
+        "sha256": "153fa8e48c154ec92e1758b7eacda43cf4c18e3051ede9a34459c1ace79b2e6b",
+        "width": 91,
+        "height": 37,
+        "x": 937,
+        "y": 114
+      },
+      {
+        "name": "Message list",
+        "file": "shared-5.png",
+        "sha256": "b74edc6e1d3a40ae8ab404ccac8759261fd6cdd0612fa41d3364185a9de11618",
+        "width": 487,
+        "height": 102,
+        "x": 937,
+        "y": 154
+      },
+      {
+        "name": "Message row",
+        "file": "shared-6.png",
+        "sha256": "761b3cb5c4bee86c809937edbe4e359fdf7f313fe61cfea298cddbadac01a970",
+        "width": 310,
+        "height": 51,
+        "x": 1114,
+        "y": 154
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-7.png",
+        "sha256": "bcbe85ca24affd5e567062f4f652e226ca5c15e53539cd80b6789a2a215542cf",
+        "width": 81,
+        "height": 35,
+        "x": 937,
+        "y": 674
+      },
+      {
+        "name": "Request text input",
+        "file": "shared-8.png",
+        "sha256": "efae6c6d3b04712007163dec5c973258d95dbb764652501db580ff78834789ca",
+        "width": 487,
+        "height": 84,
+        "x": 937,
+        "y": 758
+      },
+      {
+        "name": "Mode option button",
+        "file": "shared-9.png",
+        "sha256": "54a2a69bf2aedf28ee56cda545558919ef2ff347e6f8d59aa17d2982d523f9c5",
+        "width": 122,
+        "height": 42,
+        "x": 937,
+        "y": 844
+      },
+      {
+        "name": "Close icon button",
+        "file": "shared-10.png",
+        "sha256": "442f196869d29adfb89f14ce98aadca016826d61eea5dceb6760623c0612a5d3",
+        "width": 40,
+        "height": 40,
+        "x": 1384,
+        "y": 12
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.4189463513166667
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.32789443575
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.6221426850166667
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.3412462959333333
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.4681423047333335
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 3,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0,
+          "minutes": 0.2508516750499999
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 4,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0,
+          "minutes": 0.2474685639333334
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 5,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.26751787798333343
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 6,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.2945440507166665
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.334517640466667
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.384570701233333
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.43134136424999986
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.4915263553666664
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.34792665343333357
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.3142656526833331
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 3,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0,
+          "minutes": 0.163823516833334
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0,
+          "minutes": 0.1972495572333331
+        }
+      ],
+      "minutes": 5.903975681933333,
+      "costUsd": 0,
+      "artboard": "designs/thread-page/Desktop.html",
+      "artboardBlob": "195572a219f2adb2122e6bb5374b5224dba0185b"
+    },
+    "main": [
+      {
+        "name": "ThreadPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Thread tabs",
+        "description": "Two thread selector buttons, Thread #1 and Thread #3, in a row at the top of the conversation area. They switch the selected thread.",
+        "usedBy": [
+          "ThreadPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Conversation list",
+        "description": "A section under the Conversation heading containing an ordered list of two conversation entries: 'Move the search box above the results table.' and 'Version 3 places the search box above the results table.'",
+        "usedBy": [
+          "ThreadPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Status line",
+        "description": "A small status indicator with a status icon and the text Ready, shown beside the composer and reflecting the conversation status.",
+        "usedBy": [
+          "ThreadPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Visual plan summary",
+        "description": "A one-line muted summary reading 'Visual plan · 3 design options' above the composer.",
+        "usedBy": [
+          "ThreadPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Composer",
+        "description": "A multi-line text area with the placeholder 'Ask a question, plan a design, or request a code change.' for entering the message to send.",
+        "usedBy": [
+          "ThreadPage"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Mode buttons",
+        "description": "A row of four equal mode buttons, Comment, Ask, Plan and Change, that select the composer mode.",
+        "usedBy": [
+          "ThreadPage"
+        ],
+        "image": "main-5.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Card frame",
+        "description": "The bordered or filled box that groups a block of content. It shows as a rounded surface behind the conversation block and the composer block.",
+        "usedBy": [
+          "Conversation list",
+          "Composer"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Conversation card",
+        "description": "The specific card built from the card frame that holds the conversation heading, the thread tab buttons and the message list.",
+        "usedBy": [
+          "Conversation list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Composer card",
+        "description": "The specific card built from the card frame that holds the visual plan line, the request text input and the mode option buttons.",
+        "usedBy": [
+          "Composer"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "A bold heading line at the top of a content block, showing the text Conversation.",
+        "usedBy": [
+          "Conversation list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Thread tab button",
+        "description": "A small labelled button that selects a thread, shown as Thread #1 and Thread #3 side by side.",
+        "usedBy": [
+          "Thread tabs"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Message list",
+        "description": "An ordered list that stacks the messages of the selected thread.",
+        "usedBy": [
+          "Conversation list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Message row",
+        "description": "One repeated list item showing a single message sentence, such as the search box move request and its version 3 reply.",
+        "usedBy": [
+          "Message list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "A small status marker with a dot icon and the text Ready.",
+        "usedBy": [
+          "Status line"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Request text input",
+        "description": "A multi-line text field that shows the placeholder prompt asking for a question, design plan or code change.",
+        "usedBy": [
+          "Composer"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Mode option button",
+        "description": "One of four equal labelled buttons, Comment, Ask, Plan and Change, that sets the composer mode.",
+        "usedBy": [
+          "Mode buttons"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      },
+      {
+        "name": "Close icon button",
+        "description": "An icon-only button showing a cross mark, labelled Close conversation, placed at the top right of the header.",
+        "usedBy": [
+          "Page header"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-10.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Thread entity source",
+        "description": "Combine a catalog entity with its contract, sources, designs, shared threads and first history page for the thread view.",
+        "usedBy": [
+          "Conversation list",
+          "Thread tabs",
+          "Thread header"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Thread display records",
+        "description": "Convert shared threads and their comments into display records for the conversation list and thread tabs.",
+        "usedBy": [
+          "Conversation list",
+          "Thread tabs"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubThreads.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Design version context",
+        "description": "Expose the committed design versions and option count behind the version label, selected region and visual plan summary.",
+        "usedBy": [
+          "Thread header",
+          "Visual plan summary"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Thread selection state",
+        "description": "Hold the selected thread and the conversation status (for example Ready) shown beside the composer.",
+        "usedBy": [
+          "Thread tabs",
+          "Status line"
+        ],
+        "repoPath": "packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Composer mode state",
+        "description": "Track the active composer mode (Comment, Ask, Plan or Change) and the composer text, and reset them when the thread changes.",
+        "usedBy": [
+          "Composer",
+          "Mode buttons"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Send composer message action",
+        "description": "Submit the composer text in the chosen mode as an outgoing draft for the selected thread.",
+        "usedBy": [
+          "Composer",
+          "Mode buttons"
+        ],
+        "repoPath": "packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "ThreadPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e55",
+        "rect": {
+          "x": 920,
+          "y": 0,
+          "width": 520,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/thread-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 920,
+          "y": 75,
+          "width": 520,
+          "height": 825
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "kind": "layout",
+        "name": "Page header",
+        "description": "Shared header strip with title and actions.",
+        "usedBy": [
+          "ThreadPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "elementId": "e56",
+        "rect": {
+          "x": 921,
+          "y": 0,
+          "width": 519,
+          "height": 75
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/thread-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "ThreadPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole page: sidebar, header, cards, the open thread drawer with its composer and Comment, Ask, Plan and Change buttons. Cards under the drawer are cut by the overlay as drawn.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e09e24f6c8784a014a3eedbcc4532602e84816fad3806d606db169e5e58d2d46",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e55"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e55.",
+        "sha256": "ff3cb2eb4edd12d07ad15a0bb6e29fab3fddacfa2f40d3757268b271103e4f6f"
+      },
+      {
+        "name": "Page header",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e56"
+        ],
+        "separate": false,
+        "backdrop": false,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected page-header layout component (PageHeader) at e56.",
+        "sha256": "35ad80390377b9cb394ba930712f8746f967d113afd3aacb1122fee196095ee3"
+      },
+      {
+        "name": "Thread tabs",
+        "image": "main-0.png",
+        "elementIds": [
+          "e63"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both Thread #1 and Thread #3 buttons are fully visible in the crop, with nothing else beside them.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5323d9c0ade3cb933dd586853764d0209370bddae1bbcb2701b6cea2955d0735",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Conversation list",
+        "image": "main-1.png",
+        "elementIds": [
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both entries, Move the search box above the results table and Version 3 places the search box above the results table, are fully visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b74edc6e1d3a40ae8ab404ccac8759261fd6cdd0612fa41d3364185a9de11618",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status line",
+        "image": "main-2.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete Ready pill with its status dot and text, with no clipping.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bcbe85ca24affd5e567062f4f652e226ca5c15e53539cd80b6789a2a215542cf",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Visual plan summary",
+        "image": "main-3.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full one-line summary Visual plan · 3 design options is visible, with nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "276c7c92ba72722af0c46a3652b3fefa42f07b49f11c83fc1d98659142727fac",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Composer",
+        "image": "main-4.png",
+        "elementIds": [
+          "e75"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole multi-line textarea with its full placeholder text and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "efae6c6d3b04712007163dec5c973258d95dbb764652501db580ff78834789ca",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Mode buttons",
+        "image": "main-5.png",
+        "elementIds": [
+          "e76"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all four mode buttons, Comment, Ask, Plan and Change, with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4c74870b8237142b681ea5c79927606d16d4b39715d2916479ea29251a6978c8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e73"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop is an intact rounded card surface holding the visual plan line, textarea and mode buttons, which suffices as a representative frame.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b8797334ad1364de4ea06aaf5a2c8b8e0012ceb4009a60aed6c3af7528e086cb",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Conversation card",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e62",
+          "e63",
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Crop shows the Conversation heading, both thread tabs and the full message list with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "17fb7d980a77c8bed695f859bbdedfb0f4668fdc6f042e42b0e28839fda70912",
+        "priorFailures": [
+          "clipped: The crop shows only the Conversation heading; the card's thread tab buttons and message list are missing."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Composer card",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e74",
+          "e75",
+          "e76"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Crop shows the visual plan line, the request textarea and all four mode buttons, with nothing beside the card.",
+        "model": "claude-haiku-5-5",
+        "sha256": "63708db88566ed7b9ed6e1414aa2a8c879540eeb244b4eea78f5159d6aa90084",
+        "priorFailures": [
+          "unrelated: Composer card has the same picture as Card frame: each part must picture its own element."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e62"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full bold heading text Conversation and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "404830bb7b57671cde56f304a7a934df6dc7c92c1bebce255503d0bbe1b507e2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Thread tab button",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e64"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "One intact Thread #1 button is shown, and the row does not mark it as a section, so one representative instance suffices.",
+        "model": "claude-haiku-5-5",
+        "sha256": "153fa8e48c154ec92e1758b7eacda43cf4c18e3051ede9a34459c1ace79b2e6b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Message list",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop holds both stacked message bubbles of the thread, complete, with no neighbouring heading, tab or footer.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b74edc6e1d3a40ae8ab404ccac8759261fd6cdd0612fa41d3364185a9de11618",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Message row",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e67"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "A single complete message bubble with its full sentence and no other message or label beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "761b3cb5c4bee86c809937edbe4e359fdf7f313fe61cfea298cddbadac01a970",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e70"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The pill shows its dot icon and the full text Ready, intact with nothing else in the crop.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bcbe85ca24affd5e567062f4f652e226ca5c15e53539cd80b6789a2a215542cf",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Request text input",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e75"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Textarea shows the full bordered field with the placeholder prompt; nothing is cut off or extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "efae6c6d3b04712007163dec5c973258d95dbb764652501db580ff78834789ca",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Mode option button",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e77"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Enlarged crop shows one complete rounded button labelled Comment with its full border; no neighbouring buttons.",
+        "model": "claude-haiku-5-5",
+        "sha256": "54a2a69bf2aedf28ee56cda545558919ef2ff347e6f8d59aa17d2982d523f9c5",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Close icon button",
+        "image": "shared-10.png",
+        "elementIds": [
+          "e60"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Enlarged crop shows one complete rounded icon button with the cross mark centred; no header text or neighbours.",
+        "model": "claude-haiku-5-5",
+        "sha256": "442f196869d29adfb89f14ce98aadca016826d61eea5dceb6760623c0612a5d3",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 20,
+    "layout": 2,
+    "main": 7,
+    "shared": 11,
+    "behaviors": 6,
+    "chargedAttempts": 17
+  },
+  "inputs": {
+    "manifest": "designs/pages/ThreadPage.json",
+    "artboards": [
+      {
+        "name": "Thread conversation panel: desktop",
+        "path": "designs/thread-page/Desktop.html",
+        "blob": "195572a219f2adb2122e6bb5374b5224dba0185b"
+      },
+      {
+        "name": "Thread page: phone",
+        "path": "designs/thread-page/Phone.html",
+        "blob": "c7d46a25ca9d40f6d4ee919265a1c0083536f61a"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Thread entity source",
+          "description": "Combine a catalog entity with its contract, sources, designs, shared threads and first history page for the thread view.",
+          "usedBy": [
+            "Conversation list",
+            "Thread tabs",
+            "Thread header"
+          ],
+          "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubEntity.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Thread display records",
+          "description": "Convert shared threads and their comments into display records for the conversation list and thread tabs.",
+          "usedBy": [
+            "Conversation list",
+            "Thread tabs"
+          ],
+          "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubThreads.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Design version context",
+          "description": "Expose the committed design versions and option count behind the version label, selected region and visual plan summary.",
+          "usedBy": [
+            "Thread header",
+            "Visual plan summary"
+          ],
+          "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubDesigns.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Thread selection state",
+          "description": "Hold the selected thread and the conversation status (for example Ready) shown beside the composer.",
+          "usedBy": [
+            "Thread tabs",
+            "Status line"
+          ],
+          "repoPath": "packages/hub/src/lib/stores/projects-sessions/session.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Composer mode state",
+          "description": "Track the active composer mode (Comment, Ask, Plan or Change) and the composer text, and reset them when the thread changes.",
+          "usedBy": [
+            "Composer",
+            "Mode buttons"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Send composer message action",
+          "description": "Submit the composer text in the chosen mode as an outgoing draft for the selected thread.",
+          "usedBy": [
+            "Composer",
+            "Mode buttons"
+          ],
+          "repoPath": "packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Thread tabs",
+          "description": "Two thread selector buttons, Thread #1 and Thread #3, in a row at the top of the conversation area. They switch the selected thread."
+        },
+        {
+          "name": "Conversation list",
+          "description": "A section under the Conversation heading containing an ordered list of two conversation entries: 'Move the search box above the results table.' and 'Version 3 places the search box above the results table.'"
+        },
+        {
+          "name": "Status line",
+          "description": "A small status indicator with a status icon and the text Ready, shown beside the composer and reflecting the conversation status."
+        },
+        {
+          "name": "Visual plan summary",
+          "description": "A one-line muted summary reading 'Visual plan · 3 design options' above the composer."
+        },
+        {
+          "name": "Composer",
+          "description": "A multi-line text area with the placeholder 'Ask a question, plan a design, or request a code change.' for entering the message to send."
+        },
+        {
+          "name": "Mode buttons",
+          "description": "A row of four equal mode buttons, Comment, Ask, Plan and Change, that select the composer mode."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Card frame",
+          "description": "The bordered or filled box that groups a block of content. It shows as a rounded surface behind the conversation block and the composer block.",
+          "usedBy": [
+            "Conversation list",
+            "Composer"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Conversation card",
+          "description": "The specific card built from the card frame that holds the conversation heading, the thread tab buttons and the message list.",
+          "usedBy": [
+            "Conversation list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Composer card",
+          "description": "The specific card built from the card frame that holds the visual plan line, the request text input and the mode option buttons.",
+          "usedBy": [
+            "Composer"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "A bold heading line at the top of a content block, showing the text Conversation.",
+          "usedBy": [
+            "Conversation list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Thread tab button",
+          "description": "A small labelled button that selects a thread, shown as Thread #1 and Thread #3 side by side.",
+          "usedBy": [
+            "Thread tabs"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Message list",
+          "description": "An ordered list that stacks the messages of the selected thread.",
+          "usedBy": [
+            "Conversation list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Message row",
+          "description": "One repeated list item showing a single message sentence, such as the search box move request and its version 3 reply.",
+          "usedBy": [
+            "Message list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "A small status marker with a dot icon and the text Ready.",
+          "usedBy": [
+            "Status line"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Request text input",
+          "description": "A multi-line text field that shows the placeholder prompt asking for a question, design plan or code change.",
+          "usedBy": [
+            "Composer"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Mode option button",
+          "description": "One of four equal labelled buttons, Comment, Ask, Plan and Change, that sets the composer mode.",
+          "usedBy": [
+            "Mode buttons"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Close icon button",
+          "description": "An icon-only button showing a cross mark, labelled Close conversation, placed at the top right of the header.",
+          "usedBy": [
+            "Page header"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "ThreadPage",
+      "file": "artboard-0.png",
+      "sha256": "e09e24f6c8784a014a3eedbcc4532602e84816fad3806d606db169e5e58d2d46",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-0.png",
+      "sha256": "ff3cb2eb4edd12d07ad15a0bb6e29fab3fddacfa2f40d3757268b271103e4f6f",
+      "width": 520,
+      "height": 900,
+      "x": 920,
+      "y": 0
+    },
+    {
+      "name": "Page header",
+      "file": "layout-1.png",
+      "sha256": "35ad80390377b9cb394ba930712f8746f967d113afd3aacb1122fee196095ee3",
+      "width": 519,
+      "height": 79,
+      "x": 921,
+      "y": 0
+    },
+    {
+      "name": "Thread tabs",
+      "file": "main-0.png",
+      "sha256": "5323d9c0ade3cb933dd586853764d0209370bddae1bbcb2701b6cea2955d0735",
+      "width": 487,
+      "height": 37,
+      "x": 937,
+      "y": 114
+    },
+    {
+      "name": "Conversation list",
+      "file": "main-1.png",
+      "sha256": "b74edc6e1d3a40ae8ab404ccac8759261fd6cdd0612fa41d3364185a9de11618",
+      "width": 487,
+      "height": 102,
+      "x": 937,
+      "y": 154
+    },
+    {
+      "name": "Status line",
+      "file": "main-2.png",
+      "sha256": "bcbe85ca24affd5e567062f4f652e226ca5c15e53539cd80b6789a2a215542cf",
+      "width": 81,
+      "height": 35,
+      "x": 937,
+      "y": 674
+    },
+    {
+      "name": "Visual plan summary",
+      "file": "main-3.png",
+      "sha256": "276c7c92ba72722af0c46a3652b3fefa42f07b49f11c83fc1d98659142727fac",
+      "width": 487,
+      "height": 25,
+      "x": 937,
+      "y": 731
+    },
+    {
+      "name": "Composer",
+      "file": "main-4.png",
+      "sha256": "efae6c6d3b04712007163dec5c973258d95dbb764652501db580ff78834789ca",
+      "width": 487,
+      "height": 84,
+      "x": 937,
+      "y": 758
+    },
+    {
+      "name": "Mode buttons",
+      "file": "main-5.png",
+      "sha256": "4c74870b8237142b681ea5c79927606d16d4b39715d2916479ea29251a6978c8",
+      "width": 487,
+      "height": 42,
+      "x": 937,
+      "y": 844
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-0.png",
+      "sha256": "b8797334ad1364de4ea06aaf5a2c8b8e0012ceb4009a60aed6c3af7528e086cb",
+      "width": 519,
+      "height": 184,
+      "x": 921,
+      "y": 716
+    },
+    {
+      "name": "Conversation card",
+      "file": "shared-1.png",
+      "sha256": "17fb7d980a77c8bed695f859bbdedfb0f4668fdc6f042e42b0e28839fda70912",
+      "width": 487,
+      "height": 170,
+      "x": 937,
+      "y": 86
+    },
+    {
+      "name": "Composer card",
+      "file": "shared-2.png",
+      "sha256": "63708db88566ed7b9ed6e1414aa2a8c879540eeb244b4eea78f5159d6aa90084",
+      "width": 487,
+      "height": 155,
+      "x": 937,
+      "y": 731
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-3.png",
+      "sha256": "404830bb7b57671cde56f304a7a934df6dc7c92c1bebce255503d0bbe1b507e2",
+      "width": 487,
+      "height": 25,
+      "x": 937,
+      "y": 86
+    },
+    {
+      "name": "Thread tab button",
+      "file": "shared-4.png",
+      "sha256": "153fa8e48c154ec92e1758b7eacda43cf4c18e3051ede9a34459c1ace79b2e6b",
+      "width": 91,
+      "height": 37,
+      "x": 937,
+      "y": 114
+    },
+    {
+      "name": "Message list",
+      "file": "shared-5.png",
+      "sha256": "b74edc6e1d3a40ae8ab404ccac8759261fd6cdd0612fa41d3364185a9de11618",
+      "width": 487,
+      "height": 102,
+      "x": 937,
+      "y": 154
+    },
+    {
+      "name": "Message row",
+      "file": "shared-6.png",
+      "sha256": "761b3cb5c4bee86c809937edbe4e359fdf7f313fe61cfea298cddbadac01a970",
+      "width": 310,
+      "height": 51,
+      "x": 1114,
+      "y": 154
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-7.png",
+      "sha256": "bcbe85ca24affd5e567062f4f652e226ca5c15e53539cd80b6789a2a215542cf",
+      "width": 81,
+      "height": 35,
+      "x": 937,
+      "y": 674
+    },
+    {
+      "name": "Request text input",
+      "file": "shared-8.png",
+      "sha256": "efae6c6d3b04712007163dec5c973258d95dbb764652501db580ff78834789ca",
+      "width": 487,
+      "height": 84,
+      "x": 937,
+      "y": 758
+    },
+    {
+      "name": "Mode option button",
+      "file": "shared-9.png",
+      "sha256": "54a2a69bf2aedf28ee56cda545558919ef2ff347e6f8d59aa17d2982d523f9c5",
+      "width": 122,
+      "height": 42,
+      "x": 937,
+      "y": 844
+    },
+    {
+      "name": "Close icon button",
+      "file": "shared-10.png",
+      "sha256": "442f196869d29adfb89f14ce98aadca016826d61eea5dceb6760623c0612a5d3",
+      "width": 40,
+      "height": 40,
+      "x": 1384,
+      "y": 12
+    }
+  ]
+}

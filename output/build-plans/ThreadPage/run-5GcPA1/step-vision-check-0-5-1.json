@@ -1,0 +1,52 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Composer\",\"description\":\"A multi-line text area with the placeholder 'Ask a question, plan a design, or request a code change.' for entering the message to send.\",\"contains\":[\"textarea\"],\"holdsWhole\":[\"textarea\"],\"section\":true},{\"name\":\"Mode buttons\",\"description\":\"A row of four equal mode buttons, Comment, Ask, Plan and Change, that select the composer mode.\",\"contains\":[\"button: Comment\",\"button: Ask\",\"button: Plan\",\"button: Change\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Card frame\",\"description\":\"The bordered or filled box that groups a block of content. It shows as a rounded surface behind the conversation block and the composer block.\",\"contains\":[\"p: Visual plan · 3 design options\",\"textarea\",\"button: Comment\",\"button: Ask\",\"button: Plan\",\"button: Change\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Conversation card\",\"description\":\"The specific card built from the card frame that holds the conversation heading, the thread tab buttons and the message list.\",\"contains\":[\"h3: Conversation\"],\"holdsWhole\":[\"h3\"]},{\"name\":\"Composer card\",\"description\":\"The specific card built from the card frame that holds the visual plan line, the request text input and the mode option buttons.\",\"contains\":[\"p: Visual plan · 3 design options\",\"textarea\",\"button: Comment\",\"button: Ask\",\"button: Plan\",\"button: Change\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "249d43e734b0d7bfe5e2e68f6c8d567625d24d3ef65f953aaaad370141f06a35",
+      "458549e5a91a98d6bd85a1f29da066099c7ddb0362e6ff532e87019738a40c4c",
+      "f031571fa8662bf2608fe7dc365df8dc85eafd97b433fd14f7ef5e8f06276c67",
+      "08f73cfe53d09f22a801235de7cc63c2c3d8e838c9434ba11c9fcb5f993523e1",
+      "f031571fa8662bf2608fe7dc365df8dc85eafd97b433fd14f7ef5e8f06276c67"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0,
+    "minutes": 0.4915263553666664
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Composer",
+        "problem": "none",
+        "reason": "The crop shows the whole multi-line textarea with its full placeholder text and nothing beside it."
+      },
+      {
+        "name": "Mode buttons",
+        "problem": "none",
+        "reason": "The crop shows all four mode buttons, Comment, Ask, Plan and Change, with no neighbouring content."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop is an intact rounded card surface holding the visual plan line, textarea and mode buttons, which suffices as a representative frame."
+      },
+      {
+        "name": "Conversation card",
+        "problem": "clipped",
+        "reason": "The crop shows only the Conversation heading; the card's thread tab buttons and message list are missing."
+      },
+      {
+        "name": "Composer card",
+        "problem": "none",
+        "reason": "The crop shows the full card with its visual plan line, request textarea and all four mode buttons, with no extra content."
+      }
+    ]
+  },
+  "validation": "passed"
+}
