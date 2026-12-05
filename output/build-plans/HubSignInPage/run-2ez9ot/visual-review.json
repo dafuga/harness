@@ -1,0 +1,91 @@
+[
+  {
+    "name": "HubSignInPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Full-page crop shows the whole sign-in card with its logo, button, and helper text, and nothing outside the page.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c2f269578591ba7e8d261312a9ddbf021f0f6052da57353e51c8e52c9a5c309d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Harness logo",
+    "image": "main-0.png",
+    "elementIds": [
+      "e3",
+      "e11"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the complete 72x72 logo at 2x with the thin divider spacer below it, and no button or text.",
+    "model": "claude-haiku-5-5",
+    "sha256": "468613fa57f224cc4dc00c9da37705b4f82b0acef2c6fe71bd9cd37e8e3d4068",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Google sign-in button",
+    "image": "main-1.png",
+    "elementIds": [
+      "e12"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the whole button, including the rounded border, Google icon, and the full 'Sign in with Google' label.",
+    "model": "claude-haiku-5-5",
+    "sha256": "aeac74f783aa37601ef8b5a746b175bccbd4104bcb862575af0d10bf14a671bc",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sign-in helper text",
+    "image": "main-2.png",
+    "elementIds": [
+      "e19"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows both lines of the helper text, 'Use the same Google account on your phone and computer.', with the final period visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "75fc2ffb6f3b68085bb1faa7f2bec360b31e793c70408ef052c433125c0d2881",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Brand mark",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the complete logo mark with its six dark squares and the yellow center square, with no text or other parts.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7da2a12f02ceb649dd6713bae7c6c8b04070459f88c166dcd1ae9455469365b0",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Social sign-in button",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e12"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole bordered button with rounded corners on all sides, the Google G icon, and the full label 'Sign in with Google'. Nothing beside the button is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "aeac74f783aa37601ef8b5a746b175bccbd4104bcb862575af0d10bf14a671bc",
+    "priorFailures": [],
+    "retries": []
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "components": [
+    {
+      "name": "Brand mark",
+      "description": "A 72x72 image with the accessible label Harness, shown as the logo on the sign-in page.",
+      "usedBy": [
+        "Harness logo"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Social sign-in button",
+      "description": "A 344x48 button labeled Sign in with Google. It contains a 24x24 icon and the label text.",
+      "usedBy": [
+        "Google sign-in button"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
