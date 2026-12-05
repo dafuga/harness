@@ -3723,7 +3723,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.02243599,
+  "costUsd": 0.04207566,
   "inventoryMinutes": 0.023448391666666665,
   "taskBuild": {
     "plan": "output/build-plans/HubNewReminderDialog/run-vtvCNN",
@@ -4141,10 +4141,20 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.038354842350000036
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker committed 435e279318f287c4877ec68aad5b3d73e4c64eee",
+            "costUsd": 0.019639669999999998,
+            "turns": 1,
+            "result": "pass",
+            "minutes": 1.4693393534833334
           }
         ],
         "module": "hub.component.planning-collaboration-hub-new-reminder-dialog-form-actions",
-        "registered": "edb8797acc66db2feb88e9826506fe314c722950"
+        "registered": "edb8797acc66db2feb88e9826506fe314c722950",
+        "checkpoint": "435e279318f287c4877ec68aad5b3d73e4c64eee"
       },
       {
         "name": "HubNewReminderDialog",
