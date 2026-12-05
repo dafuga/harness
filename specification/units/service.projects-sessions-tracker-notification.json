@@ -86,6 +86,8 @@
 			"observeAttention",
 			"launchWaitLine",
 			"queueLaunchWait",
+			"recoverCallbackSkips",
+			"reportCallbackSkips",
 			"scanCallbacks",
 			"nextCallback",
 			"trackerChiefChannel",
@@ -317,6 +319,30 @@
 				"type": "number",
 				"required": true,
 				"description": "Epoch milliseconds from the injected clock for this scan or send."
+			},
+			{
+				"name": "recoverCallbackSkips.state",
+				"type": "TrackerNotificationState",
+				"required": true,
+				"description": "Mutable queue draft holding pending deliveries and any interrupted attempt."
+			},
+			{
+				"name": "reportCallbackSkips.options",
+				"type": "TrackerNotificationOptions",
+				"required": true,
+				"description": "Notification ports for reporting a skip and acknowledging it in the delivery queue."
+			},
+			{
+				"name": "reportCallbackSkips.rows",
+				"type": "readonly CallbackRow[]",
+				"required": true,
+				"description": "Skipped callback rows waiting for the item and inbox report."
+			},
+			{
+				"name": "reportCallbackSkips.now",
+				"type": "number",
+				"required": true,
+				"description": "Epoch milliseconds used for the report and queue acknowledgement."
 			},
 			{
 				"name": "scanCallbacks.state",
@@ -1607,6 +1633,70 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "recoverCallbackSkips",
+				"inputs": [
+					{
+						"name": "recoverCallbackSkips.state",
+						"type": "TrackerNotificationState",
+						"required": true,
+						"description": "Mutable queue draft holding pending deliveries and any interrupted attempt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "recoverCallbackSkips",
+						"type": "CallbackRow[]",
+						"description": "Skips that still need an item note and inbox entry after pending URL bindings have been rechecked."
+					}
+				],
+				"errors": [
+					{
+						"name": "Invalid stored callback target",
+						"type": "thrown",
+						"description": "A pending item callback has a stored target that cannot be parsed as JSON."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "reportCallbackSkips",
+				"inputs": [
+					{
+						"name": "reportCallbackSkips.options",
+						"type": "TrackerNotificationOptions",
+						"required": true,
+						"description": "Notification ports for reporting a skip and acknowledging it in the delivery queue."
+					},
+					{
+						"name": "reportCallbackSkips.rows",
+						"type": "readonly CallbackRow[]",
+						"required": true,
+						"description": "Skipped callback rows waiting for the item and inbox report."
+					},
+					{
+						"name": "reportCallbackSkips.now",
+						"type": "number",
+						"required": true,
+						"description": "Epoch milliseconds used for the report and queue acknowledgement."
+					}
+				],
+				"outputs": [
+					{
+						"name": "reportCallbackSkips",
+						"type": "void",
+						"description": "Completes reporting before acknowledging each skipped delivery."
+					}
+				],
+				"errors": [
+					{
+						"name": "Skip reporting or acknowledgement failure",
+						"type": "thrown",
+						"description": "Propagates a failure from the reporting callback or queue update so the unacknowledged skip can be retried."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "scanCallbacks",
 				"inputs": [
 					{
@@ -1638,8 +1728,8 @@
 				"outputs": [
 					{
 						"name": "scanCallbacks",
-						"type": "void",
-						"description": "Adds eligible local completion events once per item clock and callback target."
+						"type": "CallbackRow[]",
+						"description": "Queues eligible local events once per callback target and item clock, and returns skips awaiting a report."
 					}
 				],
 				"errors": [

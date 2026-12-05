@@ -45,6 +45,7 @@ import { composeTrackerFleet } from './tracker-native-runtime-service/composeTra
 import { configuredTrackerReminderHost } from './tracker-native-runtime-service/configuredTrackerReminderHost';
 import { openTrackerReviewStore } from './tracker-native-runtime-service/openTrackerReviewStore';
 import { configuredTrackerDestinations } from './tracker-native-runtime-service/configuredTrackerDestinations';
+import { reportTrackerCallbackSkip } from './tracker-native-runtime-service/trackerHostWatchdogAlerts';
 
 export class TrackerNativeRuntimeService {
 	readonly outgoingDrafts: ReturnType<typeof composeOutgoingDrafts>;
@@ -204,6 +205,7 @@ function composeOutbound(store: TrackerPersistenceService, options: TrackerNativ
 			destinations: notification.destinations,
 			role: options.role,
 			now,
+			onCallbackSkipped: reportTrackerCallbackSkip(store),
 			queue:
 				queue ??
 				new TrackerNotificationQueueRepository(store.database, {
