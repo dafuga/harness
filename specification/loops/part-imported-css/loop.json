@@ -2,7 +2,7 @@
 	"name": "part-imported-css",
 	"goal": "A part render loads every stylesheet the component imports, in import order, as the app does (#901)",
 	"createdAt": "2026-12-05T10:28:21.574Z",
-	"updatedAt": "2026-12-05T10:28:21.574Z",
+	"updatedAt": "2026-12-05T10:37:12.354Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,17 +13,23 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T10:34:25.144Z",
+			"evidence": "renderPart.part() rendered only project.styles plus Svelte <style> blocks; CSS a component imports itself (Sidebar.svelte: sidebar-base.css, sidebar-variants.css) was dropped by the SSR render, so parts were judged at 16px unstyled. Expected: imported sheets loaded in import order."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T10:35:50.326Z",
+			"evidence": "part-tester-style.e2e judged StyleBadge whose look lived only in its own <style> block; no fixture imported a stylesheet, so the SSR drop of imported CSS was never exercised. Strengthened: StyleBadge now imports base and variant sheets of equal specificity, so both presence and import order are asserted."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T10:37:12.354Z",
+			"evidence": "Recorded red at c40096259a: bun x vitest run test/commands/build-command/part-tester-style.e2e.test.ts failed 4/4; seen 'no background, no border, text colour rgb(13,26,38), text size 16px, regular text (400)'."
 		},
 		{
 			"id": "implement",
