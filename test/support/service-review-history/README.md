@@ -129,3 +129,8 @@ passes the paired platform to the shared Home chat; the earlier reviews remain p
 
 Security review retains implementation commit `3da22b94ae` for registering the loop security
 subcommands while preserving the earlier loop command reviews.
+
+The ewbxdf landing batch retains the merged sources of the desktop initializer (`3f73ba2dde`, Mac
+dictation) and the loop command (`cb6fe415a9`, red-only fix inputs), plus implementation commits
+`9b1c196814` (regression proof scenario loading), `8bcf256c21` (memory sample counts) and
+`fe3af9493a` (audit directory check). The earlier reviews remain present.
