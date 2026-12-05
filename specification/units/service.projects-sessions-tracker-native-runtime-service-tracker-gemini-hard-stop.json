@@ -9,61 +9,88 @@
 	"status": "active",
 	"owns": {
 		"source": [
-			"src/services/projects-sessions/tracker-native-runtime-service/trackerGeminiHardStop.ts"
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextHardStop.ts"
 		],
-		"symbols": ["hardStopGeminiHandoff"]
+		"symbols": ["atHardContextLimit", "hardStopContextHandoff"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "hardStopGeminiHandoff.host",
-				"type": "TrackerHardStopHost",
-				"required": true
-			},
-			{
-				"name": "hardStopGeminiHandoff.target",
+				"name": "atHardContextLimit.target",
 				"type": "TrackerHandoffTarget",
 				"required": true
 			},
 			{
-				"name": "hardStopGeminiHandoff.signal",
+				"name": "hardStopContextHandoff.host",
+				"type": "TrackerHardStopHost",
+				"required": true
+			},
+			{
+				"name": "hardStopContextHandoff.target",
+				"type": "TrackerHandoffTarget",
+				"required": true
+			},
+			{
+				"name": "hardStopContextHandoff.signal",
 				"type": "AbortSignal",
 				"required": true
 			}
 		],
 		"outputs": [
 			{
-				"name": "hardStopGeminiHandoff",
-				"type": "Promise<boolean>"
+				"name": "atHardContextLimit",
+				"type": "boolean"
+			},
+			{
+				"name": "hardStopContextHandoff",
+				"type": "Promise<void>"
 			}
 		],
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
 			{
-				"name": "hardStopGeminiHandoff",
+				"name": "atHardContextLimit",
 				"inputs": [
 					{
-						"name": "hardStopGeminiHandoff.host",
+						"name": "atHardContextLimit.target",
+						"type": "TrackerHandoffTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "atHardContextLimit",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hardStopContextHandoff",
+				"inputs": [
+					{
+						"name": "hardStopContextHandoff.host",
 						"type": "TrackerHardStopHost",
 						"required": true
 					},
 					{
-						"name": "hardStopGeminiHandoff.target",
+						"name": "hardStopContextHandoff.target",
 						"type": "TrackerHandoffTarget",
 						"required": true
 					},
 					{
-						"name": "hardStopGeminiHandoff.signal",
+						"name": "hardStopContextHandoff.signal",
 						"type": "AbortSignal",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "hardStopGeminiHandoff",
-						"type": "Promise<boolean>"
+						"name": "hardStopContextHandoff",
+						"type": "Promise<void>"
 					}
 				],
 				"errors": [],
@@ -96,11 +123,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerGeminiHardStop.ts",
+		"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerContextHardStop.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerGeminiHardStop.ts"
+				"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerContextHardStop.ts"
 			}
 		]
 	},

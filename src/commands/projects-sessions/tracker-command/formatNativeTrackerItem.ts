@@ -16,8 +16,7 @@ export function formatNativeTrackerItem(item: NativeTrackerItem): string {
 		item.resolved && 'resolved',
 		item.chased_count && `CHASED ×${item.chased_count}`
 	].filter(Boolean);
-	const meta = trackerItemMetadata(item);
-	return `[${item.id.slice(0, 6)}] ${item.title}  (${flags.join(', ')}; ${meta.join(' | ')})`;
+	return `[${item.id.slice(0, 6)}] ${item.title}  (${flags.join(', ')}; ${trackerItemMetadata(item).join(' | ')})`;
 }
 
 const flagLabels = {
@@ -43,6 +42,7 @@ function trackerItemMetadata(item: NativeTrackerItem) {
 		item.owner && `owner ${item.owner}`,
 		item.agent && `agent ${item.agent}`,
 		item.auto && 'auto-launch',
+		item.context_limit && `context limit ${item.context_limit.toLocaleString('en-US')} tokens`,
 		...trackerFollowThroughMetadata(item)
 	].filter(Boolean);
 }

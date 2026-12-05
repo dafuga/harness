@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import { withClearedContext } from './trackerContextResumeState';
 import { trackerStoredSchedulingHold } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -59,7 +60,11 @@ async function scanHostSessions(
 	const roots = options.roots?.length
 		? [...options.roots, join(homedir(), '.gemini', 'antigravity-cli', 'brain')]
 		: [];
-	const panes = await sampleTrackerContexts(inventory, roots, signal);
+	const panes = await sampleTrackerContexts(
+		withClearedContext(hosts.store, inventory),
+		roots,
+		signal
+	);
 	const rows = options.readItems();
 	const now = options.now();
 	await sampleCodexRateLimits(hosts.store, options, now, signal);

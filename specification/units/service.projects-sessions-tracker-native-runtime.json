@@ -63,6 +63,10 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextCompaction.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextHandoff.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextRequest.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextResume.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextResume.types.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextResumeState.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAcknowledged.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAcknowledged.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAlertKinds.ts",
@@ -245,8 +249,22 @@
 			"ReadCodexRateLimitsOptions",
 			"compactClaudeContext",
 			"clearContextCompaction",
+			"withdrawContextAlerts",
 			"contextCloseKey",
 			"trackerContextHandoffs",
+			"requestHandoff",
+			"handoffRequestedNote",
+			"handoffNoteAt",
+			"readyToClear",
+			"resumesInPlace",
+			"clearHandedOffPane",
+			"resumeClearedPane",
+			"TrackerResumeHost",
+			"TrackerPaneResume",
+			"readPaneResume",
+			"writePaneResume",
+			"markPaneCleared",
+			"withClearedContext",
 			"trackerAlertAcknowledged",
 			"acknowledgeCosReceipt",
 			"TrackerAcknowledgementRow",
@@ -288,6 +306,7 @@
 			"trackerHandoffHold",
 			"trackerContextLimit",
 			"trackerHardContextLimit",
+			"trackerContextLimits",
 			"handoffTarget",
 			"belowContextLimit",
 			"handoffKey",
@@ -1052,6 +1071,16 @@
 				"required": true
 			},
 			{
+				"name": "withdrawContextAlerts.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "withdrawContextAlerts.pane",
+				"type": "WatchdogPane",
+				"required": true
+			},
+			{
 				"name": "contextCloseKey.session",
 				"type": "string",
 				"required": true
@@ -1074,6 +1103,141 @@
 			{
 				"name": "trackerContextHandoffs.signal",
 				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "requestHandoff.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "requestHandoff.driver",
+				"type": "TrackerWatchdogPort",
+				"required": true
+			},
+			{
+				"name": "requestHandoff.input",
+				"type": "{ pane: WatchdogPane; id: string; cli: 'codex' | 'claude'; now: number; reason?: TrackerHandoffTarget['reason']; }",
+				"required": true
+			},
+			{
+				"name": "requestHandoff.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "handoffRequestedNote.confirmed",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "handoffRequestedNote.reason",
+				"type": "TrackerHandoffTarget['reason']",
+				"required": false
+			},
+			{
+				"name": "handoffNoteAt.host",
+				"type": "TrackerResumeHost",
+				"required": true
+			},
+			{
+				"name": "handoffNoteAt.target",
+				"type": "TrackerHandoffTarget",
+				"required": true
+			},
+			{
+				"name": "readyToClear.host",
+				"type": "TrackerResumeHost",
+				"required": true
+			},
+			{
+				"name": "readyToClear.target",
+				"type": "TrackerHandoffTarget",
+				"required": true
+			},
+			{
+				"name": "resumesInPlace.target",
+				"type": "TrackerHandoffTarget",
+				"required": true
+			},
+			{
+				"name": "clearHandedOffPane.host",
+				"type": "TrackerResumeHost",
+				"required": true
+			},
+			{
+				"name": "clearHandedOffPane.target",
+				"type": "TrackerHandoffTarget",
+				"required": true
+			},
+			{
+				"name": "clearHandedOffPane.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "resumeClearedPane.host",
+				"type": "TrackerResumeHost",
+				"required": true
+			},
+			{
+				"name": "resumeClearedPane.pane",
+				"type": "WatchdogPane",
+				"required": true
+			},
+			{
+				"name": "resumeClearedPane.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "readPaneResume.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "readPaneResume.pane",
+				"type": "WatchdogPane",
+				"required": true
+			},
+			{
+				"name": "writePaneResume.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "writePaneResume.pane",
+				"type": "WatchdogPane",
+				"required": true
+			},
+			{
+				"name": "writePaneResume.state",
+				"type": "TrackerPaneResume",
+				"required": false
+			},
+			{
+				"name": "markPaneCleared.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "markPaneCleared.pane",
+				"type": "WatchdogPane",
+				"required": true
+			},
+			{
+				"name": "markPaneCleared.state",
+				"type": "TrackerPaneResume",
+				"required": true
+			},
+			{
+				"name": "withClearedContext.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "withClearedContext.panes",
+				"type": "readonly WatchdogPane[]",
 				"required": true
 			},
 			{
@@ -1395,6 +1559,12 @@
 				"required": true
 			},
 			{
+				"name": "trackerContextLimits.limit",
+				"type": "number | null",
+				"required": false,
+				"default": null
+			},
+			{
 				"name": "handoffTarget.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1410,10 +1580,14 @@
 				"required": true
 			},
 			{
-				"name": "belowContextLimit.contextTokens",
-				"type": "number | undefined",
-				"required": true,
-				"description": "Most recent active-context count, when the pane scan has a reading."
+				"name": "belowContextLimit.scan",
+				"type": "WatchdogScan",
+				"required": true
+			},
+			{
+				"name": "belowContextLimit.pane",
+				"type": "WatchdogPane",
+				"required": true
 			},
 			{
 				"name": "handoffKey.pane",
@@ -4725,6 +4899,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "withdrawContextAlerts",
+				"inputs": [
+					{
+						"name": "withdrawContextAlerts.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "withdrawContextAlerts.pane",
+						"type": "WatchdogPane",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withdrawContextAlerts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "contextCloseKey",
 				"inputs": [
 					{
@@ -4770,6 +4967,284 @@
 					{
 						"name": "trackerContextHandoffs",
 						"type": "Promise<Set<string>>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "requestHandoff",
+				"inputs": [
+					{
+						"name": "requestHandoff.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "requestHandoff.driver",
+						"type": "TrackerWatchdogPort",
+						"required": true
+					},
+					{
+						"name": "requestHandoff.input",
+						"type": "{ pane: WatchdogPane; id: string; cli: 'codex' | 'claude'; now: number; reason?: TrackerHandoffTarget['reason']; }",
+						"required": true
+					},
+					{
+						"name": "requestHandoff.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "requestHandoff",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "handoffRequestedNote",
+				"inputs": [
+					{
+						"name": "handoffRequestedNote.confirmed",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "handoffRequestedNote.reason",
+						"type": "TrackerHandoffTarget['reason']",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "handoffRequestedNote",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "handoffNoteAt",
+				"inputs": [
+					{
+						"name": "handoffNoteAt.host",
+						"type": "TrackerResumeHost",
+						"required": true
+					},
+					{
+						"name": "handoffNoteAt.target",
+						"type": "TrackerHandoffTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "handoffNoteAt",
+						"type": "number | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readyToClear",
+				"inputs": [
+					{
+						"name": "readyToClear.host",
+						"type": "TrackerResumeHost",
+						"required": true
+					},
+					{
+						"name": "readyToClear.target",
+						"type": "TrackerHandoffTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readyToClear",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resumesInPlace",
+				"inputs": [
+					{
+						"name": "resumesInPlace.target",
+						"type": "TrackerHandoffTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resumesInPlace",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "clearHandedOffPane",
+				"inputs": [
+					{
+						"name": "clearHandedOffPane.host",
+						"type": "TrackerResumeHost",
+						"required": true
+					},
+					{
+						"name": "clearHandedOffPane.target",
+						"type": "TrackerHandoffTarget",
+						"required": true
+					},
+					{
+						"name": "clearHandedOffPane.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "clearHandedOffPane",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resumeClearedPane",
+				"inputs": [
+					{
+						"name": "resumeClearedPane.host",
+						"type": "TrackerResumeHost",
+						"required": true
+					},
+					{
+						"name": "resumeClearedPane.pane",
+						"type": "WatchdogPane",
+						"required": true
+					},
+					{
+						"name": "resumeClearedPane.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resumeClearedPane",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readPaneResume",
+				"inputs": [
+					{
+						"name": "readPaneResume.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "readPaneResume.pane",
+						"type": "WatchdogPane",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPaneResume",
+						"type": "TrackerPaneResume | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "writePaneResume",
+				"inputs": [
+					{
+						"name": "writePaneResume.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "writePaneResume.pane",
+						"type": "WatchdogPane",
+						"required": true
+					},
+					{
+						"name": "writePaneResume.state",
+						"type": "TrackerPaneResume",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "writePaneResume",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "markPaneCleared",
+				"inputs": [
+					{
+						"name": "markPaneCleared.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "markPaneCleared.pane",
+						"type": "WatchdogPane",
+						"required": true
+					},
+					{
+						"name": "markPaneCleared.state",
+						"type": "TrackerPaneResume",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "markPaneCleared",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withClearedContext",
+				"inputs": [
+					{
+						"name": "withClearedContext.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "withClearedContext.panes",
+						"type": "readonly WatchdogPane[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withClearedContext",
+						"type": "WatchdogPane[]"
 					}
 				],
 				"errors": [],
@@ -5458,6 +5933,25 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerContextLimits",
+				"inputs": [
+					{
+						"name": "trackerContextLimits.limit",
+						"type": "number | null",
+						"required": false,
+						"default": null
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerContextLimits",
+						"type": "{ soft: number; hard: number }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "handoffTarget",
 				"inputs": [
 					{
@@ -5489,10 +5983,14 @@
 				"name": "belowContextLimit",
 				"inputs": [
 					{
-						"name": "belowContextLimit.contextTokens",
-						"type": "number | undefined",
-						"required": true,
-						"description": "Most recent active-context count, when the pane scan has a reading."
+						"name": "belowContextLimit.scan",
+						"type": "WatchdogScan",
+						"required": true
+					},
+					{
+						"name": "belowContextLimit.pane",
+						"type": "WatchdogPane",
+						"required": true
 					}
 				],
 				"outputs": [
@@ -5502,7 +6000,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "handoffKey",

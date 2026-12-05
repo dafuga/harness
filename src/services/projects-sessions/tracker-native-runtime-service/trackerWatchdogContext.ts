@@ -53,7 +53,8 @@ function withContext(
 	samples: ReadonlyMap<string, TrackerContextSample[]>
 ): WatchdogPane {
 	if (!pane.cwd || pane.contextTokens !== undefined) return pane;
-	const matching = samples.get(pane.cwd)?.filter(({ started }) => started >= pane.createdAt - 1000);
+	const since = (pane.contextSince ?? pane.createdAt) - 1000;
+	const matching = samples.get(pane.cwd)?.filter(({ started }) => started >= since);
 	// A directory may be used by two interactive sessions. Do not attribute either to the pane.
 	if (matching?.length !== 1) return pane;
 	const { tokens, model, effort } = matching[0];
