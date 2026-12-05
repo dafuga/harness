@@ -12,22 +12,12 @@ import {
 import type { CandidateTree, CheckPlan, CheckRequest, CheckResult } from './sharedCheck.types';
 
 export const sharedCheckHome = join(homedir(), '.local', 'state', 'harness', 'shared-checks');
-const schema = `CREATE TABLE IF NOT EXISTS requests (
-	id TEXT PRIMARY KEY, priority INTEGER NOT NULL, base_priority INTEGER, request TEXT NOT NULL,
-	result TEXT, notified INTEGER NOT NULL DEFAULT 0
-);
+const schema = `CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, priority INTEGER NOT NULL, base_priority INTEGER, request TEXT NOT NULL, result TEXT, notified INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS requests_waiting ON requests(priority) WHERE result IS NULL;
-CREATE TABLE IF NOT EXISTS cache (
-	tree TEXT NOT NULL, check_id TEXT NOT NULL, PRIMARY KEY(tree, check_id)
-);
-CREATE TABLE IF NOT EXISTS plans (
-	tree TEXT NOT NULL, base TEXT NOT NULL, version INTEGER NOT NULL, plan TEXT NOT NULL,
-	PRIMARY KEY(tree, base, version)
-);
-CREATE TRIGGER IF NOT EXISTS requests_keep_cancellation
-BEFORE UPDATE OF result ON requests
-WHEN json_extract(OLD.result, '$.status') = 'cancelled'
-BEGIN SELECT RAISE(IGNORE); END`;
+CREATE TABLE IF NOT EXISTS cache (tree TEXT NOT NULL, check_id TEXT NOT NULL, PRIMARY KEY(tree, check_id));
+CREATE TABLE IF NOT EXISTS plans (tree TEXT NOT NULL, base TEXT NOT NULL, version INTEGER NOT NULL, plan TEXT NOT NULL, PRIMARY KEY(tree, base, version));
+CREATE TRIGGER IF NOT EXISTS requests_keep_cancellation BEFORE UPDATE OF result ON requests
+WHEN json_extract(OLD.result, '$.status') = 'cancelled' BEGIN SELECT RAISE(IGNORE); END`;
 
 /** The queue is durable. A separate SQLite lock elects one worker without blocking submissions. */
 export class CheckQueue {
@@ -169,12 +159,11 @@ function pendingExactRequest(db: Database, request: CheckRequest): string | unde
 				ORDER BY rowid`
 		)
 		.all(request.repo, request.commit, request.base ?? null);
-	return rows.find(({ item }) => sameTrackerItem(item, request.item))?.id;
-}
-
-function sameTrackerItem(left: string | null, right: string | undefined): boolean {
-	if (!left || !right) return left === (right ?? null);
-	return left === right || left.slice(0, 6) === right.slice(0, 6);
+	return rows.find(({ item }) =>
+		item && request.item
+			? item === request.item || item.slice(0, 6) === request.item.slice(0, 6)
+			: item === (request.item ?? null)
+	)?.id;
 }
 
 async function withWorkerLatch(home: string, action: () => Promise<void>): Promise<boolean> {
