@@ -243,6 +243,20 @@
 			"at": "2026-12-04T19:16:19.204Z"
 		},
 		{
+			"component": "IconOnlyCloseButton",
+			"target": "packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/IconOnlyCloseButton.svelte",
+				"packages/hub/test/components/shared-primitives/icon-only-close-button.test.ts"
+			],
+			"owner": "HubScheduledPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "3775247f7879ce15fc445ec4fcafcf0e197e4107",
+			"receipt": "8369fb25e431ea1c4636b7bac66c881e57f2f6abc8ee32dfecc9effb85e24f31",
+			"at": "2026-12-05T10:11:04.753Z"
+		},
+		{
 			"component": "IconTile",
 			"target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
 			"files": [

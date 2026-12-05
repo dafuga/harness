@@ -86,6 +86,12 @@
 			"reason": "The Settings page offers the shared appearance switch through the app build alias."
 		},
 		{
+			"from": "packages/hub/src/components/accounts-access/VaultAddLoginRequest.svelte",
+			"specifier": "$reports/components/shared-primitives/DetailList.svelte",
+			"to": "packages/reports/src/components/shared-primitives/DetailList.svelte",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
 			"from": "packages/hub/src/components/projects-sessions/DeliveredFeatures.svelte",
 			"specifier": "$shared/verification-evidence/VideoEvidence.svelte",
 			"to": "packages/reports/src/components/verification-evidence/VideoEvidence.svelte",
