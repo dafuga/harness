@@ -7,6 +7,8 @@ export interface ProposalInput {
 	cwd: string;
 	budget: number;
 	verbose?: boolean;
+	/** MOCK mode: the recorded plan run whose replies are replayed instead of calling a model. */
+	replies?: string;
 }
 
 export type Receipt = {

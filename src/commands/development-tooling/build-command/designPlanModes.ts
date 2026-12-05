@@ -6,11 +6,11 @@ import { approvedBuildDesign } from './approvedBuildDesign';
 import { readPageDesign, savePageDesign } from './pageDesignManifest';
 import { markPlanRun } from './componentRegistryLive';
 import { publishedBuildPlan } from './publishedBuildPlan';
+import { planReplies } from './planReplay';
 import type { BuildKind, BuildOptions } from './buildStages.types';
 
 function checkPlanInput(options: BuildOptions) {
-	if (options.mock || process.env.HARNESS_BUILD_MOCK === '1')
-		throw new ExpectedCliError('Design planning needs a live model. Mock mode made no model call.');
+	if (options.replies && !options.mock) throw new ExpectedCliError('--replies requires --mock.');
 	if ([options.goal, options.from, options.designTier, options.video].some(Boolean))
 		throw new ExpectedCliError('Planning accepts only the target name as input.');
 }
@@ -23,11 +23,23 @@ export async function planTarget(kind: BuildKind, name: string, options: BuildOp
 		throw new ExpectedCliError('Plan budget must be positive.');
 	const detailed = [options.verbose, options.json].some(Boolean);
 	const root = process.cwd();
-	const plan = await generateDesignPlan(name, root, { budget, kind, verbose: detailed });
+	const replies = options.mock ? await planReplies(root, name, options.replies) : undefined;
+	const plan = await generateDesignPlan(name, root, { budget, kind, verbose: detailed, replies });
 	const shared = await sharedMarks(root, { ...plan, folder: plan.imageFolder }, options.target);
-	if (!shared) return detailed ? plan : formatDesignOnlyPlan(plan);
-	if (detailed) return { ...plan, sharedComponents: shared.marks ?? shared.text };
-	return formatDesignOnlyPlan(plan) + '\n\n' + shared.text;
+	return planOutput(plan, shared, { detailed, mocked: replies !== undefined });
+}
+
+/** The plan as printed, with its shared marks when the list was reached; a MOCK plan says so first. */
+function planOutput(
+	plan: Awaited<ReturnType<typeof generateDesignPlan>>,
+	shared: Awaited<ReturnType<typeof sharedMarks>>,
+	{ detailed, mocked }: { detailed: boolean; mocked: boolean }
+) {
+	const mock = mocked ? { mock: 'MOCK: replayed recorded replies; no model called, USD 0.' } : {};
+	const marks = shared ? { sharedComponents: shared.marks ?? shared.text } : {};
+	if (detailed) return { ...plan, ...mock, ...marks };
+	const text = formatDesignOnlyPlan(plan) + (shared ? '\n\n' + shared.text : '');
+	return mocked ? mock.mock + '\n\n' + text : text;
 }
 
 /** The plan is paid for and saved: a list that cannot be reached leaves it unmarked, with why. */
