@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-broker-status-list",
+	"uid": "u_3yi5b6tej3",
 	"kind": "component",
 	"title": "BrokerStatusList",
 	"responsibility": "Owns the BrokerStatusList Svelte component.",
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-broker-status-row",
 			"reports.component.shared-primitives-atoms-html-li",

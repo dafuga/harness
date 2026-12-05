@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-answer-textarea",
+	"uid": "u_jzuixfbb4x",
 	"kind": "component",
 	"title": "AnswerTextarea",
 	"responsibility": "Owns the AnswerTextarea Svelte component.",

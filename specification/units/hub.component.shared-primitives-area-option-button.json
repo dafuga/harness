@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-area-option-button",
+	"uid": "u_rfdhuyvwzs",
 	"kind": "component",
 	"title": "AreaOptionButton",
 	"responsibility": "Owns the AreaOptionButton Svelte component.",

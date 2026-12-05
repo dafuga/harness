@@ -1,5 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_wcfk2e57om -->
 <script module lang="ts">
 	/** Example data that reproduces the approved design crop. */
 	export const example = { text: 'Online, checked 12s ago' };

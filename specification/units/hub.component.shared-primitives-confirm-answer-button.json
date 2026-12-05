@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-confirm-answer-button",
+	"uid": "u_nsvusa3vse",
 	"kind": "component",
 	"title": "ConfirmAnswerButton",
 	"responsibility": "Owns the ConfirmAnswerButton Svelte component.",

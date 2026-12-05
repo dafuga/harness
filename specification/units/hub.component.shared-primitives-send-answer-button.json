@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-send-answer-button",
+	"uid": "u_t4ddlzsb4c",
 	"kind": "component",
 	"title": "SendAnswerButton",
 	"responsibility": "Owns the SendAnswerButton Svelte component.",

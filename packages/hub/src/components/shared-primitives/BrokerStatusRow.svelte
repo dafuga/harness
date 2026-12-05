@@ -1,5 +1,6 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_gzfv7awv5z -->
 <script module lang="ts">
 	/** Example data that reproduces the approved design crop. */
 	export const example = { name: 'Atlas-Mac', status: 'Online, checked 12s ago' };

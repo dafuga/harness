@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-broker-status-badge",
+	"uid": "u_wcfk2e57om",
 	"kind": "component",
 	"title": "BrokerStatusBadge",
 	"responsibility": "Owns the BrokerStatusBadge Svelte component.",
