@@ -4,7 +4,11 @@ import { mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../src/core/errors';
-import { checkPriorityRank, rebalanceCheckPriorities } from './checkPriority';
+import {
+	checkPriorityRank,
+	ensureQueuePrioritySchema,
+	rebalanceCheckPriorities
+} from './checkPriority';
 import type { CandidateTree, CheckPlan, CheckRequest, CheckResult } from './sharedCheck.types';
 
 export const sharedCheckHome = join(homedir(), '.local', 'state', 'harness', 'shared-checks');
@@ -25,17 +29,6 @@ BEFORE UPDATE OF result ON requests
 WHEN json_extract(OLD.result, '$.status') = 'cancelled'
 BEGIN SELECT RAISE(IGNORE); END`;
 
-function ensureQueueSchema(db: Database): void {
-	db.exec('PRAGMA busy_timeout=5000');
-	db.exec(schema);
-	const columns = db
-		.query<{ name: string }, []>('PRAGMA table_info(requests)')
-		.all()
-		.map(({ name }) => name);
-	if (!columns.includes('base_priority'))
-		db.exec('ALTER TABLE requests ADD COLUMN base_priority INTEGER');
-}
-
 /** The queue is durable. A separate SQLite lock elects one worker without blocking submissions. */
 export class CheckQueue {
 	private readonly db: Database;
@@ -43,7 +36,9 @@ export class CheckQueue {
 	constructor(readonly home: string) {
 		mkdirSync(home, { recursive: true, mode: 0o700 });
 		this.db = new Database(join(home, 'queue.sqlite'));
-		ensureQueueSchema(this.db);
+		this.db.exec('PRAGMA busy_timeout=5000');
+		this.db.exec(schema);
+		ensureQueuePrioritySchema(this.db);
 	}
 
 	add(request: CheckRequest, superseded?: string): string {
@@ -51,7 +46,13 @@ export class CheckQueue {
 	}
 
 	cancel(repo: string, id: string): CheckResult {
-		return this.db.transaction(() => cancelAndRebalance(this.db, repo, id)).immediate();
+		return this.db
+			.transaction(() => {
+				const result = cancelRequest(this.db, repo, id);
+				rebalanceCheckPriorities(this.db);
+				return result;
+			})
+			.immediate();
 	}
 
 	pending(): CheckRequest[] {
@@ -143,12 +144,6 @@ function insertRequest(db: Database, request: CheckRequest, superseded?: string)
 	);
 	rebalanceCheckPriorities(db);
 	return request.id;
-}
-
-function cancelAndRebalance(db: Database, repo: string, id: string): CheckResult {
-	const result = cancelRequest(db, repo, id);
-	rebalanceCheckPriorities(db);
-	return result;
 }
 
 function finishRequests(
