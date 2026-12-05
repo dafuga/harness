@@ -5,5 +5,17 @@
 		"publish": true,
 		"also": ["main"],
 		"package": "packages/hub"
+	},
+	"judging": {
+		"host": "dcnuc3",
+		"requiredFonts": [
+			{
+				"family": "Inter",
+				"version": "4.1",
+				"source": "https://github.com/rsms/inter/releases/tag/v4.1",
+				"files": "Inter-4.1.zip extras/ttf/Inter-*.ttf",
+				"install": "~/.local/share/fonts/inter-4.1, then fc-cache"
+			}
+		]
 	}
 }
