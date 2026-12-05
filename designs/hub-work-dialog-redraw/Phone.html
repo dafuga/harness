@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<meta name="artboard-size" content="390x1060">
+<title>Work in progress: phone</title>
+<style>
+/* Light values from the approved picture on :root; dark overrides below. */
+:root {
+  color-scheme: light;
+  --hx-color-background: #f2efe3;
+  --hx-color-surface: #f2f5fa;
+  --hx-color-text: #0d1a26;
+  --hx-color-text-supporting: #3b4650;
+  --hx-color-text-muted: #56606a;
+  --hx-color-border: #d2d6dc;
+  --hx-color-border-strong: #b2b8bf;
+  --hx-color-option: #f6f5ef;
+  --hx-color-option-line: #c9c4ac;
+  --hx-color-surface-raised: #e4e8ed;
+  --hx-color-ask: #f1eede;
+  --hx-color-ask-line: #cdc6a2;
+  --hx-color-chip-grey: #e3e6eb;
+  --hx-color-chip-grey-text: #33414f;
+  --hx-color-primary-soft: #f3c33b38;
+  --hx-color-primary-ink: #6b4a00;
+  --hx-color-error-soft: #f2545b1f;
+  --hx-color-error-ink: #a1181f;
+  --hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --hx-type-size-compact: 0.8125rem;
+  --hx-type-size-sm: 0.875rem;
+  --hx-type-size-md: 0.9375rem;
+  --hx-type-size-xl: 1.25rem;
+  --hx-radius: 10px;
+  --hx-radius-large: 12px;
+  --hx-radius-pill: 999px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hx-color-background: #0d1a26;
+  --hx-color-surface: #101f2d;
+  --hx-color-text: #f2f5fa;
+  --hx-color-text-supporting: #cbd5e1;
+  --hx-color-text-muted: #8fa1b8;
+  --hx-color-border: #1f3144;
+  --hx-color-border-strong: #2c4259;
+  --hx-color-option: #14273a;
+  --hx-color-option-line: #2c4259;
+  --hx-color-surface-raised: #14273a;
+  --hx-color-ask: #14273a;
+  --hx-color-ask-line: #2c4259;
+  --hx-color-chip-grey: #1f3144;
+  --hx-color-chip-grey-text: #cbd5e1;
+  --hx-color-primary-soft: #f3c33b1f;
+  --hx-color-primary-ink: #f3c33b;
+  --hx-color-error-soft: #f2545b24;
+  --hx-color-error-ink: #f2545b;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 390px;
+  height: 1060px;
+  overflow: hidden;
+  background: var(--hx-color-surface);
+  font-family: var(--hx-font-family-body);
+  color: var(--hx-color-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.artboard {
+  width: 390px;
+  height: 1060px;
+  padding: 0 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--hx-color-surface);
+}
+
+.handle {
+  flex: none;
+  width: 40px;
+  height: 4px;
+  margin: 14px auto 0;
+  border-radius: 2px;
+  background: var(--hx-color-border-strong);
+}
+
+.head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.head-text { min-width: 0; }
+
+.head h1 {
+  margin: 0;
+  font-size: var(--hx-type-size-xl);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--hx-color-text);
+}
+
+.head p {
+  margin: 2px 0 0;
+  font-size: var(--hx-type-size-sm);
+  line-height: 1.4;
+  color: var(--hx-color-text-muted);
+}
+
+.icon-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hx-color-option-line);
+  border-radius: var(--hx-radius);
+  background: var(--hx-color-option);
+  cursor: pointer;
+}
+
+.ic {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--hx-color-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.segmented {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-top: 20px;
+  border-radius: var(--hx-radius-large);
+  background: var(--hx-color-surface-raised);
+}
+
+.seg {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--hx-radius);
+  background: transparent;
+  color: var(--hx-color-text-muted);
+  font: inherit;
+  font-size: var(--hx-type-size-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg.is-on {
+  background: var(--hx-color-option);
+  border-color: var(--hx-color-option-line);
+  color: var(--hx-color-text);
+}
+
+.chip-toggle {
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 16px 0 14px;
+  border: 1px solid var(--hx-color-ask-line);
+  border-radius: var(--hx-radius-pill);
+  background: var(--hx-color-ask);
+  color: var(--hx-color-text);
+  font: inherit;
+  font-size: var(--hx-type-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.list {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--hx-color-option-line);
+  border-radius: var(--hx-radius);
+  background: var(--hx-color-option);
+}
+
+.row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.row-title {
+  margin: 0;
+  font-size: var(--hx-type-size-md);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--hx-color-text);
+  overflow-wrap: anywhere;
+}
+
+.row-meta {
+  margin: 2px 0 0;
+  font-size: var(--hx-type-size-compact);
+  line-height: 1.4;
+  color: var(--hx-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--hx-radius-pill);
+  font-size: var(--hx-type-size-compact);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.b-over { background: var(--hx-color-error-soft); color: var(--hx-color-error-ink); }
+.b-soon { background: var(--hx-color-primary-soft); color: var(--hx-color-primary-ink); }
+.b-grey { background: var(--hx-color-chip-grey); color: var(--hx-color-chip-grey-text); }
+</style>
+</head>
+<body>
+<main class="artboard">
+  <div class="handle" aria-hidden="true"></div>
+
+  <header class="head">
+    <div class="head-text">
+      <h1>Work in progress</h1>
+      <p>12 tasks across 6 projects</p>
+    </div>
+    <button class="icon-btn" type="button" aria-label="Close">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+
+  <div class="segmented" role="group" aria-label="Sort order">
+    <button class="seg is-on" type="button" aria-pressed="true">Soonest first</button>
+    <button class="seg" type="button" aria-pressed="false">By project</button>
+  </div>
+
+  <button class="chip-toggle" type="button" aria-pressed="false">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;stroke-width:2.2"><circle cx="12" cy="12" r="7"/></svg>
+    Show done
+  </button>
+
+  <ul class="list">
+    <li class="row">
+      <div class="row-main">
+        <p class="row-title">Approve the Nudge production window</p>
+        <p class="row-meta">Nudge · Chief of Staff · Needs you</p>
+      </div>
+      <span class="badge b-over">overdue 20m</span>
+    </li>
+    <li class="row">
+      <div class="row-main">
+        <p class="row-title">Nudge real-call tests on staging</p>
+        <p class="row-meta">Nudge · Grok Bot · In progress</p>
+      </div>
+      <span class="badge b-soon">in 25m</span>
+    </li>
+    <li class="row">
+      <div class="row-main">
+        <p class="row-title">Replay spoke queues after hub restart</p>
+        <p class="row-meta">Tracker · Tracker keeper · In progress</p>
+      </div>
+      <span class="badge b-soon">in 1h</span>
+    </li>
+    <li class="row">
+      <div class="row-main">
+        <p class="row-title">Hub home redesign mockups</p>
+        <p class="row-meta">Harness · Harness builder · In progress</p>
+      </div>
+      <span class="badge b-grey">in 6h</span>
+    </li>
+    <li class="row">
+      <div class="row-main">
+        <p class="row-title">Morning brief template refresh</p>
+        <p class="row-meta">Chief of Staff · Chief of Staff · In progress</p>
+      </div>
+      <span class="badge b-grey">tomorrow 07:00</span>
+    </li>
+    <li class="row">
+      <div class="row-main">
+        <p class="row-title">Tunnel health check</p>
+        <p class="row-meta">Grok box · Grok Bot · In progress</p>
+      </div>
+      <span class="badge b-grey">tomorrow</span>
+    </li>
+    <li class="row">
+      <div class="row-main">
+        <p class="row-title">Signed desktop release pipeline</p>
+        <p class="row-meta">Harness · Release bot · Blocked</p>
+      </div>
+      <span class="badge b-grey">Mon</span>
+    </li>
+    <li class="row">
+      <div class="row-main">
+        <p class="row-title">Pricing FAQ copy review</p>
+        <p class="row-meta">Website · Research · In progress</p>
+      </div>
+      <span class="badge b-grey">Mon</span>
+    </li>
+    <li class="row">
+      <div class="row-main">
+        <p class="row-title">Carrier busy retry</p>
+        <p class="row-meta">Nudge · Grok Bot · In progress</p>
+      </div>
+      <span class="badge b-grey">Tue</span>
+    </li>
+    <li class="row">
+      <div class="row-main">
+        <p class="row-title">Tracker check command</p>
+        <p class="row-meta">Tracker · Tracker keeper · In progress</p>
+      </div>
+      <span class="badge b-grey">Wed</span>
+    </li>
+    <li class="row">
+      <div class="row-main">
+        <p class="row-title">iOS paired overview checks</p>
+        <p class="row-meta">Harness · Harness builder · In progress</p>
+      </div>
+      <span class="badge b-grey">Thu</span>
+    </li>
+  </ul>
+</main>
+</body>
+</html>
