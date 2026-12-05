@@ -6,7 +6,6 @@ import { pickTrackerModel, trackerSelectionContext } from './pickTrackerModel';
 import type { TrackerRetryOptions, TrackerRetryRun } from './pickTrackerModel.types';
 import { nextRouteRung } from './preferredClaudeRoute';
 import { geminiOverflowPick, geminiOverflowRungs, trackerEscalation } from './trackerEscalation';
-import { trackerExplicitModel } from './trackerExplicitModel';
 import {
 	fixedModuleRouteReason,
 	subscriptionRouteReason,
@@ -22,8 +21,6 @@ export function retryTrackerModel(
 ): TrackerModelRung {
 	const ladder = ladderFrom(options.cfg);
 	const context = trackerSelectionContext(item, options);
-	const explicit = trackerExplicitModel(item, ladder, context.kind);
-	if (explicit) return explicit.rung;
 	// Only the item's current pin binds a retry. The failed attempt's own model never does.
 	if (item.model) return pickTrackerModel(item, options).rung;
 	const plan = trackerModelRoute(item, ladder, context);

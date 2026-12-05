@@ -3,8 +3,9 @@ import type { TrackerTaskTable } from './parseTrackerModelStatus.types';
 
 const heading = /^#{1,4}[ \t]*Task-type rules.*$/im;
 const neonDefault = /^#{1,4}[ \t]+DEFAULT[ \t]*=[ \t]*GEMINI 4 NEON(?:[ \t(]|$)/im;
+// The 4 Dec rule names every new launch; the earlier heading named the default.
 const antigravityDefault =
-	/^#{1,4}[ \t]+DEFAULT[ \t]*=[ \t]*ANTIGRAVITY CLAUDE AND GPT(?:[ \t(]|$)/im;
+	/^#{1,4}[ \t]+(?:DEFAULT[ \t]*=[ \t]*ANTIGRAVITY CLAUDE AND GPT|ALL NEW WORK[ \t]*=[ \t]*ANTIGRAVITY (?:OPUS|CLAUDE))(?:[ \t(]|$)/im;
 const effort = '(low|medium|high|xhigh|max)';
 // A model cell names a model id in backticks, or a family and version, then its effort.
 const modelId = new RegExp(`\`(claude-[a-z0-9.-]+)\`\\)?,?\\s+${effort}\\b`, 'i');

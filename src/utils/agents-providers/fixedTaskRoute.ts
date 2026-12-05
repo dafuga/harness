@@ -33,8 +33,9 @@ export function fixedTaskRoute(
 ): ClaudeRoute | undefined {
 	if (type === 'deploy') return deployRoute(item, ladder, table);
 	if (type !== 'coordinator' && type !== 'design') return undefined;
-	const builtIn = { coordinator: 'opus:high', design: 'fable:high' }[type];
-	return routeFrom(table[type] ?? builtIn, ladder, type);
+	const spec = table[type] ?? 'opus:high';
+	// Fable runs only when named on the item (Daniel, 4 Dec 17:3x).
+	return routeFrom(/fable/i.test(spec) ? 'opus:high' : spec, ladder, type);
 }
 
 // BuildFlexity deploys stay on one model; other projects' deploys retry on Opus.

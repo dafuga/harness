@@ -143,13 +143,27 @@ function redirectHostPick(
 	options: TrackerModelSelectionOptions
 ) {
 	const redirected = redirectTrackerRung(item, rung, options);
-	if (redirected || item.model) return redirected;
+	if (redirected) return redirected;
+	if (item.model) return options.allowanceOrder ? pinnedAllowancePick(item, rung, options) : null;
 	if (options.allowanceOrder) {
 		if (!shouldReplaceAllowancePick(item, rung, options.allowanceOrder)) return null;
 		const picked = pickTrackerModel(item, options);
 		return picked.rung.model === rung.model ? null : picked;
 	}
 	return legacyGeminiRedirect(item, rung, options);
+}
+
+// A pin chosen earlier on another provider moves to the Antigravity route it now takes.
+function pinnedAllowancePick(
+	item: TrackerDispatchItem,
+	rung: TrackerEarlierChoice,
+	options: TrackerModelSelectionOptions
+) {
+	const picked = pickTrackerModel(item, options);
+	const { cli, model, effort } = picked.rung;
+	return cli === rung.cli && model === rung.model && effort === (rung.effort ?? effort)
+		? null
+		: picked;
 }
 
 function legacyGeminiRedirect(
