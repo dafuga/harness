@@ -18,7 +18,7 @@ function priorityFromRank(rank: number): CheckPriority | undefined {
 }
 
 function isCombinedWaiter(entry: PendingEntry, other: PendingEntry): boolean {
-	if (other.id === entry.id) return false;
+	if (other.id === entry.id || other.request.repo !== entry.request.repo) return false;
 	if (other.basePriority === 'normal' && other.rowid > entry.rowid) return true;
 	return batchCompatible(entry.request, other.request) && other.basePriority !== 'low';
 }
@@ -33,6 +33,27 @@ function effectivePriority(entry: PendingEntry, rows: readonly PendingEntry[]): 
 		return entry.basePriority;
 	}
 	return rows.some((other) => isCombinedWaiter(entry, other)) ? 'urgent' : entry.basePriority;
+}
+
+function hasBasePriorityColumn(db: Database): boolean {
+	return db
+		.query<{ name: string }, []>('PRAGMA table_info(requests)')
+		.all()
+		.some(({ name }) => name === 'base_priority');
+}
+
+function hasNullBasePriority(db: Database): boolean {
+	return db.query('SELECT 1 FROM requests WHERE base_priority IS NULL LIMIT 1').get() !== null;
+}
+
+/** Add and backfill base_priority on pre-migration queue databases. */
+export function ensureQueuePrioritySchema(db: Database): void {
+	if (hasBasePriorityColumn(db) && !hasNullBasePriority(db)) return;
+	db.transaction(() => {
+		if (!hasBasePriorityColumn(db))
+			db.exec('ALTER TABLE requests ADD COLUMN base_priority INTEGER');
+		db.exec('UPDATE requests SET base_priority = priority WHERE base_priority IS NULL');
+	}).immediate();
 }
 
 /** Raise pending non-release combined checks with waiting work to urgent, and restore lone ones. */

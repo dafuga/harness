@@ -83,6 +83,7 @@
 			"runSplitUnitCheck",
 			"primaryShardBootstrap",
 			"checkPriorityRank",
+			"ensureQueuePrioritySchema",
 			"rebalanceCheckPriorities",
 			"PendingEntry",
 			"existingProof",
@@ -459,6 +460,11 @@
 				"type": "string",
 				"required": true,
 				"description": "Expected Git tree ID used to confirm candidate contents before the shard runs."
+			},
+			{
+				"name": "ensureQueuePrioritySchema.db",
+				"type": "Database",
+				"required": true
 			},
 			{
 				"name": "rebalanceCheckPriorities.db",
@@ -1524,6 +1530,24 @@
 					{
 						"name": "primaryShardBootstrap",
 						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ensureQueuePrioritySchema",
+				"inputs": [
+					{
+						"name": "ensureQueuePrioritySchema.db",
+						"type": "Database",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ensureQueuePrioritySchema",
+						"type": "void"
 					}
 				],
 				"errors": [],
