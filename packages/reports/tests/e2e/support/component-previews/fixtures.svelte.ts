@@ -3,10 +3,6 @@ import { presentationVariant } from './presentationProps';
 import { modulePreview } from './modules';
 import { previewVariants } from './catalogVariants';
 import { reportVariantProps } from './reportVariants';
-import {
-	hubWorkDialogPreviewRows,
-	hubWorkDialogPreviewVariants
-} from './hubWorkDialogPreviewCases';
 import type { ExplorerScreenProps } from '../../../../src/models/explorer-ui/ExplorerScreen.types';
 import { explorerCases } from './explorer';
 import { specViewCases } from './specViewCases';
@@ -151,7 +147,6 @@ function variantProps(id: string, props: PreviewCases[string], variant: string) 
 	if (!previewVariants(id).includes(variant))
 		throw new Error(`Unknown preview variant ${id}:${variant}`);
 	if (!variant || nativeAtomFixture(id)) return props;
-	if (hubWorkDialogPreviewVariants[id]) return { rows: hubWorkDialogPreviewRows(variant) };
 	const presentation = presentationVariant(id, props, variant);
 	if (presentation) return presentation;
 	if (id === 'desktop.component.deployment-details') return deploymentVariantProps(props, variant);
