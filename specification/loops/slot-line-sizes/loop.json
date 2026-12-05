@@ -2,7 +2,7 @@
 	"name": "slot-line-sizes",
 	"goal": "A part that leaves slots open is told each slot's size, place in its box and gaps",
 	"createdAt": "2026-12-05T15:23:00.171Z",
-	"updatedAt": "2026-12-05T15:24:01.598Z",
+	"updatedAt": "2026-12-05T15:28:19.781Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T15:25:55.299Z",
+			"evidence": "loop record red at 66994a594c: expected the slot brief to contain 'fills it with a 738x60 px box'"
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T15:27:41.525Z",
+			"evidence": "fix commit: buildSlotBrief states each slot's filled box size, its offset in the part box and the gaps to its neighbours"
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T15:28:19.781Z",
+			"evidence": "loop record green passed on the unchanged build-part-rows.test.ts at the fix commit; 40 slot and task brief tests pass"
 		},
 		{
 			"id": "siblings",
