@@ -44,5 +44,5 @@ export interface HandoffRequest extends HandoffInput {
 
 export interface HandoffEffects {
 	env: Record<string, string | undefined>;
-	call(args: string[]): Promise<unknown>;
+	call(args: string[], answers?: number[]): Promise<unknown>;
 }

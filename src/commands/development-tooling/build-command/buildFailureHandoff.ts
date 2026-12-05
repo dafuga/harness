@@ -1,13 +1,21 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
+import { ExpectedCliError } from '../../../core/errors';
 import { mockRun, writeFailureEvidence } from './buildFailureEvidence';
 import type { HandoffEffects, HandoffRequest } from './buildFailureHandoff.types';
 import type { FailureSort } from './buildFailureSort.types';
 import { turnsSpent } from './buildRetry';
 import type { BuildPart } from './buildTask.types';
 import type { TaskRun } from './buildTaskRun.types';
+import { trackerCheckAnswers } from './buildTracker';
 
 const created = z.object({ id: z.string().min(1) });
+const checkedItem = z.object({
+	id: z.string().min(1),
+	title: z.string(),
+	project: z.string().nullish()
+});
+const checked = z.object({ open: z.array(checkedItem), ignored: z.array(checkedItem) });
 
 /** A hand-over is a report: one that has not come back by then is given up, and the build ends. */
 export const handoffLimitMs = 120_000;
@@ -49,6 +57,20 @@ export async function handOffPart(request: HandoffRequest, effects: HandoffEffec
 	return { evidence, doctor: toolFix };
 }
 
+/** Find an open matching tool-fix item or open one; ignored items are never reopened. */
+async function resolveToolFix(effects: HandoffEffects, title: string) {
+	const raw = await effects.call(['check', title, '--json'], trackerCheckAnswers);
+	const found = checked.parse(JSON.parse(String(raw)));
+	const same = (row: z.infer<typeof checkedItem>) =>
+		row.title === title && (!row.project || row.project === 'harness');
+	const ignored = found.ignored.find(same);
+	if (ignored) throw new ExpectedCliError(`${title} (${ignored.id}) was ignored on the tracker.`);
+	const open = found.open.find(same);
+	if (open) return open.id;
+	const added = await effects.call(['add', title, '--project', 'harness', '--force', '--json']);
+	return created.parse(JSON.parse(String(added))).id;
+}
+
 /**
  * The one tool-fix item. Opening it is the handover: if that fails the part is handed over
  * again on the next continue. A refused note never opens a second item.
@@ -56,16 +78,16 @@ export async function handOffPart(request: HandoffRequest, effects: HandoffEffec
 async function openToolFix(request: HandoffRequest, evidence: string, effects: HandoffEffects) {
 	const { item, part } = request;
 	const title = `Tool fix for build ${item}: ${part.component}`;
-	const added = await effects.call(['add', title, '--project', 'harness', '--json']);
-	const opened = created.parse(JSON.parse(String(added)));
+	const id = part.handoff?.doctor ?? (await resolveToolFix(effects, title));
 	const message = handoffMessage(request, evidence);
-	await effects.call(['note', opened.id, message]).catch(() => undefined);
-	return opened.id;
+	await effects.call(['note', id, message]).catch(() => undefined);
+	return id;
 }
 
 function handoffMessage({ item, plan, part, sort }: HandoffRequest, evidence: string) {
-	const last = part.stages.at(-1)!;
+	const last = part.stages.at(-1);
+	const detail = last ? `${last.stage}: ${last.detail.slice(0, 500)}` : 'no stages recorded';
 	const turns = turnsSpent(part);
 	const rule = `harness info build-rules (${sort.rule}, ${sort.kind}: ${sort.why})`;
-	return `Tool fix for build ${item}: ${part.component} (${plan.name}) failed after ${turns} coder turn${turns === 1 ? '' : 's'}; fix the build tool, not the page, then start the build again. Evidence: ${evidence} | ${last.stage}: ${last.detail.slice(0, 500)} | ${rule}`;
+	return `Tool fix for build ${item}: ${part.component} (${plan.name}) failed after ${turns} coder turn${turns === 1 ? '' : 's'}; fix the build tool, not the page, then start the build again. Evidence: ${evidence} | ${detail} | ${rule}`;
 }
