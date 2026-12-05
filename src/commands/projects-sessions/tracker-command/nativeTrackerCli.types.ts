@@ -1,6 +1,7 @@
 // @harness-uid u_r7qgepnoax
 import type { TrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream.types';
 import type { TrackerInfoMessage } from '../../../repositories/projects-sessions/tracker-item-read-repository/trackerForYou.types';
+import type { TrackerMessageEffect } from '../../../repositories/projects-sessions/TrackerAdapterRepository.types';
 import type { TrackerItemMatch } from '../../../utils/projects-sessions/checkTrackerItem.types';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import type { TrackerOutgoingDraft } from '../../../repositories/projects-sessions/TrackerOutgoingDraftRepository.types';
@@ -119,7 +120,8 @@ export interface NativeTrackerAlertReceipt {
 
 export interface NativeTrackerAdapter {
 	id: string;
-	agent: string;
+	agent?: string;
+	effect?: TrackerMessageEffect;
 	paused: boolean;
 	runner?: string;
 	last_error?: string;
