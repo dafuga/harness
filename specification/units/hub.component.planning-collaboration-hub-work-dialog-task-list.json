@@ -4,8 +4,8 @@
 	"uid": "u_dpioafj5px",
 	"kind": "component",
 	"title": "HubWorkDialogTaskList",
-	"responsibility": "Owns the HubWorkDialogTaskList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the Work dialog’s task list as a bordered stack on wider screens and individual cards on phones.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",

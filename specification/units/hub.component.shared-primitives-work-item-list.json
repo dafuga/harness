@@ -4,8 +4,8 @@
 	"uid": "u_wdxi6l7qgg",
 	"kind": "component",
 	"title": "WorkItemList",
-	"responsibility": "Owns the WorkItemList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders caller-supplied work rows in order with a due badge styled for each row’s urgency.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
