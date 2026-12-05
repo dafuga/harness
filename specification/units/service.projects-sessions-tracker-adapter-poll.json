@@ -399,13 +399,8 @@
 				"required": true
 			},
 			{
-				"name": "leftToOtherIntake.repository",
-				"type": "unknown",
-				"required": true
-			},
-			{
-				"name": "leftToOtherIntake.wayfinderEnrolled",
-				"type": "unknown",
+				"name": "leftToOtherIntake.context",
+				"type": "TrackerAdapterIntakeContext",
 				"required": true
 			},
 			{
@@ -1339,13 +1334,8 @@
 				"name": "leftToOtherIntake",
 				"inputs": [
 					{
-						"name": "leftToOtherIntake.repository",
-						"type": "unknown",
-						"required": true
-					},
-					{
-						"name": "leftToOtherIntake.wayfinderEnrolled",
-						"type": "unknown",
+						"name": "leftToOtherIntake.context",
+						"type": "TrackerAdapterIntakeContext",
 						"required": true
 					},
 					{
