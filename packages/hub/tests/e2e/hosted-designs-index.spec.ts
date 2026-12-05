@@ -91,6 +91,14 @@ test('the Designs index lists only the selected project and opens the pinned can
 		if (process.env.DESIGNS_INDEX_PROOF_DIR)
 			await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
 		await screenshot(page, label);
+		if (width >= 768) {
+			await expect(
+				page
+					.getByRole('complementary')
+					.filter({ has: page.getByRole('navigation', { name: 'Primary' }) }),
+				'the built Sidebar keeps its designed rail width'
+			).toHaveCSS('width', '220px', { timeout: 1000 });
+		}
 		const title = await list.getByRole('button').first().locator('.canvas-title').boundingBox();
 		expect(title?.width, 'room for the canvas title beside its icon').toBeGreaterThan(64);
 	}
