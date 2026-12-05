@@ -11,6 +11,13 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('HubOtherAnswerDialogAnswerInput shows its design', () => {
-	const { body } = render(HubOtherAnswerDialogAnswerInput, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const design = render(HubOtherAnswerDialogAnswerInput, {
+		props: { label: 'Your answer', placeholder: 'Write your answer…' }
+	});
+	expect(visibleText(design.body)).toBe('Your answer');
+
+	const reply = render(HubOtherAnswerDialogAnswerInput, {
+		props: { label: 'Reply', placeholder: 'Type a reply' }
+	});
+	expect(visibleText(reply.body)).toBe('Reply');
 });

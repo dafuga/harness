@@ -12,12 +12,12 @@ const visibleText = (body: string) =>
 
 test('HubOtherAnswerDialogDialogActions shows its design', () => {
 	const initial = render(HubOtherAnswerDialogDialogActions, {
-		props: { cancelLabel: 'Cancel', sendLabel: 'Send answer', empty: true, busy: false }
+		props: { cancelLabel: 'Cancel', sendLabel: 'Send answer' }
 	});
 	expect(visibleText(initial.body)).toBe('Cancel Send answer');
 
 	const replied = render(HubOtherAnswerDialogDialogActions, {
-		props: { cancelLabel: 'Back', sendLabel: 'Post reply', empty: false, busy: true }
+		props: { cancelLabel: 'Back', sendLabel: 'Post reply' }
 	});
 	expect(visibleText(replied.body)).toBe('Back Post reply');
 });

@@ -1,38 +1,22 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script module lang="ts">
-	export const example = {
-		cancelLabel: 'Cancel',
-		sendLabel: 'Send answer',
-		empty: true,
-		busy: false
-	};
+	export const example = { cancelLabel: 'Cancel', sendLabel: 'Send answer' };
 </script>
 
 <script lang="ts">
-	import TextButton from '../shared-primitives/TextButton.svelte';
+	import CancelButton from '../shared-primitives/CancelButton.svelte';
+	import SendAnswerButton from '../shared-primitives/SendAnswerButton.svelte';
 
-	let {
-		cancelLabel,
-		sendLabel,
-		empty,
-		busy,
-		oncancel
-	}: {
-		cancelLabel: string;
-		sendLabel: string;
-		empty: boolean;
-		busy: boolean;
-		oncancel?: (event: MouseEvent) => void;
-	} = $props();
+	let { cancelLabel, sendLabel }: { cancelLabel: string; sendLabel: string } = $props();
 </script>
 
 <hx-footer class="dialog-actions" data-harness-component="hub-other-answer-dialog-dialog-actions">
 	<hx-div class="action action-cancel">
-		<TextButton label={cancelLabel} appearance="neutral" type="button" {busy} onclick={oncancel} />
+		<CancelButton label={cancelLabel} />
 	</hx-div>
 	<hx-div class="action action-send">
-		<TextButton label={sendLabel} appearance="primary" type="submit" disabled={empty} {busy} />
+		<SendAnswerButton label={sendLabel} />
 	</hx-div>
 </hx-footer>
 
@@ -42,7 +26,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: flex-end;
-		gap: 8px;
+		gap: 10px;
 		width: 100%;
 		margin: 0;
 		padding: 16px 24px;
@@ -50,35 +34,37 @@
 		background: var(--hx-color-surface);
 	}
 
-	/* Map the TextButton's theme tokens onto this design's light-theme colours. */
+	/* Map the composed buttons' theme tokens onto this design's light-theme colours. */
 	.action-cancel {
-		--hx-text-button-width: 84px;
-		--hx-text-button-height: 40px;
-		--hx-color-border-strong: var(--hx-color-surface-card-line);
 		--hx-color-text: var(--hx-color-text-dialog);
 	}
 
-	.action-send {
-		--hx-text-button-width: 125px;
-		--hx-text-button-height: 40px;
-		--hx-color-primary-fill: var(--hx-color-primary);
-		--hx-color-primary-ink: var(--hx-color-primary-contrast);
+	.dialog-actions .action :global(button) {
+		line-height: normal;
 	}
 
 	@media (max-width: 600px) {
 		.dialog-actions {
+			gap: 12px;
 			padding: 16px 20px;
+			border-top: 0;
+			background: transparent;
 		}
 
-		.action {
+		.dialog-actions .action {
 			flex: 1 1 0;
 			min-width: 0;
 		}
 
-		.action-cancel,
-		.action-send {
-			--hx-text-button-width: 100%;
-			--hx-text-button-height: 48px;
+		.dialog-actions .action :global(button) {
+			box-sizing: border-box;
+			width: 100%;
+			height: 48px;
+			min-width: 0;
+			padding: 0 12px;
+			border-radius: 14px;
+			font-size: 16px;
+			line-height: 22px;
 		}
 	}
 </style>
