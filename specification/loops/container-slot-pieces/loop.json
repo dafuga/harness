@@ -2,7 +2,7 @@
 	"name": "container-slot-pieces",
 	"goal": "A part cropped at other parts' whole crops leaves each one a slot and is not asked for their rows",
 	"createdAt": "2026-12-05T14:43:06.711Z",
-	"updatedAt": "2026-12-05T14:46:25.399Z",
+	"updatedAt": "2026-12-05T15:10:54.398Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T15:10:19.049Z",
+			"evidence": "b682e65108: partSlots opens a multi-piece host's own pieces too (never all of them); buildPartRows drops rows under slot parts; buildSlotBrief places slots against other slots"
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T15:10:54.398Z",
+			"evidence": "loop record green passed at b682e65108 on the unchanged build-part-rows.test.ts; red re-recorded this session at 5c834e4ef7 (same command and assertion)"
 		},
 		{
 			"id": "siblings",
