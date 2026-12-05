@@ -18,7 +18,7 @@
 	</hx-div>
 {:else if closeLabel}
 	<hx-div class="page-header-actions thread-page-close">
-		<CloseIconButton label={closeLabel ?? ''} onclick={onClose} />
+		<CloseIconButton label={closeLabel} onclick={onClose} />
 	</hx-div>
 {/if}
 
@@ -50,7 +50,7 @@
 			white-space: nowrap;
 			color: var(--hx-color-text-muted);
 		}
-		.thread-page-close :global(.close-icon-button) {
+		.page-header[data-variant='thread-page'] .thread-page-close .close-icon-button {
 			box-sizing: border-box;
 			width: var(--hx-space-32);
 			height: var(--hx-space-32);
@@ -78,7 +78,7 @@
 				font-size: var(--hx-type-size-compact);
 				line-height: var(--hx-space-18);
 			}
-			.thread-page-close :global(.close-icon-button) {
+			.page-header[data-variant='thread-page'] .thread-page-close .close-icon-button {
 				width: var(--hx-space-44);
 				height: var(--hx-space-44);
 				border-radius: var(--hx-radius-large);
