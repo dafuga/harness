@@ -19,6 +19,8 @@
 	import PageHeaderDetailStyles from './PageHeaderDetailStyles.svelte';
 	import PageHeaderAnswerStyles from './PageHeaderAnswerStyles.svelte';
 	import PageHeaderMark from './PageHeaderMark.svelte';
+	import PageHeaderPhoneConnection from './PageHeader.PhoneConnection.svelte';
+	import PageHeaderAccountMenu from './PageHeader.AccountMenu.svelte';
 
 	let {
 		title,
@@ -64,7 +66,11 @@
 				</hx-span>
 			{/if}
 		</hx-div>
-		{#if actions}
+		{#if variant === 'phone-connection-dialog'}
+			<PageHeaderPhoneConnection {actions} {closeLabel} />
+		{:else if variant === 'account-menu-dialog'}
+			<PageHeaderAccountMenu {actions} {closeLabel} />
+		{:else if actions}
 			<hx-div class="page-header-actions">
 				{@render actions()}
 			</hx-div>

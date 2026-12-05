@@ -22,7 +22,9 @@ export type PageHeaderVariant =
 	| 'view-spec-dialog'
 	| 'work-dialog'
 	| 'vault-add-login'
-	| 'vault-import';
+	| 'vault-import'
+	| 'account-menu-dialog'
+	| 'phone-connection-dialog';
 
 export interface PageHeaderProps {
 	title: string;
