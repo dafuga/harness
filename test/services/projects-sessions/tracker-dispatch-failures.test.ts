@@ -5,6 +5,11 @@ import { TrackerDispatcherService } from '../../../src/services/agents-providers
 import { TrackerDispatchSchedulerService } from '../../../src/services/projects-sessions/TrackerDispatchSchedulerService';
 import type { TrackerDispatchRunner } from '../../../src/services/projects-sessions/TrackerDispatchSchedulerService.types';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
+import { TrackerDispatchFailures } from '../../../src/services/projects-sessions/trackerDispatchFailures';
+import {
+	reconcileLegacyRuns,
+	reconcileManagedRuns
+} from '../../../src/services/projects-sessions/trackerDispatchObservations';
 import { trackerFailureCause } from '../../../src/utils/projects-sessions/trackerFailureCause';
 import { fixturePolicy, primary } from '../../support/trackerDispatcherFixture';
 
@@ -38,6 +43,8 @@ function queue(admit: (id: string) => string | null, runner: Partial<TrackerDisp
 		runner: { start, observe: async () => undefined, ...runner }
 	});
 	return {
+		database,
+		store,
 		repo,
 		dispatcher,
 		scheduler,
@@ -120,4 +127,104 @@ test('a logged cause is one bounded line with credentials removed', () => {
 	expect(trackerFailureCause(new Error('outer', { cause: new TypeError('socket') }))).toBe(
 		'Error: outer; caused by TypeError: socket'
 	);
+});
+
+test('a hung observation times out per attempt at 40s, aborts its lifetime, and rolls back', async () => {
+	let replay = false;
+	const host = Promise.withResolvers<undefined>();
+	let staleSignal: AbortSignal | undefined;
+	const { database, store, repo, dispatcher, scheduler, start } = queue(
+		(id) => (id === good && !replay ? 'fixture waiting' : null),
+		{
+			observe: async (run, _key, lifetime) => {
+				if (!replay || run.item_id !== bad) return undefined;
+				staleSignal = lifetime;
+				database.exec("BEGIN IMMEDIATE; UPDATE items SET title = 'uncommitted'");
+				return host.promise;
+			}
+		}
+	);
+	try {
+		await scheduler.tick(signal);
+		expect(repo.readSnapshot(bad).runs).toMatchObject([{ state: 'running' }]);
+		replay = true;
+		vi.useFakeTimers();
+		const waits = new Map<string, { token: string; reason: string }>();
+		const rollback = vi.fn(() => store.rollbackInterruptedWrite());
+		const failures = new TrackerDispatchFailures(() => {}, rollback);
+		const ctx = {
+			repository: repo,
+			dispatcher,
+			options: {
+				policy: fixturePolicy(now),
+				runner: {
+					start,
+					observe: async (run, _key, lifetime) => {
+						if (run.item_id !== bad) return undefined;
+						staleSignal = lifetime;
+						database.exec("BEGIN IMMEDIATE; UPDATE items SET title = 'uncommitted'");
+						return host.promise;
+					}
+				}
+			},
+			waits,
+			failures
+		};
+		const reconciling = reconcileManagedRuns(ctx, signal).catch((error: Error) => error);
+		await vi.advanceTimersByTimeAsync(40_000);
+		expect(await Promise.race([reconciling, Promise.resolve('tick pending')])).toEqual([]);
+		expect(staleSignal?.aborted).toBe(true);
+		expect(rollback).toHaveBeenCalled();
+		expect(database.isTransaction).toBe(false);
+		expect(failures.isHung(bad)).toBe(true);
+		expect(waits.get(bad)?.reason).toMatch(/timed out/);
+		host.resolve(undefined);
+	} finally {
+		host.resolve(undefined);
+		database.close();
+	}
+});
+
+test('reconcileLegacyRuns isolates per-run startup probe timeouts', async () => {
+	const database = new DatabaseSync(':memory:');
+	try {
+		const store = new TrackerPersistenceService(database, primary, { now });
+		for (const itemId of [bad, good])
+			store.appendLocal({ itemId, fields: { title: 'Fixture', kind: 'task', status: 'open' } });
+		const repo = new TrackerDispatchRepository(store);
+		const queuedAt = now() - 600_000;
+		database.exec(
+			`INSERT INTO runs (item_id, auto_token, attempt, rung, cli, model, state, queued_at)
+			 VALUES ('${bad}', 't1', 1, 'sol', 'codex', 'fixture', 'queued', ${queuedAt}),
+			        ('${good}', 't2', 1, 'sol', 'codex', 'fixture', 'queued', ${queuedAt})`
+		);
+		const waits = new Map<string, { token: string; reason: string }>();
+		const failures = new TrackerDispatchFailures(
+			() => {},
+			() => {}
+		);
+		vi.useFakeTimers();
+		const reconciling = reconcileLegacyRuns(
+			repo,
+			{
+				runner: {
+					start: async () => undefined,
+					observe: async () => undefined,
+					confirmLegacyNeverStarted: async (run, lifetime) => {
+						if (run.item_id === bad) return new Promise(() => {});
+						return !lifetime.aborted;
+					}
+				},
+				waits,
+				failures
+			} as never,
+			signal
+		);
+		await vi.advanceTimersByTimeAsync(40_000);
+		expect(await Promise.race([reconciling, Promise.resolve('tick pending')])).toBeUndefined();
+		expect(repo.readSnapshot(good).runs[0]?.state).toBe('finished');
+		expect(failures.isHung(bad)).toBe(true);
+	} finally {
+		database.close();
+	}
 });
