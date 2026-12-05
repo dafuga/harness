@@ -4258,6 +4258,14 @@
             "turns": 1,
             "result": "pass",
             "minutes": 1.3829340784666653
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge 51e8d75f0e5fdac04d925ab95316de6c7753fbe53899bc0fe8ec9d5403551629: 4 rows seen; PASS, tolerated by eye review: 4 tier-1 rows (The text, bold and underlined link, info icon, and bordered grey box match, and only the box is a few pixels shorter and the icon slightly differs, which a person would not notice at normal size.)",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 3.403333248570562e-8
           }
         ],
         "module": "hub.component.planning-collaboration-hub-confirm-answer-dialog-decision-summary",
