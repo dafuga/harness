@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { withTempRepo } from '../../support/temporary';
-import { mockSplitPlan } from '../../support/build-plan-split-fixture';
+import { largeField, mockSplitPlan } from '../../support/build-plan-split-fixture';
 
 test(
 	'a mock plan splits oversized parts into children, each with its own crop',
@@ -33,6 +33,24 @@ test(
 				['Chore list', 'holds a repeated group together with its frame']
 			]);
 			expect(await readFile(file('plan.md'), 'utf8')).toContain('Chore list row');
+		}),
+	90000
+);
+
+test(
+	'a child that would cover most of the artboard stays with its parent and the plan passes',
+	() =>
+		withTempRepo(async ({ root, git }) => {
+			const run = await mockSplitPlan(root, git, largeField);
+			expect(run.stderr).not.toContain('of the artboard');
+			const result = JSON.parse(run.stdout);
+			const shared: { name: string }[] = result.shared;
+			expect(shared.map((part) => part.name)).toEqual(['Chore entry button', 'Chore list row']);
+			const file = (name: string) => join(root, result.imageFolder, name);
+			const check = JSON.parse(await readFile(file('check.json'), 'utf8'));
+			expect(check).toMatchObject({ passed: true, shared: 2 });
+			const splits = JSON.parse(await readFile(file('split-parts.json'), 'utf8'));
+			expect(splits[0]).toMatchObject({ parent: 'Chore entry', unsplit: ['input'] });
 		}),
 	90000
 );
