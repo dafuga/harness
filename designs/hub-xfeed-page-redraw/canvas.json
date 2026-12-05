@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "HubXfeedPage: drawn for review",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Hub X feed: desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "Hub X feed: tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Hub X feed: phone"
+		}
+	]
+}
