@@ -49,7 +49,7 @@ export function trackerHostLaunch(
 	} = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
 	const { adapter } = effects;
-	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots);
+	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots, effects.now);
 	const node = canonicalNode(store.node, {});
 	const repositories = new Map(
 		Object.entries(config.repositories).map(([project, route]) => [project.toLowerCase(), route])

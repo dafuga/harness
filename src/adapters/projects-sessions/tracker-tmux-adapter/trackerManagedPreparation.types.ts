@@ -8,6 +8,7 @@ export interface TrackerManagedPaths {
 	briefPath: string;
 	/** The fresh provider command, replaced when the attempt resumes a crashed one. */
 	command: TrackerManagedCommand;
+	now?: () => number;
 }
 
 export interface TrackerCheckoutPlace {
