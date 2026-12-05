@@ -208,6 +208,8 @@
 			"src/commands/development-tooling/build-command/moduleCatalog.ts",
 			"src/commands/development-tooling/build-command/moduleCatalog.types.ts",
 			"src/commands/development-tooling/build-command/modulePlanFault.ts",
+			"src/commands/development-tooling/build-command/oversizedParts.ts",
+			"src/commands/development-tooling/build-command/oversizedParts.types.ts",
 			"src/commands/development-tooling/build-command/paddedCropBoxes.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
 			"src/commands/development-tooling/build-command/pageComposition.types.ts",
@@ -330,6 +332,8 @@
 			"src/commands/development-tooling/build-command/settleSharedParts.types.ts",
 			"src/commands/development-tooling/build-command/sharedPartCrop.ts",
 			"src/commands/development-tooling/build-command/sharedPartCrop.types.ts",
+			"src/commands/development-tooling/build-command/splitPlanParts.ts",
+			"src/commands/development-tooling/build-command/splitPlanParts.types.ts",
 			"src/commands/development-tooling/build-command/visibleBuildPictures.ts"
 		],
 		"symbols": [
@@ -991,6 +995,14 @@
 			"PlannedModuleRow",
 			"validateStep1Modules",
 			"modulePlanFault",
+			"controlKind",
+			"heldElements",
+			"oversizedPart",
+			"plannedAlike",
+			"coveredInside",
+			"PlannedPiece",
+			"ChildNeed",
+			"Oversize",
 			"cropPadding",
 			"sides",
 			"past",
@@ -1469,6 +1481,7 @@
 			"previewBuild",
 			"publishedBuildPlan",
 			"likeSiblings",
+			"drawnAlike",
 			"clearInstance",
 			"reviewDesignCrops",
 			"Context",
@@ -1489,6 +1502,12 @@
 			"PartPick",
 			"Size",
 			"PartCrop",
+			"reviewPlanParts",
+			"PlanSections",
+			"Review",
+			"Piece",
+			"SplitReceipt",
+			"Splitting",
 			"visibleBuildPictures"
 		]
 	},
@@ -6061,6 +6080,66 @@
 				"required": true
 			},
 			{
+				"name": "controlKind.e",
+				"type": "RenderedItem",
+				"required": true
+			},
+			{
+				"name": "heldElements.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "heldElements.ids",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "oversizedPart.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "oversizedPart.ids",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "plannedAlike.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "plannedAlike.need",
+				"type": "ChildNeed",
+				"required": true
+			},
+			{
+				"name": "plannedAlike.planned",
+				"type": "PlannedPiece[]",
+				"required": true
+			},
+			{
+				"name": "coveredInside.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "coveredInside.need",
+				"type": "ChildNeed",
+				"required": true
+			},
+			{
+				"name": "coveredInside.parent",
+				"type": "PlannedPiece",
+				"required": true
+			},
+			{
+				"name": "coveredInside.planned",
+				"type": "PlannedPiece[]",
+				"required": true
+			},
+			{
 				"name": "past.e",
 				"type": "CropRect",
 				"required": true
@@ -9517,6 +9596,21 @@
 				"required": true
 			},
 			{
+				"name": "drawnAlike.elements",
+				"type": "Elements",
+				"required": true
+			},
+			{
+				"name": "drawnAlike.one",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "drawnAlike.other",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "clearInstance.elements",
 				"type": "Elements",
 				"required": true
@@ -9629,6 +9723,16 @@
 			{
 				"name": "sharedPickFault.board",
 				"type": "Size",
+				"required": true
+			},
+			{
+				"name": "reviewPlanParts.context",
+				"type": "Context",
+				"required": true
+			},
+			{
+				"name": "reviewPlanParts.stages",
+				"type": "PlanSections",
 				"required": true
 			},
 			{
@@ -19810,6 +19914,131 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "controlKind",
+				"inputs": [
+					{
+						"name": "controlKind.e",
+						"type": "RenderedItem",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "controlKind",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "heldElements",
+				"inputs": [
+					{
+						"name": "heldElements.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "heldElements.ids",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "heldElements",
+						"type": "Elements"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "oversizedPart",
+				"inputs": [
+					{
+						"name": "oversizedPart.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "oversizedPart.ids",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "oversizedPart",
+						"type": "Oversize | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "plannedAlike",
+				"inputs": [
+					{
+						"name": "plannedAlike.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "plannedAlike.need",
+						"type": "ChildNeed",
+						"required": true
+					},
+					{
+						"name": "plannedAlike.planned",
+						"type": "PlannedPiece[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "plannedAlike",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "coveredInside",
+				"inputs": [
+					{
+						"name": "coveredInside.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "coveredInside.need",
+						"type": "ChildNeed",
+						"required": true
+					},
+					{
+						"name": "coveredInside.parent",
+						"type": "PlannedPiece",
+						"required": true
+					},
+					{
+						"name": "coveredInside.planned",
+						"type": "PlannedPiece[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "coveredInside",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "past",
 				"inputs": [
 					{
@@ -27427,6 +27656,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "drawnAlike",
+				"inputs": [
+					{
+						"name": "drawnAlike.elements",
+						"type": "Elements",
+						"required": true
+					},
+					{
+						"name": "drawnAlike.one",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "drawnAlike.other",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawnAlike",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "clearInstance",
 				"inputs": [
 					{
@@ -27665,6 +27922,29 @@
 				"outputs": [
 					{
 						"name": "sharedPickFault",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reviewPlanParts",
+				"inputs": [
+					{
+						"name": "reviewPlanParts.context",
+						"type": "Context",
+						"required": true
+					},
+					{
+						"name": "reviewPlanParts.stages",
+						"type": "PlanSections",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reviewPlanParts",
 						"type": "unknown"
 					}
 				],
