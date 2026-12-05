@@ -23,4 +23,5 @@ export type HeaderVariant =
 	| 'view-spec-dialog'
 	| 'work-dialog'
 	| 'vault-add-login'
-	| 'vault-import';
+	| 'vault-import'
+	| 'account-menu-dialog';
