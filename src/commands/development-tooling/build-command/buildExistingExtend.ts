@@ -39,17 +39,10 @@ const extendable = (part: BuildPart) =>
 	part.stages.at(-1)?.cause === 'differs' && !(part.registry && part.kind !== 'layout');
 
 /**
- * An existing layout part at the start of its wave; returns whether a worker must now write.
- * It is first judged as it is, by script: one that matches this page's design needs no task.
- * One that differs is what an earlier page built, with that page's example and size. Its file
- * is registered and the part becomes an additive edit: the worker adds this page's example and
- * variant, the edit's check keeps every earlier page's, and the tester judges it with this
- * page's example. One the tester could not judge stays as it failed.
+ * Register a differing shared part (layout or leaf component) and turn it into an additive edit
+ * task for this page, freezing earlier tests and adding this page's example and test file.
  */
-export async function settleExisting(run: TaskRun, part: BuildPart): Promise<boolean> {
-	if (!part.existing) return true;
-	if (run.stopped || (await judgeExistingPart(run, part))) return false;
-	if (!extendable(part)) return false;
+export async function extendExistingPart(run: TaskRun, part: BuildPart): Promise<boolean> {
 	const { plan, ports } = run;
 	const started = ports.now();
 	try {
@@ -63,4 +56,19 @@ export async function settleExisting(run: TaskRun, part: BuildPart): Promise<boo
 		const row = { stage: 'contracts' as const, actor: 'harness build extend', costUsd: 0 };
 		return run.record(part, { ...row, result: 'fail', detail, cause: 'contract' }, started);
 	}
+}
+
+/**
+ * An existing layout part at the start of its wave; returns whether a worker must now write.
+ * It is first judged as it is, by script: one that matches this page's design needs no task.
+ * One that differs is what an earlier page built, with that page's example and size. Its file
+ * is registered and the part becomes an additive edit: the worker adds this page's example and
+ * variant, the edit's check keeps every earlier page's, and the tester judges it with this
+ * page's example. One the tester could not judge stays as it failed.
+ */
+export async function settleExisting(run: TaskRun, part: BuildPart): Promise<boolean> {
+	if (!part.existing) return true;
+	if (run.stopped || (await judgeExistingPart(run, part))) return false;
+	if (!extendable(part)) return false;
+	return extendExistingPart(run, part);
 }
