@@ -1,0 +1,13 @@
+headless-run: local Linux VM, up to 2 CPUs. Artifacts: /Users/danielfugere/.local/state/headless-run/artifacts-4i0L7e
+headless-run: Xvfb unavailable; running with no display (headless browsers only).
+$ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "5795"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+
+Running 11 tests using 1 worker
+·····Hub answer feedback (desktop): 19 ms
+·Hub answer feedback (tablet): 10 ms
+·Hub answer feedback (phone): 12 ms
+···Hub answer feedback (seeded Tracker): 11 ms
+·
+  11 passed (48.9s)

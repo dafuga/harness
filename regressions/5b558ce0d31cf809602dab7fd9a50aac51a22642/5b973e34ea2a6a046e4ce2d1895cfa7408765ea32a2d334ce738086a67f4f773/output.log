@@ -1,0 +1,92 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-o0ZQAD/source
+
+ ❯ test/services/projects-sessions/tracker-build-jobs.test.ts (4 tests | 4 failed) 123ms
+   × MOCK approval runs plan then build, publishes both and creates no session 45ms
+     → expected 404 to be 200 // Object.is equality
+   × MOCK changes use the owner’s exact words and a plan refusal returns to design 20ms
+     → Cannot read properties of undefined (reading '0')
+   × MOCK a dead host loses its build lease and the next host continues 20ms
+     → expected 404 to be 200 // Object.is equality
+   × MOCK missing provider sign-in reports to the card with zero command calls 18ms
+     → expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-build-jobs.test.ts > MOCK approval runs plan then build, publishes both and creates no session
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ requestJob test/services/projects-sessions/tracker-build-jobs.test.ts:77:26
+     75| async function requestJob(nodes: ReturnType<typeof fleet>, node: strin…
+     76|  const response = await requestWire(nodes, node, '/sync/build-jobs', i…
+     77|  expect(response.status).toBe(200);
+       |                          ^
+     78|  return response.json();
+     79| }
+ ❯ test/services/projects-sessions/tracker-build-jobs.test.ts:98:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/services/projects-sessions/tracker-build-jobs.test.ts > MOCK changes use the owner’s exact words and a plan refusal returns to design
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ test/services/projects-sessions/tracker-build-jobs.test.ts:124:27
+    122|  await f.vote(f.first.question, { answer: `Request changes\n${words}` …
+    123|  await f.tick();
+    124|  expect(f.run.mock.calls[0][0]).toEqual(['design', 'page', page, '--ch…
+       |                           ^
+    125|  const changed = (await f.api()).data;
+    126|  expect(changed.question).not.toBe(f.first.question);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/services/projects-sessions/tracker-build-jobs.test.ts > MOCK a dead host loses its build lease and the next host continues
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ requestJob test/services/projects-sessions/tracker-build-jobs.test.ts:77:26
+     75| async function requestJob(nodes: ReturnType<typeof fleet>, node: strin…
+     76|  const response = await requestWire(nodes, node, '/sync/build-jobs', i…
+     77|  expect(response.status).toBe(200);
+       |                          ^
+     78|  return response.json();
+     79| }
+ ❯ test/services/projects-sessions/tracker-build-jobs.test.ts:144:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/services/projects-sessions/tracker-build-jobs.test.ts > MOCK missing provider sign-in reports to the card with zero command calls
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/services/projects-sessions/tracker-build-jobs.test.ts:164:30
+    162|  expect(f.publish).not.toHaveBeenCalled();
+    163|  const failed = (await f.api()).data;
+    164|  expect(failed.needs_daniel).toBe(true);
+       |                              ^
+    165|  expect(failed.notes_log.at(-1).text).toContain('provider sign-in');
+    166| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  17:13:40
+   Duration  5.30s (transform 1.13s, setup 132ms, collect 1.56s, tests 123ms, environment 0ms, prepare 30ms)
+

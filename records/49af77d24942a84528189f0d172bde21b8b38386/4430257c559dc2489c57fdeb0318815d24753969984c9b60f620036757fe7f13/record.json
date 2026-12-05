@@ -1,0 +1,474 @@
+{
+	"id": "4430257c559dc2489c57fdeb0318815d24753969984c9b60f620036757fe7f13",
+	"schemaVersion": 1,
+	"componentSchemaVersion": 2,
+	"repository": "/Users/danielfugere/projects/harness-tracker-hub-c7nx5w",
+	"source": {
+		"commit": "49af77d24942a84528189f0d172bde21b8b38386",
+		"tree": "411eed666b32d1201b7c69cac7fdb6eda827dcce",
+		"base": null
+	},
+	"profile": {
+		"id": "fae395e860966b98",
+		"platform": "darwin",
+		"arch": "arm64",
+		"cpu": "Apple M1 Max",
+		"cores": 10,
+		"memoryBytes": 68719476736,
+		"runtime": "bun 1.2.18"
+	},
+	"tools": [
+		{
+			"id": "harness",
+			"version": "0.1.4"
+		},
+		{
+			"id": "node",
+			"version": "v26.13.0"
+		},
+		{
+			"id": "git",
+			"version": "git version 2.37.3"
+		},
+		{
+			"id": "git-lfs",
+			"version": "git-lfs/3.8.1 (GitHub; darwin arm64; go 1.27.3)"
+		},
+		{
+			"id": "cargo",
+			"version": "cargo 1.99.0 (5f94df478 2026-08-27)"
+		},
+		{
+			"id": "rustc",
+			"version": "rustc 1.99.0 (b940084d7 2026-09-28)"
+		},
+		{
+			"id": "playwright",
+			"version": "Version 1.63.0"
+		},
+		{
+			"id": "chromium",
+			"version": "chromium 153.0.8010.12 revision 1243"
+		},
+		{
+			"id": "wrangler",
+			"version": "4.149.0"
+		}
+	],
+	"startedAt": "2026-11-21T15:41:43.268Z",
+	"finishedAt": "2026-11-21T15:41:59.211Z",
+	"status": "failed",
+	"components": [
+		{
+			"unit": "service.projects-sessions-tracker-hub-sync",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "233f74e2eb35c0af192800804c7bd18be45b42775e3876617d4296a3eaef84ce",
+			"source": "1bd29bb4f0f90dd2617fe2bddb8a0fb0a7e5faafd24aab16a01f88ae43741b0f",
+			"contract": "ba7eaf16a0f8fbeb68a234341223bcb3cf865bd832b653c9bccd1c5eb69450bc",
+			"runtime": "bfa7a5506114a0c767d7edec1769470fa40d354f39fe5bf11575f5dcb2794499",
+			"files": [
+				{
+					"path": "src/services/projects-sessions/TrackerHubSyncService.ts",
+					"hash": "0fa79a730009f6e526f3b04be78c610ed38cbeb6"
+				},
+				{
+					"path": "src/services/projects-sessions/TrackerHubSyncService.types.ts",
+					"hash": "e29c58be71d3ed1f831329cb6c8ba9158156bd44"
+				},
+				{
+					"path": "src/services/projects-sessions/tracker-hub-sync/TrackerHubInputError.ts",
+					"hash": "3b57410c28886e383bb31a9e1989f391b040f89f"
+				},
+				{
+					"path": "src/services/projects-sessions/tracker-hub-sync/TrackerHubPolls.ts",
+					"hash": "16c7f2d19b7eba490ea8114a196e4a11e84f1500"
+				},
+				{
+					"path": "src/services/projects-sessions/tracker-hub-sync/hubHttp.ts",
+					"hash": "2cb5157a8244f22a3da0787f321eb8d2963ee95c"
+				},
+				{
+					"path": "src/services/projects-sessions/tracker-hub-sync/hubRoutes.ts",
+					"hash": "47424daff0c43d968af1bb3899abc1711f8febac"
+				},
+				{
+					"path": "src/services/projects-sessions/tracker-hub-sync/readJournalPage.ts",
+					"hash": "ee408e022392f0ce2563a4232a9434a1edd20efe"
+				}
+			]
+		}
+	],
+	"measurements": [
+		{
+			"unit": "service.projects-sessions-tracker-hub-sync",
+			"metric": "behavior-case-duration-ms",
+			"unitOfMeasure": "ms",
+			"value": 10.136541000000022,
+			"method": "Wall time of the normal behavior case in v26.13.0, including shared code, fixtures and assertions; no isolated-unit attribution or warmup.",
+			"workload": "signed-push-wakes-two-pulls",
+			"target": "process",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "49af77d24942a84528189f0d172bde21b8b38386",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-tracker-hub-sync",
+			"metric": "worker-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 50153152,
+			"method": "Whole Vitest worker resident set after the behavior case, including shared runtime and fixtures; not isolated unit memory or peak RSS.",
+			"workload": "signed-push-wakes-two-pulls",
+			"target": "process",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "49af77d24942a84528189f0d172bde21b8b38386",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-tracker-hub-sync",
+			"metric": "behavior-case-duration-ms",
+			"unitOfMeasure": "ms",
+			"value": 10.017875000000004,
+			"method": "Wall time of the normal behavior case in v26.13.0, including shared code, fixtures and assertions; no isolated-unit attribution or warmup.",
+			"workload": "signed-push-retry-and-pull",
+			"target": "process",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "49af77d24942a84528189f0d172bde21b8b38386",
+			"artifacts": []
+		},
+		{
+			"unit": "service.projects-sessions-tracker-hub-sync",
+			"metric": "worker-rss-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 50775552,
+			"method": "Whole Vitest worker resident set after the behavior case, including shared runtime and fixtures; not isolated unit memory or peak RSS.",
+			"workload": "signed-push-retry-and-pull",
+			"target": "process",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "49af77d24942a84528189f0d172bde21b8b38386",
+			"artifacts": []
+		}
+	],
+	"impact": {
+		"runtime": "module",
+		"expanded": false,
+		"changed": [],
+		"units": {
+			"direct": [],
+			"indirect": [],
+			"added": [],
+			"removed": []
+		},
+		"uncertain": []
+	},
+	"tests": [
+		{
+			"id": "tracker-hub-sync:http",
+			"kind": "integration",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/services/projects-sessions/tracker-hub-http.test.ts",
+			"status": "passed",
+			"durationMs": 4832,
+			"log": {
+				"path": "logs/tracker-hub-sync-http.log",
+				"bytes": 658,
+				"sha256": "b58b92e8017c08aeb81977b1d2e00dba213eba9bc52057f3019d0d5835262eeb"
+			}
+		},
+		{
+			"id": "tracker-hub-sync:poll",
+			"kind": "integration",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/services/projects-sessions/tracker-hub-poll.test.ts",
+			"status": "passed",
+			"durationMs": 1359,
+			"log": {
+				"path": "logs/tracker-hub-sync-poll.log",
+				"bytes": 658,
+				"sha256": "497ae07bf15086586ef39abcfa7e58ff0ee409f939ce501003057f0bde910bc8"
+			}
+		},
+		{
+			"id": "tracker-hub-sync:sync",
+			"kind": "integration",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/services/projects-sessions/tracker-hub-sync.test.ts",
+			"status": "passed",
+			"durationMs": 1359,
+			"log": {
+				"path": "logs/tracker-hub-sync-sync.log",
+				"bytes": 658,
+				"sha256": "bd54dd43a756248838e0a6588f3b9961491c08e4ba2a1d47a08c910fa167cf46"
+			}
+		}
+	],
+	"scenarios": [
+		{
+			"id": "tracker-hub-sync",
+			"status": "passed",
+			"testedRevision": "49af77d24942a84528189f0d172bde21b8b38386",
+			"states": [
+				{
+					"id": "signed-push-retry-and-pull",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "behavior-benchmarks",
+							"kind": "benchmark",
+							"state": "signed-push-retry-and-pull",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/sync/behavior-aae45e91-e1cc-4737-ae78-3901e65bb9fc.json",
+							"sha256": "13451b57e45be9adfcbc7cc8e3f5a4a73ac20d9b05150be914cda0004da109bb",
+							"bytes": 718,
+							"capturedAt": "2026-11-21T15:41:57.885Z"
+						},
+						{
+							"evidence": "hub-sync-output",
+							"kind": "output",
+							"state": "signed-push-retry-and-pull",
+							"mediaType": "text/plain",
+							"note": "Supplemental actual vitest output for test/services/projects-sessions/tracker-hub-sync.test.ts.",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/sync/test-services-projects-sessions-tracker-hub-sync.test.ts-signed-push-retry-and-pull.txt",
+							"sha256": "bd54dd43a756248838e0a6588f3b9961491c08e4ba2a1d47a08c910fa167cf46",
+							"bytes": 658,
+							"capturedAt": "2026-11-21T15:41:57.885Z"
+						},
+						{
+							"evidence": "hub-sync-assertions",
+							"kind": "assertions",
+							"state": "signed-push-retry-and-pull",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/sync/test-services-projects-sessions-tracker-hub-sync.test.ts-signed-push-retry-and-pull.json",
+							"sha256": "e166977bac36e0339a49726a2b94901dfaa348f28d5b8574a3fa95ed86ac9711",
+							"bytes": 10253,
+							"capturedAt": "2026-11-21T15:41:57.885Z"
+						}
+					]
+				},
+				{
+					"id": "health-and-peers",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "hub-sync-output",
+							"kind": "output",
+							"state": "health-and-peers",
+							"mediaType": "text/plain",
+							"note": "Supplemental actual vitest output for test/services/projects-sessions/tracker-hub-sync.test.ts.",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/sync/test-services-projects-sessions-tracker-hub-sync.test.ts-health-and-peers.txt",
+							"sha256": "bd54dd43a756248838e0a6588f3b9961491c08e4ba2a1d47a08c910fa167cf46",
+							"bytes": 658,
+							"capturedAt": "2026-11-21T15:41:57.885Z"
+						},
+						{
+							"evidence": "hub-sync-assertions",
+							"kind": "assertions",
+							"state": "health-and-peers",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/sync/test-services-projects-sessions-tracker-hub-sync.test.ts-health-and-peers.json",
+							"sha256": "1f7ccfaf11d6717adb0853bbc172fa71a3e9c6eef38d56e913d1f68d8328e562",
+							"bytes": 4668,
+							"capturedAt": "2026-11-21T15:41:57.885Z"
+						}
+					]
+				},
+				{
+					"id": "unauthorized",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "hub-sync-output",
+							"kind": "output",
+							"state": "unauthorized",
+							"mediaType": "text/plain",
+							"note": "Supplemental actual vitest output for test/services/projects-sessions/tracker-hub-sync.test.ts.",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/sync/test-services-projects-sessions-tracker-hub-sync.test.ts-unauthorized.txt",
+							"sha256": "bd54dd43a756248838e0a6588f3b9961491c08e4ba2a1d47a08c910fa167cf46",
+							"bytes": 658,
+							"capturedAt": "2026-11-21T15:41:57.885Z"
+						},
+						{
+							"evidence": "hub-sync-assertions",
+							"kind": "assertions",
+							"state": "unauthorized",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/sync/test-services-projects-sessions-tracker-hub-sync.test.ts-unauthorized.json",
+							"sha256": "c459e372b0118942b5d7200d411382808b97cebd0562fbbcff2c5e5ed91264f7",
+							"bytes": 11018,
+							"capturedAt": "2026-11-21T15:41:57.885Z"
+						}
+					]
+				},
+				{
+					"id": "due-permission",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "hub-sync-output",
+							"kind": "output",
+							"state": "due-permission",
+							"mediaType": "text/plain",
+							"note": "Supplemental actual vitest output for test/services/projects-sessions/tracker-hub-sync.test.ts.",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/sync/test-services-projects-sessions-tracker-hub-sync.test.ts-due-permission.txt",
+							"sha256": "bd54dd43a756248838e0a6588f3b9961491c08e4ba2a1d47a08c910fa167cf46",
+							"bytes": 658,
+							"capturedAt": "2026-11-21T15:41:57.885Z"
+						},
+						{
+							"evidence": "hub-sync-assertions",
+							"kind": "assertions",
+							"state": "due-permission",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/sync/test-services-projects-sessions-tracker-hub-sync.test.ts-due-permission.json",
+							"sha256": "35bd58ad6a882a781d8e21b07e221a079edc20aba930ea3fb0b89286417b0e86",
+							"bytes": 5470,
+							"capturedAt": "2026-11-21T15:41:57.886Z"
+						}
+					]
+				},
+				{
+					"id": "fleet-telemetry",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "hub-sync-output",
+							"kind": "output",
+							"state": "fleet-telemetry",
+							"mediaType": "text/plain",
+							"note": "Supplemental actual vitest output for test/services/projects-sessions/tracker-hub-sync.test.ts.",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/sync/test-services-projects-sessions-tracker-hub-sync.test.ts-fleet-telemetry.txt",
+							"sha256": "bd54dd43a756248838e0a6588f3b9961491c08e4ba2a1d47a08c910fa167cf46",
+							"bytes": 658,
+							"capturedAt": "2026-11-21T15:41:57.885Z"
+						},
+						{
+							"evidence": "hub-sync-assertions",
+							"kind": "assertions",
+							"state": "fleet-telemetry",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/sync/test-services-projects-sessions-tracker-hub-sync.test.ts-fleet-telemetry.json",
+							"sha256": "44fea2de36826043312d77619db9ad7d02a3d0de4ca556b3e621ab2150500f11",
+							"bytes": 5548,
+							"capturedAt": "2026-11-21T15:41:57.886Z"
+						}
+					]
+				},
+				{
+					"id": "request-errors",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "hub-sync-output",
+							"kind": "output",
+							"state": "request-errors",
+							"mediaType": "text/plain",
+							"note": "Supplemental actual vitest output for test/services/projects-sessions/tracker-hub-http.test.ts.",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/http/test-services-projects-sessions-tracker-hub-http.test.ts-request-errors.txt",
+							"sha256": "b58b92e8017c08aeb81977b1d2e00dba213eba9bc52057f3019d0d5835262eeb",
+							"bytes": 658,
+							"capturedAt": "2026-11-21T15:41:53.715Z"
+						},
+						{
+							"evidence": "hub-sync-assertions",
+							"kind": "assertions",
+							"state": "request-errors",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/http/test-services-projects-sessions-tracker-hub-http.test.ts-request-errors.json",
+							"sha256": "86afb52dc0e32190bb7896bdad026b2169395038669946c98b5f4ff8bd3bc304",
+							"bytes": 16832,
+							"capturedAt": "2026-11-21T15:41:53.715Z"
+						}
+					]
+				},
+				{
+					"id": "signed-push-wakes-two-pulls",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "behavior-benchmarks",
+							"kind": "benchmark",
+							"state": "signed-push-wakes-two-pulls",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/poll/behavior-99d070c6-b45e-4631-ab19-0ac265ca7f28.json",
+							"sha256": "374d2459c36dd4233e6d9db141f025c24283fdfe265bdca80fd46898f247600f",
+							"bytes": 720,
+							"capturedAt": "2026-11-21T15:41:55.912Z"
+						},
+						{
+							"evidence": "hub-sync-output",
+							"kind": "output",
+							"state": "signed-push-wakes-two-pulls",
+							"mediaType": "text/plain",
+							"note": "Supplemental actual vitest output for test/services/projects-sessions/tracker-hub-poll.test.ts.",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/poll/test-services-projects-sessions-tracker-hub-poll.test.ts-signed-push-wakes-two-pulls.txt",
+							"sha256": "497ae07bf15086586ef39abcfa7e58ff0ee409f939ce501003057f0bde910bc8",
+							"bytes": 658,
+							"capturedAt": "2026-11-21T15:41:55.912Z"
+						},
+						{
+							"evidence": "hub-sync-assertions",
+							"kind": "assertions",
+							"state": "signed-push-wakes-two-pulls",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/49af77d24942a84528189f0d172bde21b8b38386/tracker-hub-sync/poll/test-services-projects-sessions-tracker-hub-poll.test.ts-signed-push-wakes-two-pulls.json",
+							"sha256": "13b99590d98cdcfedd11ec05dede25f92c9a81e583358730e26e54a73e9562b7",
+							"bytes": 9985,
+							"capturedAt": "2026-11-21T15:41:55.912Z"
+						}
+					]
+				}
+			]
+		}
+	],
+	"skippedBuilds": [
+		"reports",
+		"hub",
+		"planning",
+		"desktop-renderer",
+		"desktop-main",
+		"shell-fixture",
+		"entity-preview"
+	],
+	"builds": [],
+	"budgets": {
+		"status": "passed",
+		"findings": []
+	},
+	"reasons": {
+		"status": "passed",
+		"entries": [],
+		"missing": []
+	},
+	"gates": {
+		"snapshot": "passed",
+		"registry": "passed",
+		"ledger": "passed",
+		"tests": "passed",
+		"scenarios": "failed",
+		"reasons": "passed",
+		"budgets": "passed"
+	},
+	"failures": [
+		"Scoped to service.projects-sessions-tracker-hub-sync: only its scenario states ran, so this record is partial and never a full pass."
+	]
+}

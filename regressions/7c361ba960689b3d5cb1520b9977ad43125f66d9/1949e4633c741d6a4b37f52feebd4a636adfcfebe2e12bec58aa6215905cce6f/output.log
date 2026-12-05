@@ -1,0 +1,35 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-EKOAFD/source
+
+ ❯ test/services/projects-sessions/tracker-watchdog-context.test.ts (2 tests | 1 failed) 51ms
+   ✓ samples active provider context at the exact pane directory and rejects ambiguity 8ms
+   × requests a handoff once and closes only the idle owned attempt after its note 31ms
+     → expected 'Managed tmux session disappeared' to be 'Managed tmux session ended for contex…' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-watchdog-context.test.ts > requests a handoff once and closes only the idle owned attempt after its note
+AssertionError: expected 'Managed tmux session disappeared' to be 'Managed tmux session ended for contex…' // Object.is equality
+
+Expected: [32m"Managed tmux session [7mended for context handoff[27m"[39m
+Received: [31m"Managed tmux session [7mdisappeared[27m"[39m
+
+ ❯ proveContinuation test/services/projects-sessions/tracker-watchdog-context.test.ts:211:68
+    209|  expect(event).toBeDefined();
+    210|  expect(await dispatch.record(itemId, run, event!)).toMatchObject({ st…
+    211|  expect(dispatchRunRows(database, host, itemId)[0].failure_reason).toB…
+       |                                                                    ^
+    212|   'Managed tmux session ended for context handoff'
+    213|  );
+ ❯ proveHandoff test/services/projects-sessions/tracker-watchdog-context.test.ts:174:3
+ ❯ test/services/projects-sessions/tracker-watchdog-context.test.ts:119:4
+ ❯ measureWorkload test/support/measureWorkload.ts:16:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  15:20:59
+   Duration  4.27s (transform 556ms, setup 127ms, collect 687ms, tests 51ms, environment 0ms, prepare 30ms)
+

@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-w2AxTm/source
+
+ ✓ test/scaffold-contracts.test.ts (3 tests) 97195ms
+   ✓ every generator in a fresh app leaves a registry that passes units check  83695ms
+   ✓ a fresh 2d game passes units check  6845ms
+   ✓ a fresh 3d game passes units check  6653ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:09:29
+   Duration  101.27s (transform 102ms, setup 145ms, collect 19ms, tests 97.19s, environment 0ms, prepare 31ms)
+

@@ -1,0 +1,40 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/harness-snapshot-LO1j0l/source[39m
+
+ [31m❯[39m test/tracker-node.e2e.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 11100[2mms[22m[39m
+[31m   [31m×[31m foreground hub and spoke converge over signed loopback and route compatibility commands and notifications[39m[33m 7760[2mms[22m[39m
+[31m     → database is locked[39m
+   [33m[2m✓[22m[39m startup refuses an unfenced role or competing API, sync or journal owner and releases its lease on stop [33m 1409[2mms[22m[39m
+   [33m[2m✓[22m[39m the hub CLI manages box jobs and a spoke is refused [33m 1432[2mms[22m[39m
+   [33m[2m✓[22m[39m the candidate claims the standalone supervisor socket and refuses a listening predecessor [33m 496[2mms[22m[39m
+   [2m[90m↓[39m[22m relaunches a killed managed tmux session and flags after three failed recoveries
+ [32m✓[39m test/services/projects-sessions/tracker-fleet-telemetry.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 235[2mms[22m[39m
+ [32m✓[39m test/utils/projects-sessions/tracker-machine-placement.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/tracker-node.e2e.test.ts[2m > [22mforeground hub and spoke converge over signed loopback and route compatibility commands and notifications
+[31m[1mError[22m: database is locked[39m
+[36m [2m❯[22m verifyBlockedLaunchCli test/support/trackerObservedRunFixture.ts:[2m102:5[22m[39m
+    [90m100| [39m   `INSERT INTO runs(item_id,auto_token,rung,cli,model,state,outcome,f…
+    [90m101| [39m   VALUES (?,?,'fable','claude','claude-fable-5-2','finished','blocked…
+    [90m102| [39m  )[33m.[39m[34mrun[39m(item[33m.[39mid[33m,[39m token[33m,[39m now[33m,[39m now[33m,[39m now)[33m;[39m
+    [90m   | [39m    [31m^[39m
+    [90m103| [39m } [35mfinally[39m {
+    [90m104| [39m  db[33m.[39m[34mclose[39m()[33m;[39m
+[90m [2m❯[22m verifyLaunchCliOptions test/support/trackerManagedLaunchAssertions.ts:[2m177:2[22m[39m
+[90m [2m❯[22m qualifyItemCommands test/support/trackerNodeAssertions.ts:[2m110:2[22m[39m
+[90m [2m❯[22m proveForegroundSync test/support/trackerNodeAssertions.ts:[2m43:4[22m[39m
+[90m [2m❯[22m measureWorkload test/support/measureWorkload.ts:[2m16:17[22m[39m
+[90m [2m❯[22m test/tracker-node.e2e.test.ts:[2m59:4[22m[39m
+[90m [2m❯[22m withTempDir test/support/temporary.ts:[2m18:10[22m[39m
+[90m [2m❯[22m test/tracker-node.e2e.test.ts:[2m30:2[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m16 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (18)[39m
+[2m   Start at [22m 13:16:08
+[2m   Duration [22m 16.95s[2m (transform 1.06s, setup 238ms, collect 1.56s, tests 11.35s, environment 0ms, prepare 90ms)[22m
+

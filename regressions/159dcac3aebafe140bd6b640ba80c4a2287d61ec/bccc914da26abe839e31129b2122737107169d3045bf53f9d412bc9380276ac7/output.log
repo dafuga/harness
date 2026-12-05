@@ -1,0 +1,53 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/harness-snapshot-8XoJTw/source[39m
+
+ [31m❯[39m test/services/projects-sessions/tracker-build-jobs.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 207[2mms[22m[39m
+   [32m✓[39m MOCK approval runs plan then build, publishes both and creates no session[32m 69[2mms[22m[39m
+   [32m✓[39m MOCK changes use the owner’s exact words and a plan refusal returns to design[32m 33[2mms[22m[39m
+   [32m✓[39m MOCK a dead host loses its build lease and the next host continues[32m 27[2mms[22m[39m
+[31m   [31m×[31m MOCK failed signedIn preflight reopens the card without running a command[39m[32m 25[2mms[22m[39m
+[31m     → expected [ { kind: 'design', …(4) } ] to deeply equal ArrayContaining{…}[39m
+[31m   [31m×[31m MOCK failed available preflight reopens the card without running a command[39m[32m 20[2mms[22m[39m
+[31m     → expected [ { kind: 'design', …(4) } ] to deeply equal ArrayContaining{…}[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/services/projects-sessions/tracker-build-jobs.test.ts[2m > [22mMOCK failed signedIn preflight reopens the card without running a command
+[41m[1m FAIL [22m[49m test/services/projects-sessions/tracker-build-jobs.test.ts[2m > [22mMOCK failed available preflight reopens the card without running a command
+[31m[1mAssertionError[22m: expected [ { kind: 'design', …(4) } ] to deeply equal ArrayContaining{…}[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- ArrayContaining [[39m
+[32m-   ObjectContaining {[39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "bytes": 0,[39m
+[31m+     "id": "adf1fb80d56a53d4a63b1e7e2f625198cfc462e1b385cc742d6f96f5c8bb13fe",[39m
+[2m      "kind": "design",[22m
+[32m-   },[39m
+[32m-   ObjectContaining {[39m
+[32m-     "kind": "doc",[39m
+[32m-     "title": "Tracker job status",[39m
+[31m+     "title": "example",[39m
+[31m+     "url": "https://github.com/example/project/tree/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/designs/example",[39m
+[2m    },[22m
+[2m  ][22m
+
+[36m [2m❯[22m test/services/projects-sessions/tracker-build-jobs.test.ts:[2m172:30[22m[39m
+    [90m170| [39m  [34mexpect[39m(failed[33m.[39mneeds_daniel)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m171| [39m  [34mexpect[39m(failed[33m.[39mnotes_log[33m.[39m[34mat[39m([33m-[39m[34m1[39m)[33m.[39mtext)[33m.[39m[34mtoContain[39m(explanation)[33m;[39m
+    [90m172| [39m  [34mexpect[39m(failed[33m.[39mattachments)[33m.[39m[34mtoEqual[39m(
+    [90m   | [39m                             [31m^[39m
+    [90m173| [39m   expect[33m.[39m[34marrayContaining[39m([
+    [90m174| [39m    expect[33m.[39m[34mobjectContaining[39m({ kind[33m:[39m [32m'design'[39m })[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 17:37:08
+[2m   Duration [22m 6.15s[2m (transform 1.41s, setup 154ms, collect 2.04s, tests 207ms, environment 0ms, prepare 36ms)[22m
+

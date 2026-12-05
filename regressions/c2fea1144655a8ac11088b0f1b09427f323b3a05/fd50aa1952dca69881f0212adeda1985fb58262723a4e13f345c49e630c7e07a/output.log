@@ -1,0 +1,35 @@
+headless-run: local Linux VM, up to 1 CPUs. Artifacts: /Users/danielfugere/.local/state/headless-run/artifacts-zolAf1
+
+Running 1 test using 1 worker
+F
+
+  1) [chromium] › tests/e2e/app-board-home.spec.ts:151:1 › the dock follows the Mac app to its other pages 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Chief of Staff', exact: true }).getByLabel('Attached item')
+    Expected: "About Nightly browser tests"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('dialog', { name: 'Chief of Staff', exact: true }).getByLabel('Attached item') with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Chief of Staff', exact: true }).getByLabel('Attached item')
+
+
+       at app-board-fixture.ts:194
+
+      192 | 		await row.click();
+      193 | 		await captureBoardState(page, info, `scheduled-chat-${width}`);
+    > 194 | 		await expect(chat.getByLabel('Attached item')).toHaveText(`About ${title}`);
+          | 		                                               ^
+      195 | 		const message = `Can we move the ${width} review?`;
+      196 | 		await chat.getByRole('textbox', { name: 'Message Chief of Staff' }).fill(message);
+      197 | 		await chat.getByRole('button', { name: 'Send', exact: true }).click();
+        at expectScheduledChat (/workspace/packages/desktop/tests/e2e/app-board-fixture.ts:194:50)
+        at /workspace/packages/desktop/tests/e2e/app-board-home.spec.ts:153:2
+
+    Error Context: ../../../tmp/headless-artifacts/results/app-board-home-the-dock-fo-49c9d--Mac-app-to-its-other-pages-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/app-board-home.spec.ts:151:1 › the dock follows the Mac app to its other pages 

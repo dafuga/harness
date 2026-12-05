@@ -1,0 +1,146 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/harness-snapshot-hLRbaz/source[39m
+
+ [31m❯[39m test/services/projects-sessions/tracker-fleet-telemetry.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 246[2mms[22m[39m
+   [32m✓[39m both computers see each other in machines, place and status[32m 56[2mms[22m[39m
+   [32m✓[39m raises one Chief of Staff alert for a sustained overload and closes it when calm[32m 55[2mms[22m[39m
+   [32m✓[39m a peer that stops reporting loses its due-start grant and alerts Chief of Staff once[32m 28[2mms[22m[39m
+[31m   [31m×[31m --computer auto picks the computer whose launcher maps the project[39m[32m 22[2mms[22m[39m
+[31m     → expected { id: 'wz4cbpfeq7', …(42) } to match object { computer: 'harbor-mbp-2' }
+(44 matching properties omitted from actual)[39m
+   [32m✓[39m the hub assigns unnamed work by workload and slots (Update a README, 1 vs 19)[32m 12[2mms[22m[39m
+[31m   [31m×[31m the hub assigns unnamed work by workload and slots (Update a README, 10 vs 1)[39m[32m 11[2mms[22m[39m
+[31m     → expected { id: 'prfnna91mp', …(45) } to match object { computer: null, launch_target: null }
+(46 matching properties omitted from actual)[39m
+[31m   [31m×[31m the hub assigns unnamed work by workload and slots (Run the full build, 1 vs 19)[39m[32m 11[2mms[22m[39m
+[31m     → expected { id: 'rne3gae6je', …(45) } to match object { computer: null, launch_target: null }
+(46 matching properties omitted from actual)[39m
+   [32m✓[39m the hub assigns unnamed work by workload and slots (Run the full build, 0 vs 19)[32m 11[2mms[22m[39m
+[31m   [31m×[31m the hub assigns unnamed work by workload and slots (Open Chrome to inspect a page, 0 vs 19)[39m[32m 11[2mms[22m[39m
+[31m     → expected { id: 'de6jk7hj8g', …(45) } to match object { computer: null, launch_target: null }
+(46 matching properties omitted from actual)[39m
+ [31m❯[39m test/utils/projects-sessions/tracker-machine-placement.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 19[2mms[22m[39m
+   [32m✓[39m judges a computer as ok, busy, overloaded or offline[32m 11[2mms[22m[39m
+   [32m✓[39m absolute free space protects a disk; a low percentage alone does not[32m 0[2mms[22m[39m
+[31m   [31m×[31m fits demand to live CPU and RAM across different host shapes[39m[32m 5[2mms[22m[39m
+[31m     → expected 'daniel-primary-mbp' to be 'harbor-mbp-2' // Object.is equality[39m
+   [32m✓[39m never recommends an overloaded or offline computer[32m 0[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/services/projects-sessions/tracker-fleet-telemetry.test.ts[2m > [22m--computer auto picks the computer whose launcher maps the project
+[31m[1mAssertionError[22m: expected { id: 'wz4cbpfeq7', …(42) } to match object { computer: 'harbor-mbp-2' }
+(44 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "computer": "harbor-mbp-2",[39m
+[31m+   "computer": "daniel-primary-mbp",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/services/projects-sessions/tracker-fleet-telemetry.test.ts:[2m191:54[22m[39m
+    [90m189| [39m   await add('Fix unmapped launch', '--agent', 'unmapped', '--computer…
+    [90m190| [39m  )[33m.[39m[34mtoMatchObject[39m({ computer[33m:[39m [32m'auto'[39m })[33m;[39m
+    [90m191| [39m  expect(await add('Fix unnamed launch', ...harbor)).toMatchObject({ c…
+    [90m   | [39m                                                     [31m^[39m
+    [90m192| [39m  expect(await add('Fix explicit launch', ...harbor, '--computer', hub…
+    [90m193| [39m   computer[33m:[39m hubNode
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/services/projects-sessions/tracker-fleet-telemetry.test.ts[2m > [22mthe hub assigns unnamed work by workload and slots (Update a README, 10 vs 1)
+[31m[1mAssertionError[22m: expected { id: 'prfnna91mp', …(45) } to match object { computer: null, launch_target: null }
+(46 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "computer": null,[39m
+[32m-   "launch_target": null,[39m
+[31m+   "computer": "harbor-mbp-2",[39m
+[31m+   "launch_target": "harbor-mbp-2",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/services/projects-sessions/tracker-fleet-telemetry.test.ts:[2m213:17[22m[39m
+    [90m211| [39m [35masync[39m (title[33m,[39m primarySlots[33m,[39m peerSlots[33m,[39m target) [33m=>[39m {
+    [90m212| [39m  const shown = await assignUnnamedLaunch(title, primarySlots, peerSlo…
+    [90m213| [39m  expect(shown).toMatchObject({ computer: target, launch_target: targe…
+    [90m   | [39m                [31m^[39m
+    [90m214| [39m  if (target) expect(shown.notes_log.at(-1).text).toContain(`auto-laun…
+    [90m215| [39m }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/services/projects-sessions/tracker-fleet-telemetry.test.ts[2m > [22mthe hub assigns unnamed work by workload and slots (Run the full build, 1 vs 19)
+[31m[1mAssertionError[22m: expected { id: 'rne3gae6je', …(45) } to match object { computer: null, launch_target: null }
+(46 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "computer": null,[39m
+[32m-   "launch_target": null,[39m
+[31m+   "computer": "harbor-mbp-2",[39m
+[31m+   "launch_target": "harbor-mbp-2",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/services/projects-sessions/tracker-fleet-telemetry.test.ts:[2m213:17[22m[39m
+    [90m211| [39m [35masync[39m (title[33m,[39m primarySlots[33m,[39m peerSlots[33m,[39m target) [33m=>[39m {
+    [90m212| [39m  const shown = await assignUnnamedLaunch(title, primarySlots, peerSlo…
+    [90m213| [39m  expect(shown).toMatchObject({ computer: target, launch_target: targe…
+    [90m   | [39m                [31m^[39m
+    [90m214| [39m  if (target) expect(shown.notes_log.at(-1).text).toContain(`auto-laun…
+    [90m215| [39m }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/services/projects-sessions/tracker-fleet-telemetry.test.ts[2m > [22mthe hub assigns unnamed work by workload and slots (Open Chrome to inspect a page, 0 vs 19)
+[31m[1mAssertionError[22m: expected { id: 'de6jk7hj8g', …(45) } to match object { computer: null, launch_target: null }
+(46 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "computer": null,[39m
+[32m-   "launch_target": null,[39m
+[31m+   "computer": "harbor-mbp-2",[39m
+[31m+   "launch_target": "harbor-mbp-2",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/services/projects-sessions/tracker-fleet-telemetry.test.ts:[2m213:17[22m[39m
+    [90m211| [39m [35masync[39m (title[33m,[39m primarySlots[33m,[39m peerSlots[33m,[39m target) [33m=>[39m {
+    [90m212| [39m  const shown = await assignUnnamedLaunch(title, primarySlots, peerSlo…
+    [90m213| [39m  expect(shown).toMatchObject({ computer: target, launch_target: targe…
+    [90m   | [39m                [31m^[39m
+    [90m214| [39m  if (target) expect(shown.notes_log.at(-1).text).toContain(`auto-laun…
+    [90m215| [39m }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/utils/projects-sessions/tracker-machine-placement.test.ts[2m > [22mfits demand to live CPU and RAM across different host shapes
+[31m[1mAssertionError[22m: expected 'daniel-primary-mbp' to be 'harbor-mbp-2' // Object.is equality[39m
+
+Expected: [32m"[7mharbor[27m-mbp[7m-2[27m"[39m
+Received: [31m"[7mdaniel-primary[27m-mbp"[39m
+
+[36m [2m❯[22m test/utils/projects-sessions/tracker-machine-placement.test.ts:[2m104:32[22m[39m
+    [90m102| [39m const placement = placeTrackerWork([busyPrimary, mb2WithHeadroom], le…
+    [90m103| [39m [34mexpect[39m(placement[33m.[39mranked[33m.[39m[34mevery[39m(({ fits }) [33m=>[39m fits))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m104| [39m [34mexpect[39m(placement[33m.[39mrecommended)[33m.[39m[34mtoBe[39m(mb2[33m.[39mnode)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m105| [39m [35mconst[39m memoryBusy [33m=[39m [34mrow[39m(mb2[33m.[39mnode[33m,[39m {
+    [90m106| [39m  ram: { total_mb: 65_536, used_mb: 49_152, available_mb: 16_384, avai…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m8 passed[39m[22m[90m (13)[39m
+[2m   Start at [22m 13:06:21
+[2m   Duration [22m 5.44s[2m (transform 1.02s, setup 188ms, collect 1.36s, tests 265ms, environment 0ms, prepare 61ms)[22m
+

@@ -1,0 +1,111 @@
+headless-run: local Linux VM, up to 2 CPUs. Artifacts: /Users/danielfugere/.local/state/headless-run/artifacts-vw4wfl
+headless-run: Xvfb unavailable; running with no display (headless browsers only).
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "5795"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 10 tests using 1 worker
+·····FFF··
+
+  1) tests/e2e/hub-home-needs-you.spec.ts:166:2 › a choice tapped on a row answers that ask without opening the chat (desktop) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ })
+    Expected pattern: /^\d+$/
+    Received string:  "missing"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ }) with timeout 5000ms
+      - waiting for getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ })
+        14 × locator resolved to <button type="button" class="hh-choice" data-feedback-ms="missing">…</button>
+           - unexpected value "missing"
+
+
+       at hub-home-answer-motion.ts:62
+
+      60 | 		await watchAnswerFrame(choice);
+      61 | 		await page.mouse.up();
+    > 62 | 		await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
+         | 		                     ^
+      63 | 		const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+      64 | 		expect(milliseconds).toBeLessThan(100);
+      65 | 		console.log(`Hub answer feedback (${size}): ${milliseconds} ms`);
+        at recordAnswerMotion (/workspace/packages/hub/tests/e2e/hub-home-answer-motion.ts:62:24)
+        at /workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:171:3
+
+    Error Context: ../../../tmp/headless-artifacts/results/hub-home-needs-you-a-choic-ed147-t-opening-the-chat-desktop-/error-context.md
+
+  2) tests/e2e/hub-home-needs-you.spec.ts:166:2 › a choice tapped on a row answers that ask without opening the chat (tablet) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ })
+    Expected pattern: /^\d+$/
+    Received string:  "missing"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ }) with timeout 5000ms
+      - waiting for getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ })
+        14 × locator resolved to <button type="button" class="hh-choice" data-feedback-ms="missing">…</button>
+           - unexpected value "missing"
+
+
+       at hub-home-answer-motion.ts:62
+
+      60 | 		await watchAnswerFrame(choice);
+      61 | 		await page.mouse.up();
+    > 62 | 		await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
+         | 		                     ^
+      63 | 		const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+      64 | 		expect(milliseconds).toBeLessThan(100);
+      65 | 		console.log(`Hub answer feedback (${size}): ${milliseconds} ms`);
+        at recordAnswerMotion (/workspace/packages/hub/tests/e2e/hub-home-answer-motion.ts:62:24)
+        at /workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:171:3
+
+    Error Context: ../../../tmp/headless-artifacts/results/hub-home-needs-you-a-choic-72824-ut-opening-the-chat-tablet-/error-context.md
+
+  3) tests/e2e/hub-home-needs-you.spec.ts:166:2 › a choice tapped on a row answers that ask without opening the chat (phone) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ })
+    Expected pattern: /^\d+$/
+    Received string:  "missing"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ }) with timeout 5000ms
+      - waiting for getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ })
+        - locator resolved to <button type="button" class="hh-choice">…</button>
+        - unexpected value "null"
+        13 × locator resolved to <button type="button" class="hh-choice" data-feedback-ms="missing">…</button>
+           - unexpected value "missing"
+
+
+       at hub-home-answer-motion.ts:62
+
+      60 | 		await watchAnswerFrame(choice);
+      61 | 		await page.mouse.up();
+    > 62 | 		await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
+         | 		                     ^
+      63 | 		const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+      64 | 		expect(milliseconds).toBeLessThan(100);
+      65 | 		console.log(`Hub answer feedback (${size}): ${milliseconds} ms`);
+        at recordAnswerMotion (/workspace/packages/hub/tests/e2e/hub-home-answer-motion.ts:62:24)
+        at /workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:171:3
+
+    Error Context: ../../../tmp/headless-artifacts/results/hub-home-needs-you-a-choic-2a397-out-opening-the-chat-phone-/error-context.md
+
+  3 failed
+    tests/e2e/hub-home-needs-you.spec.ts:166:2 › a choice tapped on a row answers that ask without opening the chat (desktop) 
+    tests/e2e/hub-home-needs-you.spec.ts:166:2 › a choice tapped on a row answers that ask without opening the chat (tablet) 
+    tests/e2e/hub-home-needs-you.spec.ts:166:2 › a choice tapped on a row answers that ask without opening the chat (phone) 
+  7 passed (47.3s)

@@ -1,0 +1,49 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/harness-snapshot-hdPEDb/source[39m
+
+ [31m❯[39m test/services/projects-sessions/tracker-fleet-telemetry.test.ts [2m([22m[2m10 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 288[2mms[22m[39m
+   [32m✓[39m both computers see each other in machines, place and status[32m 52[2mms[22m[39m
+   [32m✓[39m raises one Chief of Staff alert for a sustained overload and closes it when calm[32m 63[2mms[22m[39m
+   [32m✓[39m a peer that stops reporting loses its due-start grant and alerts Chief of Staff once[32m 33[2mms[22m[39m
+   [32m✓[39m --computer auto picks the computer whose launcher maps the project[32m 20[2mms[22m[39m
+   [32m✓[39m the hub assigns unnamed work by workload and slots (Update a README, 1 vs 19)[32m 15[2mms[22m[39m
+   [32m✓[39m the hub assigns unnamed work by workload and slots (Update a README, 10 vs 1)[32m 13[2mms[22m[39m
+   [32m✓[39m the hub assigns unnamed work by workload and slots (Run the full build, 1 vs 19)[32m 13[2mms[22m[39m
+   [32m✓[39m the hub assigns unnamed work by workload and slots (Run the full build, 0 vs 19)[32m 14[2mms[22m[39m
+   [32m✓[39m the hub assigns unnamed work by workload and slots (Open Chrome to inspect a page, 0 vs 19)[32m 14[2mms[22m[39m
+[31m   [31m×[31m places approved build jobs by project, compute and freshness without choosing a session[39m[32m 15[2mms[22m[39m
+[31m     → expected undefined to match object { node: 'harbor-mbp-2', …(1) }[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/services/projects-sessions/tracker-fleet-telemetry.test.ts[2m > [22mplaces approved build jobs by project, compute and freshness without choosing a session
+[31m[1mAssertionError[22m: expected undefined to match object { node: 'harbor-mbp-2', …(1) }[39m
+
+[32m- Expected:[39m 
+{
+  "demand": {
+    "cores": 5,
+    "ramGB": 4,
+  },
+  "node": "harbor-mbp-2",
+}
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m test/services/projects-sessions/tracker-fleet-telemetry.test.ts:[2m240:19[22m[39m
+    [90m238| [39m    { job[33m:[39m [32m'build'[39m }
+    [90m239| [39m   )[33m;[39m
+    [90m240| [39m  expect(place()).toMatchObject({ node: peerNode, demand: { cores: 5, …
+    [90m   | [39m                  [31m^[39m
+    [90m241| [39m  expect(place(new Map([[peerNode, { cores: 0, ramGB: 100, sessions: 0…
+    [90m242| [39m  expect(place(new Map([[peerNode, { cores: 100, ramGB: 0, sessions: 0…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m9 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 17:24:15
+[2m   Duration [22m 5.33s[2m (transform 1.18s, setup 132ms, collect 1.60s, tests 288ms, environment 0ms, prepare 30ms)[22m
+

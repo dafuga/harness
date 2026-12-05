@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-AhrTcv/source
+
+ ✓ test/services/projects-sessions/tracker-codex-draft.test.ts (2 tests) 16284ms
+   ✓ an answer stuck in a Codex composer gets a failed receipt and a watchdog alert  12375ms
+   ✓ the watchdog submits a stale draft once only after an attached pane is detached  3908ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  00:33:46
+   Duration  19.97s (transform 855ms, setup 104ms, collect 1.24s, tests 16.28s, environment 0ms, prepare 30ms)
+

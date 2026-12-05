@@ -1,0 +1,135 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-PhBMXj/source
+
+ ❯ test/repositories/analytics.test.ts (1 test | 1 failed) 9932ms
+   × durable analytics supports concurrent writers and duplicate identities 9931ms
+     → 1 | // @harness-uid u_4oijppigay
+2 | export class AnalyticsInitializationTimeoutError extends Error {
+3 | 	constructor() {
+        ^
+AnalyticsInitializationTimeoutError: Timed out waiting to initialize the analytics database.
+      at new AnalyticsInitializationTimeoutError (/private/tmp/harness-snapshot-PhBMXj/source/src/repositories/reports-media/AnalyticsInitializationTimeoutError.ts:3:5)
+      at initializeAsync (/private/tmp/harness-snapshot-PhBMXj/source/src/repositories/reports-media/AnalyticsRepository.ts:118:25)
+
+130 | 		}
+131 | 	}
+132 | 	initializeTables(db);
+133 | }
+134 | 
+135 | async function initializeAsync(db: Database): Promise<void> {
+           ^
+SQLiteError: database is locked
+      errno: 5,
+ byteOffset: -1,
+       code: "SQLITE_BUSY"
+
+      at run (bun:sqlite:308:21)
+      at initializeTables (/private/tmp/harness-snapshot-PhBMXj/source/src/repositories/reports-media/AnalyticsRepository.ts:135:6)
+      at initializeAsync (/private/tmp/harness-snapshot-PhBMXj/source/src/repositories/reports-media/AnalyticsRepository.ts:111:7)
+
+Bun v1.2.18 (macOS arm64)
+: expected 1 to be +0 // Object.is equality
+ ❯ test/resource-queue.e2e.test.ts (3 tests | 1 failed) 3283ms
+   × separate native processes share atomic reservations and honor agent-test, coding, environment order 853ms
+     → expected 'delete' to be 'wal' // Object.is equality
+   ✓ managed coding commands preserve interactive stdin, stdout and stderr without leaking reservations  812ms
+   ✓ the Node CommonJS desktop bundle shares the Bun SQLite reservation protocol  1616ms
+ ❯ test/examples/function.resource-database.test.ts (3 tests | 1 failed) 3253ms
+   ✓ Creates the queue schema in a new home folder 6ms
+   × Reopens an existing queue without losing jobs 3241ms
+     → database is locked
+   ✓ Rejects a queue schema version it does not support 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/resource-queue.e2e.test.ts > separate native processes share atomic reservations and honor agent-test, coding, environment order
+AssertionError: expected 'delete' to be 'wal' // Object.is equality
+
+Expected: "wal"
+Received: "delete"
+
+ ❯ initializeQueueDuringWrite test/resource-queue.e2e.test.ts:118:32
+    116|   const result = await launch;
+    117|   expect(result.exitCode, result.stderr).toBe(0);
+    118|   expect(result.stdout.trim()).toBe('wal');
+       |                                ^
+    119|  }
+    120| }
+ ❯ test/resource-queue.e2e.test.ts:48:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/repositories/analytics.test.ts > durable analytics supports concurrent writers and duplicate identities
+AssertionError: 1 | // @harness-uid u_4oijppigay
+2 | export class AnalyticsInitializationTimeoutError extends Error {
+3 | 	constructor() {
+        ^
+AnalyticsInitializationTimeoutError: Timed out waiting to initialize the analytics database.
+      at new AnalyticsInitializationTimeoutError (/private/tmp/harness-snapshot-PhBMXj/source/src/repositories/reports-media/AnalyticsInitializationTimeoutError.ts:3:5)
+      at initializeAsync (/private/tmp/harness-snapshot-PhBMXj/source/src/repositories/reports-media/AnalyticsRepository.ts:118:25)
+
+130 | 		}
+131 | 	}
+132 | 	initializeTables(db);
+133 | }
+134 | 
+135 | async function initializeAsync(db: Database): Promise<void> {
+           ^
+SQLiteError: database is locked
+      errno: 5,
+ byteOffset: -1,
+       code: "SQLITE_BUSY"
+
+      at run (bun:sqlite:308:21)
+      at initializeTables (/private/tmp/harness-snapshot-PhBMXj/source/src/repositories/reports-media/AnalyticsRepository.ts:135:6)
+      at initializeAsync (/private/tmp/harness-snapshot-PhBMXj/source/src/repositories/reports-media/AnalyticsRepository.ts:111:7)
+
+Bun v1.2.18 (macOS arm64)
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ new AnalyticsInitializationTimeoutError src/repositories/reports-media/AnalyticsInitializationTimeoutError.ts:3:5
+ ❯ initializeAsync src/repositories/reports-media/AnalyticsRepository.ts:118:25
+ ❯ run bun:sqlite:308:21
+ ❯ initializeTables src/repositories/reports-media/AnalyticsRepository.ts:135:6
+ ❯ initializeAsync src/repositories/reports-media/AnalyticsRepository.ts:111:7
+ ❯ expectReadOpenDuringWrite test/repositories/analytics.test.ts:80:41
+     78|   false
+     79|  );
+     80|  expect(result.exitCode, result.stderr).toBe(0);
+       |                                         ^
+     81|  expect(JSON.parse(result.stdout)).toEqual(['after-async-open']);
+     82| }
+ ❯ test/repositories/analytics.test.ts:53:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/examples/function.resource-database.test.ts > Reopens an existing queue without losing jobs
+Error: database is locked
+ ❯ Object.exec src/services/execution-runtimes/resource-queue-service/resourceDatabase.ts:41:29
+     37|  const db = new Database(path);
+     38|  return { exec: (sql) => db.exec(sql), query: (sql) => db.prepare(sql)…
+     39| }
+       |  ^
+     40| 
+ ❯ resourceDatabase src/services/execution-runtimes/resource-queue-service/resourceDatabase.ts:26:5
+ ❯ call src/adapters/verification-evidence/source-profile-adapter/profileRuntime.ts:42:31
+ ❯ PerformanceProfileService.observe src/services/verification-evidence/PerformanceProfileService.ts:59:18
+ ❯ Object.apply src/adapters/verification-evidence/source-profile-adapter/profileRuntime.ts:59:32
+ ❯ test/examples/function.resource-database.test.ts:61:20
+ ❯ test/examples/function.resource-database.test.ts:70:3
+ ❯ withTempDir test/support/temporary.ts:18:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 4 passed (7)
+   Start at  18:37:59
+   Duration  20.89s (transform 225ms, setup 272ms, collect 192ms, tests 16.47s, environment 0ms, prepare 92ms)
+

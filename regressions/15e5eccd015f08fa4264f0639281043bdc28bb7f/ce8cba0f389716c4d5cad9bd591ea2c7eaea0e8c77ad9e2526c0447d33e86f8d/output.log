@@ -1,0 +1,53 @@
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-Jm58NY/source/packages/reports
+
+ ❯ test/components/hub-scope-shell.test.ts (11 tests | 1 failed) 11ms
+   ✓ the switch is a labelled group of three segments, and only the selected one is pressed 2ms
+   ✓ work and personal segments carry an icon with their word; both does not need one 0ms
+   ✓ the area tag shows icon and word only in "both", and nothing in work or personal 0ms
+   ✓ the navigation lists the eight pages and never a Personal page, in the sidebar or the tab bar 1ms
+   ✓ top alerts and the Tasks and Reminders badges count both areas even in Work or Personal 1ms
+   ✓ the scope switch is on Home, Tasks, Reminders and Agents, and absent on Projects and Settings 1ms
+   ✓ the MOCK badge shows only in mock mode 0ms
+   ✓ Home tiles follow the scope while Computers and Quota stay on screen in every scope 0ms
+   ✓ list cards and the Home summary hold no form or inline input 0ms
+   ✓ the Home page renders the dashboard, and other pages render their own body 0ms
+   × Vault appears in More and sidebar only when onOpenVault is provided, with pending badge 4ms
+     → expected 'Harness Hub Home Tasks 4 Reminders 2 …' to contain 'Vault 2'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/components/hub-scope-shell.test.ts > Vault appears in More and sidebar only when onOpenVault is provided, with pending badge
+AssertionError: expected 'Harness Hub Home Tasks 4 Reminders 2 …' to contain 'Vault 2'
+
+Expected: "Vault 2"
+Received: "Harness Hub Home Tasks 4 Reminders 2 Agents Projects Scheduled Plans Settings"
+
+ ❯ test/components/hub-scope-shell.test.ts:192:35
+    190|   }).body
+    191|  );
+    192|  expect(text(sidebar(withVault))).toContain('Vault 2');
+       |                                   ^
+    193|  const moreMenu =
+    194|   tabbar(withVault).match(/<details class="hs-more"[\s\S]*?<\/details>…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  17:16:32
+   Duration  630ms (transform 313ms, setup 142ms, collect 307ms, tests 11ms, environment 0ms, prepare 36ms)
+

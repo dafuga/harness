@@ -1,0 +1,43 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-8OiRo7/source
+
+ ❯ test/tracker-node.e2e.test.ts (6 tests | 1 failed | 5 skipped) 726ms
+   ↓ foreground hub and spoke converge over signed loopback and route compatibility commands and notifications
+   × startup refuses an unfenced role or competing API, sync or journal owner and releases its lease on stop 722ms
+     → expected 'auto-launch off: [spoker] Synthetic r…' to contain 'tracker stop \'#22\' on fenced-hub'
+   ↓ a coordination-only hub lands a rebased PR using an exact receipt and pinned GitHub request
+   ↓ the hub CLI manages box jobs and a spoke is refused
+   ↓ the candidate claims the standalone supervisor socket and refuses a listening predecessor
+   ↓ relaunches a killed managed tmux session and flags after three failed recoveries
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/tracker-node.e2e.test.ts > startup refuses an unfenced role or competing API, sync or journal owner and releases its lease on stop
+AssertionError: expected 'auto-launch off: [spoker] Synthetic r…' to contain 'tracker stop \'#22\' on fenced-hub'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- tracker stop '#22' on fenced-hub[39m
+[31m+ auto-launch off: [spoker] Synthetic running spoke item  (IN PROGRESS; task | type default (inferred) | idea | priority normal)[39m
+[31m+[39m
+
+ ❯ test/tracker-node.e2e.test.ts:122:29
+    120|    const cancelled = await finishedTrackerProcess(hub, ['unlaunch', 's…
+    121|    expect(cancelled.code).toBe(0);
+    122|    expect(cancelled.stdout).toContain("tracker stop '#22' on fenced-hu…
+       |                             ^
+    123|    return verifyCompetingOwners(root, hub, otherApi, otherSync);
+    124|   })().finally(() => owner.stop());
+ ❯ test/tracker-node.e2e.test.ts:119:14
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ test/tracker-node.e2e.test.ts:102:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  23:37:21
+   Duration  6.95s (transform 1.33s, setup 174ms, collect 1.82s, tests 726ms, environment 0ms, prepare 33ms)
+

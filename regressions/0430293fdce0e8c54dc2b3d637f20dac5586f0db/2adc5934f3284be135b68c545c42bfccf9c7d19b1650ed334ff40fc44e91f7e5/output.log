@@ -1,0 +1,42 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-YPBhPX/source
+
+ ❯ test/adapters/projects-sessions/tracker-managed-host-launcher-provider.test.ts (1 test | 1 failed) 1563ms
+   × a managed provider is refreshed on launch and reconciled after its pane dies or disappears 1557ms
+     → expected [ { itemId: 'def123abc4', …(6) } ] to match object [ { state: 'lost' } ]
+(6 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/adapters/projects-sessions/tracker-managed-host-launcher-provider.test.ts > a managed provider is refreshed on launch and reconciled after its pane dies or disappears
+AssertionError: expected [ { itemId: 'def123abc4', …(6) } ] to match object [ { state: 'lost' } ]
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  [
+    {
+-     "state": "lost",
++     "state": "live",
+    },
+  ]
+
+ ❯ verifyLostProvider test/adapters/projects-sessions/tracker-managed-host-launcher-provider.test.ts:52:26
+     50|  expect(await inspect()).toMatchObject([{ state: 'live' }]);
+     51|  writeFileSync(panes, '1\n');
+     52|  expect(await inspect()).toMatchObject([{ state: 'lost' }]);
+       |                          ^
+     53|  writeFileSync(panes, 'unreadable\n');
+     54|  expect(await inspect()).toEqual([]);
+ ❯ test/adapters/projects-sessions/tracker-managed-host-launcher-provider.test.ts:32:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  20:09:40
+   Duration  5.79s (transform 239ms, setup 166ms, collect 202ms, tests 1.56s, environment 0ms, prepare 34ms)
+

@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-QmB9dY/source
+
+ ✓ test/services/projects-sessions/tracker-session-health.test.ts (5 tests) 85ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  22:37:44
+   Duration  4.27s (transform 541ms, setup 136ms, collect 653ms, tests 85ms, environment 0ms, prepare 28ms)
+

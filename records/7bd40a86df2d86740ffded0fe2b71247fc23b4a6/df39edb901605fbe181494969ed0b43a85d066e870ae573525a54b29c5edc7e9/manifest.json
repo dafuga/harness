@@ -1,0 +1,17 @@
+{
+	"schemaVersion": 1,
+	"record": "df39edb901605fbe181494969ed0b43a85d066e870ae573525a54b29c5edc7e9",
+	"source": {
+		"commit": "7bd40a86df2d86740ffded0fe2b71247fc23b4a6",
+		"tree": "6249f5974f7c63f09eeaa1405ef8a1bd8940d64a"
+	},
+	"status": "failed",
+	"files": [
+		{
+			"path": "record.json",
+			"sha256": "db6b536c69bbd324b16ca1c60b30474a19914c76917fb1bbac8127fb09c06267",
+			"bytes": 19111280,
+			"storage": "git"
+		}
+	]
+}

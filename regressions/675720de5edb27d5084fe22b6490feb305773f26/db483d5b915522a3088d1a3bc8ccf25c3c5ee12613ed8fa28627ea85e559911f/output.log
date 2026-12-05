@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-s9IZP4/source
+
+ ✓ test/units.e2e.test.ts (4 tests | 3 skipped) 13058ms
+   ✓ generic unit generator coexists with the Svelte component generator  13057ms
+ ✓ test/project-template.test.ts (7 tests | 5 skipped) 2133ms
+   ✓ generated app code and testing foundations obey their formatter and lint settings  1338ms
+   ✓ generated lib code and testing foundations obey their formatter and lint settings  788ms
+
+ Test Files  2 passed (2)
+      Tests  3 passed | 8 skipped (11)
+   Start at  19:01:40
+   Duration  19.71s (transform 262ms, setup 176ms, collect 658ms, tests 15.19s, environment 0ms, prepare 60ms)
+

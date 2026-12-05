@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-aKiteW/source
+
+ ✓ test/utils/agents-providers/tracker-model-ladder.test.ts (7 tests) 41ms
+ ✓ test/services/agents-providers/tracker-dispatcher-media.test.ts (3 tests) 40ms
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  23:43:08
+   Duration  4.10s (transform 251ms, setup 315ms, collect 296ms, tests 82ms, environment 0ms, prepare 67ms)
+

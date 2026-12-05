@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-82dyKb/source
+
+ ✓ test/tracker-node.e2e.test.ts (7 tests | 6 skipped) 2031ms
+   ✓ watchdog CLI acknowledges a receipt and routes a peer alert to its running item only  2027ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)
+   Start at  08:41:26
+   Duration  7.30s (transform 1.21s, setup 140ms, collect 1.66s, tests 2.03s, environment 0ms, prepare 30ms)
+

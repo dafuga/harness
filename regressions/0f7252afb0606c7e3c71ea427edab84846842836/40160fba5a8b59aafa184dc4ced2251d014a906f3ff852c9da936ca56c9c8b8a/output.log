@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /Users/danielfugere/projects/harness-proof-y9gs37/harness-snapshot-imJqIG/source
+
+ ✓ test/loop.e2e.test.ts (8 tests | 7 skipped) 69957ms
+   ✓ regression-prevention CLI records proof and leaves verification pending across failed and passing checks  69953ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 7 skipped (8)
+   Start at  00:46:56
+   Duration  74.16s (transform 239ms, setup 145ms, collect 412ms, tests 69.96s, environment 0ms, prepare 31ms)
+

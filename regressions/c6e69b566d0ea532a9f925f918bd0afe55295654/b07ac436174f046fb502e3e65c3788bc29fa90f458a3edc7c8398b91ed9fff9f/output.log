@@ -1,0 +1,23 @@
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-fFr6A7/source/packages/reports
+
+ ✓ test/config/shared-primitives/app-style-tokens.test.ts (40 tests) 641ms
+   ✓ all Harness component design values use the shared token catalog  359ms
+
+ Test Files  1 passed (1)
+      Tests  40 passed (40)
+   Start at  21:07:34
+   Duration  1.66s (transform 461ms, setup 139ms, collect 704ms, tests 641ms, environment 0ms, prepare 35ms)
+

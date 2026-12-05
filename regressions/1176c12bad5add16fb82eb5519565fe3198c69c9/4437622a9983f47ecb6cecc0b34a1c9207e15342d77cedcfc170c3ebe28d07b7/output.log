@@ -1,0 +1,55 @@
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-WWc6mi/source
+
+ ❯ test/container-browser.e2e.test.ts (1 test | 1 failed) 19011ms
+   × a real container browser is read and navigated over private Docker pipes 19009ms
+     → Command failed: bun /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-WWc6mi/source/test/support/containerBrowserLive.ts
+57707 |     "use strict";
+57708 |     init_rtti();
+57709 |     init_serializers();
+57710 |     PlaywrightError = class extends Error {
+57711 |       constructor() {
+57712 |         super(...arguments);
+                ^
+TimeoutError: click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Back', exact: true })
+
+  log: [ "  - waiting for getByRole('button', { name: 'Back', exact: true })" ],
+
+      at clickNavigation (/Users/danielfugere/projects/harness-qs1qgx-verify/node_modules/playwright-core/lib/coreBundle.js:57712:9)
+
+Bun v1.2.18 (macOS arm64)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/container-browser.e2e.test.ts > a real container browser is read and navigated over private Docker pipes
+Error: Command failed: bun /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-WWc6mi/source/test/support/containerBrowserLive.ts
+57707 |     "use strict";
+57708 |     init_rtti();
+57709 |     init_serializers();
+57710 |     PlaywrightError = class extends Error {
+57711 |       constructor() {
+57712 |         super(...arguments);
+                ^
+TimeoutError: click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Back', exact: true })
+
+  log: [ "  - waiting for getByRole('button', { name: 'Back', exact: true })" ],
+
+      at clickNavigation (/Users/danielfugere/projects/harness-qs1qgx-verify/node_modules/playwright-core/lib/coreBundle.js:57712:9)
+
+Bun v1.2.18 (macOS arm64)
+
+ ❯ clickNavigation ../../../../../../../../Users/danielfugere/projects/harness-qs1qgx-verify/node_modules/playwright-core/lib/coreBundle.js:57712:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  12:38:43
+   Duration  23.39s (transform 113ms, setup 188ms, collect 4ms, tests 19.01s, environment 0ms, prepare 39ms)
+

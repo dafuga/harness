@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-kdQlv3/source
+
+ ✓ test/services/projects-sessions/tracker-local-api.test.ts (3 tests) 7174ms
+   ✓ blocks, unblocks and reopens an item with durable notes  7098ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  01:46:51
+   Duration  12.25s (transform 1.07s, setup 140ms, collect 1.43s, tests 7.17s, environment 0ms, prepare 30ms)
+

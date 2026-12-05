@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-Dc6UuZ
+
+ ✓ test/services/projects-sessions/tracker-attention-delivery.test.ts (3 tests) 34ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  16:18:37
+   Duration  3.73s (transform 151ms, setup 112ms, collect 114ms, tests 34ms, environment 0ms, prepare 33ms)
+
+JSON report written to /var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-runner-cT1LTS/report.json

@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-sV9GIv/source
+
+ ✓ test/adapters/projects-sessions/tracker-managed-host-launcher-provider.test.ts (1 test) 5264ms
+   ✓ a managed provider is refreshed on launch and reconciled after its pane dies or disappears  5259ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:11:49
+   Duration  9.47s (transform 235ms, setup 204ms, collect 267ms, tests 5.26s, environment 0ms, prepare 32ms)
+

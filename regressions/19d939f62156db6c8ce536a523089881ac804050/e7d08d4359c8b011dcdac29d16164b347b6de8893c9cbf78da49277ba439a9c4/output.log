@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-FaZ8mA/source
+
+ ✓ test/services/projects-sessions/tracker-managed-foreground.test.ts (1 test) 16688ms
+   ✓ the configured foreground completes managed runs through the normal Tracker done request  16657ms
+ ✓ test/adapters/projects-sessions/tracker-managed-host-launcher.test.ts (1 test) 2611ms
+   ✓ launches native and managed Docker workers through isolated tmux and reuses their durable attempt evidence  2604ms
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  20:23:16
+   Duration  24.46s (transform 954ms, setup 190ms, collect 1.41s, tests 19.30s, environment 0ms, prepare 58ms)
+

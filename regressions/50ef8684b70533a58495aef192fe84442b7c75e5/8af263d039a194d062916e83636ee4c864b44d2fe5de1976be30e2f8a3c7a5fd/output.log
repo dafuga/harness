@@ -1,0 +1,347 @@
+headless-run: local Linux VM, up to 1 CPUs. Artifacts: /Users/danielfugere/.local/state/headless-run/artifacts-nsbfsE
+headless-run: Xvfb unavailable; running with no display (headless browsers only).
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "18537"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 7 tests using 1 worker
+
+  ✘  1 tests/e2e/hub-home-needs-you.spec.ts:88:2 › Home asks go to Chief of Staff without an Agents modal (desktop) (5.9s)
+  ✘  2 tests/e2e/hub-home-needs-you.spec.ts:88:2 › Home asks go to Chief of Staff without an Agents modal (tablet) (3.2s)
+  ✘  3 tests/e2e/hub-home-needs-you.spec.ts:88:2 › Home asks go to Chief of Staff without an Agents modal (phone) (2.8s)
+  ✓  4 tests/e2e/hub-home-needs-you.spec.ts:166:1 › a tapped choice in the chat is sent as that option (2.5s)
+  ✓  5 tests/e2e/hub-home-needs-you.spec.ts:176:1 › a choice tapped on a row answers that ask without opening the chat (4.6s)
+  ✓  6 tests/e2e/hub-home-needs-you.spec.ts:212:1 › with nothing stored on the Hub, a row tap goes to the linked Mac over its connection (2.4s)
+  ✓  7 tests/e2e/hub-home-needs-you.spec.ts:236:1 › a flag without choices is not counted, listed or answerable (2.0s)
+
+
+  1) tests/e2e/hub-home-needs-you.spec.ts:88:2 › Home asks go to Chief of Staff without an Agents modal (desktop) 
+
+    Error: Answer tiles have equal widths
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        228,
+    -   228,
+    -   228,
+    +   101,
+    +   73,
+      ]
+
+      39 | 			'Answer tiles have equal widths'
+      40 | 		)
+    > 41 | 		.toEqual(tiles.map(() => first.width));
+         | 		 ^
+      42 | }
+      43 |
+      44 | async function home(page: Page, size: keyof typeof sizes, change: 'two-asks' | 'no-choices') {
+        at expectAnswerGrid (/workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:41:4)
+        at /workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:108:3
+
+    Error: Answer tiles share a row above phone widths
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      32 | 	);
+      33 | 	const [first, second] = tiles;
+    > 34 | 	expect.soft(second.y === first.y, 'Answer tiles share a row above phone widths').toBe(!phone);
+         | 	                                                                                 ^
+      35 | 	expect.soft(second.x === first.x, 'Phone answer tiles share a column').toBe(phone);
+      36 | 	expect
+      37 | 		.soft(
+        at expectAnswerGrid (/workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:34:83)
+        at /workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:126:3
+
+    Error: Phone answer tiles share a column
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      33 | 	const [first, second] = tiles;
+      34 | 	expect.soft(second.y === first.y, 'Answer tiles share a row above phone widths').toBe(!phone);
+    > 35 | 	expect.soft(second.x === first.x, 'Phone answer tiles share a column').toBe(phone);
+         | 	                                                                       ^
+      36 | 	expect
+      37 | 		.soft(
+      38 | 			tiles.map(({ width }) => width),
+        at expectAnswerGrid (/workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:35:73)
+        at /workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:126:3
+
+    Error Context: ../../../tmp/headless-artifacts/hub/hub-home-needs-you-Home-as-dcabb-ut-an-Agents-modal-desktop-/error-context.md
+
+  2) tests/e2e/hub-home-needs-you.spec.ts:88:2 › Home asks go to Chief of Staff without an Agents modal (tablet) 
+
+    Error: Answer tiles have equal widths
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        228,
+    -   228,
+    -   228,
+    +   101,
+    +   73,
+      ]
+
+      39 | 			'Answer tiles have equal widths'
+      40 | 		)
+    > 41 | 		.toEqual(tiles.map(() => first.width));
+         | 		 ^
+      42 | }
+      43 |
+      44 | async function home(page: Page, size: keyof typeof sizes, change: 'two-asks' | 'no-choices') {
+        at expectAnswerGrid (/workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:41:4)
+        at /workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:108:3
+
+    Error: Answer tiles share a row above phone widths
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      32 | 	);
+      33 | 	const [first, second] = tiles;
+    > 34 | 	expect.soft(second.y === first.y, 'Answer tiles share a row above phone widths').toBe(!phone);
+         | 	                                                                                 ^
+      35 | 	expect.soft(second.x === first.x, 'Phone answer tiles share a column').toBe(phone);
+      36 | 	expect
+      37 | 		.soft(
+        at expectAnswerGrid (/workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:34:83)
+        at /workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:126:3
+
+    Error: Phone answer tiles share a column
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      33 | 	const [first, second] = tiles;
+      34 | 	expect.soft(second.y === first.y, 'Answer tiles share a row above phone widths').toBe(!phone);
+    > 35 | 	expect.soft(second.x === first.x, 'Phone answer tiles share a column').toBe(phone);
+         | 	                                                                       ^
+      36 | 	expect
+      37 | 		.soft(
+      38 | 			tiles.map(({ width }) => width),
+        at expectAnswerGrid (/workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:35:73)
+        at /workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:126:3
+
+    Error Context: ../../../tmp/headless-artifacts/hub/hub-home-needs-you-Home-as-07646-out-an-Agents-modal-tablet-/error-context.md
+
+  3) tests/e2e/hub-home-needs-you.spec.ts:88:2 › Home asks go to Chief of Staff without an Agents modal (phone) 
+
+    Error: Answer tiles have equal widths
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        228,
+    -   228,
+    -   228,
+    +   101,
+    +   73,
+      ]
+
+      39 | 			'Answer tiles have equal widths'
+      40 | 		)
+    > 41 | 		.toEqual(tiles.map(() => first.width));
+         | 		 ^
+      42 | }
+      43 |
+      44 | async function home(page: Page, size: keyof typeof sizes, change: 'two-asks' | 'no-choices') {
+        at expectAnswerGrid (/workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:41:4)
+        at /workspace/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:108:3
+
+    Error Context: ../../../tmp/headless-artifacts/hub/hub-home-needs-you-Home-as-01e71-hout-an-Agents-modal-phone-/error-context.md
+
+  3 failed
+    tests/e2e/hub-home-needs-you.spec.ts:88:2 › Home asks go to Chief of Staff without an Agents modal (desktop) 
+    tests/e2e/hub-home-needs-you.spec.ts:88:2 › Home asks go to Chief of Staff without an Agents modal (tablet) 
+    tests/e2e/hub-home-needs-you.spec.ts:88:2 › Home asks go to Chief of Staff without an Agents modal (phone) 
+  4 passed (33.8s)
+[WebServer] $ bun run --cwd ../reports svelte-kit sync
+
+Running 3 tests using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/tracker-row-choices.spec.ts:51:1 › Mac: a tap on a row records the answer in the Tracker (8.7s)
+  ✘  2 [chromium] › tests/e2e/tracker-row-choices.spec.ts:68:1 › Mac: Other on a row writes a different answer from a modal (6.8s)
+  ✘  3 [chromium] › tests/e2e/tracker-row-choices.spec.ts:87:1 › iPhone: a tap on a row queues the answer once through the phone (6.7s)
+
+
+  1) [chromium] › tests/e2e/tracker-row-choices.spec.ts:51:1 › Mac: a tap on a row records the answer in the Tracker 
+
+    Error: Mac answer tiles share a row
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      35 | 		})
+      36 | 	);
+    > 37 | 	expect.soft(second.y === first.y, 'Mac answer tiles share a row').toBe(name === 'mac');
+         | 	                                                                  ^
+      38 | 	expect.soft(second.x === first.x, 'iPhone answer tiles share a column').toBe(name === 'iphone');
+      39 | 	expect.soft(second.width, 'Answer tiles have equal widths').toBe(first.width);
+      40 | 	await expect.soft(list.getByText('Starts the build.')).toHaveCount(0);
+        at rowChoices (/workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:37:68)
+        at /workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:57:19
+
+    Error: iPhone answer tiles share a column
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      36 | 	);
+      37 | 	expect.soft(second.y === first.y, 'Mac answer tiles share a row').toBe(name === 'mac');
+    > 38 | 	expect.soft(second.x === first.x, 'iPhone answer tiles share a column').toBe(name === 'iphone');
+         | 	                                                                        ^
+      39 | 	expect.soft(second.width, 'Answer tiles have equal widths').toBe(first.width);
+      40 | 	await expect.soft(list.getByText('Starts the build.')).toHaveCount(0);
+      41 | 	return choices;
+        at rowChoices (/workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:38:74)
+        at /workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:57:19
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('list', { name: 'Needs you' }).getByText('Starts the build.')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "soft toHaveCount" getByRole('list', { name: 'Needs you' }).getByText('Starts the build.') with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Needs you' }).getByText('Starts the build.')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      38 | 	expect.soft(second.x === first.x, 'iPhone answer tiles share a column').toBe(name === 'iphone');
+      39 | 	expect.soft(second.width, 'Answer tiles have equal widths').toBe(first.width);
+    > 40 | 	await expect.soft(list.getByText('Starts the build.')).toHaveCount(0);
+         | 	                                                       ^
+      41 | 	return choices;
+      42 | }
+      43 |
+        at rowChoices (/workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:40:57)
+        at /workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:57:19
+
+    Error Context: ../../../tmp/headless-artifacts/native/tracker-row-choices-Mac-a--3f1ef-s-the-answer-in-the-Tracker-chromium/error-context.md
+
+  2) [chromium] › tests/e2e/tracker-row-choices.spec.ts:68:1 › Mac: Other on a row writes a different answer from a modal 
+
+    Error: Mac answer tiles share a row
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      35 | 		})
+      36 | 	);
+    > 37 | 	expect.soft(second.y === first.y, 'Mac answer tiles share a row').toBe(name === 'mac');
+         | 	                                                                  ^
+      38 | 	expect.soft(second.x === first.x, 'iPhone answer tiles share a column').toBe(name === 'iphone');
+      39 | 	expect.soft(second.width, 'Answer tiles have equal widths').toBe(first.width);
+      40 | 	await expect.soft(list.getByText('Starts the build.')).toHaveCount(0);
+        at rowChoices (/workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:37:68)
+        at /workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:74:19
+
+    Error: iPhone answer tiles share a column
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      36 | 	);
+      37 | 	expect.soft(second.y === first.y, 'Mac answer tiles share a row').toBe(name === 'mac');
+    > 38 | 	expect.soft(second.x === first.x, 'iPhone answer tiles share a column').toBe(name === 'iphone');
+         | 	                                                                        ^
+      39 | 	expect.soft(second.width, 'Answer tiles have equal widths').toBe(first.width);
+      40 | 	await expect.soft(list.getByText('Starts the build.')).toHaveCount(0);
+      41 | 	return choices;
+        at rowChoices (/workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:38:74)
+        at /workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:74:19
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('list', { name: 'Needs you' }).getByText('Starts the build.')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "soft toHaveCount" getByRole('list', { name: 'Needs you' }).getByText('Starts the build.') with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Needs you' }).getByText('Starts the build.')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      38 | 	expect.soft(second.x === first.x, 'iPhone answer tiles share a column').toBe(name === 'iphone');
+      39 | 	expect.soft(second.width, 'Answer tiles have equal widths').toBe(first.width);
+    > 40 | 	await expect.soft(list.getByText('Starts the build.')).toHaveCount(0);
+         | 	                                                       ^
+      41 | 	return choices;
+      42 | }
+      43 |
+        at rowChoices (/workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:40:57)
+        at /workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:74:19
+
+    Error Context: ../../../tmp/headless-artifacts/native/tracker-row-choices-Mac-Ot-31144-fferent-answer-from-a-modal-chromium/error-context.md
+
+  3) [chromium] › tests/e2e/tracker-row-choices.spec.ts:87:1 › iPhone: a tap on a row queues the answer once through the phone 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('list', { name: 'Needs you' }).getByText('Starts the build.')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "soft toHaveCount" getByRole('list', { name: 'Needs you' }).getByText('Starts the build.') with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Needs you' }).getByText('Starts the build.')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      38 | 	expect.soft(second.x === first.x, 'iPhone answer tiles share a column').toBe(name === 'iphone');
+      39 | 	expect.soft(second.width, 'Answer tiles have equal widths').toBe(first.width);
+    > 40 | 	await expect.soft(list.getByText('Starts the build.')).toHaveCount(0);
+         | 	                                                       ^
+      41 | 	return choices;
+      42 | }
+      43 |
+        at rowChoices (/workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:40:57)
+        at /workspace/packages/desktop/tests/e2e/tracker-row-choices.spec.ts:94:19
+
+    Error Context: ../../../tmp/headless-artifacts/native/tracker-row-choices-iPhone-c2bcb-swer-once-through-the-phone-chromium/error-context.md
+
+  3 failed
+    [chromium] › tests/e2e/tracker-row-choices.spec.ts:51:1 › Mac: a tap on a row records the answer in the Tracker 
+    [chromium] › tests/e2e/tracker-row-choices.spec.ts:68:1 › Mac: Other on a row writes a different answer from a modal 
+    [chromium] › tests/e2e/tracker-row-choices.spec.ts:87:1 › iPhone: a tap on a row queues the answer once through the phone 

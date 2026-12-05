@@ -1,0 +1,16 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-Sb0U2Z/source
+
+ ✓ test/adapters/projects-sessions/tracker-tmux.test.ts (1 test) 5452ms
+   ✓ rechecks the idle pane and sends literal keys only to its unchanged socket identity  5449ms
+ ✓ test/services/projects-sessions/tracker-host-watchdog.test.ts (2 tests) 1769ms
+   ✓ journals two idle nudges, escalates a stale pane and forwards its alert once to the primary CoS  983ms
+   ✓ retains the legacy MB2 observed row while its pane is live and closes it without a provider launch  759ms
+ ✓ test/services/projects-sessions/watchdog-pane.test.ts (7 tests) 10ms
+ ✓ test/services/projects-sessions/watchdog-idle.test.ts (4 tests) 9ms
+
+ Test Files  4 passed (4)
+      Tests  14 passed (14)
+   Start at  22:44:52
+   Duration  13.37s (transform 1.25s, setup 303ms, collect 1.74s, tests 7.24s, environment 0ms, prepare 122ms)
+

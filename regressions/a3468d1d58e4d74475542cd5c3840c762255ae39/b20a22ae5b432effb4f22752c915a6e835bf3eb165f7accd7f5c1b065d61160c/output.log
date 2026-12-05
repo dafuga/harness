@@ -1,0 +1,215 @@
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "15795"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 5 tests using 1 worker
+
+  ✘  1 tests/e2e/hub-home-cache.spec.ts:88:1 › the first tap on a cached choice follows its new option number (6.6s)
+  ✓  2 tests/e2e/hub-home-cache.spec.ts:106:1 › a refused answer refreshes an open detail to the current question (606ms)
+  ✘  3 tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (desktop) (5.8s)
+  ✘  4 tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (tablet) (5.9s)
+  ✘  5 tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (phone) (5.9s)
+
+
+  1) tests/e2e/hub-home-cache.spec.ts:88:1 › the first tap on a cached choice follows its new option number 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "agentId": "harbor",
+    -     "kind": "answer",
+    -     "option": 1,
+    -     "text": "Hold harbor",
+    -   },
+    - ]
+    + Array []
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+       98 | 		await expect
+       99 | 			.poll(() => fixture.sent)
+    > 100 | 			.toMatchObject([{ agentId: 'harbor', kind: 'answer', option: 1, text: 'Hold harbor' }]);
+          | 			 ^
+      101 | 	} finally {
+      102 | 		release();
+      103 | 	}
+        at /private/tmp/harness-snapshot-pnH0NZ/source/packages/hub/tests/e2e/hub-home-cache.spec.ts:100:5
+
+    Error Context: test-results/hub-home-cache-the-first-t-f4a90-llows-its-new-option-number/error-context.md
+
+  2) tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (desktop) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ })
+    Expected pattern: /^\d+$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ }) with timeout 5000ms
+      - waiting for getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ })
+
+
+       at hub-home-answer-motion.ts:97
+
+       95 | 	await refresh();
+       96 | 	await page.mouse.up();
+    >  97 | 	await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
+          | 	                     ^
+       98 | 	const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+       99 | 	expect(milliseconds).toBeLessThan(100);
+      100 | 	return milliseconds;
+        at clickDuringRefresh (/private/tmp/harness-snapshot-pnH0NZ/source/packages/hub/tests/e2e/hub-home-answer-motion.ts:97:23)
+        at recordAnswerMotion (/private/tmp/harness-snapshot-pnH0NZ/source/packages/hub/tests/e2e/hub-home-answer-motion.ts:69:24)
+        at /private/tmp/harness-snapshot-pnH0NZ/source/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:192:3
+
+    Error Context: test-results/hub-home-needs-you-a-choic-9c9b5-e-answers-that-ask-desktop-/error-context.md
+
+  3) tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (tablet) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ })
+    Expected pattern: /^\d+$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ }) with timeout 5000ms
+      - waiting for getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ })
+
+
+       at hub-home-answer-motion.ts:97
+
+       95 | 	await refresh();
+       96 | 	await page.mouse.up();
+    >  97 | 	await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
+          | 	                     ^
+       98 | 	const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+       99 | 	expect(milliseconds).toBeLessThan(100);
+      100 | 	return milliseconds;
+        at clickDuringRefresh (/private/tmp/harness-snapshot-pnH0NZ/source/packages/hub/tests/e2e/hub-home-answer-motion.ts:97:23)
+        at recordAnswerMotion (/private/tmp/harness-snapshot-pnH0NZ/source/packages/hub/tests/e2e/hub-home-answer-motion.ts:69:24)
+        at /private/tmp/harness-snapshot-pnH0NZ/source/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:192:3
+
+    Error Context: test-results/hub-home-needs-you-a-choic-bbb56-ge-answers-that-ask-tablet-/error-context.md
+
+  4) tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (phone) 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ })
+    Expected pattern: /^\d+$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ }) with timeout 5000ms
+      - waiting for getByRole('dialog').filter({ has: locator('[data-harness-component="board-detail"]') }).getByRole('button', { name: /Hold harbor/ })
+
+
+       at hub-home-answer-motion.ts:97
+
+       95 | 	await refresh();
+       96 | 	await page.mouse.up();
+    >  97 | 	await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
+          | 	                     ^
+       98 | 	const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+       99 | 	expect(milliseconds).toBeLessThan(100);
+      100 | 	return milliseconds;
+        at clickDuringRefresh (/private/tmp/harness-snapshot-pnH0NZ/source/packages/hub/tests/e2e/hub-home-answer-motion.ts:97:23)
+        at recordAnswerMotion (/private/tmp/harness-snapshot-pnH0NZ/source/packages/hub/tests/e2e/hub-home-answer-motion.ts:69:24)
+        at /private/tmp/harness-snapshot-pnH0NZ/source/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:192:3
+
+    Error Context: test-results/hub-home-needs-you-a-choic-e9dc1-nge-answers-that-ask-phone-/error-context.md
+
+  4 failed
+    tests/e2e/hub-home-cache.spec.ts:88:1 › the first tap on a cached choice follows its new option number 
+    tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (desktop) 
+    tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (tablet) 
+    tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (phone) 
+  1 passed (30.9s)
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-pnH0NZ/source/packages/hub
+
+ ❯ test/utils/hub-home-option-end-to-end.test.ts (2 tests | 1 failed) 63ms
+   × a flag with options reaches the Hub, and a tap answers it on the Tracker by Daniel via Hub 38ms
+     → expected 'sent' to be 'refused' // Object.is equality
+   ✓ a deploy ask is refused until the tap is confirmed, then it is answered 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/utils/hub-home-option-end-to-end.test.ts > a flag with options reaches the Hub, and a tap answers it on the Tracker by Daniel via Hub
+AssertionError: expected 'sent' to be 'refused' // Object.is equality
+
+Expected: [32m"refused"[39m
+Received: [31m"sent"[39m
+
+ ❯ test/utils/hub-home-option-end-to-end.test.ts:97:27
+     95|    tracker.fetcher
+     96|   );
+     97|   expect(repeated.status).toBe('refused');
+       |                           ^
+     98|   expect(tracker.items.get('asked1')).toEqual(answered);
+     99|  } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  17:07:45
+   Duration  1.11s (transform 604ms, setup 147ms, collect 725ms, tests 63ms, environment 0ms, prepare 36ms)
+
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-pnH0NZ/source/packages/desktop
+
+ ❯ test/utils/hub-home-option-delivery.test.ts (5 tests | 1 failed) 12ms
+   ✓ a Hub option tap reaches the tracker as one structured answer > records the option number, by Daniel via Hub 5ms
+   × a Hub option tap reaches the tracker as one structured answer > finds a reordered choice by its original label and effect 4ms
+     → expected 'refused' to be 'sent' // Object.is equality
+   ✓ a Hub option tap reaches the tracker as one structured answer > refuses a tap that is not an option of the open ask 0ms
+   ✓ a Hub option tap reaches the tracker as one structured answer > a deploy, money or secret ask needs the confirm step 0ms
+   ✓ a Hub option tap reaches the tracker as one structured answer > free-text answers still go as text 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/utils/hub-home-option-delivery.test.ts > a Hub option tap reaches the tracker as one structured answer > finds a reordered choice by its original label and effect
+AssertionError: expected 'refused' to be 'sent' // Object.is equality
+
+Expected: [32m"sent"[39m
+Received: [31m"refused"[39m
+
+ ❯ test/utils/hub-home-option-delivery.test.ts:73:90
+     71|   const input = tap({ choice: { effect: options[0].effect } });
+     72|   const reordered = [options[1], options[0]];
+     73|   expect((await deliverHomeChat(input, homeOf({ options: reordered }),…
+       |                                                                                          ^
+     74|    'sent'
+     75|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  17:07:48
+   Duration  366ms (transform 118ms, setup 148ms, collect 41ms, tests 12ms, environment 0ms, prepare 36ms)
+

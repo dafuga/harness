@@ -1,0 +1,50 @@
+bun install v1.2.18 (0d4089ea)
+
+Checked 834 installs across 928 packages (no changes) [140.00ms]
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "5849"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 1 test using 1 worker
+
+  ✘  1 tests/e2e/hub-home-design.spec.ts:39:1 › empty cards explain themselves and offer one next step inside a quiet panel (5.9s)
+
+
+  1) tests/e2e/hub-home-design.spec.ts:39:1 › empty cards explain themselves and offer one next step inside a quiet panel 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Quota', exact: true }).getByText('Connect subscriptions in the Harness Mac app.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Quota', exact: true }).getByText('Connect subscriptions in the Harness Mac app.') with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Quota', exact: true }).getByText('Connect subscriptions in the Harness Mac app.')
+
+
+      56 | 	expect(parseFloat(edge.width)).toBeLessThanOrEqual(1);
+      57 | 	const quotaCard = card(page, 'Quota');
+    > 58 | 	await expect(quotaCard.getByText('Connect subscriptions in the Harness Mac app.')).toBeVisible();
+         | 	                                                                                   ^
+      59 | 	await expect(quotaCard.getByRole('button', { name: 'Connect a subscription' })).toHaveCount(0);
+      60 | 	const quota = await openDialog(page, 'Quota');
+      61 | 	await expect(quota.getByText('Connect subscriptions in the Harness Mac app.')).toBeVisible();
+        at /private/tmp/harness-snapshot-EU1VUJ/source/packages/hub/tests/e2e/hub-home-design.spec.ts:58:85
+
+    Error Context: test-results/hub-home-design-empty-card-80d93-t-step-inside-a-quiet-panel/error-context.md
+
+  1 failed
+    tests/e2e/hub-home-design.spec.ts:39:1 › empty cards explain themselves and offer one next step inside a quiet panel 

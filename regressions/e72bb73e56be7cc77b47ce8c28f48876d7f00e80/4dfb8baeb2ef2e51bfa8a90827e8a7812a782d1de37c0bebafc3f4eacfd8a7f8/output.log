@@ -1,0 +1,47 @@
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "15795"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 5 tests using 1 worker
+
+  ✓  1 tests/e2e/hub-home-cache.spec.ts:88:1 › the first tap on a cached choice follows its new option number (1.8s)
+  ✓  2 tests/e2e/hub-home-cache.spec.ts:106:1 › a refused answer refreshes an open detail to the current question (528ms)
+Hub answer feedback (desktop): 18 ms
+  ✓  3 tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (desktop) (4.9s)
+Hub answer feedback (tablet): 4 ms
+  ✓  4 tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (tablet) (4.7s)
+Hub answer feedback (phone): 5 ms
+  ✓  5 tests/e2e/hub-home-needs-you.spec.ts:189:2 › a choice tapped during a live change answers that ask (phone) (4.7s)
+
+  5 passed (21.3s)
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-LakzSO/source/packages/hub
+
+ ✓ test/utils/hub-home-option-end-to-end.test.ts (2 tests) 67ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:08:25
+   Duration  1.08s (transform 584ms, setup 142ms, collect 699ms, tests 67ms, environment 0ms, prepare 39ms)
+
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-LakzSO/source/packages/desktop
+
+ ✓ test/utils/hub-home-option-delivery.test.ts (5 tests) 9ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  17:08:27
+   Duration  373ms (transform 124ms, setup 149ms, collect 47ms, tests 9ms, environment 0ms, prepare 36ms)
+

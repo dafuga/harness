@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-O1FXdE
+
+ ✓ test/services/projects-sessions/watchdog-pane.test.ts (7 tests) 9ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  15:07:08
+   Duration  326ms (transform 83ms, setup 113ms, collect 17ms, tests 9ms, environment 0ms, prepare 29ms)
+

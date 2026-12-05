@@ -1,0 +1,37 @@
+$ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-SVmfOI/source/packages/hub
+
+ ❯ test/routes/hub-home.test.ts (3 tests | 1 failed) 416ms
+   ✓ the browser owner queues one scoped message, only native claims it, and a receipt is private 248ms
+   ✓ an owner-disabled route is neutral and never stores or reads a projection 1ms
+   × a tapped option must name a real option of the open ask, and a confirm ask must be confirmed 163ms
+     → expected 200 to be 202 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/routes/hub-home.test.ts > a tapped option must name a real option of the open ask, and a confirm ask must be confirmed
+AssertionError: expected 200 to be 202 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 202[39m
+[31m+ 200[39m
+
+ ❯ test/routes/hub-home.test.ts:101:85
+     99|   await refuse({ ...tap, confirmed: true, question: 'The previous flag…
+    100|   const confirmed = { ...tap, confirmed: true };
+    101|   expect((await serve(homeRequest('POST', { cookie }, '/chat', confirm…
+       |                                                                                     ^
+    102|   const claimed = await serve(homeRequest('PUT', { bearer }, '', publi…
+    103|   expect(((await claimed.json()) as { messages: HomeChatInput[] }).mes…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  19:52:18
+   Duration  1.28s (transform 315ms, setup 164ms, collect 525ms, tests 416ms, environment 0ms, prepare 37ms)
+

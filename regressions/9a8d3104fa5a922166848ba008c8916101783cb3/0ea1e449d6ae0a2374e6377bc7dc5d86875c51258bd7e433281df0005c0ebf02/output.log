@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /Users/danielfugere/projects/harness-proof-y9gs37/harness-snapshot-mi5mDF/source
+
+ ✓ test/loop.e2e.test.ts (8 tests | 7 skipped) 71691ms
+   ✓ regression-prevention CLI records proof and leaves verification pending across failed and passing checks  71687ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 7 skipped (8)
+   Start at  00:53:48
+   Duration  75.78s (transform 228ms, setup 134ms, collect 399ms, tests 71.69s, environment 0ms, prepare 30ms)
+

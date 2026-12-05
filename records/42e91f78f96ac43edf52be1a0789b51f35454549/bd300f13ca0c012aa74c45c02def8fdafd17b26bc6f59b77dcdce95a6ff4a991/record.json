@@ -1,0 +1,521 @@
+{
+	"id": "bd300f13ca0c012aa74c45c02def8fdafd17b26bc6f59b77dcdce95a6ff4a991",
+	"schemaVersion": 1,
+	"componentSchemaVersion": 2,
+	"repository": "/Users/danielfugere/projects/harness-xm64q4-website-proof",
+	"source": {
+		"commit": "42e91f78f96ac43edf52be1a0789b51f35454549",
+		"tree": "4eebf49473f758054e139ebb0c3211a25316414c",
+		"base": null
+	},
+	"profile": {
+		"id": "fae395e860966b98",
+		"platform": "darwin",
+		"arch": "arm64",
+		"cpu": "Apple M1 Max",
+		"cores": 10,
+		"memoryBytes": 68719476736,
+		"runtime": "bun 1.2.18"
+	},
+	"tools": [
+		{
+			"id": "harness",
+			"version": "0.1.4"
+		},
+		{
+			"id": "node",
+			"version": "v26.13.0"
+		},
+		{
+			"id": "git",
+			"version": "git version 2.37.3"
+		},
+		{
+			"id": "git-lfs",
+			"version": "git-lfs/3.8.1 (GitHub; darwin arm64; go 1.27.3)"
+		},
+		{
+			"id": "cargo",
+			"version": "cargo 1.99.0 (5f94df478 2026-08-27)"
+		},
+		{
+			"id": "rustc",
+			"version": "rustc 1.99.0 (b940084d7 2026-09-28)"
+		},
+		{
+			"id": "playwright",
+			"version": "Version 1.63.0"
+		},
+		{
+			"id": "chromium",
+			"version": "chromium 153.0.8010.12 revision 1243"
+		},
+		{
+			"id": "wrangler",
+			"version": "4.149.0"
+		}
+	],
+	"startedAt": "2026-11-21T12:26:54.602Z",
+	"finishedAt": "2026-11-21T12:27:16.921Z",
+	"status": "failed",
+	"components": [
+		{
+			"unit": "hub.page.root",
+			"change": "unchanged",
+			"target": "module",
+			"manifest": "d867ea5b729751eba4611dd080acc7a7c5a13dc6effa411e445280bae9df730a",
+			"source": "b73caa7864701159b1ec60d01d06d7024aa05885046c9eaf5adb38832237e84d",
+			"contract": "d005ae03a7e784385affb6b52b88569ac1ec10fba52c7b98750bfab464580823",
+			"runtime": "88c282b1e13818ed1fa271e527c304b9300f3e3130daf634d43a33cd1dbb19e4",
+			"files": [
+				{
+					"path": "packages/hub/src/routes/+page.svelte",
+					"hash": "2f08aece0817289c27c083590dedf2583b8a25e6"
+				}
+			]
+		}
+	],
+	"measurements": [
+		{
+			"unit": "hub.page.root",
+			"metric": "browser-navigation-ms",
+			"unitOfMeasure": "ms",
+			"value": 22,
+			"method": "Whole compiled renderer NavigationTiming through loadEventEnd, including shared code; 1280x800; build c2191bf2408b85f9b33c747e8baf3cbd7ad76a2c06d52e06e397ce46250eb935.",
+			"workload": "available-1280x800",
+			"target": "http",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "42e91f78f96ac43edf52be1a0789b51f35454549",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.page.root",
+			"metric": "browser-js-heap-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 3190280,
+			"method": "Chromium Runtime.getHeapUsage after fonts and images settled; whole renderer JavaScript heap, including shared code, not isolated unit memory or process RSS.",
+			"workload": "available-1280x800",
+			"target": "http",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "42e91f78f96ac43edf52be1a0789b51f35454549",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.page.root",
+			"metric": "browser-navigation-ms",
+			"unitOfMeasure": "ms",
+			"value": 20.09999990463257,
+			"method": "Whole compiled renderer NavigationTiming through loadEventEnd, including shared code; 920x960; build c2191bf2408b85f9b33c747e8baf3cbd7ad76a2c06d52e06e397ce46250eb935.",
+			"workload": "available-920x960",
+			"target": "http",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "42e91f78f96ac43edf52be1a0789b51f35454549",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.page.root",
+			"metric": "browser-js-heap-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 6014348,
+			"method": "Chromium Runtime.getHeapUsage after fonts and images settled; whole renderer JavaScript heap, including shared code, not isolated unit memory or process RSS.",
+			"workload": "available-920x960",
+			"target": "http",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "42e91f78f96ac43edf52be1a0789b51f35454549",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.page.root",
+			"metric": "browser-navigation-ms",
+			"unitOfMeasure": "ms",
+			"value": 16.799999713897705,
+			"method": "Whole compiled renderer NavigationTiming through loadEventEnd, including shared code; 390x844; build c2191bf2408b85f9b33c747e8baf3cbd7ad76a2c06d52e06e397ce46250eb935.",
+			"workload": "available-390x844",
+			"target": "http",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "42e91f78f96ac43edf52be1a0789b51f35454549",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.page.root",
+			"metric": "browser-js-heap-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 6541440,
+			"method": "Chromium Runtime.getHeapUsage after fonts and images settled; whole renderer JavaScript heap, including shared code, not isolated unit memory or process RSS.",
+			"workload": "available-390x844",
+			"target": "http",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "42e91f78f96ac43edf52be1a0789b51f35454549",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.page.root",
+			"metric": "browser-navigation-ms",
+			"unitOfMeasure": "ms",
+			"value": 18.200000286102295,
+			"method": "Whole compiled renderer NavigationTiming through loadEventEnd, including shared code; 920x960; build c2191bf2408b85f9b33c747e8baf3cbd7ad76a2c06d52e06e397ce46250eb935.",
+			"workload": "default-920x960",
+			"target": "http",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "42e91f78f96ac43edf52be1a0789b51f35454549",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.page.root",
+			"metric": "browser-js-heap-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 3242236,
+			"method": "Chromium Runtime.getHeapUsage after fonts and images settled; whole renderer JavaScript heap, including shared code, not isolated unit memory or process RSS.",
+			"workload": "default-920x960",
+			"target": "http",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "42e91f78f96ac43edf52be1a0789b51f35454549",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.page.root",
+			"metric": "browser-navigation-ms",
+			"unitOfMeasure": "ms",
+			"value": 20.700000286102295,
+			"method": "Whole compiled renderer NavigationTiming through loadEventEnd, including shared code; 390x844; build c2191bf2408b85f9b33c747e8baf3cbd7ad76a2c06d52e06e397ce46250eb935.",
+			"workload": "default-390x844",
+			"target": "http",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "42e91f78f96ac43edf52be1a0789b51f35454549",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.page.root",
+			"metric": "browser-js-heap-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 4961916,
+			"method": "Chromium Runtime.getHeapUsage after fonts and images settled; whole renderer JavaScript heap, including shared code, not isolated unit memory or process RSS.",
+			"workload": "default-390x844",
+			"target": "http",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "42e91f78f96ac43edf52be1a0789b51f35454549",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.page.root",
+			"metric": "browser-navigation-ms",
+			"unitOfMeasure": "ms",
+			"value": 20.59999990463257,
+			"method": "Whole compiled renderer NavigationTiming through loadEventEnd, including shared code; 1280x800; build c2191bf2408b85f9b33c747e8baf3cbd7ad76a2c06d52e06e397ce46250eb935.",
+			"workload": "default-1280x800",
+			"target": "http",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "42e91f78f96ac43edf52be1a0789b51f35454549",
+			"artifacts": []
+		},
+		{
+			"unit": "hub.page.root",
+			"metric": "browser-js-heap-bytes",
+			"unitOfMeasure": "bytes",
+			"value": 5019396,
+			"method": "Chromium Runtime.getHeapUsage after fonts and images settled; whole renderer JavaScript heap, including shared code, not isolated unit memory or process RSS.",
+			"workload": "default-1280x800",
+			"target": "http",
+			"samples": 1,
+			"profile": "fae395e860966b98",
+			"testedRevision": "42e91f78f96ac43edf52be1a0789b51f35454549",
+			"artifacts": []
+		}
+	],
+	"impact": {
+		"runtime": "module",
+		"expanded": false,
+		"changed": [],
+		"units": {
+			"direct": [],
+			"indirect": [],
+			"added": [],
+			"removed": []
+		},
+		"uncertain": []
+	},
+	"tests": [
+		{
+			"id": "hosted-homepage:hosted-home",
+			"kind": "e2e",
+			"runner": "command",
+			"target": "bun x playwright test tests/e2e/hosted-home.spec.ts --workers=1",
+			"status": "passed",
+			"browserErrors": [
+				{
+					"test": "hosted-home.spec.ts › a missing Mac archive keeps the download pending",
+					"file": "hosted-home.spec.ts",
+					"project": "",
+					"retry": 0,
+					"browser": "chromium",
+					"errors": [
+						{
+							"type": "console",
+							"message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+							"page": "http://127.0.0.1:41992/",
+							"source": "http://127.0.0.1:41992/downloads/Harness-mac-arm64.zip",
+							"line": 0,
+							"column": 0
+						}
+					],
+					"expected": [
+						{
+							"type": "console",
+							"message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+							"reason": "The homepage asks whether the Mac archive is published; before release it is not."
+						}
+					]
+				}
+			],
+			"durationMs": 6750,
+			"log": {
+				"path": "logs/hosted-homepage-hosted-home.log",
+				"bytes": 1051,
+				"sha256": "cebc174bf73146acac14291798810b029b15f641c1250f3d5b62ff19a6445e0f"
+			}
+		}
+	],
+	"scenarios": [
+		{
+			"id": "hosted-homepage",
+			"status": "passed",
+			"testedRevision": "42e91f78f96ac43edf52be1a0789b51f35454549",
+			"states": [
+				{
+					"id": "default",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "homepage-screen",
+							"kind": "screenshot",
+							"state": "default",
+							"viewport": "tablet",
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"status": "passed",
+							"path": "evidence/42e91f78f96ac43edf52be1a0789b51f35454549/hosted-homepage/hosted-home/homepage-default-tablet.png",
+							"sha256": "3f98d9d9ee45eca35b6b9ce31b9a597df1c09638567e922e6a7f46100de80a8f",
+							"bytes": 492232,
+							"capturedAt": "2026-11-21T12:27:15.688Z",
+							"server": {
+								"buildId": "c2191bf2408b85f9b33c747e8baf3cbd7ad76a2c06d52e06e397ce46250eb935",
+								"revision": "42e91f78f96ac43edf52be1a0789b51f35454549"
+							}
+						},
+						{
+							"evidence": "homepage-benchmarks",
+							"kind": "benchmark",
+							"state": "default",
+							"viewport": "tablet",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/42e91f78f96ac43edf52be1a0789b51f35454549/hosted-homepage/hosted-home/default-homepage-tablet-benchmark.json",
+							"sha256": "356ea59a1ea116eab604eae51f167a2047caa9a2124a6e4ef46b6a5349b41f39",
+							"bytes": 683,
+							"capturedAt": "2026-11-21T12:27:15.689Z"
+						},
+						{
+							"evidence": "homepage-screen",
+							"kind": "screenshot",
+							"state": "default",
+							"viewport": "mobile",
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"status": "passed",
+							"path": "evidence/42e91f78f96ac43edf52be1a0789b51f35454549/hosted-homepage/hosted-home/homepage-default-mobile.png",
+							"sha256": "96713130e49464d7c2dbdc488a7dd5e5b1c772db640ffc9bf24e14db39b5ef63",
+							"bytes": 419452,
+							"capturedAt": "2026-11-21T12:27:15.696Z",
+							"server": {
+								"buildId": "c2191bf2408b85f9b33c747e8baf3cbd7ad76a2c06d52e06e397ce46250eb935",
+								"revision": "42e91f78f96ac43edf52be1a0789b51f35454549"
+							}
+						},
+						{
+							"evidence": "homepage-benchmarks",
+							"kind": "benchmark",
+							"state": "default",
+							"viewport": "mobile",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/42e91f78f96ac43edf52be1a0789b51f35454549/hosted-homepage/hosted-home/default-homepage-mobile-benchmark.json",
+							"sha256": "2472f7801ef48a00b8da16f342d00e5d27a2d53e25bd1d96eaeea7d391da5d6c",
+							"bytes": 683,
+							"capturedAt": "2026-11-21T12:27:15.696Z"
+						},
+						{
+							"evidence": "homepage-screen",
+							"kind": "screenshot",
+							"state": "default",
+							"viewport": "desktop",
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"status": "passed",
+							"path": "evidence/42e91f78f96ac43edf52be1a0789b51f35454549/hosted-homepage/hosted-home/homepage-default-desktop.png",
+							"sha256": "78d3ce6679c2573f7148a9424a561aa1562300a19c15e7f0941beb27e9f91098",
+							"bytes": 547909,
+							"capturedAt": "2026-11-21T12:27:15.707Z",
+							"server": {
+								"buildId": "c2191bf2408b85f9b33c747e8baf3cbd7ad76a2c06d52e06e397ce46250eb935",
+								"revision": "42e91f78f96ac43edf52be1a0789b51f35454549"
+							}
+						},
+						{
+							"evidence": "homepage-benchmarks",
+							"kind": "benchmark",
+							"state": "default",
+							"viewport": "desktop",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/42e91f78f96ac43edf52be1a0789b51f35454549/hosted-homepage/hosted-home/default-homepage-desktop-benchmark.json",
+							"sha256": "45aeab1e44cb66c134e7e79b9a841aa2805f389f08352b47893b29902d1a1774",
+							"bytes": 685,
+							"capturedAt": "2026-11-21T12:27:15.707Z"
+						}
+					]
+				},
+				{
+					"id": "available",
+					"coverage": "required",
+					"captures": [
+						{
+							"evidence": "homepage-screen",
+							"kind": "screenshot",
+							"state": "available",
+							"viewport": "desktop",
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"status": "passed",
+							"path": "evidence/42e91f78f96ac43edf52be1a0789b51f35454549/hosted-homepage/hosted-home/homepage-available-desktop.png",
+							"sha256": "a9b53f30d216ba1ea104bd980a74369938f1a9fc0b0c723c8c3b4ce9d542d5ff",
+							"bytes": 532604,
+							"capturedAt": "2026-11-21T12:27:15.659Z",
+							"server": {
+								"buildId": "c2191bf2408b85f9b33c747e8baf3cbd7ad76a2c06d52e06e397ce46250eb935",
+								"revision": "42e91f78f96ac43edf52be1a0789b51f35454549"
+							}
+						},
+						{
+							"evidence": "homepage-benchmarks",
+							"kind": "benchmark",
+							"state": "available",
+							"viewport": "desktop",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/42e91f78f96ac43edf52be1a0789b51f35454549/hosted-homepage/hosted-home/available-homepage-desktop-benchmark.json",
+							"sha256": "a41ed6aadf9c134006155abc175420773500a0e731130ba718bb61bb7133b494",
+							"bytes": 674,
+							"capturedAt": "2026-11-21T12:27:15.659Z"
+						},
+						{
+							"evidence": "homepage-screen",
+							"kind": "screenshot",
+							"state": "available",
+							"viewport": "tablet",
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"status": "passed",
+							"path": "evidence/42e91f78f96ac43edf52be1a0789b51f35454549/hosted-homepage/hosted-home/homepage-available-tablet.png",
+							"sha256": "e42f852d3399650caec67ce9b0d81683cbfd5b7091dd7ce31bd50a37fd6e009a",
+							"bytes": 475187,
+							"capturedAt": "2026-11-21T12:27:15.668Z",
+							"server": {
+								"buildId": "c2191bf2408b85f9b33c747e8baf3cbd7ad76a2c06d52e06e397ce46250eb935",
+								"revision": "42e91f78f96ac43edf52be1a0789b51f35454549"
+							}
+						},
+						{
+							"evidence": "homepage-benchmarks",
+							"kind": "benchmark",
+							"state": "available",
+							"viewport": "tablet",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/42e91f78f96ac43edf52be1a0789b51f35454549/hosted-homepage/hosted-home/available-homepage-tablet-benchmark.json",
+							"sha256": "54a537c48348a824b3921e1c0837f509b1e7a357239b5b515a15dca9ad0dd712",
+							"bytes": 686,
+							"capturedAt": "2026-11-21T12:27:15.668Z"
+						},
+						{
+							"evidence": "homepage-screen",
+							"kind": "screenshot",
+							"state": "available",
+							"viewport": "mobile",
+							"mediaType": "image/png",
+							"provenance": "actual-capture",
+							"status": "passed",
+							"path": "evidence/42e91f78f96ac43edf52be1a0789b51f35454549/hosted-homepage/hosted-home/homepage-available-mobile.png",
+							"sha256": "7d9d465d2d4fa7cdb1cd2f464cf61f1b1df63413ab80dcaf21af80b79a06ccec",
+							"bytes": 402641,
+							"capturedAt": "2026-11-21T12:27:15.679Z",
+							"server": {
+								"buildId": "c2191bf2408b85f9b33c747e8baf3cbd7ad76a2c06d52e06e397ce46250eb935",
+								"revision": "42e91f78f96ac43edf52be1a0789b51f35454549"
+							}
+						},
+						{
+							"evidence": "homepage-benchmarks",
+							"kind": "benchmark",
+							"state": "available",
+							"viewport": "mobile",
+							"mediaType": "application/json",
+							"status": "passed",
+							"path": "evidence/42e91f78f96ac43edf52be1a0789b51f35454549/hosted-homepage/hosted-home/available-homepage-mobile-benchmark.json",
+							"sha256": "7557b25f3fa97362a9941d3e26df9ef1886db0d4c986e0ee4ab41ad31f92e98b",
+							"bytes": 687,
+							"capturedAt": "2026-11-21T12:27:15.679Z"
+						}
+					]
+				}
+			]
+		}
+	],
+	"skippedBuilds": [
+		"reports",
+		"planning",
+		"desktop-renderer",
+		"desktop-main",
+		"shell-fixture",
+		"entity-preview"
+	],
+	"builds": [
+		{
+			"id": "hub",
+			"directory": "packages/hub/.svelte-kit",
+			"buildId": "c2191bf2408b85f9b33c747e8baf3cbd7ad76a2c06d52e06e397ce46250eb935",
+			"files": 199
+		}
+	],
+	"budgets": {
+		"status": "passed",
+		"findings": []
+	},
+	"reasons": {
+		"status": "passed",
+		"entries": [],
+		"missing": []
+	},
+	"gates": {
+		"snapshot": "passed",
+		"registry": "passed",
+		"ledger": "passed",
+		"tests": "passed",
+		"scenarios": "failed",
+		"reasons": "passed",
+		"budgets": "passed"
+	},
+	"failures": [
+		"Scoped to hub.component.public-site-home-hero: only its scenario states ran, so this record is partial and never a full pass."
+	]
+}

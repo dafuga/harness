@@ -1,0 +1,52 @@
+bun install v1.2.18 (0d4089ea)
+
+Checked 832 installs across 926 packages (no changes) [52.00ms]
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-0GQv8U/source
+
+ ❯ test/utils/development-tooling/load-cli-program.test.ts (6 tests | 1 failed | 5 skipped) 25ms
+   × cheap root help matches the synchronous compatibility command surface 13ms
+     → expected [ 'activity', 'analytics', …(32) ] to deeply equal [ 'activity', 'analytics', …(33) ]
+   ↓ selected command registrations preserve every help surface and alias
+   ↓ Harbor tooling forwards fixed argv without provider or signing credentials
+   ↓ Harbor MCP replies before stdin closes and shuts down on eof
+   ↓ Harbor MCP replies before stdin closes and shuts down on interrupt
+   ↓ Harbor MCP replies before stdin closes and shuts down on stubborn
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/utils/development-tooling/load-cli-program.test.ts > cheap root help matches the synchronous compatibility command surface
+AssertionError: expected [ 'activity', 'analytics', …(32) ] to deeply equal [ 'activity', 'analytics', …(33) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -6,11 +6,10 @@[39m
+[2m    "benchmark",[22m
+[2m    "budget",[22m
+[2m    "codex",[22m
+[2m    "console",[22m
+[2m    "contracts",[22m
+[32m-   "credential",[39m
+[2m    "deploy",[22m
+[2m    "explain",[22m
+[2m    "generate",[22m
+[2m    "harbor",[22m
+[2m    "history",[22m
+
+ ❯ test/utils/development-tooling/load-cli-program.test.ts:16:64
+     14|  );
+     15|  expect(lazy.helpInformation()).toBe(buildProgram().helpInformation());
+     16|  expect(lazy.commands.map((command) => command.name()).sort()).toEqual(
+       |                                                                ^
+     17|   [...Object.keys(commandLoaders), 'plugin'].sort()
+     18|  );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  18:55:36
+   Duration  7.94s (transform 2.77s, setup 134ms, collect 4.44s, tests 25ms, environment 0ms, prepare 37ms)
+

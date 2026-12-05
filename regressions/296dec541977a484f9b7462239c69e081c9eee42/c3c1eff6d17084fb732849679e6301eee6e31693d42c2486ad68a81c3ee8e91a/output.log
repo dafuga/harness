@@ -1,0 +1,17 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-KW9K9W/source
+
+ ✓ test/utils/projects-sessions/plan-tracker-item-mutation.test.ts (8 tests) 28ms
+ ✓ test/services/projects-sessions/tracker-finished-sessions.test.ts (6 tests) 117040ms
+   ✓ a finished run frees its slot, the queued run starts and the pane closes within a minute  2749ms
+   ✓ a session idle with a final report finishes its run and is not relaunched  16542ms
+   ✓ a blocked run closes and stays down until its answer allows a relaunch  65402ms
+   ✓ keeps a live background task until the item closes, then closes the pane  6153ms
+   ✓ closes a silent pane that never returns to its composer, but never a busy one  16280ms
+   ✓ a session that goes quiet again after the check-in is finished and stays down  9869ms
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  20:01:06
+   Duration  124.74s (transform 1.84s, setup 515ms, collect 2.61s, tests 117.07s, environment 0ms, prepare 102ms)
+

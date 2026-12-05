@@ -1,0 +1,14 @@
+bun install v1.2.18 (0d4089ea)
+
+Checked 921 installs across 1015 packages (no changes) [61.00ms]
+$ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-E9ldAF/source/packages/hub
+
+ ✓ test/utils/hub-home-board-view.test.ts (12 tests) 9ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  19:56:46
+   Duration  333ms (transform 89ms, setup 0ms, collect 161ms, tests 9ms, environment 0ms, prepare 35ms)
+

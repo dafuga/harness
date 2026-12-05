@@ -1,0 +1,92 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/harness-snapshot-N5BOhV/source[39m
+
+ [31m❯[39m test/services/projects-sessions/tracker-build-jobs.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 118[2mms[22m[39m
+[31m   [31m×[31m MOCK approval runs plan then build, publishes both and creates no session[39m[32m 44[2mms[22m[39m
+[31m     → expected 404 to be 200 // Object.is equality[39m
+[31m   [31m×[31m MOCK changes use the owner’s exact words and a plan refusal returns to design[39m[32m 18[2mms[22m[39m
+[31m     → Cannot read properties of undefined (reading '0')[39m
+[31m   [31m×[31m MOCK a dead host loses its build lease and the next host continues[39m[32m 18[2mms[22m[39m
+[31m     → expected 404 to be 200 // Object.is equality[39m
+[31m   [31m×[31m MOCK missing provider sign-in reports to the card with zero command calls[39m[32m 17[2mms[22m[39m
+[31m     → expected false to be true // Object.is equality[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/services/projects-sessions/tracker-build-jobs.test.ts[2m > [22mMOCK approval runs plan then build, publishes both and creates no session
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m requestJob test/services/projects-sessions/tracker-build-jobs.test.ts:[2m77:26[22m[39m
+    [90m 75| [39masync function requestJob(nodes: ReturnType<typeof fleet>, node: strin…
+    [90m 76| [39m const response = await requestWire(nodes, node, '/sync/build-jobs', i…
+    [90m 77| [39m [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m 78| [39m [35mreturn[39m response[33m.[39m[34mjson[39m()[33m;[39m
+    [90m 79| [39m}
+[90m [2m❯[22m test/services/projects-sessions/tracker-build-jobs.test.ts:[2m98:9[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/services/projects-sessions/tracker-build-jobs.test.ts[2m > [22mMOCK changes use the owner’s exact words and a plan refusal returns to design
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading '0')[39m
+[36m [2m❯[22m test/services/projects-sessions/tracker-build-jobs.test.ts:[2m124:27[22m[39m
+    [90m122| [39m await f.vote(f.first.question, { answer: `Request changes\n${words}` …
+    [90m123| [39m [35mawait[39m f[33m.[39m[34mtick[39m()[33m;[39m
+    [90m124| [39m expect(f.run.mock.calls[0][0]).toEqual(['design', 'page', page, '--ch…
+    [90m   | [39m                          [31m^[39m
+    [90m125| [39m [35mconst[39m changed [33m=[39m ([35mawait[39m f[33m.[39m[34mapi[39m())[33m.[39mdata[33m;[39m
+    [90m126| [39m [34mexpect[39m(changed[33m.[39mquestion)[33m.[39mnot[33m.[39m[34mtoBe[39m(f[33m.[39mfirst[33m.[39mquestion)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/services/projects-sessions/tracker-build-jobs.test.ts[2m > [22mMOCK a dead host loses its build lease and the next host continues
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m requestJob test/services/projects-sessions/tracker-build-jobs.test.ts:[2m77:26[22m[39m
+    [90m 75| [39masync function requestJob(nodes: ReturnType<typeof fleet>, node: strin…
+    [90m 76| [39m const response = await requestWire(nodes, node, '/sync/build-jobs', i…
+    [90m 77| [39m [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m 78| [39m [35mreturn[39m response[33m.[39m[34mjson[39m()[33m;[39m
+    [90m 79| [39m}
+[90m [2m❯[22m test/services/projects-sessions/tracker-build-jobs.test.ts:[2m144:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/services/projects-sessions/tracker-build-jobs.test.ts[2m > [22mMOCK missing provider sign-in reports to the card with zero command calls
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m test/services/projects-sessions/tracker-build-jobs.test.ts:[2m164:30[22m[39m
+    [90m162| [39m [34mexpect[39m(f[33m.[39mpublish)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m163| [39m [35mconst[39m failed [33m=[39m ([35mawait[39m f[33m.[39m[34mapi[39m())[33m.[39mdata[33m;[39m
+    [90m164| [39m [34mexpect[39m(failed[33m.[39mneeds_daniel)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                             [31m^[39m
+    [90m165| [39m [34mexpect[39m(failed[33m.[39mnotes_log[33m.[39m[34mat[39m([33m-[39m[34m1[39m)[33m.[39mtext)[33m.[39m[34mtoContain[39m([32m'provider sign-in'[39m)[33m;[39m
+    [90m166| [39m})[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[90m (4)[39m
+[2m   Start at [22m 17:20:14
+[2m   Duration [22m 5.29s[2m (transform 1.16s, setup 136ms, collect 1.57s, tests 118ms, environment 0ms, prepare 29ms)[22m
+

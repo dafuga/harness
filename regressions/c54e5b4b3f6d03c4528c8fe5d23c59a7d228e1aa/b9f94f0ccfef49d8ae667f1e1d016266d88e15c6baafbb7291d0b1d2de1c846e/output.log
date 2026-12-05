@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-zPPuAt/source
+
+ ✓ test/services/projects-sessions/tracker-supervisor.test.ts (3 tests) 535ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  22:12:54
+   Duration  6.08s (transform 1.22s, setup 155ms, collect 1.68s, tests 535ms, environment 0ms, prepare 29ms)
+

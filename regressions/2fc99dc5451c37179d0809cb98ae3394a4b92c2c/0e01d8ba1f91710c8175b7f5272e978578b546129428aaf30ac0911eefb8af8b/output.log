@@ -1,0 +1,167 @@
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-IWJHmJ/source/packages/reports
+
+ ❯ test/config/shared-primitives/app-style-tokens.test.ts (37 tests | 2 failed) 672ms
+   ✓ style admission characterizes color: #fff 2ms
+   ✓ style admission characterizes scrollbar-color: #123456 transparent 0ms
+   ✓ style admission characterizes accent-color: var(--gold, #f3c33b) 0ms
+   ✓ style admission characterizes backdrop-filter: blur(3px) 1ms
+   ✓ style admission characterizes filter: brightness(0.95) 0ms
+   ✓ style admission characterizes filter: var(--hx-effect-hover-dim) 0ms
+   ✓ style admission characterizes animation: spinner var(--hx-motion-spin) linear infinite 0ms
+   ✓ style admission characterizes animation: dock-rise var(--hx-motion-reveal) var(--hx-motion-ease-out) 0ms
+   ✓ style admission characterizes --hx-style-weight-bold: 900 0ms
+   ✓ style admission characterizes --hx-nav-gap: var(--hx-space-3) 0ms
+   ✓ style admission characterizes color: RebeccaPurple 0ms
+   ✓ style admission characterizes border: var(--hx-border-thin) solid rebeccapurple 0ms
+   ✓ style admission characterizes fill: url(#c0ffee) 0ms
+   ✓ style admission characterizes color: var(--hx-text) 0ms
+   ✓ style admission characterizes color: var(--hx-text, #fff) 0ms
+   ✓ style admission characterizes color: currentColor 0ms
+   ✓ style admission characterizes padding: 12px 0ms
+   ✓ style admission characterizes padding: 0 var(--hx-space-3) 0ms
+   ✓ style admission characterizes font-size: 0.875rem 0ms
+   ✓ style admission characterizes font: inherit 0ms
+   ✓ style admission characterizes font-family: monospace 0ms
+   ✓ style admission characterizes font-weight: 600 0ms
+   ✓ style admission characterizes font-weight: var(--hx-style-weight-semibold) 0ms
+   ✓ style admission characterizes border: 1px solid var(--hx-line) 0ms
+   ✓ style admission characterizes border-radius: 50% 0ms
+   ✓ style admission characterizes border-radius: var(--hx-radius-small, 8px) 0ms
+   ✓ style admission characterizes border-radius: var(--hx-radius-small) 0ms
+   ✓ style admission characterizes transition: color .15s ease 0ms
+   ✓ style admission characterizes box-shadow: 0 4px 8px black 0ms
+   ✓ style admission characterizes opacity: .5 0ms
+   ✓ style admission characterizes background: color-mix(in srgb, var(--hx-gold) 20%, transparent) 0ms
+   ✓ literal style directives and SVG paints use the same admission rule 2ms
+   ✓ literal inline component colors use the same admission rule 0ms
+   × all Harness component design values use the shared token catalog 384ms
+     → Undocumented design values remain outside the shared token catalog: expected [ …(60) ] to deeply equal []
+   × all public app token references are declared in the canonical catalog 33ms
+     → Every public app token must be documented: expected [ …(3) ] to deeply equal []
+   ✓ every responsive media and container threshold is documented in Styles 214ms
+   ✓ shared style roles are real canonical properties consumed by every application 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/config/shared-primitives/app-style-tokens.test.ts > all Harness component design values use the shared token catalog
+AssertionError: Undocumented design values remain outside the shared token catalog: expected [ …(60) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: border: 1px solid var(--hx-color-border)",
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: border-radius: var(--hx-radius-medium, 8px)",
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: font-size: 0.8125rem",
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: font-weight: 700",
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: font-weight: 700",
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: font-weight: 600",
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: line-height: 1.4",
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: z-index: 1",
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: font-size: 0.875rem",
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: border-radius: 2px",
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: border-radius: var(--hx-radius-small, 6px)",
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: font-size: 0.8125rem",
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: font-size: 0.8125rem",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: border: 1px solid var(--hx-color-border-strong)",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: font-weight: 700",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: font-weight: 400",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: border: 1px solid var(--hx-color-border-strong)",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: border-radius: var(--hx-radius-medium, 8px)",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: font-size: 0.875rem",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: border-radius: var(--hx-radius-large, 12px)",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: font-size: 0.9375rem",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: font-weight: 700",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: border: 2px dashed var(--hx-color-text-muted)",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: border-radius: 2px",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: border: 1px solid var(--home-accent)",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: font-size: 0.75rem",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: font-weight: 700",
++   "packages/reports/src/lib/styles/hub-home/board-detail.css: border-block-end: 1px solid var(--hx-color-border)",
++   "packages/reports/src/lib/styles/hub-home/board-detail.css: font-size: 0.875rem",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: font-size: 0.8125rem",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: font-size: 1.25rem",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: font-size: 0.75rem",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: border: 1px solid var(--hx-color-border)",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: border-radius: var(--hx-radius-medium, 8px)",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: font-size: 0.8125rem",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: font-size: 1rem",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: border-radius: var(--hx-radius-large, 12px)",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: border: 1px solid transparent",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: border-radius: var(--hx-radius-medium, 8px)",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: font-size: 0.8125rem",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: font-weight: 700",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: font-size: 1rem",
++   "packages/reports/src/lib/styles/hub-home/board.css: border: var(--hx-border-thin, 1px) solid var(--hx-color-border)",
++   "packages/reports/src/lib/styles/hub-home/board.css: border-radius: var(--hx-radius-large, 12px)",
++   "packages/reports/src/lib/styles/hub-home/board.css: font-size: 0.75rem",
++   "packages/reports/src/lib/styles/hub-home/board.css: font-weight: 700",
++   "packages/reports/src/lib/styles/hub-home/board.css: letter-spacing: 0.08em",
++   "packages/reports/src/lib/styles/hub-home/board.css: font-size: 1.75rem",
++   "packages/reports/src/lib/styles/hub-home/board.css: line-height: 1.1",
++   "packages/reports/src/lib/styles/hub-home/board.css: font-size: 0.8125rem",
++   "packages/reports/src/lib/styles/hub-home/board.css: font-size: 0.75rem",
++   "packages/reports/src/lib/styles/hub-home/board.css: font-weight: 700",
++   "packages/reports/src/lib/styles/hub-home/board.css: border-radius: 50%",
++   "packages/reports/src/lib/styles/hub-home/board.css: border-radius: 2px",
++   "packages/reports/src/lib/styles/hub-home/dock-chat.css: letter-spacing: 0.08em",
++   "packages/reports/src/lib/styles/hub-home/dock-chat.css: opacity: 1",
++   "packages/reports/src/lib/styles/hub-home/dock-list.css: letter-spacing: 0.08em",
++   "packages/reports/src/lib/styles/hub-home/dock.css: z-index: 40",
++   "packages/reports/src/lib/styles/hub-home/dock.css: z-index: 40",
++   "packages/reports/src/lib/styles/hub-home/dock.css: animation: hd-rise 180ms ease-out",
++ ]
+
+ ❯ test/config/shared-primitives/app-style-tokens.test.ts:70:91
+     68|   .flatMap(sources)
+     69|   .flatMap((path) => styleTokenViolations(readFileSync(join(root, path…
+     70|  expect(violations, 'Undocumented design values remain outside the sha…
+       |                                                                                           ^
+     71|   []
+     72|  );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/config/shared-primitives/app-style-tokens.test.ts > all public app token references are declared in the canonical catalog
+AssertionError: Every public app token must be documented: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "packages/reports/src/lib/styles/hub-home/board-cards.css: --hx-radius-medium",
++   "packages/reports/src/lib/styles/hub-home/board-columns.css: --hx-radius-medium",
++   "packages/reports/src/lib/styles/hub-home/board-phone.css: --hx-radius-medium",
++ ]
+
+ ❯ test/config/shared-primitives/app-style-tokens.test.ts:87:77
+     85|    .map((match) => `${path}: ${match[1]}`);
+     86|  });
+     87|  expect([...new Set(unknown)], 'Every public app token must be documen…
+       |                                                                             ^
+     88| });
+     89| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 35 passed (37)
+   Start at  23:32:09
+   Duration  2.38s (transform 768ms, setup 351ms, collect 1.07s, tests 672ms, environment 0ms, prepare 102ms)
+

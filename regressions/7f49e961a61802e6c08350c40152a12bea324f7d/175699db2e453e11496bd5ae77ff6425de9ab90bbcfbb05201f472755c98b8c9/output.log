@@ -1,0 +1,468 @@
+bun install v1.2.18 (0d4089ea)
+
+Checked 829 installs across 924 packages (no changes) [320.00ms]
+$ bun ../../src/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-coding} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'bun run sync:shared && vite build "$@"' --
+$ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+
+    tsconfig.json:2:12:
+      2 │   "extends": "./.svelte-kit/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+vite v6.4.4 building SSR bundle for production...
+transforming...
+12:16:04 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/projects-sessions/project-overview/ProjectOverview.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlHeader.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH1.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlUl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH2.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlMain.svelte
+12:16:04 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/hub/src/components/public-site/HomeHero.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH1.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlFigure.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlCode.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlOl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLi.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlFigcaption.svelte
+12:16:04 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/hub/src/components/projects-sessions/HubQuotaSubscription.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlHeader.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlStrong.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH4.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTime.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlUl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLi.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte
+12:16:04 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/hub/src/components/projects-sessions/HubHomeAgents.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlUl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLi.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlHeader.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlOl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlForm.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlInput.svelte
+12:16:04 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/hub/src/components/projects-sessions/HubHomeProjects.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH4.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlUl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLi.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlCode.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH5.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlOl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTime.svelte
+12:16:05 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/desktop/src/components/shared-primitives/CoveragePanel.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDetails.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSummary.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH2.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSmall.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlArticle.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTr.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTh.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTd.svelte
+12:16:05 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/verification-evidence/RegressionProof.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlHeader.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH2.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlArticle.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlStrong.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlCode.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDetails.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSummary.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH4.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlPre.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/verification-evidence/regression-proof/regressionProof.css
+12:16:05 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/explorer-ui/EntityStates.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlHeader.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH2.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLabel.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlOption.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlArticle.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSmall.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlFigure.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlFigcaption.svelte
+12:16:05 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/desktop/src/components/agents-providers/ChatAgents.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlStrong.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTime.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlUl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLi.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlCode.svelte
+12:16:05 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/verification-evidence/EvidenceCard.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlArticle.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlImg.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDetails.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSummary.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTime.svelte
+12:16:05 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/verification-evidence/VideoEvidence.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlArticle.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlHeader.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlVideo.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLabel.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlInputRange.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlOutput.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlForm.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTextarea.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlUl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLi.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlFigure.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlImg.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlFigcaption.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDetails.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSummary.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/verification-evidence/video-evidence/videoEvidence.css
+12:16:05 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/verification-evidence/AudioEvidence.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlArticle.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTime.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlAudio.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDetails.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSummary.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlBlockquote.svelte
+✓ 877 modules transformed.
+rendering chunks...
+vite v6.4.4 building for production...
+transforming...
+12:16:08 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/projects-sessions/project-overview/ProjectOverview.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlHeader.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH1.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlUl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH2.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlMain.svelte
+12:16:08 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/hub/src/components/public-site/HomeHero.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH1.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlFigure.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlCode.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlOl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLi.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlFigcaption.svelte
+12:16:08 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/hub/src/components/projects-sessions/HubQuotaSubscription.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlHeader.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlStrong.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH4.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTime.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlUl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLi.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte
+12:16:08 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/hub/src/components/projects-sessions/HubHomeAgents.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlUl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLi.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlHeader.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlOl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlForm.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlInput.svelte
+12:16:08 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/hub/src/components/projects-sessions/HubHomeProjects.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH4.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlUl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLi.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlCode.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH5.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlOl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTime.svelte
+../../../harness-xm64q4-projects.YZrXXXLJ/source/node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "../../../harness-xm64q4-projects.YZrXXXLJ/source/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+../../../harness-xm64q4-projects.YZrXXXLJ/source/node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "../../../harness-xm64q4-projects.YZrXXXLJ/source/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+12:16:09 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/desktop/src/components/shared-primitives/CoveragePanel.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDetails.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSummary.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH2.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSmall.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlArticle.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTr.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTh.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTd.svelte
+12:16:09 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/verification-evidence/RegressionProof.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlHeader.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH2.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlArticle.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlStrong.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlCode.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDetails.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSummary.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH4.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlPre.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/verification-evidence/regression-proof/regressionProof.css
+12:16:09 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/explorer-ui/EntityStates.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlHeader.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH2.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLabel.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlOption.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlArticle.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSmall.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlFigure.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlFigcaption.svelte
+12:16:09 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/desktop/src/components/agents-providers/ChatAgents.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlStrong.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTime.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlUl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLi.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlCode.svelte
+12:16:09 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/verification-evidence/EvidenceCard.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlArticle.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlImg.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDetails.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSummary.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTime.svelte
+12:16:09 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/verification-evidence/VideoEvidence.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlArticle.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlHeader.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlVideo.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLabel.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlInputRange.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlOutput.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlForm.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTextarea.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlUl.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlLi.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlFigure.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlImg.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlFigcaption.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDetails.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSummary.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/verification-evidence/video-evidence/videoEvidence.css
+12:16:09 PM [vite-plugin-svelte] /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/verification-evidence/AudioEvidence.svelte svelte.preprocess depends on more than 10 external files which can cause slow builds and poor DX, try to reduce them. Found: /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlArticle.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlTime.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlAudio.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlH3.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlDetails.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlSummary.svelte, /private/tmp/harness-snapshot-pikyjx/packages/reports/src/components/shared-primitives/atoms/HtmlBlockquote.svelte
+✓ 732 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/client/_app/version.json                                     0.03 kB │ gzip:   0.05 kB
+.svelte-kit/output/client/.vite/manifest.json                                  11.07 kB │ gzip:   1.54 kB
+.svelte-kit/output/client/_app/immutable/assets/AccountMenu.C3p0o9kw.css        0.08 kB │ gzip:   0.10 kB
+.svelte-kit/output/client/_app/immutable/assets/DataTable.BFqnJpj8.css          0.44 kB │ gzip:   0.23 kB
+.svelte-kit/output/client/_app/immutable/assets/DetailList.CdFtzdaP.css         1.52 kB │ gzip:   0.60 kB
+.svelte-kit/output/client/_app/immutable/assets/Select.DQDz3ECJ.css             1.94 kB │ gzip:   0.61 kB
+.svelte-kit/output/client/_app/immutable/assets/ProjectOverview.DzUEGhUt.css   10.58 kB │ gzip:   1.95 kB
+.svelte-kit/output/client/_app/immutable/assets/2.Pnxa4zls.css                 37.32 kB │ gzip:   6.23 kB
+.svelte-kit/output/client/_app/immutable/assets/0.wj6J47Gw.css                 42.87 kB │ gzip:   7.91 kB
+.svelte-kit/output/client/_app/immutable/assets/6.DqEYzu4S.css                 64.15 kB │ gzip:  10.02 kB
+.svelte-kit/output/client/_app/immutable/chunks/DT6DqPCE.js                     0.05 kB │ gzip:   0.07 kB
+.svelte-kit/output/client/_app/immutable/chunks/CH1ilNFs.js                     0.15 kB │ gzip:   0.13 kB
+.svelte-kit/output/client/_app/immutable/chunks/CibEXjig.js                     0.26 kB │ gzip:   0.22 kB
+.svelte-kit/output/client/_app/immutable/nodes/1.dCPYXbQC.js                    0.42 kB │ gzip:   0.29 kB
+.svelte-kit/output/client/_app/immutable/chunks/DYGGnYgS.js                     0.52 kB │ gzip:   0.24 kB
+.svelte-kit/output/client/_app/immutable/chunks/pzGRrPdh.js                     0.53 kB │ gzip:   0.34 kB
+.svelte-kit/output/client/_app/immutable/chunks/Bk7o4hvY.js                     1.13 kB │ gzip:   0.66 kB
+.svelte-kit/output/client/_app/immutable/chunks/wbPk3Yxo.js                     1.37 kB │ gzip:   0.66 kB
+.svelte-kit/output/client/_app/immutable/chunks/BOu_zysf.js                     1.48 kB │ gzip:   0.81 kB
+.svelte-kit/output/client/_app/immutable/chunks/C_NLqUoi.js                     1.51 kB │ gzip:   0.65 kB
+.svelte-kit/output/client/_app/immutable/nodes/8.kqI9YafR.js                    1.77 kB │ gzip:   0.90 kB
+.svelte-kit/output/client/_app/immutable/chunks/DLn2Dxxk.js                     1.82 kB │ gzip:   0.91 kB
+.svelte-kit/output/client/_app/immutable/chunks/BwJju3y4.js                     2.00 kB │ gzip:   1.07 kB
+.svelte-kit/output/client/_app/immutable/nodes/3.BcQPgOMu.js                    2.14 kB │ gzip:   1.18 kB
+.svelte-kit/output/client/_app/immutable/chunks/DdNP09Hk.js                     2.19 kB │ gzip:   1.10 kB
+.svelte-kit/output/client/_app/immutable/chunks/DNb5R7Fa.js                     2.25 kB │ gzip:   1.21 kB
+.svelte-kit/output/client/_app/immutable/chunks/72ClJYjb.js                     2.25 kB │ gzip:   1.00 kB
+.svelte-kit/output/client/_app/immutable/chunks/BTsWvO2L.js                     2.34 kB │ gzip:   1.00 kB
+.svelte-kit/output/client/_app/immutable/chunks/DVUAm-Og.js                     3.61 kB │ gzip:   1.68 kB
+.svelte-kit/output/client/_app/immutable/nodes/4.DUlYJOnT.js                    3.84 kB │ gzip:   1.95 kB
+.svelte-kit/output/client/_app/immutable/nodes/7.yI-fbnWW.js                    5.27 kB │ gzip:   2.48 kB
+.svelte-kit/output/client/_app/immutable/chunks/CKaNIMHM.js                     5.43 kB │ gzip:   2.80 kB
+.svelte-kit/output/client/_app/immutable/chunks/Wny72mQS.js                     6.48 kB │ gzip:   2.93 kB
+.svelte-kit/output/client/_app/immutable/nodes/5.DIvplF40.js                    7.07 kB │ gzip:   3.21 kB
+.svelte-kit/output/client/_app/immutable/nodes/0.UAP7rO-Z.js                    7.12 kB │ gzip:   3.03 kB
+.svelte-kit/output/client/_app/immutable/entry/app.BCbfC62o.js                  8.05 kB │ gzip:   3.49 kB
+.svelte-kit/output/client/_app/immutable/chunks/BSxCqXzJ.js                    10.28 kB │ gzip:   4.26 kB
+.svelte-kit/output/client/_app/immutable/chunks/zUtMTdI9.js                    13.96 kB │ gzip:   5.47 kB
+.svelte-kit/output/client/_app/immutable/chunks/CI7dZJ5m.js                    16.88 kB │ gzip:   7.43 kB
+.svelte-kit/output/client/_app/immutable/entry/start.B-uTxCd8.js               21.29 kB │ gzip:   8.19 kB
+.svelte-kit/output/client/_app/immutable/chunks/BJ7Gw-XZ.js                    30.05 kB │ gzip:  11.50 kB
+.svelte-kit/output/client/_app/immutable/chunks/D1nHlQY4.js                    74.55 kB │ gzip:  25.23 kB
+.svelte-kit/output/client/_app/immutable/nodes/2.40_ip5zt.js                  156.57 kB │ gzip:  48.14 kB
+.svelte-kit/output/client/_app/immutable/nodes/6.CkcC0BAh.js                  323.10 kB │ gzip: 112.10 kB
+✓ built in 2.56s
+.svelte-kit/output/server/.vite/manifest.json                                                    12.90 kB
+.svelte-kit/output/server/_app/immutable/assets/BrandMark.C3p0o9kw.css                            0.08 kB
+.svelte-kit/output/server/_app/immutable/assets/DataTable.BFqnJpj8.css                            0.44 kB
+.svelte-kit/output/server/_app/immutable/assets/DetailList.Dj5Vf2NJ.css                           1.49 kB
+.svelte-kit/output/server/_app/immutable/assets/Select.IPIwbeSs.css                               1.85 kB
+.svelte-kit/output/server/_app/immutable/assets/project-overview-responsive.DzUEGhUt.css         10.58 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.GhpAeoyD.css                               37.17 kB
+.svelte-kit/output/server/_app/immutable/assets/_layout.D2UUTFnx.css                             42.70 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.wpvC4MTM.css                               56.83 kB
+.svelte-kit/output/server/entries/pages/_layout.ts.js                                             0.04 kB
+.svelte-kit/output/server/chunks/shortCommit.js                                                   0.08 kB
+.svelte-kit/output/server/chunks/artifactMedia.js                                                 0.10 kB
+.svelte-kit/output/server/entries/endpoints/api/hub-home/_server.ts.js                            0.14 kB
+.svelte-kit/output/server/entries/endpoints/api/hub-home/chat/_server.ts.js                       0.18 kB
+.svelte-kit/output/server/chunks/internal2.js                                                     0.19 kB
+.svelte-kit/output/server/chunks/HubAuthValues.js                                                 0.20 kB
+.svelte-kit/output/server/chunks/browserContext.js                                                0.23 kB
+.svelte-kit/output/server/env.js                                                                  0.23 kB
+.svelte-kit/output/server/chunks/shared-server.js                                                 0.28 kB
+.svelte-kit/output/server/entries/fallbacks/error.svelte.js                                       0.35 kB
+.svelte-kit/output/server/internal.js                                                             0.46 kB
+.svelte-kit/output/server/chunks/server.js                                                        0.50 kB
+.svelte-kit/output/server/entries/hooks.server.js                                                 0.53 kB
+.svelte-kit/output/server/entries/endpoints/api/tracker-overview/_server.ts.js                    0.75 kB
+.svelte-kit/output/server/chunks/index.js                                                         0.84 kB
+.svelte-kit/output/server/chunks/utils.js                                                         1.09 kB
+.svelte-kit/output/server/entries/pages/tracker-overview/_page.svelte.js                          1.17 kB
+.svelte-kit/output/server/chunks/context.js                                                       1.38 kB
+.svelte-kit/output/server/chunks/homeProviderPayload.js                                           1.51 kB
+.svelte-kit/output/server/chunks/projectOverviewPrivacy.js                                        1.73 kB
+.svelte-kit/output/server/entries/endpoints/downloads/_asset_/_server.ts.js                       1.75 kB
+.svelte-kit/output/server/entries/pages/projects/_projectId_/members/_page.svelte.js              1.79 kB
+.svelte-kit/output/server/entries/pages/native/_handoffId_/_page.svelte.js                        1.85 kB
+.svelte-kit/output/server/entries/pages/invite/_projectId_/_invitationId_/_page.svelte.js         2.07 kB
+.svelte-kit/output/server/chunks/exports.js                                                       2.39 kB
+.svelte-kit/output/server/chunks/BrandMark.js                                                     2.43 kB
+.svelte-kit/output/server/chunks/artifactMedia2.js                                                2.49 kB
+.svelte-kit/output/server/chunks/url.js                                                           3.16 kB
+.svelte-kit/output/server/entries/pages/projects/_page.svelte.js                                  3.18 kB
+.svelte-kit/output/server/chunks/internal.js                                                      3.37 kB
+.svelte-kit/output/server/chunks/routing.js                                                       3.76 kB
+.svelte-kit/output/server/chunks/DetailList.js                                                    3.97 kB
+.svelte-kit/output/server/chunks/project-overview-responsive.js                                   4.19 kB
+.svelte-kit/output/server/chunks/LoginPanel.js                                                    5.90 kB
+.svelte-kit/output/server/chunks/handleHome.js                                                    9.34 kB
+.svelte-kit/output/server/chunks/trackerOverviewPolicy.js                                         9.87 kB
+.svelte-kit/output/server/entries/pages/_layout.svelte.js                                        10.71 kB
+.svelte-kit/output/server/chunks/ProjectOverview.js                                              15.68 kB
+.svelte-kit/output/server/chunks/DesktopValues.js                                                27.77 kB
+.svelte-kit/output/server/chunks/DetailList.svelte_svelte_type_style_lang.js                     33.52 kB
+.svelte-kit/output/server/chunks/shared.js                                                       34.21 kB
+.svelte-kit/output/server/remote-entry.js                                                        36.85 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js                                          84.14 kB
+.svelte-kit/output/server/chunks/hubHttp.js                                                      87.59 kB
+.svelte-kit/output/server/index.js                                                              130.10 kB
+.svelte-kit/output/server/chunks/root.js                                                        135.04 kB
+.svelte-kit/output/server/entries/pages/projects/_projectId_/harness/_...path_/_page.svelte.js  285.12 kB
+.svelte-kit/output/server/entries/endpoints/api/_...path_/_server.ts.js                         304.51 kB
+✓ built in 6.90s
+
+Run npm run preview to preview your production build locally.
+
+> Using @sveltejs/adapter-cloudflare
+  ✔ done
+
+Running 16 tests using 1 worker
+
+[1/16] tests/e2e/account-projects.spec.ts:77:1 › the owner sees the Project overview link on /projects and it opens the overview
+[2/16] tests/e2e/account-projects.spec.ts:92:1 › the signed-in Projects link on /tracker-overview opens the /projects dashboard
+[3/16] tests/e2e/account-projects.spec.ts:104:1 › an unavailable owner read still offers the link on /projects
+[4/16] tests/e2e/account-projects.spec.ts:117:1 › a signed-in non-owner sees the project list and no overview link on /projects
+  1) tests/e2e/account-projects.spec.ts:117:1 › a signed-in non-owner sees the project list and no overview link on /projects 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Project creation isn’t set up yet.')
+    Expected: visible
+    Timeout: 25000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Project creation isn’t set up yet.') with timeout 25000ms
+      - waiting for getByText('Project creation isn’t set up yet.')
+
+
+      126 | 	await (await refused).finished();
+      127 | 	await expect(page.getByRole('heading', { name: 'Shared projects' })).toBeVisible();
+    > 128 | 	await expect(page.getByText('Project creation isn’t set up yet.')).toBeVisible();
+          | 	                                                                   ^
+      129 | 	await expect(page.getByRole('link', { name: 'Connect GitHub' })).toHaveCount(0);
+      130 | 	await expect(page.getByRole('link', { name: 'Project overview', exact: true })).toHaveCount(0);
+      131 | 	await expect(page.locator(overviewRoot)).toHaveCount(0);
+        at /private/tmp/harness-snapshot-pikyjx/packages/hub/tests/e2e/account-projects.spec.ts:128:69
+
+    Error: Unexpected browser errors or missing expected errors
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 10
+
+      Object {
+        "missing": Array [],
+    -   "unexpected": Array [],
+    +   "unexpected": Array [
+    +     Object {
+    +       "column": 0,
+    +       "line": 0,
+    +       "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    +       "page": "http://harness-hub-fixture.invalid/projects",
+    +       "source": "http://harness-hub-fixture.invalid/api/tracker-overview",
+    +       "type": "console",
+    +     },
+    +   ],
+      }
+
+       at ../../../../test/support/browserTest.ts:64
+
+      62 | 				unmatchedErrors(errors, expected),
+      63 | 				'Unexpected browser errors or missing expected errors'
+    > 64 | 			).toEqual({
+         | 			  ^
+      65 | 				unexpected: [],
+      66 | 				missing: []
+      67 | 			});
+        at Object.finish (/private/tmp/harness-snapshot-pikyjx/test/support/browserTest.ts:64:6)
+        at Object.base.extend.browserErrors.auto (/private/tmp/harness-snapshot-pikyjx/test/support/browserTest.ts:21:5)
+
+    Error Context: ../../../harness-xm64q4-projects.YZrXXXLJ/paired-output/account-projects-a-signed--c5a78-o-overview-link-on-projects/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../harness-xm64q4-projects.YZrXXXLJ/paired-output/account-projects-a-signed--c5a78-o-overview-link-on-projects/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../harness-xm64q4-projects.YZrXXXLJ/paired-output/account-projects-a-signed--c5a78-o-overview-link-on-projects/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[5/16] tests/e2e/account-projects.spec.ts:135:1 › signed-out /projects shows Google sign-in and reads no owner endpoint
+[6/16] tests/e2e/account-projects.spec.ts:143:1 › switching accounts clears the owner link on /projects
+[7/16] tests/e2e/account-projects.spec.ts:164:1 › the verified GitHub callback status appears on the projects page
+[8/16] tests/e2e/account-projects.spec.ts:176:2 › owner /projects settles at desktop
+[9/16] tests/e2e/account-projects.spec.ts:193:2 › non-owner /projects settles at desktop
+  2) tests/e2e/account-projects.spec.ts:193:2 › non-owner /projects settles at desktop ─────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Shared projects aren’t set up yet.')
+    Expected: visible
+    Timeout: 25000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Shared projects aren’t set up yet.') with timeout 25000ms
+      - waiting for getByText('Shared projects aren’t set up yet.')
+
+
+      205 | 		await expect(page.getByRole('link', { name: 'Project overview', exact: true })).toHaveCount(0);
+      206 | 		await expect(page.locator(overviewRoot)).toHaveCount(0);
+    > 207 | 		await expect(page.getByText('Shared projects aren’t set up yet.')).toBeVisible();
+          | 		                                                                   ^
+      208 | 		await expect(page.getByRole('heading', { name: 'New shared project' })).toHaveCount(0);
+      209 | 		await expect(page.getByRole('alert')).toHaveCount(0);
+      210 | 		await attachShot(page, testInfo, 'non-owner', viewport);
+        at /private/tmp/harness-snapshot-pikyjx/packages/hub/tests/e2e/account-projects.spec.ts:207:70
+
+    Error: Unexpected browser errors or missing expected errors
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 10
+
+      Object {
+        "missing": Array [],
+    -   "unexpected": Array [],
+    +   "unexpected": Array [
+    +     Object {
+    +       "column": 0,
+    +       "line": 0,
+    +       "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    +       "page": "http://harness-hub-fixture.invalid/projects",
+    +       "source": "http://harness-hub-fixture.invalid/api/tracker-overview",
+    +       "type": "console",
+    +     },
+    +   ],
+      }
+
+       at ../../../../test/support/browserTest.ts:64
+
+      62 | 				unmatchedErrors(errors, expected),
+      63 | 				'Unexpected browser errors or missing expected errors'
+    > 64 | 			).toEqual({
+         | 			  ^
+      65 | 				unexpected: [],
+      66 | 				missing: []
+      67 | 			});
+        at Object.finish (/private/tmp/harness-snapshot-pikyjx/test/support/browserTest.ts:64:6)
+        at Object.base.extend.browserErrors.auto (/private/tmp/harness-snapshot-pikyjx/test/support/browserTest.ts:21:5)
+
+    Error Context: ../../../harness-xm64q4-projects.YZrXXXLJ/paired-output/account-projects-non-owner-projects-settles-at-desktop/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../harness-xm64q4-projects.YZrXXXLJ/paired-output/account-projects-non-owner-projects-settles-at-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../harness-xm64q4-projects.YZrXXXLJ/paired-output/account-projects-non-owner-projects-settles-at-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[10/16] tests/e2e/account-projects.spec.ts:213:2 › signed-out /projects settles at desktop
+[11/16] tests/e2e/account-projects.spec.ts:176:2 › owner /projects settles at tablet
+[12/16] tests/e2e/account-projects.spec.ts:193:2 › non-owner /projects settles at tablet
+  3) tests/e2e/account-projects.spec.ts:193:2 › non-owner /projects settles at tablet ──────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Shared projects aren’t set up yet.')
+    Expected: visible
+    Timeout: 25000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Shared projects aren’t set up yet.') with timeout 25000ms
+      - waiting for getByText('Shared projects aren’t set up yet.')
+
+
+      205 | 		await expect(page.getByRole('link', { name: 'Project overview', exact: true })).toHaveCount(0);
+      206 | 		await expect(page.locator(overviewRoot)).toHaveCount(0);
+    > 207 | 		await expect(page.getByText('Shared projects aren’t set up yet.')).toBeVisible();
+          | 		                                                                   ^
+      208 | 		await expect(page.getByRole('heading', { name: 'New shared project' })).toHaveCount(0);
+      209 | 		await expect(page.getByRole('alert')).toHaveCount(0);
+      210 | 		await attachShot(page, testInfo, 'non-owner', viewport);
+        at /private/tmp/harness-snapshot-pikyjx/packages/hub/tests/e2e/account-projects.spec.ts:207:70
+
+    Error: Unexpected browser errors or missing expected errors
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 10
+
+      Object {
+        "missing": Array [],
+    -   "unexpected": Array [],
+    +   "unexpected": Array [
+    +     Object {
+    +       "column": 0,
+    +       "line": 0,
+    +       "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    +       "page": "http://harness-hub-fixture.invalid/projects",
+    +       "source": "http://harness-hub-fixture.invalid/api/tracker-overview",
+    +       "type": "console",
+    +     },
+    +   ],
+      }
+
+       at ../../../../test/support/browserTest.ts:64
+
+      62 | 				unmatchedErrors(errors, expected),
+      63 | 				'Unexpected browser errors or missing expected errors'
+    > 64 | 			).toEqual({
+         | 			  ^
+      65 | 				unexpected: [],
+      66 | 				missing: []
+      67 | 			});
+        at Object.finish (/private/tmp/harness-snapshot-pikyjx/test/support/browserTest.ts:64:6)
+        at Object.base.extend.browserErrors.auto (/private/tmp/harness-snapshot-pikyjx/test/support/browserTest.ts:21:5)
+
+    Error Context: ../../../harness-xm64q4-projects.YZrXXXLJ/paired-output/account-projects-non-owner-projects-settles-at-tablet/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../harness-xm64q4-projects.YZrXXXLJ/paired-output/account-projects-non-owner-projects-settles-at-tablet/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../harness-xm64q4-projects.YZrXXXLJ/paired-output/account-projects-non-owner-projects-settles-at-tablet/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[13/16] tests/e2e/account-projects.spec.ts:213:2 › signed-out /projects settles at tablet
+[14/16] tests/e2e/account-projects.spec.ts:176:2 › owner /projects settles at mobile
+[15/16] tests/e2e/account-projects.spec.ts:193:2 › non-owner /projects settles at mobile
+  4) tests/e2e/account-projects.spec.ts:193:2 › non-owner /projects settles at mobile ──────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Shared projects aren’t set up yet.')
+    Expected: visible
+    Timeout: 25000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Shared projects aren’t set up yet.') with timeout 25000ms
+      - waiting for getByText('Shared projects aren’t set up yet.')
+
+
+      205 | 		await expect(page.getByRole('link', { name: 'Project overview', exact: true })).toHaveCount(0);
+      206 | 		await expect(page.locator(overviewRoot)).toHaveCount(0);
+    > 207 | 		await expect(page.getByText('Shared projects aren’t set up yet.')).toBeVisible();
+          | 		                                                                   ^
+      208 | 		await expect(page.getByRole('heading', { name: 'New shared project' })).toHaveCount(0);
+      209 | 		await expect(page.getByRole('alert')).toHaveCount(0);
+      210 | 		await attachShot(page, testInfo, 'non-owner', viewport);
+        at /private/tmp/harness-snapshot-pikyjx/packages/hub/tests/e2e/account-projects.spec.ts:207:70
+
+    Error: Unexpected browser errors or missing expected errors
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 10
+
+      Object {
+        "missing": Array [],
+    -   "unexpected": Array [],
+    +   "unexpected": Array [
+    +     Object {
+    +       "column": 0,
+    +       "line": 0,
+    +       "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    +       "page": "http://harness-hub-fixture.invalid/projects",
+    +       "source": "http://harness-hub-fixture.invalid/api/tracker-overview",
+    +       "type": "console",
+    +     },
+    +   ],
+      }
+
+       at ../../../../test/support/browserTest.ts:64
+
+      62 | 				unmatchedErrors(errors, expected),
+      63 | 				'Unexpected browser errors or missing expected errors'
+    > 64 | 			).toEqual({
+         | 			  ^
+      65 | 				unexpected: [],
+      66 | 				missing: []
+      67 | 			});
+        at Object.finish (/private/tmp/harness-snapshot-pikyjx/test/support/browserTest.ts:64:6)
+        at Object.base.extend.browserErrors.auto (/private/tmp/harness-snapshot-pikyjx/test/support/browserTest.ts:21:5)
+
+    Error Context: ../../../harness-xm64q4-projects.YZrXXXLJ/paired-output/account-projects-non-owner-projects-settles-at-mobile/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../harness-xm64q4-projects.YZrXXXLJ/paired-output/account-projects-non-owner-projects-settles-at-mobile/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../harness-xm64q4-projects.YZrXXXLJ/paired-output/account-projects-non-owner-projects-settles-at-mobile/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[16/16] tests/e2e/account-projects.spec.ts:213:2 › signed-out /projects settles at mobile
+  4 failed
+    tests/e2e/account-projects.spec.ts:117:1 › a signed-in non-owner sees the project list and no overview link on /projects 
+    tests/e2e/account-projects.spec.ts:193:2 › non-owner /projects settles at desktop ──────────────
+    tests/e2e/account-projects.spec.ts:193:2 › non-owner /projects settles at tablet ───────────────
+    tests/e2e/account-projects.spec.ts:193:2 › non-owner /projects settles at mobile ───────────────
+  12 passed (1.8m)

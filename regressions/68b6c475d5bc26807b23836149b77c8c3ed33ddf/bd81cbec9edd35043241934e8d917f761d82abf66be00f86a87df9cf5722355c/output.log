@@ -1,0 +1,84 @@
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-nVpGol/source
+
+ ❯ test/tracker-node.e2e.test.ts (7 tests | 1 failed | 6 skipped) 7020ms
+   ↓ foreground hub and spoke converge over signed loopback and route compatibility commands and notifications
+   ↓ watchdog CLI acknowledges a receipt and routes a peer alert to its running item only
+   ↓ startup refuses an unfenced role or competing API, sync or journal owner and releases its lease on stop
+   × a spoke inspects the hub queue and lands a rebased PR with an exact pinned receipt 7017ms
+     → expected 'Landing command failed: bun run\n' to contain 'fixture gate rejected the candidate'
+     → expected '[]' to contain 'Tracker land #7 exited 1'
+     → expected '[{"at":"2026-12-03T19:38:36.486Z","no…' to contain 'Tracker land #7 exited 0'
+   ↓ the hub CLI manages box jobs and a spoke is refused
+   ↓ the candidate claims the standalone supervisor socket and refuses a listening predecessor
+   ↓ relaunches a killed managed tmux session and flags after three failed recoveries
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/tracker-node.e2e.test.ts > a spoke inspects the hub queue and lands a rebased PR with an exact pinned receipt
+AssertionError: expected 'Landing command failed: bun run\n' to contain 'fixture gate rejected the candidate'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- fixture gate rejected the candidate[39m
+[31m+ Landing command failed: bun run[39m
+[31m+[39m
+
+ ❯ assertLandingResult test/support/trackerLandingCliFixture.ts:178:30
+    176|  const failure = land();
+    177|  expect.soft(failure.status).toBe(1);
+    178|  expect.soft(failure.stderr).toContain('fixture gate rejected the cand…
+       |                              ^
+    179|  expect.soft(['check.json', 'merged'].filter((name) => existsSync(join…
+    180|  expect.soft(JSON.stringify((await show()).notes_log)).toContain('Trac…
+ ❯ test/support/trackerLandingCliFixture.ts:158:10
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ proveTrackerLandingCli test/support/trackerLandingCliFixture.ts:118:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/tracker-node.e2e.test.ts > a spoke inspects the hub queue and lands a rebased PR with an exact pinned receipt
+AssertionError: expected '[]' to contain 'Tracker land #7 exited 1'
+
+Expected: [32m"Tracker land #7 exited 1"[39m
+Received: [31m"[]"[39m
+
+ ❯ assertLandingResult test/support/trackerLandingCliFixture.ts:180:56
+    178|  expect.soft(failure.stderr).toContain('fixture gate rejected the cand…
+    179|  expect.soft(['check.json', 'merged'].filter((name) => existsSync(join…
+    180|  expect.soft(JSON.stringify((await show()).notes_log)).toContain('Trac…
+       |                                                        ^
+    181|  unlinkSync(failCheck);
+    182|  const output = land();
+ ❯ test/support/trackerLandingCliFixture.ts:158:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ proveTrackerLandingCli test/support/trackerLandingCliFixture.ts:118:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/tracker-node.e2e.test.ts > a spoke inspects the hub queue and lands a rebased PR with an exact pinned receipt
+AssertionError: expected '[{"at":"2026-12-03T19:38:36.486Z","no…' to contain 'Tracker land #7 exited 0'
+
+Expected: [32m"Tracker land #7 exited 0"[39m
+Received: [31m"[{"at":"2026-12-03T19:38:36.486Z","node":"synthetic-hub","text":"Landing fixture/project#7 on 853edc3933f2d1c08b3d8cefb8061b7db0c52cb6 at checked head e017c684fab101f92b60ba88f3097b7b2c6f3787 (synthetic-spoke)"}]"[39m
+
+ ❯ assertLandingResult test/support/trackerLandingCliFixture.ts:184:51
+    182|  const output = land();
+    183|  expect(output).toMatchObject({ stderr: '', status: 0 });
+    184|  expect(JSON.stringify((await show()).notes_log)).toContain('Tracker l…
+       |                                                   ^
+    185|  const check = JSON.parse(readFileSync(join(root, 'check.json'), 'utf8…
+    186|  const merged = readFileSync(join(root, 'merged'), 'utf8').trim();
+ ❯ test/support/trackerLandingCliFixture.ts:158:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ proveTrackerLandingCli test/support/trackerLandingCliFixture.ts:118:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  19:38:23
+   Duration  13.14s (transform 1.44s, setup 142ms, collect 2.03s, tests 7.02s, environment 0ms, prepare 39ms)
+

@@ -1,0 +1,42 @@
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-5bNBYb/source
+
+ ❯ test/services/agents-providers/agent-tool-safety.test.ts (5 tests | 1 failed) 14ms
+   ✓ dispatches an uncensored model’s tool proposals only within the owner grants 5ms
+   × binds owner approval to exact arguments, revision and expiry and consumes it once 5ms
+     → expected { status: 'executed', …(1) } to deeply equal { status: 'denied', …(1) }
+   ✓ reserves lifetime spend and rolling capacity before concurrent effects 1ms
+   ✓ reruns content screening after review and fails closed on missing or failing dependencies 1ms
+   ✓ revalidates current policy after asynchronous content and adapter checks 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/agents-providers/agent-tool-safety.test.ts > binds owner approval to exact arguments, revision and expiry and consumes it once
+AssertionError: expected { status: 'executed', …(1) } to deeply equal { status: 'denied', …(1) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "reason": "approval-invalid",[39m
+[32m-   "status": "denied",[39m
+[31m+   "output": "effect result",[39m
+[31m+   "status": "executed",[39m
+[2m  }[22m
+
+ ❯ test/services/agents-providers/agent-tool-safety.test.ts:69:50
+     67|  ).toEqual({ status: 'denied', reason: 'approval-invalid' });
+     68|  draft = 'updated draft at the same resource';
+     69|  expect(await safety.approve(agentId, id, call)).toEqual({
+       |                                                  ^
+     70|   status: 'denied',
+     71|   reason: 'approval-invalid'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  08:39:17
+   Duration  4.91s (transform 274ms, setup 192ms, collect 237ms, tests 14ms, environment 0ms, prepare 44ms)
+

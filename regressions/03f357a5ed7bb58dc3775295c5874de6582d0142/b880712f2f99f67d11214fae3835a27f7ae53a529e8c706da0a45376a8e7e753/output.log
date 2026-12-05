@@ -1,0 +1,50 @@
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-V7TedA/source
+
+ ❯ test/tracker-node.e2e.test.ts (4 tests | 1 failed) 46205ms
+   × foreground hub and spoke converge over signed loopback and route compatibility commands and notifications 36752ms
+     → expected { id: 'ww5eh41sdc', …(39) } to match object { id: 'ww5eh41sdc', …(3) }
+(37 matching properties omitted from actual)
+   ✓ startup refuses an unfenced role or competing API, sync or journal owner and releases its lease on stop  1527ms
+   ✓ the candidate claims the standalone supervisor socket and refuses a listening predecessor  459ms
+   ✓ relaunches a killed managed tmux session and flags after three failed recoveries  7432ms
+ ✓ test/tracker-adapter.e2e.test.ts (4 tests) 99ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/tracker-node.e2e.test.ts > foreground hub and spoke converge over signed loopback and route compatibility commands and notifications
+AssertionError: expected { id: 'ww5eh41sdc', …(39) } to match object { id: 'ww5eh41sdc', …(3) }
+(37 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "id": "ww5eh41sdc",
+-   "needs_daniel": true,
+-   "next_step": "Choose pilot scope",
++   "needs_daniel": false,
+    "status": "done",
+  }
+
+ ❯ verifyProjectFollowUp test/support/trackerNodeReminder.ts:67:56
+     65|   'Choose pilot scope'
+     66|  ]);
+     67|  expect(await fixtureTrackerJson(spoke, ['done', id])).toMatchObject({
+       |                                                        ^
+     68|   id,
+     69|   status: 'done',
+ ❯ proveForegroundSync test/support/trackerNodeAssertions.ts:56:4
+ ❯ measureWorkload test/support/measureWorkload.ts:16:17
+ ❯ test/tracker-node.e2e.test.ts:53:4
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ test/tracker-node.e2e.test.ts:29:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 7 passed (8)
+   Start at  22:07:59
+   Duration  52.20s (transform 872ms, setup 265ms, collect 1.21s, tests 46.30s, environment 0ms, prepare 91ms)
+

@@ -1,0 +1,519 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-T2vq8T/source
+
+ ❯ test/utils/agents-providers/tracker-model-ladder.test.ts (7 tests | 1 failed) 43ms
+   ✓ picks the cheapest eligible model for the requested activity 18ms
+   ✓ keeps explicit model and effort even when the automatic choice can run cheaper 3ms
+   ✓ enforces the risk floor for automatic choices and pins 1ms
+   ✓ learns within each activity’s eligible models 0ms
+   ✓ retries a pin on its named effort and advances Sol effort to its ceiling 1ms
+   × routes requested media deliverables to Sonnet at selection and retry 12ms
+     → QA walkthrough for checkout: expected { rung: { id: 'sol', …(4) }, …(3) } to match object { rung: { id: 'sonnet', …(3) }, …(1) }
+(3 matching properties omitted from actual)
+     → QA walkthrough for checkout: expected { id: 'sol', cli: 'codex', …(3) } to match object { id: 'sonnet', cli: 'claude', …(2) }
+(1 matching property omitted from actual)
+     → Screen recording of the real app: expected { rung: { id: 'sol', …(5) }, …(3) } to match object { rung: { id: 'sonnet', …(3) }, …(1) }
+(4 matching properties omitted from actual)
+     → Screen recording of the real app: expected { id: 'sol', cli: 'codex', …(4) } to match object { id: 'sonnet', cli: 'claude', …(2) }
+(2 matching properties omitted from actual)
+     → Retest checkout: expected { rung: { id: 'sol', …(4) }, …(3) } to match object { rung: { id: 'sonnet', …(3) }, …(1) }
+(3 matching properties omitted from actual)
+     → Retest checkout: expected { id: 'sol', cli: 'codex', …(3) } to match object { id: 'sonnet', cli: 'claude', …(2) }
+(1 matching property omitted from actual)
+     → Fix tutor quiz cards. Then a 1-2 min captioned demo video.: expected { rung: { id: 'sol', …(4) }, …(3) } to match object { rung: { id: 'sonnet', …(3) }, …(1) }
+(3 matching properties omitted from actual)
+     → Fix tutor quiz cards. Then a 1-2 min captioned demo video.: expected { id: 'sol', cli: 'codex', …(3) } to match object { id: 'sonnet', cli: 'claude', …(2) }
+(1 matching property omitted from actual)
+     → BuildFlexity QA video re-record for staging: expected { rung: { id: 'terra', …(4) }, …(3) } to match object { rung: { id: 'sonnet', …(3) }, …(1) }
+(3 matching properties omitted from actual)
+     → BuildFlexity QA video re-record for staging: expected { id: 'sol', cli: 'codex', …(3) } to match object { id: 'sonnet', cli: 'claude', …(2) }
+(1 matching property omitted from actual)
+     → Retest checkout: expected { rung: { id: 'sol', …(4) }, …(3) } to match object { rung: { id: 'sonnet', …(3) }, …(1) }
+(3 matching properties omitted from actual)
+     → Retest checkout: expected { id: 'sol', cli: 'codex', …(3) } to match object { id: 'sonnet', cli: 'claude', …(2) }
+(1 matching property omitted from actual)
+     → Capture a screen recording: expected { rung: { id: 'sol', …(5) }, …(3) } to match object { rung: { id: 'sonnet', …(3) }, …(1) }
+(4 matching properties omitted from actual)
+     → Capture a screen recording: expected { id: 'sol', cli: 'codex', …(4) } to match object { id: 'sonnet', cli: 'claude', …(2) }
+(2 matching properties omitted from actual)
+   ✓ keeps other task routes and explicit Claude choices 1ms
+ ❯ test/services/agents-providers/tracker-dispatcher-media.test.ts (3 tests | 3 failed) 47ms
+   × rechecks a scheduled pick when the dispatcher claims it 25ms
+     → expected { status: 'start', …(3) } to match object { status: 'start', …(2) }
+(23 matching properties omitted from actual)
+   × rechecks an older queued retry before reserving a provider 12ms
+     → expected { status: 'start', …(3) } to match object { status: 'start', …(2) }
+(23 matching properties omitted from actual)
+   × replaces an unsafe handoff before publishing the recovery run 1ms
+     → expected { status: 'requested', …(1) } to match object { status: 'requested', …(1) }
+(8 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/agents-providers/tracker-dispatcher-media.test.ts > rechecks a scheduled pick when the dispatcher claims it
+AssertionError: expected { status: 'start', …(3) } to match object { status: 'start', …(2) }
+(23 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "run": {
+-     "cli": "claude",
+-     "effort": "medium",
+-     "model": "claude-sonnet-5-5",
++     "cli": "codex",
++     "effort": "high",
++     "model": "gpt-6.2-sol",
+    },
+    "selection": {
+-     "intelligence": "medium",
+-     "model": "claude-sonnet-5-5",
+-     "provider": "claude",
++     "intelligence": "high",
++     "model": "gpt-6.2-sol",
++     "provider": "codex",
+    },
+    "status": "start",
+  }
+
+ ❯ test/services/agents-providers/tracker-dispatcher-media.test.ts:48:53
+     46|   }
+     47|  });
+     48|  expect(await service.claim(sampleId, sampleToken)).toMatchObject(star…
+       |                                                     ^
+     49| });
+     50| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  test/services/agents-providers/tracker-dispatcher-media.test.ts > rechecks an older queued retry before reserving a provider
+AssertionError: expected { status: 'start', …(3) } to match object { status: 'start', …(2) }
+(23 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "run": {
+-     "cli": "claude",
+-     "effort": "medium",
+-     "model": "claude-sonnet-5-5",
++     "cli": "codex",
++     "effort": "high",
++     "model": "gpt-6.2-sol",
+    },
+    "selection": {
+-     "intelligence": "medium",
+-     "model": "claude-sonnet-5-5",
+-     "provider": "claude",
++     "intelligence": "high",
++     "model": "gpt-6.2-sol",
++     "provider": "codex",
+    },
+    "status": "start",
+  }
+
+ ❯ test/services/agents-providers/tracker-dispatcher-media.test.ts:59:58
+     57|  expect(retry).toMatchObject({ model: oldRung.model, state: 'queued' }…
+     58|  fixture.changeItem({ title });
+     59|  expect(await fixture.service.prepare(sampleId, retry!)).toMatchObject…
+       |                                                          ^
+     60|  expect(fixture.runs()[1]).toMatchObject(start.run);
+     61| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  test/services/agents-providers/tracker-dispatcher-media.test.ts > replaces an unsafe handoff before publishing the recovery run
+AssertionError: expected { status: 'requested', …(1) } to match object { status: 'requested', …(1) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "intent": {
+      "scheduledPick": {
+        "rung": {
+-         "model": "claude-sonnet-5-5",
++         "model": "gpt-6.2-sol",
+        },
+      },
+    },
+    "status": "requested",
+  }
+
+ ❯ test/services/agents-providers/tracker-dispatcher-media.test.ts:72:4
+     70|    rung: oldRung
+     71|   })
+     72|  ).toMatchObject({
+       |    ^
+     73|   status: 'requested',
+     74|   intent: { scheduledPick: { rung: { model } } }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+AssertionError: QA walkthrough for checkout: expected { rung: { id: 'sol', …(4) }, …(3) } to match object { rung: { id: 'sonnet', …(3) }, …(1) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "reason": "media deliverable requires Claude Sonnet 5.5",
++   "reason": "feature/small: sol",
+    "rung": {
+-     "cli": "claude",
++     "cli": "codex",
+      "effort": "medium",
+-     "id": "sonnet",
+-     "model": "claude-sonnet-5-5",
++     "id": "sol",
++     "model": "gpt-6.2-sol",
+    },
+  }
+
+ ❯ test/utils/agents-providers/tracker-model-ladder.test.ts:181:51
+    179|   { title: 'Capture a screen recording', model: 'sol-xhigh', explicit_…
+    180|  ]) {
+    181|   expect.soft(pickTrackerModel(item), item.title).toMatchObject({
+       |                                                   ^
+    182|    rung: mediaModel,
+    183|    reason: 'media deliverable requires Claude Sonnet 5.5'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+AssertionError: QA walkthrough for checkout: expected { id: 'sol', cli: 'codex', …(3) } to match object { id: 'sonnet', cli: 'claude', …(2) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "cli": "claude",
+-   "effort": "medium",
+-   "id": "sonnet",
+-   "model": "claude-sonnet-5-5",
++   "cli": "codex",
++   "effort": "xhigh",
++   "id": "sol",
++   "model": "gpt-6.2-sol",
+  }
+
+ ❯ test/utils/agents-providers/tracker-model-ladder.test.ts:185:60
+    183|    reason: 'media deliverable requires Claude Sonnet 5.5'
+    184|   });
+    185|   expect.soft(retryTrackerModel(item, oldRun), item.title).toMatchObje…
+       |                                                            ^
+    186|  }
+    187| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+AssertionError: Screen recording of the real app: expected { rung: { id: 'sol', …(5) }, …(3) } to match object { rung: { id: 'sonnet', …(3) }, …(1) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "reason": "media deliverable requires Claude Sonnet 5.5",
++   "reason": "named on the item (sol:high)",
+    "rung": {
+-     "cli": "claude",
+-     "effort": "medium",
+-     "id": "sonnet",
+-     "model": "claude-sonnet-5-5",
++     "cli": "codex",
++     "effort": "high",
++     "id": "sol",
++     "model": "gpt-6.2-sol",
+    },
+  }
+
+ ❯ test/utils/agents-providers/tracker-model-ladder.test.ts:181:51
+    179|   { title: 'Capture a screen recording', model: 'sol-xhigh', explicit_…
+    180|  ]) {
+    181|   expect.soft(pickTrackerModel(item), item.title).toMatchObject({
+       |                                                   ^
+    182|    rung: mediaModel,
+    183|    reason: 'media deliverable requires Claude Sonnet 5.5'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+AssertionError: Screen recording of the real app: expected { id: 'sol', cli: 'codex', …(4) } to match object { id: 'sonnet', cli: 'claude', …(2) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "cli": "claude",
+-   "effort": "medium",
+-   "id": "sonnet",
+-   "model": "claude-sonnet-5-5",
++   "cli": "codex",
++   "effort": "high",
++   "id": "sol",
++   "model": "gpt-6.2-sol",
+  }
+
+ ❯ test/utils/agents-providers/tracker-model-ladder.test.ts:185:60
+    183|    reason: 'media deliverable requires Claude Sonnet 5.5'
+    184|   });
+    185|   expect.soft(retryTrackerModel(item, oldRun), item.title).toMatchObje…
+       |                                                            ^
+    186|  }
+    187| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+AssertionError: Retest checkout: expected { rung: { id: 'sol', …(4) }, …(3) } to match object { rung: { id: 'sonnet', …(3) }, …(1) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "reason": "media deliverable requires Claude Sonnet 5.5",
++   "reason": "feature/small: sol",
+    "rung": {
+-     "cli": "claude",
++     "cli": "codex",
+      "effort": "medium",
+-     "id": "sonnet",
+-     "model": "claude-sonnet-5-5",
++     "id": "sol",
++     "model": "gpt-6.2-sol",
+    },
+  }
+
+ ❯ test/utils/agents-providers/tracker-model-ladder.test.ts:181:51
+    179|   { title: 'Capture a screen recording', model: 'sol-xhigh', explicit_…
+    180|  ]) {
+    181|   expect.soft(pickTrackerModel(item), item.title).toMatchObject({
+       |                                                   ^
+    182|    rung: mediaModel,
+    183|    reason: 'media deliverable requires Claude Sonnet 5.5'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+AssertionError: Retest checkout: expected { id: 'sol', cli: 'codex', …(3) } to match object { id: 'sonnet', cli: 'claude', …(2) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "cli": "claude",
+-   "effort": "medium",
+-   "id": "sonnet",
+-   "model": "claude-sonnet-5-5",
++   "cli": "codex",
++   "effort": "xhigh",
++   "id": "sol",
++   "model": "gpt-6.2-sol",
+  }
+
+ ❯ test/utils/agents-providers/tracker-model-ladder.test.ts:185:60
+    183|    reason: 'media deliverable requires Claude Sonnet 5.5'
+    184|   });
+    185|   expect.soft(retryTrackerModel(item, oldRun), item.title).toMatchObje…
+       |                                                            ^
+    186|  }
+    187| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+AssertionError: Fix tutor quiz cards. Then a 1-2 min captioned demo video.: expected { rung: { id: 'sol', …(4) }, …(3) } to match object { rung: { id: 'sonnet', …(3) }, …(1) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "reason": "media deliverable requires Claude Sonnet 5.5",
++   "reason": "bugfix/small: sol",
+    "rung": {
+-     "cli": "claude",
++     "cli": "codex",
+      "effort": "medium",
+-     "id": "sonnet",
+-     "model": "claude-sonnet-5-5",
++     "id": "sol",
++     "model": "gpt-6.2-sol",
+    },
+  }
+
+ ❯ test/utils/agents-providers/tracker-model-ladder.test.ts:181:51
+    179|   { title: 'Capture a screen recording', model: 'sol-xhigh', explicit_…
+    180|  ]) {
+    181|   expect.soft(pickTrackerModel(item), item.title).toMatchObject({
+       |                                                   ^
+    182|    rung: mediaModel,
+    183|    reason: 'media deliverable requires Claude Sonnet 5.5'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+AssertionError: Fix tutor quiz cards. Then a 1-2 min captioned demo video.: expected { id: 'sol', cli: 'codex', …(3) } to match object { id: 'sonnet', cli: 'claude', …(2) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "cli": "claude",
+-   "effort": "medium",
+-   "id": "sonnet",
+-   "model": "claude-sonnet-5-5",
++   "cli": "codex",
++   "effort": "xhigh",
++   "id": "sol",
++   "model": "gpt-6.2-sol",
+  }
+
+ ❯ test/utils/agents-providers/tracker-model-ladder.test.ts:185:60
+    183|    reason: 'media deliverable requires Claude Sonnet 5.5'
+    184|   });
+    185|   expect.soft(retryTrackerModel(item, oldRun), item.title).toMatchObje…
+       |                                                            ^
+    186|  }
+    187| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯
+
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+AssertionError: BuildFlexity QA video re-record for staging: expected { rung: { id: 'terra', …(4) }, …(3) } to match object { rung: { id: 'sonnet', …(3) }, …(1) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "reason": "media deliverable requires Claude Sonnet 5.5",
++   "reason": "feature/small: terra",
+    "rung": {
+-     "cli": "claude",
++     "cli": "codex",
+      "effort": "medium",
+-     "id": "sonnet",
+-     "model": "claude-sonnet-5-5",
++     "id": "terra",
++     "model": "gpt-6.1-terra",
+    },
+  }
+
+ ❯ test/utils/agents-providers/tracker-model-ladder.test.ts:181:51
+    179|   { title: 'Capture a screen recording', model: 'sol-xhigh', explicit_…
+    180|  ]) {
+    181|   expect.soft(pickTrackerModel(item), item.title).toMatchObject({
+       |                                                   ^
+    182|    rung: mediaModel,
+    183|    reason: 'media deliverable requires Claude Sonnet 5.5'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯
+
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+AssertionError: BuildFlexity QA video re-record for staging: expected { id: 'sol', cli: 'codex', …(3) } to match object { id: 'sonnet', cli: 'claude', …(2) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "cli": "claude",
+-   "effort": "medium",
+-   "id": "sonnet",
+-   "model": "claude-sonnet-5-5",
++   "cli": "codex",
++   "effort": "xhigh",
++   "id": "sol",
++   "model": "gpt-6.2-sol",
+  }
+
+ ❯ test/utils/agents-providers/tracker-model-ladder.test.ts:185:60
+    183|    reason: 'media deliverable requires Claude Sonnet 5.5'
+    184|   });
+    185|   expect.soft(retryTrackerModel(item, oldRun), item.title).toMatchObje…
+       |                                                            ^
+    186|  }
+    187| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯
+
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+AssertionError: Capture a screen recording: expected { rung: { id: 'sol', …(5) }, …(3) } to match object { rung: { id: 'sonnet', …(3) }, …(1) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "reason": "media deliverable requires Claude Sonnet 5.5",
++   "reason": "named on the item (sol-xhigh); explicit --model wins",
+    "rung": {
+-     "cli": "claude",
+-     "effort": "medium",
+-     "id": "sonnet",
+-     "model": "claude-sonnet-5-5",
++     "cli": "codex",
++     "effort": "xhigh",
++     "id": "sol",
++     "model": "gpt-6.2-sol",
+    },
+  }
+
+ ❯ test/utils/agents-providers/tracker-model-ladder.test.ts:181:51
+    179|   { title: 'Capture a screen recording', model: 'sol-xhigh', explicit_…
+    180|  ]) {
+    181|   expect.soft(pickTrackerModel(item), item.title).toMatchObject({
+       |                                                   ^
+    182|    rung: mediaModel,
+    183|    reason: 'media deliverable requires Claude Sonnet 5.5'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯
+
+ FAIL  test/utils/agents-providers/tracker-model-ladder.test.ts > routes requested media deliverables to Sonnet at selection and retry
+AssertionError: Capture a screen recording: expected { id: 'sol', cli: 'codex', …(4) } to match object { id: 'sonnet', cli: 'claude', …(2) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "cli": "claude",
+-   "effort": "medium",
+-   "id": "sonnet",
+-   "model": "claude-sonnet-5-5",
++   "cli": "codex",
++   "effort": "xhigh",
++   "id": "sol",
++   "model": "gpt-6.2-sol",
+  }
+
+ ❯ test/utils/agents-providers/tracker-model-ladder.test.ts:185:60
+    183|    reason: 'media deliverable requires Claude Sonnet 5.5'
+    184|   });
+    185|   expect.soft(retryTrackerModel(item, oldRun), item.title).toMatchObje…
+       |                                                            ^
+    186|  }
+    187| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 6 passed (10)
+   Start at  23:34:13
+   Duration  4.74s (transform 268ms, setup 359ms, collect 263ms, tests 90ms, environment 0ms, prepare 96ms)
+

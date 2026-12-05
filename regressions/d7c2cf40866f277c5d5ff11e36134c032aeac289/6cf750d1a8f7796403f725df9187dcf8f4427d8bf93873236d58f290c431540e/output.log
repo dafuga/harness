@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-pvdzIT/source
+
+ ✓ test/services/projects-sessions/tracker-cos-channel.test.ts (7 tests | 6 skipped) 4833ms
+   ✓ CoS gets decision previews ahead of FYIs within the 80x24 composer  4827ms
+ ✓ test/tracker-node.e2e.test.ts (7 tests | 6 skipped) 1998ms
+   ✓ watchdog CLI acknowledges a receipt and routes a peer alert to its running item only  1993ms
+
+ Test Files  2 passed (2)
+      Tests  2 passed | 12 skipped (14)
+   Start at  00:22:36
+   Duration  12.96s (transform 1.40s, setup 241ms, collect 1.99s, tests 6.83s, environment 0ms, prepare 66ms)
+

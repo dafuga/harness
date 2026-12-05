@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-hbSzuF/source
+
+ ✓ test/scaffold-format.test.ts (2 tests) 5910ms
+   ✓ a fresh app stays formatted after every generator and a new loop  4184ms
+   ✓ generating the same long name again skips the files instead of refusing  1715ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  22:33:29
+   Duration  9.88s (transform 216ms, setup 130ms, collect 503ms, tests 5.91s, environment 0ms, prepare 29ms)
+

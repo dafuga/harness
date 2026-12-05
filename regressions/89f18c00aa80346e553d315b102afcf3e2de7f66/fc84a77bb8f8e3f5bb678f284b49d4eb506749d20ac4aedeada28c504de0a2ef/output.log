@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-hrGtaF/source
+
+ ✓ test/services/projects-sessions/watchdog-pane.test.ts (8 tests) 10ms
+ ✓ test/services/projects-sessions/tracker-hub-messages.test.ts (5 tests) 85ms
+ ✓ test/adapters/projects-sessions/tracker-tmux.test.ts (1 test) 7095ms
+   ✓ rechecks the idle pane and sends literal keys only to its unchanged socket identity  7091ms
+
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Start at  22:53:59
+   Duration  11.43s (transform 768ms, setup 502ms, collect 1.03s, tests 7.19s, environment 0ms, prepare 109ms)
+

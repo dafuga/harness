@@ -1,0 +1,74 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-mi5dsI/source
+
+ ✓ test/services/projects-sessions/tracker-hub-messages.test.ts (4 tests) 51ms
+ ❯ test/services/projects-sessions/tracker-notification-chief-channel.test.ts (3 tests | 3 failed) 6ms
+   × the hub sends a Chief of Staff message to the digest destination with a stable idempotency id 4ms
+     → f.service.chiefChannel is not a function
+   × the Chief of Staff callback is used when the hub has no digest destination 0ms
+     → f.service.chiefChannel is not a function
+   × a spoke, or a hub whose destinations are unavailable, has no Chief of Staff channel 0ms
+     → (0 , notificationFixture)(...).service.chiefChannel is not a function
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-hub-chief-messages.test.ts [ test/services/projects-sessions/tracker-hub-chief-messages.test.ts ]
+Error: Cannot find module '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHubChiefMessages' imported from '/private/tmp/harness-snapshot-mi5dsI/source/test/services/projects-sessions/tracker-hub-chief-messages.test.ts'
+ ❯ test/services/projects-sessions/tracker-hub-chief-messages.test.ts:11:1
+      9|  TrackerDeliveryResult
+     10| } from '../../../src/services/projects-sessions/TrackerNotificationSer…
+     11| import { trackerHubChiefDelivery } from '../../../src/services/project…
+       | ^
+     12| import { hubSessionMessages } from '../../../src/utils/projects-sessio…
+     13| 
+
+Caused by: Error: Failed to load url ../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHubChiefMessages (resolved id: ../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHubChiefMessages) in /private/tmp/harness-snapshot-mi5dsI/source/test/services/projects-sessions/tracker-hub-chief-messages.test.ts. Does the file exist?
+ ❯ loadAndTransform ../../../../Users/danielfugere/.local/state/harness/tracker-native/attempts/3e14b117b87ec4e38462497ef9fb3e6bdd0f974a54124fd6b14d1c8f3f89a403/worktree/node_modules/vitest/node_modules/vite/dist/node/chunks/config.js:22663:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-notification-chief-channel.test.ts > the hub sends a Chief of Staff message to the digest destination with a stable idempotency id
+TypeError: f.service.chiefChannel is not a function
+ ❯ test/services/projects-sessions/tracker-notification-chief-channel.test.ts:9:28
+      7| test('the hub sends a Chief of Staff message to the digest destination…
+      8|  const f = notificationFixture();
+      9|  const channel = f.service.chiefChannel();
+       |                            ^
+     10|  expect(channel).toBeDefined();
+     11|  const sent = await channel!.send(message);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/services/projects-sessions/tracker-notification-chief-channel.test.ts > the Chief of Staff callback is used when the hub has no digest destination
+TypeError: f.service.chiefChannel is not a function
+ ❯ test/services/projects-sessions/tracker-notification-chief-channel.test.ts:32:18
+     30| test('the Chief of Staff callback is used when the hub has no digest d…
+     31|  const f = notificationFixture({ options: { webhook: undefined, chiefO…
+     32|  await f.service.chiefChannel()!.send(message);
+       |                  ^
+     33|  expect(f.calls.map((call) => call.destination)).toEqual([owner]);
+     34| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/services/projects-sessions/tracker-notification-chief-channel.test.ts > a spoke, or a hub whose destinations are unavailable, has no Chief of Staff channel
+TypeError: (0 , notificationFixture)(...).service.chiefChannel is not a function
+ ❯ test/services/projects-sessions/tracker-notification-chief-channel.test.ts:38:63
+     36| test('a spoke, or a hub whose destinations are unavailable, has no Chi…
+     37|  expect(
+     38|   notificationFixture({ options: { role: 'spoke' } }).service.chiefCha…
+       |                                                               ^
+     39|  ).toBeUndefined();
+     40|  const unavailable = notificationFixture();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  3 failed | 4 passed (7)
+   Start at  20:13:15
+   Duration  4.82s (transform 443ms, setup 256ms, collect 507ms, tests 57ms, environment 0ms, prepare 100ms)
+

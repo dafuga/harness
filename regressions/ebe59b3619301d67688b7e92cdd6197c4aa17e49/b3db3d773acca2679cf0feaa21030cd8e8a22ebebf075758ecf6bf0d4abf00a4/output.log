@@ -1,0 +1,82 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.53kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 1.77kB done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc
+#5 resolve docker.io/library/debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc done
+#5 DONE 0.0s
+
+#6 [2/3] RUN rm -f /etc/apt/sources.list.d/debian.sources  && printf '%s\n'       'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261120T000000Z/ bookworm main'       'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261120T000000Z/ bookworm-security main'       > /etc/apt/sources.list  && apt-get -o Acquire::Retries=3 -o Acquire::http::Dl-Limit="10000" update  && apt-get -o Acquire::Retries=3 -o Acquire::http::Dl-Limit="10000"       install --yes --no-install-recommends       ca-certificates chromium=156.0.8078.79-1~deb12u1 fonts-liberation fonts-noto-color-emoji       fonts-noto-cjk novnc openbox socat tigervnc-standalone-server  && rm -rf /var/lib/apt/lists/*  && groupadd --gid 10001 browser  && useradd --uid 10001 --gid 10001 --no-create-home --home-dir /profile --shell /usr/sbin/nologin browser  && mkdir /profile && chown browser:browser /profile && chmod 700 /profile
+#6 CACHED
+
+#7 [3/3] COPY --chmod=0755 entrypoint.sh /opt/browser/entrypoint.sh
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:b2394f77c295f74076378d692c0e6de9f8e0b38924167c66f21bf36f0f05f3cd done
+#8 exporting config sha256:cf0f2500811565d7f2fb7757d54aa183f80f976c50b28bb94ec91aaf56e8e02f done
+#8 exporting attestation manifest sha256:b7368b1e7769870b4f8b4182ddc2d1f11682f23b91902f81b304df3f100bd8f7 0.0s done
+#8 exporting manifest list sha256:4324e17ea6d892c5f06ef3798bff39945635d02e1f914c07d36802589a1f408b done
+#8 naming to docker.io/library/harness-container-browser:9z0dtp-policy done
+#8 unpacking to docker.io/library/harness-container-browser:9z0dtp-policy done
+#8 DONE 0.0s
+
+ RUN  v3.2.4 /private/var/folders/pq/5gb8_xbd6xldj1v7spyvg10w0000gn/T/harness-snapshot-0QpwyI/source
+
+ ❯ test/container-browser.e2e.test.ts (1 test | 1 failed) 1960ms
+   × a real container browser is read over docker exec and publishes no port 1958ms
+     → Chromium must enforce managed saving restrictions: expected [] to match object [ …(2) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/container-browser.e2e.test.ts > a real container browser is read over docker exec and publishes no port
+AssertionError: Chromium must enforce managed saving restrictions: expected [] to match object [ …(2) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "level": "Mandatory",[39m
+[32m-     "name": "AutofillSettings",[39m
+[32m-     "status": "OK",[39m
+[32m-   },[39m
+[32m-   {[39m
+[32m-     "level": "Mandatory",[39m
+[32m-     "name": "PasswordManagerEnabled",[39m
+[32m-     "status": "OK",[39m
+[32m-     "value": "false",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ test/container-browser.e2e.test.ts:31:73
+     29|    tab: 'clicked'
+     30|   });
+     31|   expect(policies, 'Chromium must enforce managed saving restrictions'…
+       |                                                                         ^
+     32|    { name: 'AutofillSettings', level: 'Mandatory', status: 'OK' },
+     33|    { name: 'PasswordManagerEnabled', value: 'false', level: 'Mandatory…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  12:12:01
+   Duration  5.74s (transform 87ms, setup 136ms, collect 3ms, tests 1.96s, environment 0ms, prepare 32ms)
+

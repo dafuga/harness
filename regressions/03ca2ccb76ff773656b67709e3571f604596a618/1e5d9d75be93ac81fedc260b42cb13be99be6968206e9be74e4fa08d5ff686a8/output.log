@@ -1,0 +1,46 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-IiiGfh/source
+
+ ❯ test/wire-only-audit.test.ts (20 tests | 1 failed) 28ms
+   ✓ wire-only composition > accepts catalog components and atoms with scoped token-based layout 9ms
+   ✓ wire-only composition > rejects <div /> 1ms
+   ✓ wire-only composition > rejects <svelte:element this={"div"} /> 1ms
+   ✓ wire-only composition > rejects <custom-element /> 1ms
+   ✓ wire-only composition > rejects <hx-button /> 1ms
+   ✓ wire-only composition > rejects <hx-div style="color: red" /> 0ms
+   ✓ wire-only composition > rejects <Card style:color={"red"} /> 1ms
+   ✓ wire-only composition > rejects <hx-div {...attributes} /> 1ms
+   ✓ wire-only composition > rejects {@html value} 1ms
+   ✓ wire-only composition > rejects <Unknown /> 0ms
+   ✓ wire-only composition > rejects <svelte:component this={Unknown} /> 0ms
+   ✓ wire-only composition > rejects <style>.stack { color: var(--hx-ink); }</style> 0ms
+   ✓ wire-only composition > rejects <style>.stack { gap: 12px; }</style> 0ms
+   ✓ wire-only composition > rejects <style>.stack { gap: var(--hx-space-3, 12px); }</style> 0ms
+   ✓ wire-only composition > rejects <style>:global(body) { display: grid; }</style> 0ms
+   ✓ wire-only composition > rejects <style>@import "./theme.css";</style> 0ms
+   ✓ wire-only composition > rejects unknown static, dynamic and module-script loads 3ms
+   × wire-only composition > rejects a dynamic import in a template expression 4ms
+     → expected [] to include 'wire-catalog-import'
+   ✓ wire-only composition > does not recognize an approved atom with a different library path 0ms
+   ✓ wire-only composition > fails closed on malformed Svelte 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/wire-only-audit.test.ts > wire-only composition > rejects a dynamic import in a template expression
+AssertionError: expected [] to include 'wire-catalog-import'
+ ❯ test/wire-only-audit.test.ts:66:5
+     64|   expect(
+     65|    rules(`${script}{#await import('./Unlisted.svelte')}{:then _module}…
+     66|   ).toContain('wire-catalog-import');
+       |     ^
+     67|  });
+     68| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  18:56:20
+   Duration  4.45s (transform 116ms, setup 162ms, collect 345ms, tests 28ms, environment 0ms, prepare 34ms)
+

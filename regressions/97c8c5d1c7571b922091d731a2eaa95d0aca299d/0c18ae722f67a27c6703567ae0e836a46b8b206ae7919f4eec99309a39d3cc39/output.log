@@ -1,0 +1,41 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-FwFXBh/source
+
+ ❯ test/services/projects-sessions/tracker-host-watchdog.test.ts (2 tests | 1 failed) 2147ms
+   × journals one idle nudge, escalates a stale pane and forwards its alert once to the primary CoS 1189ms
+     → abandoned work must reach Chief of Staff: expected [] to deeply equal [ 'abandoned1', 'abandoned2' ]
+   ✓ retains the legacy MB2 observed row while its pane is live and closes it without a provider launch  927ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/services/projects-sessions/tracker-host-watchdog.test.ts > journals one idle nudge, escalates a stale pane and forwards its alert once to the primary CoS
+AssertionError: abandoned work must reach Chief of Staff: expected [] to deeply equal [ 'abandoned1', 'abandoned2' ]
+
+- Expected
++ Received
+
+- [
+-   "abandoned1",
+-   "abandoned2",
+- ]
++ []
+
+ ❯ verifyAbandonedRunEscalation test/support/trackerAbandonedRunFixture.ts:54:4
+     52|    .sort(),
+     53|   'abandoned work must reach Chief of Staff'
+     54|  ).toEqual([lost, queued]);
+       |    ^
+     55|  advance(60_000);
+     56|  await runtime.watchdog!.tick(signal);
+ ❯ proveWatchdog test/services/projects-sessions/tracker-host-watchdog.test.ts:82:3
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ measureWorkload test/support/measureWorkload.ts:16:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  01:55:14
+   Duration  8.91s (transform 1.57s, setup 176ms, collect 2.15s, tests 2.15s, environment 0ms, prepare 39ms)
+

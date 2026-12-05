@@ -1,0 +1,128 @@
+$ bun ../../src/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-agent-test} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'playwright test "$@"' -- "tests/e2e/hub-home-needs-you.spec.ts"
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "5795"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 6 tests using 1 worker
+
+  ✘  1 tests/e2e/hub-home-needs-you.spec.ts:57:2 › Home rows offer their choices and open the session chat (desktop) (5.9s)
+  ✘  2 tests/e2e/hub-home-needs-you.spec.ts:57:2 › Home rows offer their choices and open the session chat (phone) (5.3s)
+  ✓  3 tests/e2e/hub-home-needs-you.spec.ts:127:1 › a tapped choice in the chat is sent as that option (555ms)
+  ✘  4 tests/e2e/hub-home-needs-you.spec.ts:138:1 › a choice tapped on a row answers that ask without opening the chat (1.0m)
+  ✘  5 tests/e2e/hub-home-needs-you.spec.ts:155:1 › with nothing stored on the Hub, a row tap goes to the linked Mac over its connection (1.0m)
+  ✓  6 tests/e2e/hub-home-needs-you.spec.ts:179:1 › a flag without choices is not counted, listed or answerable (495ms)
+
+
+  1) tests/e2e/hub-home-needs-you.spec.ts:57:2 › Home rows offer their choices and open the session chat (desktop) 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('region', { name: /^Blocked - needs you/ }).getByRole('group', { name: 'Choose an answer' })
+    Expected: 2
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('region', { name: /^Blocked - needs you/ }).getByRole('group', { name: 'Choose an answer' }) with timeout 5000ms
+      - waiting for getByRole('region', { name: /^Blocked - needs you/ }).getByRole('group', { name: 'Choose an answer' })
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      66 | 		);
+      67 | 		// Every row has its buttons: the recommended choice first, Other last, no inline field.
+    > 68 | 		await expect(needsYou(page).getByRole('group', { name: 'Choose an answer' })).toHaveCount(2);
+         | 		                                                                              ^
+      69 | 		const choices = rowOf(page, 'harbor')
+      70 | 			.getByRole('group', { name: 'Choose an answer' })
+      71 | 			.getByRole('button');
+        at /private/tmp/harness-snapshot-udUopM/source/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:68:81
+
+    Error Context: test-results/hub-home-needs-you-Home-ro-2866f-n-the-session-chat-desktop-/error-context.md
+
+  2) tests/e2e/hub-home-needs-you.spec.ts:57:2 › Home rows offer their choices and open the session chat (phone) 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('region', { name: /^Blocked - needs you/ }).getByRole('group', { name: 'Choose an answer' })
+    Expected: 2
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('region', { name: /^Blocked - needs you/ }).getByRole('group', { name: 'Choose an answer' }) with timeout 5000ms
+      - waiting for getByRole('region', { name: /^Blocked - needs you/ }).getByRole('group', { name: 'Choose an answer' })
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      66 | 		);
+      67 | 		// Every row has its buttons: the recommended choice first, Other last, no inline field.
+    > 68 | 		await expect(needsYou(page).getByRole('group', { name: 'Choose an answer' })).toHaveCount(2);
+         | 		                                                                              ^
+      69 | 		const choices = rowOf(page, 'harbor')
+      70 | 			.getByRole('group', { name: 'Choose an answer' })
+      71 | 			.getByRole('button');
+        at /private/tmp/harness-snapshot-udUopM/source/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:68:81
+
+    Error Context: test-results/hub-home-needs-you-Home-ro-ef6f9-pen-the-session-chat-phone-/error-context.md
+
+  3) tests/e2e/hub-home-needs-you.spec.ts:138:1 › a choice tapped on a row answers that ask without opening the chat 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: /^Blocked - needs you/ }).getByRole('listitem').filter({ hasText: 'harbor' }).getByRole('button', { name: /Hold harbor/ })
+
+
+      140 | 	await rowOf(page, 'harbor')
+      141 | 		.getByRole('button', { name: /Hold harbor/ })
+    > 142 | 		.click();
+          | 		 ^
+      143 | 	await expect.poll(() => fixture.sent.length).toBe(1);
+      144 | 	expect(fixture.sent[0]).toMatchObject({
+      145 | 		itemId: 'item-harbor',
+        at /private/tmp/harness-snapshot-udUopM/source/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:142:4
+
+    Error Context: test-results/hub-home-needs-you-a-choic-0e894-sk-without-opening-the-chat/error-context.md
+
+  4) tests/e2e/hub-home-needs-you.spec.ts:155:1 › with nothing stored on the Hub, a row tap goes to the linked Mac over its connection 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: /^Blocked - needs you/ }).getByRole('button', { name: /Move to Monday/ })
+
+
+      169 | 	await needsYou(page)
+      170 | 		.getByRole('button', { name: new RegExp(asked.options[1].label) })
+    > 171 | 		.click();
+          | 		 ^
+      172 | 	await expect.poll(() => chats.length).toBe(1);
+      173 | 	expect(chats[0]).toMatchObject({ itemId: asked.itemId, kind: 'answer', option: 2 });
+      174 | 	await expect(needsYou(page).getByRole('status')).toContainText('Answer sent');
+        at /private/tmp/harness-snapshot-udUopM/source/packages/hub/tests/e2e/hub-home-needs-you.spec.ts:171:4
+
+    Error Context: test-results/hub-home-needs-you-with-no-1be0a-ked-Mac-over-its-connection/error-context.md
+
+  4 failed
+    tests/e2e/hub-home-needs-you.spec.ts:57:2 › Home rows offer their choices and open the session chat (desktop) 
+    tests/e2e/hub-home-needs-you.spec.ts:57:2 › Home rows offer their choices and open the session chat (phone) 
+    tests/e2e/hub-home-needs-you.spec.ts:138:1 › a choice tapped on a row answers that ask without opening the chat 
+    tests/e2e/hub-home-needs-you.spec.ts:155:1 › with nothing stored on the Hub, a row tap goes to the linked Mac over its connection 
+  2 passed (2.4m)
+[harness resources] Managed command failed; exit 1, remaining processes 0, cleanup unknown false
+error: script "test:e2e" exited with code 1

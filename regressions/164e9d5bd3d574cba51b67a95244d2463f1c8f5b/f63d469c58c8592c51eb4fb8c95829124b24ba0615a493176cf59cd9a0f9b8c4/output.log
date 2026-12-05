@@ -1,0 +1,31 @@
+headless-run: local Linux VM, up to 1 CPUs. Artifacts: /Users/danielfugere/.local/state/headless-run/artifacts-AOBcbB
+headless-run: Xvfb unavailable; running with no display (headless browsers only).
+[WebServer] $ bun run sync:shared && vite dev --host 127.0.0.1 --port 5798 --strictPort --port "18537"
+[WebServer] $ bun run --cwd ../desktop svelte-kit sync && bun run --cwd ../reports svelte-kit sync
+[WebServer] ▲ [WARNING] Cannot find base config file "./.svelte-kit/tsconfig.json" [tsconfig.json]
+[WebServer] 
+[WebServer]     tsconfig.json:2:12:
+[WebServer]       2 │   "extends": "./.svelte-kit/tsconfig.json",
+[WebServer]         ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[WebServer] 
+
+Running 7 tests using 1 worker
+
+  ✓  1 tests/e2e/hub-home-needs-you.spec.ts:88:2 › Home asks go to Chief of Staff without an Agents modal (desktop) (5.1s)
+  ✓  2 tests/e2e/hub-home-needs-you.spec.ts:88:2 › Home asks go to Chief of Staff without an Agents modal (tablet) (3.0s)
+  ✓  3 tests/e2e/hub-home-needs-you.spec.ts:88:2 › Home asks go to Chief of Staff without an Agents modal (phone) (2.3s)
+  ✓  4 tests/e2e/hub-home-needs-you.spec.ts:166:1 › a tapped choice in the chat is sent as that option (2.0s)
+  ✓  5 tests/e2e/hub-home-needs-you.spec.ts:176:1 › a choice tapped on a row answers that ask without opening the chat (4.1s)
+  ✓  6 tests/e2e/hub-home-needs-you.spec.ts:212:1 › with nothing stored on the Hub, a row tap goes to the linked Mac over its connection (2.3s)
+  ✓  7 tests/e2e/hub-home-needs-you.spec.ts:236:1 › a flag without choices is not counted, listed or answerable (1.8s)
+
+  7 passed (29.2s)
+[WebServer] $ bun run --cwd ../reports svelte-kit sync
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/tracker-row-choices.spec.ts:51:1 › Mac: a tap on a row records the answer in the Tracker (3.7s)
+  ✓  2 [chromium] › tests/e2e/tracker-row-choices.spec.ts:68:1 › Mac: Other on a row writes a different answer from a modal (2.0s)
+  ✓  3 [chromium] › tests/e2e/tracker-row-choices.spec.ts:87:1 › iPhone: a tap on a row queues the answer once through the phone (1.4s)
+
+  3 passed (14.7s)
