@@ -1,0 +1,123 @@
+{
+	"schemaVersion": 1,
+	"revision": "819ca07ebe020c3ee52921ecc07a6e6bc5f37c47",
+	"bugClass": {
+		"id": "unsafe-audit-path-and-atom-overwrite",
+		"title": "Audit path validation and canonical atom preservation",
+		"cause": "Two independent failure modes: audit entry points pass a path to filesystem code without first verifying it is a directory, allowing ENOTDIR to escape; atom generation replaces canonical Svelte atom files without preserving their existing @harness-uid comments.",
+		"criteria": "Classify a site when either condition occurs independently: an audit or project-inspection flow can pass an unverified non-directory path into directory-reading logic and expose a raw filesystem error; or an element/atom generator overwrites canonical Svelte atom source while dropping existing @harness-uid comments.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "runAudit",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "auditProject",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "readdir(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "stat(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "isDirectory()",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "ENOTDIR",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "generateElements",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "@harness-uid",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "writeFile(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:component",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["audit", "directory", "element", "atom", "svelte", "harness-uid"],
+		"pathHints": [
+			{
+				"contains": "src/cli/",
+				"weight": 3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 2
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "src/services/",
+				"weight": 1
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -3
+			}
+		]
+	}
+}
