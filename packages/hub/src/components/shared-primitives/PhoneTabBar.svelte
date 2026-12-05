@@ -22,6 +22,16 @@
 				{ label: 'Agents' },
 				{ label: 'More', active: true }
 			]
+		},
+		HubListsPage: {
+			variant: 'hub-lists',
+			items: [
+				{ label: 'Home' },
+				{ label: 'Tasks', count: '4', tone: 'error' },
+				{ label: 'Reminders', count: '3', tone: 'primary' },
+				{ label: 'Agents' },
+				{ label: 'More', active: true }
+			]
 		}
 	};
 </script>
@@ -32,9 +42,20 @@
 		variant
 	}: {
 		items: { label: string; count?: string; tone?: 'error' | 'primary'; active?: boolean }[];
-		variant?: 'default' | 'private-browsers';
+		variant?: 'default' | 'private-browsers' | 'hub-lists';
 	} = $props();
 	const designed = $derived(variant === 'private-browsers');
+	const hubLists = $derived(variant === 'hub-lists');
+	const barMod = $derived(
+		designed ? 'phone-tab-bar-bar-pb' : hubLists ? 'phone-tab-bar-bar-hub' : ''
+	);
+	const hubIcons = [
+		'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
+		'M5 5h3v14H5z M10.5 5h3v9h-3z M16 5h3v11h-3z',
+		'M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0',
+		'M12 4v3M6 7h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 12v2M15 12v2',
+		'M5 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0z M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0z M17 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0z'
+	];
 </script>
 
 <!-- Tab icons are fixed design markup, chosen by tab position and by the page's variant. -->
@@ -49,7 +70,9 @@
 		stroke-linejoin="round"
 		aria-hidden="true"
 	>
-		{#if index >= 4}
+		{#if hubLists}
+			<hx-svg-path d={hubIcons[index]} />
+		{:else if index >= 4}
 			<hx-svg-circle cx="5" cy="12" r={designed ? 2 : 1.8} fill="currentColor" stroke="none" />
 			<hx-svg-circle cx="12" cy="12" r={designed ? 2 : 1.8} fill="currentColor" stroke="none" />
 			<hx-svg-circle cx="19" cy="12" r={designed ? 2 : 1.8} fill="currentColor" stroke="none" />
@@ -84,7 +107,7 @@
 {/snippet}
 
 <hx-nav
-	class={designed ? 'phone-tab-bar-bar phone-tab-bar-bar-pb' : 'phone-tab-bar-bar'}
+	class="phone-tab-bar-bar {barMod}"
 	aria-label="Primary"
 	data-harness-component="phone-tab-bar"
 >
@@ -214,5 +237,42 @@
 
 	.phone-tab-bar-bar-pb .phone-tab-bar-label {
 		font-size: 10px;
+	}
+
+	.phone-tab-bar-bar-hub {
+		padding: 6px 8px 26px;
+		background: var(--hx-color-surface);
+		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	}
+
+	.phone-tab-bar-bar-hub .phone-tab-bar-tab {
+		position: relative;
+		justify-content: center;
+		gap: 2px;
+		min-height: 48px;
+	}
+
+	.phone-tab-bar-bar-hub .phone-tab-bar-icon-wrap {
+		position: static;
+	}
+
+	.phone-tab-bar-bar-hub .phone-tab-bar-ink-muted {
+		color: var(--hx-color-text-muted);
+	}
+
+	.phone-tab-bar-bar-hub .phone-tab-bar-label {
+		font-size: 10px;
+		font-weight: 600;
+	}
+
+	.phone-tab-bar-bar-hub .phone-tab-bar-count {
+		top: 0;
+		right: auto;
+		left: calc(50% + 4px);
+		line-height: 14px;
+	}
+
+	.phone-tab-bar-bar-hub .phone-tab-bar-count-error {
+		color: var(--hx-color-background);
 	}
 </style>
