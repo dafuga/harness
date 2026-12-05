@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { IconLook, PaintSeen, SeenIcon } from './partIcon.types';
 import type { Edges } from './partVisibility.types';
+import { shapeColours } from './shapeFill';
 
 /* global document, getComputedStyle */
 /* In-page functions, like partLook: one reading serves the artboard and the built part. */
@@ -62,7 +63,7 @@ export function iconColour(svg: Element, parts: (colour: string) => number[]): s
 
 /**
  * An svg as an icon: its outline in hundredths of the box around what it draws, its markup and
- * the box it is laid out in; with `parts`, the colour it is drawn in too.
+ * the box it is laid out in; with `parts`, the colours it is drawn in too.
  */
 export function iconLook(svg: Element, parts?: (colour: string) => number[]): IconLook | undefined {
 	const drawn = drawnPoints(svg);
@@ -76,9 +77,12 @@ export function iconLook(svg: Element, parts?: (colour: string) => number[]): Ic
 		Math.round(((y - top + (side - height) / 2) / side) * 100)
 	]);
 	const [mark, colour] = [markOf(svg), parts && iconColour(svg, parts)];
+	const all = colour ? [...svg.querySelectorAll<SVGElement>(shapes)].flatMap(shapeColours) : [];
+	const others = [...new Set(all)].filter((other) => other !== colour);
+	const drawnIn = { ...(colour ? { colour } : {}), ...(others.length ? { others } : {}) };
 	const frame = svg.getBoundingClientRect();
 	const size = { width: tenth(frame.width), height: tenth(frame.height) };
-	return { points, ...(mark ? { mark } : {}), ...(colour ? { colour } : {}), size };
+	return { points, ...(mark ? { mark } : {}), ...drawnIn, size };
 }
 
 /** Whether an element is an icon of its own: an svg that is not drawn inside another. */

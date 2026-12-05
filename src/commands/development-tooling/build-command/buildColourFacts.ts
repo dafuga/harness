@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { Colours, Drawn } from './buildColourFacts.types';
 import type { PartRows, PartSurface } from './buildPartRows.types';
 import type { PartIcon } from './part-tester/partIcon.types';
 import type {
@@ -9,6 +10,42 @@ import type {
 	StyleFacts,
 	StyleRing
 } from './part-tester/partStyle.types';
+import { borderSides } from './part-tester/partStyleWords';
+
+/** Every colour a style draws, with what it is used for. */
+export function drawn(style: StyleFacts = {}): Drawn[] {
+	const edges = Object.values(borderSides(style.border)).map((edge) => edge.colour);
+	const { placeholder, ring } = style;
+	return [
+		...(style.background ? [['background', style.background] as Drawn] : []),
+		...edges.map((colour): Drawn => ['border', colour]),
+		...(style.colour ? [['text', style.colour] as Drawn] : []),
+		...(placeholder ? [['placeholder', placeholder] as Drawn] : []),
+		// A see-through ring is named by the solid colour it is mixed from, as the design writes it.
+		...(ring
+			? [['ring', ring.solid ?? ring.colour, ...(ring.solid ? [ring.share] : [])] as Drawn]
+			: [])
+	];
+}
+
+export const valued = (map: Colours, colour: string) =>
+	Object.keys(map).filter((name) => map[name] === colour);
+
+/**
+ * The colour each icon of a part is drawn in, its other colours, and those of the tile around
+ * it. Another colour is a role of the app only where the theme holds its value or the design
+ * draws it with an --hx- token: any other is the asset's own, as a logo's colours are.
+ */
+export function iconColours(part: PartRows, theme: Colours, design: Colours): Drawn[] {
+	const role = (colour: string) =>
+		valued(theme, colour).length > 0 ||
+		valued(design, colour).some((name) => name.startsWith('--hx-'));
+	return (part.icons ?? []).flatMap((icon) => [
+		...(icon.colour ? [['icon', icon.colour] as Drawn] : []),
+		...(icon.others ?? []).filter(role).map((colour): Drawn => ['icon', colour]),
+		...drawn(icon.tile)
+	]);
+}
 
 /** One icon judged on the theme's values: its own colour, and the colours of its tile. */
 function iconFacts(
@@ -19,6 +56,7 @@ function iconFacts(
 	return {
 		...icon,
 		...(icon.colour ? { colour: mapped('icon', icon.colour) } : {}),
+		...(icon.others ? { others: icon.others.map((colour) => mapped('icon', colour)) } : {}),
 		...(icon.tile ? { tile: style(icon.tile) } : {})
 	};
 }
