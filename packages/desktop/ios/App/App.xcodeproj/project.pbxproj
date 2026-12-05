@@ -59,8 +59,9 @@
 		F7116F5832344A9F9FE7B903 /* VaultApprovalRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7116F5832344A9F9FE7B904 /* VaultApprovalRequest.swift */; };
 		F7116F5832344A9F9FE7B905 /* VaultLegacyAdd.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7116F5832344A9F9FE7B906 /* VaultLegacyAdd.swift */; };
 		A5FB801B0000A5AC8F8D0052 /* VaultSceneHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA058DEFA3D11BAC330460D /* VaultSceneHost.swift */; };
-		A5FB80770000A5AC8F8D0660 /* PairingHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA058770000A5AC8F8D0660 /* PairingHandoff.swift */; };
-		A5FB80780000A5AC8F8D0661 /* VaultPairingHandoffSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA058780000A5AC8F8D0661 /* VaultPairingHandoffSheet.swift */; };
+		A5FB80770000A5AC8F8D0660 /* VaultInvite.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA058770000A5AC8F8D0660 /* VaultInvite.swift */; };
+		A5FB80780000A5AC8F8D0661 /* VaultInviteSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA058780000A5AC8F8D0661 /* VaultInviteSheet.swift */; };
+		D1708B2C0000A5AC8F8D77A1 /* VaultInviteFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1708B2C0000A5AC8F8D77A2 /* VaultInviteFixture.swift */; };
 		A5FB80790000A5AC8F8D0662 /* CredentialVaultMove.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA058790000A5AC8F8D0662 /* CredentialVaultMove.swift */; };
 		A5FB807A0000A5AC8F8D0663 /* LegacyVaultConnections.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA0587A0000A5AC8F8D0663 /* LegacyVaultConnections.swift */; };
 		A5FB807B0000A5AC8F8D0664 /* LegacyVaultConnections+Resolve.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA0587B0000A5AC8F8D0664 /* LegacyVaultConnections+Resolve.swift */; };
@@ -215,8 +216,9 @@
 		F7116F5832344A9F9FE7B904 /* VaultApprovalRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vault/VaultApprovalRequest.swift; sourceTree = "<group>"; };
 		F7116F5832344A9F9FE7B906 /* VaultLegacyAdd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vault/VaultLegacyAdd.swift; sourceTree = "<group>"; };
 		AFA058DEFA3D11BAC330460D /* VaultSceneHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/App/VaultSceneHost.swift"; sourceTree = "<group>"; };
-		AFA058770000A5AC8F8D0660 /* PairingHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/PairingHandoff.swift"; sourceTree = "<group>"; };
-		AFA058780000A5AC8F8D0661 /* VaultPairingHandoffSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/App/VaultPairingHandoffSheet.swift"; sourceTree = "<group>"; };
+		AFA058770000A5AC8F8D0660 /* VaultInvite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/VaultInvite.swift"; sourceTree = "<group>"; };
+		AFA058780000A5AC8F8D0661 /* VaultInviteSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/App/VaultInviteSheet.swift"; sourceTree = "<group>"; };
+		D1708B2C0000A5AC8F8D77A2 /* VaultInviteFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Model/VaultInviteFixture.swift"; sourceTree = "<group>"; };
 		AFA058790000A5AC8F8D0662 /* CredentialVaultMove.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/CredentialVaultMove.swift"; sourceTree = "<group>"; };
 		AFA0587A0000A5AC8F8D0663 /* LegacyVaultConnections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/LegacyVaultConnections.swift"; sourceTree = "<group>"; };
 		AFA0587B0000A5AC8F8D0664 /* LegacyVaultConnections+Resolve.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/LegacyVaultConnections+Resolve.swift"; sourceTree = "<group>"; };
@@ -417,8 +419,9 @@
 				F7116F5832344A9F9FE7B904 /* VaultApprovalRequest.swift */,
 				F7116F5832344A9F9FE7B906 /* VaultLegacyAdd.swift */,
 				AFA058DEFA3D11BAC330460D /* VaultSceneHost.swift */,
-				AFA058770000A5AC8F8D0660 /* PairingHandoff.swift */,
-				AFA058780000A5AC8F8D0661 /* VaultPairingHandoffSheet.swift */,
+				AFA058770000A5AC8F8D0660 /* VaultInvite.swift */,
+				AFA058780000A5AC8F8D0661 /* VaultInviteSheet.swift */,
+				D1708B2C0000A5AC8F8D77A2 /* VaultInviteFixture.swift */,
 				AFA058790000A5AC8F8D0662 /* CredentialVaultMove.swift */,
 				AFA0587A0000A5AC8F8D0663 /* LegacyVaultConnections.swift */,
 				AFA0587B0000A5AC8F8D0664 /* LegacyVaultConnections+Resolve.swift */,
@@ -685,8 +688,9 @@
 				F7116F5832344A9F9FE7B903 /* VaultApprovalRequest.swift in Sources */,
 				F7116F5832344A9F9FE7B905 /* VaultLegacyAdd.swift in Sources */,
 				A5FB801B0000A5AC8F8D0052 /* VaultSceneHost.swift in Sources */,
-				A5FB80770000A5AC8F8D0660 /* PairingHandoff.swift in Sources */,
-				A5FB80780000A5AC8F8D0661 /* VaultPairingHandoffSheet.swift in Sources */,
+				A5FB80770000A5AC8F8D0660 /* VaultInvite.swift in Sources */,
+				A5FB80780000A5AC8F8D0661 /* VaultInviteSheet.swift in Sources */,
+				D1708B2C0000A5AC8F8D77A1 /* VaultInviteFixture.swift in Sources */,
 				A5FB80790000A5AC8F8D0662 /* CredentialVaultMove.swift in Sources */,
 				A5FB807A0000A5AC8F8D0663 /* LegacyVaultConnections.swift in Sources */,
 				A5FB807B0000A5AC8F8D0664 /* LegacyVaultConnections+Resolve.swift in Sources */,

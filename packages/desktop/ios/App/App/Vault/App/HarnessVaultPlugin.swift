@@ -13,6 +13,8 @@ class HarnessVaultPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "pendingCount", returnType: CAPPluginReturnPromise)
     ]
 
+    static let screenIdentifier = "harness-vault"
+
     @objc func pendingCount(_ call: CAPPluginCall) {
         UNUserNotificationCenter.current().getDeliveredNotifications { delivered in
             let alerts = delivered.filter {
@@ -38,15 +40,16 @@ class HarnessVaultPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @available(iOS 17.0, *)
     @MainActor
-    static func present(on host: UIViewController, pairing offer: String? = nil) {
+    static func present(on host: UIViewController, invite: PairingOffer? = nil) {
         UNUserNotificationCenter.current().delegate = VaultNotifications.shared
         let screen = UIHostingController(rootView: AnyView(EmptyView()))
         screen.rootView = AnyView(VaultSceneHost {
-            VaultRootView(notifications: .shared, pairingHandoff: offer) { [weak screen] in
+            VaultRootView(notifications: .shared, invite: invite) { [weak screen] in
                 screen?.dismiss(animated: true)
             }
         })
         screen.modalPresentationStyle = .fullScreen
+        screen.restorationIdentifier = screenIdentifier
         host.present(screen, animated: true)
     }
 }

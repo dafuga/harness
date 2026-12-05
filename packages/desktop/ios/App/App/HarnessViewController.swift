@@ -25,17 +25,37 @@ class HarnessViewController: CAPBridgeViewController {
 
     override open func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        guard #available(iOS 17.0, *), presentedViewController == nil else { return }
-        // A computer that launched the app with a pairing offer gets the review screen without a scan.
-        if let offer = PairingHandoff.take() {
-            return HarnessVaultPlugin.present(on: self, pairing: offer)
-        }
+        #if DEBUG && targetEnvironment(simulator)
+        VaultInviteFixture.placeIfRequested()
+        #endif
+        observeActivation()
+        receiveVaultInvite()
         #if DEBUG && targetEnvironment(simulator)
         // UI checks open the Vault over synthetic requests, or empty with the move offered, without driving the web view.
         let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("--vault-ui-test") || arguments.contains("--vault-move-fixture") {
+        if #available(iOS 17.0, *), presentedViewController == nil,
+           arguments.contains("--vault-ui-test") || arguments.contains("--vault-move-fixture") {
             HarnessVaultPlugin.present(on: self)
         }
         #endif
+    }
+
+    private func observeActivation() {
+        let center = NotificationCenter.default
+        center.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(receiveVaultInvite),
+                           name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    /// Opens pairing for an invite a trusted Mac left in the app container. An open Vault takes its own.
+    @objc private func receiveVaultInvite() {
+        guard #available(iOS 17.0, *), UIApplication.shared.applicationState != .background else { return }
+        var top: UIViewController = self
+        while let next = top.presentedViewController {
+            if next.restorationIdentifier == HarnessVaultPlugin.screenIdentifier { return }
+            top = next
+        }
+        guard let invite = VaultInvite.take(from: FileManager.default.temporaryDirectory) else { return }
+        HarnessVaultPlugin.present(on: top, invite: invite)
     }
 }
