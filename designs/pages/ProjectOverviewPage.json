@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "ProjectOverviewPage",
+  "decision": "approved",
+  "approvalItem": "0a0ap0rgf5",
+  "revision": "372471b25ab523fbdb4bb1072d7d1577a4162ae3",
+  "artboards": [
+    {
+      "name": "Projects overview: desktop, live session counts",
+      "path": "designs/project-overview-session-tiles/Desktop.html",
+      "blob": "994a2f3606684e53a917e5a00008247c0860f715"
+    },
+    {
+      "name": "Projects: phone, live session counts",
+      "path": "designs/project-overview-session-tiles/Phone.html",
+      "blob": "13d14aa086d35a9d24c83ddc8d37739ddf6ac941"
+    }
+  ],
+  "library": []
+}

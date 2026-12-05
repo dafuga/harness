@@ -1,0 +1,148 @@
+[
+  {
+    "name": "CatalogPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop is the full page: sidebar, Components header, search bar, the Alpha button card, and the Changed only, Verification, Planning and Order controls in the dialog. Nothing of the page is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "eb5b4fb428f8b34eb137e2d584f284d4f231de3a821c23f93da874fece6dcfc6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "ec8646955fde9120c4b763d1d2e8f335a84f2cea30189d55c0373a069ff935b0"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e78"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e78.",
+    "sha256": "f51ef125971cc90a70ae5a9e2be0164f16fb679889b0901f1e05ef23cc3379a8"
+  },
+  {
+    "name": "Changed only toggle",
+    "image": "main-0.png",
+    "elementIds": [
+      "e79"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the 'Changed only' label and its off-state switch in one row. Nothing else appears beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2dd4798cb3b70cf7cde69675d7c10c753475f81c0e1688961a49d4f85dec91c8",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Filter select group",
+    "image": "main-1.png",
+    "elementIds": [
+      "e82",
+      "e92",
+      "e102"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows all three groups (Verification, Planning, Order), each with its label, select trigger with chevron, and option row. The options match the description, and nothing outside the groups appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e5a0d69bfa5f55b2b865042c0c131d0097442cca806d3479c1976cf481170537",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Filter select trigger",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e84"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the 'All verification' select field with its chevron icon at the right edge. The field is complete and no neighbouring label or chip appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "49f6c219ff67803559396ab0cd9771af9f4eefda3e232fde6c6b91f274092cbf",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Filter option list",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e88"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the three Verification options (All verification, Verified, Not verified) as one row beneath where the trigger would sit. The list is complete with no extra label or trigger included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e03d139e38c142cd1e4382d7581e50005483efa2de83b2f6c2a406eb74e6ea5d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Filter option row",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e89"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full pill with its rounded left and right ends and the complete label \"All verification\", with only small margin around it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d528c39adcbb18a43b5d8927665725c688c4dbc128e6de210a7e72ed62e684ab",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Filter group heading",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e83"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete heading text \"Verification\" with no extra elements beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "37667798ffbbfd51b7e97380383d3cddec809696dd86fead0af7ec8fee663ed0",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Switch toggle",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e81"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole off-state switch, with the full track outline and the knob inside it, and no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7f4a8a29f477cfad12eb43ddde38e628a05b876db4f6bb10291981a2ed0b0c94",
+    "priorFailures": [],
+    "retries": []
+  }
+]

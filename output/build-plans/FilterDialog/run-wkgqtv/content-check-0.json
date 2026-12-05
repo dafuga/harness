@@ -1,0 +1,23 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Filter label value pair",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e103",
+        "e105"
+      ],
+      "separate": true,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "Shows the Verification label and the select box with its border and arrow icon; the arrow belongs to the select control, not to the label and value spans.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b9aa8e27937c56ece7b2711b39fade9f97137506fb0284cbdfc32cd625d3d618",
+      "priorFailures": [
+        "extra: Shows the Verification label and the select box with its border and arrow icon; the arrow belongs to the select control, not to the label and value spans."
+      ],
+      "retries": []
+    }
+  ]
+}

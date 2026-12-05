@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Filter setting row",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e102"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Filter setting row has the same picture as Filter label value pair: pick a container showing multiple items instead of a single item.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b9aa8e27937c56ece7b2711b39fade9f97137506fb0284cbdfc32cd625d3d618",
+      "priorFailures": [
+        "unrelated: Filter setting row has the same picture as Filter label value pair: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    }
+  ]
+}

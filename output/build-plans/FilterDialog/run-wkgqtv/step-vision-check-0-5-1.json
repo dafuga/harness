@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Filter setting row\",\"description\":\"Repeated row in the filter settings list. Each instance pairs a filter label (Verification, Planning, Order) with a select control showing its current value.\",\"contains\":[\"span: Verification\",\"span: All verification\",\"svg\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Filter select control\",\"description\":\"Dropdown-style field inside each filter setting row. It shows the current selection (All verification, All planning, Name) and has a small arrow icon. It is a select trigger, not a text input.\",\"contains\":[\"span: All verification\",\"svg\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Filter label value pair\",\"description\":\"Label and value pair inside each filter setting row. The label text (Verification, Planning, Order) names the filter, and the value text (All verification, All planning, Name) shows its current selection.\",\"contains\":[\"span: Verification\",\"span: All verification\",\"svg\"],\"holdsWhole\":[\"span\",\"span\"]},{\"name\":\"Changed-only toggle\",\"description\":\"On/off switch with role switch, labeled Changed only. It shows a track and a knob, and it sits in the changed-only row of the dialog.\",\"contains\":[],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Close icon button\",\"description\":\"Icon-only button with accessible label Close. It shows a close (X) glyph and sits in the dialog's top bar.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":4}]",
+    "images": [
+      "b33efc4c00c2152b5063883a1994e4e43a002f1abc36b88c7a7a10549f6508f6",
+      "10b3bab30e9e694f0849e23d0df4bc3c8955abfb29cee0e86ba287008aa952ea",
+      "b33efc4c00c2152b5063883a1994e4e43a002f1abc36b88c7a7a10549f6508f6",
+      "e644e31f4c742c5d6f7f8757c186b50e0c326cb45e062743a1653338fb10c267",
+      "971deb5a8fe55dc4cee64da7bc88ed6bfcf9c2d11dc0c2b358d6835a0375dba6"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008841,
+    "minutes": 1.0676261291666667,
+    "usage": {
+      "input_tokens": 2871,
+      "output_tokens": 1194,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Filter setting row",
+        "problem": "none",
+        "reason": "Shows the Verification label above the full select box with its value and arrow, so the whole row is present."
+      },
+      {
+        "name": "Filter select control",
+        "problem": "none",
+        "reason": "Shows the complete select trigger with the All verification value and the arrow icon."
+      },
+      {
+        "name": "Filter label value pair",
+        "problem": "extra",
+        "reason": "Shows the Verification label and the select box with its border and arrow icon; the arrow belongs to the select control, not to the label and value spans."
+      },
+      {
+        "name": "Changed-only toggle",
+        "problem": "none",
+        "reason": "Shows the full switch track with rounded ends and the knob in the off position, enlarged 5 times."
+      },
+      {
+        "name": "Close icon button",
+        "problem": "none",
+        "reason": "Shows the complete close X glyph with surrounding margin, enlarged 4 times."
+      }
+    ]
+  },
+  "validation": "passed"
+}

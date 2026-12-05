@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"CatalogPage\",\"description\":\"The entire primary page\",\"contains\":[\"span: Changed only\",\"span: Verification\",\"span: All verification\",\"svg\",\"li: All verification\",\"li: Verified\",\"li: Not verified\",\"span: Planning\",\"span: All planning\",\"li: All planning\",\"li: Planned\",\"li: Implemented\",\"span: Order\",\"span: Name\"],\"holdsWhole\":[]},{\"name\":\"Changed only toggle\",\"description\":\"Row (e79) with the 'Changed only' label and a switch (e81) that limits the catalog list to changed entries. Reusable toggle control.\",\"contains\":[\"span: Changed only\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Filter select group\",\"description\":\"Three repeated filter groups (e82 Verification, e92 Planning, e102 Order) sharing one structure: a group label, a trigger showing the current selection with a chevron icon, and a listbox of options. Verification options are All verification, Verified and Not verified. Planning options are All planning, Planned and Implemented. Order options are Name and Design version. Reusable select control.\",\"contains\":[\"span: Verification\",\"span: All verification\",\"svg\",\"li: All verification\",\"li: Verified\",\"li: Not verified\",\"span: Planning\",\"span: All planning\",\"li: All planning\",\"li: Planned\",\"li: Implemented\",\"span: Order\",\"span: Name\",\"li: Name\"],\"holdsWhole\":[\"div\",\"div\",\"div\"],\"section\":true},{\"name\":\"Filter select trigger\",\"description\":\"Dropdown field that shows the currently chosen filter value as text (for example All verification, All planning, Name) with a 16px icon at its right edge. It sits at the top of each filter group, about 408x40, and opens its option list.\",\"contains\":[\"span: All verification\",\"svg\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Filter option list\",\"description\":\"Listbox of selectable filter options shown beneath a filter select trigger, about 408x32 in the primary design. Each group shows one list: Verification, Planning, and Order.\",\"contains\":[\"li: All verification\",\"li: Verified\",\"li: Not verified\"],\"holdsWhole\":[\"ul\"]}]",
+    "images": [
+      "de863802117a3e7b29c59ffb0485537520d99c9d626d678595ded5026196120d",
+      "67ba987624c11df019c9710baaa1399064da3bcbca26e8c433c7aca3655d5123",
+      "24a40a6e96558f30fabc44da57f25b6a27112c94a0adc7b19a0911161cf4fb2c",
+      "42d9f2b4001969907f2a987bf4b33c70665933e2c3917548b4eafd26ef7da7f4",
+      "f89753ded86a1b2bcb3c6f1cafd7ac1e9fde65b145c6a451d17b68b72d34987a"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010665,
+    "minutes": 0.1349481152833334,
+    "usage": {
+      "input_tokens": 3765,
+      "output_tokens": 1380,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "CatalogPage",
+        "problem": "none",
+        "reason": "The crop is the full page: sidebar, Components header, search bar, the Alpha button card, and the Changed only, Verification, Planning and Order controls in the dialog. Nothing of the page is cut off."
+      },
+      {
+        "name": "Changed only toggle",
+        "problem": "none",
+        "reason": "Shows the 'Changed only' label and its off-state switch in one row. Nothing else appears beside it."
+      },
+      {
+        "name": "Filter select group",
+        "problem": "none",
+        "reason": "Shows all three groups (Verification, Planning, Order), each with its label, select trigger with chevron, and option row. The options match the description, and nothing outside the groups appears."
+      },
+      {
+        "name": "Filter select trigger",
+        "problem": "none",
+        "reason": "Shows the 'All verification' select field with its chevron icon at the right edge. The field is complete and no neighbouring label or chip appears."
+      },
+      {
+        "name": "Filter option list",
+        "problem": "none",
+        "reason": "Shows the three Verification options (All verification, Verified, Not verified) as one row beneath where the trigger would sit. The list is complete with no extra label or trigger included."
+      }
+    ]
+  },
+  "validation": "passed"
+}

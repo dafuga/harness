@@ -1,0 +1,893 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "CatalogPage",
+    "designRevision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+    "approvalItem": "ph8hz14xxm",
+    "imageFolder": "output/build-plans/CatalogPage/run-YBKmyv",
+    "pictures": [
+      {
+        "name": "CatalogPage",
+        "file": "artboard-0.png",
+        "sha256": "eb5b4fb428f8b34eb137e2d584f284d4f231de3a821c23f93da874fece6dcfc6",
+        "width": 1440,
+        "height": 820,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "ec8646955fde9120c4b763d1d2e8f335a84f2cea30189d55c0373a069ff935b0",
+        "width": 1440,
+        "height": 820,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "f51ef125971cc90a70ae5a9e2be0164f16fb679889b0901f1e05ef23cc3379a8",
+        "width": 460,
+        "height": 414,
+        "x": 490,
+        "y": 203
+      },
+      {
+        "name": "Changed only toggle",
+        "file": "main-0.png",
+        "sha256": "2dd4798cb3b70cf7cde69675d7c10c753475f81c0e1688961a49d4f85dec91c8",
+        "width": 418,
+        "height": 30,
+        "x": 511,
+        "y": 224
+      },
+      {
+        "name": "Filter select group",
+        "file": "main-1.png",
+        "sha256": "e5a0d69bfa5f55b2b865042c0c131d0097442cca806d3479c1976cf481170537",
+        "width": 418,
+        "height": 330,
+        "x": 511,
+        "y": 266
+      },
+      {
+        "name": "Filter select trigger",
+        "file": "shared-0.png",
+        "sha256": "49f6c219ff67803559396ab0cd9771af9f4eefda3e232fde6c6b91f274092cbf",
+        "width": 418,
+        "height": 46,
+        "x": 511,
+        "y": 287
+      },
+      {
+        "name": "Filter option list",
+        "file": "shared-1.png",
+        "sha256": "e03d139e38c142cd1e4382d7581e50005483efa2de83b2f6c2a406eb74e6ea5d",
+        "width": 418,
+        "height": 37,
+        "x": 511,
+        "y": 331
+      },
+      {
+        "name": "Filter option row",
+        "file": "shared-2.png",
+        "sha256": "d528c39adcbb18a43b5d8927665725c688c4dbc128e6de210a7e72ed62e684ab",
+        "width": 141,
+        "height": 37,
+        "x": 511,
+        "y": 331
+      },
+      {
+        "name": "Filter group heading",
+        "file": "shared-3.png",
+        "sha256": "37667798ffbbfd51b7e97380383d3cddec809696dd86fead0af7ec8fee663ed0",
+        "width": 418,
+        "height": 23,
+        "x": 511,
+        "y": 266
+      },
+      {
+        "name": "Switch toggle",
+        "file": "shared-4.png",
+        "sha256": "7f4a8a29f477cfad12eb43ddde38e628a05b876db4f6bb10291981a2ed0b0c94",
+        "width": 48,
+        "height": 30,
+        "x": 881,
+        "y": 224
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0025412,
+          "minutes": 0.30977144375,
+          "usage": {
+            "input_tokens": 6082,
+            "output_tokens": 3866,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012733000000000002,
+          "minutes": 0.1736222298666667,
+          "usage": {
+            "input_tokens": 3523,
+            "output_tokens": 1842,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0028223000000000002,
+          "minutes": 0.4128790625,
+          "usage": {
+            "input_tokens": 3223,
+            "output_tokens": 5000,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009943999999999999,
+          "minutes": 0.12955455070000002,
+          "usage": {
+            "input_tokens": 2979,
+            "output_tokens": 1393,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005408,
+          "minutes": 0.0673017152666666,
+          "usage": {
+            "input_tokens": 2633,
+            "output_tokens": 555,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010665,
+          "minutes": 0.1349481152833334,
+          "usage": {
+            "input_tokens": 3765,
+            "output_tokens": 1380,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 1.2280771173666667,
+      "costUsd": 0.009238499999999998,
+      "artboard": "designs/catalog-page/Desktop.html",
+      "artboardBlob": "eb6efbbd04c03238b3bc2bce16292105bbfb40f0"
+    },
+    "main": [
+      {
+        "name": "CatalogPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Changed only toggle",
+        "description": "Row (e79) with the 'Changed only' label and a switch (e81) that limits the catalog list to changed entries. Reusable toggle control.",
+        "usedBy": [
+          "CatalogPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Filter select group",
+        "description": "Three repeated filter groups (e82 Verification, e92 Planning, e102 Order) sharing one structure: a group label, a trigger showing the current selection with a chevron icon, and a listbox of options. Verification options are All verification, Verified and Not verified. Planning options are All planning, Planned and Implemented. Order options are Name and Design version. Reusable select control.",
+        "usedBy": [
+          "CatalogPage"
+        ],
+        "image": "main-1.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Filter select trigger",
+        "description": "Dropdown field that shows the currently chosen filter value as text (for example All verification, All planning, Name) with a 16px icon at its right edge. It sits at the top of each filter group, about 408x40, and opens its option list.",
+        "usedBy": [
+          "Filter select group"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Filter option list",
+        "description": "Listbox of selectable filter options shown beneath a filter select trigger, about 408x32 in the primary design. Each group shows one list: Verification, Planning, and Order.",
+        "usedBy": [
+          "Filter select group"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Filter option row",
+        "description": "A single selectable option inside a filter option list, about 136x32 for the verification and planning groups and 200x32 for the order group. It shows a text label such as All verification, Verified, Not verified, Planned, Implemented, Name, or Design version.",
+        "usedBy": [
+          "Filter option list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Filter group heading",
+        "description": "Short text label that titles each filter group, about 408x16: Verification, Planning, and Order. It sits above the group's select trigger.",
+        "usedBy": [
+          "Filter select group"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Switch toggle",
+        "description": "On/off switch control, about 40x24, with the accessible role switch. It sits in the Changed only row and is the only toggle on the page.",
+        "usedBy": [
+          "Changed only toggle"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Catalog snapshot source",
+        "description": "Resolves the selected branch and commit and supplies the validated read-only catalog snapshot that the page loads.",
+        "usedBy": [
+          "Catalog page data load"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Catalog entries source",
+        "description": "Provides the catalog entries the page lists, carrying the verification, planning, changed and design-version values that the filters and sort order need.",
+        "usedBy": [
+          "Catalog list",
+          "Catalog filter and sort helper"
+        ],
+        "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Verification status source",
+        "description": "Supplies the latest approval that binds a design version so each entry can be classed as verified or not verified for the verification filter.",
+        "usedBy": [
+          "Verification filter options",
+          "Catalog filter and sort helper"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Planning status source",
+        "description": "Turns committed plans into catalog planning records so each entry can be classed as planned or implemented for the planning filter.",
+        "usedBy": [
+          "Planning filter options",
+          "Catalog filter and sort helper"
+        ],
+        "repoPath": "packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Catalog filter and sort helper",
+        "description": "Pure helper that applies the changed-only, verification and planning filters and the name or design-version ordering to catalog entries.",
+        "usedBy": [
+          "Catalog list",
+          "Filter dialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Filter dialog state controller",
+        "description": "Owns the filters dialog open and close state and the selected changed-only, verification, planning and order values, applying them to the catalog list.",
+        "usedBy": [
+          "Filters dialog",
+          "Catalog page"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "CatalogPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 820
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 820
+        },
+        "artboard": "designs/catalog-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 820
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "CatalogPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e78",
+        "rect": {
+          "x": 490,
+          "y": 203,
+          "width": 460,
+          "height": 414
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 820
+        },
+        "artboard": "designs/catalog-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 502,
+          "y": 215,
+          "width": 436,
+          "height": 390
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "CatalogPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop is the full page: sidebar, Components header, search bar, the Alpha button card, and the Changed only, Verification, Planning and Order controls in the dialog. Nothing of the page is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "eb5b4fb428f8b34eb137e2d584f284d4f231de3a821c23f93da874fece6dcfc6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "ec8646955fde9120c4b763d1d2e8f335a84f2cea30189d55c0373a069ff935b0"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e78"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e78.",
+        "sha256": "f51ef125971cc90a70ae5a9e2be0164f16fb679889b0901f1e05ef23cc3379a8"
+      },
+      {
+        "name": "Changed only toggle",
+        "image": "main-0.png",
+        "elementIds": [
+          "e79"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'Changed only' label and its off-state switch in one row. Nothing else appears beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "2dd4798cb3b70cf7cde69675d7c10c753475f81c0e1688961a49d4f85dec91c8",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter select group",
+        "image": "main-1.png",
+        "elementIds": [
+          "e82",
+          "e92",
+          "e102"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all three groups (Verification, Planning, Order), each with its label, select trigger with chevron, and option row. The options match the description, and nothing outside the groups appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e5a0d69bfa5f55b2b865042c0c131d0097442cca806d3479c1976cf481170537",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter select trigger",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e84"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the 'All verification' select field with its chevron icon at the right edge. The field is complete and no neighbouring label or chip appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "49f6c219ff67803559396ab0cd9771af9f4eefda3e232fde6c6b91f274092cbf",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter option list",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e88"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the three Verification options (All verification, Verified, Not verified) as one row beneath where the trigger would sit. The list is complete with no extra label or trigger included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e03d139e38c142cd1e4382d7581e50005483efa2de83b2f6c2a406eb74e6ea5d",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter option row",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e89"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full pill with its rounded left and right ends and the complete label \"All verification\", with only small margin around it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d528c39adcbb18a43b5d8927665725c688c4dbc128e6de210a7e72ed62e684ab",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter group heading",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e83"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete heading text \"Verification\" with no extra elements beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "37667798ffbbfd51b7e97380383d3cddec809696dd86fead0af7ec8fee663ed0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Switch toggle",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e81"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole off-state switch, with the full track outline and the knob inside it, and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7f4a8a29f477cfad12eb43ddde38e628a05b876db4f6bb10291981a2ed0b0c94",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 10,
+    "layout": 2,
+    "main": 3,
+    "shared": 5,
+    "behaviors": 6,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/CatalogPage.json",
+    "artboards": [
+      {
+        "name": "Catalog: Components desktop",
+        "path": "designs/catalog-page/Desktop.html",
+        "blob": "eb6efbbd04c03238b3bc2bce16292105bbfb40f0"
+      },
+      {
+        "name": "Components catalog: phone",
+        "path": "designs/catalog-page/Phone.html",
+        "blob": "fa06a01f4de93c69c11ce77a861fc72f1af017ec"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Catalog snapshot source",
+          "description": "Resolves the selected branch and commit and supplies the validated read-only catalog snapshot that the page loads.",
+          "usedBy": [
+            "Catalog page data load"
+          ],
+          "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubSnapshot.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Catalog entries source",
+          "description": "Provides the catalog entries the page lists, carrying the verification, planning, changed and design-version values that the filters and sort order need.",
+          "usedBy": [
+            "Catalog list",
+            "Catalog filter and sort helper"
+          ],
+          "repoPath": "packages/hub/src/routes/api/[...path]/hub-projection-service/hubCatalog.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Verification status source",
+          "description": "Supplies the latest approval that binds a design version so each entry can be classed as verified or not verified for the verification filter.",
+          "usedBy": [
+            "Verification filter options",
+            "Catalog filter and sort helper"
+          ],
+          "repoPath": "packages/hub/src/utils/networking-security/hub-catalog/hubApproval.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Planning status source",
+          "description": "Turns committed plans into catalog planning records so each entry can be classed as planned or implemented for the planning filter.",
+          "usedBy": [
+            "Planning filter options",
+            "Catalog filter and sort helper"
+          ],
+          "repoPath": "packages/hub/src/utils/networking-security/hub-catalog/hubPlanRecord.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Catalog filter and sort helper",
+          "description": "Pure helper that applies the changed-only, verification and planning filters and the name or design-version ordering to catalog entries.",
+          "usedBy": [
+            "Catalog list",
+            "Filter dialog"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Filter dialog state controller",
+          "description": "Owns the filters dialog open and close state and the selected changed-only, verification, planning and order values, applying them to the catalog list.",
+          "usedBy": [
+            "Filters dialog",
+            "Catalog page"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Changed only toggle",
+          "description": "Row (e79) with the 'Changed only' label and a switch (e81) that limits the catalog list to changed entries. Reusable toggle control."
+        },
+        {
+          "name": "Filter select group",
+          "description": "Three repeated filter groups (e82 Verification, e92 Planning, e102 Order) sharing one structure: a group label, a trigger showing the current selection with a chevron icon, and a listbox of options. Verification options are All verification, Verified and Not verified. Planning options are All planning, Planned and Implemented. Order options are Name and Design version. Reusable select control."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Filter select trigger",
+          "description": "Dropdown field that shows the currently chosen filter value as text (for example All verification, All planning, Name) with a 16px icon at its right edge. It sits at the top of each filter group, about 408x40, and opens its option list.",
+          "usedBy": [
+            "Filter select group"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter option list",
+          "description": "Listbox of selectable filter options shown beneath a filter select trigger, about 408x32 in the primary design. Each group shows one list: Verification, Planning, and Order.",
+          "usedBy": [
+            "Filter select group"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter option row",
+          "description": "A single selectable option inside a filter option list, about 136x32 for the verification and planning groups and 200x32 for the order group. It shows a text label such as All verification, Verified, Not verified, Planned, Implemented, Name, or Design version.",
+          "usedBy": [
+            "Filter option list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter group heading",
+          "description": "Short text label that titles each filter group, about 408x16: Verification, Planning, and Order. It sits above the group's select trigger.",
+          "usedBy": [
+            "Filter select group"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Switch toggle",
+          "description": "On/off switch control, about 40x24, with the accessible role switch. It sits in the Changed only row and is the only toggle on the page.",
+          "usedBy": [
+            "Changed only toggle"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "CatalogPage",
+      "file": "artboard-0.png",
+      "sha256": "eb5b4fb428f8b34eb137e2d584f284d4f231de3a821c23f93da874fece6dcfc6",
+      "width": 1440,
+      "height": 820,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "ec8646955fde9120c4b763d1d2e8f335a84f2cea30189d55c0373a069ff935b0",
+      "width": 1440,
+      "height": 820,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "f51ef125971cc90a70ae5a9e2be0164f16fb679889b0901f1e05ef23cc3379a8",
+      "width": 460,
+      "height": 414,
+      "x": 490,
+      "y": 203
+    },
+    {
+      "name": "Changed only toggle",
+      "file": "main-0.png",
+      "sha256": "2dd4798cb3b70cf7cde69675d7c10c753475f81c0e1688961a49d4f85dec91c8",
+      "width": 418,
+      "height": 30,
+      "x": 511,
+      "y": 224
+    },
+    {
+      "name": "Filter select group",
+      "file": "main-1.png",
+      "sha256": "e5a0d69bfa5f55b2b865042c0c131d0097442cca806d3479c1976cf481170537",
+      "width": 418,
+      "height": 330,
+      "x": 511,
+      "y": 266
+    },
+    {
+      "name": "Filter select trigger",
+      "file": "shared-0.png",
+      "sha256": "49f6c219ff67803559396ab0cd9771af9f4eefda3e232fde6c6b91f274092cbf",
+      "width": 418,
+      "height": 46,
+      "x": 511,
+      "y": 287
+    },
+    {
+      "name": "Filter option list",
+      "file": "shared-1.png",
+      "sha256": "e03d139e38c142cd1e4382d7581e50005483efa2de83b2f6c2a406eb74e6ea5d",
+      "width": 418,
+      "height": 37,
+      "x": 511,
+      "y": 331
+    },
+    {
+      "name": "Filter option row",
+      "file": "shared-2.png",
+      "sha256": "d528c39adcbb18a43b5d8927665725c688c4dbc128e6de210a7e72ed62e684ab",
+      "width": 141,
+      "height": 37,
+      "x": 511,
+      "y": 331
+    },
+    {
+      "name": "Filter group heading",
+      "file": "shared-3.png",
+      "sha256": "37667798ffbbfd51b7e97380383d3cddec809696dd86fead0af7ec8fee663ed0",
+      "width": 418,
+      "height": 23,
+      "x": 511,
+      "y": 266
+    },
+    {
+      "name": "Switch toggle",
+      "file": "shared-4.png",
+      "sha256": "7f4a8a29f477cfad12eb43ddde38e628a05b876db4f6bb10291981a2ed0b0c94",
+      "width": 48,
+      "height": 30,
+      "x": 881,
+      "y": 224
+    }
+  ]
+}

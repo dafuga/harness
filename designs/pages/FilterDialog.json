@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "FilterDialog",
+  "decision": "approved",
+  "approvalItem": "n80eknkkfs",
+  "revision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+  "artboards": [
+    {
+      "name": "Filters dialog over Components: desktop",
+      "path": "designs/filter-dialog/Desktop.html",
+      "blob": "3e219dac79998359ffdfe539b1907cf9e9c21e6b"
+    },
+    {
+      "name": "Filters: phone",
+      "path": "designs/filter-dialog/Phone.html",
+      "blob": "949dc0ebb25cc5d41aedeb221000cbb3ec63a445"
+    }
+  ],
+  "library": []
+}

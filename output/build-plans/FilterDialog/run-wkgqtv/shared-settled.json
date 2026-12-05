@@ -1,0 +1,77 @@
+{
+  "components": [
+    {
+      "name": "Filter settings list",
+      "description": "Settings list of label and control rows in the FilterDialog body, holding three filter rows: Verification, Planning, and Order.",
+      "usedBy": [
+        "Filter select rows"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter setting row",
+      "description": "Repeated row in the filter settings list. Each instance pairs a filter label (Verification, Planning, Order) with a select control showing its current value.",
+      "usedBy": [
+        "Filter select rows"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter select control",
+      "description": "Dropdown-style field inside each filter setting row. It shows the current selection (All verification, All planning, Name) and has a small arrow icon. It is a select trigger, not a text input.",
+      "usedBy": [
+        "Filter setting row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter label value pair",
+      "description": "Label and value pair inside each filter setting row. The label text (Verification, Planning, Order) names the filter, and the value text (All verification, All planning, Name) shows its current selection.",
+      "usedBy": [
+        "Filter setting row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Changed-only toggle",
+      "description": "On/off switch with role switch, labeled Changed only. It shows a track and a knob, and it sits in the changed-only row of the dialog.",
+      "usedBy": [
+        "Changed-only switch row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "Icon-only button with accessible label Close. It shows a close (X) glyph and sits in the dialog's top bar.",
+      "usedBy": [
+        "FilterDialog"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Reset filters button",
+      "description": "Text button labeled Reset filters in the actions footer.",
+      "usedBy": [
+        "Filter actions footer"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Done button",
+      "description": "Text button labeled Done in the actions footer.",
+      "usedBy": [
+        "Filter actions footer"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

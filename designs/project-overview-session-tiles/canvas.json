@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "ProjectOverviewPage: live session count on square tiles",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Projects overview: desktop, live session counts"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Projects: phone, live session counts"
+		}
+	]
+}

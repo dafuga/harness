@@ -1,0 +1,238 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "FilterDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full primary page: sidebar, Components table, and the Filters dialog with its header, Changed only switch, three filter selectors, and the Reset filters and Done footer. Nothing of the page is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e804b52aa0e524c588388e6201a8a07cf7aca1b0bed61063b08acc45bda140c7",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e3"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e3.",
+      "sha256": "d78caa876300ff81471c99b972b5d522affc949f50ce3baeac36eb0a5ebe6eaf"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e91"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e91.",
+      "sha256": "42f2b6fd25194e3d08168ee028fd17e31bfa0f84daa7bdf10f50db5492ceecc6"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-2.png",
+      "elementIds": [
+        "e92"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e92.",
+      "sha256": "60d41997d2f4ccc1984b21bfce4df0d9ee6f13218f5344cac0929b82c131c44a"
+    },
+    {
+      "name": "Changed-only switch row",
+      "image": "main-0.png",
+      "elementIds": [
+        "e98"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole 'Changed only' row with its label and the off-state switch on the right, with no part cut off and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0f9d6732e6716d9541b31a4bb52307172723fc3d8c4790dee30c4d1c65f865cd",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Filter select rows",
+      "image": "main-1.png",
+      "elementIds": [
+        "e102",
+        "e108",
+        "e114"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows all three stacked rows: Verification, Planning, and Order, each with its label above a selector showing 'All verification', 'All planning', and 'Name' with a chevron icon. No row is cut off and no other part is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "88ed54ed1981a1ee137a36a2daf1b2873ca2822322fcc421334ee4eaeb72206b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Filter actions footer",
+      "image": "main-2.png",
+      "elementIds": [
+        "e120"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the footer's top border with the 'Reset filters' outlined button on the left and the filled 'Done' button on the right. Both buttons are complete, and nothing beside the footer is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e1cc2758fb5fb885faf9c9acb8d7d86365d61ed0821920c8933e54fe59254b57",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Filter settings list",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e102",
+        "e108",
+        "e114"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the three filter rows, Verification, Planning, and Order, each with its label and selector. All three are complete and no other part of the dialog is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "88ed54ed1981a1ee137a36a2daf1b2873ca2822322fcc421334ee4eaeb72206b",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Filter setting row",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e108"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "Shows one complete instance: the 'Planning' label above a full select control reading 'All planning' with its chevron. Nothing else is included.",
+      "model": "claude-opus-5-5",
+      "sha256": "8f036ae02f91143ccb2fcba9185f61d2bce0d187360283010386194a0166481a",
+      "priorFailures": [
+        "unrelated: Filter setting row has the same picture as Filter label value pair: pick a container showing multiple items instead of a single item.",
+        "unrelated: Filter setting row has the same picture as Filter settings list: each part must picture its own element."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Filter select control",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e104"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete select trigger with the All verification value and the arrow icon.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0aab338919d1e3236c5815f6e4729a3b9002b2164224c92136fc6146fc538156",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Filter label value pair",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e103",
+        "e105"
+      ],
+      "separate": true,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The crop shows the full label 'Verification' above the complete value field 'All verification' with its chevron. Both spans are whole, and nothing from neighbouring filter rows appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "b9aa8e27937c56ece7b2711b39fade9f97137506fb0284cbdfc32cd625d3d618",
+      "priorFailures": [
+        "extra: Shows the Verification label and the select box with its border and arrow icon; the arrow belongs to the select control, not to the label and value spans."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Changed-only toggle",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e100"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full switch track with rounded ends and the knob in the off position, enlarged 5 times.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7b67e77c5ce2cd628f9071c353290e9b2f090f2277dbcd037eb1d101720a08be",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Close icon button",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e94"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete close X glyph with surrounding margin, enlarged 4 times.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6d451d31336df099fa468aedfb1e8934b0705ff7afa7fd7710638058f2e33f5c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Reset filters button",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e121"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full outlined button with its rounded border and the complete label 'Reset filters', with only free space around it and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8f1f57bfffa2b80351e28df6ad4ec0a48b09b77f9141c375486496e11797a69c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Done button",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e122"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole filled brown button with its rounded edges and the complete label 'Done', with only free space around it and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4f5ec12e05c333b649fad9cc2870cf7fec126ac80064f926e7a90c79423de1d2",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 15,
+  "layout": 3,
+  "main": 4,
+  "shared": 8,
+  "behaviors": 4,
+  "chargedAttempts": 15
+}

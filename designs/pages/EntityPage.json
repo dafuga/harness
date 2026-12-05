@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "EntityPage",
+  "decision": "approved",
+  "approvalItem": "946a0062b0",
+  "revision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+  "artboards": [
+    {
+      "name": "EntityPage: desktop",
+      "path": "designs/entity-page/Desktop.html",
+      "blob": "80757681c284518c307c810bae04a723137198db"
+    },
+    {
+      "name": "Alpha activity entity page: phone",
+      "path": "designs/entity-page/Phone.html",
+      "blob": "a3e82e1e47205db7b60e3c5304046724408b6844"
+    }
+  ],
+  "library": []
+}

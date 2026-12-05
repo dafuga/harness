@@ -1,0 +1,50 @@
+{
+  "components": [
+    {
+      "name": "Filter select trigger",
+      "description": "Dropdown field that shows the currently chosen filter value as text (for example All verification, All planning, Name) with a 16px icon at its right edge. It sits at the top of each filter group, about 408x40, and opens its option list.",
+      "usedBy": [
+        "Filter select group"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter option list",
+      "description": "Listbox of selectable filter options shown beneath a filter select trigger, about 408x32 in the primary design. Each group shows one list: Verification, Planning, and Order.",
+      "usedBy": [
+        "Filter select group"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter option row",
+      "description": "A single selectable option inside a filter option list, about 136x32 for the verification and planning groups and 200x32 for the order group. It shows a text label such as All verification, Verified, Not verified, Planned, Implemented, Name, or Design version.",
+      "usedBy": [
+        "Filter option list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Filter group heading",
+      "description": "Short text label that titles each filter group, about 408x16: Verification, Planning, and Order. It sits above the group's select trigger.",
+      "usedBy": [
+        "Filter select group"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Switch toggle",
+      "description": "On/off switch control, about 40x24, with the accessible role switch. It sits in the Changed only row and is the only toggle on the page.",
+      "usedBy": [
+        "Changed only toggle"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}
