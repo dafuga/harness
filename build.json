@@ -8,7 +8,7 @@
   "budgetUsd": 1.5,
   "costUsd": 0.16767787,
   "inventoryMinutes": 0.023448391666666665,
-  "status": "queued-task",
+  "status": "build-blocked",
   "taskBuild": {
     "plan": "output/build-plans/HubNewReminderDialog/run-vtvCNN",
     "target": "packages/hub/src/routes/+page.svelte",
