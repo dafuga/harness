@@ -1,4 +1,5 @@
 // @harness-uid u_rzpjc6wqqy
+import type { TrackerAncestorHold } from './tracker-dispatcher-service/ancestorPause.types';
 import type {
 	TrackerProvider,
 	TrackerProviderSelection
@@ -70,6 +71,7 @@ export interface TrackerDispatchItem extends TrackerLaunchOptions, TrackerDispat
 	completionVersion?: string;
 	updatedAt?: number;
 	launch?: TrackerLaunchIntent | null;
+	ancestorHold?: TrackerAncestorHold;
 }
 
 export interface TrackerLaunchRung {

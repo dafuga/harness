@@ -21,6 +21,7 @@ import {
 	skip,
 	startable
 } from './launchEligibility';
+import { ancestorLaunchHold } from './ancestorPause';
 import { dueGrantHold } from './dueGrantHold';
 import { currentPick, retryStart } from './providerRedirect';
 import { etaFor, failRun, finishRun, queueRun, recordRun, reviseRun } from './runReceipt';
@@ -60,7 +61,7 @@ export function prepareRetry(
 	}
 	if (!item || item.launch?.token !== run.auto_token)
 		return retireUnstartedRun(snapshot, run, { policy, now });
-	const itemHold = schedulingHold(item, now);
+	const itemHold = schedulingHold(item, now) ?? ancestorLaunchHold(item, item.launch.source);
 	if (itemHold)
 		return recordRun(finishRun(run, { outcome: 'abandoned', reason: itemHold, now }), {
 			launch: null
@@ -161,10 +162,12 @@ function claimItemHold(
 ) {
 	if (policy.enabled === false) return 'launcher disabled';
 	const { source } = item.launch!;
-	if (source !== 'manual' || retry) {
-		const hold = automaticRequestHold(item, policy, now, continuesStartedRun(source, runs, policy));
-		if (hold) return hold;
-	}
+	const own =
+		source !== 'manual' || retry
+			? automaticRequestHold(item, policy, now, continuesStartedRun(source, runs, policy))
+			: null;
+	const hold = own ?? ancestorLaunchHold(item, source);
+	if (hold) return hold;
 	if (!startable(item)) return 'item is not startable';
 	return null;
 }

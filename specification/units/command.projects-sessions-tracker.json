@@ -100,6 +100,8 @@
 			"nativeTrackerCommandOptions",
 			"nativeTrackerIdVerbs",
 			"launchAction",
+			"listFields",
+			"creationKind",
 			"nativeTrackerPlanningRequest",
 			"nativeTrackerCommands",
 			"nativeTrackerArgs",
@@ -395,6 +397,21 @@
 			{
 				"name": "launchAction.values",
 				"type": "Record<string, string | boolean | undefined>",
+				"required": true
+			},
+			{
+				"name": "listFields.input",
+				"type": "Fields",
+				"required": true
+			},
+			{
+				"name": "creationKind.command",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "creationKind.fields",
+				"type": "Fields",
 				"required": true
 			},
 			{
@@ -758,6 +775,14 @@
 			{
 				"name": "launchAction",
 				"type": "NativeTrackerRequest"
+			},
+			{
+				"name": "listFields",
+				"type": "unknown"
+			},
+			{
+				"name": "creationKind",
+				"type": "unknown"
 			},
 			{
 				"name": "nativeTrackerPlanningRequest",
@@ -1547,6 +1572,57 @@
 					}
 				],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "listFields",
+				"inputs": [
+					{
+						"name": "listFields.input",
+						"type": "Fields",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "listFields",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "creationKind",
+				"inputs": [
+					{
+						"name": "creationKind.command",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "creationKind.fields",
+						"type": "Fields",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "creationKind",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
 			},
 			{
 				"name": "nativeTrackerPlanningRequest",

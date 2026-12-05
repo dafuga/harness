@@ -224,6 +224,13 @@ operator verifies the stopped database and chooses a rollback.
   reminders available. `tracker launch on ITEM` also clears temporary pauses.
   The digest lists open holds with their reason and any expiry.
   Explicit manual intake keeps its source's launch policy.
+  A stopped parent also stops its children: while any ancestor is blocked with a
+  declared pause, parked, or set to `--never`, Tracker starts nothing under it
+  by itself, including queued requests, due launches, idle pickup, retries and
+  recovery. The skip is noted once on the item. A `tracker launch ITEM` made
+  after the ancestor stopped still runs, with its retries and recovery.
+  `tracker list --all` lifts the 500-row default; add `--status all` to include
+  finished and ignored items.
   For active context above
   150,000 tokens, Tracker types `/compact` into an idle Claude pane: empty
   composer, no running turn or tool, nobody attached and a minute of quiet.

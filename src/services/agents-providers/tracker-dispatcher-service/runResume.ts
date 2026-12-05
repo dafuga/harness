@@ -8,6 +8,7 @@ import type {
 	TrackerSessionEvidence
 } from '../TrackerDispatcherService.types';
 import type { TrackerFinalReportEvent } from './runReceipt.types';
+import { ancestorLaunchHold } from './ancestorPause';
 import {
 	attemptKey,
 	automaticRequestHold,
@@ -97,8 +98,12 @@ export function reopenAnswered(
 	run: TrackerRunReceipt,
 	clock: { policy: TrackerDispatchPolicy; now: number }
 ): TrackerDispatchDecision {
-	if (snapshot.item?.status !== 'blocked' || !answeredRun(snapshot, run, clock))
+	const { item } = snapshot;
+	if (item?.status !== 'blocked' || !answeredRun(snapshot, run, clock))
 		return skip('ignored', 'no current answer for this blocked attempt');
+	// Reopening leads to a fresh launch, which a stopped ancestor holds.
+	const held = ancestorLaunchHold(item, item.launch?.source);
+	if (held) return skip('ignored', held);
 	return {
 		result: { status: 'recorded', run },
 		writes: { item: { status: 'in_progress', blockedReason: null } }

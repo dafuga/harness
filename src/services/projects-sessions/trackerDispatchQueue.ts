@@ -3,8 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { awaitStartEvidence, trackerStartError } from './trackerStartError';
 import {
 	automaticQueueHold,
+	policyNow,
 	transferHeldTrackerLaunch
 } from './tracker-native-runtime-service/trackerQueueAdmission';
+import { ancestorLaunchHold } from '../agents-providers/tracker-dispatcher-service/ancestorPause';
 import type { TrackerDispatchRepository } from '../../repositories/projects-sessions/TrackerDispatchRepository';
 import type { TrackerDispatchCandidate } from '../../repositories/projects-sessions/TrackerDispatchRepository.types';
 import type {
@@ -94,6 +96,8 @@ export class TrackerDispatchQueue {
 		if (!permitAutomatic) return true;
 		const now = policyNow(this.options);
 		const { item, runs } = this.repository.readSnapshot(id);
+		// The claim records the skip, with no fleet slot or move to another computer.
+		if (item && ancestorLaunchHold(item, intent.source)) return true;
 		const hold = automaticQueueHold(item, { policy, intent, now, queued, runs });
 		if (hold) {
 			const moved = transferHeldTrackerLaunch(this.repository, this.options, {
@@ -155,10 +159,6 @@ async function takeFleetSlot(
 		refusedSlots.add(lane);
 	signal.throwIfAborted();
 	return !refusedSlots.has(lane);
-}
-
-function policyNow({ policy }: TrackerDispatchSchedulerOptions) {
-	return (policy?.now ?? Date.now)();
 }
 
 async function prepareQueuedRun(
