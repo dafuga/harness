@@ -31,13 +31,14 @@ function shown(root: Element, row: WantedRow): (Element | undefined)[] {
 /**
  * For each shared layout part a page must use: the rows of that part the page draws outside the
  * shared component. The component's own elements are told by the scoped style class Svelte gives
- * them, so a row found under no such element is a copy drawn by someone else. A component
- * without a scoped style has no mark: then only a second showing of a row counts.
+ * them or the component name its elements declare, so a row found under no such element is a
+ * copy drawn by someone else. A component with neither has no mark: then only a second showing
+ * of a row counts.
  */
 export function layoutCopies(layouts: LayoutMark[]): LayoutCopy[] {
 	const root = document.querySelector('#part') ?? document.body;
 	return layouts.map(({ name, target, marks, rows }) => {
-		const own = marks.map((mark) => `.${mark}`).join(',');
+		const own = marks.join(',');
 		const copies = rows.flatMap((row): CopiedRow[] => {
 			const drawn = shown(root, row);
 			const outside = own ? drawn.filter((el) => !el?.closest(own)) : drawn.slice(1);

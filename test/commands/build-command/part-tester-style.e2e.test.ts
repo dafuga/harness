@@ -69,6 +69,8 @@ describe('the style of a part against the approved artboard', () => {
 	test('a part whose text and roles match cannot pass in another fill, border, corner or weight', async () => {
 		// Build #1 (HubScheduledDialog): the Schedule button and the count badges were dark brown
 		// for the design's light yellow and grey, "Paused" was no pill, and 12 of 14 parts passed.
+		// The badge takes its whole style from the two sheets it imports, base then variants, as the
+		// Hub Sidebar does (#901): a render without them drew the Sidebar in 16px text at 1208px.
 		fix('root');
 		expect(await judged('badge-right')).toEqual({ exit: 0, failures: [] });
 		const drawn = 'as the design draws this part (e95)';

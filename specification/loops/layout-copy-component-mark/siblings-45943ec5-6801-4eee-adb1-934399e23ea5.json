@@ -1,0 +1,1158 @@
+{
+	"schemaVersion": 1,
+	"revision": "e63dbd7042f092ecc1f279e2bd751025fc43a6b5",
+	"bugClass": {
+		"id": "svelte-scoped-class-layout-copy",
+		"title": "Shared layout mistaken for copied content when scoped styles do not mark its elements",
+		"cause": "A detector identifies ownership or component boundaries only through framework-generated scoped classes. Elements styled exclusively with global CSS have no scoped class, so the detector fails to recognize them as owned by the shared layout and flags their use as copied content.",
+		"criteria": "A site exhibits this cause when its copy or ownership detection relies on scoped-style class markers, and elements rendered by a shared layout or component are styled only by global CSS and therefore lack those markers. Either reliance on scoped classes for ownership or global-only styling that removes the expected markers can independently expose the failure.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": ":global",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "<style",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "class:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "$$scope",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "svelte.compile",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "parse",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "scoped",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "svelte",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["svelte", "global", "scoped", "layout", "class", "component"],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": ".svelte",
+				"weight": 4
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -1
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -2
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 11714,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "5a5f5ab5da7f66471f48",
+			"path": "packages/desktop/src/components/execution-runtimes/RuntimeScreens.svelte",
+			"line": 125,
+			"lastLine": 131,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 125–131 show `:global` rules applying to `.runtime-gap` and its descendants, which can leave those targeted elements without component-scoped styling markers. The excerpt does not show a copy/ownership detector or establish that these elements come from a shared layout/component and are falsely flagged."
+		},
+		{
+			"id": "8c0db822ae04f771aecf",
+			"path": "packages/desktop/src/components/explorer-ui/EntityCard.svelte",
+			"line": 101,
+			"lastLine": 106,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 101–106 show global rules targeting `.entity-card .helper-card-link` and related classes. The excerpt does not establish that the targeted elements are shared-layout content or that a detector relying on scoped classes flags them as copied."
+		},
+		{
+			"id": "fd3ef75d66997fad468c",
+			"path": "packages/desktop/src/components/explorer-ui/reference-text/ReferenceText.svelte",
+			"line": 45,
+			"lastLine": 52,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 45–52 show `a.unit-reference` and its SVG styled through `:global`, so these selectors do not add local scoped styling to the targets. No ownership/copy detector or shared-layout rendering path is visible."
+		},
+		{
+			"id": "3fa8bb65fdb469fd048f",
+			"path": "packages/desktop/src/components/game-authoring/GameCheckpointEditor.svelte",
+			"line": 142,
+			"lastLine": 144,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 142–144 use `:global(input)` and `:global(select)` beneath `fieldset:disabled`. This shows global styling of nested inputs/selects, but not that they are shared-layout elements or that detection depends on their scoped-class markers."
+		},
+		{
+			"id": "be7ea226157ea0676bfb",
+			"path": "packages/desktop/src/components/networking-security/RemoteApproval.svelte",
+			"line": 67,
+			"lastLine": 72,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 67–72 globally target `.report-select` under `.remote-access`. The excerpt does not show a shared layout or any copy/ownership detection that relies on scoped classes."
+		},
+		{
+			"id": "9c7a78651e631c82e994",
+			"path": "packages/desktop/src/components/reports-media/RuntimeAudio.svelte",
+			"line": 98,
+			"lastLine": 100,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 98–100 globally style the first span under `.runtime-audio-runtime-gap`; this can omit local scoped markers on that span. The excerpt does not establish a shared-layout ownership path or false copied-content detection."
+		},
+		{
+			"id": "3a3793a398357d51158e",
+			"path": "packages/desktop/src/components/shared-primitives/Composer.svelte",
+			"line": 138,
+			"lastLine": 143,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 138–143 include a global selector for `.ex-notice` within `.composer`. The excerpt does not show a shared layout or a detector mistaking its content for copied content due to missing scoped markers."
+		},
+		{
+			"id": "a8933f0b76f62ff9e05c",
+			"path": "packages/desktop/src/components/shared-primitives/ContractPanel.svelte",
+			"line": 61,
+			"lastLine": 66,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 61–66 show global selectors targeting `dl`, `.detail-row`, `dt`, and `dd` under `.panel`. No detector, shared-layout relationship, or false copied-content trigger is established."
+		},
+		{
+			"id": "b79fcd376c4e0715b0e8",
+			"path": "packages/hub/src/components/shared-primitives/DetailRow.svelte",
+			"line": 18,
+			"lastLine": 26,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "DetailRow.svelte lines 18–26 show the rendered wrapper has class=\"detail-row\" and component-local rules style it; only child selectors such as .lvp are marked :global. No ownership detector or shared-layout copy trigger is shown."
+		},
+		{
+			"id": "743df53c1a834485aeb8",
+			"path": "packages/hub/src/components/shared-primitives/PageHeader.Filter.svelte",
+			"line": 25,
+			"lastLine": 26,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "PageHeader.Filter.svelte lines 25–26 begin a :global rules block targeting the shared page-header variant. The excerpt does not show scoped-class-based ownership detection or establish that these rendered elements lack expected markers."
+		},
+		{
+			"id": "5e6ed11d9cb3020c43c4",
+			"path": "packages/hub/src/components/shared-primitives/PageHeader.Thread.svelte",
+			"line": 25,
+			"lastLine": 26,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "PageHeader.Thread.svelte lines 25–26 show global styling targeting the shared page-header variant. The excerpt does not establish a detector relying on scoped classes or show a resulting copied-content classification."
+		},
+		{
+			"id": "96d438728360de8cf331",
+			"path": "packages/hub/src/components/shared-primitives/PageHeader.TrackerInboxDetail.svelte",
+			"line": 36,
+			"lastLine": 37,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "PageHeader.TrackerInboxDetail.svelte lines 36–37 begin global rules for the shared page-header variant. The excerpt does not establish scoped-class ownership detection or that the styled layout elements lack the expected markers."
+		},
+		{
+			"id": "c8e2b7c0193bf3ea952c",
+			"path": "packages/reports/src/components/explorer-ui/EntityBehavior.svelte",
+			"line": 188,
+			"lastLine": 189,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "EntityBehavior.svelte lines 188–189 show a global selector for .ex-inline dd alongside component-local selectors. No ownership detector or shared-layout copy trigger is visible."
+		},
+		{
+			"id": "b0f406c23d9be428febf",
+			"path": "packages/reports/src/components/explorer-ui/EntityExamples.svelte",
+			"line": 35,
+			"lastLine": 36,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "EntityExamples.svelte lines 35–36 show :global styling for .entity-examples-ex-gap. The excerpt does not show scoped-class-based ownership detection or a resulting copied-content classification."
+		},
+		{
+			"id": "382112b46bc679390df2",
+			"path": "packages/reports/src/components/explorer-ui/EntitySearchResults.svelte",
+			"line": 79,
+			"lastLine": 81,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "EntitySearchResults.svelte lines 79–81 show a global selector targeting dialog content. The excerpt does not establish that detection relies on scoped classes or that the shared-layout elements lack those markers."
+		},
+		{
+			"id": "2891fd04db5de5699baa",
+			"path": "packages/reports/src/components/explorer-ui/EntitySource.svelte",
+			"line": 73,
+			"lastLine": 74,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "EntitySource.svelte lines 73–74 show a global selector for source-link descendants. No scoped-class ownership detector or shared-layout copy trigger is visible."
+		},
+		{
+			"id": "9e4f243686cc6c76b86e",
+			"path": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
+			"line": 42,
+			"lastLine": 43,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 40–43 show an EmptyState component rendered with a supplied class and a :global(a) rule for links inside it. This excerpt establishes global styling but shows no shared layout, copy or ownership detector, or failed boundary recognition."
+		},
+		{
+			"id": "fed00509f28bf84e8cfb",
+			"path": "packages/reports/src/components/explorer-ui/explorer-kit/OtherAnswerModal.svelte",
+			"line": 57,
+			"lastLine": 63,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 45–63 show modal content with global selectors for its supplied classes. There is no evidence here of shared-layout rendering or a detector that relies on scoped classes to identify ownership."
+		},
+		{
+			"id": "e773df060ad9c3e81dd1",
+			"path": "packages/reports/src/components/explorer-ui/explorer-kit/SpecDocumentView.svelte",
+			"line": 47,
+			"lastLine": 52,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 38–52 show spec-status and spec-markdown content styled through :global selectors. The excerpt does not show shared-layout ownership detection or any copy-detection failure."
+		},
+		{
+			"id": "6b73b9ed20c9bb413405",
+			"path": "packages/reports/src/components/explorer-ui/ExplorerCatalogItems.svelte",
+			"line": 75,
+			"lastLine": 81,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 63–81 show a locally styled catalog wrapper and a selector using :global(.hx-action:hover). This indicates mixed styling, but no ownership detector or shared-layout copy trigger is visible."
+		},
+		{
+			"id": "2bff37dba08f4b4d2bec",
+			"path": "packages/reports/src/components/explorer-ui/ExplorerControls.svelte",
+			"line": 34,
+			"lastLine": 38,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 22–38 show controls styled with global selectors scoped by .ex-content. The excerpt does not identify .ex-content as a shared layout or show copy/ownership detection based on generated scoped classes."
+		},
+		{
+			"id": "29f71dd79ecc45964f4a",
+			"path": "packages/reports/src/components/explorer-ui/ExplorerPlatforms.svelte",
+			"line": 169,
+			"lastLine": 170,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 157–170 show a filter rule using :global(select:open) inside the component's .filter-field selector. This local selector remains visible, and there is no evidence of shared-layout ownership or a detector failure."
+		},
+		{
+			"id": "7a40d245e9ea959d5e9b",
+			"path": "packages/reports/src/components/explorer-ui/harness-selectors/HarnessSelectors.svelte",
+			"line": 121,
+			"lastLine": 127,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 109–127 show global rules for controls inside a component identified by data-harness-component. The excerpt does not show a shared layout or copy detector relying on scoped-style markers."
+		},
+		{
+			"id": "9ff9696b4456311eead2",
+			"path": "packages/reports/src/components/explorer-ui/HarnessHeader.svelte",
+			"line": 54,
+			"lastLine": 60,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 42–60 show a locally styled .hx-header alongside global selectors for shell descendants, plus comments describing the explorer shell. No copy or ownership detection mechanism is shown, so the required cause is not established."
+		},
+		{
+			"id": "91de5147b11ef86129ba",
+			"path": "packages/reports/src/components/explorer-ui/HarnessTabs.svelte",
+			"line": 89,
+			"lastLine": 96,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 89–96 show scoped `.hx-tab-overflow` styling and global selectors targeting `.hx-nav > .hx-tab-overflow`. The excerpt does not show a shared layout/component ownership detector or any copy-flagging path, so the required cause is not established."
+		},
+		{
+			"id": "f18ded38365b9fbac773",
+			"path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeComputerDetail.svelte",
+			"line": 91,
+			"lastLine": 99,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 91–99 show global styling for a dialog and scoped styling for component elements. No ownership detection or copied-content trigger is visible in the excerpt."
+		},
+		{
+			"id": "49df034fcb432dd93a83",
+			"path": "packages/reports/src/components/projects-sessions/TrackerPlanningDetails.svelte",
+			"line": 86,
+			"lastLine": 93,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 86–93 show global selectors for `.tracker-planning` and its descendants. The excerpt does not establish that a detector relies on scoped-class markers or flags shared layout content as copied."
+		},
+		{
+			"id": "59ed10566f50dea2e610",
+			"path": "packages/reports/src/components/shared-primitives/ContractExample.svelte",
+			"line": 68,
+			"lastLine": 75,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 68–75 show scoped `.contract-example` rules and global styling for `.about` descendants and `dt`. No detector, shared layout, or copied-content trigger is shown."
+		},
+		{
+			"id": "0c965f886eb583785ecc",
+			"path": "packages/reports/src/components/verification-evidence/EvidenceProvenance.svelte",
+			"line": 28,
+			"lastLine": 36,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 28–36 show scoped `.evidence-provenance` rules with global selectors for child elements. There is no evidence here of ownership detection or a copy-flagging path."
+		},
+		{
+			"id": "7493039e6bb6c6b28d0b",
+			"path": "packages/desktop/src/components/agents-providers/AgentControls.svelte",
+			"line": 83,
+			"lastLine": 90,
+			"score": 29,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 83–90 show scoped `.expanded-agent-controls` rules and global selectors for descendants. The excerpt does not show a shared layout or copy detector that uses scoped classes for ownership."
+		},
+		{
+			"id": "bdc458b02cbb701c46f0",
+			"path": "packages/desktop/src/components/execution-runtimes/RuntimeArtifact.svelte",
+			"line": 147,
+			"lastLine": 151,
+			"score": 29,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 147–151 show global styling for `.runtime-artifact-runtime-gap` and its child. No ownership or copy-detection mechanism is visible, so the trigger is not established."
+		},
+		{
+			"id": "cf9c0a6b1a5166aa6ad7",
+			"path": "packages/hub/src/components/projects-sessions/ProjectCreateStyles.svelte",
+			"line": 5,
+			"lastLine": 6,
+			"score": 29,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 5–6 begin a `:global` style block for project-create classes. The excerpt shows global-only styling, but does not identify rendered elements or establish a detector that relies on scoped classes and flags shared layout content as copied."
+		},
+		{
+			"id": "b2e396646d3b616587df",
+			"path": "packages/hub/src/components/shared-primitives/PageHeader.AccountMenu.svelte",
+			"line": 32,
+			"lastLine": 33,
+			"score": 29,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 32–33 begin a `:global` CSS block targeting `[data-harness-component='page-header']` for the account-menu dialog. This shows globally styled shared-header elements, but the excerpt does not establish that ownership detection depends on Svelte-scoped classes or that any relevant rendered element lacks the expected marker."
+		},
+		{
+			"id": "27b3f3e63fdf77a5fffb",
+			"path": "packages/hub/src/components/shared-primitives/PageHeader.GameSettings.svelte",
+			"line": 31,
+			"lastLine": 32,
+			"score": 29,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 31–32 begin a `:global` CSS block for the game-settings page header. The visible trigger is global styling; no excerpt shows the detector's ownership logic or confirms that the rendered header lacks scoped markers."
+		},
+		{
+			"id": "d8715b0971779ec70221",
+			"path": "packages/hub/src/components/shared-primitives/PageHeader.ModelPicker.svelte",
+			"line": 6,
+			"lastLine": 7,
+			"score": 29,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 6–7 begin a `:global` CSS block targeting the model-picker dialog header. That establishes global styling in this component, but not reliance on scoped classes for ownership detection or missing markers on rendered layout elements."
+		},
+		{
+			"id": "8b1ea8fc920b35545720",
+			"path": "packages/hub/src/components/shared-primitives/PageHeader.PhoneConnection.svelte",
+			"line": 36,
+			"lastLine": 37,
+			"score": 29,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 36–37 begin a `:global` CSS block for the phone-connection dialog header. The excerpt does not show whether the detector uses scoped classes or whether the shared header elements lack them."
+		},
+		{
+			"id": "1dee5bea5b60fe90bb98",
+			"path": "packages/hub/src/components/shared-primitives/PageHeaderAnswerStyles.svelte",
+			"line": 6,
+			"lastLine": 7,
+			"score": 29,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 6–7 begin a `:global` CSS block for confirm-answer dialog header styles. It supports global styling, but does not establish the detector mechanism or missing scoped markers on shared-layout elements."
+		},
+		{
+			"id": "35ee9da5516e64373295",
+			"path": "packages/hub/src/components/shared-primitives/PageHeaderBaseStyles.svelte",
+			"line": 5,
+			"lastLine": 6,
+			"score": 29,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 5–6 begin a `:global` CSS block for the base page header. The global selector suggests styling without local scoping, but the excerpt does not show whether ownership detection relies on scoped classes or whether the rendered elements lack those markers."
+		},
+		{
+			"id": "5799979c7f8217c9bff1",
+			"path": "packages/hub/src/components/shared-primitives/PageHeaderDetailStyles.svelte",
+			"line": 6,
+			"lastLine": 7,
+			"score": 29,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 6–7 begin a `:global` CSS block for computer-detail header styles. The excerpt establishes global styling only; it does not establish detector reliance on scoped-class ownership or missing markers on the rendered shared header."
+		},
+		{
+			"id": "28c0275d916fdf270e26",
+			"path": "packages/hub/src/components/shared-primitives/PageHeaderDialogStyles.svelte",
+			"line": 5,
+			"lastLine": 6,
+			"score": 29,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 5–6 begin a `:global` CSS block for dialog header variants. The excerpt does not show the copy/ownership detector or whether the targeted rendered elements lack scoped classes."
+		},
+		{
+			"id": "39c3cee142a4c3d98412",
+			"path": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxRecord.svelte",
+			"line": 105,
+			"lastLine": 113,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 105–113 use `:global(...)` selectors to style elements with matching classes such as `.plain` and `.meta`. This establishes global styling in a component, but shows no ownership or copied-content detector, shared-layout boundary, or detector failure trigger."
+		},
+		{
+			"id": "50420552ac81b78d6d65",
+			"path": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxRows.svelte",
+			"line": 138,
+			"lastLine": 146,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 138–146 use `:global(...)` to style `.rows` and `.rows button.row`. The excerpt shows component CSS, but no copy/ownership detection or shared-layout elements being mistaken for copied content."
+		},
+		{
+			"id": "7ba3652005fdb5fee685",
+			"path": "packages/desktop/src/components/development-tooling/tracker-inbox/TrackerInboxWrites.svelte",
+			"line": 76,
+			"lastLine": 81,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 76–81 use `:global(...)` selectors for classes including `.writes` and `.plain`. The excerpt shows styling only, without a shared-layout ownership detector or copied-content failure trigger."
+		},
+		{
+			"id": "70a409ce7c541484db84",
+			"path": "packages/desktop/src/components/execution-runtimes/RuntimeBehavior.svelte",
+			"line": 110,
+			"lastLine": 112,
+			"score": 30,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 110–112 show a media query with a `:global(...)` selector styling a runtime pane heading. No detector, shared-layout reuse, or copied-content trigger is visible."
+		},
+		{
+			"id": "46949e8ec24d043e5201",
+			"path": "packages/desktop/src/components/game-authoring/game-graph/gameGraph.css",
+			"line": 50,
+			"lastLine": 58,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": ":global",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "svelte",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 50–58 use `:global(...)` selectors to style third-party Svelte Flow node classes inside `.canvas`. This is global CSS for graph elements; the excerpt does not show shared-layout content, a copy/ownership detector, or a triggering path."
+		},
+		{
+			"id": "e0ccef4b182f1f02879e",
+			"path": "packages/desktop/src/components/development-tooling/DeploymentRoute.svelte",
+			"line": 18,
+			"lastLine": 23,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "class:",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "<style",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 18–23 show a `.svelte` component rendering elements with classes and a `class:branch` directive; the visible styles begin at line 25 and are component selectors. There is no detector, shared-layout reuse, or copied-content trigger."
+		},
+		{
+			"id": "bb47dbd513671c9b0def",
+			"path": "packages/desktop/src/lib/stores/agents-providers/agentRoster.svelte.ts",
+			"line": 3,
+			"lastLine": 9,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "svelte",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "scoped",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 1–9 show a Svelte state class and a comment describing project-scoped data. They provide no markup, style markers, or copy/ownership detection mechanism."
+		},
+		{
+			"id": "f4d3c750b59d805d0ec3",
+			"path": "packages/hub/src/components/projects-sessions/DeliveredFeatures.svelte",
+			"line": 43,
+			"lastLine": 43,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "parse",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Line 43 calls a schema’s `.parse()` on fetched delivery data. That is data validation, with no scoped-class ownership or copied-content detection mechanism."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/svelte-scoped-class-layout-copy.json",
+	"omittedCandidates": {
+		"verdict": "not-reviewed",
+		"count": 5377,
+		"reason": "Unreviewed low-score pattern matches dropped before landing (harness#900); the full sweep is reproducible with harness loop siblings at this revision."
+	}
+}

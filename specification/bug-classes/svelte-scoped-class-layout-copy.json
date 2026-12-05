@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"revision": "e63dbd7042f092ecc1f279e2bd751025fc43a6b5",
+	"bugClass": {
+		"id": "svelte-scoped-class-layout-copy",
+		"title": "Shared layout mistaken for copied content when scoped styles do not mark its elements",
+		"cause": "A detector identifies ownership or component boundaries only through framework-generated scoped classes. Elements styled exclusively with global CSS have no scoped class, so the detector fails to recognize them as owned by the shared layout and flags their use as copied content.",
+		"criteria": "A site exhibits this cause when its copy or ownership detection relies on scoped-style class markers, and elements rendered by a shared layout or component are styled only by global CSS and therefore lack those markers. Either reliance on scoped classes for ownership or global-only styling that removes the expected markers can independently expose the failure.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": ":global",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "<style",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "class:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "$$scope",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "svelte.compile",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "parse",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "scoped",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "svelte",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"svelte",
+			"global",
+			"scoped",
+			"layout",
+			"class",
+			"component"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": ".svelte",
+				"weight": 4
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -1
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -2
+			}
+		]
+	}
+}
