@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import UserNotifications
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -8,6 +9,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         TrackerRefresh.register()
+        if #available(iOS 17.0, *) {
+            UNUserNotificationCenter.current().delegate = VaultNotifications.shared
+        }
         return true
     }
 
@@ -26,6 +30,24 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationDidBecomeActive(_ application: UIApplication) {
         TrackerRefresh.foreground()
+        if #available(iOS 17.0, *) { openPendingVaultAlert() }
+    }
+
+    @available(iOS 17.0, *)
+    func openPendingVaultAlert() {
+        (window?.rootViewController as? HarnessViewController)?.openPendingVaultAlert()
+    }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken token: Data) {
+        if #available(iOS 17.0, *) {
+            VaultNotifications.shared.application(application, didRegisterForRemoteNotificationsWithDeviceToken: token)
+        }
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        if #available(iOS 17.0, *) {
+            VaultNotifications.shared.application(application, didFailToRegisterForRemoteNotificationsWithError: error)
+        }
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
