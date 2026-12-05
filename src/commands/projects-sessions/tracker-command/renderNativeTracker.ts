@@ -1,5 +1,7 @@
 // @harness-uid u_r7qgepnoax
 import { formatNativeTrackerAgent } from './nativeTrackerAgentRequest';
+import { formatNativeTrackerRules } from './nativeTrackerRule';
+import type { TrackerSessionRule } from '../../../repositories/projects-sessions/TrackerSessionRuleRepository.types';
 import { formatNativeTrackerHistory } from './formatNativeTrackerHistory';
 import { formatNativeTrackerJob } from './formatNativeTrackerJob';
 import type { NativeTrackerJobResponse } from './formatNativeTrackerJob.types';
@@ -73,6 +75,10 @@ function renderNativeTrackerItemOrReport(
 		return;
 	}
 	const [first] = words;
+	if (command === 'rule') {
+		console.log(formatNativeTrackerRules(data as TrackerSessionRule | TrackerSessionRule[]));
+		return;
+	}
 	if (command === 'reply') {
 		console.log(`reply sent to Daniel in the Hub (${(data as { id?: string }).id ?? 'message'})`);
 		return;

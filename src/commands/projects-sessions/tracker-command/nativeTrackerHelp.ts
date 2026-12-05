@@ -13,6 +13,7 @@ export function printNativeTrackerHelp(): number {
 	console.log(
 		`Usage: tracker <command> [arguments] [--json]\nNative commands: ${nativeTrackerCommands}\n` +
 			'Drafts: draft create <json-file> | draft list | draft show <id> | draft discard <id>\n' +
+			'Session rules: rule add "<rule>" --from <incident> --skill <name> | rule list [--skill <name>] [--limit <count>]\n' +
 			'Local: claim <item> <path...>, land <item> <PR> [--reconcile], instructions [--check] [file...]\n' +
 			'Launch: launch <id> [--force] [--context-limit <tokens|default>], unlaunch <id> [--never], launch on <id>\n' +
 			'Update: update <id> [--context-limit <tokens|default>] (maximum 200000)\n' +

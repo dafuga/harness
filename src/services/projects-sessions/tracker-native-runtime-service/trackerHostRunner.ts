@@ -35,7 +35,7 @@ import type {
 import { trackerHandSession } from '../../../utils/projects-sessions/trackerSessionNames';
 import type { TrackerTmuxWindow } from '../../../utils/projects-sessions/trackerSessionNames.types';
 import { trackerHostReport, trackerRouteSessionName, withLaunchOrigin } from './trackerHostReport';
-import { formatTrackerHostBrief, trackerLaunchContext } from './trackerHostBrief';
+import * as brief from './trackerHostBrief';
 import { recordedHostEvent } from './trackerHostRunEvents';
 import { startTrackerHost } from './trackerHostLaunchPort';
 import { trackerCpuBudget } from '../../../utils/projects-sessions/trackerCpuBudget';
@@ -182,15 +182,16 @@ async function launchApprovedItem(
 			reason: 'Tracker launch no longer has an approved execution directory'
 		};
 	const cpuBudget = trackerCpuBudget(node, item.project ?? item.agent);
-	const brief = formatTrackerHostBrief(item, instructions, {
-		launch: trackerLaunchContext(store, item, reservation.run, route),
+	const hostBrief = brief.formatTrackerHostBrief(item, instructions, {
+		launch: brief.trackerLaunchContext(store, item, reservation.run, route),
 		recovery: reservation.run.launch_source === 'recovery',
-		cpuBudget
+		cpuBudget,
+		rules: brief.trackerHostRules(store)
 	});
 	const { run } = reservation;
 	if (
 		node === 'dcnuc3' &&
-		(trackerNucWorkRestricted({ ...item, notes: brief }, undefined, !!nucPermit) ||
+		(trackerNucWorkRestricted({ ...item, notes: hostBrief }, undefined, !!nucPermit) ||
 			(nucPermit && !(await nucPermit(item.id, run.auto_token, signal))))
 	)
 		return { type: 'startup-failed', reason: 'Work is outside the configured scope for dcnuc3' };
@@ -203,7 +204,7 @@ async function launchApprovedItem(
 			cpuBudget,
 			resume: trackerHostResume(store, item, reservation.run),
 			sessionName: trackerRouteSessionName(item, route),
-			brief
+			brief: hostBrief
 		},
 		signal
 	);
