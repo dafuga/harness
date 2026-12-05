@@ -1,0 +1,98 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-tracker-overview-projects-page-header",
+	"uid": "u_6ch4cueznf",
+	"kind": "component",
+	"title": "HubTrackerOverviewProjectsPageHeader",
+	"responsibility": "Owns the HubTrackerOverviewProjectsPageHeader Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-new-project-button",
+			"hub.component.shared-primitives-section-heading",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubTrackerOverviewProjectsPageHeader.svelte"
+		],
+		"symbols": ["HubTrackerOverviewProjectsPageHeader", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubTrackerOverviewProjectsPageHeader.title",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubTrackerOverviewProjectsPageHeader.newProjectLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubTrackerOverviewProjectsPageHeader.onNewProject",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubTrackerOverviewProjectsPageHeader",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-new-project-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-section-heading",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubTrackerOverviewProjectsPageHeader.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubTrackerOverviewProjectsPageHeader.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-reminders-reminder-row",
+	"uid": "u_mh5b7pzyzp",
 	"kind": "component",
 	"title": "HubRemindersReminderRow",
 	"responsibility": "Owns the HubRemindersReminderRow Svelte component.",

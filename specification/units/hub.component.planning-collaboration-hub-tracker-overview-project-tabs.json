@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-tracker-overview-project-tabs",
+	"uid": "u_o3hoaseek5",
 	"kind": "component",
 	"title": "HubTrackerOverviewProjectTabs",
 	"responsibility": "Owns the HubTrackerOverviewProjectTabs Svelte component.",

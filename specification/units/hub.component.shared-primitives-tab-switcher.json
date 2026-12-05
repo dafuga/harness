@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-tab-switcher",
+	"uid": "u_bmowvnlfei",
 	"kind": "component",
 	"title": "TabSwitcher",
 	"responsibility": "Owns the TabSwitcher Svelte component.",

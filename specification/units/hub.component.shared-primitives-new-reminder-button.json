@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-new-reminder-button",
+	"uid": "u_n3fleft7gx",
 	"kind": "component",
 	"title": "NewReminderButton",
 	"responsibility": "Owns the NewReminderButton Svelte component.",

@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-reminders-summary-and-new-reminder-bar",
+	"uid": "u_wyu7xnaquv",
 	"kind": "component",
 	"title": "HubRemindersSummaryAndNewReminderBar",
 	"responsibility": "Owns the HubRemindersSummaryAndNewReminderBar Svelte component.",

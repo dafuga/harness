@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_mh5b7pzyzp -->
 <script module lang="ts">
 	export const example = {
 		title: 'Run the weekly approvals',

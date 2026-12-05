@@ -1,0 +1,109 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-reminders-work-reminder-group",
+	"uid": "u_z7yvcvzx2x",
+	"kind": "component",
+	"title": "HubRemindersWorkReminderGroup",
+	"responsibility": "Owns the HubRemindersWorkReminderGroup Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-group-heading",
+			"hub.component.shared-primitives-reminder-list",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubRemindersWorkReminderGroup.svelte"
+		],
+		"symbols": ["HubRemindersWorkReminderGroup", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubRemindersWorkReminderGroup.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubRemindersWorkReminderGroup.count",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubRemindersWorkReminderGroup.items",
+				"type": "Array<{ title: string; href: string; timing: string; source: string }>",
+				"required": true
+			},
+			{
+				"name": "HubRemindersWorkReminderGroup.onsnooze",
+				"type": "(index: number, event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "HubRemindersWorkReminderGroup.ondone",
+				"type": "(index: number, event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubRemindersWorkReminderGroup",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-group-heading",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-reminder-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubRemindersWorkReminderGroup.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubRemindersWorkReminderGroup.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

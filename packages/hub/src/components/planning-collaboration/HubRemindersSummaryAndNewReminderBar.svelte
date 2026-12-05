@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_wyu7xnaquv -->
 <script module lang="ts">
 	export const example = {
 		summary: '11 in the next 14 days · 2 due now',
