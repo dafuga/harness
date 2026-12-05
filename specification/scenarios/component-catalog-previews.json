@@ -119,6 +119,7 @@
 		"hub.component.native-approval",
 		"hub.component.planning-collaboration-designs-header",
 		"hub.component.planning-collaboration-hosted-designs",
+		"hub.component.planning-collaboration-hub-work-dialog-show-done-toggle",
 		"hub.component.project-create",
 		"hub.component.project-list",
 		"hub.component.projects-sessions-delivered-features",
@@ -161,6 +162,9 @@
 		"hub.component.public-site-home-hero",
 		"hub.component.public-site-home-page",
 		"hub.component.public-site-home-steps",
+		"hub.component.shared-primitives-done-filter-toggle",
+		"hub.component.shared-primitives-due-time-badge",
+		"hub.component.shared-primitives-work-item-row",
 		"hub.page.accounts-access-devices",
 		"hub.page.invite-project-id-invitation-id",
 		"hub.page.native-handoff-id",
@@ -2271,6 +2275,12 @@
 			"units": ["hub.component.planning-collaboration-hosted-designs"]
 		},
 		{
+			"id": "hub-component-planning-collaboration-hub-work-dialog-show-done-toggle",
+			"title": "HubWorkDialogShowDoneToggle",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-work-dialog-show-done-toggle"]
+		},
+		{
 			"id": "hub-component-project-create",
 			"title": "Project create",
 			"coverage": "required",
@@ -2521,6 +2531,24 @@
 			"title": "HomeSteps",
 			"coverage": "required",
 			"units": ["hub.component.public-site-home-steps"]
+		},
+		{
+			"id": "hub-component-shared-primitives-done-filter-toggle",
+			"title": "DoneFilterToggle",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-done-filter-toggle"]
+		},
+		{
+			"id": "hub-component-shared-primitives-due-time-badge",
+			"title": "DueTimeBadge",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-due-time-badge"]
+		},
+		{
+			"id": "hub-component-shared-primitives-work-item-row",
+			"title": "WorkItemRow",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-work-item-row"]
 		},
 		{
 			"id": "hub-page-accounts-access-devices",
@@ -9513,6 +9541,7 @@
 				"hub-component-native-approval",
 				"hub-component-planning-collaboration-designs-header",
 				"hub-component-planning-collaboration-hosted-designs",
+				"hub-component-planning-collaboration-hub-work-dialog-show-done-toggle",
 				"hub-component-project-create",
 				"hub-component-project-list",
 				"hub-component-projects-sessions-delivered-features",
@@ -9555,6 +9584,9 @@
 				"hub-component-public-site-home-hero",
 				"hub-component-public-site-home-page",
 				"hub-component-public-site-home-steps",
+				"hub-component-shared-primitives-done-filter-toggle",
+				"hub-component-shared-primitives-due-time-badge",
+				"hub-component-shared-primitives-work-item-row",
 				"hub-page-accounts-access-devices",
 				"hub-page-invite-project-id-invitation-id",
 				"hub-page-native-handoff-id",
