@@ -13,6 +13,7 @@ export interface CheckRequest {
 	release: boolean;
 	exact?: boolean;
 	priority: CheckPriority;
+	explicitPriority?: boolean;
 }
 
 export interface CandidateTree {
