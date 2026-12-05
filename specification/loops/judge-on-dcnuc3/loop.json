@@ -2,7 +2,7 @@
 	"name": "judge-on-dcnuc3",
 	"goal": "Part and page pictures are captured and judged only on dcnuc3; a run started elsewhere hands judging there and records dcnuc3 captures (harness#950)",
 	"createdAt": "2026-12-05T14:20:24.417Z",
-	"updatedAt": "2026-12-05T15:07:44.781Z",
+	"updatedAt": "2026-12-05T15:44:54.240Z",
 	"template": "feature",
 	"templateLineage": ["feature"],
 	"enforceOrder": false,
@@ -31,7 +31,9 @@
 		{
 			"id": "verify",
 			"title": "Run the relevant project verification commands.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T15:44:54.240Z",
+			"evidence": "Merged tree with integration f1a74b85c88: 19 related build-command test files, 131/131 pass in mock mode (USD 0); root typecheck and eslint on judge-host clean. Not run: full check (combined release). readable-unit-contracts shows 60 gaps, none printed naming build-command; units check stops on an inherited missing uid"
 		}
 	],
 	"evaluators": [
