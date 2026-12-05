@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x900">
+<title>VaultBackupDialog: desktop</title>
+<style>
+:root {
+	/* Light palette (base); the dark palette overrides it below and is the default theme. */
+	--hx-color-primary: #755200;
+	--hx-color-secondary: #b2b8bf;
+	--hx-color-tertiary: #1b5a99;
+	--hx-color-success: #0c6645;
+	--hx-color-warning: #8f4300;
+	--hx-color-error: #ad434b;
+	--hx-color-info: #1b5a99;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-text: #0d1a26;
+	--hx-color-border: #d2d6dc;
+	--hx-color-border-strong: #b2b8bf;
+	--hx-color-surface-raised: #e4e8ed;
+	--hx-color-text-supporting: #3b4650;
+	--hx-color-text-muted: #56606a;
+	--hx-color-primary-soft: #f3c33b38;
+	--hx-color-primary-line: #6e612f73;
+	--hx-color-primary-contrast: #ffffff;
+	--hx-color-on-accent: #ffffff;
+	--hx-color-chip-rec: #ecdfb4;
+	--hx-color-chip-rec-text: #5e4500;
+	--hx-color-success-soft: #34d3992e;
+	--hx-color-success-ink: #0c6645;
+	--hx-color-chip-run: #d4eee2;
+	--hx-color-chip-run-text: #0c6645;
+	--hx-color-chip-grey: #e3e6eb;
+	--hx-color-chip-grey-text: #33414f;
+	--hx-color-scrim: #f2efe3db;
+	--hx-color-shadow: #0d1a2629;
+	--hx-color-selected: #0d1a2614;
+	--hx-color-hover: #0d1a260d;
+	--hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--hx-type-size-2xs: 0.6875rem;
+	--hx-type-size-xs: 0.75rem;
+	--hx-type-size-compact: 0.8125rem;
+	--hx-type-size-sm: 0.875rem;
+	--hx-type-size-base: 1rem;
+	--hx-type-size-lg: 1.125rem;
+	--hx-type-size-2xl: 1.5rem;
+	--hx-style-weight-semibold: 600;
+	--hx-style-leading-tight: 1.2;
+	--hx-style-leading-snug: 1.4;
+	--hx-style-leading-normal: 1.5;
+	--hx-space-2: 2px;
+	--hx-space-4: 4px;
+	--hx-space-6: 6px;
+	--hx-space-8: 8px;
+	--hx-space-10: 10px;
+	--hx-space-12: 12px;
+	--hx-space-14: 14px;
+	--hx-space-16: 16px;
+	--hx-space-18: 18px;
+	--hx-space-20: 20px;
+	--hx-space-22: 22px;
+	--hx-space-24: 24px;
+	--hx-space-26: 26px;
+	--hx-space-28: 28px;
+	--hx-space-32: 32px;
+	--hx-radius-control: 6px;
+	--hx-radius-small: 8px;
+	--hx-radius: 10px;
+	--hx-radius-large: 12px;
+	--hx-radius-sheet: 14px;
+	--hx-radius-pill: 999px;
+	--hx-nav-gap: 22px;
+	--hx-gutter: 28px;
+	--hx-shadow-dialog: 0 24px 80px var(--hx-color-shadow);
+	--hx-shadow-selected: inset 2px 0 0 var(--hx-color-primary);
+}
+
+:root[data-theme="dark"] {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #2c4259;
+	--hx-color-tertiary: #73b7ff;
+	--hx-color-success: #34d399;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #f2545b;
+	--hx-color-info: #73b7ff;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-text: #f2f5fa;
+	--hx-color-border: #1f3144;
+	--hx-color-border-strong: #2c4259;
+	--hx-color-surface-raised: #14273a;
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
+	--hx-color-primary-line: color-mix(in srgb, var(--hx-color-primary) 45%, transparent);
+	--hx-color-primary-contrast: var(--hx-color-background);
+	--hx-color-on-accent: var(--hx-color-background);
+	--hx-color-chip-rec: var(--hx-color-primary-soft);
+	--hx-color-chip-rec-text: var(--hx-color-primary);
+	--hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
+	--hx-color-success-ink: var(--hx-color-success);
+	--hx-color-chip-run: var(--hx-color-success-soft);
+	--hx-color-chip-run-text: var(--hx-color-success);
+	--hx-color-chip-grey: var(--hx-color-border);
+	--hx-color-chip-grey-text: var(--hx-color-text-supporting);
+	--hx-color-scrim: color-mix(in srgb, var(--hx-color-background) 80%, transparent);
+	--hx-color-shadow: color-mix(in srgb, var(--hx-color-background) 90%, transparent);
+	--hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+	--hx-color-hover: color-mix(in srgb, var(--hx-color-text) 5%, transparent);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+	margin: 0;
+	width: 1440px;
+	height: 900px;
+	overflow: hidden;
+	background: var(--hx-color-background);
+}
+
+.artboard {
+	position: relative;
+	width: 1440px;
+	height: 900px;
+	overflow: hidden;
+	background: var(--hx-color-background);
+	color: var(--hx-color-text);
+	font-family: var(--hx-font-family-body);
+	font-size: var(--hx-type-size-sm);
+	line-height: var(--hx-style-leading-normal);
+}
+
+.ico {
+	width: 16px;
+	height: 16px;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.dot {
+	width: 8px;
+	height: 8px;
+	flex: none;
+	fill: currentColor;
+}
+
+.brand {
+	display: flex;
+	align-items: center;
+	gap: var(--hx-space-10);
+	font-size: var(--hx-type-size-base);
+	font-weight: var(--hx-style-weight-semibold);
+}
+.brand-mark {
+	width: 28px;
+	height: 28px;
+	flex: none;
+}
+.brand-mark path {
+	fill: var(--hx-color-primary);
+}
+.brand-mark .brand-inner {
+	fill: none;
+	stroke: var(--hx-color-background);
+	stroke-width: 2.2;
+	stroke-linecap: round;
+}
+
+.bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-24);
+	min-height: 68px;
+	padding: 0 var(--hx-gutter);
+	border-bottom: 1px solid var(--hx-color-border);
+}
+.bar-nav {
+	display: flex;
+	gap: var(--hx-nav-gap);
+	color: var(--hx-color-text-muted);
+}
+.bar-nav span {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+}
+.bar-nav .on {
+	color: var(--hx-color-text);
+	font-weight: var(--hx-style-weight-semibold);
+}
+.muted {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-compact);
+}
+.page {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-24);
+	padding: var(--hx-space-32) var(--hx-gutter);
+}
+.page-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--hx-space-12);
+}
+.page-head h1 {
+	margin: 0;
+	font-size: var(--hx-type-size-2xl);
+	font-weight: var(--hx-style-weight-semibold);
+	line-height: var(--hx-style-leading-tight);
+}
+.card {
+	background: var(--hx-color-surface-raised);
+	border: 1px solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+}
+.card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-12);
+	min-height: 52px;
+	padding: var(--hx-space-8) var(--hx-space-20);
+}
+.card-head h2 {
+	margin: 0;
+	font-size: var(--hx-type-size-sm);
+	font-weight: var(--hx-style-weight-semibold);
+}
+.link-btn {
+	min-height: 44px;
+	padding: 0 var(--hx-space-8);
+	border: 0;
+	background: transparent;
+	color: var(--hx-color-text-muted);
+	font: inherit;
+	font-size: var(--hx-type-size-compact);
+}
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-16);
+	min-height: 48px;
+	padding: var(--hx-space-12) var(--hx-space-20);
+	border-top: 1px solid var(--hx-color-border);
+}
+.row-name {
+	min-width: 0;
+}
+.row-meta {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-compact);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.scrim {
+	position: absolute;
+	inset: 0;
+	background: var(--hx-color-scrim);
+}
+.dialog-wrap {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--hx-space-24);
+}
+.modal {
+	display: flex;
+	flex-direction: column;
+	width: 1000px;
+	max-width: 100%;
+	max-height: 100%;
+	overflow: hidden;
+	background: var(--hx-color-surface);
+	border: 1px solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-sheet);
+	box-shadow: var(--hx-shadow-dialog);
+}
+.modal-head {
+	display: flex;
+	align-items: center;
+	gap: var(--hx-space-14);
+	padding: var(--hx-space-22) var(--hx-space-26) var(--hx-space-16);
+}
+.modal-head .brand-mark {
+	width: 30px;
+	height: 30px;
+}
+.modal-titles {
+	flex: 1;
+	min-width: 0;
+}
+.modal-titles h2 {
+	margin: 0;
+	font-size: var(--hx-type-size-lg);
+	font-weight: var(--hx-style-weight-semibold);
+	line-height: var(--hx-style-leading-tight);
+}
+.modal-titles p {
+	margin: var(--hx-space-2) 0 0;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-compact);
+}
+.icon-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	flex: none;
+	padding: 0;
+	border: 0;
+	border-radius: var(--hx-radius-control);
+	background: transparent;
+	color: var(--hx-color-text-muted);
+}
+.icon-btn .ico {
+	width: 18px;
+	height: 18px;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-12);
+	padding: var(--hx-space-8) var(--hx-space-26) var(--hx-space-22);
+}
+.tabs {
+	display: inline-flex;
+	gap: var(--hx-space-4);
+	padding: var(--hx-space-4);
+	background: var(--hx-color-background);
+	border: 1px solid var(--hx-color-border);
+	border-radius: var(--hx-radius);
+}
+.tab {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--hx-space-8);
+	height: 44px;
+	padding: 0 var(--hx-space-16);
+	border: 0;
+	border-radius: var(--hx-radius-small);
+	background: transparent;
+	color: var(--hx-color-text-muted);
+	font: inherit;
+	font-weight: var(--hx-style-weight-semibold);
+}
+.tab[aria-selected="true"] {
+	background: var(--hx-color-selected);
+	color: var(--hx-color-text);
+	box-shadow: var(--hx-shadow-selected);
+}
+.btn-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--hx-space-10);
+}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--hx-space-8);
+	min-height: 44px;
+	padding: 0 var(--hx-space-18);
+	border: 1px solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-control);
+	background: transparent;
+	color: var(--hx-color-text);
+	font: inherit;
+	font-weight: var(--hx-style-weight-semibold);
+	white-space: nowrap;
+}
+.btn-primary {
+	background: var(--hx-color-primary);
+	border-color: var(--hx-color-primary);
+	color: var(--hx-color-on-accent);
+}
+.btn-block {
+	width: 100%;
+}
+
+.modal-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 300px;
+	gap: var(--hx-space-28);
+	padding: 0 var(--hx-space-26) var(--hx-space-26);
+}
+.main-col,
+.side-col {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.main-col {
+	gap: var(--hx-space-18);
+}
+.side-col {
+	gap: var(--hx-space-16);
+}
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-6);
+	min-width: 0;
+}
+.label {
+	color: var(--hx-color-text-supporting);
+	font-size: var(--hx-type-size-sm);
+	font-weight: var(--hx-style-weight-semibold);
+}
+input {
+	width: 100%;
+	height: 44px;
+	padding: 0 var(--hx-space-12);
+	border: 1px solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-control);
+	background: var(--hx-color-background);
+	color: var(--hx-color-text);
+	font: inherit;
+	font-size: var(--hx-type-size-base);
+}
+input::placeholder {
+	color: var(--hx-color-text-muted);
+}
+input:focus {
+	outline: 2px solid var(--hx-color-primary-line);
+	outline-offset: 1px;
+}
+.help {
+	margin: 0;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-xs);
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--hx-space-8);
+}
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--hx-space-6);
+	min-height: 44px;
+	padding: 0 var(--hx-space-14);
+	border: 1px solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-pill);
+	background: transparent;
+	color: var(--hx-color-text-supporting);
+	font: inherit;
+	font-size: var(--hx-type-size-sm);
+	white-space: nowrap;
+}
+.chip[aria-pressed="true"] {
+	background: var(--hx-color-primary-soft);
+	border-color: var(--hx-color-primary-line);
+	color: var(--hx-color-text);
+}
+.badge {
+	display: inline-flex;
+	align-items: center;
+	margin-left: var(--hx-space-2);
+	padding: var(--hx-space-2) var(--hx-space-8);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-chip-rec);
+	color: var(--hx-color-chip-rec-text);
+	font-size: var(--hx-type-size-2xs);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.panel {
+	padding: var(--hx-space-18);
+	background: var(--hx-color-surface-raised);
+	border: 1px solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+}
+.panel-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-10);
+	margin-bottom: var(--hx-space-8);
+}
+.panel h3 {
+	margin: 0;
+	font-size: var(--hx-type-size-sm);
+	font-weight: var(--hx-style-weight-semibold);
+}
+.panel .copy {
+	margin: 0 0 var(--hx-space-14);
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-compact);
+	line-height: var(--hx-style-leading-snug);
+}
+.panel .field {
+	margin-bottom: var(--hx-space-14);
+}
+.tag {
+	display: inline-flex;
+	align-items: center;
+	min-height: 26px;
+	padding: 0 var(--hx-space-10);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-chip-grey);
+	color: var(--hx-color-chip-grey-text);
+	font-size: var(--hx-type-size-xs);
+	white-space: nowrap;
+}
+.tag.ok {
+	background: var(--hx-color-chip-run);
+	color: var(--hx-color-chip-run-text);
+}
+.kv {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--hx-space-12);
+	padding-top: var(--hx-space-12);
+	border-top: 1px solid var(--hx-color-border);
+	font-size: var(--hx-type-size-compact);
+}
+.kv:first-child {
+	padding-top: 0;
+	border-top: 0;
+}
+.kv + .kv {
+	margin-top: var(--hx-space-12);
+}
+.kv span:last-child {
+	color: var(--hx-color-text-muted);
+	text-align: right;
+}
+
+.modal-status {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--hx-space-10) var(--hx-space-16);
+	padding: 0 var(--hx-space-26) var(--hx-space-22);
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-compact);
+}
+.modal-status .status-item {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--hx-space-6);
+}
+</style>
+</head>
+<body>
+<div class="artboard">
+
+	<header class="bar">
+		<div class="brand">
+			<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M12 2l9 5v10l-9 5-9-5V7z"/>
+				<path class="brand-inner" d="M12 8v8M8 12h8"/>
+			</svg>
+			<span>Harness</span>
+		</div>
+		<nav class="bar-nav" aria-label="Main">
+			<span class="on">Vault</span>
+			<span>Devices</span>
+			<span>Settings</span>
+		</nav>
+		<span class="muted">Synced 4 min ago</span>
+	</header>
+
+	<main class="page">
+		<div class="page-head">
+			<h1>Vault</h1>
+			<span class="muted">4 items · 2 devices</span>
+		</div>
+		<section class="card">
+			<div class="card-head">
+				<h2>Backups</h2>
+				<button class="link-btn" type="button">Manage keys</button>
+			</div>
+			<div class="row">
+				<span class="row-name">Vault export · Nov 28</span>
+				<span class="row-meta">AES-256-GCM · 2.4 MB</span>
+			</div>
+			<div class="row">
+				<span class="row-name">Vault export · Oct 02</span>
+				<span class="row-meta">AES-256-GCM · 2.1 MB</span>
+			</div>
+		</section>
+	</main>
+
+	<div class="scrim"></div>
+
+	<div class="dialog-wrap">
+		<section class="modal" role="dialog" aria-modal="true" aria-labelledby="vb-title">
+
+			<header class="modal-head">
+				<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M12 2l9 5v10l-9 5-9-5V7z"/>
+					<path class="brand-inner" d="M12 8v8M8 12h8"/>
+				</svg>
+				<div class="modal-titles">
+					<h2 id="vb-title">Vault backup</h2>
+					<p>Encrypted file you can restore on any device</p>
+				</div>
+				<button class="icon-btn" type="button" aria-label="Close">
+					<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+				</button>
+			</header>
+
+			<div class="actions">
+				<div class="tabs" role="tablist" aria-label="Backup mode">
+					<button class="tab" type="button" role="tab" aria-selected="true">
+						<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
+						Export
+					</button>
+					<button class="tab" type="button" role="tab" aria-selected="false">
+						<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V9M7 13.5l5-5 5 5M5 4h14"/></svg>
+						Restore
+					</button>
+				</div>
+				<div class="btn-row">
+					<button class="btn" type="button">Cancel</button>
+					<button class="btn btn-primary" type="button">
+						<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
+						Export backup
+					</button>
+				</div>
+			</div>
+
+			<div class="modal-body">
+				<div class="main-col">
+					<div class="field">
+						<label class="label" for="vb-pass">Backup passphrase</label>
+						<input id="vb-pass" type="password" placeholder="At least 12 characters">
+						<p class="help">Encrypts the file. Harness cannot recover this passphrase for you.</p>
+					</div>
+					<div class="field">
+						<label class="label" for="vb-pass2">Confirm passphrase</label>
+						<input id="vb-pass2" type="password" placeholder="Type it again">
+					</div>
+					<div class="field">
+						<span class="label">Include</span>
+						<div class="chips">
+							<button class="chip" type="button" aria-pressed="true">
+								<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+								Vault items
+								<span class="badge">Recommended</span>
+							</button>
+							<button class="chip" type="button" aria-pressed="false">Attachments</button>
+							<button class="chip" type="button" aria-pressed="false">Sync history</button>
+							<button class="chip" type="button" aria-pressed="false">Audit log</button>
+						</div>
+					</div>
+				</div>
+
+				<aside class="side-col">
+					<section class="panel">
+						<div class="panel-head">
+							<h3>Recovery key check</h3>
+							<span class="tag">Not verified</span>
+						</div>
+						<p class="copy">Enter your recovery key to confirm this backup can be restored later.</p>
+						<div class="field">
+							<label class="label" for="vb-key">Recovery key</label>
+							<input id="vb-key" type="text" placeholder="xxxx-xxxx-xxxx-xxxx" autocomplete="off">
+						</div>
+						<button class="btn btn-block" type="button">
+							<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+							Verify key
+						</button>
+					</section>
+					<section class="panel">
+						<div class="kv">
+							<span>Last backup</span>
+							<span>Not recorded</span>
+						</div>
+						<div class="kv">
+							<span>Encryption</span>
+							<span>AES-256-GCM</span>
+						</div>
+						<div class="kv">
+							<span>Storage</span>
+							<span>This device</span>
+						</div>
+					</section>
+				</aside>
+			</div>
+
+			<footer class="modal-status">
+				<span class="status-item tag ok">
+					<svg class="dot" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4"/></svg>
+					Ready to export
+				</span>
+				<span>Vault items only until you add more</span>
+			</footer>
+
+		</section>
+	</div>
+
+</div>
+</body>
+</html>
