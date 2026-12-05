@@ -51,7 +51,8 @@ export const frameBoxes: Partial<Record<DialogFrameVariant, FrameBox>> = {
 	hubViewSpecDialog: { width: '1120px', height: '691px', border: lineBorder, radius: '12px' },
 	hubWorkDialog: { width: '680px', height: '720px', border: lineBorder, radius: '14px' },
 	vaultAddLoginDialog: { width: '640px', height: '800px' },
-	vaultImportDialog: { width: '520px', height: '800px' }
+	vaultImportDialog: { width: '520px', height: '800px' },
+	hubAccountMenuDialog: { width: '400px', height: '900px' }
 };
 
 const headerVariants: Record<DialogFrameVariant, HeaderVariant> = {
@@ -73,7 +74,8 @@ const headerVariants: Record<DialogFrameVariant, HeaderVariant> = {
 	hubViewSpecDialog: 'view-spec-dialog',
 	hubWorkDialog: 'work-dialog',
 	vaultAddLoginDialog: 'vault-add-login',
-	vaultImportDialog: 'vault-import'
+	vaultImportDialog: 'vault-import',
+	hubAccountMenuDialog: 'account-menu-dialog'
 };
 
 /** The header variant for a frame; the default frame has the panel header. */
@@ -90,7 +92,8 @@ export const ownActions: HeaderVariant[] = [
 	'view-spec-dialog',
 	'work-dialog',
 	'vault-add-login',
-	'vault-import'
+	'vault-import',
+	'account-menu-dialog'
 ];
 
 const titleInBody = new Set<DialogFrameVariant>([
