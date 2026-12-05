@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-05T06:52:33.094Z","name":"scoped-svelte-types","goal":"Queue scoped type check accepts named module exports from .svelte files (TS2614)","template":"bug-fix","templateLineage":["bug-fix"]}
