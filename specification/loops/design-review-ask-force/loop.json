@@ -2,7 +2,7 @@
 	"name": "design-review-ask-force",
 	"goal": "A passing page drawing is still asked for review when the tracker refuses a new item as a look-alike",
 	"createdAt": "2026-12-05T16:21:02.334Z",
-	"updatedAt": "2026-12-05T16:23:38.212Z",
+	"updatedAt": "2026-12-05T17:19:18.949Z",
 	"template": "bug-fix",
 	"templateLineage": ["bug-fix"],
 	"enforceOrder": true,
@@ -53,7 +53,9 @@
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T17:19:18.949Z",
+			"evidence": "At tested commit 0e3b129ad7e: unchanged red test passes, design tests 10/10; guardTrackerDuplicate replay allows all three pilot titles only with --force. Same code at merged head f0116c83eff: 147 vitest files 1007/1008 (one failure also on clean integration), design page e2e 7/7, tsc 0. Real dcnuc3 runs at b7dbde4e5c added review items hkvbk9qdg3, 4rxe14fc1a and zevfgr2ne3 on the real tracker; final renders inspected. No UI source changed."
 		}
 	],
 	"evaluators": [
