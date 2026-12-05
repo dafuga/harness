@@ -1,7 +1,12 @@
 import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import CardFrame, { example } from '../../../src/components/shared-primitives/CardFrame.svelte';
+import CardFrame, {
+	example,
+	HubAboutPage,
+	HubSettingsHomePage,
+	NewDeviceCodePage
+} from '../../../src/components/shared-primitives/CardFrame.svelte';
 
 /** The text a person reads in the rendered markup. */
 const visibleText = (body: string) =>
@@ -42,4 +47,32 @@ test('CardFrame applies the phone and row appearance variants', () => {
 	expect(phone.body).toContain('card-frame phone');
 	const row = render(CardFrame, { props: { appearance: 'row' } });
 	expect(row.body).toContain('card-frame row');
+});
+
+test('CardFrame applies the named settings, about and new-device-code variants', () => {
+	for (const appearance of ['settings', 'about', 'new-device-code'] as const) {
+		const { body } = render(CardFrame, { props: { appearance } });
+		expect(body).toContain(`card-frame ${appearance}`);
+	}
+});
+
+test('CardFrame page examples render their named variant frames', () => {
+	const pages = [
+		{ props: HubSettingsHomePage, appearance: 'settings' },
+		{ props: HubAboutPage, appearance: 'about' },
+		{ props: NewDeviceCodePage, appearance: 'new-device-code' }
+	];
+	for (const { props, appearance } of pages) {
+		const { body } = render(CardFrame, { props });
+		expect(body).toContain(`card-frame ${appearance}`);
+	}
+});
+
+test('CardFrame passes caller content through the settings variant exactly once', () => {
+	const { body } = render(CardFrame, {
+		props: { appearance: 'settings', children: contentSnippet('Settings account row') }
+	});
+	expect(body).toContain('card-frame settings');
+	expect(visibleText(body)).toBe('Settings account row');
+	expect(body.split('Settings account row')).toHaveLength(2);
 });

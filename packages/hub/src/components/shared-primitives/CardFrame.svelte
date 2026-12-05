@@ -5,21 +5,41 @@
 	export const example = {
 		appearance: 'card' as const
 	};
+
+	// Page-keyed example props for the named variants. Each one renders the frame its page uses.
+	export const HubSettingsHomePage = {
+		appearance: 'settings' as const
+	};
+
+	export const HubAboutPage = {
+		appearance: 'about' as const
+	};
+
+	export const NewDeviceCodePage = {
+		appearance: 'new-device-code' as const
+	};
 </script>
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import type { CardFrameAppearance } from './CardFrame.types';
+	import CardFrameSettingsStyles from './CardFrame.Settings.svelte';
+	import CardFrameAboutStyles from './CardFrame.About.svelte';
+	import CardFrameNewDeviceCodeStyles from './CardFrame.NewDeviceCode.svelte';
 
 	let {
 		appearance = 'card',
 		children
 	}: {
-		appearance?: 'card' | 'phone' | 'row';
+		appearance?: CardFrameAppearance;
 		children?: Snippet;
 	} = $props();
 </script>
 
 <hx-div class="card-frame {appearance}" data-harness-component="card-frame">
+	<CardFrameSettingsStyles />
+	<CardFrameAboutStyles />
+	<CardFrameNewDeviceCodeStyles />
 	{@render children?.()}
 </hx-div>
 

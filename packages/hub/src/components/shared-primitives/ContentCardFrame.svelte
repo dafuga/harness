@@ -9,6 +9,8 @@
 </script>
 
 <script lang="ts">
+	import CardFrame from './CardFrame.svelte';
+
 	let {
 		name,
 		status,
@@ -22,7 +24,7 @@
 	} = $props();
 </script>
 
-<hx-div class="content-card-frame" data-harness-component="content-card-frame">
+<CardFrame appearance="settings">
 	<hx-div class="content-card-account">
 		<hx-span class="content-card-name">{name}</hx-span>
 		<hx-span class="content-card-dot" aria-hidden="true"></hx-span>
@@ -41,25 +43,9 @@
 		</hx-svg>
 		<hx-span class="content-card-sign-out-label">{signOutLabel}</hx-span>
 	</hx-button>
-</hx-div>
+</CardFrame>
 
 <style>
-	.content-card-frame {
-		box-sizing: border-box;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
-		width: 696px;
-		max-width: 100%;
-		height: 68px;
-		margin: 0;
-		padding: 16px 20px;
-		background: var(--hx-color-surface);
-		border: 1px solid var(--hx-color-surface-card-line);
-		border-radius: 12px;
-	}
-
 	.content-card-account {
 		display: flex;
 		align-items: center;

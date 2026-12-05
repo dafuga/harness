@@ -4,7 +4,7 @@
 	"uid": "u_ojypl7vd5g",
 	"kind": "component",
 	"title": "CardFrame",
-	"responsibility": "Wraps caller content in the shared card, phone or row surface.",
+	"responsibility": "Wraps caller content in the shared card, phone, row or named settings, about and new-device-code surface.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -12,18 +12,31 @@
 		"uses": ["reports.component.shared-primitives-atoms-html-div"]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/CardFrame.svelte"],
-		"symbols": ["CardFrame", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/CardFrame.svelte",
+			"packages/hub/src/components/shared-primitives/CardFrame.types.ts",
+			"packages/hub/src/components/shared-primitives/CardFrame.Settings.svelte",
+			"packages/hub/src/components/shared-primitives/CardFrame.About.svelte",
+			"packages/hub/src/components/shared-primitives/CardFrame.NewDeviceCode.svelte"
+		],
+		"symbols": [
+			"CardFrame",
+			"example",
+			"HubSettingsHomePage",
+			"HubAboutPage",
+			"NewDeviceCodePage",
+			"CardFrameAppearance"
+		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
 				"name": "CardFrame.appearance",
-				"type": "'card' | 'phone' | 'row'",
+				"type": "CardFrameAppearance",
 				"required": false,
 				"default": "card",
-				"description": "Selects the standard card, phone surface, or row appearance."
+				"description": "Selects the standard card, phone surface, row, or a named variant. settings: the desktop account frame of HubSettingsHomePage, 696x68 row with 16px 20px padding, radius 12, surface with the card line; it is a desktop frame only and makes no phone equivalence claim (the approved phone separates account and sign-out). about: the HubAboutPage frame, 562x123 desktop with 22px padding, radius 10, surface with the card line; at 600px or less it takes the approved phone .feature surface (12px 14px padding, radius 12, background with the border line) and its height releases. new-device-code: the NewDeviceCodePage frame, 638x118 desktop with 24px 16px padding, raised surface, no border, children centred; at 600px or less it takes the approved phone .code-card surface (28px 16px padding, radius 16, surface with the border line) and its height releases. Section spacing and typography stay with callers. Named variants are styled by CardFrame.Settings.svelte, CardFrame.About.svelte and CardFrame.NewDeviceCode.svelte, with selectors [data-harness-component='card-frame'].card-frame.<variant> so they outrank the scoped base rule."
 			},
 			{
 				"name": "CardFrame.children",
@@ -42,7 +55,22 @@
 			{
 				"name": "example",
 				"type": "unknown",
-				"description": "Uses the standard card appearance."
+				"description": "Uses the standard card appearance. Unchanged by the page examples below."
+			},
+			{
+				"name": "HubSettingsHomePage",
+				"type": "unknown",
+				"description": "Page-keyed example props ({ appearance: 'settings' }) for the HubSettingsHomePage account frame. Exported for external consumers."
+			},
+			{
+				"name": "HubAboutPage",
+				"type": "unknown",
+				"description": "Page-keyed example props ({ appearance: 'about' }) for the HubAboutPage feature frame. Exported for external consumers."
+			},
+			{
+				"name": "NewDeviceCodePage",
+				"type": "unknown",
+				"description": "Page-keyed example props ({ appearance: 'new-device-code' }) for the NewDeviceCodePage code frame. Exported for external consumers."
 			}
 		],
 		"errors": [],

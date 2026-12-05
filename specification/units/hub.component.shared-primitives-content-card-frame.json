@@ -9,6 +9,7 @@
 	"composition": {
 		"level": "molecule",
 		"uses": [
+			"hub.component.shared-primitives-card-frame",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-span",
@@ -61,6 +62,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-card-frame",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-button",
 			"via": "import",
