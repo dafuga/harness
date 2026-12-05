@@ -114,3 +114,19 @@
 		{/if}
 	</hx-section>
 {/if}
+
+<style>
+	/* Confirm answer: the design paints the head on the dialog's white card, not the page surface. */
+	:global(
+		[data-harness-component='page-header'].page-header[data-variant='confirm-answer-dialog']
+	) {
+		background: var(--hx-color-surface-card);
+	}
+	@media (max-width: 600px) {
+		:global(
+			[data-harness-component='page-header'].page-header[data-variant='confirm-answer-dialog']
+		) {
+			padding: var(--hx-space-8) var(--hx-space-16) 0;
+		}
+	}
+</style>
