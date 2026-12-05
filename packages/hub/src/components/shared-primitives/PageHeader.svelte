@@ -114,3 +114,11 @@
 		{/if}
 	</hx-section>
 {/if}
+
+<style>
+	:global {
+		[data-harness-component='page-header'].page-header[data-variant='confirm-answer-dialog'] {
+			background: var(--hx-color-surface-card);
+		}
+	}
+</style>
