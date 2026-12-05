@@ -4,7 +4,7 @@
 	"uid": "u_pohjlbui32",
 	"kind": "component",
 	"title": "StatusBadge",
-	"responsibility": "Shows caller-supplied status text beside a green status dot.",
+	"responsibility": "Shows caller-supplied status text beside a dot in the same status tone.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -15,17 +15,20 @@
 		"predecessors": ["reports.component.status-badge"]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/StatusBadge.svelte"],
-		"symbols": ["StatusBadge", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+			"packages/hub/src/components/shared-primitives/StatusBadge.types.ts"
+		],
+		"symbols": ["StatusBadge", "example", "StatusBadgeTone", "StatusBadgeProps"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
-				"name": "StatusBadge.text",
-				"type": "string",
-				"required": true,
-				"description": "Text shown beside the green status dot."
+				"name": "StatusBadge.props",
+				"type": "StatusBadgeProps",
+				"description": "Supports warning, success, error, and neutral status tones.",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -37,7 +40,7 @@
 			{
 				"name": "example",
 				"type": "unknown",
-				"description": "Uses the status text live in the component preview."
+				"description": "Shows waiting for review in the component preview."
 			}
 		],
 		"errors": [],

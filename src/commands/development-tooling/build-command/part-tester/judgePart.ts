@@ -4,6 +4,7 @@ import type { ContractRow, DesignBox, PartRows } from '../buildPartRows.types';
 import { besideFailures, rightEndFailures } from './partBeside';
 import { lookFailures } from './partLookChecks';
 import { orderFailures } from './partOrder';
+import { ownRows, pageExample } from './partOwnRows';
 import { noTextFailures } from './partOwnText';
 import { containerStyle } from './partContainer';
 import { copyFailures, layoutMarks } from './partLayoutUse';
@@ -25,7 +26,14 @@ import type {
 	Viewport
 } from './partTester.types';
 import type { Edges, PageSight } from './partVisibility.types';
-import { propLeaves, swapProps } from './swapProps';
+import {
+	fixedContent,
+	lineOwnTexts,
+	ownShowings,
+	propLeaves,
+	swapProps,
+	unshownSwaps
+} from './swapProps';
 
 /** The size a part is rendered at when the build fixed none: plans older than the design size. */
 const wide: Viewport = { width: 1440, height: 900 };
@@ -56,16 +64,21 @@ const box = (edges: Edges | null): DesignBox | null =>
  * and no row may remain, so content is props all the way down. Slot render: a part that leaves a
  * place open shows what it is passed there. A layout part with a content slot is rendered at the
  * size its rows give with a dashed placeholder child, which it must show at the slot's box.
+ * A component the build reuses as it is from the shared list is judged on its own rows (`ownRows`).
  */
-export async function judgePart(input: PartJudgeInput, tools: PartTools): Promise<PartReport> {
-	const { kind, target, rows: wanted } = input;
-	const desktop = desk(input);
+export async function judgePart(given: PartJudgeInput, tools: PartTools): Promise<PartReport> {
+	const { kind, target } = given;
+	const desktop = desk(given);
 	const report: PartReport = {
-		...{ part: wanted.part, kind, target, verdict: 'pass', rows: wanted.rows.length },
-		...{ failures: unreadFailures(input, size(desktop)), notes: [], screenshots: [] }
+		...{ part: given.rows.part, kind, target, verdict: 'pass', rows: given.rows.rows.length },
+		...{ failures: unreadFailures(given, size(desktop)), notes: [], screenshots: [] }
 	};
 	try {
 		const part = await tools.renderer.part(target);
+		const { input, notes } = ownRows(given, part.examples);
+		const wanted = input.rows;
+		report.rows = wanted.rows.length;
+		report.notes.push(...notes);
 		const example = input.props ?? pageExample(part, input.pageName);
 		if (!example && kind !== 'page' && wanted.rows.length)
 			report.failures.push(noExample(target, desktop));
@@ -88,17 +101,6 @@ export async function judgePart(input: PartJudgeInput, tools: PartTools): Promis
 	}
 	report.verdict = report.failures.length ? 'fail' : 'pass';
 	return report;
-}
-
-/** The approved page selects its own fixture, with the default serving old plans. */
-function pageExample(
-	part: { example?: PartProps; examples?: Record<string, PartProps> },
-	pageName?: string
-): PartProps | undefined {
-	const { example, examples } = part;
-	return pageName && examples && Object.hasOwn(examples, pageName)
-		? (examples[pageName] ?? example)
-		: example;
 }
 
 async function judgeRenders(
@@ -139,34 +141,24 @@ async function swapFailures(
 	shown: PageSight,
 	{ look, desktop }: { look: LookAt; desktop: Viewport }
 ) {
-	const leaves = propLeaves(example).filter((_, index) => shown.values[index]);
+	const all = propLeaves(example);
+	// A value seen only inside another prop's longer text is not a showing of its own.
+	const times = ownShowings(
+		all,
+		all.map((_, index) => shown.valueTimes?.[index]),
+		shown.values
+	);
+	const leaves = all.filter((leaf, index) => shown.values[index] && times.get(leaf.path) !== 0);
 	const swap = swapProps(example, new Set(leaves.map((leaf) => leaf.path)));
 	const markers = swap.markers.map((row) => row.marker);
-	const after = await look(swap.props, desktop, 'swap', markers);
-	const failed = { check: 'swap' as const, viewport: size(desktop) };
-	const unseen = swap.markers.flatMap(({ path, value }, index) =>
-		after.values[index]
-			? []
-			: [
-					{
-						...{ row: path, ...failed },
-						expected: `the value passed as ${path} is shown (the example "${value}" was)`,
-						seen: `the changed value of ${path} is not visible`
-					}
-				]
-	);
-	const kept = rows.flatMap((row, index) =>
-		after.rows[index].ok
-			? [
-					{
-						...{ row: row.id, ...failed },
-						expected: `${label(row)} comes from a prop: gone once every example value changed`,
-						seen: 'still there with different props, so it is fixed content'
-					}
-				]
-			: []
-	);
-	return [...unseen, ...kept];
+	const own = lineOwnTexts(rows);
+	const after = await look(swap.props, desktop, 'swap', [
+		...markers,
+		...own.map((text) => text.value)
+	]);
+	const unseen = unshownSwaps(swap.markers, after.values, times, size(desktop));
+	const held = { own, from: markers.length };
+	return [...unseen, ...fixedContent(rows, held, after, size(desktop))];
 }
 
 const noExample = (target: string, desktop: Viewport): RowFailure => ({

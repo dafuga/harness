@@ -1,6 +1,5 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
-<!-- @harness-uid u_pmhcwx4mni -->
 <script module lang="ts">
 	export const example = { label: 'Task', value: 'Rotate OpenAI key' };
 </script>

@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignBox } from '../buildPartRows.types';
 import { gap, lab, palette, rgbGap, tones } from './pictureColour';
-import { tightRadius } from './pictureCorners';
+import { cornerWedges, outsideCorners } from './pictureCorners';
 import { backgroundColour, lineGap, outsideColour, pictureFrame } from './pictureFrame';
 import type { PartPicture, PictureFacts, PictureFrame, Rgb } from './partPicture.types';
 
@@ -10,20 +10,36 @@ export const contentGap = 10;
 /** The colours a report lists: at most this many, each at least this share of the part. */
 const listed = { most: 8, share: 0.01 };
 
+/** A pixel this far inside the arc of a corner that shows the page behind is still left out. */
+const wedgeInset = 2;
+
+/**
+ * The radius of each corner of the part's box: the one measured on what shows around the part,
+ * else what each corner of a tight picture shows of the page behind it.
+ */
+function cornerRadii(picture: PartPicture, background: Rgb, frame: PictureFrame): number[] {
+	if (frame.radius !== undefined) return [0, 1, 2, 3].map(() => frame.radius ?? 0);
+	return cornerWedges(picture, background, frame.colour ?? background);
+}
+
+/**
+ * Pure: the pixels of a tight picture that show the page behind the part, outside its round
+ * corners, and the line along them: they are nothing the part draws. None when no corner does.
+ */
+export function wedgeCut(picture: PartPicture, { background, frame }: PictureFacts) {
+	if (frame.radius !== undefined) return undefined;
+	const radii = cornerWedges(picture, background, frame.colour ?? background);
+	return radii.some(Boolean) ? outsideCorners(picture.box, radii, wedgeInset) : undefined;
+}
+
 /** The part of the box that holds content: inside its border line and its round corners. */
 function contentZone(picture: PartPicture, background: Rgb, frame: PictureFrame) {
 	const { box } = picture;
 	const edge = frame.sides.length ? 4 : 1;
-	const ringed = frame.sides.length === 4 ? frame.colour : undefined;
-	const round = frame.radius ?? (ringed ? tightRadius(picture, background, ringed) : 0);
 	const [left, top] = [box.x + edge, box.y + edge];
 	const [right, bottom] = [box.x + box.width - edge, box.y + box.height - edge];
 	// Outside the arc of a round corner the picture shows what lies around the part.
-	const cut = (x: number, y: number) => {
-		const across = Math.max(box.x + round - x, x - (box.x + box.width - 1 - round), 0);
-		const down = Math.max(box.y + round - y, y - (box.y + box.height - 1 - round), 0);
-		return across > 0 && down > 0 && Math.hypot(across, down) > round - edge;
-	};
+	const cut = outsideCorners(box, cornerRadii(picture, background, frame), edge);
 	return { left, top, right, bottom, cut };
 }
 

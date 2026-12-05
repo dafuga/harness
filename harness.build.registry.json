@@ -2,6 +2,20 @@
 	"schemaVersion": 1,
 	"components": [
 		{
+			"component": "AddDesignButton",
+			"target": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+				"packages/hub/test/components/shared-primitives/add-design-button.test.ts"
+			],
+			"owner": "HubDesignsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "2fee7c9888f651e10d54ff5c3c825752aa28da75",
+			"receipt": "3d4db2f775cb4b82478efee564398a12c59ff25c647e17adbaea134461a5a2ac",
+			"at": "2026-12-04T19:14:58.576Z"
+		},
+		{
 			"component": "CardFrame",
 			"target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
 			"files": [
@@ -33,6 +47,76 @@
 			"note": "REGISTRY v1"
 		},
 		{
+			"component": "DenyButton",
+			"target": "packages/hub/src/components/shared-primitives/DenyButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/DenyButton.svelte",
+				"packages/hub/test/components/shared-primitives/deny-button.test.ts"
+			],
+			"owner": "NewDeviceAccessDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "b405e5a982d7d5008ac1877c1a3400206601f2ac",
+			"receipt": "93b31d269ce02047f36b3f91609c5739618d260096299a458c305eddbef7fa66",
+			"at": "2026-12-04T19:09:06.648Z"
+		},
+		{
+			"component": "DestinationRow",
+			"target": "packages/hub/src/components/shared-primitives/DestinationRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/DestinationRow.svelte",
+				"packages/hub/test/components/shared-primitives/destination-row.test.ts"
+			],
+			"owner": "HubSettingsHomePage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "03aa8b2624852887d6b0c4334a6ba214b4e648c9",
+			"receipt": "a5bc2b2953d081fc3b18b3a3c2f9154e31a4ec69151cbf5ba36817122a6277f2",
+			"at": "2026-12-04T19:02:18.517Z"
+		},
+		{
+			"component": "DestinationsMenu",
+			"target": "packages/hub/src/components/shared-primitives/DestinationsMenu.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/DestinationsMenu.svelte",
+				"packages/hub/test/components/shared-primitives/destinations-menu.test.ts"
+			],
+			"owner": "HubSettingsHomePage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "ca04bc351bf9ea5c2cc55c79d0b83f49e901a655",
+			"receipt": "eae30a94bd4495e6cf33a4a2ffcb7d9c755f1166e2ba418652ae8abf5d17a586",
+			"at": "2026-12-04T19:17:50.138Z"
+		},
+		{
+			"component": "DetailRow",
+			"target": "packages/hub/src/components/shared-primitives/DetailRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/DetailRow.svelte",
+				"packages/hub/test/components/shared-primitives/detail-row.test.ts"
+			],
+			"owner": "NewDeviceAccessDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "c80cc97d4f3994e3fa9b56713092f359b4cec3a5",
+			"receipt": "722a129d6c6111fd30ac91d3673a6ec55215aa06032ea5ac69cd6b102e38ef4d",
+			"at": "2026-12-04T21:26:10.719Z"
+		},
+		{
+			"component": "DetailsList",
+			"target": "packages/hub/src/components/shared-primitives/DetailsList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/DetailsList.svelte",
+				"packages/hub/test/components/shared-primitives/details-list.test.ts"
+			],
+			"owner": "NewDeviceAccessDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "d8fe4aa561adbe78c79a099850ba4c06bee15b23",
+			"receipt": "722a129d6c6111fd30ac91d3673a6ec55215aa06032ea5ac69cd6b102e38ef4d",
+			"at": "2026-12-04T21:27:57.011Z"
+		},
+		{
 			"component": "DialogFrame",
 			"target": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
 			"files": [
@@ -59,6 +143,34 @@
 			"commit": "0f2fe97b73d9de8f86b3385974f068a79b683d77",
 			"at": "2026-12-04T16:15:00.000Z",
 			"note": "Batch 15 REGISTRY note 16:15Z"
+		},
+		{
+			"component": "ExclusionList",
+			"target": "packages/hub/src/components/shared-primitives/ExclusionList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/ExclusionList.svelte",
+				"packages/hub/test/components/shared-primitives/exclusion-list.test.ts"
+			],
+			"owner": "HubViewSpecDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "171359dc88ef665ebd8c24b1ac53a62735040cd0",
+			"receipt": "cd9b9d19cbdc6b1f594fa00f35279f33380589a6c8435fa027765d973be54b5f",
+			"at": "2026-12-04T19:16:19.204Z"
+		},
+		{
+			"component": "IconTile",
+			"target": "packages/hub/src/components/shared-primitives/IconTile.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/IconTile.svelte",
+				"packages/hub/test/components/shared-primitives/icon-tile.test.ts"
+			],
+			"owner": "HubDesignsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "1af1db960ae621828b24f240ad597c32fb78c984",
+			"receipt": "3d4db2f775cb4b82478efee564398a12c59ff25c647e17adbaea134461a5a2ac",
+			"at": "2026-12-04T19:15:03.272Z"
 		},
 		{
 			"component": "LabeledIconButton",
@@ -93,6 +205,76 @@
 			"note": "REGISTRY v1"
 		},
 		{
+			"component": "LoopStepList",
+			"target": "packages/hub/src/components/shared-primitives/LoopStepList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/LoopStepList.svelte",
+				"packages/hub/test/components/shared-primitives/loop-step-list.test.ts"
+			],
+			"owner": "HubAboutPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "820864caf1dc4d3cd325687c09eff7e57db7c011",
+			"receipt": "87efc254038d3a5c08351bd24cd9a63c5519dd0e749e5521964513aed0f78390",
+			"at": "2026-12-04T23:52:17.445Z"
+		},
+		{
+			"component": "LoopStepRow",
+			"target": "packages/hub/src/components/shared-primitives/LoopStepRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/LoopStepRow.svelte",
+				"packages/hub/test/components/shared-primitives/loop-step-row.test.ts"
+			],
+			"owner": "HubAboutPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "10f29310ab90476e5ddb09dcde31d04785548cce",
+			"receipt": "87efc254038d3a5c08351bd24cd9a63c5519dd0e749e5521964513aed0f78390",
+			"at": "2026-12-04T23:40:17.507Z"
+		},
+		{
+			"component": "MenuLinkList",
+			"target": "packages/hub/src/components/shared-primitives/MenuLinkList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/MenuLinkList.svelte",
+				"packages/hub/test/components/shared-primitives/menu-link-list.test.ts"
+			],
+			"owner": "HubAccountMenuDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "58158cd0b06ce34e1ac9c5577f8772b2a083b573",
+			"receipt": "094ad5843b9dbd712843d9c9b63c4425de866197a248a8dd857c2f0c1eca5b24",
+			"at": "2026-12-04T23:23:49.277Z"
+		},
+		{
+			"component": "MenuLinkRow",
+			"target": "packages/hub/src/components/shared-primitives/MenuLinkRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/MenuLinkRow.svelte",
+				"packages/hub/test/components/shared-primitives/menu-link-row.test.ts"
+			],
+			"owner": "HubAccountMenuDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "81613960ea5cd887bf4086335a4e587c07d6ef4a",
+			"receipt": "a64a4877556f0288a4ccecc6c3835cd518656bbdc186e5a9ee033a159564ad96",
+			"at": "2026-12-04T18:57:38.497Z"
+		},
+		{
+			"component": "MilestoneItem",
+			"target": "packages/hub/src/components/shared-primitives/MilestoneItem.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/MilestoneItem.svelte",
+				"packages/hub/test/components/shared-primitives/milestone-item.test.ts"
+			],
+			"owner": "HubPlansPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "26ea2c13ba11585752c0e5d62ec90d19f146fbe5",
+			"receipt": "972d9f80fe7ec092dda64c770fb7c907e3b662a16be55e48723423d7ee99092c",
+			"at": "2026-12-04T19:14:38.088Z"
+		},
+		{
 			"component": "PageHeader",
 			"target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
 			"files": [
@@ -105,6 +287,20 @@
 			"commit": "e3c543c8a25957e744b0f86d64839595eeb411db",
 			"at": "2026-12-04T16:15:00.000Z",
 			"note": "REGISTRY v1 layout"
+		},
+		{
+			"component": "PageTitleHeading",
+			"target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
+				"packages/hub/test/components/shared-primitives/page-title-heading.test.ts"
+			],
+			"owner": "HubDesignsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "aa1ec77e39a3e9db9ed4ef80d32b958554b778fa",
+			"receipt": "3d4db2f775cb4b82478efee564398a12c59ff25c647e17adbaea134461a5a2ac",
+			"at": "2026-12-04T19:14:53.851Z"
 		},
 		{
 			"component": "PhoneTabBar",
@@ -133,6 +329,20 @@
 			"commit": "f0fb795e07a603c6af8fdaee259b001be856d98e",
 			"at": "2026-12-04T16:15:00.000Z",
 			"note": "REGISTRY v1; 17px; on the integration branch since PR #859"
+		},
+		{
+			"component": "SelectFieldButton",
+			"target": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
+				"packages/hub/test/components/shared-primitives/select-field-button.test.ts"
+			],
+			"owner": "HubNewProjectDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "223e9f1297fce1c5cfbb4183c6d08f25d2d3959c",
+			"receipt": "a9aa61fb9dab324dd59f8da4b165a954ad447280b5e8a889c2cdc199adf4532f",
+			"at": "2026-12-04T18:54:13.615Z"
 		},
 		{
 			"component": "SessionCard",
@@ -185,10 +395,24 @@
 			],
 			"owner": "xy6k6y",
 			"status": "EXISTING",
-			"branch": "build/s7weq1-status-chip-handoff",
-			"commit": "d3ad9d43fe47eee7c6998a8e59687bcc64c89195",
+			"branch": "build/integration-4dec",
+			"commit": "6944d85aaa5a90860430588cf0384b5c011be2ec",
 			"at": "2026-12-04T16:15:00.000Z",
-			"note": "REGISTRY v1; text-only"
+			"note": "REGISTRY v1; text-only; brought unchanged from build/s7weq1-status-chip-handoff@d3ad9d43fe47eee7c6998a8e59687bcc64c89195"
+		},
+		{
+			"component": "StepRow",
+			"target": "packages/hub/src/components/shared-primitives/StepRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/StepRow.svelte",
+				"packages/hub/test/components/shared-primitives/step-row.test.ts"
+			],
+			"owner": "HubPlanDetailDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "e001239aff4d794a924686520376e853d27d3b6e",
+			"receipt": "9700a7e2dad4e7a7ceecd19dc61f8a6c8a5efccde576796183201009db10dc00",
+			"at": "2026-12-04T19:09:46.839Z"
 		},
 		{
 			"component": "TextButton",

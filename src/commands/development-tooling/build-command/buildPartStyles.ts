@@ -5,6 +5,8 @@ import type { StyleSource } from './buildPartStyles.types';
 
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
 const kept = (facts: StyleFacts) => (Object.keys(facts).length ? facts : undefined);
+const given = (facts: StyleFacts): StyleFacts =>
+	Object.fromEntries(Object.entries(facts).filter(([, value]) => value !== undefined));
 const hasDashed = (border?: StyleFacts['border']) =>
 	Boolean(
 		border &&
@@ -25,14 +27,23 @@ function inheritedBackground(root: string, { looks, tree, gone }: StyleSource): 
 }
 
 /** The box facts of a style: what a painted element draws around its content. */
-function boxOf({ width, height, background, border, radius, padding }: StyleFacts): StyleFacts {
-	const drawn = { width, height, background, border, radius, padding };
-	return Object.fromEntries(Object.entries(drawn).filter(([, value]) => value !== undefined));
+function boxOf(style: StyleFacts): StyleFacts {
+	const { width, height, background, border, radius, padding, fragments } = style;
+	return given({ width, height, background, border, radius, padding, fragments });
 }
 
-/** The text facts of a style: how an element draws its own text. */
-function textOf({ colour, fontSize, fontWeight }: StyleFacts = {}): StyleFacts {
-	return colour === undefined ? {} : { colour, fontSize, fontWeight };
+/** The text facts of a style: how an element draws its own text, its typography as numbers. */
+function textOf(style: StyleFacts = {}): StyleFacts {
+	const { colour, fontSize, fontWeight, letterSpacing, lineHeight } = style;
+	return colour === undefined
+		? {}
+		: given({ colour, fontSize, fontWeight, letterSpacing, lineHeight });
+}
+
+/** What a field draws beyond its box: its placeholder's colour, its ring, a focused one's outline. */
+function fieldOf({ placeholder, ring, outline }: StyleFacts = {}): StyleFacts {
+	const drawn = { ...(placeholder ? { placeholder } : {}), ...(ring ? { ring } : {}) };
+	return { ...drawn, ...(outline ? { outline } : {}) };
 }
 
 const isHeading = ({ tag, role }: DesignElement) => /^h[1-6]$/.test(tag) || role === 'heading';
@@ -67,7 +78,8 @@ function rowStyle(id: string, source: StyleSource): StyleFacts | undefined {
 	if (!element) return undefined;
 	const { looks } = source;
 	if (element.tag === 'text') return kept(textOf(looks.get(element.parent)?.style));
-	return kept({ ...chipBox(id, source), ...textOf(looks.get(id)?.style) });
+	const own = looks.get(id)?.style;
+	return kept({ ...chipBox(id, source), ...textOf(own), ...fieldOf(own) });
 }
 
 /** The crop root's own style, taking its nearest painted ancestor surface when a solid box is transparent. */

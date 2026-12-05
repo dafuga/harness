@@ -1,0 +1,52 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.shared-primitives-page-header-hub-account-menu-dialog",
+	"kind": "function",
+	"title": "HubAccountMenuDialog",
+	"responsibility": "Owns the HubAccountMenuDialog shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/HubAccountMenuDialog.ts"
+		],
+		"symbols": ["HubAccountMenuDialog"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "HubAccountMenuDialog",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-page-header",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PageHeader.examples/HubAccountMenuDialog.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PageHeader.examples/HubAccountMenuDialog.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

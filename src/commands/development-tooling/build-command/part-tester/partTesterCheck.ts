@@ -9,9 +9,11 @@ import { askedKind } from './partContainer';
 import { askedLayouts } from './partLayoutUse';
 import { eyeReviewAsked, eyeReviewerFrom } from './partEyeMock';
 import type { EyeFlags } from './partEyeReview.types';
+import { eyePhonePort, phonePairFiles } from './partEyePhone';
 import { eyeTier } from './partEyeTier';
 import { openPartPage } from './partPage';
 import { askedCrop, unjudgedPicture } from './partPicture';
+import { askedReused } from './partOwnRows';
 import { partReportLines } from './partReport';
 import { scaffoldFailures } from './partScaffold';
 import { partSightScript } from './partSightScript';
@@ -28,7 +30,7 @@ const text = { type: 'string' } as const;
 const options = {
 	...{ part: text, kind: text, target: text, rows: text, hash: text, test: text },
 	...{ props: text, out: text, stem: text, libs: text, scaffold: text, layouts: text },
-	...{ 'eye-model': text, 'eye-disputed': text },
+	...{ 'eye-model': text, 'eye-disputed': text, reused: text },
 	selftest: { type: 'boolean' },
 	uses: { type: 'string', multiple: true }
 } as const;
@@ -44,7 +46,9 @@ const options = {
  * When --eye-model names a reviewer as model[:effort], as every build does, a fail of visual
  * rows only goes to that eye review before it counts: it judges the design crop beside the
  * built picture blind, without the failed rows. --eye-disputed opus or fable asks a stronger
- * one. Without either the verdict is tier 1 alone.
+ * one. Without either the verdict is tier 1 alone. --reused marks a component the build takes
+ * from the shared list as it is, and names as a JSON list the parts above it that are judged in
+ * full: it is judged on its own rows, and the content rows those parts hold are left to them.
  */
 export async function partTesterCheck(argv: string[], repo = process.cwd()): Promise<number> {
 	const { values } = parseArgs({ args: argv, options });
@@ -59,7 +63,7 @@ export async function partTesterCheck(argv: string[], repo = process.cwd()): Pro
 
 /** Judge the part, keep the report beside its screenshots and print it for the retry. */
 async function verdict(
-	values: CheckFlags & EyeFlags & Record<'part' | 'target' | 'rows', string>,
+	values: CheckFlags & EyeFlags & { reused?: string } & Record<'part' | 'target' | 'rows', string>,
 	repo: string
 ) {
 	const { target, libs } = values;
@@ -78,7 +82,8 @@ async function verdict(
 	const look = lookReason(fixed);
 	const picture = askedCrop(resolve(repo, dirname(values.rows)), rows, stem);
 	const layouts = askedLayouts(values.layouts, fixed);
-	const shown = { rows, props, out, stem, look, viewport, picture, layouts, pageName };
+	const reused = askedReused(values.reused, fixed, rows.part);
+	const shown = { rows, props, out, stem, look, viewport, picture, layouts, pageName, reused };
 	const part = { repo, kind, layout, target, ...shown };
 	const report = await judged(part, libs);
 	// Rows cannot tell a planned part from a copy of it drawn inline: the source can.
@@ -91,8 +96,13 @@ async function verdict(
 	// Tier 2: a fail of visual rows only is shown to the eye reviewer; what it holds real fails.
 	const ask = { model: values['eye-model'], disputed: values['eye-disputed'] };
 	const reviewer = () => eyeReviewerFrom(ask, process.env, repo);
-	if (eyeReviewAsked(ask, process.env))
-		await eyeTier(report, { reviewer, cache: join(out, 'eye-review') });
+	// Rows measured at the phone size are judged on the phone artboard beside the phone render.
+	const plan = resolve(repo, dirname(values.rows));
+	const into = phonePairFiles(out, stem);
+	if (eyeReviewAsked(ask, process.env)) {
+		const phone = await eyePhonePort(report, { plan, rows, into });
+		await eyeTier(report, { reviewer, cache: join(out, 'eye-review'), ...phone });
+	}
 	await writeFile(file, JSON.stringify(report, null, '\t') + '\n');
 	console.log([...partReportLines(report, file), ...unjudgedPicture(report, picture)].join('\n'));
 	return report.verdict === 'pass' ? 0 : 1;

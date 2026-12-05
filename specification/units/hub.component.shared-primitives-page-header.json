@@ -10,25 +10,42 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"hub.component.shared-primitives-close-icon-button",
+			"hub.component.shared-primitives-page-header-account-menu",
+			"hub.component.shared-primitives-page-header-actions",
+			"hub.component.shared-primitives-page-header-answer-styles",
+			"hub.component.shared-primitives-page-header-base-styles",
+			"hub.component.shared-primitives-page-header-deploy",
+			"hub.component.shared-primitives-page-header-detail-styles",
+			"hub.component.shared-primitives-page-header-dialog-styles",
+			"hub.component.shared-primitives-page-header-filter",
+			"hub.component.shared-primitives-page-header-game-settings",
+			"hub.component.shared-primitives-page-header-mark",
+			"hub.component.shared-primitives-page-header-model-picker",
+			"hub.component.shared-primitives-page-header-page-styles",
+			"hub.component.shared-primitives-page-header-phone-connection",
+			"hub.component.shared-primitives-page-header-plans-dialog-styles",
+			"hub.component.shared-primitives-page-header-thread",
 			"hub.component.shared-primitives-page-header-toolbar",
-			"hub.component.shared-primitives-schedule-button",
+			"hub.component.shared-primitives-page-header-tracker-inbox-detail",
+			"hub.component.shared-primitives-page-header-vault-styles",
+			"hub.component.shared-primitives-page-header-view-spec-styles",
+			"hub.component.shared-primitives-page-header-work-dialog-styles",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-h1",
 			"reports.component.shared-primitives-atoms-html-h2",
 			"reports.component.shared-primitives-atoms-html-p",
-			"reports.component.shared-primitives-atoms-html-section"
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-circle",
+			"reports.component.shared-primitives-atoms-svg-svg"
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/PageHeader.svelte"],
-		"symbols": [
-			"PageHeader",
-			"example",
-			"examples",
-			"PageHeader.exampleActions",
-			"PageHeader.inviteActions"
-		]
+		"source": [
+			"packages/hub/src/components/shared-primitives/PageHeader.svelte",
+			"packages/hub/src/components/shared-primitives/PageHeader.types.ts"
+		],
+		"symbols": ["PageHeader", "example", "examples", "PageHeaderVariant", "PageHeaderProps"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -36,36 +53,73 @@
 			{
 				"name": "PageHeader.title",
 				"type": "string",
-				"required": true,
-				"description": "The primary visible heading."
+				"required": true
 			},
 			{
 				"name": "PageHeader.subtitle",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)",
-				"description": "A second line of supporting text. Empty values omit the line."
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "PageHeader.overline",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "PageHeader.status",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "PageHeader.project",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "PageHeader.issueId",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
 			},
 			{
 				"name": "PageHeader.actions",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)",
-				"description": "A Svelte snippet with the actions supplied by the caller."
+				"default": "undefined (omitted)"
 			},
 			{
 				"name": "PageHeader.leading",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)",
-				"description": "Caller controls rendered before the title in the toolbar variant."
+				"default": "undefined (omitted)"
 			},
 			{
 				"name": "PageHeader.variant",
-				"type": "'panel' | 'dialog' | 'page' | 'title' | 'toolbar'",
+				"type": "PageHeaderVariant",
 				"required": false,
-				"default": "panel",
-				"description": "Page, dialog, panel, title-only crop, or a toolbar with leading and trailing controls. Defaults to panel."
+				"default": "panel"
+			},
+			{
+				"name": "PageHeader.closeLabel",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "PageHeader.primaryLabel",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "PageHeader.onClose",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -82,7 +136,7 @@
 			{
 				"name": "examples",
 				"type": "unknown",
-				"description": "Page-specific test props for the Agents, Invite, Settings and Requests crops."
+				"description": "Props and slots for approved page-specific header examples, including browser, notification and Vault review headers."
 			}
 		],
 		"errors": [],
@@ -113,12 +167,142 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.reviewActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.reviewActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.planDetailActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.planDetailActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.computerDetailActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.computerDetailActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.newProjectActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.newProjectActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PageHeader.viewerActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PageHeader.viewerActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			}
 		]
 	},
 	"dependencies": [
 		{
-			"unit": "hub.component.shared-primitives-close-icon-button",
+			"unit": "hub.component.shared-primitives-page-header-account-menu",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-actions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-answer-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-base-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-deploy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-detail-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-dialog-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-filter",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-game-settings",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-mark",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-model-picker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-page-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-phone-connection",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-plans-dialog-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-thread",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -128,8 +312,28 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "hub.component.shared-primitives-schedule-button",
+			"unit": "hub.component.shared-primitives-page-header-tracker-inbox-detail",
 			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-vault-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-view-spec-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-work-dialog-styles",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-examples",
+			"via": "reexport",
 			"origin": "derived"
 		},
 		{
@@ -154,6 +358,21 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-circle",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
 			"via": "import",
 			"origin": "derived"
 		}

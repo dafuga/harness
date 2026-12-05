@@ -1,0 +1,22 @@
+<script module lang="ts">
+	/** As the page that first built it left it: an empty frame, and no example for a later page. */
+	export const example = {};
+</script>
+
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+
+	let { children }: { children?: Snippet } = $props();
+</script>
+
+<section class="reused-frame">{@render children?.()}</section>
+
+<style>
+	.reused-frame {
+		box-sizing: border-box;
+		padding: 16px;
+		border: 1px solid #d2d6dc;
+		border-radius: 10px;
+		background: #f2f5fa;
+	}
+</style>

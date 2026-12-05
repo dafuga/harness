@@ -68,12 +68,14 @@ async function askedPart(
 /** Everything that can refuse an adoption, before the tree is touched; then the judge of this tree. */
 async function ready(run: AdoptRun, build: TaskBuild, request: AdoptRequest) {
 	const { part, checkpoint } = keptPart(build, request);
-	const files = [part.target, part.test];
 	const eyeModel = reviewer(request.eyeModel ?? build.eyeModel);
 	if (!(await run.effects.has(checkpoint)))
 		throw new ExpectedCliError(
 			`Checkpoint ${checkpoint} is not on this computer. Run adopt on the computer that built the part, or bring its task queue here first (harness task sync <remote>).`
 		);
+	// A shared part may keep per-page variants in files beside it: they are checked and landed with it.
+	const beside = await run.effects.companions(checkpoint, part.target);
+	const files = [part.target, part.test, ...beside];
 	const dirty = await run.effects.changed(files);
 	if (dirty.length)
 		throw new ExpectedCliError(

@@ -9,6 +9,7 @@ import type { JudgedBuildRows } from './buildPartUses.types';
 import { buildTaskInput } from './buildTaskInput';
 import type { BuildCause, BuildPart, TaskBuildStageName, WorkerOutcome } from './buildTask.types';
 import type { TaskBuildRow, TaskRun } from './buildTaskRun.types';
+import { examplesByPath } from './change-check/exampleSources';
 
 /** A failed row. A child the runtime lost is the build's own trouble, never the part's contract. */
 export function failure(
@@ -38,8 +39,8 @@ export async function contracts(run: TaskRun, part: BuildPart) {
 	try {
 		if (part.refusal) throw new Error(part.refusal);
 		const used = build.parts.filter((child) => part.uses.includes(child.name));
-		const sources = await Promise.all(used.map((child) => ports.source(child.target)));
-		const landed = Object.fromEntries(used.map((child, index) => [child.target, sources[index]]));
+		const targets = used.map((child) => child.target);
+		const landed = await examplesByPath(targets, ports.source);
 		const rows = build.judge && (await fixedRows(run, build.judge.rows, part));
 		const judged = { rows, judge: build.judge };
 		const input = buildTaskInput(plan, build, part, { module: part.module!, landed, ...judged });

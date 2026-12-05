@@ -2,56 +2,58 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_pohjlbui32 -->
 <script module lang="ts">
-	export const example = {
-		text: 'live'
-	};
+	import type { StatusBadgeProps } from './StatusBadge.types';
+
+	export const example: StatusBadgeProps = { text: 'waiting for review', tone: 'warning' };
 </script>
 
 <script lang="ts">
-	let { text }: { text: string } = $props();
+	let { text, tone }: StatusBadgeProps = $props();
 </script>
 
-<hx-span class="status-badge" data-harness-component="status-badge"
-	><hx-span class="status-badge-dot" aria-hidden="true"></hx-span><hx-span class="status-badge-text"
-		>{text}</hx-span
-	></hx-span
->
+<hx-span class="status-badge {tone}" data-harness-component="status-badge">
+	<hx-span aria-hidden="true" class="status-badge-dot"></hx-span>{text}
+</hx-span>
 
 <style>
 	.status-badge {
 		display: inline-flex;
 		align-items: center;
-		box-sizing: border-box;
+		justify-self: start;
 		gap: 6px;
-		width: auto;
-		min-width: 0;
-		height: 25px;
-		margin: 0;
-		padding: 3px 10px;
-		border: 1px solid var(--hx-color-success-line);
+		height: 24px;
+		padding: 0 10px;
 		border-radius: 999px;
-		background: var(--hx-color-success-soft);
-		color: var(--hx-color-success-ink);
+		font-family: var(--hx-font-family-body);
 		font-size: 12px;
 		font-weight: 600;
-		line-height: 17px;
 		white-space: nowrap;
 	}
 
 	.status-badge-dot {
-		display: block;
-		flex: 0 0 auto;
-		box-sizing: border-box;
+		flex: 0 0 6px;
 		width: 6px;
-		height: 7px;
-		margin: 0;
-		padding: 0;
+		height: 6px;
 		border-radius: 50%;
-		background: var(--hx-color-chip-run-text);
+		background: currentColor;
 	}
 
-	.status-badge-text {
-		display: inline;
-		white-space: nowrap;
+	.neutral {
+		color: var(--hx-color-text-muted);
+	}
+
+	.warning {
+		background: var(--hx-color-chip-rec);
+		color: var(--hx-color-warning-ink);
+	}
+
+	.success {
+		background: var(--hx-color-chip-run);
+		color: var(--hx-color-success-ink);
+	}
+
+	.error {
+		background: var(--hx-color-chip-need);
+		color: var(--hx-color-error-ink);
 	}
 </style>
