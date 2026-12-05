@@ -10,6 +10,7 @@ import type {
 /** The resolved, undeleted Store row and its original field values. */
 export interface TrackerItemSnapshot extends TrackerMatchRow {
 	readonly kind?: string | null;
+	readonly notes?: string | null;
 	readonly every?: string | null;
 	readonly every_tz?: string | null;
 	readonly remind_at?: string | null;
@@ -63,6 +64,7 @@ export type TrackerItemMutation<Receipt extends object = object> = {
 
 export interface TrackerItemMutationContext extends TrackerItemClock {
 	readonly candidates: readonly TrackerMatchRow[];
+	readonly readJournalNotes?: (itemId: string) => readonly string[];
 	/** Validate a named model against the integration's ladder and project policy. */
 	readonly validateModel?: (model: unknown, project: unknown) => void;
 	/** Supply launch fields from the integration's placement and admission policy. */

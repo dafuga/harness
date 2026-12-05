@@ -933,6 +933,22 @@ supervise`, and install starts it at once. The supervisor holds one lock per
 
 ## Completion review
 
+- **Live evidence before completion.** A title such as `Verify Netflix live`
+  requires a live observation of Netflix. In briefs and follow-up notes, list
+  multiple targets on a single line such as
+  `Live checks required: YouTube, Netflix`. Before moving an item to done,
+  record one line per target using
+  `Live proof: TARGET | observed | COMPUTER | BUILD | OBSERVATION | EVIDENCE`.
+  EVIDENCE is an HTTPS link or the absolute path of a retained artifact.
+  Use `Live proof: TARGET | not seen` to record a failed or incomplete check.
+  A later observation supersedes the earlier entry for that target.
+- **Chief of Staff acceptance.** Read all note pages, match every required
+  target against its latest proof, then inspect the linked evidence for the
+  named build and observed result before closing. A report from Daniel can
+  satisfy a named target when it records the behavior he actually saw.
+  General product feedback, fixtures, and attempts without an observation
+  leave the corresponding target open.
+
 - **Verify.** A managed macOS route may set `verify` to a shell command, for
   example `"verify": "~/.bun/bin/bun run test"`. After `tracker done`, the run
   waits in `verifying` while the command runs in that run's worktree under

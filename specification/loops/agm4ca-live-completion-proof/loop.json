@@ -1,0 +1,76 @@
+{
+	"name": "agm4ca-live-completion-proof",
+	"goal": "Reject Tracker completion before any journal change when a site named for live verification has no per-site observation; require Chief of Staff to review the observations.",
+	"createdAt": "2026-12-03T17:32:56.027Z",
+	"updatedAt": "2026-12-03T17:47:37.473Z",
+	"template": "regression-prevention",
+	"templateLineage": ["regression-prevention"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the regression, prior working behavior, root cause, and evidence.",
+			"status": "complete",
+			"completedAt": "2026-12-03T17:34:22.504Z",
+			"evidence": "0y6dcr title and CoS 15:02 note required live observations. The delivered build had a diagnostic empty-captions YouTube run and no live Netflix player run. CoS 15:33 accepted general feedback; Daniel subsequently scoped Prime out of the retro."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the regression; name the coverage gap and reusable test or shared guard change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T17:34:24.568Z",
+			"evidence": "The existing tracker-completion-rejection runtime scenario began with a directly journaled done status. It never tried the public done or status update routes with an appended live requirement and missing evidence."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T17:36:20.439Z",
+			"evidence": "Committed d22ca7c459 fixture returned HTTP 200 where HTTP 409 is required; immutable red proof recorded."
+		},
+		{
+			"id": "propose",
+			"title": "Propose a root-cause repair and an automated guard for the identified failure.",
+			"status": "complete",
+			"completedAt": "2026-12-03T17:36:21.678Z",
+			"evidence": "Guard the pending transition to done in the shared item planner and supply persisted notes from local API and phone writers. Chief of Staff checks actual artifacts and named behavior before closing."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the repair and wire the prevention test or guard into normal project verification.",
+			"status": "complete",
+			"completedAt": "2026-12-03T17:37:40.515Z",
+			"evidence": "Shared item planner checks persisted live requirements and latest evidence before a done status can be committed. Local and phone writers read the journal and the launch brief specifies the CoS check."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T17:45:23.159Z",
+			"evidence": "Exact immutable green 3f39c7acdd passed the same Tracker completion scenario and test command as the d22ca7c459 red record."
+		},
+		{
+			"id": "guard",
+			"title": "In an isolated fixture or temporary workspace, prove reintroducing the original failure makes the guard fail; restore and prove it passes.",
+			"status": "complete",
+			"completedAt": "2026-12-03T17:45:26.972Z",
+			"evidence": "On an isolated 3f39c7acdd worktree, replaced only the planner with the pre-guard version. The completion fixture regressed to HTTP 200 instead of 409. Verified fixed head passes the same scenario and removed the temporary worktree."
+		},
+		{
+			"id": "verify",
+			"title": "Repeat until the guard and relevant project checks pass; verify affected UI flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending while proof fails.",
+			"status": "complete",
+			"completedAt": "2026-12-03T17:47:37.473Z",
+			"evidence": "Exact source 3f39c7acdd passed 35 focused Tracker runtime, API, phone, planner, brief and CLI tests, plus scoped TypeScript, ESLint, Prettier and git diff checks. No frontend or screenshots changed. Tracker landing runs the independent exact shared check on harbor-mbp-2."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
