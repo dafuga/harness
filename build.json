@@ -4233,7 +4233,16 @@
         "task": "build-g39g3g2xsg-hub-confirm-answer-dialog-decision-summary",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-g39g3g2xsg-hub-confirm-answer-dialog-decision-summary for hub.component.planning-collaboration-hub-confirm-answer-dialog-decision-summary at 736448d743bf990e6f1e48541ccf81b4af798e22",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03771205554999955
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-confirm-answer-dialog-decision-summary",
         "registered": "736448d743bf990e6f1e48541ccf81b4af798e22",
         "scaffold": "atomic"
