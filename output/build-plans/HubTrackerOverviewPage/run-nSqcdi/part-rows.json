@@ -1,0 +1,6493 @@
+{
+	"parts": [
+		{
+			"part": "HubTrackerOverviewPage",
+			"rows": [
+				{
+					"id": "e53",
+					"box": {
+						"x": 252,
+						"y": 23,
+						"width": 100,
+						"height": 26
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 22,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 22,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 1257,
+						"y": 17,
+						"width": 151,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "New project",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						],
+						"style": {
+							"width": 151,
+							"height": 38,
+							"background": "rgb(243,195,59)",
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 1257,
+						"y": 17,
+						"width": 151,
+						"height": 38
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "New project",
+					"look": {
+						"border": "none",
+						"fill": {
+							"hue": 44
+						},
+						"shape": {
+							"width": 151,
+							"height": 38
+						},
+						"paint": [
+							"--hx-color-primary-fill"
+						]
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 256,
+						"y": 80,
+						"width": 47,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "All",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 47,
+							"height": 30,
+							"background": "rgb(228,232,237)",
+							"radius": 7,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 256,
+						"y": 80,
+						"width": 47,
+						"height": 30
+					},
+					"kind": "control",
+					"role": "tab",
+					"value": "All",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 47,
+							"height": 30
+						}
+					}
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 304,
+						"y": 80,
+						"width": 70,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 304,
+						"y": 80,
+						"width": 70,
+						"height": 30
+					},
+					"kind": "control",
+					"role": "tab",
+					"value": "Active",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e63",
+					"box": {
+						"x": 269,
+						"y": 151,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "H",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(251,235,188)",
+							"radius": 10,
+							"colour": "rgb(107,74,0)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 269,
+						"y": 201,
+						"width": 185,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Harness",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 269,
+						"y": 225,
+						"width": 185,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e69",
+					"box": {
+						"x": 503,
+						"y": 151,
+						"width": 37,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "F",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(251,235,188)",
+							"radius": 10,
+							"colour": "rgb(107,74,0)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 503,
+						"y": 201,
+						"width": 185,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Fluora",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e72",
+					"box": {
+						"x": 503,
+						"y": 225,
+						"width": 185,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 737,
+						"y": 151,
+						"width": 37,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "B",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(251,235,188)",
+							"radius": 10,
+							"colour": "rgb(107,74,0)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 737,
+						"y": 201,
+						"width": 186,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "BuildFlexity",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 737,
+						"y": 225,
+						"width": 186,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 972,
+						"y": 151,
+						"width": 37,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "E",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"radius": 10,
+							"colour": "rgb(86,96,106)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e83",
+					"box": {
+						"x": 972,
+						"y": 201,
+						"width": 185,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Elan",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e85",
+					"box": {
+						"x": 1206,
+						"y": 151,
+						"width": 37,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "N",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(251,235,188)",
+							"radius": 10,
+							"colour": "rgb(107,74,0)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 1206,
+						"y": 201,
+						"width": 185,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Nudge",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 1206,
+						"y": 225,
+						"width": 185,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 269,
+						"y": 385,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "H",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"radius": 10,
+							"colour": "rgb(86,96,106)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 269,
+						"y": 435,
+						"width": 185,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Harbor",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e95",
+					"box": {
+						"x": 503,
+						"y": 385,
+						"width": 37,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "S",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"radius": 10,
+							"colour": "rgb(86,96,106)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 503,
+						"y": 435,
+						"width": 185,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Stepwise",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e99",
+					"box": {
+						"x": 737,
+						"y": 385,
+						"width": 37,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "N",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"radius": 10,
+							"colour": "rgb(86,96,106)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 737,
+						"y": 435,
+						"width": 186,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Novaylo",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e103",
+					"box": {
+						"x": 972,
+						"y": 385,
+						"width": 37,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "E",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"radius": 10,
+							"colour": "rgb(86,96,106)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e105",
+					"box": {
+						"x": 972,
+						"y": 435,
+						"width": 185,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Entrywise",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e107",
+					"box": {
+						"x": 1206,
+						"y": 385,
+						"width": 37,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "R",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"radius": 10,
+							"colour": "rgb(86,96,106)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e109",
+					"box": {
+						"x": 1206,
+						"y": 435,
+						"width": 185,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "RNG",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e6",
+					"box": {
+						"x": 52,
+						"y": 19,
+						"width": 108,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Harness Hub",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e11",
+					"box": {
+						"x": 55,
+						"y": 70,
+						"width": 42,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Home",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 55,
+						"y": 118,
+						"width": 38,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Tasks",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e18",
+					"box": {
+						"x": 175,
+						"y": 118,
+						"width": 20,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "3",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-error-fill"
+						],
+						"style": {
+							"width": 20,
+							"height": 20,
+							"background": "rgb(217,55,63)",
+							"radius": "pill",
+							"padding": [
+								0,
+								6,
+								0,
+								6
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e23",
+					"box": {
+						"x": 55,
+						"y": 166,
+						"width": 75,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Reminders",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e24",
+					"box": {
+						"x": 175,
+						"y": 166,
+						"width": 20,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "2",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						],
+						"style": {
+							"width": 20,
+							"height": 20,
+							"background": "rgb(243,195,59)",
+							"radius": "pill",
+							"padding": [
+								0,
+								6,
+								0,
+								6
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e29",
+					"box": {
+						"x": 55,
+						"y": 214,
+						"width": 49,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e33",
+					"box": {
+						"x": 12,
+						"y": 254,
+						"width": 195,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 195,
+							"height": 37,
+							"background": "rgb(228,232,237)",
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								13
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e38",
+					"box": {
+						"x": 55,
+						"y": 310,
+						"width": 74,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Scheduled",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e43",
+					"box": {
+						"x": 55,
+						"y": 358,
+						"width": 38,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Plans",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e50",
+					"box": {
+						"x": 55,
+						"y": 551,
+						"width": 58,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Settings",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				}
+			],
+			"inside": [
+				{
+					"layout": "Sidebar",
+					"slot": "page-content"
+				}
+			],
+			"icons": [
+				{
+					"id": "e55",
+					"box": {
+						"x": 1273,
+						"y": 28,
+						"width": 17,
+						"height": 16
+					},
+					"points": [
+						47,
+						0,
+						47,
+						11,
+						47,
+						22,
+						47,
+						33,
+						47,
+						44,
+						47,
+						56,
+						47,
+						67,
+						47,
+						78,
+						47,
+						89,
+						47,
+						100,
+						0,
+						53,
+						11,
+						53,
+						22,
+						53,
+						33,
+						53,
+						44,
+						53,
+						56,
+						53,
+						67,
+						53,
+						78,
+						53,
+						89,
+						53,
+						100,
+						53
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg>",
+					"by": "New project New project"
+				},
+				{
+					"id": "e4",
+					"box": {
+						"x": 24,
+						"y": 23,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						29,
+						0,
+						35,
+						0,
+						41,
+						0,
+						47,
+						0,
+						54,
+						0,
+						60,
+						0,
+						66,
+						0,
+						73,
+						0,
+						79,
+						1,
+						85,
+						3,
+						90,
+						7,
+						95,
+						12,
+						98,
+						18,
+						100,
+						24,
+						100,
+						30,
+						100,
+						36,
+						100,
+						43,
+						100,
+						49,
+						100,
+						55,
+						100,
+						62,
+						100,
+						68,
+						100,
+						74,
+						99,
+						80,
+						96,
+						86,
+						92,
+						91,
+						86,
+						96,
+						81,
+						99,
+						74,
+						100,
+						68,
+						100,
+						62,
+						100,
+						56,
+						100,
+						49,
+						100,
+						43,
+						100,
+						37,
+						100,
+						30,
+						100,
+						24,
+						100,
+						18,
+						98,
+						12,
+						95,
+						7,
+						91,
+						3,
+						85,
+						1,
+						79,
+						0,
+						73,
+						0,
+						67,
+						0,
+						60,
+						0,
+						54,
+						0,
+						48,
+						0,
+						42,
+						0,
+						35,
+						0,
+						29,
+						1,
+						23,
+						3,
+						17,
+						6,
+						11,
+						11,
+						6,
+						16,
+						3,
+						23,
+						1,
+						29,
+						0
+					],
+					"mark": "<svg viewBox=\"0 0 14 14\"><rect width=\"14\" height=\"14\" rx=\"4\"/></svg>",
+					"by": "Harness Hub"
+				},
+				{
+					"id": "e9",
+					"box": {
+						"x": 25,
+						"y": 72,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						2,
+						39,
+						8,
+						34,
+						15,
+						28,
+						22,
+						22,
+						28,
+						17,
+						35,
+						11,
+						42,
+						6,
+						48,
+						0,
+						55,
+						3,
+						62,
+						8,
+						68,
+						14,
+						75,
+						20,
+						82,
+						25,
+						89,
+						31,
+						95,
+						36,
+						98,
+						44,
+						98,
+						52,
+						98,
+						61,
+						98,
+						70,
+						98,
+						79,
+						98,
+						87,
+						98,
+						96,
+						91,
+						100,
+						82,
+						100,
+						74,
+						100,
+						65,
+						100,
+						63,
+						93,
+						63,
+						84,
+						63,
+						75,
+						63,
+						67,
+						57,
+						64,
+						49,
+						64,
+						40,
+						64,
+						37,
+						69,
+						37,
+						78,
+						37,
+						87,
+						37,
+						96,
+						32,
+						99,
+						23,
+						99,
+						14,
+						99,
+						5,
+						99,
+						2,
+						92,
+						2,
+						83,
+						2,
+						74,
+						2,
+						65,
+						2,
+						57,
+						2,
+						48,
+						2,
+						39
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z\"/></svg>",
+					"by": "Home"
+				},
+				{
+					"id": "e13",
+					"box": {
+						"x": 25,
+						"y": 120,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						5,
+						5,
+						14,
+						5,
+						23,
+						5,
+						27,
+						13,
+						27,
+						22,
+						27,
+						31,
+						27,
+						40,
+						27,
+						49,
+						27,
+						57,
+						27,
+						66,
+						27,
+						75,
+						27,
+						84,
+						26,
+						93,
+						17,
+						95,
+						8,
+						95,
+						0,
+						92,
+						0,
+						83,
+						0,
+						74,
+						0,
+						65,
+						0,
+						56,
+						0,
+						47,
+						0,
+						38,
+						0,
+						29,
+						0,
+						20,
+						0,
+						11,
+						5,
+						5,
+						42,
+						5,
+						51,
+						5,
+						60,
+						5,
+						64,
+						13,
+						64,
+						21,
+						64,
+						30,
+						64,
+						39,
+						64,
+						48,
+						64,
+						57,
+						58,
+						64,
+						49,
+						64,
+						40,
+						63,
+						36,
+						56,
+						36,
+						47,
+						36,
+						38,
+						36,
+						29,
+						36,
+						20,
+						36,
+						11,
+						42,
+						5,
+						78,
+						5,
+						87,
+						5,
+						96,
+						5,
+						100,
+						13,
+						100,
+						22,
+						100,
+						30,
+						100,
+						39,
+						100,
+						48,
+						100,
+						57,
+						100,
+						66,
+						99,
+						75,
+						90,
+						77,
+						81,
+						77,
+						73,
+						74,
+						73,
+						65,
+						73,
+						56,
+						73,
+						47,
+						73,
+						38,
+						73,
+						29,
+						73,
+						20,
+						73,
+						11,
+						78,
+						5
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3\" width=\"3\" height=\"10\" rx=\".6\"/><rect x=\"6.5\" y=\"3\" width=\"3\" height=\"6.5\" rx=\".6\"/><rect x=\"10.5\" y=\"3\" width=\"3\" height=\"8\" rx=\".6\"/></svg>",
+					"by": "Tasks 3"
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 25,
+						"y": 168,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						15,
+						68,
+						15,
+						59,
+						15,
+						50,
+						15,
+						41,
+						15,
+						32,
+						17,
+						23,
+						22,
+						15,
+						28,
+						9,
+						35,
+						4,
+						44,
+						1,
+						53,
+						0,
+						62,
+						1,
+						70,
+						5,
+						77,
+						11,
+						83,
+						18,
+						86,
+						26,
+						88,
+						35,
+						88,
+						44,
+						88,
+						53,
+						88,
+						62,
+						90,
+						70,
+						95,
+						78,
+						95,
+						82,
+						86,
+						82,
+						77,
+						82,
+						68,
+						82,
+						59,
+						82,
+						50,
+						82,
+						41,
+						82,
+						32,
+						82,
+						23,
+						82,
+						14,
+						82,
+						5,
+						82,
+						9,
+						75,
+						15,
+						68,
+						38,
+						100,
+						47,
+						100,
+						56,
+						100,
+						65,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 10.5V7a4 4 0 0 1 8 0v3.5l1.2 1.5H2.8z\"/><path d=\"M6.5 14h3\"/></svg>",
+					"by": "Reminders 2"
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 25,
+						"y": 216,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						27,
+						27,
+						35,
+						27,
+						42,
+						27,
+						50,
+						27,
+						58,
+						27,
+						66,
+						27,
+						74,
+						27,
+						82,
+						30,
+						87,
+						37,
+						88,
+						45,
+						88,
+						52,
+						88,
+						60,
+						88,
+						68,
+						88,
+						76,
+						85,
+						84,
+						77,
+						88,
+						69,
+						89,
+						61,
+						89,
+						54,
+						89,
+						46,
+						89,
+						38,
+						89,
+						30,
+						89,
+						22,
+						88,
+						15,
+						83,
+						12,
+						75,
+						12,
+						68,
+						12,
+						60,
+						12,
+						52,
+						12,
+						44,
+						13,
+						36,
+						19,
+						30,
+						27,
+						27,
+						50,
+						27,
+						50,
+						19,
+						50,
+						11,
+						0,
+						61,
+						100,
+						58,
+						65,
+						58
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"3\" y=\"5\" width=\"10\" height=\"8\" rx=\"2\"/><path d=\"M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01\"/></svg>",
+					"by": "Agents"
+				},
+				{
+					"id": "e31",
+					"box": {
+						"x": 25,
+						"y": 264,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						15,
+						4,
+						7,
+						13,
+						5,
+						22,
+						5,
+						31,
+						5,
+						38,
+						11,
+						44,
+						18,
+						53,
+						19,
+						62,
+						19,
+						71,
+						19,
+						80,
+						19,
+						89,
+						19,
+						97,
+						22,
+						100,
+						30,
+						100,
+						39,
+						100,
+						48,
+						100,
+						57,
+						100,
+						67,
+						100,
+						76,
+						100,
+						85,
+						96,
+						93,
+						88,
+						95,
+						79,
+						95,
+						69,
+						95,
+						60,
+						95,
+						51,
+						95,
+						42,
+						95,
+						33,
+						95,
+						24,
+						95,
+						15,
+						95,
+						6,
+						94,
+						0,
+						87,
+						0,
+						78,
+						0,
+						69,
+						0,
+						60,
+						0,
+						51,
+						0,
+						42,
+						0,
+						33,
+						0,
+						24,
+						0,
+						15
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 4.2a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v6.3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z\"/></svg>",
+					"by": "Projects"
+				},
+				{
+					"id": "e35",
+					"box": {
+						"x": 25,
+						"y": 312,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						14,
+						7,
+						23,
+						7,
+						32,
+						7,
+						41,
+						7,
+						50,
+						7,
+						60,
+						7,
+						69,
+						7,
+						78,
+						7,
+						87,
+						7,
+						96,
+						11,
+						100,
+						21,
+						100,
+						30,
+						100,
+						39,
+						100,
+						48,
+						100,
+						57,
+						100,
+						67,
+						100,
+						76,
+						100,
+						85,
+						96,
+						94,
+						86,
+						98,
+						77,
+						98,
+						68,
+						98,
+						59,
+						98,
+						50,
+						98,
+						40,
+						98,
+						31,
+						98,
+						22,
+						98,
+						13,
+						98,
+						4,
+						93,
+						0,
+						84,
+						0,
+						75,
+						0,
+						66,
+						0,
+						56,
+						0,
+						47,
+						0,
+						38,
+						0,
+						29,
+						0,
+						20,
+						4,
+						10,
+						14,
+						7,
+						0,
+						39,
+						9,
+						39,
+						18,
+						39,
+						27,
+						39,
+						36,
+						39,
+						45,
+						39,
+						55,
+						39,
+						64,
+						39,
+						73,
+						39,
+						82,
+						39,
+						91,
+						39,
+						100,
+						39,
+						27,
+						2,
+						27,
+						11,
+						27,
+						20,
+						73,
+						2,
+						73,
+						11,
+						73,
+						20
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><path d=\"M2.5 7h11M5.5 2v3M10.5 2v3\"/></svg>",
+					"by": "Scheduled"
+				},
+				{
+					"id": "e40",
+					"box": {
+						"x": 25,
+						"y": 360,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						11,
+						0,
+						20,
+						0,
+						30,
+						0,
+						39,
+						0,
+						48,
+						0,
+						57,
+						0,
+						64,
+						5,
+						70,
+						12,
+						77,
+						18,
+						83,
+						25,
+						89,
+						31,
+						89,
+						40,
+						89,
+						50,
+						89,
+						59,
+						89,
+						68,
+						89,
+						77,
+						89,
+						86,
+						89,
+						95,
+						84,
+						100,
+						75,
+						100,
+						66,
+						100,
+						57,
+						100,
+						48,
+						100,
+						39,
+						100,
+						30,
+						100,
+						21,
+						100,
+						12,
+						100,
+						11,
+						91,
+						11,
+						82,
+						11,
+						73,
+						11,
+						64,
+						11,
+						55,
+						11,
+						46,
+						11,
+						36,
+						11,
+						27,
+						11,
+						18,
+						11,
+						9,
+						11,
+						0,
+						34,
+						55,
+						43,
+						55,
+						52,
+						55,
+						61,
+						55,
+						39,
+						77,
+						48,
+						77,
+						57,
+						77,
+						66,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 2.5h5.2L12.5 5.8v7.7H4z\"/><path d=\"M6.5 8.5h3.5M6.5 11h3.5\"/></svg>",
+					"by": "Plans"
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 25,
+						"y": 553,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						23,
+						9,
+						23,
+						18,
+						23,
+						27,
+						23,
+						36,
+						23,
+						45,
+						23,
+						55,
+						23,
+						64,
+						23,
+						73,
+						23,
+						82,
+						23,
+						91,
+						23,
+						100,
+						23,
+						9,
+						77,
+						18,
+						77,
+						27,
+						77,
+						36,
+						77,
+						45,
+						77,
+						55,
+						77,
+						64,
+						77,
+						73,
+						77,
+						82,
+						77,
+						91,
+						77,
+						100,
+						77,
+						46,
+						23,
+						43,
+						32,
+						34,
+						37,
+						25,
+						35,
+						18,
+						27,
+						18,
+						18,
+						25,
+						10,
+						34,
+						8,
+						43,
+						13,
+						46,
+						23,
+						87,
+						77,
+						84,
+						87,
+						75,
+						92,
+						66,
+						90,
+						59,
+						82,
+						59,
+						73,
+						66,
+						65,
+						75,
+						63,
+						84,
+						68,
+						87,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 5h11M2.5 11h11\"/><circle cx=\"6\" cy=\"5\" r=\"1.6\"/><circle cx=\"10.5\" cy=\"11\" r=\"1.6\"/></svg>",
+					"by": "Settings"
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e58",
+					"box": {
+						"x": 252,
+						"y": 76,
+						"width": 126,
+						"height": 38
+					},
+					"rows": [
+						"e59",
+						"e60"
+					]
+				},
+				{
+					"id": "e62",
+					"box": {
+						"x": 252,
+						"y": 134,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e63",
+						"e65",
+						"e66"
+					]
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 486,
+						"y": 134,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e69",
+						"e71",
+						"e72"
+					]
+				},
+				{
+					"id": "e74",
+					"box": {
+						"x": 720,
+						"y": 134,
+						"width": 220,
+						"height": 219
+					},
+					"rows": [
+						"e75",
+						"e77",
+						"e78"
+					]
+				},
+				{
+					"id": "e80",
+					"box": {
+						"x": 955,
+						"y": 134,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e81",
+						"e83"
+					]
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 1189,
+						"y": 134,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e85",
+						"e87",
+						"e88"
+					]
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 252,
+						"y": 368,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e91",
+						"e93"
+					]
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 486,
+						"y": 368,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e95",
+						"e97"
+					]
+				},
+				{
+					"id": "e98",
+					"box": {
+						"x": 720,
+						"y": 368,
+						"width": 220,
+						"height": 219
+					},
+					"rows": [
+						"e99",
+						"e101"
+					]
+				},
+				{
+					"id": "e102",
+					"box": {
+						"x": 955,
+						"y": 368,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e103",
+						"e105"
+					]
+				},
+				{
+					"id": "e106",
+					"box": {
+						"x": 1189,
+						"y": 368,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e107",
+						"e109"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,231,180)",
+					"token": "--hx-color-primary-tint",
+					"replacement": "rgb(251,235,188)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(107,74,0)",
+					"token": "--hx-color-primary-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(217,55,63)",
+					"token": "--hx-color-error-fill"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				}
+			],
+			"region": {
+				"x": 0,
+				"y": 0,
+				"width": 1440,
+				"height": 600
+			},
+			"picture": "artboard-0.png",
+			"phone": {
+				"width": 390,
+				"height": 760,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Projects",
+						"box": {
+							"x": 16,
+							"y": 26,
+							"width": 120,
+							"height": 30
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "New project",
+						"box": {
+							"x": 255,
+							"y": 33,
+							"width": 102,
+							"height": 18
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "All",
+						"box": {
+							"x": 96,
+							"y": 98,
+							"width": 22,
+							"height": 18
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "text",
+						"value": "Active",
+						"box": {
+							"x": 257,
+							"y": 98,
+							"width": 52,
+							"height": 18
+						},
+						"times": 5
+					},
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "H",
+						"box": {
+							"x": 39,
+							"y": 170,
+							"width": 12,
+							"height": 18
+						},
+						"times": 2
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Harness",
+						"box": {
+							"x": 29,
+							"y": 203,
+							"width": 69,
+							"height": 18
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "F",
+						"box": {
+							"x": 225,
+							"y": 170,
+							"width": 10,
+							"height": 18
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Fluora",
+						"box": {
+							"x": 214,
+							"y": 203,
+							"width": 54,
+							"height": 18
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "B",
+						"box": {
+							"x": 39,
+							"y": 355,
+							"width": 12,
+							"height": 18
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "BuildFlexity",
+						"box": {
+							"x": 29,
+							"y": 388,
+							"width": 100,
+							"height": 18
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "E",
+						"box": {
+							"x": 225,
+							"y": 355,
+							"width": 10,
+							"height": 18
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Elan",
+						"box": {
+							"x": 214,
+							"y": 388,
+							"width": 36,
+							"height": 18
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "N",
+						"box": {
+							"x": 39,
+							"y": 540,
+							"width": 12,
+							"height": 18
+						},
+						"times": 2
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Nudge",
+						"box": {
+							"x": 29,
+							"y": 573,
+							"width": 55,
+							"height": 18
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Harbor",
+						"box": {
+							"x": 214,
+							"y": 573,
+							"width": 59,
+							"height": 18
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "S",
+						"box": {
+							"x": 40,
+							"y": 725,
+							"width": 10,
+							"height": 18
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Stepwise",
+						"box": {
+							"x": 29,
+							"y": 758,
+							"width": 77,
+							"height": 2
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Novaylo",
+						"box": {
+							"x": 214,
+							"y": 758,
+							"width": 68,
+							"height": 2
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "control",
+						"role": "button",
+						"value": "New project",
+						"box": {
+							"x": 214,
+							"y": 20,
+							"width": 160,
+							"height": 44
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "control",
+						"role": "tablist",
+						"value": "All Active",
+						"box": {
+							"x": 16,
+							"y": 80,
+							"width": 358,
+							"height": 54
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "control",
+						"role": "tab",
+						"value": "All",
+						"box": {
+							"x": 21,
+							"y": 85,
+							"width": 172,
+							"height": 44
+						}
+					},
+					{
+						"id": "p4",
+						"kind": "control",
+						"role": "tab",
+						"value": "Active",
+						"box": {
+							"x": 197,
+							"y": 85,
+							"width": 172,
+							"height": 44
+						}
+					}
+				],
+				"absent": [
+					"e105",
+					"e109",
+					"e6",
+					"e11",
+					"e17",
+					"e18",
+					"e23",
+					"e24",
+					"e29",
+					"e38",
+					"e43",
+					"e50"
+				],
+				"icons": [
+					{
+						"id": "pi1",
+						"box": {
+							"x": 231,
+							"y": 34,
+							"width": 16,
+							"height": 16
+						},
+						"points": [
+							45,
+							0,
+							45,
+							10,
+							45,
+							20,
+							45,
+							30,
+							45,
+							40,
+							45,
+							50,
+							45,
+							60,
+							45,
+							70,
+							45,
+							80,
+							45,
+							90,
+							45,
+							100,
+							5,
+							50,
+							15,
+							50,
+							25,
+							50,
+							35,
+							50,
+							45,
+							50,
+							55,
+							50,
+							65,
+							50,
+							75,
+							50,
+							85,
+							50,
+							95,
+							50
+						],
+						"mark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>",
+						"by": "New project"
+					}
+				],
+				"shares": [
+					{
+						"part": "Projects page header",
+						"rows": [
+							"p1",
+							"p2"
+						]
+					},
+					{
+						"part": "Project tabs",
+						"rows": [
+							"p3",
+							"p26"
+						]
+					},
+					{
+						"part": "Project card grid",
+						"rows": [
+							"p5",
+							"p6",
+							"p8",
+							"p9",
+							"p11",
+							"p12",
+							"p14",
+							"p15",
+							"p16",
+							"p17",
+							"p20",
+							"p21",
+							"p22",
+							"p24"
+						]
+					}
+				]
+			}
+		},
+		{
+			"part": "Projects page header",
+			"box": {
+				"x": 220,
+				"y": 0,
+				"width": 1220,
+				"height": 72
+			},
+			"rows": [
+				{
+					"id": "e53",
+					"box": {
+						"x": 252,
+						"y": 23,
+						"width": 100,
+						"height": 26
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 22,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 22,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 1257,
+						"y": 17,
+						"width": 151,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "New project",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						],
+						"style": {
+							"width": 151,
+							"height": 38,
+							"background": "rgb(243,195,59)",
+							"radius": 8,
+							"padding": [
+								0,
+								16,
+								0,
+								16
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 1257,
+						"y": 17,
+						"width": 151,
+						"height": 38
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "New project",
+					"look": {
+						"border": "none",
+						"fill": {
+							"hue": 44
+						},
+						"shape": {
+							"width": 151,
+							"height": 38
+						},
+						"paint": [
+							"--hx-color-primary-fill"
+						]
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e55",
+					"box": {
+						"x": 1273,
+						"y": 28,
+						"width": 17,
+						"height": 16
+					},
+					"points": [
+						47,
+						0,
+						47,
+						11,
+						47,
+						22,
+						47,
+						33,
+						47,
+						44,
+						47,
+						56,
+						47,
+						67,
+						47,
+						78,
+						47,
+						89,
+						47,
+						100,
+						0,
+						53,
+						11,
+						53,
+						22,
+						53,
+						33,
+						53,
+						44,
+						53,
+						56,
+						53,
+						67,
+						53,
+						78,
+						53,
+						89,
+						53,
+						100,
+						53
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg>",
+					"by": "New project New project"
+				}
+			],
+			"paints": [
+				{
+					"id": "e54",
+					"hue": 44,
+					"colour": "rgb(243,195,59)",
+					"box": {
+						"x": 1257,
+						"y": 17,
+						"width": 151,
+						"height": 38
+					}
+				}
+			],
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				}
+			],
+			"picture": "main-0.png",
+			"phone": {
+				"width": 390,
+				"height": 760,
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "text",
+						"value": "Projects",
+						"box": {
+							"x": 16,
+							"y": 26,
+							"width": 120,
+							"height": 30
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "text",
+						"value": "New project",
+						"box": {
+							"x": 255,
+							"y": 33,
+							"width": 102,
+							"height": 18
+						}
+					},
+					{
+						"id": "p2",
+						"kind": "control",
+						"role": "button",
+						"value": "New project",
+						"box": {
+							"x": 214,
+							"y": 20,
+							"width": 160,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Project tabs",
+			"box": {
+				"x": 252,
+				"y": 76,
+				"width": 126,
+				"height": 38
+			},
+			"rows": [
+				{
+					"id": "e59",
+					"box": {
+						"x": 256,
+						"y": 80,
+						"width": 47,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "All",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 47,
+							"height": 30,
+							"background": "rgb(228,232,237)",
+							"radius": 7,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 256,
+						"y": 80,
+						"width": 47,
+						"height": 30
+					},
+					"kind": "control",
+					"role": "tab",
+					"value": "All",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 47,
+							"height": 30
+						}
+					}
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 304,
+						"y": 80,
+						"width": 70,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 304,
+						"y": 80,
+						"width": 70,
+						"height": 30
+					},
+					"kind": "control",
+					"role": "tab",
+					"value": "Active",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e58",
+					"box": {
+						"x": 252,
+						"y": 76,
+						"width": 126,
+						"height": 38
+					},
+					"rows": [
+						"e59",
+						"e60"
+					]
+				}
+			],
+			"style": {
+				"id": "e58",
+				"width": 125,
+				"height": 38,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10,
+				"padding": [
+					3,
+					3,
+					3,
+					3
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "main-1.png",
+			"phone": {
+				"width": 390,
+				"height": 760,
+				"rows": [
+					{
+						"id": "p3",
+						"kind": "text",
+						"value": "All",
+						"box": {
+							"x": 96,
+							"y": 98,
+							"width": 22,
+							"height": 18
+						}
+					},
+					{
+						"id": "p26",
+						"kind": "control",
+						"role": "tablist",
+						"value": "All Active",
+						"box": {
+							"x": 16,
+							"y": 80,
+							"width": 358,
+							"height": 54
+						}
+					},
+					{
+						"id": "p3",
+						"kind": "control",
+						"role": "tab",
+						"value": "All",
+						"box": {
+							"x": 21,
+							"y": 85,
+							"width": 172,
+							"height": 44
+						}
+					}
+				],
+				"absent": []
+			}
+		},
+		{
+			"part": "Project card grid",
+			"box": {
+				"x": 220,
+				"y": 114,
+				"width": 1220,
+				"height": 473
+			},
+			"rows": [
+				{
+					"id": "e63",
+					"box": {
+						"x": 269,
+						"y": 151,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "H",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(251,235,188)",
+							"radius": 10,
+							"colour": "rgb(107,74,0)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 269,
+						"y": 201,
+						"width": 185,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Harness",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 269,
+						"y": 225,
+						"width": 185,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e69",
+					"box": {
+						"x": 503,
+						"y": 151,
+						"width": 37,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "F",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(251,235,188)",
+							"radius": 10,
+							"colour": "rgb(107,74,0)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 503,
+						"y": 201,
+						"width": 185,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Fluora",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e72",
+					"box": {
+						"x": 503,
+						"y": 225,
+						"width": 185,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e75",
+					"box": {
+						"x": 737,
+						"y": 151,
+						"width": 37,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "B",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(251,235,188)",
+							"radius": 10,
+							"colour": "rgb(107,74,0)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e77",
+					"box": {
+						"x": 737,
+						"y": 201,
+						"width": 186,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "BuildFlexity",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e78",
+					"box": {
+						"x": 737,
+						"y": 225,
+						"width": 186,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e81",
+					"box": {
+						"x": 972,
+						"y": 151,
+						"width": 37,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "E",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"radius": 10,
+							"colour": "rgb(86,96,106)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e83",
+					"box": {
+						"x": 972,
+						"y": 201,
+						"width": 185,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Elan",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e85",
+					"box": {
+						"x": 1206,
+						"y": 151,
+						"width": 37,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "N",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(251,235,188)",
+							"radius": 10,
+							"colour": "rgb(107,74,0)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e87",
+					"box": {
+						"x": 1206,
+						"y": 201,
+						"width": 185,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Nudge",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e88",
+					"box": {
+						"x": 1206,
+						"y": 225,
+						"width": 185,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e91",
+					"box": {
+						"x": 269,
+						"y": 385,
+						"width": 36,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "H",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"radius": 10,
+							"colour": "rgb(86,96,106)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e93",
+					"box": {
+						"x": 269,
+						"y": 435,
+						"width": 185,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Harbor",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e95",
+					"box": {
+						"x": 503,
+						"y": 385,
+						"width": 37,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "S",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"radius": 10,
+							"colour": "rgb(86,96,106)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e97",
+					"box": {
+						"x": 503,
+						"y": 435,
+						"width": 185,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Stepwise",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e99",
+					"box": {
+						"x": 737,
+						"y": 385,
+						"width": 37,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "N",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"radius": 10,
+							"colour": "rgb(86,96,106)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e101",
+					"box": {
+						"x": 737,
+						"y": 435,
+						"width": 186,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Novaylo",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e103",
+					"box": {
+						"x": 972,
+						"y": 385,
+						"width": 37,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "E",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"radius": 10,
+							"colour": "rgb(86,96,106)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e105",
+					"box": {
+						"x": 972,
+						"y": 435,
+						"width": 185,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "Entrywise",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e107",
+					"box": {
+						"x": 1206,
+						"y": 385,
+						"width": 37,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "R",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(228,232,237)",
+							"radius": 10,
+							"colour": "rgb(86,96,106)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e109",
+					"box": {
+						"x": 1206,
+						"y": 435,
+						"width": 185,
+						"height": 19
+					},
+					"kind": "text",
+					"value": "RNG",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 15,
+							"fontWeight": 500
+						}
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e69",
+					"hue": 46,
+					"colour": "rgb(251,235,188)",
+					"box": {
+						"x": 503,
+						"y": 151,
+						"width": 37,
+						"height": 36
+					}
+				},
+				{
+					"id": "e73",
+					"hue": 157,
+					"colour": "rgb(31,160,110)",
+					"box": {
+						"x": 503,
+						"y": 228,
+						"width": 8,
+						"height": 8
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e62",
+					"box": {
+						"x": 252,
+						"y": 134,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e63",
+						"e65",
+						"e66"
+					]
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 486,
+						"y": 134,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e69",
+						"e71",
+						"e72"
+					]
+				},
+				{
+					"id": "e74",
+					"box": {
+						"x": 720,
+						"y": 134,
+						"width": 220,
+						"height": 219
+					},
+					"rows": [
+						"e75",
+						"e77",
+						"e78"
+					]
+				},
+				{
+					"id": "e80",
+					"box": {
+						"x": 955,
+						"y": 134,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e81",
+						"e83"
+					]
+				},
+				{
+					"id": "e84",
+					"box": {
+						"x": 1189,
+						"y": 134,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e85",
+						"e87",
+						"e88"
+					]
+				},
+				{
+					"id": "e90",
+					"box": {
+						"x": 252,
+						"y": 368,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e91",
+						"e93"
+					]
+				},
+				{
+					"id": "e94",
+					"box": {
+						"x": 486,
+						"y": 368,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e95",
+						"e97"
+					]
+				},
+				{
+					"id": "e98",
+					"box": {
+						"x": 720,
+						"y": 368,
+						"width": 220,
+						"height": 219
+					},
+					"rows": [
+						"e99",
+						"e101"
+					]
+				},
+				{
+					"id": "e102",
+					"box": {
+						"x": 955,
+						"y": 368,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e103",
+						"e105"
+					]
+				},
+				{
+					"id": "e106",
+					"box": {
+						"x": 1189,
+						"y": 368,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e107",
+						"e109"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(246,231,180)",
+					"token": "--hx-color-primary-tint",
+					"replacement": "rgb(251,235,188)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(107,74,0)",
+					"token": "--hx-color-primary-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(90,102,116)",
+					"token": "--hx-color-text-muted",
+					"replacement": "rgb(86,96,106)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(31,160,110)",
+					"design": "--hx-color-success",
+					"nearest": {
+						"token": "--hx-color-chip-run-text",
+						"colour": "rgb(12,102,69)"
+					}
+				}
+			],
+			"picture": "main-2.png",
+			"phone": {
+				"width": 390,
+				"height": 760,
+				"rows": [
+					{
+						"id": "p5",
+						"kind": "text",
+						"value": "H",
+						"box": {
+							"x": 39,
+							"y": 170,
+							"width": 12,
+							"height": 18
+						},
+						"times": 2
+					},
+					{
+						"id": "p6",
+						"kind": "text",
+						"value": "Harness",
+						"box": {
+							"x": 29,
+							"y": 203,
+							"width": 69,
+							"height": 18
+						}
+					},
+					{
+						"id": "p8",
+						"kind": "text",
+						"value": "F",
+						"box": {
+							"x": 225,
+							"y": 170,
+							"width": 10,
+							"height": 18
+						}
+					},
+					{
+						"id": "p9",
+						"kind": "text",
+						"value": "Fluora",
+						"box": {
+							"x": 214,
+							"y": 203,
+							"width": 54,
+							"height": 18
+						}
+					},
+					{
+						"id": "p11",
+						"kind": "text",
+						"value": "B",
+						"box": {
+							"x": 39,
+							"y": 355,
+							"width": 12,
+							"height": 18
+						}
+					},
+					{
+						"id": "p12",
+						"kind": "text",
+						"value": "BuildFlexity",
+						"box": {
+							"x": 29,
+							"y": 388,
+							"width": 100,
+							"height": 18
+						}
+					},
+					{
+						"id": "p14",
+						"kind": "text",
+						"value": "E",
+						"box": {
+							"x": 225,
+							"y": 355,
+							"width": 10,
+							"height": 18
+						}
+					},
+					{
+						"id": "p15",
+						"kind": "text",
+						"value": "Elan",
+						"box": {
+							"x": 214,
+							"y": 388,
+							"width": 36,
+							"height": 18
+						}
+					},
+					{
+						"id": "p16",
+						"kind": "text",
+						"value": "N",
+						"box": {
+							"x": 39,
+							"y": 540,
+							"width": 12,
+							"height": 18
+						},
+						"times": 2
+					},
+					{
+						"id": "p17",
+						"kind": "text",
+						"value": "Nudge",
+						"box": {
+							"x": 29,
+							"y": 573,
+							"width": 55,
+							"height": 18
+						}
+					},
+					{
+						"id": "p20",
+						"kind": "text",
+						"value": "Harbor",
+						"box": {
+							"x": 214,
+							"y": 573,
+							"width": 59,
+							"height": 18
+						}
+					},
+					{
+						"id": "p21",
+						"kind": "text",
+						"value": "S",
+						"box": {
+							"x": 40,
+							"y": 725,
+							"width": 10,
+							"height": 18
+						}
+					},
+					{
+						"id": "p22",
+						"kind": "text",
+						"value": "Stepwise",
+						"box": {
+							"x": 29,
+							"y": 758,
+							"width": 77,
+							"height": 2
+						}
+					},
+					{
+						"id": "p24",
+						"kind": "text",
+						"value": "Novaylo",
+						"box": {
+							"x": 214,
+							"y": 758,
+							"width": 68,
+							"height": 2
+						}
+					}
+				],
+				"absent": [
+					"e105",
+					"e109"
+				]
+			}
+		},
+		{
+			"part": "Sidebar",
+			"box": {
+				"x": 0,
+				"y": 0,
+				"width": 220,
+				"height": 600
+			},
+			"rows": [
+				{
+					"id": "e6",
+					"box": {
+						"x": 52,
+						"y": 19,
+						"width": 108,
+						"height": 22
+					},
+					"kind": "text",
+					"value": "Harness Hub",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e11",
+					"box": {
+						"x": 55,
+						"y": 70,
+						"width": 42,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Home",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e17",
+					"box": {
+						"x": 55,
+						"y": 118,
+						"width": 38,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Tasks",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e18",
+					"box": {
+						"x": 175,
+						"y": 118,
+						"width": 20,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "3",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-error-fill"
+						],
+						"style": {
+							"width": 20,
+							"height": 20,
+							"background": "rgb(217,55,63)",
+							"radius": "pill",
+							"padding": [
+								0,
+								6,
+								0,
+								6
+							],
+							"colour": "rgb(255,255,255)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e23",
+					"box": {
+						"x": 55,
+						"y": 166,
+						"width": 75,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Reminders",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e24",
+					"box": {
+						"x": 175,
+						"y": 166,
+						"width": 20,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "2",
+					"look": {
+						"struck": false,
+						"size": 11,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						],
+						"style": {
+							"width": 20,
+							"height": 20,
+							"background": "rgb(243,195,59)",
+							"radius": "pill",
+							"padding": [
+								0,
+								6,
+								0,
+								6
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 11,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e29",
+					"box": {
+						"x": 55,
+						"y": 214,
+						"width": 49,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Agents",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e33",
+					"box": {
+						"x": 12,
+						"y": 254,
+						"width": 195,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"width": 195,
+							"height": 37,
+							"background": "rgb(228,232,237)",
+							"radius": 8,
+							"padding": [
+								0,
+								12,
+								0,
+								13
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e38",
+					"box": {
+						"x": 55,
+						"y": 310,
+						"width": 74,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Scheduled",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e43",
+					"box": {
+						"x": 55,
+						"y": 358,
+						"width": 38,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Plans",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e50",
+					"box": {
+						"x": 55,
+						"y": 551,
+						"width": 58,
+						"height": 21
+					},
+					"kind": "text",
+					"value": "Settings",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 14,
+							"fontWeight": 500
+						}
+					}
+				}
+			],
+			"view": {
+				"width": 1440,
+				"height": 600
+			},
+			"shell": {
+				"name": "page-content",
+				"box": {
+					"x": 220,
+					"y": 0,
+					"width": 1220,
+					"height": 600
+				},
+				"from": "plan"
+			},
+			"icons": [
+				{
+					"id": "e4",
+					"box": {
+						"x": 24,
+						"y": 23,
+						"width": 14,
+						"height": 14
+					},
+					"points": [
+						29,
+						0,
+						35,
+						0,
+						41,
+						0,
+						47,
+						0,
+						54,
+						0,
+						60,
+						0,
+						66,
+						0,
+						73,
+						0,
+						79,
+						1,
+						85,
+						3,
+						90,
+						7,
+						95,
+						12,
+						98,
+						18,
+						100,
+						24,
+						100,
+						30,
+						100,
+						36,
+						100,
+						43,
+						100,
+						49,
+						100,
+						55,
+						100,
+						62,
+						100,
+						68,
+						100,
+						74,
+						99,
+						80,
+						96,
+						86,
+						92,
+						91,
+						86,
+						96,
+						81,
+						99,
+						74,
+						100,
+						68,
+						100,
+						62,
+						100,
+						56,
+						100,
+						49,
+						100,
+						43,
+						100,
+						37,
+						100,
+						30,
+						100,
+						24,
+						100,
+						18,
+						98,
+						12,
+						95,
+						7,
+						91,
+						3,
+						85,
+						1,
+						79,
+						0,
+						73,
+						0,
+						67,
+						0,
+						60,
+						0,
+						54,
+						0,
+						48,
+						0,
+						42,
+						0,
+						35,
+						0,
+						29,
+						1,
+						23,
+						3,
+						17,
+						6,
+						11,
+						11,
+						6,
+						16,
+						3,
+						23,
+						1,
+						29,
+						0
+					],
+					"mark": "<svg viewBox=\"0 0 14 14\"><rect width=\"14\" height=\"14\" rx=\"4\"/></svg>",
+					"by": "Harness Hub"
+				},
+				{
+					"id": "e9",
+					"box": {
+						"x": 25,
+						"y": 72,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						2,
+						39,
+						8,
+						34,
+						15,
+						28,
+						22,
+						22,
+						28,
+						17,
+						35,
+						11,
+						42,
+						6,
+						48,
+						0,
+						55,
+						3,
+						62,
+						8,
+						68,
+						14,
+						75,
+						20,
+						82,
+						25,
+						89,
+						31,
+						95,
+						36,
+						98,
+						44,
+						98,
+						52,
+						98,
+						61,
+						98,
+						70,
+						98,
+						79,
+						98,
+						87,
+						98,
+						96,
+						91,
+						100,
+						82,
+						100,
+						74,
+						100,
+						65,
+						100,
+						63,
+						93,
+						63,
+						84,
+						63,
+						75,
+						63,
+						67,
+						57,
+						64,
+						49,
+						64,
+						40,
+						64,
+						37,
+						69,
+						37,
+						78,
+						37,
+						87,
+						37,
+						96,
+						32,
+						99,
+						23,
+						99,
+						14,
+						99,
+						5,
+						99,
+						2,
+						92,
+						2,
+						83,
+						2,
+						74,
+						2,
+						65,
+						2,
+						57,
+						2,
+						48,
+						2,
+						39
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z\"/></svg>",
+					"by": "Home"
+				},
+				{
+					"id": "e13",
+					"box": {
+						"x": 25,
+						"y": 120,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						5,
+						5,
+						14,
+						5,
+						23,
+						5,
+						27,
+						13,
+						27,
+						22,
+						27,
+						31,
+						27,
+						40,
+						27,
+						49,
+						27,
+						57,
+						27,
+						66,
+						27,
+						75,
+						27,
+						84,
+						26,
+						93,
+						17,
+						95,
+						8,
+						95,
+						0,
+						92,
+						0,
+						83,
+						0,
+						74,
+						0,
+						65,
+						0,
+						56,
+						0,
+						47,
+						0,
+						38,
+						0,
+						29,
+						0,
+						20,
+						0,
+						11,
+						5,
+						5,
+						42,
+						5,
+						51,
+						5,
+						60,
+						5,
+						64,
+						13,
+						64,
+						21,
+						64,
+						30,
+						64,
+						39,
+						64,
+						48,
+						64,
+						57,
+						58,
+						64,
+						49,
+						64,
+						40,
+						63,
+						36,
+						56,
+						36,
+						47,
+						36,
+						38,
+						36,
+						29,
+						36,
+						20,
+						36,
+						11,
+						42,
+						5,
+						78,
+						5,
+						87,
+						5,
+						96,
+						5,
+						100,
+						13,
+						100,
+						22,
+						100,
+						30,
+						100,
+						39,
+						100,
+						48,
+						100,
+						57,
+						100,
+						66,
+						99,
+						75,
+						90,
+						77,
+						81,
+						77,
+						73,
+						74,
+						73,
+						65,
+						73,
+						56,
+						73,
+						47,
+						73,
+						38,
+						73,
+						29,
+						73,
+						20,
+						73,
+						11,
+						78,
+						5
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3\" width=\"3\" height=\"10\" rx=\".6\"/><rect x=\"6.5\" y=\"3\" width=\"3\" height=\"6.5\" rx=\".6\"/><rect x=\"10.5\" y=\"3\" width=\"3\" height=\"8\" rx=\".6\"/></svg>",
+					"by": "Tasks 3"
+				},
+				{
+					"id": "e20",
+					"box": {
+						"x": 25,
+						"y": 168,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						15,
+						68,
+						15,
+						59,
+						15,
+						50,
+						15,
+						41,
+						15,
+						32,
+						17,
+						23,
+						22,
+						15,
+						28,
+						9,
+						35,
+						4,
+						44,
+						1,
+						53,
+						0,
+						62,
+						1,
+						70,
+						5,
+						77,
+						11,
+						83,
+						18,
+						86,
+						26,
+						88,
+						35,
+						88,
+						44,
+						88,
+						53,
+						88,
+						62,
+						90,
+						70,
+						95,
+						78,
+						95,
+						82,
+						86,
+						82,
+						77,
+						82,
+						68,
+						82,
+						59,
+						82,
+						50,
+						82,
+						41,
+						82,
+						32,
+						82,
+						23,
+						82,
+						14,
+						82,
+						5,
+						82,
+						9,
+						75,
+						15,
+						68,
+						38,
+						100,
+						47,
+						100,
+						56,
+						100,
+						65,
+						100
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 10.5V7a4 4 0 0 1 8 0v3.5l1.2 1.5H2.8z\"/><path d=\"M6.5 14h3\"/></svg>",
+					"by": "Reminders 2"
+				},
+				{
+					"id": "e26",
+					"box": {
+						"x": 25,
+						"y": 216,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						27,
+						27,
+						35,
+						27,
+						42,
+						27,
+						50,
+						27,
+						58,
+						27,
+						66,
+						27,
+						74,
+						27,
+						82,
+						30,
+						87,
+						37,
+						88,
+						45,
+						88,
+						52,
+						88,
+						60,
+						88,
+						68,
+						88,
+						76,
+						85,
+						84,
+						77,
+						88,
+						69,
+						89,
+						61,
+						89,
+						54,
+						89,
+						46,
+						89,
+						38,
+						89,
+						30,
+						89,
+						22,
+						88,
+						15,
+						83,
+						12,
+						75,
+						12,
+						68,
+						12,
+						60,
+						12,
+						52,
+						12,
+						44,
+						13,
+						36,
+						19,
+						30,
+						27,
+						27,
+						50,
+						27,
+						50,
+						19,
+						50,
+						11,
+						0,
+						61,
+						100,
+						58,
+						65,
+						58
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"3\" y=\"5\" width=\"10\" height=\"8\" rx=\"2\"/><path d=\"M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01\"/></svg>",
+					"by": "Agents"
+				},
+				{
+					"id": "e31",
+					"box": {
+						"x": 25,
+						"y": 264,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						15,
+						4,
+						7,
+						13,
+						5,
+						22,
+						5,
+						31,
+						5,
+						38,
+						11,
+						44,
+						18,
+						53,
+						19,
+						62,
+						19,
+						71,
+						19,
+						80,
+						19,
+						89,
+						19,
+						97,
+						22,
+						100,
+						30,
+						100,
+						39,
+						100,
+						48,
+						100,
+						57,
+						100,
+						67,
+						100,
+						76,
+						100,
+						85,
+						96,
+						93,
+						88,
+						95,
+						79,
+						95,
+						69,
+						95,
+						60,
+						95,
+						51,
+						95,
+						42,
+						95,
+						33,
+						95,
+						24,
+						95,
+						15,
+						95,
+						6,
+						94,
+						0,
+						87,
+						0,
+						78,
+						0,
+						69,
+						0,
+						60,
+						0,
+						51,
+						0,
+						42,
+						0,
+						33,
+						0,
+						24,
+						0,
+						15
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 4.2a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v6.3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z\"/></svg>",
+					"by": "Projects"
+				},
+				{
+					"id": "e35",
+					"box": {
+						"x": 25,
+						"y": 312,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						14,
+						7,
+						23,
+						7,
+						32,
+						7,
+						41,
+						7,
+						50,
+						7,
+						60,
+						7,
+						69,
+						7,
+						78,
+						7,
+						87,
+						7,
+						96,
+						11,
+						100,
+						21,
+						100,
+						30,
+						100,
+						39,
+						100,
+						48,
+						100,
+						57,
+						100,
+						67,
+						100,
+						76,
+						100,
+						85,
+						96,
+						94,
+						86,
+						98,
+						77,
+						98,
+						68,
+						98,
+						59,
+						98,
+						50,
+						98,
+						40,
+						98,
+						31,
+						98,
+						22,
+						98,
+						13,
+						98,
+						4,
+						93,
+						0,
+						84,
+						0,
+						75,
+						0,
+						66,
+						0,
+						56,
+						0,
+						47,
+						0,
+						38,
+						0,
+						29,
+						0,
+						20,
+						4,
+						10,
+						14,
+						7,
+						0,
+						39,
+						9,
+						39,
+						18,
+						39,
+						27,
+						39,
+						36,
+						39,
+						45,
+						39,
+						55,
+						39,
+						64,
+						39,
+						73,
+						39,
+						82,
+						39,
+						91,
+						39,
+						100,
+						39,
+						27,
+						2,
+						27,
+						11,
+						27,
+						20,
+						73,
+						2,
+						73,
+						11,
+						73,
+						20
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"10\" rx=\"1.5\"/><path d=\"M2.5 7h11M5.5 2v3M10.5 2v3\"/></svg>",
+					"by": "Scheduled"
+				},
+				{
+					"id": "e40",
+					"box": {
+						"x": 25,
+						"y": 360,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						11,
+						0,
+						20,
+						0,
+						30,
+						0,
+						39,
+						0,
+						48,
+						0,
+						57,
+						0,
+						64,
+						5,
+						70,
+						12,
+						77,
+						18,
+						83,
+						25,
+						89,
+						31,
+						89,
+						40,
+						89,
+						50,
+						89,
+						59,
+						89,
+						68,
+						89,
+						77,
+						89,
+						86,
+						89,
+						95,
+						84,
+						100,
+						75,
+						100,
+						66,
+						100,
+						57,
+						100,
+						48,
+						100,
+						39,
+						100,
+						30,
+						100,
+						21,
+						100,
+						12,
+						100,
+						11,
+						91,
+						11,
+						82,
+						11,
+						73,
+						11,
+						64,
+						11,
+						55,
+						11,
+						46,
+						11,
+						36,
+						11,
+						27,
+						11,
+						18,
+						11,
+						9,
+						11,
+						0,
+						34,
+						55,
+						43,
+						55,
+						52,
+						55,
+						61,
+						55,
+						39,
+						77,
+						48,
+						77,
+						57,
+						77,
+						66,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M4 2.5h5.2L12.5 5.8v7.7H4z\"/><path d=\"M6.5 8.5h3.5M6.5 11h3.5\"/></svg>",
+					"by": "Plans"
+				},
+				{
+					"id": "e46",
+					"box": {
+						"x": 25,
+						"y": 553,
+						"width": 16,
+						"height": 17
+					},
+					"points": [
+						0,
+						23,
+						9,
+						23,
+						18,
+						23,
+						27,
+						23,
+						36,
+						23,
+						45,
+						23,
+						55,
+						23,
+						64,
+						23,
+						73,
+						23,
+						82,
+						23,
+						91,
+						23,
+						100,
+						23,
+						9,
+						77,
+						18,
+						77,
+						27,
+						77,
+						36,
+						77,
+						45,
+						77,
+						55,
+						77,
+						64,
+						77,
+						73,
+						77,
+						82,
+						77,
+						91,
+						77,
+						100,
+						77,
+						46,
+						23,
+						43,
+						32,
+						34,
+						37,
+						25,
+						35,
+						18,
+						27,
+						18,
+						18,
+						25,
+						10,
+						34,
+						8,
+						43,
+						13,
+						46,
+						23,
+						87,
+						77,
+						84,
+						87,
+						75,
+						92,
+						66,
+						90,
+						59,
+						82,
+						59,
+						73,
+						66,
+						65,
+						75,
+						63,
+						84,
+						68,
+						87,
+						77
+					],
+					"mark": "<svg viewBox=\"0 0 16 16\"><path d=\"M2.5 5h11M2.5 11h11\"/><circle cx=\"6\" cy=\"5\" r=\"1.6\"/><circle cx=\"10.5\" cy=\"11\" r=\"1.6\"/></svg>",
+					"by": "Settings"
+				}
+			],
+			"paints": [
+				{
+					"id": "e18",
+					"hue": 357,
+					"colour": "rgb(217,55,63)",
+					"box": {
+						"x": 175,
+						"y": 118,
+						"width": 20,
+						"height": 21
+					}
+				},
+				{
+					"id": "e24",
+					"hue": 44,
+					"colour": "rgb(243,195,59)",
+					"box": {
+						"x": 175,
+						"y": 166,
+						"width": 20,
+						"height": 21
+					}
+				}
+			],
+			"style": {
+				"id": "e2",
+				"width": 220,
+				"height": 600,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"right": {
+						"width": 1,
+						"line": "solid",
+						"colour": "rgb(207,214,224)"
+					}
+				},
+				"padding": [
+					18,
+					12,
+					20,
+					12
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(217,55,63)",
+					"token": "--hx-color-error-fill"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(255,255,255)",
+					"token": "--hx-color-primary-contrast"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				}
+			],
+			"picture": "layout-0.png"
+		},
+		{
+			"part": "Section heading",
+			"box": {
+				"x": 252,
+				"y": 23,
+				"width": 100,
+				"height": 26
+			},
+			"rows": [
+				{
+					"id": "e53",
+					"box": {
+						"x": 252,
+						"y": 23,
+						"width": 100,
+						"height": 26
+					},
+					"kind": "text",
+					"value": "Projects",
+					"look": {
+						"struck": false,
+						"size": 22,
+						"lines": 1
+					}
+				}
+			],
+			"style": {
+				"id": "e53",
+				"colour": "rgb(13,26,38)",
+				"fontSize": 22,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-0.png"
+		},
+		{
+			"part": "New project button",
+			"box": {
+				"x": 1257,
+				"y": 17,
+				"width": 151,
+				"height": 38
+			},
+			"rows": [
+				{
+					"id": "e54",
+					"box": {
+						"x": 1257,
+						"y": 17,
+						"width": 151,
+						"height": 38
+					},
+					"kind": "text",
+					"value": "New project",
+					"look": {
+						"struck": false,
+						"size": 14,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-fill"
+						]
+					}
+				},
+				{
+					"id": "e54",
+					"box": {
+						"x": 1257,
+						"y": 17,
+						"width": 151,
+						"height": 38
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "New project",
+					"look": {
+						"border": "none",
+						"fill": {
+							"hue": 44
+						},
+						"shape": {
+							"width": 151,
+							"height": 38
+						},
+						"paint": [
+							"--hx-color-primary-fill"
+						]
+					}
+				}
+			],
+			"icons": [
+				{
+					"id": "e55",
+					"box": {
+						"x": 1273,
+						"y": 28,
+						"width": 17,
+						"height": 16
+					},
+					"points": [
+						47,
+						0,
+						47,
+						11,
+						47,
+						22,
+						47,
+						33,
+						47,
+						44,
+						47,
+						56,
+						47,
+						67,
+						47,
+						78,
+						47,
+						89,
+						47,
+						100,
+						0,
+						53,
+						11,
+						53,
+						22,
+						53,
+						33,
+						53,
+						44,
+						53,
+						56,
+						53,
+						67,
+						53,
+						78,
+						53,
+						89,
+						53,
+						100,
+						53
+					],
+					"mark": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg>"
+				}
+			],
+			"paints": [
+				{
+					"id": "e54",
+					"hue": 44,
+					"colour": "rgb(243,195,59)",
+					"box": {
+						"x": 1257,
+						"y": 17,
+						"width": 151,
+						"height": 38
+					}
+				}
+			],
+			"style": {
+				"id": "e54",
+				"width": 151,
+				"height": 38,
+				"background": "rgb(243,195,59)",
+				"radius": 8,
+				"padding": [
+					0,
+					16,
+					0,
+					16
+				],
+				"colour": "rgb(13,26,38)",
+				"fontSize": 14,
+				"fontWeight": 600
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(243,195,59)",
+					"token": "--hx-color-primary-fill"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				}
+			],
+			"picture": "shared-1.png"
+		},
+		{
+			"part": "Tab switcher",
+			"box": {
+				"x": 252,
+				"y": 76,
+				"width": 126,
+				"height": 38
+			},
+			"rows": [
+				{
+					"id": "e59",
+					"box": {
+						"x": 256,
+						"y": 80,
+						"width": 47,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "All",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"width": 47,
+							"height": 30,
+							"background": "rgb(228,232,237)",
+							"radius": 7,
+							"padding": [
+								0,
+								14,
+								0,
+								14
+							],
+							"colour": "rgb(13,26,38)",
+							"fontSize": 13,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e59",
+					"box": {
+						"x": 256,
+						"y": 80,
+						"width": 47,
+						"height": 30
+					},
+					"kind": "control",
+					"role": "tab",
+					"value": "All",
+					"look": {
+						"border": "none",
+						"fill": "none",
+						"shape": {
+							"width": 47,
+							"height": 30
+						}
+					}
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 304,
+						"y": 80,
+						"width": 70,
+						"height": 30
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 13,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(51,65,79)",
+							"fontSize": 13,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e60",
+					"box": {
+						"x": 304,
+						"y": 80,
+						"width": 70,
+						"height": 30
+					},
+					"kind": "control",
+					"role": "tab",
+					"value": "Active",
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e58",
+					"box": {
+						"x": 252,
+						"y": 76,
+						"width": 126,
+						"height": 38
+					},
+					"rows": [
+						"e59",
+						"e60"
+					]
+				}
+			],
+			"style": {
+				"id": "e58",
+				"width": 125,
+				"height": 38,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 10,
+				"padding": [
+					3,
+					3,
+					3,
+					3
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(224,230,239)",
+					"token": "--hx-color-surface-raised",
+					"replacement": "rgb(228,232,237)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(51,65,79)",
+					"token": "--hx-color-chip-grey-text"
+				}
+			],
+			"picture": "shared-2.png"
+		},
+		{
+			"part": "Project list",
+			"box": {
+				"x": 252,
+				"y": 134,
+				"width": 453,
+				"height": 219
+			},
+			"rows": [
+				{
+					"id": "e63",
+					"box": {
+						"x": 269,
+						"y": 151,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "H",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(251,235,188)",
+							"radius": 10,
+							"colour": "rgb(107,74,0)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 269,
+						"y": 201,
+						"width": 185,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Harness",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 269,
+						"y": 225,
+						"width": 185,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				},
+				{
+					"id": "e69",
+					"box": {
+						"x": 503,
+						"y": 151,
+						"width": 37,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "F",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(251,235,188)",
+							"radius": 10,
+							"colour": "rgb(107,74,0)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e71",
+					"box": {
+						"x": 503,
+						"y": 201,
+						"width": 185,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Fluora",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e72",
+					"box": {
+						"x": 503,
+						"y": 225,
+						"width": 185,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e69",
+					"hue": 46,
+					"colour": "rgb(251,235,188)",
+					"box": {
+						"x": 503,
+						"y": 151,
+						"width": 37,
+						"height": 36
+					}
+				},
+				{
+					"id": "e73",
+					"hue": 157,
+					"colour": "rgb(31,160,110)",
+					"box": {
+						"x": 503,
+						"y": 228,
+						"width": 8,
+						"height": 8
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e62",
+					"box": {
+						"x": 252,
+						"y": 134,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e63",
+						"e65",
+						"e66"
+					]
+				},
+				{
+					"id": "e68",
+					"box": {
+						"x": 486,
+						"y": 134,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e69",
+						"e71",
+						"e72"
+					]
+				}
+			],
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(246,231,180)",
+					"token": "--hx-color-primary-tint",
+					"replacement": "rgb(251,235,188)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(107,74,0)",
+					"token": "--hx-color-primary-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(31,160,110)",
+					"design": "--hx-color-success",
+					"nearest": {
+						"token": "--hx-color-chip-run-text",
+						"colour": "rgb(12,102,69)"
+					}
+				}
+			],
+			"picture": "shared-3.png"
+		},
+		{
+			"part": "Project card",
+			"box": {
+				"x": 252,
+				"y": 134,
+				"width": 219,
+				"height": 219
+			},
+			"rows": [
+				{
+					"id": "e63",
+					"box": {
+						"x": 269,
+						"y": 151,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "H",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(251,235,188)",
+							"radius": 10,
+							"colour": "rgb(107,74,0)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 269,
+						"y": 201,
+						"width": 185,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Harness",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 269,
+						"y": 225,
+						"width": 185,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e63",
+					"hue": 46,
+					"colour": "rgb(251,235,188)",
+					"box": {
+						"x": 269,
+						"y": 151,
+						"width": 36,
+						"height": 36
+					}
+				},
+				{
+					"id": "e67",
+					"hue": 157,
+					"colour": "rgb(31,160,110)",
+					"box": {
+						"x": 269,
+						"y": 228,
+						"width": 7,
+						"height": 8
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e62",
+					"box": {
+						"x": 252,
+						"y": 134,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e63",
+						"e65",
+						"e66"
+					]
+				}
+			],
+			"style": {
+				"id": "e62",
+				"width": 218,
+				"height": 218,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 14,
+				"padding": [
+					16,
+					16,
+					16,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,231,180)",
+					"token": "--hx-color-primary-tint",
+					"replacement": "rgb(251,235,188)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(107,74,0)",
+					"token": "--hx-color-primary-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(31,160,110)",
+					"design": "--hx-color-success",
+					"nearest": {
+						"token": "--hx-color-chip-run-text",
+						"colour": "rgb(12,102,69)"
+					}
+				}
+			],
+			"picture": "shared-4.png"
+		},
+		{
+			"part": "Card frame",
+			"box": {
+				"x": 252,
+				"y": 134,
+				"width": 219,
+				"height": 219
+			},
+			"rows": [
+				{
+					"id": "e63",
+					"box": {
+						"x": 269,
+						"y": 151,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "H",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						],
+						"style": {
+							"width": 36,
+							"height": 36,
+							"background": "rgb(251,235,188)",
+							"radius": 10,
+							"colour": "rgb(107,74,0)",
+							"fontSize": 15,
+							"fontWeight": 700
+						}
+					}
+				},
+				{
+					"id": "e65",
+					"box": {
+						"x": 269,
+						"y": 201,
+						"width": 185,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "Harness",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(13,26,38)",
+							"fontSize": 15,
+							"fontWeight": 600
+						}
+					}
+				},
+				{
+					"id": "e66",
+					"box": {
+						"x": 269,
+						"y": 225,
+						"width": 185,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1,
+						"style": {
+							"colour": "rgb(12,102,69)",
+							"fontSize": 12,
+							"fontWeight": 500
+						}
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e63",
+					"hue": 46,
+					"colour": "rgb(251,235,188)",
+					"box": {
+						"x": 269,
+						"y": 151,
+						"width": 36,
+						"height": 36
+					}
+				},
+				{
+					"id": "e67",
+					"hue": 157,
+					"colour": "rgb(31,160,110)",
+					"box": {
+						"x": 269,
+						"y": 228,
+						"width": 7,
+						"height": 8
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e62",
+					"box": {
+						"x": 252,
+						"y": 134,
+						"width": 219,
+						"height": 219
+					},
+					"rows": [
+						"e63",
+						"e65",
+						"e66"
+					]
+				}
+			],
+			"style": {
+				"id": "e62",
+				"width": 218,
+				"height": 218,
+				"background": "rgb(242,245,250)",
+				"border": {
+					"width": 1,
+					"line": "solid",
+					"colour": "rgb(207,214,224)"
+				},
+				"radius": 14,
+				"padding": [
+					16,
+					16,
+					16,
+					16
+				]
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(212,218,227)",
+					"token": "--hx-color-surface-card-line",
+					"replacement": "rgb(207,214,224)"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(246,231,180)",
+					"token": "--hx-color-primary-tint",
+					"replacement": "rgb(251,235,188)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(107,74,0)",
+					"token": "--hx-color-primary-ink"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(31,160,110)",
+					"design": "--hx-color-success",
+					"nearest": {
+						"token": "--hx-color-chip-run-text",
+						"colour": "rgb(12,102,69)"
+					}
+				}
+			],
+			"picture": "shared-5.png"
+		},
+		{
+			"part": "Letter avatar",
+			"box": {
+				"x": 269,
+				"y": 151,
+				"width": 36,
+				"height": 36
+			},
+			"rows": [
+				{
+					"id": "e63",
+					"box": {
+						"x": 269,
+						"y": 151,
+						"width": 36,
+						"height": 36
+					},
+					"kind": "text",
+					"value": "H",
+					"look": {
+						"struck": false,
+						"size": 15,
+						"lines": 1,
+						"paint": [
+							"--hx-color-primary-tint"
+						]
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e63",
+					"hue": 46,
+					"colour": "rgb(251,235,188)",
+					"box": {
+						"x": 269,
+						"y": 151,
+						"width": 36,
+						"height": 36
+					}
+				}
+			],
+			"style": {
+				"id": "e63",
+				"width": 36,
+				"height": 36,
+				"background": "rgb(251,235,188)",
+				"radius": 10,
+				"colour": "rgb(107,74,0)",
+				"fontSize": 15,
+				"fontWeight": 700
+			},
+			"colours": [
+				{
+					"use": "background",
+					"colour": "rgb(246,231,180)",
+					"token": "--hx-color-primary-tint",
+					"replacement": "rgb(251,235,188)"
+				},
+				{
+					"use": "text",
+					"colour": "rgb(107,74,0)",
+					"token": "--hx-color-primary-ink"
+				}
+			],
+			"picture": "shared-6.png"
+		},
+		{
+			"part": "Status badge",
+			"box": {
+				"x": 269,
+				"y": 225,
+				"width": 185,
+				"height": 14
+			},
+			"rows": [
+				{
+					"id": "e66",
+					"box": {
+						"x": 269,
+						"y": 225,
+						"width": 185,
+						"height": 14
+					},
+					"kind": "text",
+					"value": "Active",
+					"look": {
+						"struck": false,
+						"size": 12,
+						"lines": 1
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e67",
+					"hue": 157,
+					"colour": "rgb(31,160,110)",
+					"box": {
+						"x": 269,
+						"y": 228,
+						"width": 7,
+						"height": 8
+					}
+				}
+			],
+			"style": {
+				"id": "e66",
+				"colour": "rgb(12,102,69)",
+				"fontSize": 12,
+				"fontWeight": 500
+			},
+			"colours": [
+				{
+					"use": "text",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(31,160,110)",
+					"design": "--hx-color-success",
+					"nearest": {
+						"token": "--hx-color-chip-run-text",
+						"colour": "rgb(12,102,69)"
+					}
+				}
+			],
+			"picture": "shared-7.png"
+		}
+	],
+	"page": [
+		{
+			"name": "Projects list API client",
+			"description": "Calls the signed-in browser's project endpoints to read the user's projects and submit new ones.",
+			"usedBy": [
+				"Projects list store",
+				"Create-project action"
+			],
+			"status": "exists"
+		},
+		{
+			"name": "Projects list store",
+			"description": "Holds the signed-in user's project list with loading and error state, and refreshes it after a project is created.",
+			"usedBy": [
+				"Projects page controller"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Project tab filter",
+			"description": "Tracks the selected All or Active tab and derives the visible project list from the store's projects.",
+			"usedBy": [
+				"Projects page controller"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Project card view helper",
+			"description": "Pure helper that derives each project's single-letter avatar and its Active state from a project record.",
+			"usedBy": [
+				"Projects page controller"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Create-project action",
+			"description": "Mutation action behind the New project button: submits a new project through the API and triggers a store refresh.",
+			"usedBy": [
+				"Projects page controller"
+			],
+			"status": "new"
+		},
+		{
+			"name": "Projects page controller",
+			"description": "Owns the tracker-overview route page: wires the projects store, tab filter, card view helper, and create action into the page content.",
+			"usedBy": [
+				"/tracker-overview route page"
+			],
+			"status": "changes"
+		}
+	],
+	"read": {
+		"blob": "b6e6ff2b195465142b30e52878758b0a7a918860",
+		"viewport": {
+			"width": 1440,
+			"height": 600
+		},
+		"elements": 109,
+		"scheme": "body-document-order"
+	},
+	"pageName": "HubTrackerOverviewPage",
+	"viewport": {
+		"width": 1440,
+		"height": 600
+	}
+}

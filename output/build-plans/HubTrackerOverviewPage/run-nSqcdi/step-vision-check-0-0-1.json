@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubTrackerOverviewPage\",\"description\":\"The entire primary page\",\"contains\":[\"svg\",\"span: Harness Hub\",\"span: Home\",\"span: Tasks\",\"span: 3\",\"span: Reminders\",\"span: 2\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"h1: Projects\",\"button: New project\"],\"holdsWhole\":[]},{\"name\":\"Projects page header\",\"description\":\"Top bar of the page containing the \\\"Projects\\\" heading and the \\\"New project\\\" button with its plus icon.\",\"contains\":[\"h1: Projects\",\"button: New project\",\"svg\"],\"holdsWhole\":[\"header\"],\"section\":true},{\"name\":\"Project tabs\",\"description\":\"Segmented tab control with \\\"All\\\" and \\\"Active\\\" tabs that filters the projects shown below.\",\"contains\":[\"div: All\",\"div: Active\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":3},{\"name\":\"Project card grid\",\"description\":\"Grid of ten project cards. Each card shows a single-letter avatar, the project name, and an Active status indicator with a dot on the projects that are active. Cards without a status show only the avatar and name.\",\"contains\":[\"span: H\",\"span: Harness\",\"span: Active\",\"span: F\",\"span: Fluora\",\"span: B\",\"span: BuildFlexity\",\"span: E\",\"span: Elan\",\"span: N\",\"span: Nudge\",\"span: Harbor\",\"span: S\",\"span: Stepwise\"],\"holdsWhole\":[\"ul\"],\"section\":true},{\"name\":\"Section heading\",\"description\":\"Heading element showing the visible text Projects at the top of the page's header area.\",\"contains\":[\"h1: Projects\"],\"holdsWhole\":[\"h1\"],\"enlarged\":4}]",
+    "images": [
+      "ebe84000030476eadb8d8979eaf42f6ee97a01b17f47c448333572a181b8cf6f",
+      "7a6b75d9d7e7d9586a4af195b71770c3adae8ca4f3704889be46a4a4bebf2ec0",
+      "1c939763635b6d547c7eb182fc91610d09265557fb335fb9e9c28e515a6fa5dc",
+      "7fa2fea32e07e60e99b515914b502e320c14fb38e9a36b40ef3e1b371732c251",
+      "e1d4f417c9d7b600a03c62c113b96e65947ece926b5806bdb6d18e7a32b13573"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0009366000000000001,
+    "minutes": 0.0974609831666666,
+    "usage": {
+      "input_tokens": 4576,
+      "output_tokens": 958,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubTrackerOverviewPage",
+        "problem": "none",
+        "reason": "Full page crop shows the sidebar, heading, tabs, all ten project cards, and the New project button, with nothing cut off."
+      },
+      {
+        "name": "Projects page header",
+        "problem": "none",
+        "reason": "Crop shows the Projects heading and the New project button with its plus icon, with no neighbouring content included."
+      },
+      {
+        "name": "Project tabs",
+        "problem": "none",
+        "reason": "Enlarged crop shows the full segmented control with the All and Active tabs and its border, with no other parts included."
+      },
+      {
+        "name": "Project card grid",
+        "problem": "none",
+        "reason": "Crop shows all ten cards in two rows of five, with avatars, names, and Active indicators on the correct cards, and card bottoms visible."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Enlarged crop shows the complete Projects heading text with no other elements beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

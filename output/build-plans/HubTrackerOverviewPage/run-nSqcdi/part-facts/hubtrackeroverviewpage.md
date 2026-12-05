@@ -1,0 +1,151 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e53 text "Projects"
+- e54 text "New project"
+- e54 button "New project"
+- e59 text "All"
+- e59 tab "All"
+- e60 text "Active"
+- e60 tab "Active"
+- e63 text "H"
+- e65 text "Harness"
+- e66 text "Active"
+- e69 text "F"
+- e71 text "Fluora"
+- e72 text "Active"
+- e75 text "B"
+- e77 text "BuildFlexity"
+- e78 text "Active"
+- e81 text "E"
+- e83 text "Elan"
+- e85 text "N"
+- e87 text "Nudge"
+- e88 text "Active"
+- e91 text "H"
+- e93 text "Harbor"
+- e95 text "S"
+- e97 text "Stepwise"
+- e99 text "N"
+- e101 text "Novaylo"
+- e103 text "E"
+- e105 text "Entrywise"
+- e107 text "R"
+- e109 text "RNG"
+- e6 text "Harness Hub"
+- e11 text "Home"
+- e17 text "Tasks"
+- e18 text "3"
+- e23 text "Reminders"
+- e24 text "2"
+- e29 text "Agents"
+- e33 text "Projects"
+- e38 text "Scheduled"
+- e43 text "Plans"
+- e50 text "Settings"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "New project" (e54): background var(--hx-color-primary-fill)
+- button "New project" (e54): background var(--hx-color-primary-fill), filled yellow (hue 44)
+- text "H" (e63): background var(--hx-color-primary-tint)
+- text "F" (e69): background var(--hx-color-primary-tint)
+- text "B" (e75): background var(--hx-color-primary-tint)
+- text "N" (e85): background var(--hx-color-primary-tint)
+- text "3" (e18): background var(--hx-color-error-fill)
+- text "2" (e24): background var(--hx-color-primary-fill)
+- one box (e58) around the 2 rows from text "All" (e59) to tab "Active" (e60)
+- one box (e62) around the 3 rows from text "H" (e63) to text "Active" (e66)
+- one box (e68) around the 3 rows from text "F" (e69) to text "Active" (e72)
+- one box (e74) around the 3 rows from text "B" (e75) to text "Active" (e78)
+- one box (e80) around the 2 rows from text "E" (e81) to text "Elan" (e83)
+- one box (e84) around the 3 rows from text "N" (e85) to text "Active" (e88)
+- one box (e90) around the 2 rows from text "H" (e91) to text "Harbor" (e93)
+- one box (e94) around the 2 rows from text "S" (e95) to text "Stepwise" (e97)
+- one box (e98) around the 2 rows from text "N" (e99) to text "Novaylo" (e101)
+- one box (e102) around the 2 rows from text "E" (e103) to text "Entrywise" (e105)
+- one box (e106) around the 2 rows from text "R" (e107) to text "RNG" (e109)
+- icon beside "New project New project" (e55): <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+- icon beside "Harness Hub" (e4): <svg viewBox="0 0 14 14"><rect width="14" height="14" rx="4"/></svg>
+- icon beside "Home" (e9): <svg viewBox="0 0 16 16"><path d="M2.5 7.2 8 2.6l5.5 4.6v6.2a.7.7 0 0 1-.7.7H9.5V10h-3v4H3.2a.7.7 0 0 1-.7-.7z"/></svg>
+- icon beside "Tasks 3" (e13): <svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="3" height="10" rx=".6"/><rect x="6.5" y="3" width="3" height="6.5" rx=".6"/><rect x="10.5" y="3" width="3" height="8" rx=".6"/></svg>
+- icon beside "Reminders 2" (e20): <svg viewBox="0 0 16 16"><path d="M4 10.5V7a4 4 0 0 1 8 0v3.5l1.2 1.5H2.8z"/><path d="M6.5 14h3"/></svg>
+- icon beside "Agents" (e26): <svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 5V2.8M1.5 8.5v1.5M14.5 8.5v1.5M6 9h.01M10 9h.01"/></svg>
+- icon beside "Projects" (e31): <svg viewBox="0 0 16 16"><path d="M2.5 4.2a1 1 0 0 1 1-1h2.6l1.4 1.5h5a1 1 0 0 1 1 1v6.3a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>
+- icon beside "Scheduled" (e35): <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg>
+- icon beside "Plans" (e40): <svg viewBox="0 0 16 16"><path d="M4 2.5h5.2L12.5 5.8v7.7H4z"/><path d="M6.5 8.5h3.5M6.5 11h3.5"/></svg>
+- icon beside "Settings" (e46): <svg viewBox="0 0 16 16"><path d="M2.5 5h11M2.5 11h11"/><circle cx="6" cy="5" r="1.6"/><circle cx="10.5" cy="11" r="1.6"/></svg>
+- 22px text: "Projects"
+- 15px text: "H", "Harness", "F", "Fluora", "B", "BuildFlexity" and 15 more
+- 14px text: "New project", "Home", "Tasks", "Reminders", "Agents", "Projects" and 3 more
+- 13px text: "All", "Active"
+- 12px text: "Active"
+- 11px text: "3", "2"
+- tab "All" (e59): its box is drawn 47x30px
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any box and line width: another icon, or none, fails. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "3" (e18): 20x20px, background rgb(217,55,63), radius pill, padding 0px 6px 0px 6px, text rgb(255,255,255) 11px bold
+- text "2" (e24): 20x20px, background rgb(243,195,59), radius pill, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px bold
+- text "H" (e63): 36x36px, background rgb(251,235,188), radius 10px, text rgb(107,74,0) 15px bold
+- text "F" (e69): 36x36px, background rgb(251,235,188), radius 10px, text rgb(107,74,0) 15px bold
+- text "B" (e75): 36x36px, background rgb(251,235,188), radius 10px, text rgb(107,74,0) 15px bold
+- text "E" (e81): 36x36px, background rgb(228,232,237), radius 10px, text rgb(86,96,106) 15px bold
+- text "N" (e85): 36x36px, background rgb(251,235,188), radius 10px, text rgb(107,74,0) 15px bold
+- text "H" (e91): 36x36px, background rgb(228,232,237), radius 10px, text rgb(86,96,106) 15px bold
+- text "S" (e95): 36x36px, background rgb(228,232,237), radius 10px, text rgb(86,96,106) 15px bold
+- text "N" (e99): 36x36px, background rgb(228,232,237), radius 10px, text rgb(86,96,106) 15px bold
+- and 29 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text) = #0d1a26
+- background: var(--hx-color-primary-fill) = #f3c33b
+- background: var(--hx-color-surface-raised) = #e4e8ed (board #e0e6ef)
+- text: var(--hx-color-chip-grey-text) = #33414f
+- background: var(--hx-color-primary-tint) = #fbebbc (board #f6e7b4)
+- text: var(--hx-color-primary-ink) = #6b4a00
+- text: var(--hx-color-success-ink) = #0c6645
+- text: var(--hx-color-text-muted) = #56606a (board #5a6674)
+- background: var(--hx-color-error-fill) = #d9373f
+- text: var(--hx-color-primary-contrast) = #ffffff
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x760: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Projects" (p1) at 16,26, 120x30px
+- text "New project" (p2) at 255,33, 102x18px
+- text "All" (p3) at 96,98, 22x18px
+- text "Active" (p4) at 257,98, 52x18px
+- text "H" (p5) at 39,170, 12x18px
+- text "Harness" (p6) at 29,203, 69x18px
+- text "F" (p8) at 225,170, 10x18px
+- text "Fluora" (p9) at 214,203, 54x18px
+- text "B" (p11) at 39,355, 12x18px
+- text "BuildFlexity" (p12) at 29,388, 100x18px
+- text "E" (p14) at 225,355, 10x18px
+- text "Elan" (p15) at 214,388, 36x18px
+- text "N" (p16) at 39,540, 12x18px
+- text "Nudge" (p17) at 29,573, 55x18px
+- text "Harbor" (p20) at 214,573, 59x18px
+- text "S" (p21) at 40,725, 10x18px
+- text "Stepwise" (p22) at 29,758, 77x2px
+- text "Novaylo" (p24) at 214,758, 68x2px
+- button "New project" (p2) at 214,20, 160x44px
+- tablist "All Active" (p26) at 16,80, 358x54px
+- tab "All" (p3) at 21,85, 172x44px
+- tab "Active" (p4) at 197,85, 172x44px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "Entrywise" (e105)
+- text "RNG" (e109)
+- text "Harness Hub" (e6)
+- text "Home" (e11)
+- text "Tasks" (e17)
+- text "3" (e18)
+- text "Reminders" (e23)
+- text "2" (e24)
+- text "Agents" (e29)
+- text "Scheduled" (e38)
+- text "Plans" (e43)
+- text "Settings" (e50)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Projects page header: p1, p2
+- Project tabs: p3, p26
+- Project card grid: p5, p6, p8, p9, p11, p12, p14, p15, p16, p17, p20, p21, p22, p24
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

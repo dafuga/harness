@@ -1,0 +1,77 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Heading element showing the visible text Projects at the top of the page's header area.",
+      "usedBy": [
+        "Projects page header"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "New project button",
+      "description": "Button labeled New project, with a 16x16 icon and the text New project inside a 152x40 control.",
+      "usedBy": [
+        "Projects page header"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Tab switcher",
+      "description": "Tab control with a tab list holding two tabs, All and Active, each showing its text label.",
+      "usedBy": [
+        "Project tabs"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project list",
+      "description": "Repeated list container that holds the project cards, one card per project.",
+      "usedBy": [
+        "Project card grid"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Project card",
+      "description": "Repeated row item in the project list: a box showing a letter avatar, the project name, and a status badge on the cards that have one.",
+      "usedBy": [
+        "Project list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Box enclosing the content of a project card.",
+      "usedBy": [
+        "Project card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Letter avatar",
+      "description": "Square 40x40 tile holding a single capital letter that identifies the project.",
+      "usedBy": [
+        "Project card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small label with an 8x8 mark and the visible text Active, shown on project cards with active status.",
+      "usedBy": [
+        "Project card"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

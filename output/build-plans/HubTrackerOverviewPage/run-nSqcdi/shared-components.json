@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "page": "HubTrackerOverviewPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubTrackerOverviewPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Projects page header",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Project tabs",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Project card grid",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Section heading",
+      "component": "SectionHeading",
+      "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
+    },
+    {
+      "part": "New project button",
+      "component": "NewProjectButton",
+      "target": "packages/hub/src/components/shared-primitives/NewProjectButton.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Tab switcher",
+      "component": "TabSwitcher",
+      "target": "packages/hub/src/components/shared-primitives/TabSwitcher.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Project list",
+      "component": "ProjectList",
+      "target": "packages/hub/src/components/shared-primitives/ProjectList.svelte",
+      "owner": "HubTrackerOverviewPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Project card",
+      "component": "ProjectCard",
+      "target": "packages/hub/src/components/shared-primitives/ProjectCard.svelte",
+      "owner": "HubTrackerOverviewPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "Letter avatar",
+      "component": "LetterAvatar",
+      "target": "packages/hub/src/components/shared-primitives/LetterAvatar.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Status badge",
+      "component": "StatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/StatusBadge.svelte",
+      "owner": "xsfsb8",
+      "mark": "reuse-existing",
+      "branch": "share/xsfsb8-status-badge-metadata",
+      "commit": "246b6e0293b27a6e73769ba0fd5f0f94dd61b405"
+    }
+  ]
+}
