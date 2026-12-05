@@ -3779,7 +3779,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "status": "queued-task",
-  "costUsd": 0.46325589,
+  "costUsd": 0.51027661,
   "inventoryMinutes": 0.04745713905,
   "taskBuild": {
     "plan": "output/build-plans/HubRemindersPage/run-HrIDzp",
@@ -4454,11 +4454,22 @@
             "costUsd": 0,
             "result": "pass",
             "minutes": 0.06290967695000194
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "detail": "worker failed: Declared task check failed after 2 rounds.",
+            "costUsd": 0.04702072,
+            "turns": 2,
+            "result": "fail",
+            "cause": "code",
+            "minutes": 3.365315069916666
           }
         ],
         "module": "hub.component.shared-primitives-reminder-row",
         "registered": "716459e77e31615c101dcaffa7362ba8a445fa06",
-        "scaffold": "atomic"
+        "scaffold": "atomic",
+        "checkpoint": "2756dd5722a83bea1c831f3be7901a1f6c61e08b"
       },
       {
         "name": "ReminderList",
