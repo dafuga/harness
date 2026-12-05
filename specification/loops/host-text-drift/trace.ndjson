@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-05T12:08:44.045Z","name":"host-text-drift","goal":"Contracts allow text drawn up to 4px wider by another host's fonts; same-host plans stay exact (#964)","template":"bug-fix","templateLineage":["bug-fix"]}

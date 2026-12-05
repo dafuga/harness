@@ -43,5 +43,5 @@ export function hostTextDrift(
 }
 
 /** Pure: the log line for the text drift a reading allowed. */
-export const hostDriftWords = ({ plan, here, ids }: HostDriftRead) =>
-	`host text drift: ${ids.length} text elements (${ids.join(', ')}) draw up to ${hostTextSlack}px wider or narrower on ${here} than on ${plan}, where the plan measured them; allowed, boxes and heights still match.`;
+export const hostDriftWords = (read: HostDriftRead) =>
+	`host text drift: ${read.ids.length} text elements (${read.ids.join(', ')}) draw up to ${hostTextSlack}px wider or narrower on ${read.here} than on ${read.plan}, where the plan measured them; allowed, boxes and heights still match.`;

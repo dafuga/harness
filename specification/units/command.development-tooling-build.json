@@ -147,6 +147,8 @@
 			"src/commands/development-tooling/build-command/designCropSheet.ts",
 			"src/commands/development-tooling/build-command/designCropUnion.ts",
 			"src/commands/development-tooling/build-command/designElement.types.ts",
+			"src/commands/development-tooling/build-command/designHostDrift.ts",
+			"src/commands/development-tooling/build-command/designHostDrift.types.ts",
 			"src/commands/development-tooling/build-command/designLook.ts",
 			"src/commands/development-tooling/build-command/designLook.types.ts",
 			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
@@ -781,6 +783,12 @@
 			"FieldRow",
 			"Focused",
 			"PartRoots",
+			"hostTextSlack",
+			"hostTextDrift",
+			"hostDriftWords",
+			"RenderHosts",
+			"HostTextDrift",
+			"HostDriftRead",
 			"artboardDrift",
 			"pageLooks",
 			"readDesignLooks",
@@ -4622,6 +4630,26 @@
 				"type": "string[]",
 				"required": true,
 				"description": "Distinct element ids selected for one crop."
+			},
+			{
+				"name": "hostTextDrift.plan",
+				"type": "DesignElement[]",
+				"required": true
+			},
+			{
+				"name": "hostTextDrift.moved",
+				"type": "MovedElement[]",
+				"required": true
+			},
+			{
+				"name": "hostTextDrift.hosts",
+				"type": "RenderHosts",
+				"required": true
+			},
+			{
+				"name": "hostDriftWords.read",
+				"type": "HostDriftRead",
+				"required": true
 			},
 			{
 				"name": "artboardDrift.plan",
@@ -16362,6 +16390,52 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "hostTextDrift",
+				"inputs": [
+					{
+						"name": "hostTextDrift.plan",
+						"type": "DesignElement[]",
+						"required": true
+					},
+					{
+						"name": "hostTextDrift.moved",
+						"type": "MovedElement[]",
+						"required": true
+					},
+					{
+						"name": "hostTextDrift.hosts",
+						"type": "RenderHosts",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hostTextDrift",
+						"type": "HostTextDrift"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hostDriftWords",
+				"inputs": [
+					{
+						"name": "hostDriftWords.read",
+						"type": "HostDriftRead",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hostDriftWords",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "artboardDrift",
