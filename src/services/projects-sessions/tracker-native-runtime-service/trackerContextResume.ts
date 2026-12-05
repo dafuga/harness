@@ -173,7 +173,7 @@ function resumePrompt({ cwd }: WatchdogPane, id: string, limit: number | null) {
 		? `read your brief at ${join(dirname(cwd), 'brief.md')}, `
 		: '';
 	const { soft } = trackerContextLimits(limit);
-	return `Tracker cleared this session after your context hand-off. Continue tracker item ${id}: ${brief}run tracker show ${id} and resume from the latest note starting "${trackerContextCheckpointPrefix}". Use the worktree and branch it names, claim your paths again if needed, and keep working. Hand off the same way at ${soft.toLocaleString('en-US')} active context tokens.`;
+	return `Tracker cleared this session after your context hand-off. Continue tracker item ${id}: ${brief}run tracker show ${id} and resume from the latest note starting "${trackerContextCheckpointPrefix}" and any newer notes. Use the worktree and branch it names, claim your paths again if needed, and keep working. Hand off the same way at ${soft.toLocaleString('en-US')} active context tokens.`;
 }
 
 function type(
