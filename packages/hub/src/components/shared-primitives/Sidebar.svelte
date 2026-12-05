@@ -12,8 +12,8 @@
 	import HubMembersIcon from './Sidebar.HubMembersIcon.svelte';
 	import VaultRequestReviewIcon from './Sidebar.VaultRequestReviewIcon.svelte';
 	import VaultRequestsIcon from './Sidebar.VaultRequestsIcon.svelte';
-	import BaseStyles from './Sidebar.BaseStyles.svelte';
-	import VariantStyles from './Sidebar.VariantStyles.svelte';
+	import '../../lib/styles/sidebar-base.css';
+	import '../../lib/styles/sidebar-variants.css';
 
 	let {
 		brand,
@@ -72,8 +72,6 @@
 {/snippet}
 
 <hx-aside class={rootClasses[variant] ?? rootClasses.default} data-harness-component="sidebar">
-	<BaseStyles />
-	<VariantStyles />
 	<hx-div class="sidebar-brand">
 		{#if vault}
 			<hx-svg class="sidebar-logo" viewBox="0 0 10 10" aria-hidden="true"

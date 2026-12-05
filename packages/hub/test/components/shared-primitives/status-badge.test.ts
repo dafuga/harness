@@ -6,7 +6,8 @@ import type { StatusBadgeProps } from '../../../src/components/shared-primitives
 const statuses: StatusBadgeProps[] = [
 	example,
 	{ tone: 'success', text: 'approved 3 Dec' },
-	{ tone: 'error', text: 'redraw requested' }
+	{ tone: 'error', text: 'redraw requested' },
+	{ tone: 'neutral', text: 'Review unavailable' }
 ];
 
 test.each(statuses)('StatusBadge renders $tone status text and a decorative dot', (props) => {

@@ -38,6 +38,10 @@
 		background: currentColor;
 	}
 
+	.neutral {
+		color: var(--hx-color-text-muted);
+	}
+
 	.warning {
 		background: var(--hx-color-chip-rec);
 		color: var(--hx-color-warning-ink);
