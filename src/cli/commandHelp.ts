@@ -202,6 +202,10 @@ export const commandHelp = [
 	plainHelp('qa-sync', 'Sync Slack QA threads to issues.', 'qa-sync [options]'),
 	plainHelp('credential', 'Manage Credential Vault requests.', 'credential [options]'),
 	plainHelp(
+		'vault',
+		'Generate, store and fill passwords in Harness Vault without disclosing them.'
+	),
+	plainHelp(
 		'container-browser',
 		'Run a private browser in a local container.',
 		'container-browser [options] <action> [value]'
