@@ -709,6 +709,7 @@
 			"waveNote",
 			"readThemeTokens",
 			"withThemeColours",
+			"trackerCheckAnswers",
 			"trackerBuildCall",
 			"resolveBuildItem",
 			"typeAsked",
