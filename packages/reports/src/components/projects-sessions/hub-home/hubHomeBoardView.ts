@@ -10,6 +10,7 @@ import type {
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { count, quotaProvidersFor, staleReading } from './hubHomePresentation';
 import { quotaWindows } from './hubQuotaWindows';
+import { forYouBoardCards } from './forYouBoardCards';
 import { askedCards } from './hubHomeBoardAsks';
 import type {
 	HomeComputer,
@@ -18,7 +19,7 @@ import type {
 import type * as View from './hubHomeBoardView.types';
 
 export const boardColumns: { id: View.BoardColumnId; label: string }[] = [
-	{ id: 'needs', label: 'Needs you' },
+	{ id: 'needs', label: 'For you' },
 	{ id: 'todo', label: 'To do' },
 	{ id: 'progress', label: 'In progress' },
 	{ id: 'waiting', label: 'Waiting' },
@@ -79,13 +80,14 @@ export function boardView(
 	const { project, search } = filter;
 	const full = live?.board;
 	const cards = askedCards(full?.cards ?? (live ? cardsFromRows(live) : []), asks);
+	const updates = forYouBoardCards(live?.forYou ?? []);
 	const query = search.trim().toLowerCase();
 	const matches = (card: View.BoardViewCard) =>
 		(!project || card.project === project) &&
 		(!query ||
 			`${card.row.title} ${card.project} ${card.row.itemId}`.toLowerCase().includes(query));
 	const columns = boardColumns.map(({ id, label }) => {
-		const shown = cards.filter((card) => card.column === id && matches(card));
+		const shown = [...cards, ...updates].filter((card) => card.column === id && matches(card));
 		const unsent = query || !full ? 0 : unsentTotal(full, asks, project, id);
 		return { id, label, cards: shown, total: shown.length + unsent };
 	});

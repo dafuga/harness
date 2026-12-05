@@ -11,6 +11,13 @@ import {
 } from './tracker-item-read-repository/formatTrackerBriefDigest';
 import { formatTrackerDigest } from './tracker-item-read-repository/formatTrackerDigest';
 import { readTrackerProjectStatuses } from './tracker-item-read-repository/summarizeTrackerProjects';
+import {
+	formatForYouDigest,
+	readForYouDigest,
+	readTrackerInfoHistory,
+	readTrackerUnreadInfo
+} from './tracker-item-read-repository/trackerForYou';
+import type { TrackerItemForYouFields } from './tracker-item-read-repository/trackerForYou.types';
 import { serializeTrackerItem } from './tracker-item-read-repository/serializeTrackerItem';
 import type {
 	TrackerDigest,
@@ -18,7 +25,6 @@ import type {
 	TrackerItemListFilters,
 	TrackerItemRow
 } from './TrackerItemReadRepository.types';
-
 import { isTrackerTaskType } from '../../utils/agents-providers/trackerTaskType';
 import {
 	trackerPlanningStageSql,
@@ -52,15 +58,20 @@ export class TrackerItemReadRepository {
 	) {}
 
 	/** Prefer an exact live ID, then resolve an unambiguous prefix. */
-	get(idOrPrefix: string): TrackerItem {
-		return serializeTrackerItem(this.resolve(idOrPrefix), this.noteQuery(), this.now());
+	get(idOrPrefix: string): TrackerItem & TrackerItemForYouFields {
+		const row = this.resolve(idOrPrefix);
+		const history = readTrackerInfoHistory(this.database, row.id);
+		return {
+			...this.serialize(row),
+			...(history.length && { info_history: history })
+		};
 	}
 
 	/** Read a committed item, including a tombstone, without prefix matching. */
 	getStored(id: string): TrackerItem {
 		const row = this.raw(id);
 		if (!row) throw new TrackerItemReadError(`no item "${id}"`, 404);
-		return serializeTrackerItem(row, this.noteQuery(), this.now());
+		return this.serialize(row);
 	}
 
 	/** Read rows needed by duplicate probing and mutation planning. */
@@ -74,7 +85,10 @@ export class TrackerItemReadRepository {
 	}
 
 	/** Return the item array used by the Tracker loopback list endpoint. */
-	list(filters: TrackerItemListFilters = {}, nowMs: number = this.now()): TrackerItem[] {
+	list(
+		filters: TrackerItemListFilters = {},
+		nowMs: number = this.now()
+	): (TrackerItem & TrackerItemForYouFields)[] {
 		const where = [visibleItems];
 		const values: string[] = [];
 		addStatusFilter(filters, where, values);
@@ -90,13 +104,14 @@ export class TrackerItemReadRepository {
 			)
 			.all(...values, taskType ? -1 : limit) as TrackerItemRow[];
 		const notes = this.noteQuery();
-		const items = rows.map((row) => serializeTrackerItem(row, notes, nowMs));
+		const unread = readTrackerUnreadInfo(this.database);
+		const items = rows.map((row) => serializeTrackerItem(row, notes, nowMs, unread.get(row.id)));
 		// An inferred task type exists only after reading, so that filter and its limit apply here.
 		return taskType ? items.filter((item) => item.task_type === taskType).slice(0, limit) : items;
 	}
 
 	/** Build the digest with an explicit clock and the store's configured time zone. */
-	digest(nowMs: number, timeZone: string = defaultTimeZone): TrackerDigest {
+	digest(nowMs: number, timeZone: string = defaultTimeZone) {
 		const rows = this.database
 			.prepare(
 				`SELECT ${itemProjection} FROM ${itemChases} WHERE ${visibleItems} AND (
@@ -112,7 +127,12 @@ export class TrackerItemReadRepository {
 			doneIds: readDoneItemIds(this.database)
 		});
 		const urgent_workstreams = readUrgentTrackerWorkstreams(this.database, nowMs);
-		return urgent_workstreams ? { ...digest, urgent_workstreams } : digest;
+		const for_you = readForYouDigest(this.database);
+		return {
+			...digest,
+			...(urgent_workstreams && { urgent_workstreams }),
+			...(for_you.length && { for_you })
+		};
 	}
 
 	/** Build the compact brief digest: project counts, in-progress and flagged items only. */
@@ -123,7 +143,9 @@ export class TrackerItemReadRepository {
 	/** Format a digest using the legacy CLI section order or the compact brief layout. */
 	digestText(nowMs: number, timeZone: string = defaultTimeZone, brief = false): string {
 		if (brief) return formatTrackerBriefDigest(this.digestBrief(nowMs, timeZone));
-		return formatTrackerDigest(this.digest(nowMs, timeZone));
+		const digest = this.digest(nowMs, timeZone);
+		const report = formatTrackerDigest(digest);
+		return digest.for_you?.length ? report + '\n' + formatForYouDigest(digest.for_you) : report;
 	}
 
 	resolve(idOrPrefix: string): TrackerItemRow {
@@ -148,6 +170,11 @@ export class TrackerItemReadRepository {
 		return this.database
 			.prepare(`SELECT ${itemProjection} FROM ${itemChases} WHERE id = ?`)
 			.get(id) as TrackerItemRow | undefined;
+	}
+
+	private serialize(row: TrackerItemRow): TrackerItem & TrackerItemForYouFields {
+		const unread = readTrackerUnreadInfo(this.database, row.id).get(row.id);
+		return serializeTrackerItem(row, this.noteQuery(), this.now(), unread);
 	}
 
 	private noteQuery(): SqliteStatement {

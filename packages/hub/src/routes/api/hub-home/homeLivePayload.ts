@@ -6,6 +6,7 @@ import {
 	trackerUtilizationSchema
 } from '$reports/lib/projects-sessions/project-overview/trackerReadTargets';
 import { trackerFleetQuotaUsage } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsageSchema';
+import { homeForYouPayload } from '$reports/lib/projects-sessions/hub-home/homeForYou';
 import { parseHomePayload } from './homePayload';
 
 const text = (max: number) =>
@@ -88,6 +89,7 @@ const board = z.object({
 const liveOverview = z.object({
 	// A board this Hub cannot read is dropped; the rows still draw one.
 	board: board.optional().catch(undefined),
+	forYou: homeForYouPayload.optional().catch(undefined),
 	readAt: time,
 	projects: z.array(project).max(200),
 	machines: z

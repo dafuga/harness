@@ -83,7 +83,7 @@ export function boardTitle(title: string): string {
 /** @pure What an empty column says. */
 export function emptyColumn(column: View.BoardColumnId, search: string): string {
 	if (search) return 'No matching tasks';
-	return column === 'needs' ? 'Nothing needs you' : 'Nothing here';
+	return column === 'needs' ? 'Nothing for you' : 'Nothing here';
 }
 
 /** @pure Why the board shows only questions, and where to get the Mac app when none is linked. */

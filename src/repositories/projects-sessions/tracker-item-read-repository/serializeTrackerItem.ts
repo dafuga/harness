@@ -11,6 +11,7 @@ import type {
 	TrackerItem,
 	TrackerItemRow
 } from '../TrackerItemReadRepository.types';
+import type { TrackerInfoMessage, TrackerItemForYouFields } from './trackerForYou.types';
 import type { StoredTrackerCallback, StoredTrackerNote } from './serializeTrackerItem.types';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import {
@@ -25,12 +26,14 @@ import { TrackerItemReadError } from './TrackerItemReadError';
 export function serializeTrackerItem(
 	row: TrackerItemRow,
 	notes: SqliteStatement,
-	now: number
-): TrackerItem {
+	now: number,
+	unread?: TrackerInfoMessage[]
+): TrackerItem & TrackerItemForYouFields {
 	const log = notesLog(row, notes);
 	const workstream = readTrackerWorkstream(row.workstream);
 	return {
 		id: row.id,
+		...(unread?.length && { unread_info: unread }),
 		...trackerTaskTypeFields(row, log),
 		...itemClassification(row),
 		title: row.title,

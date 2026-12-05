@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { userInfo } from 'node:os';
 
-const humanDecisions = ['park', 'move-on', 'reject', 'release'];
+const humanDecisions = ['park', 'move-on', 'reject', 'release', 'inform', 'read'];
 const askRoutes = [
 	'add',
 	'plan',

@@ -60,6 +60,11 @@ export function formatNativeTrackerInspection(
 function formatItemDetail(item: NativeTrackerItemDetail): string {
 	const lines = [formatNativeTrackerItem(item), `  id: ${item.id}`];
 	lines.push(...itemNotes(item));
+	const unread = new Set(item.unread_info?.map(({ id }) => id));
+	for (const info of item.info_history ?? []) {
+		const status = unread.has(info.id) ? 'For you' : 'Read';
+		lines.push(`  ${status} · ${info.by} at ${info.at}: ${info.text}`);
+	}
 	if (item.callback) lines.push(`  callback: ${item.callback.target} on ${item.callback.node}`);
 	lines.push(...recurringDetails(item), ...launchDetails(item));
 	const runs = item.runs ?? [];
