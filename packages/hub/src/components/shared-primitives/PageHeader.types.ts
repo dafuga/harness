@@ -26,12 +26,15 @@ export type PageHeaderVariant =
 	| 'account-menu-dialog'
 	| 'phone-connection-dialog'
 	| 'game-settings-page'
-	| 'filter-dialog';
+	| 'filter-dialog'
+	| 'tracker-inbox-detail-dialog';
 
 export interface PageHeaderProps {
 	title: string;
 	subtitle?: string;
 	status?: string;
+	project?: string;
+	issueId?: string;
 	actions?: Snippet;
 	leading?: Snippet;
 	variant?: PageHeaderVariant;

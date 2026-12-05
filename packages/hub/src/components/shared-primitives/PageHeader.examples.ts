@@ -24,6 +24,7 @@ import { HubAccountMenuDialog } from './PageHeader.examples/HubAccountMenuDialog
 import { PhoneConnectionDialog } from './PageHeader.examples/PhoneConnectionDialog';
 import { GameSettingsPage } from './PageHeader.examples/GameSettingsPage';
 import { FilterDialog } from './PageHeader.examples/FilterDialog';
+import { TrackerInboxDetailDialog } from './PageHeader.examples/TrackerInboxDetailDialog';
 import { exampleActions } from './PageHeader.examples/actions';
 
 export const example = {
@@ -59,5 +60,6 @@ export const examples = {
 	HubAccountMenuDialog,
 	PhoneConnectionDialog,
 	GameSettingsPage,
-	FilterDialog
+	FilterDialog,
+	TrackerInboxDetailDialog
 } satisfies Record<string, PageHeaderProps>;
