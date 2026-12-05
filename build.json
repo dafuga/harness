@@ -4446,7 +4446,16 @@
           "owner": "HubRemindersPage",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-7xrmt52eqv-reminder-row for hub.component.shared-primitives-reminder-row at 716459e77e31615c101dcaffa7362ba8a445fa06",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.06290967695000194
+          }
+        ],
         "module": "hub.component.shared-primitives-reminder-row",
         "registered": "716459e77e31615c101dcaffa7362ba8a445fa06",
         "scaffold": "atomic"
