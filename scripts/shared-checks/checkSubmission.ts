@@ -7,7 +7,7 @@ import { ExpectedCliError } from '../../src/core/errors';
 import { checkCommit, checkRepository, pinCandidate, unpinCandidate } from './checkGit';
 import { CheckQueue, sharedCheckHome } from './checkQueue';
 import { workCheckQueue } from './checkWorker';
-import { fluoraCheckIds } from './fluoraCheckPlan';
+import { boundCheckPlan } from './boundCheckPlan';
 import type { CheckRequest, CheckResult, CheckWorkerDependencies } from './sharedCheck.types';
 
 export function queueCheckRequest(
@@ -47,7 +47,7 @@ export async function waitForCheck(
 	}
 }
 
-export async function runFluoraLandingCheck(
+export async function runBoundLandingCheck(
 	cwd: string,
 	item: string,
 	head: string,
@@ -67,9 +67,14 @@ export async function runFluoraLandingCheck(
 		const id = queueCheckRequest(queue, request);
 		const result = await waitForCheck(queue, trackerNote, signal, id);
 		if (result?.status !== 'passed')
-			throw new ExpectedCliError(result?.detail ?? 'Fluora shared check did not pass');
-		if (!fluoraCheckIds.every((id) => result.checks.some((check) => check.id === id)))
-			throw new ExpectedCliError('Shared check receipt is missing required Fluora checks');
+			throw new ExpectedCliError(result?.detail ?? 'Bound shared check did not pass');
+		const required = boundCheckPlan({
+			...request,
+			base: result.base ?? '',
+			tree: result.tree ?? ''
+		})?.checks;
+		if (!required?.every(({ id }) => result.checks.some((check) => check.id === id)))
+			throw new ExpectedCliError('Shared check receipt is missing required repository checks');
 		return JSON.stringify({ schemaVersion: 1, ...result, commit: request.commit });
 	} finally {
 		queue.close();

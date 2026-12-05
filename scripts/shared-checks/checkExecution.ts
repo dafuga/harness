@@ -7,7 +7,7 @@ import { checkGit, inCheckWorktree } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { withSharedCheckLease } from './checkLease';
 import { checkPlan, installCheckChromium, installCheckDependencies } from './checkPlanning';
-import { fluoraCheckPlan } from './fluoraCheckPlan';
+import { boundCheckPlan } from './boundCheckPlan';
 import type { CheckQueue } from './checkQueue';
 import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
@@ -67,7 +67,7 @@ async function loadCandidatePlan(
 	release: boolean,
 	signal: AbortSignal
 ): Promise<CheckPlan> {
-	const bound = release ? undefined : fluoraCheckPlan(candidate);
+	const bound = release ? undefined : boundCheckPlan(candidate);
 	if (bound) return bound;
 	const saved = release ? undefined : queue.plan(candidate);
 	const previous = saved?.importsChecked ? saved : undefined;

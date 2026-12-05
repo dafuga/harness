@@ -1,5 +1,5 @@
 // @harness-uid u_r7qgepnoax
-import { fluoraLandingRepository } from '../../../../scripts/shared-checks/fluoraCheckPlan';
+import { isBoundRepository } from '../../../../scripts/shared-checks/boundCheckPlan';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -127,10 +127,9 @@ function landingCommands(
 		async check(id: string, head: string, base: string) {
 			const repo = repositoryName(await command('git', ['remote', 'get-url', 'origin']));
 			const expectedTree = await command('git', ['rev-parse', head + '^{tree}']);
-			const output =
-				repo === fluoraLandingRepository
-					? await checkFluora(cwd, id, head, signal)
-					: await checkFromRepository(command, id, head);
+			const output = isBoundRepository(repo)
+				? await checkBound(cwd, id, head, signal)
+				: await checkFromRepository(command, id, head);
 			verifyReceipt(output, head, base, expectedTree);
 		},
 		merge(repo: string, pr: number, head: string) {
@@ -148,10 +147,10 @@ function landingCommands(
 	};
 }
 
-async function checkFluora(cwd: string, item: string, head: string, signal: AbortSignal) {
-	const { runFluoraLandingCheck } =
+async function checkBound(cwd: string, item: string, head: string, signal: AbortSignal) {
+	const { runBoundLandingCheck } =
 		await import('../../../../scripts/shared-checks/checkSubmission');
-	return runFluoraLandingCheck(
+	return runBoundLandingCheck(
 		cwd,
 		item,
 		head,
