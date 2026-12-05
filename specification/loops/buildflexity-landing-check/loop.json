@@ -1,0 +1,61 @@
+{
+	"name": "buildflexity-landing-check",
+	"goal": "Tracker lands BuildFlexity pull requests through a bound shared check of the exact candidate",
+	"createdAt": "2026-12-05T21:54:55.061Z",
+	"updatedAt": "2026-12-05T22:10:22.968Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T22:10:21.950Z",
+			"evidence": "BuildFlexity PR 2096 hit 'Landing command failed: git cat-file': it has no scripts/shared-checks.ts, and the first repair bound only Fluora. Landing must run bound checks on the exact candidate."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T22:10:22.968Z",
+			"evidence": "The parameterized landing CLI scenario covered only the Harness-script fixture and Fluora. Add BuildFlexity to the same scenario and fixtures: missing script admission, required smoke failure, retry and matching squash tree."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

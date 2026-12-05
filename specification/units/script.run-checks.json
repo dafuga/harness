@@ -4,7 +4,7 @@
 	"uid": "u_sbz3zzk4fx",
 	"kind": "script",
 	"title": "run-checks",
-	"responsibility": "Queues committed checks on one host, selects Harness impact or Fluora landing checks, reuses matching tree results, and reports each verdict. It also defines the Harness release order and CI partitions.",
+	"responsibility": "Queues committed checks on one host, selects Harness impact checks or bound Fluora and BuildFlexity landing checks, reuses matching tree results, and reports each verdict. It also defines the Harness release order and CI partitions.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -12,6 +12,8 @@
 			"scripts/run-checks.ts",
 			"scripts/run-checks.types.ts",
 			"scripts/shared-checks.ts",
+			"scripts/shared-checks/boundCheckPlan.ts",
+			"scripts/shared-checks/boundCheckPlan.types.ts",
 			"scripts/shared-checks/checkCache.ts",
 			"scripts/shared-checks/checkExecution.ts",
 			"scripts/shared-checks/checkExecution.types.ts",
@@ -29,7 +31,6 @@
 			"scripts/shared-checks/checkSubmission.ts",
 			"scripts/shared-checks/checkUnitWorkers.ts",
 			"scripts/shared-checks/checkWorker.ts",
-			"scripts/shared-checks/fluoraCheckPlan.ts",
 			"scripts/shared-checks/sharedCheck.types.ts"
 		],
 		"symbols": [
@@ -39,6 +40,9 @@
 			"planCheck",
 			"CheckPart",
 			"runSharedChecks",
+			"isBoundRepository",
+			"boundCheckPlan",
+			"BoundRepository",
 			"trustedCheckRemote",
 			"checkKey",
 			"SharedCheckCache",
@@ -100,7 +104,7 @@
 			"checkTypeConfig",
 			"queueCheckRequest",
 			"waitForCheck",
-			"runFluoraLandingCheck",
+			"runBoundLandingCheck",
 			"trackerNote",
 			"unitTestCommand",
 			"isRootUnitCheck",
@@ -110,9 +114,6 @@
 			"unitWorkerBudget",
 			"workCheckQueue",
 			"reportCompleted",
-			"fluoraLandingRepository",
-			"fluoraCheckIds",
-			"fluoraCheckPlan",
 			"CheckPriority",
 			"CheckRequest",
 			"CandidateTree",
@@ -164,6 +165,18 @@
 				"name": "runSharedChecks.deps",
 				"type": "CheckCliDependencies",
 				"required": false
+			},
+			{
+				"name": "isBoundRepository.repository",
+				"type": "string",
+				"required": true,
+				"description": "Lowercase GitHub owner/name read from a checkout origin."
+			},
+			{
+				"name": "boundCheckPlan.candidate",
+				"type": "CandidateTree",
+				"required": true,
+				"description": "Pinned Git repository, base, commit, and source tree for check execution."
 			},
 			{
 				"name": "trustedCheckRemote.repo",
@@ -622,25 +635,25 @@
 				"description": "Request ID to wait for. Defaults to serving the queue until cancellation."
 			},
 			{
-				"name": "runFluoraLandingCheck.cwd",
+				"name": "runBoundLandingCheck.cwd",
 				"type": "string",
 				"required": true,
 				"description": "Checkout used to resolve the candidate’s Git repository."
 			},
 			{
-				"name": "runFluoraLandingCheck.item",
+				"name": "runBoundLandingCheck.item",
 				"type": "string",
 				"required": true,
 				"description": "Tracker item ID to receive the shared check result."
 			},
 			{
-				"name": "runFluoraLandingCheck.head",
+				"name": "runBoundLandingCheck.head",
 				"type": "string",
 				"required": true,
 				"description": "Exact rebased commit to check in the queue snapshot."
 			},
 			{
-				"name": "runFluoraLandingCheck.signal",
+				"name": "runBoundLandingCheck.signal",
 				"type": "AbortSignal",
 				"required": true,
 				"description": "Stops waiting and interrupts work owned by this caller."
@@ -726,12 +739,6 @@
 				"name": "reportCompleted.deps",
 				"type": "Pick<CheckWorkerDependencies, 'note'>",
 				"required": true
-			},
-			{
-				"name": "fluoraCheckPlan.candidate",
-				"type": "CandidateTree",
-				"required": true,
-				"description": "Pinned Git repository, base, commit, and source tree for check execution."
 			}
 		],
 		"outputs": [
@@ -910,6 +917,52 @@
 					}
 				],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "isBoundRepository",
+				"inputs": [
+					{
+						"name": "isBoundRepository.repository",
+						"type": "string",
+						"required": true,
+						"description": "Lowercase GitHub owner/name read from a checkout origin."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isBoundRepository",
+						"type": "boolean",
+						"description": "Whether the repository has a bound check plan instead of its own Harness check script."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "boundCheckPlan",
+				"inputs": [
+					{
+						"name": "boundCheckPlan.candidate",
+						"type": "CandidateTree",
+						"required": true,
+						"description": "Pinned Git repository, base, commit, and source tree for check execution."
+					}
+				],
+				"outputs": [
+					{
+						"name": "boundCheckPlan",
+						"type": "CheckPlan | undefined",
+						"description": "Focused setup, type checks, smoke test and affected Vitest plan for a Fluora or BuildFlexity origin. Returns undefined for other origins."
+					}
+				],
+				"errors": [
+					{
+						"name": "Check operation failed",
+						"type": "thrown",
+						"description": "Git could not read the repository or its origin configuration."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "trustedCheckRemote",
@@ -1979,28 +2032,28 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "runFluoraLandingCheck",
+				"name": "runBoundLandingCheck",
 				"inputs": [
 					{
-						"name": "runFluoraLandingCheck.cwd",
+						"name": "runBoundLandingCheck.cwd",
 						"type": "string",
 						"required": true,
 						"description": "Checkout used to resolve the candidate’s Git repository."
 					},
 					{
-						"name": "runFluoraLandingCheck.item",
+						"name": "runBoundLandingCheck.item",
 						"type": "string",
 						"required": true,
 						"description": "Tracker item ID to receive the shared check result."
 					},
 					{
-						"name": "runFluoraLandingCheck.head",
+						"name": "runBoundLandingCheck.head",
 						"type": "string",
 						"required": true,
 						"description": "Exact rebased commit to check in the queue snapshot."
 					},
 					{
-						"name": "runFluoraLandingCheck.signal",
+						"name": "runBoundLandingCheck.signal",
 						"type": "AbortSignal",
 						"required": true,
 						"description": "Stops waiting and interrupts work owned by this caller."
@@ -2008,7 +2061,7 @@
 				],
 				"outputs": [
 					{
-						"name": "runFluoraLandingCheck",
+						"name": "runBoundLandingCheck",
 						"type": "Promise<string>",
 						"description": "JSON receipt containing the committed head and the queue’s passing exact check result."
 					}
@@ -2017,7 +2070,7 @@
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "Queue or check execution failed, or the receipt omitted a required Fluora check."
+						"description": "Queue or check execution failed, or the receipt omitted a required repository check."
 					}
 				],
 				"errorStatus": "declared"
@@ -2214,32 +2267,6 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
-			},
-			{
-				"name": "fluoraCheckPlan",
-				"inputs": [
-					{
-						"name": "fluoraCheckPlan.candidate",
-						"type": "CandidateTree",
-						"required": true,
-						"description": "Pinned Git repository, base, commit, and source tree for check execution."
-					}
-				],
-				"outputs": [
-					{
-						"name": "fluoraCheckPlan",
-						"type": "CheckPlan | undefined",
-						"description": "Focused Svelte setup, type checks, smoke test, and affected Vitest plan for the Fluora origin. Returns undefined for other origins."
-					}
-				],
-				"errors": [
-					{
-						"name": "Check operation failed",
-						"type": "thrown",
-						"description": "Git could not read the repository or its origin configuration."
-					}
-				],
-				"errorStatus": "declared"
 			}
 		],
 		"initialization": [
