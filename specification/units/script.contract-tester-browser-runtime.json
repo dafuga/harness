@@ -1,0 +1,119 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-browser-runtime",
+	"uid": "u_7dmwhj6vri",
+	"kind": "script",
+	"title": "browserRuntime",
+	"responsibility": "Build and serve the selected Svelte fixtures in memory and own the Chromium process for a suite.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/browserRuntime.ts"],
+		"symbols": ["startBrowserRuntime"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "startBrowserRuntime.root",
+				"type": "string",
+				"required": true,
+				"description": "Absolute repository root that contains the source tree and registry."
+			},
+			{
+				"name": "startBrowserRuntime.sources",
+				"type": "string[]",
+				"required": true,
+				"description": "Absolute paths of the owned Svelte fixture targets in the cohort."
+			}
+		],
+		"outputs": [
+			{
+				"name": "startBrowserRuntime",
+				"type": "unknown",
+				"description": "Fixture runtime with methods to run a case and close the browser and server."
+			}
+		],
+		"errors": [
+			{
+				"name": "Contract tester error",
+				"type": "thrown",
+				"description": "A built-in Error reports the rejected input, setup condition or mismatch. The callable entries describe their specific failure conditions."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "startBrowserRuntime",
+				"inputs": [
+					{
+						"name": "startBrowserRuntime.root",
+						"type": "string",
+						"required": true,
+						"description": "Absolute repository root that contains the source tree and registry."
+					},
+					{
+						"name": "startBrowserRuntime.sources",
+						"type": "string[]",
+						"required": true,
+						"description": "Absolute paths of the owned Svelte fixture targets in the cohort."
+					}
+				],
+				"outputs": [
+					{
+						"name": "startBrowserRuntime",
+						"type": "unknown",
+						"description": "Fixture runtime with methods to run a case and close the browser and server."
+					}
+				],
+				"errors": [
+					{
+						"name": "startBrowserRuntime failure",
+						"type": "thrown",
+						"description": "Build or browser launch failure, or an unexpected output or server-address shape."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-case-schema",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-execute-browser-case",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-mount-browser",
+			"via": "url",
+			"origin": "derived"
+		},
+		{
+			"unit": "template.development-tooling-atomic-preprocess",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/browserRuntime.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/browserRuntime.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

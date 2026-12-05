@@ -1,0 +1,1176 @@
+{
+	"schemaVersion": 1,
+	"fixtures": {
+		"example-words": {
+			"args": [
+				{
+					"value": "Hello world"
+				}
+			]
+		},
+		"search-field": {
+			"props": {
+				"aria-label": "Search contracts",
+				"type": "text",
+				"value": ""
+			}
+		}
+	},
+	"modules": [
+		{
+			"unit": "function.case",
+			"cases": [
+				{
+					"id": "kebab",
+					"kind": "call",
+					"target": {
+						"source": "src/core/case.ts",
+						"export": "toKebabCase"
+					},
+					"input": {
+						"fixture": "example-words"
+					},
+					"expect": {
+						"value": "hello-world"
+					}
+				},
+				{
+					"id": "no-ascii",
+					"kind": "call",
+					"target": {
+						"source": "src/core/case.ts",
+						"export": "toKebabCase"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "\u1e9e!?"
+							}
+						]
+					},
+					"expect": {
+						"value": ""
+					}
+				},
+				{
+					"id": "camel",
+					"kind": "call",
+					"target": {
+						"source": "src/core/case.ts",
+						"export": "toCamelCase"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "Hello world"
+							}
+						]
+					},
+					"expect": {
+						"value": "helloWorld"
+					}
+				}
+			]
+		},
+		{
+			"unit": "planning.function.plan-data",
+			"cases": [
+				{
+					"id": "sorted-keys",
+					"kind": "call",
+					"target": {
+						"source": "packages/planning/src/utils/planning-collaboration/planData.ts",
+						"export": "planData"
+					},
+					"input": {
+						"args": [
+							{
+								"value": {
+									"b": [true],
+									"a": 1
+								}
+							}
+						]
+					},
+					"expect": {
+						"value": "{\"a\":1,\"b\":[true]}"
+					}
+				},
+				{
+					"id": "sha256",
+					"kind": "call",
+					"target": {
+						"source": "packages/planning/src/utils/planning-collaboration/planData.ts",
+						"export": "hash"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "abc"
+							}
+						]
+					},
+					"expect": {
+						"value": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+					}
+				}
+			]
+		},
+		{
+			"unit": "relay.function.frame-too-large",
+			"cases": [
+				{
+					"id": "boundary",
+					"kind": "call",
+					"target": {
+						"source": "packages/relay/src/lib/execution-runtimes/host-runtime/socket-frame-service/frameTooLarge.ts",
+						"export": "frameTooLarge"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "\u00e9"
+							},
+							{
+								"value": 2
+							}
+						]
+					},
+					"expect": {
+						"value": false
+					}
+				},
+				{
+					"id": "utf8-over-limit",
+					"kind": "call",
+					"target": {
+						"source": "packages/relay/src/lib/execution-runtimes/host-runtime/socket-frame-service/frameTooLarge.ts",
+						"export": "frameTooLarge"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "\u00e9"
+							},
+							{
+								"value": 1
+							}
+						]
+					},
+					"expect": {
+						"value": true
+					}
+				}
+			]
+		},
+		{
+			"unit": "relay.function.is-record",
+			"cases": [
+				{
+					"id": "object",
+					"kind": "call",
+					"target": {
+						"source": "packages/relay/src/utils/development-tooling/isRecord.ts",
+						"export": "isRecord"
+					},
+					"input": {
+						"args": [
+							{
+								"value": {}
+							}
+						]
+					},
+					"expect": {
+						"value": true
+					}
+				},
+				{
+					"id": "array",
+					"kind": "call",
+					"target": {
+						"source": "packages/relay/src/utils/development-tooling/isRecord.ts",
+						"export": "isRecord"
+					},
+					"input": {
+						"args": [
+							{
+								"value": []
+							}
+						]
+					},
+					"expect": {
+						"value": false
+					}
+				},
+				{
+					"id": "null",
+					"kind": "call",
+					"target": {
+						"source": "packages/relay/src/utils/development-tooling/isRecord.ts",
+						"export": "isRecord"
+					},
+					"input": {
+						"args": [
+							{
+								"value": null
+							}
+						]
+					},
+					"expect": {
+						"value": false
+					}
+				}
+			]
+		},
+		{
+			"unit": "remote.function.relay-origin",
+			"cases": [
+				{
+					"id": "https-origin",
+					"kind": "call",
+					"target": {
+						"source": "packages/remote/src/utils/networking-security/relayOrigin.ts",
+						"export": "relayOrigin"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "https://relay.example.com"
+							}
+						]
+					},
+					"expect": {
+						"value": "https://relay.example.com"
+					}
+				},
+				{
+					"id": "missing",
+					"kind": "call",
+					"target": {
+						"source": "packages/remote/src/utils/networking-security/relayOrigin.ts",
+						"export": "relayOrigin"
+					},
+					"input": {
+						"args": [
+							{
+								"undefined": true
+							}
+						]
+					},
+					"expect": {
+						"value": null
+					}
+				},
+				{
+					"id": "reject-host-id",
+					"kind": "call",
+					"target": {
+						"source": "packages/remote/src/utils/networking-security/relayOrigin.ts",
+						"export": "relaySocketUrl"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "https://relay.example.com"
+							},
+							{
+								"value": "invalid"
+							}
+						]
+					},
+					"expect": {
+						"throws": {
+							"class": "InvalidRelayAddressError",
+							"message": "Invalid relay address.",
+							"source": "packages/remote/src/utils/networking-security/InvalidRelayAddressError.ts"
+						}
+					}
+				}
+			]
+		},
+		{
+			"unit": "desktop.validator.navigation",
+			"cases": [
+				{
+					"id": "internal",
+					"kind": "call",
+					"target": {
+						"source": "packages/desktop/src/validators/explorer-ui/NavigationValidator.ts",
+						"export": "NavigationValidator",
+						"method": "validate"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "harness://app/project"
+							}
+						]
+					},
+					"expect": {
+						"value": true
+					},
+					"construct": []
+				},
+				{
+					"id": "public",
+					"kind": "call",
+					"target": {
+						"source": "packages/desktop/src/validators/explorer-ui/NavigationValidator.ts",
+						"export": "NavigationValidator",
+						"method": "validate"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "https://example.test/project"
+							}
+						]
+					},
+					"expect": {
+						"value": false
+					},
+					"construct": []
+				}
+			]
+		},
+		{
+			"unit": "relay.validator.host-command",
+			"cases": [
+				{
+					"id": "device-drop",
+					"kind": "call",
+					"target": {
+						"source": "packages/relay/src/validators/development-tooling/HostCommandValidator.ts",
+						"export": "HostCommandValidator",
+						"method": "command"
+					},
+					"input": {
+						"args": [
+							{
+								"value": {
+									"type": "device-drop",
+									"deviceId": "9f3c2a7e5b1d8046c3e9a2f71d05b8c4e6a13d27",
+									"connectionId": "4b7e0d19a3c85f2ed61a9c07be34f588",
+									"code": 4401
+								}
+							}
+						]
+					},
+					"expect": {
+						"value": {
+							"type": "device-drop",
+							"deviceId": "9f3c2a7e5b1d8046c3e9a2f71d05b8c4e6a13d27",
+							"connectionId": "4b7e0d19a3c85f2ed61a9c07be34f588",
+							"code": 4401
+						}
+					},
+					"construct": []
+				},
+				{
+					"id": "not-a-command",
+					"kind": "call",
+					"target": {
+						"source": "packages/relay/src/validators/development-tooling/HostCommandValidator.ts",
+						"export": "HostCommandValidator",
+						"method": "command"
+					},
+					"input": {
+						"args": [
+							{
+								"value": null
+							}
+						]
+					},
+					"expect": {
+						"throws": {
+							"class": "HostCommandError",
+							"message": "Not a host command.",
+							"source": "packages/relay/src/validators/development-tooling/HostCommandError.ts"
+						}
+					},
+					"construct": []
+				},
+				{
+					"id": "malformed",
+					"kind": "call",
+					"target": {
+						"source": "packages/relay/src/validators/development-tooling/HostCommandValidator.ts",
+						"export": "HostCommandValidator",
+						"method": "command"
+					},
+					"input": {
+						"args": [
+							{
+								"value": {
+									"type": "device-drop"
+								}
+							}
+						]
+					},
+					"expect": {
+						"throws": {
+							"class": "HostCommandError",
+							"message": "Malformed host command.",
+							"source": "packages/relay/src/validators/development-tooling/HostCommandError.ts"
+						}
+					},
+					"construct": []
+				}
+			]
+		},
+		{
+			"unit": "remote.validator.secure-packet",
+			"cases": [
+				{
+					"id": "reject-packet",
+					"kind": "call",
+					"target": {
+						"source": "packages/remote/src/validators/networking-security/SecurePacketValidator.ts",
+						"export": "SecurePacketValidator",
+						"method": "packet"
+					},
+					"input": {
+						"args": [
+							{
+								"value": {
+									"type": "reject",
+									"reason": "unknown-device"
+								}
+							}
+						]
+					},
+					"expect": {
+						"value": {
+							"type": "reject",
+							"reason": "unknown-device"
+						}
+					},
+					"construct": []
+				},
+				{
+					"id": "json-text",
+					"kind": "call",
+					"target": {
+						"source": "packages/remote/src/validators/networking-security/SecurePacketValidator.ts",
+						"export": "SecurePacketValidator",
+						"method": "text"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "{\"type\":\"reject\",\"reason\":\"unknown-device\"}"
+							}
+						]
+					},
+					"expect": {
+						"value": {
+							"type": "reject",
+							"reason": "unknown-device"
+						}
+					},
+					"construct": []
+				}
+			]
+		},
+		{
+			"unit": "relay.validator.pairing-body",
+			"cases": [
+				{
+					"id": "missing-request",
+					"kind": "call",
+					"target": {
+						"source": "packages/relay/src/validators/networking-security/PairingBodyValidator.ts",
+						"export": "PairingBodyValidator",
+						"method": "request"
+					},
+					"input": {
+						"args": [
+							{
+								"value": {}
+							}
+						]
+					},
+					"expect": {
+						"undefined": true
+					},
+					"construct": []
+				},
+				{
+					"id": "valid-verifier",
+					"kind": "call",
+					"target": {
+						"source": "packages/relay/src/validators/networking-security/PairingBodyValidator.ts",
+						"export": "PairingBodyValidator",
+						"method": "verifier"
+					},
+					"input": {
+						"args": [
+							{
+								"value": {
+									"verifier": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+								}
+							}
+						]
+					},
+					"expect": {
+						"value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+					},
+					"construct": []
+				}
+			]
+		},
+		{
+			"unit": "relay.service.device-revocation",
+			"cases": [
+				{
+					"id": "revoke-and-notify",
+					"kind": "call",
+					"target": {
+						"source": "packages/relay/src/lib/execution-runtimes/host-runtime/DeviceRevocationService.ts",
+						"export": "DeviceRevocationService",
+						"method": "revoke"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "device-123"
+							}
+						]
+					},
+					"expect": {
+						"undefined": true
+					},
+					"construct": [
+						{
+							"fake": "relay.adapter.host-storage"
+						},
+						{
+							"fake": "relay.adapter.host-sockets"
+						},
+						{
+							"fake": "relay.service.host-link"
+						}
+					],
+					"fakes": [
+						{
+							"provider": "relay.adapter.host-storage",
+							"operation": "HostStorageAdapter.removeDevice",
+							"args": ["device-123"],
+							"expect": {
+								"undefined": true
+							}
+						},
+						{
+							"provider": "relay.adapter.host-storage",
+							"operation": "HostStorageAdapter.pairings",
+							"args": [],
+							"expect": {
+								"value": [
+									{
+										"deviceId": "device-123",
+										"pairingId": "pairing-remove"
+									},
+									{
+										"deviceId": "other",
+										"pairingId": "pairing-keep"
+									}
+								]
+							}
+						},
+						{
+							"provider": "relay.adapter.host-storage",
+							"operation": "HostStorageAdapter.removePairing",
+							"args": ["pairing-remove"],
+							"expect": {
+								"undefined": true
+							}
+						},
+						{
+							"provider": "relay.adapter.host-sockets",
+							"operation": "HostSocketsAdapter.device",
+							"args": ["device-123"],
+							"expect": {
+								"value": [
+									{
+										"id": "one"
+									}
+								]
+							}
+						},
+						{
+							"provider": "relay.service.host-link",
+							"operation": "HostLinkService.drop",
+							"args": [
+								{
+									"id": "one"
+								},
+								4401
+							],
+							"expect": {
+								"undefined": true
+							}
+						},
+						{
+							"provider": "relay.service.host-link",
+							"operation": "HostLinkService.toHost",
+							"args": [
+								{
+									"type": "device-revoked",
+									"deviceId": "device-123"
+								}
+							],
+							"expect": {
+								"value": true
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"unit": "remote.service.event-log",
+			"cases": [
+				{
+					"id": "empty-sequence",
+					"kind": "call",
+					"target": {
+						"source": "packages/remote/src/services/networking-security/wire-session-service/EventLogService.ts",
+						"export": "EventLogService",
+						"method": "sequence",
+						"access": "get"
+					},
+					"input": {
+						"args": []
+					},
+					"expect": {
+						"value": 0
+					},
+					"construct": [
+						{
+							"value": {
+								"epoch": "fixed",
+								"capacity": 2
+							}
+						}
+					]
+				},
+				{
+					"id": "first-event",
+					"kind": "call",
+					"target": {
+						"source": "packages/remote/src/services/networking-security/wire-session-service/EventLogService.ts",
+						"export": "EventLogService",
+						"method": "append"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "run"
+							},
+							{
+								"value": {
+									"status": "started"
+								}
+							}
+						]
+					},
+					"expect": {
+						"value": {
+							"type": "event",
+							"channel": "run",
+							"sequence": 1,
+							"value": {
+								"status": "started"
+							}
+						}
+					},
+					"construct": [
+						{
+							"value": {
+								"epoch": "fixed",
+								"capacity": 2
+							}
+						}
+					]
+				},
+				{
+					"id": "no-cursor",
+					"kind": "call",
+					"target": {
+						"source": "packages/remote/src/services/networking-security/wire-session-service/EventLogService.ts",
+						"export": "EventLogService",
+						"method": "since"
+					},
+					"input": {
+						"args": [
+							{
+								"value": null
+							}
+						]
+					},
+					"expect": {
+						"value": {
+							"replay": "none",
+							"events": []
+						}
+					},
+					"construct": [
+						{
+							"value": {
+								"epoch": "fixed",
+								"capacity": 2
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"unit": "repository.evidence-branch",
+			"cases": [
+				{
+					"id": "empty-evidence-ref",
+					"kind": "call",
+					"target": {
+						"source": "src/repositories/verification-evidence/evidence-branch-repository/EvidenceBranchRepository.ts",
+						"export": "EvidenceBranchRepository",
+						"method": "tip"
+					},
+					"input": {
+						"args": []
+					},
+					"expect": {
+						"undefined": true
+					},
+					"construct": [
+						{
+							"workspace": "empty-git"
+						}
+					]
+				}
+			]
+		},
+		{
+			"unit": "command.analytics",
+			"cases": [
+				{
+					"id": "unknown-operation",
+					"kind": "cli",
+					"target": {
+						"source": "src/cli/program/AnalyticsCommand.ts",
+						"export": "registerAnalyticsCommand"
+					},
+					"argv": ["analytics", "zzzzzzzz"],
+					"expect": {
+						"exit": 1,
+						"stdout": "",
+						"stderr": "error: unknown command 'zzzzzzzz'\n"
+					}
+				}
+			]
+		},
+		{
+			"unit": "command.agents-providers-module-task",
+			"cases": [
+				{
+					"id": "list-uses-service",
+					"kind": "cli",
+					"target": {
+						"source": "src/commands/agents-providers/ModuleTaskCommand.ts",
+						"export": "ModuleTaskCommand",
+						"method": "register"
+					},
+					"argv": ["list", "--json"],
+					"expect": {
+						"exit": 0,
+						"stdout": "[]\n",
+						"stderr": ""
+					},
+					"construct": [
+						{
+							"fake": "service.agents-providers-module-task"
+						}
+					],
+					"fakes": [
+						{
+							"provider": "service.agents-providers-module-task",
+							"operation": "ModuleTaskService.list",
+							"args": [],
+							"expect": {
+								"value": []
+							}
+						}
+					]
+				},
+				{
+					"id": "required-goal",
+					"kind": "cli",
+					"target": {
+						"source": "src/commands/agents-providers/ModuleTaskCommand.ts",
+						"export": "ModuleTaskCommand",
+						"method": "register"
+					},
+					"argv": ["feature", "pilot"],
+					"expect": {
+						"exit": 1,
+						"stdout": "",
+						"stderr": "error: required option '--goal <text>' not specified\n"
+					},
+					"construct": [
+						{
+							"value": {}
+						}
+					]
+				}
+			]
+		},
+		{
+			"unit": "adapter.evidence-tree",
+			"cases": [
+				{
+					"id": "unborn-main",
+					"kind": "call",
+					"target": {
+						"source": "src/adapters/verification-evidence/EvidenceTreeAdapter.ts",
+						"export": "EvidenceTreeAdapter",
+						"method": "tip"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "refs/heads/main"
+							}
+						]
+					},
+					"expect": {
+						"undefined": true
+					},
+					"construct": [
+						{
+							"workspace": "empty-git"
+						}
+					]
+				},
+				{
+					"id": "missing-commit",
+					"kind": "call",
+					"target": {
+						"source": "src/adapters/verification-evidence/EvidenceTreeAdapter.ts",
+						"export": "EvidenceTreeAdapter",
+						"method": "exists"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "HEAD"
+							}
+						]
+					},
+					"expect": {
+						"value": false
+					},
+					"construct": [
+						{
+							"workspace": "empty-git"
+						}
+					]
+				}
+			]
+		},
+		{
+			"unit": "adapter.agents-providers-module-task-runner-adapter-task-usage",
+			"cases": [
+				{
+					"id": "claude-totals",
+					"kind": "call",
+					"target": {
+						"source": "src/adapters/agents-providers/module-task-runner-adapter/taskUsage.ts",
+						"export": "taskUsage"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "claude"
+							},
+							{
+								"value": [
+									{
+										"type": "assistant"
+									},
+									{
+										"type": "result",
+										"subtype": "success",
+										"is_error": false,
+										"result": "Regenerated the task usage report.",
+										"total_cost_usd": 0.0234,
+										"usage": {
+											"input_tokens": 3,
+											"cache_creation_input_tokens": 12840,
+											"cache_read_input_tokens": 45210,
+											"output_tokens": 412,
+											"cache_creation": {
+												"ephemeral_1h_input_tokens": 0
+											}
+										}
+									}
+								]
+							}
+						]
+					},
+					"expect": {
+						"value": {
+							"inputTokens": 58053,
+							"outputTokens": 412,
+							"cacheReadTokens": 45210,
+							"cacheWriteTokens": 12840,
+							"cacheWriteLongTokens": 0,
+							"reportedCostUsd": 0.0234,
+							"reasoningTokens": null
+						}
+					}
+				},
+				{
+					"id": "codex-totals",
+					"kind": "call",
+					"target": {
+						"source": "src/adapters/agents-providers/module-task-runner-adapter/taskUsage.ts",
+						"export": "taskUsage"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "codex"
+							},
+							{
+								"value": [
+									{
+										"type": "thread.started"
+									},
+									{
+										"type": "item.completed",
+										"item": {
+											"type": "agent_message",
+											"text": "Regenerated the task usage report."
+										}
+									},
+									{
+										"type": "turn.completed",
+										"usage": {
+											"input_tokens": 24763,
+											"cached_input_tokens": 24448,
+											"output_tokens": 1122,
+											"reasoning_tokens": 640
+										}
+									}
+								]
+							}
+						]
+					},
+					"expect": {
+						"value": {
+							"inputTokens": 24763,
+							"outputTokens": 1122,
+							"cacheReadTokens": 24448,
+							"cacheWriteTokens": null,
+							"cacheWriteLongTokens": null,
+							"reportedCostUsd": null,
+							"reasoningTokens": 640
+						}
+					}
+				},
+				{
+					"id": "no-usage",
+					"kind": "call",
+					"target": {
+						"source": "src/adapters/agents-providers/module-task-runner-adapter/taskUsage.ts",
+						"export": "taskUsage"
+					},
+					"input": {
+						"args": [
+							{
+								"value": "claude"
+							},
+							{
+								"value": [
+									{
+										"type": "system",
+										"subtype": "init"
+									},
+									{
+										"type": "assistant"
+									}
+								]
+							}
+						]
+					},
+					"expect": {
+						"value": {
+							"inputTokens": null,
+							"outputTokens": null,
+							"cacheReadTokens": null,
+							"cacheWriteTokens": null,
+							"cacheWriteLongTokens": null,
+							"reportedCostUsd": null,
+							"reasoningTokens": null
+						}
+					}
+				}
+			]
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-input-checkbox",
+			"cases": [
+				{
+					"id": "native-toggle",
+					"kind": "browser",
+					"target": {
+						"source": "packages/reports/src/components/shared-primitives/atoms/HtmlInputCheckbox.svelte",
+						"export": "default"
+					},
+					"input": {
+						"props": {
+							"aria-label": "Show closed tasks",
+							"type": "text",
+							"checked": false
+						}
+					},
+					"steps": [
+						{
+							"action": "click",
+							"target": {
+								"role": "checkbox",
+								"name": "Show closed tasks"
+							}
+						}
+					],
+					"expect": [
+						{
+							"target": {
+								"role": "checkbox",
+								"name": "Show closed tasks"
+							},
+							"checked": true
+						}
+					]
+				}
+			]
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-input-search",
+			"cases": [
+				{
+					"id": "type-search",
+					"kind": "browser",
+					"target": {
+						"source": "packages/reports/src/components/shared-primitives/atoms/HtmlInputSearch.svelte",
+						"export": "default"
+					},
+					"input": {
+						"fixture": "search-field"
+					},
+					"steps": [
+						{
+							"action": "click",
+							"target": {
+								"label": "Search contracts"
+							}
+						},
+						{
+							"action": "type",
+							"target": {
+								"role": "searchbox",
+								"name": "Search contracts"
+							},
+							"text": "frozen"
+						}
+					],
+					"expect": [
+						{
+							"target": {
+								"role": "searchbox",
+								"name": "Search contracts"
+							},
+							"value": "frozen"
+						}
+					]
+				}
+			]
+		},
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-empty-state",
+			"cases": [
+				{
+					"id": "named-status",
+					"kind": "browser",
+					"target": {
+						"source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
+						"export": "default"
+					},
+					"input": {
+						"props": {
+							"role": "status",
+							"label": "No reports available"
+						}
+					},
+					"steps": [],
+					"expect": [
+						{
+							"target": {
+								"role": "status",
+								"name": "No reports available"
+							}
+						},
+						{
+							"text": "No runs at this revision."
+						}
+					],
+					"slots": {
+						"children": "No runs at this revision."
+					}
+				}
+			]
+		},
+		{
+			"unit": "desktop.component.plan-badge",
+			"cases": [
+				{
+					"id": "default-label",
+					"kind": "browser",
+					"target": {
+						"source": "packages/desktop/src/components/planning-collaboration/PlanBadge.svelte",
+						"export": "default"
+					},
+					"input": {
+						"props": {}
+					},
+					"steps": [],
+					"expect": [
+						{
+							"text": "Plan"
+						}
+					]
+				},
+				{
+					"id": "empty-label",
+					"kind": "browser",
+					"target": {
+						"source": "packages/desktop/src/components/planning-collaboration/PlanBadge.svelte",
+						"export": "default"
+					},
+					"input": {
+						"props": {
+							"label": ""
+						}
+					},
+					"steps": [],
+					"expect": [
+						{
+							"text": "Plan",
+							"visible": false
+						}
+					]
+				}
+			]
+		}
+	]
+}

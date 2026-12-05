@@ -1,0 +1,119 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-execute-browser-case",
+	"uid": "u_mldimytpz7",
+	"kind": "script",
+	"title": "executeBrowserCase",
+	"responsibility": "Mount one fixture in an isolated Chromium context and check its declared actions and observations.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/executeBrowserCase.ts",
+			"scripts/contract-tester/executeBrowserCase.types.ts"
+		],
+		"symbols": ["executeBrowserCase", "FixtureServer"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "executeBrowserCase.browser",
+				"type": "Browser",
+				"required": true,
+				"description": "The Chromium instance owned by this suite."
+			},
+			{
+				"name": "executeBrowserCase.server",
+				"type": "FixtureServer",
+				"required": true,
+				"description": "Origin and JavaScript entry file of the temporary fixture asset server."
+			},
+			{
+				"name": "executeBrowserCase.test",
+				"type": "BoundBrowser",
+				"required": true,
+				"description": "One schema-checked case bound to its registered source and fixtures."
+			},
+			{
+				"name": "executeBrowserCase.component",
+				"type": "number",
+				"required": true,
+				"description": "The compiled component index for browser execution or the actual Svelte component for mounting."
+			}
+		],
+		"outputs": [
+			{
+				"name": "executeBrowserCase",
+				"type": "Promise<CaseResult>",
+				"description": "Case status, elapsed time and diagnostic when a mount or assertion fails."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "executeBrowserCase",
+				"inputs": [
+					{
+						"name": "executeBrowserCase.browser",
+						"type": "Browser",
+						"required": true,
+						"description": "The Chromium instance owned by this suite."
+					},
+					{
+						"name": "executeBrowserCase.server",
+						"type": "FixtureServer",
+						"required": true,
+						"description": "Origin and JavaScript entry file of the temporary fixture asset server."
+					},
+					{
+						"name": "executeBrowserCase.test",
+						"type": "BoundBrowser",
+						"required": true,
+						"description": "One schema-checked case bound to its registered source and fixtures."
+					},
+					{
+						"name": "executeBrowserCase.component",
+						"type": "number",
+						"required": true,
+						"description": "The compiled component index for browser execution or the actual Svelte component for mounting."
+					}
+				],
+				"outputs": [
+					{
+						"name": "executeBrowserCase",
+						"type": "Promise<CaseResult>",
+						"description": "Case status, elapsed time and diagnostic when a mount or assertion fails."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.contract-tester-case-schema",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/executeBrowserCase.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/executeBrowserCase.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

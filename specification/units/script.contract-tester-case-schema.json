@@ -1,0 +1,66 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-case-schema",
+	"uid": "u_7pdzn43rsi",
+	"kind": "script",
+	"title": "caseSchema",
+	"responsibility": "Validate the strict versioned JSON format for callable, CLI and browser contract cases.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/contract-tester/caseSchema.ts",
+			"scripts/contract-tester/caseSchema.types.ts"
+		],
+		"symbols": [
+			"suiteSchema",
+			"Suite",
+			"ModuleCases",
+			"TestCase",
+			"BrowserCase",
+			"CallCase",
+			"CliCase",
+			"Argument",
+			"Interaction",
+			"BoundCall",
+			"BoundBrowser",
+			"NodeCase",
+			"BoundCase",
+			"Provider",
+			"BoundModule",
+			"CaseResult"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "suiteSchema",
+				"type": "unknown",
+				"description": "Strict Zod schema for version 1 suite data and fixtures."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/caseSchema.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/caseSchema.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
