@@ -106,6 +106,28 @@ handles the account session and records its own result. See the
 
 The Explorer’s APIs catalog lists HTTP endpoints and method exports at the selected project revision. Each page has an APIs tab for source-recorded usage through its components and services. API cards open contracts and consumer links in the same revision. Computed or external requests are not presented as confirmed same-app endpoint dependencies.
 
+### Vault login requests and devices
+
+Run these commands on the broker computer, typically the Primary Mac.
+
+```sh
+harness vault requests
+harness vault request <id>
+harness vault cancel <id>
+harness vault resend <id>
+harness vault devices
+```
+
+The commands use the Credential Broker's owner-only Unix socket
+(`~/.credential-broker/client.sock` by default, or select `--socket` before the subcommand).
+The broker must support Vault management. The output is JSON with millisecond timestamps.
+Request history covers the current broker process, with pending entries first. Device
+status includes the broker computer and enrolled approvers, based on their latest
+signed poll. A null push status means the broker cannot report subscriptions.
+
+Resend signals the original requester during its short retry window. A retry
+creates a fresh request and fingerprint. Approval happens on the iPhone with Face ID.
+
 ## Tracker
 
 ```bash
