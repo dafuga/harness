@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { isAbsolute } from 'node:path';
 import { z } from 'zod';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
@@ -97,6 +98,44 @@ export async function readLiveReceipt(item: string) {
 	if (!parsed.success || parsed.data.item !== item)
 		throw new ExpectedCliError('Existing branch contains a different build receipt.');
 	return { commit, receipt: parsed.data as LiveReceipt };
+}
+
+/** A remote this computer holds as files, so a push to it reaches nobody else. */
+const onThisComputer = (url: string) => isAbsolute(url) || /^(file:\/\/|\.\.?\/)/.test(url);
+
+/**
+ * Run one live build action, then push its receipt branch to origin, after a failed action
+ * too: the counts read there must hold every computer's passes.
+ */
+export async function publishingReceipt<T>(item: string, run: () => Promise<T>) {
+	try {
+		return await run();
+	} finally {
+		await publishLiveReceipt(item);
+	}
+}
+
+/**
+ * Push `build/<item>` to origin, never forced. The receipt is already safe on this computer, so
+ * a push that cannot be made is reported on stderr and leaves the run's outcome as it is. A MOCK
+ * rehearsal publishes only to a repository on this computer.
+ */
+async function publishLiveReceipt(item: string) {
+	const git = new GitAdapter(process.cwd());
+	const branch = buildBranch(item);
+	const ref = 'refs/heads/' + branch;
+	try {
+		if ((await git.attempt(['rev-parse', '--verify', ref])) === undefined) return;
+		const url = await git.run(['remote', 'get-url', '--push', 'origin']);
+		if (process.env.HARNESS_BUILD_MOCK_RUNNER === '1' && !onThisComputer(url.trim()))
+			console.error(`MOCK: receipt branch ${branch} is not pushed to origin.`);
+		else await git.run(['push', '--quiet', 'origin', `${ref}:${ref}`]);
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		console.error(
+			`Receipt branch ${branch} was not pushed to origin: ${reason}\nPush it with: git push origin ${branch}`
+		);
+	}
 }
 
 /** Commit only build.json on the item branch. Publish by compare-and-swap, preserving all base files. */

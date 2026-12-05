@@ -1,0 +1,129 @@
+{
+	"schemaVersion": 1,
+	"revision": "94fec5cecbc992f8a851b73f3be033e6cf48fc96",
+	"bugClass": {
+		"id": "local-git-record-not-published",
+		"title": "Cross-computer Git record is written only locally",
+		"cause": "A record intended to be consumed across computers is committed or written to a local Git ref or branch without publishing it to the shared remote, leaving remote readers unaware of the record.",
+		"criteria": "Another site exhibits this cause when it stores cross-computer state in a local Git branch/ref or working tree and omits a remote publication step, such as push, so readers using the shared remote cannot observe new records. Include cases where a generated receipt or pass record is written to a per-item branch and cases where another local Git ref is updated without publication; exclude state that is intentionally local or published through a separate shared mechanism.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "git push",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "git push",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "refs/heads/",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "refs/remotes/",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "origin/",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "git branch",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "build/",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "simple-git",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "push",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "execFileSync",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "execSync",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"git",
+			"branch",
+			"origin",
+			"receipt",
+			"build",
+			"remote"
+		],
+		"pathHints": [
+			{
+				"contains": "src/commands/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/commands/",
+				"weight": -3
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			},
+			{
+				"contains": "test/utils/",
+				"weight": -3
+			},
+			{
+				"contains": "test/support/",
+				"weight": -3
+			},
+			{
+				"contains": "test/examples/",
+				"weight": -3
+			}
+		]
+	}
+}
