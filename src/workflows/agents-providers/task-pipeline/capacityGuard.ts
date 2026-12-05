@@ -1,3 +1,4 @@
+// @harness-uid u_pawbuhwakw
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import type { PipelinePlacementDecision, TrackerPlaceResponse } from './taskPipeline.types';

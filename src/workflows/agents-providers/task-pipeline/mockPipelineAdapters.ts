@@ -1,4 +1,6 @@
+// @harness-uid u_ypqqwtmard
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
+import { PipelineError } from './PipelineError';
 import type {
 	EnvRecord,
 	IntegrationReviewResult,
@@ -164,7 +166,7 @@ async function mockLandModule(
 		state.config.crashAfterLandedModules &&
 		state.landedOrder.length === state.config.crashAfterLandedModules
 	) {
-		throw new Error('SIMULATED_CRASH_AFTER_LAND');
+		throw new PipelineError('SIMULATED_CRASH_AFTER_LAND');
 	}
 	return { landedCommit };
 }

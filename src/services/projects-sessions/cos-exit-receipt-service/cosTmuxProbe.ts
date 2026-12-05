@@ -1,3 +1,4 @@
+// @harness-uid u_dlqac77gb2
 import { basename } from 'node:path';
 import { runTrackerHostCommand } from '../../../adapters/projects-sessions/tracker-host-process-adapter/trackerHostCommand';
 import type { CosSessionIdentity, CosSessionProbe } from '../CosExitReceiptService.types';

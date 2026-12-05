@@ -1,3 +1,4 @@
+// @harness-uid u_stypgulpbi
 export type PipelineModuleStatus =
 	| 'pending'
 	| 'running'

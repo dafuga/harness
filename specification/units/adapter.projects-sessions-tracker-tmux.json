@@ -77,6 +77,7 @@
 			"trackerManagedResume",
 			"resumedProviderCommand",
 			"TrackerManagedResume",
+			"managedSessionListing",
 			"trackerManagedVerification",
 			"workerScript",
 			"launchTmux",
@@ -423,6 +424,16 @@
 			{
 				"name": "resumedProviderCommand.crashed",
 				"type": "{ session: string; briefPath: string }",
+				"required": true
+			},
+			{
+				"name": "managedSessionListing.tmux",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "managedSessionListing.signal",
+				"type": "AbortSignal",
 				"required": true
 			},
 			{
@@ -1453,6 +1464,29 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "managedSessionListing",
+				"inputs": [
+					{
+						"name": "managedSessionListing.tmux",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "managedSessionListing.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "managedSessionListing",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "trackerManagedVerification",

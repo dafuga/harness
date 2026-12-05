@@ -74,11 +74,16 @@
 			"iosProject",
 			"iosListingOnly",
 			"IosProjectText",
+			"swiftReaders",
 			"iosPlan",
 			"IosRunner",
 			"IosCandidate",
 			"iosVaultPlan",
+			"HeldCheckLease",
+			"LeaseRenewalHooks",
+			"LeaseRenewalOutcome",
 			"withSharedCheckLease",
+			"attemptLeaseRenewal",
 			"installCheckDependencies",
 			"installCheckChromium",
 			"checkPlan",
@@ -407,6 +412,16 @@
 			{
 				"name": "withSharedCheckLease.check",
 				"type": "(signal: AbortSignal) => Promise<T>",
+				"required": true
+			},
+			{
+				"name": "attemptLeaseRenewal.held",
+				"type": "HeldCheckLease",
+				"required": true
+			},
+			{
+				"name": "attemptLeaseRenewal.hooks",
+				"type": "LeaseRenewalHooks",
 				"required": true
 			},
 			{
@@ -1390,6 +1405,29 @@
 					{
 						"name": "withSharedCheckLease",
 						"type": "Promise<T>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "attemptLeaseRenewal",
+				"inputs": [
+					{
+						"name": "attemptLeaseRenewal.held",
+						"type": "HeldCheckLease",
+						"required": true
+					},
+					{
+						"name": "attemptLeaseRenewal.hooks",
+						"type": "LeaseRenewalHooks",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "attemptLeaseRenewal",
+						"type": "LeaseRenewalOutcome"
 					}
 				],
 				"errors": [],

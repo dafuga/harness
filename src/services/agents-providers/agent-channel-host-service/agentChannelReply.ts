@@ -1,3 +1,4 @@
+// @harness-uid u_zt7catycl3
 import type { PlatformMessage } from '../../../core/agents-providers/platformAdapter.types';
 import type { AgentChannelReply } from '../AgentChannelService.types';
 

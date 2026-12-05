@@ -1,3 +1,4 @@
+// @harness-uid u_jxje5qp724
 import type { PlatformAdapter } from '../../core/agents-providers/platformAdapter.types';
 import type { AgentChannelRepository } from '../../repositories/agents-providers/AgentChannelRepository';
 import type {

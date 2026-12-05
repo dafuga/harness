@@ -10,8 +10,9 @@ import { trackerResponse } from './trackerLocalResponse';
 export async function writeTrackerForYou(
 	request: Request,
 	[, id, verb]: string[],
-	{ store, items }: TrackerLocalApiDependencies
+	ports: TrackerLocalApiDependencies
 ): Promise<Response | undefined> {
+	const { store, items } = ports;
 	if (request.method !== 'POST' || !id || (verb !== 'inform' && verb !== 'read')) return undefined;
 	const body = await readItemBody(request);
 	request.signal.throwIfAborted();

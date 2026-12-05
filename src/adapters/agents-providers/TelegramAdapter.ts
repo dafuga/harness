@@ -9,6 +9,7 @@ import type {
 	PlatformSendResult
 } from '../../core/agents-providers/platformAdapter.types';
 import type { TelegramAdapterConfig } from './TelegramAdapter.types';
+import { TelegramAdapterError } from './telegram-adapter/TelegramAdapterError';
 import {
 	telegramAudit,
 	telegramBinding,
@@ -29,7 +30,7 @@ export class TelegramAdapter implements PlatformAdapter {
 		this.channels = new Set(this.binding.channels);
 	}
 
-	async identity(signal = AbortSignal.timeout(5000)): Promise<PlatformIdentity> {
+	async identity(signal: AbortSignal = AbortSignal.timeout(5000)): Promise<PlatformIdentity> {
 		const parsed = telegramBot.safeParse(await this.config.transport.call('getMe', {}, signal));
 		const { installationId, botId, botUsername } = this.binding;
 		if (
@@ -37,7 +38,7 @@ export class TelegramAdapter implements PlatformAdapter {
 			String(parsed.data.id) !== botId ||
 			parsed.data.username.toLowerCase() !== botUsername.toLowerCase()
 		)
-			throw new Error('Telegram bot identity mismatch');
+			throw new TelegramAdapterError('Telegram bot identity mismatch');
 		return { workspaceId: installationId, botId, botUserId: botId };
 	}
 
@@ -60,13 +61,13 @@ export class TelegramAdapter implements PlatformAdapter {
 
 	async subscribe(handler: PlatformEventHandler, signal: AbortSignal): Promise<void> {
 		if (signal.aborted) return;
-		if (this.listening) throw new Error('Telegram subscription is already running');
+		if (this.listening) throw new TelegramAdapterError('Telegram subscription is already running');
 		this.listening = true;
 		try {
 			await this.identity(signal);
 			await this.poll(handler, signal);
 		} catch {
-			if (!signal.aborted) throw new Error('Telegram subscription unavailable');
+			if (!signal.aborted) throw new TelegramAdapterError('Telegram subscription unavailable');
 		} finally {
 			this.listening = false;
 		}

@@ -14,6 +14,7 @@ import { AgentChannelService } from './AgentChannelService';
 import { runAgentChannelWorkers } from './agent-channel-host-service/runAgentChannelWorkers';
 import { sendTrackerAgentChannelDraft } from './agent-channel-host-service/trackerAgentChannelDraft';
 import { draftId, replyMessage } from './agent-channel-host-service/agentChannelReply';
+import { AgentChannelLeaseExpiredError } from './AgentChannelLeaseExpiredError';
 
 const leaseMs = 60_000;
 const retryMs = 30_000;
@@ -100,7 +101,7 @@ export class AgentChannelHostService {
 			.slice(0, 3500);
 		signal.throwIfAborted();
 		if (!this.options.repository.saveAnswer(job, answer))
-			throw new Error('Agent channel lease expired');
+			throw new AgentChannelLeaseExpiredError('Agent channel lease expired');
 		return answer;
 	}
 

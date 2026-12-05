@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+// @harness-uid u_jyof7i64ed
 import { checkCommit, checkGit, checkMain, checkRepository } from './shared-checks/checkGit';
 import { ExpectedCliError } from '../src/core/errors';
 

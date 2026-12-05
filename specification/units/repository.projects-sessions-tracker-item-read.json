@@ -24,6 +24,8 @@
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerAnswerFields.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/trackerForYou.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/trackerForYou.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerTaskTypeFields.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerWorkstreamHistory.ts"
 		],
@@ -80,6 +82,15 @@
 			"StoredTrackerCallback",
 			"trackerAnswerFields",
 			"trackerReviewStatus",
+			"trackerForYouJournalIndexes",
+			"readTrackerUnreadInfo",
+			"readTrackerInfoHistory",
+			"readForYouDigest",
+			"formatForYouDigest",
+			"TrackerInfoMessage",
+			"TrackerUnreadInfoRow",
+			"TrackerInfoDigestItem",
+			"TrackerItemForYouFields",
 			"trackerTaskTypeFields",
 			"readWorkstreamStepHistory",
 			"workstreamCreatedAt"
@@ -283,6 +294,11 @@
 				"required": true
 			},
 			{
+				"name": "serializeTrackerItem.unread",
+				"type": "TrackerInfoMessage[]",
+				"required": false
+			},
+			{
 				"name": "trackerChaseFields.row",
 				"type": "TrackerItemRow",
 				"required": true
@@ -337,6 +353,36 @@
 			{
 				"name": "trackerReviewStatus.mode",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readTrackerUnreadInfo.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "readTrackerUnreadInfo.itemId",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "readTrackerInfoHistory.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "readTrackerInfoHistory.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readForYouDigest.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "formatForYouDigest.items",
+				"type": "TrackerInfoDigestItem[]",
 				"required": true
 			},
 			{
@@ -442,7 +488,7 @@
 				"outputs": [
 					{
 						"name": "TrackerItemReadRepository.get",
-						"type": "TrackerItem"
+						"type": "TrackerItem & TrackerItemForYouFields"
 					}
 				],
 				"errors": [
@@ -519,7 +565,7 @@
 				"outputs": [
 					{
 						"name": "TrackerItemReadRepository.list",
-						"type": "TrackerItem[]"
+						"type": "(TrackerItem & TrackerItemForYouFields)[]"
 					}
 				],
 				"errors": [
@@ -867,12 +913,17 @@
 						"name": "serializeTrackerItem.now",
 						"type": "number",
 						"required": true
+					},
+					{
+						"name": "serializeTrackerItem.unread",
+						"type": "TrackerInfoMessage[]",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "serializeTrackerItem",
-						"type": "TrackerItem"
+						"type": "TrackerItem & TrackerItemForYouFields"
 					}
 				],
 				"errors": [
@@ -1029,6 +1080,88 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "readTrackerUnreadInfo",
+				"inputs": [
+					{
+						"name": "readTrackerUnreadInfo.database",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "readTrackerUnreadInfo.itemId",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerUnreadInfo",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readTrackerInfoHistory",
+				"inputs": [
+					{
+						"name": "readTrackerInfoHistory.database",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "readTrackerInfoHistory.itemId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerInfoHistory",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readForYouDigest",
+				"inputs": [
+					{
+						"name": "readForYouDigest.database",
+						"type": "SqliteDatabase",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readForYouDigest",
+						"type": "TrackerInfoDigestItem[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatForYouDigest",
+				"inputs": [
+					{
+						"name": "formatForYouDigest.items",
+						"type": "TrackerInfoDigestItem[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatForYouDigest",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "trackerTaskTypeFields",

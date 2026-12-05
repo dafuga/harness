@@ -49,6 +49,7 @@
 			"trackerHubResponse",
 			"receiveJournalPush",
 			"grantDuePermission",
+			"grantNucPermission",
 			"recordFleetTelemetry",
 			"parseBody",
 			"readJournalPage",
@@ -168,8 +169,22 @@
 			{
 				"name": "grantDuePermission.automatic",
 				"type": "boolean",
-				"required": false,
-				"default": false
+				"required": true
+			},
+			{
+				"name": "grantNucPermission.options",
+				"type": "TrackerHubOptions",
+				"required": true
+			},
+			{
+				"name": "grantNucPermission.body",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "grantNucPermission.peer",
+				"type": "string",
+				"required": true
 			},
 			{
 				"name": "recordFleetTelemetry.options",
@@ -208,7 +223,12 @@
 			},
 			{
 				"name": "readJournalPage.signal",
-				"type": "AbortSignal | undefined",
+				"type": "AbortSignal",
+				"required": false
+			},
+			{
+				"name": "readJournalPage.peer",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -218,6 +238,11 @@
 			},
 			{
 				"name": "serveSyncedDraft.method",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "serveSyncedDraft.subPath",
 				"type": "string",
 				"required": true
 			},
@@ -479,14 +504,41 @@
 					{
 						"name": "grantDuePermission.automatic",
 						"type": "boolean",
-						"required": false,
-						"default": false
+						"required": true
 					}
 				],
 				"outputs": [
 					{
 						"name": "grantDuePermission",
 						"type": "Response"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "grantNucPermission",
+				"inputs": [
+					{
+						"name": "grantNucPermission.options",
+						"type": "TrackerHubOptions",
+						"required": true
+					},
+					{
+						"name": "grantNucPermission.body",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "grantNucPermission.peer",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "grantNucPermission",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -563,7 +615,12 @@
 					},
 					{
 						"name": "readJournalPage.signal",
-						"type": "AbortSignal | undefined",
+						"type": "AbortSignal",
+						"required": false
+					},
+					{
+						"name": "readJournalPage.peer",
+						"type": "string",
 						"required": true
 					}
 				],
@@ -586,6 +643,11 @@
 					},
 					{
 						"name": "serveSyncedDraft.method",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "serveSyncedDraft.subPath",
 						"type": "string",
 						"required": true
 					},
@@ -741,6 +803,11 @@
 	"dependencies": [
 		{
 			"unit": "service.networking-security-tracker-sync-auth",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-agent-channel-management-agent-channel-management",
 			"via": "import",
 			"origin": "derived"
 		},

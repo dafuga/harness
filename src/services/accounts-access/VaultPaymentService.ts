@@ -8,6 +8,7 @@ import {
 	VaultPaymentValidator,
 	vaultPurchaseRoutes
 } from '../../validators/accounts-access/VaultPaymentValidator';
+import type { VaultWireInput } from '../../validators/accounts-access/VaultPaymentValidator.types';
 import { vaultRequestLimits } from './VaultBrokerService';
 import type {
 	VaultPaymentDependencies,
@@ -32,7 +33,7 @@ export class VaultPaymentService {
 		for (const { offer } of revoked) this.record(offer, 'revoke', 'disabled');
 	}
 
-	request(input: unknown): VaultPaymentOffer {
+	request(input: VaultWireInput): VaultPaymentOffer {
 		this.requireEnabled();
 		const scope = wire.scope(input);
 		for (const requestId of this.requests.keys()) this.active(requestId);
@@ -50,7 +51,7 @@ export class VaultPaymentService {
 		return globalThis.structuredClone(offer);
 	}
 
-	queue(input: unknown): VaultPaymentOffer[] {
+	queue(input: VaultWireInput): VaultPaymentOffer[] {
 		this.dependencies.devices.authenticate(vaultPurchaseRoutes.queue, wire.proof(input));
 		const offers: VaultPaymentOffer[] = [];
 		for (const requestId of this.requests.keys()) {
@@ -61,7 +62,7 @@ export class VaultPaymentService {
 		return offers;
 	}
 
-	decide(input: unknown): 'approved' | 'denied' {
+	decide(input: VaultWireInput): 'approved' | 'denied' {
 		this.requireEnabled();
 		const proof = wire.proof(input);
 		this.dependencies.devices.authenticate(vaultPurchaseRoutes.decision, proof);
@@ -87,7 +88,7 @@ export class VaultPaymentService {
 	}
 
 	/** Consumes the offer before any card data may reach the private checkout executor. */
-	claim(requestId: string, checkout: unknown, runnerFingerprint: string): VaultPaymentOffer {
+	claim(requestId: string, checkout: VaultWireInput, runnerFingerprint: string): VaultPaymentOffer {
 		this.requireEnabled();
 		const entry = this.active(requestId);
 		if (entry?.approvalExpiresAt === undefined) throw unavailable();

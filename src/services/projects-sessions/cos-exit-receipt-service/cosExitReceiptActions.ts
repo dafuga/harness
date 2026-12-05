@@ -1,3 +1,4 @@
+// @harness-uid u_4fgdkbjedm
 import type {
 	CosExitReceipt,
 	CosExitReceiptOptions,

@@ -54,51 +54,51 @@ export class AgentChannelRepository {
 			: undefined;
 	}
 
-	saveAnswer({ turn, lease }: ClaimedAgentChannelTurn, answer: string): boolean {
+	saveAnswer(claimed: ClaimedAgentChannelTurn, answer: string): boolean {
 		return Boolean(
 			this.database
 				.prepare('UPDATE agent_channel_turns SET answer = ? WHERE id = ? AND lease = ?')
-				.run(answer, turn.id, lease).changes
+				.run(answer, claimed.turn.id, claimed.lease).changes
 		);
 	}
 
-	wait({ turn, lease }: ClaimedAgentChannelTurn, available: number): void {
+	wait(claimed: ClaimedAgentChannelTurn, available: number): void {
 		this.database
 			.prepare(
 				'UPDATE agent_channel_turns SET available = ?, lease = NULL, leaseUntil = 0 WHERE id = ? AND lease = ?'
 			)
-			.run(available, turn.id, lease);
+			.run(available, claimed.turn.id, claimed.lease);
 	}
 
-	finish({ turn, lease }: ClaimedAgentChannelTurn, outcome: string): void {
+	finish(claimed: ClaimedAgentChannelTurn, outcome: string): void {
 		this.database
 			.prepare(
 				`UPDATE agent_channel_turns SET outcome = ?, payload = NULL, answer = NULL, lease = NULL, leaseUntil = 0,
 			delivery = CASE WHEN delivery = 'reserved' THEN 'unconfirmed' ELSE delivery END
 			WHERE id = ? AND lease = ?`
 			)
-			.run(outcome, turn.id, lease);
+			.run(outcome, claimed.turn.id, claimed.lease);
 	}
 
-	reserveAuto({ turn, lease }: ClaimedAgentChannelTurn): boolean {
+	reserveAuto(claimed: ClaimedAgentChannelTurn): boolean {
 		return Boolean(
 			this.database
 				.prepare(
 					"UPDATE agent_channel_turns SET delivery = 'reserved' WHERE id = ? AND lease = ? AND delivery IS NULL"
 				)
-				.run(turn.id, lease).changes
+				.run(claimed.turn.id, claimed.lease).changes
 		);
 	}
 
 	finishAuto(
-		{ turn, lease }: ClaimedAgentChannelTurn,
+		claimed: ClaimedAgentChannelTurn,
 		delivery: Exclude<ChannelDeliveryState, 'reserved'>
 	): void {
 		this.database
 			.prepare(
 				"UPDATE agent_channel_turns SET delivery = ? WHERE id = ? AND lease = ? AND delivery = 'reserved'"
 			)
-			.run(delivery, turn.id, lease);
+			.run(delivery, claimed.turn.id, claimed.lease);
 	}
 
 	delivery(id: string): ChannelDeliveryState | undefined {

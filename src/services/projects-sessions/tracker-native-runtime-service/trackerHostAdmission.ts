@@ -16,7 +16,7 @@ import type {
 	TrackerHostRepository
 } from './nativeTrackerHostEffects.types';
 import type { TrackerHostRoute, TrackerHostTarget } from './trackerHostLaunch.types';
-import type { TrackerOccupiedRun } from './trackerHostAdmission.types';
+import type { TrackerNucPermit, TrackerOccupiedRun } from './trackerHostAdmission.types';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 import { trackerHostRamSlots, trackerHostResourceAdmission } from './trackerHostResourceAdmission';
 import { trackerRouteBackend } from './trackerHostLaunchPort';
@@ -45,7 +45,7 @@ export function trackerHostAdmission(
 		routeFor: TrackerHostRoute;
 		hostResources?: TrackerHostResources;
 		concurrency?: HostConcurrencyService;
-		nucPermit?: unknown;
+		nucPermit?: TrackerNucPermit;
 		now?: () => number;
 	}
 ): TrackerDispatchPolicy['admit'] {

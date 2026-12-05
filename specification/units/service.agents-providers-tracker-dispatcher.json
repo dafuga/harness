@@ -283,6 +283,11 @@
 				"required": true
 			},
 			{
+				"name": "finishContextHandoff.usage",
+				"type": "TrackerReceiptUsage",
+				"required": false
+			},
+			{
 				"name": "dueGrantHold.snapshot",
 				"type": "TrackerDispatchSnapshot",
 				"required": true
@@ -450,7 +455,7 @@
 			},
 			{
 				"name": "schedulingHold.item",
-				"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'scheduleHoldReason' | 'recurring' | 'parkedUntil' >",
+				"type": "HoldItem",
 				"required": true
 			},
 			{
@@ -1379,6 +1384,11 @@
 						"name": "finishContextHandoff.clock",
 						"type": "{ policy: TrackerDispatchPolicy; now: number }",
 						"required": true
+					},
+					{
+						"name": "finishContextHandoff.usage",
+						"type": "TrackerReceiptUsage",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -1743,7 +1753,7 @@
 				"inputs": [
 					{
 						"name": "schedulingHold.item",
-						"type": "Pick< TrackerDispatchItem, | 'title' | 'kind' | 'status' | 'agent' | 'owner' | 'deleted' | 'awaitingAnswer' | 'scheduleOff' | 'scheduleHoldReason' | 'recurring' | 'parkedUntil' >",
+						"type": "HoldItem",
 						"required": true
 					},
 					{
@@ -2979,6 +2989,11 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "function.agents-providers-classify-tracker-task",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
 			"via": "import",

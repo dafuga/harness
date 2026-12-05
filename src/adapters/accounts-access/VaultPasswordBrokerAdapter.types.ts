@@ -1,4 +1,6 @@
 // @harness-uid u_wouv36sjdb
+import type { z } from 'zod';
+
 export interface VaultPasswordStoreRequest {
 	site: string;
 	service: string;
@@ -79,4 +81,16 @@ export interface VaultPinnedDevice {
 	id: string;
 	role: 'approver' | 'recovery';
 	signingKey: string;
+}
+
+/** JSON-compatible value sent over the credential-broker socket. */
+export type VaultBrokerPayloadValue = string | number | boolean | null | undefined | object;
+
+/** One JSON POST over the credential-broker owner-only Unix socket. */
+export interface VaultBrokerSocketCall<T> {
+	socketPath: string;
+	endpoint: string;
+	payload: Record<string, VaultBrokerPayloadValue>;
+	schema: z.ZodType<T>;
+	signal?: AbortSignal;
 }

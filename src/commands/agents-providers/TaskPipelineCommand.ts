@@ -1,3 +1,4 @@
+// @harness-uid u_azxl25wh4n
 import { type Command, InvalidArgumentError } from 'commander';
 import { loadPipelinePlan } from '../../workflows/agents-providers/task-pipeline/planLoader';
 import {

@@ -1,3 +1,4 @@
+// @harness-uid u_3rgnx6u7m4
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';

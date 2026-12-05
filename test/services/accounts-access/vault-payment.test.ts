@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { VaultPaymentService } from '../../../src/services/accounts-access/VaultPaymentService';
+import type { VaultWireInput } from '../../../src/validators/accounts-access/VaultPaymentValidator.types';
 import { origin, vaultBroker } from '../../support/credential-vault/broker';
 import { FakePhone } from '../../support/credential-vault/phone';
 
@@ -103,7 +104,7 @@ test.each([
 ])('a changed checkout %s revokes the signed attempt', (_field, change) => {
 	const run = pending();
 	run.broker.decide(signed(run));
-	const claim = (checkout: unknown) =>
+	const claim = (checkout: VaultWireInput) =>
 		run.broker.claim(run.offer.requestId, checkout, scope.runnerFingerprint);
 	expect(() => claim({ ...scope.checkout, ...change })).toThrow('Checkout changed');
 	expect(() => claim(scope.checkout)).toThrow('Approval is unavailable.');

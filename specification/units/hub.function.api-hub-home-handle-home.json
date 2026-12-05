@@ -85,7 +85,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.endpoint.projects-sessions-api-outgoing-drafts",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.api-hub-home-home-policy",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.hub-runtime",
 			"via": "import",
 			"origin": "derived"
 		},

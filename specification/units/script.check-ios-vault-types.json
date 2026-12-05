@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "script.check-ios-vault-types",
+	"uid": "u_akjebbmbd7",
 	"kind": "script",
 	"title": "check-ios-vault-types",
 	"responsibility": "Owns the check-ios-vault-types build or maintenance script.",

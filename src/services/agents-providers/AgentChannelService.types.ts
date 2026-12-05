@@ -1,3 +1,4 @@
+// @harness-uid u_ywjlop2os6
 import type { PlatformEvent } from '../../core/agents-providers/platformAdapter.types';
 import type { TrackerOutgoingMessage } from '../../repositories/projects-sessions/TrackerOutgoingDraftRepository.types';
 

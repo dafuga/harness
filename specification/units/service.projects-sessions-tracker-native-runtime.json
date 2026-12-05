@@ -82,6 +82,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerFinalReports.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerFinishedSessions.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerGithubCli.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerGmailHost.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHandLaunchSelection.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHandoffHold.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHandoffTarget.ts",
@@ -125,6 +126,8 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaitRows.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaits.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerMachineWaits.types.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerNativeContinuity.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerNucJournalScope.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerObservedRuns.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderHolds.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference.ts",
@@ -150,6 +153,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptPatterns.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptRecords.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptScan.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerUrgentWorkAlerts.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerUrgentWorkstreamAlerts.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.types.ts",
@@ -260,6 +264,8 @@
 			"acknowledgeCosReceipt",
 			"TrackerAcknowledgementRow",
 			"staleDispatchHeartbeatKind",
+			"urgentAlertKind",
+			"isTimeCriticalAlert",
 			"isChiefReviewAlert",
 			"isOutageAlert",
 			"isCosQuestion",
@@ -275,6 +281,7 @@
 			"cosFoldedLabel",
 			"TrackerCosInboxQueue",
 			"TrackerCosFolds",
+			"missingTrackedGithubItemKind",
 			"trackerCallbackSkipKind",
 			"trackerCosInboxKinds",
 			"trackerCosInboxRetention",
@@ -293,6 +300,7 @@
 			"linkedWorkActive",
 			"trackerGithubCli",
 			"trackerGithubRequest",
+			"trackerGmailHost",
 			"handLaunchSelection",
 			"handLaunchNode",
 			"trackerHandoffHold",
@@ -316,6 +324,7 @@
 			"occupiedHostSlots",
 			"occupiedHostRuns",
 			"adapterProjectCapacity",
+			"TrackerNucPermit",
 			"TrackerOccupiedRun",
 			"formatTrackerHostBrief",
 			"trackerHostRules",
@@ -406,6 +415,7 @@
 			"LocalRun",
 			"spokeGrant",
 			"spokeAutomaticPermit",
+			"spokeNucPermit",
 			"trackerItemModelEvidence",
 			"trackerRetryEvidence",
 			"lostWithoutHandoff",
@@ -429,6 +439,8 @@
 			"WaitRuntime",
 			"Sample",
 			"Evidence",
+			"reconcileNativeRollouts",
+			"trackerNucJournalScope",
 			"adoptTrackerHandLaunches",
 			"trackerProviders",
 			"trackerQuotaPools",
@@ -509,6 +521,8 @@
 			"trackerStoredItem",
 			"trackerTranscriptScan",
 			"transcriptFiles",
+			"urgentQueueGrace",
+			"urgentWorkAlerts",
 			"urgentWorkstreamAlerts",
 			"watchHostSessions",
 			"WatchdogSessionHost",
@@ -1144,6 +1158,11 @@
 				"required": true
 			},
 			{
+				"name": "isTimeCriticalAlert.alert",
+				"type": "TrackerWatchdogAlert",
+				"required": true
+			},
+			{
 				"name": "isChiefReviewAlert.kind",
 				"type": "string",
 				"required": true
@@ -1396,6 +1415,11 @@
 				"required": true
 			},
 			{
+				"name": "trackerGmailHost.config",
+				"type": "NonNullable<TrackerHostAdapterConfig['gmail']>",
+				"required": true
+			},
+			{
 				"name": "handLaunchSelection.item",
 				"type": "TrackerItem",
 				"required": true
@@ -1547,6 +1571,11 @@
 				"description": "Optional managed allocator that previews or consumes the shared paced start permit."
 			},
 			{
+				"name": "trackerHostAdmission.nucPermit",
+				"type": "TrackerNucPermit",
+				"required": false
+			},
+			{
 				"name": "trackerHostAdmission.now",
 				"type": "() => number",
 				"required": false
@@ -1589,12 +1618,14 @@
 			{
 				"name": "adapterProjectCapacity.config",
 				"type": "TrackerHostLaunchConfig",
-				"required": true
+				"required": true,
+				"description": "Host launch configuration used to determine supported routes and the managed worktree directory."
 			},
 			{
 				"name": "adapterProjectCapacity.repositories",
 				"type": "ReadonlyMap<string, TrackerHostRepository>",
-				"required": true
+				"required": true,
+				"description": "Project routes considered for this host’s advertised capacity."
 			},
 			{
 				"name": "formatTrackerHostBrief.item",
@@ -2336,6 +2367,16 @@
 				"required": true
 			},
 			{
+				"name": "spokeNucPermit.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "spokeNucPermit.links",
+				"type": "TrackerNativeRuntimeOptions['links']",
+				"required": true
+			},
+			{
 				"name": "trackerItemModelEvidence.runs",
 				"type": "readonly TrackerEvidenceRun[]",
 				"required": true
@@ -2484,6 +2525,26 @@
 				"name": "trackerMachineWaitTick.queuePath",
 				"type": "string",
 				"required": false
+			},
+			{
+				"name": "reconcileNativeRollouts.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "reconcileNativeRollouts.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "reconcileNativeRollouts.enabled",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "trackerNucJournalScope.store",
+				"type": "TrackerPersistenceService",
+				"required": true
 			},
 			{
 				"name": "adoptTrackerHandLaunches.store",
@@ -3328,6 +3389,26 @@
 				"type": "number",
 				"required": false,
 				"default": 0
+			},
+			{
+				"name": "urgentWorkAlerts.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "urgentWorkAlerts.runs",
+				"type": "TrackerRunReadRepository",
+				"required": true
+			},
+			{
+				"name": "urgentWorkAlerts.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "urgentWorkAlerts.queuedAlerts",
+				"type": "ReadonlySet<string>",
+				"required": true
 			},
 			{
 				"name": "urgentWorkstreamAlerts.store",
@@ -4991,6 +5072,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "isTimeCriticalAlert",
+				"inputs": [
+					{
+						"name": "isTimeCriticalAlert.alert",
+						"type": "TrackerWatchdogAlert",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTimeCriticalAlert",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "isChiefReviewAlert",
 				"inputs": [
 					{
@@ -5542,6 +5641,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerGmailHost",
+				"inputs": [
+					{
+						"name": "trackerGmailHost.config",
+						"type": "NonNullable<TrackerHostAdapterConfig['gmail']>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerGmailHost",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "handLaunchSelection",
 				"inputs": [
 					{
@@ -5815,6 +5932,11 @@
 						"description": "Optional managed allocator that previews or consumes the shared paced start permit."
 					},
 					{
+						"name": "trackerHostAdmission.nucPermit",
+						"type": "TrackerNucPermit",
+						"required": false
+					},
+					{
 						"name": "trackerHostAdmission.now",
 						"type": "() => number",
 						"required": false
@@ -5922,22 +6044,25 @@
 					{
 						"name": "adapterProjectCapacity.config",
 						"type": "TrackerHostLaunchConfig",
-						"required": true
+						"required": true,
+						"description": "Host launch configuration used to determine supported routes and the managed worktree directory."
 					},
 					{
 						"name": "adapterProjectCapacity.repositories",
 						"type": "ReadonlyMap<string, TrackerHostRepository>",
-						"required": true
+						"required": true,
+						"description": "Project routes considered for this host’s advertised capacity."
 					}
 				],
 				"outputs": [
 					{
 						"name": "adapterProjectCapacity",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Map from eligible projects to the minimum free disk amount and percent across the route and worktree directory."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "formatTrackerHostBrief",
@@ -7363,6 +7488,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "spokeNucPermit",
+				"inputs": [
+					{
+						"name": "spokeNucPermit.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "spokeNucPermit.links",
+						"type": "TrackerNativeRuntimeOptions['links']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "spokeNucPermit",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerItemModelEvidence",
 				"inputs": [
 					{
@@ -7724,6 +7872,52 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "reconcileNativeRollouts",
+				"inputs": [
+					{
+						"name": "reconcileNativeRollouts.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "reconcileNativeRollouts.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "reconcileNativeRollouts.enabled",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reconcileNativeRollouts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerNucJournalScope",
+				"inputs": [
+					{
+						"name": "trackerNucJournalScope.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerNucJournalScope",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "adoptTrackerHandLaunches",
@@ -9298,6 +9492,39 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "urgentWorkAlerts",
+				"inputs": [
+					{
+						"name": "urgentWorkAlerts.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "urgentWorkAlerts.runs",
+						"type": "TrackerRunReadRepository",
+						"required": true
+					},
+					{
+						"name": "urgentWorkAlerts.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "urgentWorkAlerts.queuedAlerts",
+						"type": "ReadonlySet<string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "urgentWorkAlerts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "urgentWorkstreamAlerts",
 				"inputs": [
 					{
@@ -9605,6 +9832,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.projects-sessions-tracker-gmail",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.projects-sessions-tracker-host-process",
 			"via": "import",
 			"origin": "derived"
@@ -9800,6 +10032,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-cos-exit-receipt-service-configured-cos-exit-receipts",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-adapter-poll",
 			"via": "import",
 			"origin": "derived"
@@ -9836,6 +10073,16 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-machine",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-machine-service-tracker-launch-placement",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-compose-agent-channels",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -1,3 +1,4 @@
+// @harness-uid u_hozi22njly
 import type { AgentChannelBinding } from '../../../agents-providers/AgentChannelService.types';
 import type { agentChannelManagement } from './agentChannelManagement';
 

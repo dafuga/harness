@@ -1595,6 +1595,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-tracker-node-service-configured-agent-channels",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-node-service-extend-tracker-slow-request",
 			"via": "import",
 			"origin": "derived"

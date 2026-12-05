@@ -43,3 +43,11 @@ export type TrackerTaskType =
 	| 'simple'
 	| 'default'
 	| 'hard';
+
+/** A sensitive flag as stored: a boolean, a 0/1 column, or anything a caller passes through. */
+export type TrackerSensitiveFlag = string | number | boolean | object | null | undefined;
+
+/** A tracker item whose sensitive flag has not been narrowed to a boolean yet. */
+export interface TrackerCoordinatorItem extends Omit<TrackerModelItem, 'sensitive'> {
+	sensitive?: TrackerSensitiveFlag;
+}

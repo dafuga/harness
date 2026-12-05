@@ -21,7 +21,8 @@
 			"VaultPaymentValidator.scope",
 			"VaultPaymentValidator.proof",
 			"VaultPaymentValidator.decision",
-			"VaultPaymentScope"
+			"VaultPaymentScope",
+			"VaultWireInput"
 		]
 	},
 	"contract": {
@@ -29,12 +30,12 @@
 		"inputs": [
 			{
 				"name": "VaultPaymentValidator.scope.input",
-				"type": "unknown",
+				"type": "VaultWireInput",
 				"required": true
 			},
 			{
 				"name": "VaultPaymentValidator.proof.input",
-				"type": "unknown",
+				"type": "VaultWireInput",
 				"required": true
 			},
 			{
@@ -81,7 +82,7 @@
 				"inputs": [
 					{
 						"name": "VaultPaymentValidator.scope.input",
-						"type": "unknown",
+						"type": "VaultWireInput",
 						"required": true
 					}
 				],
@@ -99,7 +100,7 @@
 				"inputs": [
 					{
 						"name": "VaultPaymentValidator.proof.input",
-						"type": "unknown",
+						"type": "VaultWireInput",
 						"required": true
 					}
 				],

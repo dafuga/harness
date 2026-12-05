@@ -47,6 +47,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.accounts-access-vault",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.accounts-access-vault-management",
 			"via": "import",
 			"origin": "derived"
