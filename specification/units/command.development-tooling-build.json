@@ -34,9 +34,13 @@
 			"src/commands/development-tooling/build-command/buildExistingJudge.ts",
 			"src/commands/development-tooling/build-command/buildExistingPart.ts",
 			"src/commands/development-tooling/build-command/buildExtendBrief.ts",
+			"src/commands/development-tooling/build-command/buildFailureAct.ts",
 			"src/commands/development-tooling/build-command/buildFailureEvidence.ts",
+			"src/commands/development-tooling/build-command/buildFailureFacts.ts",
 			"src/commands/development-tooling/build-command/buildFailureHandoff.ts",
 			"src/commands/development-tooling/build-command/buildFailureHandoff.types.ts",
+			"src/commands/development-tooling/build-command/buildFailureSort.ts",
+			"src/commands/development-tooling/build-command/buildFailureSort.types.ts",
 			"src/commands/development-tooling/build-command/buildGateScope.ts",
 			"src/commands/development-tooling/build-command/buildIconBrief.ts",
 			"src/commands/development-tooling/build-command/buildInfraRetry.ts",
@@ -379,18 +383,28 @@
 			"pageExampleRule",
 			"pageProps",
 			"extendRules",
+			"unsorted",
+			"settleFailures",
 			"mockRun",
 			"writeFailureEvidence",
+			"failureFacts",
 			"handoffLimitMs",
-			"handOffFailures",
+			"handOver",
 			"handOffPart",
-			"handoffRule",
 			"BuildHandoff",
 			"HandedPart",
 			"HandoffInput",
 			"HandoffPort",
 			"HandoffRequest",
 			"HandoffEffects",
+			"sortFailure",
+			"FailureKind",
+			"FailureAction",
+			"FailureFacts",
+			"FailureSort",
+			"Acted",
+			"SortedFailure",
+			"SortedPart",
 			"gatedParts",
 			"contractGate",
 			"storedRowsBlock",
@@ -1945,6 +1959,26 @@
 				"required": true
 			},
 			{
+				"name": "unsorted.part",
+				"type": "BuildPart",
+				"required": true
+			},
+			{
+				"name": "settleFailures.run",
+				"type": "TaskRun",
+				"required": true
+			},
+			{
+				"name": "settleFailures.scope",
+				"type": "BuildPart[]",
+				"required": true
+			},
+			{
+				"name": "settleFailures.rerun",
+				"type": "(held: Set<BuildPart>) => Promise<void>",
+				"required": true
+			},
+			{
 				"name": "mockRun.env",
 				"type": "Record<string, string | undefined>",
 				"required": true
@@ -1960,13 +1994,33 @@
 				"required": true
 			},
 			{
-				"name": "handOffFailures.run",
+				"name": "failureFacts.run",
 				"type": "TaskRun",
 				"required": true
 			},
 			{
-				"name": "handOffFailures.scope",
-				"type": "BuildPart[]",
+				"name": "failureFacts.part",
+				"type": "BuildPart",
+				"required": true
+			},
+			{
+				"name": "failureFacts.fresh",
+				"type": "PartReport",
+				"required": false
+			},
+			{
+				"name": "handOver.run",
+				"type": "TaskRun",
+				"required": true
+			},
+			{
+				"name": "handOver.part",
+				"type": "BuildPart",
+				"required": true
+			},
+			{
+				"name": "handOver.sort",
+				"type": "FailureSort",
 				"required": true
 			},
 			{
@@ -1980,14 +2034,15 @@
 				"required": true
 			},
 			{
-				"name": "handoffRule.turns",
-				"type": "number",
+				"name": "sortFailure.facts",
+				"type": "FailureFacts",
 				"required": true
 			},
 			{
-				"name": "handoffRule.cause",
-				"type": "string",
-				"required": false
+				"name": "sortFailure.freeUsed",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "gatedParts.parts",
@@ -10598,6 +10653,52 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "unsorted",
+				"inputs": [
+					{
+						"name": "unsorted.part",
+						"type": "BuildPart",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unsorted",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "settleFailures",
+				"inputs": [
+					{
+						"name": "settleFailures.run",
+						"type": "TaskRun",
+						"required": true
+					},
+					{
+						"name": "settleFailures.scope",
+						"type": "BuildPart[]",
+						"required": true
+					},
+					{
+						"name": "settleFailures.rerun",
+						"type": "(held: Set<BuildPart>) => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "settleFailures",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "mockRun",
 				"inputs": [
 					{
@@ -10639,22 +10740,55 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "handOffFailures",
+				"name": "failureFacts",
 				"inputs": [
 					{
-						"name": "handOffFailures.run",
+						"name": "failureFacts.run",
 						"type": "TaskRun",
 						"required": true
 					},
 					{
-						"name": "handOffFailures.scope",
-						"type": "BuildPart[]",
+						"name": "failureFacts.part",
+						"type": "BuildPart",
+						"required": true
+					},
+					{
+						"name": "failureFacts.fresh",
+						"type": "PartReport",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "failureFacts",
+						"type": "Promise<FailureFacts>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "handOver",
+				"inputs": [
+					{
+						"name": "handOver.run",
+						"type": "TaskRun",
+						"required": true
+					},
+					{
+						"name": "handOver.part",
+						"type": "BuildPart",
+						"required": true
+					},
+					{
+						"name": "handOver.sort",
+						"type": "FailureSort",
 						"required": true
 					}
 				],
 				"outputs": [
 					{
-						"name": "handOffFailures",
+						"name": "handOver",
 						"type": "unknown"
 					}
 				],
@@ -10685,27 +10819,28 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "handoffRule",
+				"name": "sortFailure",
 				"inputs": [
 					{
-						"name": "handoffRule.turns",
-						"type": "number",
+						"name": "sortFailure.facts",
+						"type": "FailureFacts",
 						"required": true
 					},
 					{
-						"name": "handoffRule.cause",
-						"type": "string",
-						"required": false
+						"name": "sortFailure.freeUsed",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [
 					{
-						"name": "handoffRule",
-						"type": "string"
+						"name": "sortFailure",
+						"type": "FailureSort"
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "gatedParts",
@@ -14042,7 +14177,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "selectedParts",

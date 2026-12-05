@@ -31,11 +31,8 @@ function withinLimit<Sent>(work: Promise<Sent>): Promise<Sent> {
 }
 
 /** Hand a part over through the build's port; a lost handover never changes a verdict. */
-export async function handOver(
-	{ build, plan, ports, receipt }: TaskRun,
-	part: BuildPart,
-	sort: FailureSort
-) {
+export async function handOver(run: TaskRun, part: BuildPart, sort: FailureSort) {
+	const { build, plan, ports, receipt } = run;
 	try {
 		const input = { item: receipt.item, build, plan, part, sort };
 		const sent = await withinLimit(ports.handoff!(input));
