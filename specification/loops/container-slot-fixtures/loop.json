@@ -2,7 +2,7 @@
 	"name": "container-slot-fixtures",
 	"goal": "Container parts are judged with their slots filled at the design size",
 	"createdAt": "2026-12-05T10:31:53.030Z",
-	"updatedAt": "2026-12-05T12:37:02.510Z",
+	"updatedAt": "2026-12-05T12:43:08.377Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,17 +34,23 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T12:39:59.935Z",
+			"evidence": "712c5951fd: partSlotFill.ts fills slots in example/swap renders; partPicture masks slot boxes"
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T12:40:52.050Z",
+			"evidence": "loop record green passed at 712c5951fd, same command and test"
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T12:43:08.377Z",
+			"evidence": "siblings-724c8b96-f594-4691-bacb-b2348bb4edad.json"
 		},
 		{
 			"id": "verify",
