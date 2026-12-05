@@ -2188,6 +2188,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.impact-report",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.impact-types",
 			"via": "import",
 			"origin": "derived"

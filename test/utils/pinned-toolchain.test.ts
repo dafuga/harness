@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { afterAll, expect, test, vi } from 'vitest';
@@ -90,6 +90,21 @@ test('without rustup nothing is run in its place, and the failure says what is m
 		/rustup was not found.*rust-toolchain\.toml/s
 	);
 	expect(calls).toHaveLength(1);
+	const home = mkdtempSync(`${tmpdir()}/harness-headless-rust-`);
+	try {
+		const cargoBin = `${home}/.cargo/bin`;
+		mkdirSync(cargoBin, { recursive: true });
+		writeFileSync(`${cargoBin}/rustup`, `#!/bin/sh\nprintf '%s\\n' '${bin}/cargo'\n`, {
+			mode: 0o700
+		});
+		const headless = pinnedToolchain('cargo', {
+			cwd: root,
+			env: { HOME: home, PATH: `${home}/empty` }
+		});
+		expect(headless.command).toBe(`${bin}/cargo`);
+	} finally {
+		rmSync(home, { recursive: true, force: true });
+	}
 });
 
 test('a pinned toolchain that is not installed fails in the words of rustup', () => {

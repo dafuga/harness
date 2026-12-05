@@ -6,6 +6,7 @@ import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { readCheckResult } from './shared-check-result.fixture';
+import { resourceDatabase } from '../src/services/execution-runtimes/resource-queue-service/resourceDatabase';
 import type { Fixture, Measurement } from './shared-checks.test.types';
 
 const cli = fileURLToPath(new URL('../scripts/shared-checks.ts', import.meta.url));
@@ -40,6 +41,7 @@ export function fixture({ pauseCombined = false, browser = false } = {}): Fixtur
 	const notes = join(folder, 'tracker-notes');
 	const client = join(folder, 'check-client.ts');
 	const started = join(folder, 'combined-started');
+	resourceDatabase(join(home, 'resources')).close();
 	write(folder, 'check-client.ts', checkClientSource(notes));
 	write(folder, '.config/harness/tracker.json', '{"node":"harbor-mbp-2"}');
 	writeFixtureRepo(repo, client, pauseCombined ? started : undefined, browser);
