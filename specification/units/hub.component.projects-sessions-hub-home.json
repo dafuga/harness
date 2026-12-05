@@ -15,8 +15,7 @@
 			"hub.component.projects-sessions-hub-home-dialogs",
 			"hub.component.projects-sessions-hub-home-header",
 			"hub.component.projects-sessions-hub-home-notifications",
-			"hub.component.projects-sessions-hub-tasks-toolbar",
-			"hub.component.shared-primitives-tag-chip",
+			"hub.component.projects-sessions-hub-tasks-page",
 			"reports.component.projects-sessions-hub-home-hub-personal-workspace",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-main",
@@ -112,17 +111,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "hub.component.projects-sessions-hub-tasks-toolbar",
+			"unit": "hub.component.projects-sessions-hub-tasks-page",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "hub.component.public-site-home-page",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.component.shared-primitives-tag-chip",
 			"via": "import",
 			"origin": "derived"
 		},

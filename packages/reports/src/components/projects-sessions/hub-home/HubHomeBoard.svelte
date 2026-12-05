@@ -3,9 +3,8 @@
 <!-- @harness-uid u_ycw5bbrd23 -->
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import { startColumn } from './hubColumnStart';
-	import type { BoardColumnId, TasksBoardControls } from './hubHomeBoardView.types';
+	import type { BoardColumnId, BoardProps, TasksBoardControls } from './hubHomeBoardView.types';
 	import { boardView } from './hubHomeBoardView';
 	import { boardColumnSwipe } from './hubBoardColumnSwipe';
 	import { boardNotice } from './hubHomeBoardText';
@@ -16,7 +15,6 @@
 	import HubHomeUsage from './HubHomeUsage.svelte';
 	import HubHomeReminders from './HubHomeReminders.svelte';
 	import { askKey, homeCosChat } from './hubHomeChatContext.svelte';
-	import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 
 	let {
 		view,
@@ -24,12 +22,8 @@
 		open,
 		send,
 		receipt
-	}: {
-		view: HomeView;
+	}: BoardProps & {
 		tasksBoard?: TasksBoardControls;
-		open: OpenHomeSection;
-		send: SendHomeChat;
-		receipt: (id: string) => Promise<HomeChatReceipt>;
 	} = $props();
 	const chat = homeCosChat();
 	const live = $derived(view.computers?.snapshot?.liveOverview);
@@ -104,6 +98,7 @@
 		document.getElementById(`hb-column-${destination}`)?.scrollIntoView({ block: 'nearest' });
 	}
 </script>
+
 <hx-div
 	class="hb-board"
 	data-harness-component="hub-board"

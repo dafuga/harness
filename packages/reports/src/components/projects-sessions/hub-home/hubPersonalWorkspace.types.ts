@@ -1,7 +1,7 @@
 // @harness-uid u_qw7hofbasq
-import type { Snippet } from 'svelte';
+import type { Component, Snippet } from 'svelte';
 import type { HomeChatReceipt } from '../../../lib/projects-sessions/hub-home/hubHome.types';
-import type { TasksBoardControls } from './hubHomeBoardView.types';
+import type { BoardProps } from './hubHomeBoardView.types';
 import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 import type { HubPageId } from './hubPagesShell.types';
 import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
@@ -121,7 +121,7 @@ export interface PairedReplyItem {
 
 export interface PersonalWorkspaceProps {
 	view: HomeView;
-	tasksBoard?: TasksBoardControls;
+	workBoard?: Component<BoardProps>;
 	personal?: PersonalWorkspaceSnapshot | null;
 	actions: PersonalWorkspaceActions;
 	open: OpenHomeSection;

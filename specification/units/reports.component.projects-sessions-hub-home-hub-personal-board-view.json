@@ -37,10 +37,9 @@
 				"description": "Home view snapshot passed to the embedded HubHomeBoard when scope is not 'personal'."
 			},
 			{
-				"name": "HubPersonalBoardView.tasksBoard",
-				"type": "TasksBoardControls",
-				"required": false,
-				"default": "undefined (omitted)"
+				"name": "HubPersonalBoardView.workBoard",
+				"type": "Component<BoardProps>",
+				"required": false
 			},
 			{
 				"name": "HubPersonalBoardView.scope",

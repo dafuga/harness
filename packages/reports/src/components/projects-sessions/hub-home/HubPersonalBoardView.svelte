@@ -4,11 +4,12 @@
 <!-- @harness-uid u_3h3m3whgtd -->
 <script lang="ts">
 	import '$reports/lib/styles/hub-home/personal-workspace.css';
+	import type { Component } from 'svelte';
 	import { filterByScope } from '$reports/lib/projects-sessions/hub-home/hubScope';
 	import type { HubArea, HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
-	import type { TasksBoardControls } from './hubHomeBoardView.types';
+	import type { BoardProps } from './hubHomeBoardView.types';
 	import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 	import HubHomeBoard from './HubHomeBoard.svelte';
 	import HubReplyDetail from './HubReplyDetail.svelte';
@@ -18,7 +19,7 @@
 
 	let {
 		view,
-		tasksBoard,
+		workBoard: WorkBoard = HubHomeBoard,
 		scope,
 		replyPairs,
 		open,
@@ -28,7 +29,7 @@
 		actions
 	}: {
 		view: HomeView;
-		tasksBoard?: TasksBoardControls;
+		workBoard?: Component<BoardProps>;
 		scope: HubScope;
 		replyPairs: readonly { task: HubReplyTask; draft: HomeOutgoingDraft; area: HubArea }[];
 		open: OpenHomeSection;
@@ -89,7 +90,7 @@
 	{/if}
 
 	{#if scope !== 'personal'}
-		<HubHomeBoard {view} {tasksBoard} {open} {send} {receipt} />
+		<WorkBoard {view} {open} {send} {receipt} />
 	{:else if !visibleReplies.length}
 		<hx-p class="hp-section-meta">No personal tasks open right now.</hx-p>
 	{/if}

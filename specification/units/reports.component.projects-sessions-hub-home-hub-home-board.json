@@ -40,12 +40,6 @@
 				"description": "Home snapshot, controller state and clock used to present the current board."
 			},
 			{
-				"name": "HubHomeBoard.tasksBoard",
-				"type": "TasksBoardControls",
-				"required": false,
-				"default": "undefined (omitted)"
-			},
-			{
 				"name": "HubHomeBoard.open",
 				"type": "OpenHomeSection",
 				"required": true,
@@ -62,6 +56,12 @@
 				"type": "(id: string) => Promise<HomeChatReceipt>",
 				"required": true,
 				"description": "Reads the delivery receipt for a previously submitted action."
+			},
+			{
+				"name": "HubHomeBoard.tasksBoard",
+				"type": "TasksBoardControls",
+				"required": false,
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
@@ -84,11 +84,6 @@
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-chat-context",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.function.projects-sessions-hub-home-view-types",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -174,11 +169,6 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-board-view",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
 			"via": "import",
 			"origin": "derived"
 		}

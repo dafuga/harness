@@ -24,7 +24,8 @@
 			"BoardViewColumn",
 			"BoardView",
 			"BoardToolbar",
-			"TasksBoardControls"
+			"TasksBoardControls",
+			"BoardProps"
 		]
 	},
 	"contract": {
@@ -207,6 +208,11 @@
 	"dependencies": [
 		{
 			"unit": "hub.function.projects-sessions-hub-home-presentation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-view-types",
 			"via": "import",
 			"origin": "derived"
 		},

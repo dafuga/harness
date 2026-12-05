@@ -20,8 +20,7 @@
 	import type * as Home from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';
-	import HubTasksToolbar from './HubTasksToolbar.svelte';
-	import TagChip from '../shared-primitives/TagChip.svelte';
+	import HubTasksPage from './HubTasksPage.svelte';
 	import HubHomeNotifications from './HubHomeNotifications.svelte';
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
@@ -187,7 +186,7 @@
 				/>
 			{:else}<HubPersonalWorkspace
 					bind:this={workspace}
-					tasksBoard={{ toolbar: HubTasksToolbar, tag: TagChip }}
+					workBoard={HubTasksPage}
 					{view}
 					personal={personal.snapshot}
 					actions={personal.actions}
