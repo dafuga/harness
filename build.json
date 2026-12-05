@@ -3830,6 +3830,15 @@
             "result": "fail",
             "cause": "code",
             "minutes": 6.9923513625
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 1398380d10ff689af4a46fedf2668510521da504682d70bfd424ec85af257f71: shared-0.png expected rgb(243,195,59) (orange) over 7% of the part, as in the design crop; seen that colour over 0% of the built part; the built part is mostly rgb(13,26,38) (dark blue) (+2 more); eye review REAL: The center square of the grid is bright yellow in the design but dark brown/olive in the built part, so change its fill to the bright yellow.",
+            "costUsd": 0,
+            "cause": "contract",
+            "minutes": 7.986666654081394e-8
           }
         ],
         "module": "hub.component.shared-primitives-brand-mark",
