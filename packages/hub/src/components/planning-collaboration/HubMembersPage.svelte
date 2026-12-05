@@ -1,6 +1,7 @@
 <!-- @harness-tier page -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-view overview -->
+<!-- @harness-uid u_ym5z6dobbj -->
 <script module lang="ts">
 	import { example as peopleExample } from './HubMembersPeopleList.svelte';
 	import { example as inviteExample } from './HubMembersInviteSomeoneButton.svelte';

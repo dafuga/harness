@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_c5hwfxmkjh -->
 <script module lang="ts">
 	export const example = { label: 'Invite someone' };
 </script>

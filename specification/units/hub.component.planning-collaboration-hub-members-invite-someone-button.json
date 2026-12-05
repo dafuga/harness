@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-members-invite-someone-button",
+	"uid": "u_c5hwfxmkjh",
 	"kind": "component",
 	"title": "HubMembersInviteSomeoneButton",
-	"responsibility": "Owns the HubMembersInviteSomeoneButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Offers the Invite someone action and passes activation to its caller.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -20,34 +21,39 @@
 		"symbols": ["HubMembersInviteSomeoneButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubMembersInviteSomeoneButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible button text."
 			},
 			{
 				"name": "HubMembersInviteSomeoneButton.onActivate",
 				"type": "(event: MouseEvent) => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional click callback receiving the mouse event."
 			},
 			{
 				"name": "HubMembersInviteSomeoneButton.ariaHaspopup",
 				"type": "'dialog'",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Set to dialog when activation opens a dialog."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubMembersInviteSomeoneButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "The invite button sized for desktop and phone."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The approved Invite someone label."
 			}
 		],
 		"errors": [],

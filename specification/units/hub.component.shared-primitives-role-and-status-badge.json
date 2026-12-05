@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-role-and-status-badge",
+	"uid": "u_qdsqtkt6v6",
 	"kind": "component",
 	"title": "RoleAndStatusBadge",
-	"responsibility": "Owns the RoleAndStatusBadge Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows a role or status word in a small pill.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,22 +16,25 @@
 		"symbols": ["RoleAndStatusBadge", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "RoleAndStatusBadge.text",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Role or status word."
 			}
 		],
 		"outputs": [
 			{
 				"name": "RoleAndStatusBadge",
-				"type": "markup"
+				"type": "markup",
+				"description": "A pill containing the word."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The approved Owner word."
 			}
 		],
 		"errors": [],

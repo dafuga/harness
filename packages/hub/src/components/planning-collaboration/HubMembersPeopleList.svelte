@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_lynrll6zpt -->
 <script module lang="ts">
 	export const example = {
 		heading: 'People',
@@ -17,14 +18,7 @@
 	import SectionHeading from '../shared-primitives/SectionHeading.svelte';
 	import ProjectFilter from '../shared-primitives/ProjectFilter.svelte';
 	import HubMembersMemberRow from './HubMembersMemberRow.svelte';
-
-	type MemberView = {
-		name: string;
-		detail: string;
-		role: string;
-		status?: string;
-		invite?: { status: 'pending'; invitedAt: string };
-	};
+	import type { MemberView } from './HubMembersPeopleList.types';
 
 	let {
 		heading,

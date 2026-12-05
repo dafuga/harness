@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-person-list-item",
+	"uid": "u_yxjm2mmejp",
 	"kind": "component",
 	"title": "PersonListItem",
-	"responsibility": "Owns the PersonListItem Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Draws one person with avatar, name, optional name adornment, detail line and role.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-avatar",
 			"hub.component.shared-primitives-role-and-status-badge",
@@ -20,38 +21,44 @@
 		"symbols": ["PersonListItem", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PersonListItem.name",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Display name."
 			},
 			{
 				"name": "PersonListItem.detail",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Secondary line under the name."
 			},
 			{
 				"name": "PersonListItem.role",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Role or status word shown at the end of the row."
 			},
 			{
 				"name": "PersonListItem.nameAdornment",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional content placed right after the name."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PersonListItem",
-				"type": "markup"
+				"type": "markup",
+				"description": "One person row with avatar, name line, detail and role badge."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "One approved owner row."
 			}
 		],
 		"errors": [],

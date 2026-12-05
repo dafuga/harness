@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-members-member-row",
+	"uid": "u_hjvbf6hvfd",
 	"kind": "component",
 	"title": "HubMembersMemberRow",
-	"responsibility": "Owns the HubMembersMemberRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Draws each supplied member as a person row and marks a pending status beside the name.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -20,22 +21,25 @@
 		"symbols": ["HubMembersMemberRow", "example", "HubMembersMemberRow.pendingStatus"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubMembersMemberRow.members",
 				"type": "{ name: string; detail: string; role: string; status?: string }[]",
-				"required": true
+				"required": true,
+				"description": "Ordered people with name, detail, role and optional status shown beside the name."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubMembersMemberRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "One person row per supplied member, in order."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Three approved people, one pending."
 			}
 		],
 		"errors": [],

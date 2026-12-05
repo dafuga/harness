@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-primary-action-button",
+	"uid": "u_x3arzs2ycy",
 	"kind": "component",
 	"title": "PrimaryActionButton",
-	"responsibility": "Owns the PrimaryActionButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Draws a filled primary button with a plus icon and label, passing activation to its caller.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -20,34 +21,39 @@
 		"symbols": ["PrimaryActionButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PrimaryActionButton.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible button text."
 			},
 			{
 				"name": "PrimaryActionButton.onActivate",
 				"type": "(event: MouseEvent) => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional click callback receiving the mouse event."
 			},
 			{
 				"name": "PrimaryActionButton.ariaHaspopup",
 				"type": "'dialog'",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Set to dialog when activation opens a dialog."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PrimaryActionButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "A filled button with a plus icon and the label."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The approved Invite someone label."
 			}
 		],
 		"errors": [],

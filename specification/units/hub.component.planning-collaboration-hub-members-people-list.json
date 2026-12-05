@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-members-people-list",
+	"uid": "u_lynrll6zpt",
 	"kind": "component",
 	"title": "HubMembersPeopleList",
-	"responsibility": "Owns the HubMembersPeopleList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Draws the People card: heading, project scope link and the ordered member rows.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -18,41 +19,50 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/planning-collaboration/HubMembersPeopleList.svelte"],
-		"symbols": ["HubMembersPeopleList", "example"]
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubMembersPeopleList.svelte",
+			"packages/hub/src/components/planning-collaboration/HubMembersPeopleList.types.ts"
+		],
+		"symbols": ["HubMembersPeopleList", "example", "MemberView"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubMembersPeopleList.heading",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Heading of the card."
 			},
 			{
 				"name": "HubMembersPeopleList.scopeHref",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Destination of the project scope link."
 			},
 			{
 				"name": "HubMembersPeopleList.scopeLabel",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible text of the project scope link."
 			},
 			{
 				"name": "HubMembersPeopleList.members",
 				"type": "MemberView[]",
-				"required": true
+				"required": true,
+				"description": "Ordered people with name, detail, role and optional status or pending invitation."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubMembersPeopleList",
-				"type": "markup"
+				"type": "markup",
+				"description": "The bordered People card with its header and member rows."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The approved heading, scope link and three people."
 			}
 		],
 		"errors": [],

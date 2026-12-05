@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-project-filter",
+	"uid": "u_3ycfqcmbgk",
 	"kind": "component",
 	"title": "ProjectFilter",
-	"responsibility": "Owns the ProjectFilter Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows the current project scope label with a forward chevron.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -19,22 +20,25 @@
 		"symbols": ["ProjectFilter", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "ProjectFilter.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Visible scope text."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ProjectFilter",
-				"type": "markup"
+				"type": "markup",
+				"description": "The scope text with a forward chevron."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "The approved All projects label."
 			}
 		],
 		"errors": [],

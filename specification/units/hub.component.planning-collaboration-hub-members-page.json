@@ -1,39 +1,119 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-hub-members-page",
+	"uid": "u_ym5z6dobbj",
 	"kind": "component",
 	"title": "HubMembersPage",
-	"responsibility": "Owns the HubMembersPage Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Draws the approved Hub Members page: sidebar, project heading with the Invite action, and the People card, from caller-supplied props.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "page",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h1",
+			"hub.component.planning-collaboration-hub-members-invite-someone-button",
+			"hub.component.planning-collaboration-hub-members-people-list",
+			"hub.component.shared-primitives-page-header",
+			"hub.component.shared-primitives-sidebar",
+			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/planning-collaboration/HubMembersPage.svelte"],
-		"symbols": ["HubMembersPage"]
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubMembersPage.svelte",
+			"packages/hub/src/components/planning-collaboration/HubMembersPage.types.ts"
+		],
+		"symbols": ["HubMembersPage", "example", "HubMembersPage.actions", "HubMembersPageProps"]
 	},
 	"contract": {
-		"origin": "derived",
-		"inputs": [],
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubMembersPage.sidebar",
+				"type": "SidebarExample",
+				"required": false,
+				"description": "Brand, ordered links, settings link and variant for the page rail; defaults to the approved Members rail."
+			},
+			{
+				"name": "HubMembersPage.title",
+				"type": "string",
+				"required": false,
+				"description": "Page heading and document title; defaults to the approved Members of Harness."
+			},
+			{
+				"name": "HubMembersPage.inviteLabel",
+				"type": "string",
+				"required": false,
+				"description": "Visible text of the invite button; defaults to Invite someone."
+			},
+			{
+				"name": "HubMembersPage.people",
+				"type": "ComponentProps<typeof HubMembersPeopleList>",
+				"required": false,
+				"description": "People card heading, scope link and ordered members; defaults to the approved three people."
+			},
+			{
+				"name": "HubMembersPage.onInvite",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional click callback of the invite button; when given, the button announces that it opens a dialog."
+			}
+		],
 		"outputs": [
 			{
 				"name": "HubMembersPage",
-				"type": "markup"
+				"type": "markup",
+				"description": "The page landmark with the sidebar, project heading, invite button and People card."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The approved artboard content as page props."
 			}
 		],
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": []
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "HubMembersPage.actions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubMembersPage.actions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h1",
+			"unit": "hub.component.planning-collaboration-hub-members-invite-someone-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.planning-collaboration-hub-members-people-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-sidebar",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},

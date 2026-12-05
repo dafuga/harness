@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-avatar",
+	"uid": "u_j5thpqrd4f",
 	"kind": "component",
 	"title": "Avatar",
-	"responsibility": "Owns the Avatar Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Draws the circular person placeholder icon.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -20,22 +21,25 @@
 		"symbols": ["Avatar", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "Avatar.props",
 				"type": "Record<string, never>",
-				"required": true
+				"required": true,
+				"description": "No caller data is used."
 			}
 		],
 		"outputs": [
 			{
 				"name": "Avatar",
-				"type": "markup"
+				"type": "markup",
+				"description": "A circular placeholder with a person icon, hidden from assistive technology."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Empty sample props."
 			}
 		],
 		"errors": [],
