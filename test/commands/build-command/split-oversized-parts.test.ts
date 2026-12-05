@@ -4,8 +4,6 @@ import { expect, test } from 'vitest';
 import { withTempRepo } from '../../support/temporary';
 import { mockSplitPlan } from '../../support/build-plan-split-fixture';
 
-type Shared = { name: string; usedBy: string[]; image: string; decision: string };
-
 test(
 	'a mock plan splits oversized parts into children, each with its own crop',
 	() =>
@@ -14,7 +12,8 @@ test(
 			expect(run.stderr).toContain('MOCK');
 			const result = JSON.parse(run.stdout);
 			expect(result.generation.costUsd).toBe(0);
-			const shared: Shared[] = result.shared;
+			const shared: { name: string; usedBy: string[]; image: string; decision: string }[] =
+				result.shared;
 			expect(shared.map((part) => [part.name, part.usedBy, part.decision])).toEqual([
 				['Chore entry input', ['Chore entry'], 'new'],
 				['Chore entry button', ['Chore entry'], 'new'],

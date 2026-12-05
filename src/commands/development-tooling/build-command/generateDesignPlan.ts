@@ -19,7 +19,7 @@ import type { Visual } from './checkDesignPlan.types';
 import { formatDesignOnlyPlan } from './designOnlyPlan';
 import { newPlanRun } from './planReplay';
 import type { ProposalInput } from './designPlanProposal.types';
-import { reviewDesignCrops } from './reviewDesignCrops';
+import { reviewPlanParts } from './splitPlanParts';
 import { renderedCropBoxes } from './designCropCandidates';
 import { readPageDesign } from './pageDesignManifest';
 import { planChange } from './planChange';
@@ -74,14 +74,9 @@ async function planOnPage(
 	const stages = await runDesignStages(input, run, boards, library);
 	await saveRenderedArtboard(run, design.artboards[0], primary);
 	const session = { input, run, attempts: stages.steps };
-	const labels = [
-		{ name, description: 'The entire primary page', file: primary.picture.file },
-		...stages.main.sections.map((x, i) => ({ ...x, file: 'main-' + i + '.png' })),
-		...stages.shared.components.map((x, i) => ({ ...x, file: 'shared-' + i + '.png' }))
-	];
-	const review = await reviewDesignCrops(
+	const review = await reviewPlanParts(
 		{ page, session, board: primary.picture, elements: primary.elements },
-		labels
+		stages
 	);
 	const drawn = {
 		board: primary.picture.bytes,
