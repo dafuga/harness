@@ -4178,6 +4178,14 @@
             "turns": 1,
             "result": "pass",
             "minutes": 1.4634622284666654
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge 2c224a04088222a10be8a8fbae3a3b3292cd1823e662bda13ae297d714b5a581: 2 rows seen; PASS, tolerated by eye review: 1 tier-1 row (Both show the same \"Your answer\" label, textarea with yellow border, placeholder and resize handle; any difference (slightly darker placeholder tone) is too subtle for a person to notice.)",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 1.3193333288654686e-7
           }
         ],
         "module": "hub.component.planning-collaboration-hub-other-answer-dialog-answer-input",
