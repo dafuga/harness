@@ -79,10 +79,7 @@ async function proveManagedWorker({ root, git }: TemporaryRepo) {
 	}
 	verifyLaunchSockets(root);
 	const restarted = trackerManagedHostLauncher(managed, { client: scoped, platform: 'darwin' });
-	const replies = await restarted.inspect(
-		{ node, keys: [docker.key, native.key, 'wrong'] },
-		signal
-	);
+	const replies = await verifyEndedAttemptInspection(root, restarted, [docker.key, native.key]);
 	expect(replies.map(({ key, state, exitCode }) => ({ key, state, exitCode }))).toEqual([
 		{ key: docker.key, state: 'exited', exitCode: 0 },
 		{ key: native.key, state: 'exited', exitCode: 0 }
@@ -93,6 +90,19 @@ async function proveManagedWorker({ root, git }: TemporaryRepo) {
 		trackerManagedHostLauncher(managed, { client, platform: 'linux' }),
 		native
 	);
+}
+
+/** Ended attempts pile up forever, so inspecting them cannot cost one tmux process each. */
+async function verifyEndedAttemptInspection(
+	root: string,
+	launcher: ReturnType<typeof createLauncher>,
+	ended: string[]
+) {
+	const reads = join(root, 'tmux-reads');
+	writeFileSync(reads, '');
+	const replies = await launcher.inspect({ node, keys: [...ended, 'wrong'] }, signal);
+	expect(readFileSync(reads, 'utf8').trim().split('\n')).toEqual(['list-sessions default']);
+	return replies;
 }
 
 async function verifyNativeLinux(

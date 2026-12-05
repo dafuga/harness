@@ -44,6 +44,18 @@ const { join } = require('node:path');
 const target = args[args.indexOf('-t') + 1]?.replace(/^=/, '').replace(/:$/, '');
 const pane = (name) => join(__dirname, 'claude-pane-' + name);
 const stateFile = join(__dirname, 'account-home', '.claude-session-fixture');
+const verb = ['show-environment', 'list-sessions'].find((name) => args.includes(name));
+if (verb) fs.appendFileSync(join(__dirname, 'tmux-reads'), verb + ' ' + args[args.indexOf('-L') + 1] + '\\n');
+if (verb === 'list-sessions') {
+	// A forced presence reply stands for a tmux that cannot list; probes must still answer.
+	if (fs.existsSync(join(__dirname, 'tmux-presence'))) {
+		process.stderr.write('synthetic listing failure\\n');
+		process.exit(1);
+	}
+	for (const name of fs.readdirSync(__dirname))
+		if (name.startsWith('claude-pane-')) process.stdout.write(name.slice(12) + '\\n');
+	process.exit(0);
+}
 if (args.includes('capture-pane')) {
 	const mode = fs.readFileSync(stateFile, 'utf8');
 	const screens = {
