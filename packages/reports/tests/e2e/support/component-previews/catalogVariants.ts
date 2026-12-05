@@ -20,9 +20,11 @@ import { videoCatalogVariants } from './videoCatalogVariants';
 import { browserErrorsStates } from './browserErrorsVariants';
 import { desktopCatalogVariants } from './desktopCatalogVariants';
 import { desktopGameCatalogVariants } from './desktopGameVariants';
+import { hubWorkDialogPreviewVariants } from './hubWorkDialogPreviewCases';
 
 /** Additional representative states stay beside each component's required default state. */
 const variants: Record<string, string[]> = {
+	...hubWorkDialogPreviewVariants,
 	...videoCatalogVariants,
 	...desktopCatalogVariants,
 	...desktopGameCatalogVariants,

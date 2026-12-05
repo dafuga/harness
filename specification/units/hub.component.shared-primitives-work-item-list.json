@@ -1,0 +1,108 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-work-item-list",
+	"uid": "u_wdxi6l7qgg",
+	"kind": "component",
+	"title": "WorkItemList",
+	"responsibility": "Owns the WorkItemList Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-work-item-row",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/WorkItemList.svelte"],
+		"symbols": ["WorkItemList", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "WorkItemList.rows",
+				"type": "{ title: string; meta: string; due: string; tone: 'overdue' | 'soon' | 'later' }[]",
+				"required": true,
+				"description": "Rows in display order. Each row supplies task title, metadata, due text and a tone for the due badge."
+			}
+		],
+		"outputs": [
+			{
+				"name": "WorkItemList",
+				"type": "markup",
+				"description": "A list of task rows with the caller’s due badge tones."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Eleven rows from the approved Work in progress design."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-work-item-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-work-item-row",
+			"via": "import",
+			"origin": "declared"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "declared"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "declared"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "declared"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/WorkItemList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/WorkItemList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

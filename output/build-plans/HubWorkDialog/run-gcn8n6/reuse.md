@@ -111,10 +111,7 @@ Import one of these instead of drawing the same thing again. Shared kit first. A
 - LoginPanel: import LoginPanel from '../../components/accounts-access/login-panel/LoginPanel.svelte'; Shows sign-in availability, a Google sign-in button or the pending email-confirmation step. Props: { reason = 'Sign in with Google to open the projects you own and the ones you were invited to.', compact = fal …
 - XfeedPanel: import XfeedPanel from '../../components/agents-providers/XfeedPanel.svelte'; Displays the Hub X feed reader with source selector buttons, loading/error notices, and fetched post … Props: { mock, snapshot, error }
 - HostedDesigns: import HostedDesigns from '../../components/planning-collaboration/HostedDesigns.svelte'; Reads a hosted revision’s canvases and shows the selected one in the shared viewer. Props: { projectId, canvas, branch, commit }
-- HubBlockersBlockerTypeFilter: import HubBlockersBlockerTypeFilter from '../../components/planning-collaboration/HubBlockersBlockerTypeFilter.svelte'; Presents the available blocker-type filters and their selected states. Props: { groupLabel, filters }
-- HubBlockersPageHeader: import HubBlockersPageHeader from '../../components/planning-collaboration/HubBlockersPageHeader.svelte'; Displays the Hub Blockers page label, blocker count and summary. Props: { eyebrow, title, summary }
-- HubTaskDetailTaskHeader: import HubTaskDetailTaskHeader from '../../components/planning-collaboration/HubTaskDetailTaskHeader.svelte'; Displays the task title, status chip and start line at the top of Task Detail. Props: { statusLine, badge, title }
-- HubTasksNewTaskButton: import HubTasksNewTaskButton from '../../components/planning-collaboration/HubTasksNewTaskButton.svelte'; Owns the HubTasksNewTaskButton Svelte component. Props: { label }
+- HubDesignsDesignCanvasList: import HubDesignsDesignCanvasList from '../../components/planning-collaboration/HubDesignsDesignCanvasList.svelte'; Owns the HubDesignsDesignCanvasList Svelte component. Props: { items, onSelect }
 - DeliveredFeatures: import DeliveredFeatures from '../../components/projects-sessions/DeliveredFeatures.svelte'; Shows a project’s delivered feature recordings inline with dates, stages and continued loading on de … Props: { project }
 - HubAgentDock: import HubAgentDock from '../../components/projects-sessions/HubAgentDock.svelte'; Connects the Hub Home data source and spec document provider to render the floating HubDock agent ba … Takes no props.
 - HubHome: import HubHome from '../../components/projects-sessions/HubHome.svelte'; Loads the signed-in owner projection and hosted projects, refreshes while visible, and opens the cor … Takes no props.
@@ -128,24 +125,47 @@ Import one of these instead of drawing the same thing again. Shared kit first. A
 - HomeHero: import HomeHero from '../../components/public-site/HomeHero.svelte'; Introduce Harness and offer the main download and projects actions on the public homepage. Props: { download, iosReady = false, projects = '/projects', entry = 'Log in' }
 - HomePage: import HomePage from '../../components/public-site/HomePage.svelte'; Compose the public Harness homepage, safe download readiness, and signed-in Projects navigation. Takes no props.
 - HomeSteps: import HomeSteps from '../../components/public-site/HomeSteps.svelte'; Explain the normal Harness work loop in three steps on the public homepage. Takes no props.
-- AddButton: import AddButton from '../../components/shared-primitives/AddButton.svelte'; Displays the desktop New task button with a caller-supplied label. Props: { label }
-- AnswerAction: import AnswerAction from '../../components/shared-primitives/AnswerAction.svelte'; Displays the labeled Answer control on Needs You task cards. Props: { label }
-- AttentionBadge: import AttentionBadge from '../../components/shared-primitives/AttentionBadge.svelte'; Shows an attention label and decorative diamond in the approved Hub Pill. Props: { text }
-- DuplicateCountTag: import DuplicateCountTag from '../../components/shared-primitives/DuplicateCountTag.svelte'; Displays the duplicate-merge summary on a Blockers row. Props: { text }
-- FilterOptionButton: import FilterOptionButton from '../../components/shared-primitives/FilterOptionButton.svelte'; Presents a Blockers filter option with its selected state. Props: { label, selected }
-- FilterPill: import FilterPill from '../../components/shared-primitives/FilterPill.svelte'; Shows a project filter, task count and selected state on the Hub board. Props: { label, count, selected }
+- CanvasListRow: import CanvasListRow from '../../components/shared-primitives/CanvasListRow.svelte'; Owns the CanvasListRow Svelte component. Props: { item, onSelect }
+- DetailRow: import DetailRow from '../../components/shared-primitives/DetailRow.svelte'; Owns the DetailRow Svelte component. Props: { label, value }
+- DetailsList: import DetailsList from '../../components/shared-primitives/DetailsList.svelte'; Owns the DetailsList Svelte component. Props: { rows }
+- ExclusionListRow: import ExclusionListRow from '../../components/shared-primitives/ExclusionListRow.svelte'; Displays one item outside the scope of a Hub specification. Props: { text }
 - HubFrame: import HubFrame from '../../components/shared-primitives/HubFrame.svelte'; Provides the shared-project page frame around supplied content. Props: { children, section = 'Shared projects' }
-- InitialsAvatar: import InitialsAvatar from '../../components/shared-primitives/InitialsAvatar.svelte'; Displays an agent’s initials in the Hub board dock avatar. Props: { initials }
+- IconTile: import IconTile from '../../components/shared-primitives/IconTile.svelte'; Displays the decorative canvas icon on a Hub Designs list row. Props: {}
 - InviteAccept: import InviteAccept from '../../components/shared-primitives/InviteAccept.svelte'; Accepts a project invitation using the signed-in account and the separately supplied code. Props: { projectId, invitationId }
+- ItemList: import ItemList from '../../components/shared-primitives/ItemList.svelte'; Owns the ItemList Svelte component. Props: { items, onSelect }
+- LabelValuePair: import LabelValuePair from '../../components/shared-primitives/LabelValuePair.svelte'; Owns the LabelValuePair Svelte component. Props: { label, value }
+- LoopStepList: import LoopStepList from '../../components/shared-primitives/LoopStepList.svelte'; Owns the LoopStepList Svelte component. Props: { steps }
+- LoopStepRow: import LoopStepRow from '../../components/shared-primitives/LoopStepRow.svelte'; Owns the LoopStepRow Svelte component. Props: { label, status }
 - MembersPanel: import MembersPanel from '../../components/shared-primitives/MembersPanel.svelte'; Lists project members and exposes invitations to owners. Props: { projectId }
+- MenuLinkList: import MenuLinkList from '../../components/shared-primitives/MenuLinkList.svelte'; Owns the MenuLinkList Svelte component. Props: { rows }
 - NativeApproval: import NativeApproval from '../../components/shared-primitives/native-approval/NativeApproval.svelte'; Approves a sign-in request from a Harness device using a separately typed one-time code. Props: { handoffId }
+- PageHeader.AccountMenu: import PageHeader.AccountMenu from '../../components/shared-primitives/PageHeader.AccountMenu.svelte'; Owns the PageHeader Svelte component. Props: { actions, closeLabel }
+- PageHeader.Deploy: import PageHeader.Deploy from '../../components/shared-primitives/PageHeader.Deploy.svelte'; Owns the PageHeader Svelte component. Props: { overline }
+- ExampleActions: import ExampleActions from '../../components/shared-primitives/PageHeader.examples/ExampleActions.svelte'; Owns the ExampleActions Svelte component. Takes no props.
+- PageHeader.Filter: import PageHeader.Filter from '../../components/shared-primitives/PageHeader.Filter.svelte'; Owns the PageHeader Svelte component. Props: { actions, closeLabel }
+- PageHeader.GameSettings: import PageHeader.GameSettings from '../../components/shared-primitives/PageHeader.GameSettings.svelte'; Owns the PageHeader Svelte component. Props: { actions, closeLabel }
+- PageHeader.ModelPicker: import PageHeader.ModelPicker from '../../components/shared-primitives/PageHeader.ModelPicker.svelte'; Owns the PageHeader Svelte component. Takes no props.
+- PageHeader.PhoneConnection: import PageHeader.PhoneConnection from '../../components/shared-primitives/PageHeader.PhoneConnection.svelte'; Owns the PageHeader Svelte component. Props: { actions, closeLabel }
+- PageHeader.Thread: import PageHeader.Thread from '../../components/shared-primitives/PageHeader.Thread.svelte'; Owns the PageHeader Svelte component. Props: { actions, closeLabel, onClose }
+- PageHeader.TrackerInboxDetail: import PageHeader.TrackerInboxDetail from '../../components/shared-primitives/PageHeader.TrackerInboxDetail.svelte'; Owns the PageHeader Svelte component. Props: { title, project, issueId, status }
+- PageHeaderActions: import PageHeaderActions from '../../components/shared-primitives/PageHeaderActions.svelte'; Owns the PageHeaderActions Svelte component. Props: { variant, primaryLabel, closeLabel, label }
+- PageHeaderAnswerStyles: import PageHeaderAnswerStyles from '../../components/shared-primitives/PageHeaderAnswerStyles.svelte'; Owns the PageHeaderAnswerStyles Svelte component. Takes no props.
+- PageHeaderBaseStyles: import PageHeaderBaseStyles from '../../components/shared-primitives/PageHeaderBaseStyles.svelte'; Owns the PageHeaderBaseStyles Svelte component. Takes no props.
+- PageHeaderDetailStyles: import PageHeaderDetailStyles from '../../components/shared-primitives/PageHeaderDetailStyles.svelte'; Owns the PageHeaderDetailStyles Svelte component. Takes no props.
+- PageHeaderDialogStyles: import PageHeaderDialogStyles from '../../components/shared-primitives/PageHeaderDialogStyles.svelte'; Owns the PageHeaderDialogStyles Svelte component. Takes no props.
+- PageHeaderMark: import PageHeaderMark from '../../components/shared-primitives/PageHeaderMark.svelte'; Owns the PageHeaderMark Svelte component. Props: { variant }
+- PageHeaderPageStyles: import PageHeaderPageStyles from '../../components/shared-primitives/PageHeaderPageStyles.svelte'; Owns the PageHeaderPageStyles Svelte component. Takes no props.
+- PageHeaderPlansDialogStyles: import PageHeaderPlansDialogStyles from '../../components/shared-primitives/PageHeaderPlansDialogStyles.svelte'; Owns the PageHeaderPlansDialogStyles Svelte component. Takes no props.
 - PageHeaderToolbar: import PageHeaderToolbar from '../../components/shared-primitives/PageHeaderToolbar.svelte'; Positions a page heading between optional leading and trailing controls, with a centered phone layou … Props: { title, leading, actions }
-- PhoneTabBar: import PhoneTabBar from '../../components/shared-primitives/PhoneTabBar.svelte'; Owns the PhoneTabBar Svelte component. Props: { items }
-- RowList: import RowList from '../../components/shared-primitives/RowList.svelte'; Displays an ordered list of Hub work entries with metadata and status chips. Props: { rows }
+- PageHeaderVaultStyles: import PageHeaderVaultStyles from '../../components/shared-primitives/PageHeaderVaultStyles.svelte'; Owns the PageHeaderVaultStyles Svelte component. Takes no props.
+- PageHeaderViewSpecStyles: import PageHeaderViewSpecStyles from '../../components/shared-primitives/PageHeaderViewSpecStyles.svelte'; Owns the PageHeaderViewSpecStyles Svelte component. Takes no props.
+- PageHeaderWorkDialogStyles: import PageHeaderWorkDialogStyles from '../../components/shared-primitives/PageHeaderWorkDialogStyles.svelte'; Owns the PageHeaderWorkDialogStyles Svelte component. Takes no props.
+- PhoneTabBar: import PhoneTabBar from '../../components/shared-primitives/PhoneTabBar.svelte'; Owns the PhoneTabBar Svelte component. Props: { items, variant }
 - ScheduleButton: import ScheduleButton from '../../components/shared-primitives/ScheduleButton.svelte'; Renders the caller-labelled Schedule button with responsive styling and forwards clicks to its calle … Props: { label, onclick }
-- SearchInput: import SearchInput from '../../components/shared-primitives/SearchInput.svelte'; Expose a named search field with the approved Hub search appearance and an editable query. Props: { label, value = $bindable('') }
 - SectionHeading: import SectionHeading from '../../components/shared-primitives/SectionHeading.svelte'; Owns the SectionHeading Svelte component. Props: { label, size }
-- StatusChip: import StatusChip from '../../components/shared-primitives/StatusChip.svelte'; Displays a Task Detail status label with the Needs you chip treatment. Props: { text }
+- Sidebar.DefaultIcon: import Sidebar.DefaultIcon from '../../components/shared-primitives/Sidebar.DefaultIcon.svelte'; Renders shared Hub navigation links, the active location, and optional count badges beside page cont … Props: { index }
+- StatusBadge: import StatusBadge from '../../components/shared-primitives/StatusBadge.svelte'; Shows caller-supplied status text beside a dot in the same status tone. Props: { text, tone }
+- StatusChip: import StatusChip from '../../components/shared-primitives/StatusChip.svelte'; Owns the StatusChip Svelte component. Props: { text }
 - EmailProofPanel: import EmailProofPanel from '../../components/verification-evidence/EmailProofPanel.svelte'; Collects the emailed verification code needed to finish sign-in. Props: { proof }
 - DeviceListRow: import DeviceListRow from '$shared/accounts-access/DeviceListRow.svelte'; Displays a linked device name, status and caller-provided controls as one list row. Props: { name, status, children }
 - ProviderPicker: import ProviderPicker from '$shared/agents-providers/provider-picker/ProviderPicker.svelte'; Lets a user inspect a session and queue or cancel its provider, model and reasoning-effort change. Props: { label = 'Model picker' }

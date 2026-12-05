@@ -120,6 +120,7 @@
 		"hub.component.planning-collaboration-designs-header",
 		"hub.component.planning-collaboration-hosted-designs",
 		"hub.component.planning-collaboration-hub-work-dialog-show-done-toggle",
+		"hub.component.planning-collaboration-hub-work-dialog-task-list",
 		"hub.component.project-create",
 		"hub.component.project-list",
 		"hub.component.projects-sessions-delivered-features",
@@ -164,6 +165,7 @@
 		"hub.component.public-site-home-steps",
 		"hub.component.shared-primitives-done-filter-toggle",
 		"hub.component.shared-primitives-due-time-badge",
+		"hub.component.shared-primitives-work-item-list",
 		"hub.component.shared-primitives-work-item-row",
 		"hub.page.accounts-access-devices",
 		"hub.page.invite-project-id-invitation-id",
@@ -2281,6 +2283,30 @@
 			"units": ["hub.component.planning-collaboration-hub-work-dialog-show-done-toggle"]
 		},
 		{
+			"id": "hub-component-planning-collaboration-hub-work-dialog-task-list",
+			"title": "HubWorkDialogTaskList",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-work-dialog-task-list"]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-work-dialog-task-list-overdue",
+			"title": "HubWorkDialogTaskList: overdue",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-work-dialog-task-list"]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-work-dialog-task-list-soon",
+			"title": "HubWorkDialogTaskList: soon",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-work-dialog-task-list"]
+		},
+		{
+			"id": "hub-component-planning-collaboration-hub-work-dialog-task-list-later",
+			"title": "HubWorkDialogTaskList: later",
+			"coverage": "required",
+			"units": ["hub.component.planning-collaboration-hub-work-dialog-task-list"]
+		},
+		{
 			"id": "hub-component-project-create",
 			"title": "Project create",
 			"coverage": "required",
@@ -2543,6 +2569,30 @@
 			"title": "DueTimeBadge",
 			"coverage": "required",
 			"units": ["hub.component.shared-primitives-due-time-badge"]
+		},
+		{
+			"id": "hub-component-shared-primitives-work-item-list",
+			"title": "WorkItemList",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-work-item-list"]
+		},
+		{
+			"id": "hub-component-shared-primitives-work-item-list-overdue",
+			"title": "WorkItemList: overdue",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-work-item-list"]
+		},
+		{
+			"id": "hub-component-shared-primitives-work-item-list-soon",
+			"title": "WorkItemList: soon",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-work-item-list"]
+		},
+		{
+			"id": "hub-component-shared-primitives-work-item-list-later",
+			"title": "WorkItemList: later",
+			"coverage": "required",
+			"units": ["hub.component.shared-primitives-work-item-list"]
 		},
 		{
 			"id": "hub-component-shared-primitives-work-item-row",
@@ -9542,6 +9592,10 @@
 				"hub-component-planning-collaboration-designs-header",
 				"hub-component-planning-collaboration-hosted-designs",
 				"hub-component-planning-collaboration-hub-work-dialog-show-done-toggle",
+				"hub-component-planning-collaboration-hub-work-dialog-task-list",
+				"hub-component-planning-collaboration-hub-work-dialog-task-list-overdue",
+				"hub-component-planning-collaboration-hub-work-dialog-task-list-soon",
+				"hub-component-planning-collaboration-hub-work-dialog-task-list-later",
 				"hub-component-project-create",
 				"hub-component-project-list",
 				"hub-component-projects-sessions-delivered-features",
@@ -9586,6 +9640,10 @@
 				"hub-component-public-site-home-steps",
 				"hub-component-shared-primitives-done-filter-toggle",
 				"hub-component-shared-primitives-due-time-badge",
+				"hub-component-shared-primitives-work-item-list",
+				"hub-component-shared-primitives-work-item-list-overdue",
+				"hub-component-shared-primitives-work-item-list-soon",
+				"hub-component-shared-primitives-work-item-list-later",
 				"hub-component-shared-primitives-work-item-row",
 				"hub-page-accounts-access-devices",
 				"hub-page-invite-project-id-invitation-id",

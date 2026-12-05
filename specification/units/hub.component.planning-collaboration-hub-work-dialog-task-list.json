@@ -1,0 +1,86 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-work-dialog-task-list",
+	"uid": "u_dpioafj5px",
+	"kind": "component",
+	"title": "HubWorkDialogTaskList",
+	"responsibility": "Owns the HubWorkDialogTaskList Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-work-item-list",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/planning-collaboration/HubWorkDialogTaskList.svelte"],
+		"symbols": ["HubWorkDialogTaskList", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubWorkDialogTaskList.rows",
+				"type": "{ title: string; meta: string; due: string; tone: 'overdue' | 'soon' | 'later' }[]",
+				"required": true,
+				"description": "Rows in display order, with each task’s title, metadata, due text and badge tone."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubWorkDialogTaskList",
+				"type": "markup",
+				"description": "The responsive Work item list inside the dialog body."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Eleven task rows from the approved Work in progress design."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-work-item-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-work-item-list",
+			"via": "import",
+			"origin": "declared"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "declared"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubWorkDialogTaskList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubWorkDialogTaskList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

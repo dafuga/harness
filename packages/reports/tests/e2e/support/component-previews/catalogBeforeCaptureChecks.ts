@@ -23,7 +23,7 @@ export async function assertCatalogBeforeCapture({
 		await expect(component.getByRole('link')).toHaveText(
 			'Review every recorded result for this selected revision'
 		);
-	await assertHubWorkDialogPreview(component, unit.id);
+	await assertHubWorkDialogPreview(component, unit.id, variant, viewport.id === 'mobile');
 	await assertAudioIconState(component, unit.id);
 	await assertAccountAndLayoutPreviews(component, unit.id);
 	await assertRequiredShellState(component, unit.id, variant);
