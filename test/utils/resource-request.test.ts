@@ -2,8 +2,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
+import { ProcessIdentityAdapter } from '../../src/services/agents-providers/agent-activity-service/ProcessIdentityAdapter';
 import { resourceRequest } from '../../src/utils/execution-runtimes/resourceRequest';
-import { job, snapshot } from '../support/resourceFixture';
+import { abandonedJob, job, snapshot } from '../support/resourceFixture';
 const homes: string[] = [];
 afterEach(() => homes.splice(0).forEach((home) => rmSync(home, { recursive: true, force: true })));
 function source(jobs = [job({ state: 'running', cpus: 6 })]) {
@@ -41,4 +42,24 @@ test('unknown telemetry still creates a request that waits for a usable sample',
 	const unknown = source([]);
 	unknown.snapshot = async () => snapshot({ status: 'unavailable', usableCores: 0 });
 	expect((await resourceRequest(flags, unknown, {})).cpus).toBe(1);
+});
+
+test('ignores abandoned running jobs whose owner is gone while retaining live stale owners', async () => {
+	const dead = abandonedJob();
+	expect(await resourceRequest(flags, source([dead]), {})).toMatchObject({
+		cpus: 9,
+		memoryMiB: 4864
+	});
+	const current = new ProcessIdentityAdapter().find(process.pid);
+	const live = job({
+		state: 'running',
+		cpus: 6,
+		ownerPid: process.pid,
+		ownerStarted: current.startedAt ?? 'fixture owner',
+		heartbeatAt: Date.now() - 60_000
+	});
+	expect(await resourceRequest(flags, source([dead, live]), {})).toMatchObject({
+		cpus: 3,
+		memoryMiB: 1792
+	});
 });
