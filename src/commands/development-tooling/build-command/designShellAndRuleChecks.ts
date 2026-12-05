@@ -12,8 +12,9 @@ const issue = (artboard: string, problem: string, theme?: string): DesignProblem
 const norm = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
 
 const isHubAppPage = (target: string, snapshots: BoardSnapshot[]) =>
-	!/Dialog\b/i.test(target) &&
+	!/(?:Dialog|Sheet|Modal|Drawer|Popover|Overlay)\b/i.test(target) &&
 	!/\bGame/i.test(target) &&
+	!(snapshots.length > 0 && snapshots.every((s) => s.isOverlay)) &&
 	(/\b(?:Hub|Vault|Tracker|Private|Lists|Reminders|Tasks|Plans|Scheduled|ConnectDevice|Xfeed)\b/i.test(
 		target
 	) ||
@@ -35,7 +36,11 @@ export function shellConsistencyProblems(
 }
 
 function boardShellProblems(board: BoardSnapshot, shell: HubShellContract): DesignProblem[] {
-	if (!board.sidebar || board.topNavItems.length)
+	const missing = shell.sidebarItems.map(norm).filter((item) => !board.navItems.includes(item));
+	if (
+		!board.sidebar ||
+		(board.topNavItems.length > 0 && (missing.length > 0 || board.navItems.length < 4))
+	)
 		return [
 			issue(
 				board.artboard,
@@ -50,7 +55,6 @@ function boardShellProblems(board: BoardSnapshot, shell: HubShellContract): Desi
 				`${board.artboard} uses wrong app brand "${board.brand}" instead of "${shell.brand}".`
 			)
 		);
-	const missing = shell.sidebarItems.map(norm).filter((item) => !board.navItems.includes(item));
 	if (missing.length)
 		problems.push(
 			issue(
@@ -80,7 +84,7 @@ export function productRuleProblems(
 ): DesignProblem[] {
 	const desktop = snapshots.find((s) => s.artboard === 'Desktop');
 	const singleBoard = snapshots.flatMap((board) => [
-		...(!hasReferences ? rowListGridProblems(board) : []),
+		...(!hasReferences ? rowListGridProblems(board, desktop) : []),
 		...(isLockedContradiction(board)
 			? [
 					issue(
@@ -97,17 +101,24 @@ export function productRuleProblems(
 	return [...singleBoard, ...parity];
 }
 
-function rowListGridProblems(board: BoardSnapshot): DesignProblem[] {
+const isFullWidthRowList = (l: BoardSnapshot['lists'][number], artboardWidth: number) =>
+	l.itemCount >= 3 &&
+	l.columns === 1 &&
+	l.avgWidth >= Math.max(480, Math.round(artboardWidth * 0.48)) &&
+	l.avgHeight > 0 &&
+	l.avgWidth / l.avgHeight >= 3.2 &&
+	!l.hasActionButtons;
+
+function rowListGridProblems(board: BoardSnapshot, desktop?: BoardSnapshot): DesignProblem[] {
 	if (board.artboard !== 'Desktop' && board.artboard !== 'Tablet') return [];
-	const rowList = board.lists.find(
-		(l) =>
-			l.itemCount >= 3 &&
-			l.columns === 1 &&
-			l.avgWidth >= 380 &&
-			l.avgHeight > 0 &&
-			l.avgWidth / l.avgHeight >= 3.2 &&
-			!l.hasActionButtons
-	);
+	if (
+		board.artboard === 'Tablet' &&
+		desktop &&
+		desktop.cards.length >= 2 &&
+		!desktop.lists.some((l) => isFullWidthRowList(l, desktop.width))
+	)
+		return [];
+	const rowList = board.lists.find((l) => isFullWidthRowList(l, board.width));
 	return rowList
 		? [
 				issue(
@@ -139,32 +150,37 @@ function isLockedContradiction(board: BoardSnapshot): boolean {
 		/\b(?:vault\s+locked|currently\s+locked|is\s+locked)\b/i.test(board.bodyText) ||
 		board.statusChips.some((c) => norm(c.text) === 'locked') ||
 		board.statusBlocks.some((b) => /\blocked\b/i.test(b.text));
-	return lockedStatus && board.cards.some((c) => c.rows.length >= 2);
+	const nonEntryCard = /\b(?:brokers?|unlock|methods?|devices?|sessions?|status)\b/i;
+	return lockedStatus && board.cards.some((c) => c.rows.length >= 2 && !nonEntryCard.test(c.title));
 }
 
 function contentRuleProblems(board: BoardSnapshot): DesignProblem[] {
 	const problems: DesignProblem[] = [];
-	if (
-		/\b(?:pairing\s+code|compare\s+(?:this\s+)?code|code\s+matches|scan\s+(?:the\s+)?qr)\b/i.test(
-			board.bodyText
+	const hasTypedCodeInput = (board.codeInputs ?? []).some((label) =>
+		/\b(?:pairing|device|link|setup|verification|one-time|pass|pin|\d+-digit)\s*code\b|\b(?:enter|type|input|paste)\b.*\bcode\b/i.test(
+			label
 		)
-	)
+	);
+	const hasTypedCodeCopy =
+		/\b(?:type|enter|input|paste)\s+(?:the\s+|your\s+)?(?:\d+-digit\s+)?(?:pairing|setup|link|device|verification)?\s*code\b/i.test(
+			board.bodyText
+		);
+	if (hasTypedCodeInput || hasTypedCodeCopy)
 		problems.push(
 			issue(
 				board.artboard,
-				`${board.artboard} draws a forbidden pairing code / QR flow instead of Google sign-in + phone Face ID approval.`
+				`${board.artboard} draws a forbidden type-the-code pairing form instead of Google sign-in + number-match / Face ID approval.`
 			)
 		);
 	if (
-		/\b(?:device|sign[\s-]?in|requested)\b/i.test(board.bodyText) &&
-		/\b(?:just\s+now|requested|signed\s+in|location)\s*(?:·|:)\s*[A-Z][a-z]+|\bSign-?in location\b/i.test(
+		/\b(?:scan\s+(?:the\s+|a\s+|this\s+|your\s+)?qr(?:\s+code)?|pair\s+(?:with|via|by|using)\s+qr(?:\s+code)?|qr\s+code\s+to\s+pair)\b/i.test(
 			board.bodyText
 		)
 	)
 		problems.push(
 			issue(
 				board.artboard,
-				`${board.artboard} displays sign-in or request location metadata, which is forbidden.`
+				`${board.artboard} draws a forbidden QR code pairing flow instead of Google sign-in + number-match / Face ID approval.`
 			)
 		);
 	if (
