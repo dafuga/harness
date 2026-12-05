@@ -46,7 +46,8 @@ export function nativeTrackerArgs(args: string[]) {
 	});
 	if (command === 'agent')
 		return { command, values, words, request: nativeTrackerAgentRequest(words, values) };
-	const request = wordRequest(command, words) ?? nativeTrackerRequest(command, words, values);
+	const request =
+		wordRequest(command, words, values) ?? nativeTrackerRequest(command, words, values);
 	requireTrackerHygiene(command, words[0], request.body);
 	return { command, values, words, request };
 }

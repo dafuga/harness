@@ -10,7 +10,7 @@ import type {
 	TrackerAdapterIntakeContext,
 	TrackerMessageCandidate
 } from '../TrackerAdapterPollService.types';
-import { cosSendWindowStart } from '../tracker-native-runtime-service/trackerCosWindow';
+import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
 import { recordWatchdogAlert } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import { commitTrackerIntake } from './commitTrackerIntake';
 import { TrackerAdapterPollError } from './trackerAdapterPollError';

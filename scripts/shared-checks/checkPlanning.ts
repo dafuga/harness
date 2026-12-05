@@ -24,7 +24,6 @@ import {
 import { planCheck } from '../run-checks';
 import { iosPlan } from './checkIosSwift';
 import { iosProject } from './checkIosProject';
-import { treeChanges } from '../../src/services/reports-media/impact-service/treeChanges';
 import { unitTestCommand } from './checkUnitWorkers';
 import { changedStaticFiles } from './checkStaticFiles';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';

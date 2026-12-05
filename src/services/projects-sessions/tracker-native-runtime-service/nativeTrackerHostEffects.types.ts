@@ -1,4 +1,5 @@
 import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
+import type { TrackerHostRunnerOptions } from './trackerHostLaunch.types';
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerEgressPolicy } from '../../../utils/projects-sessions/trackerEgressPolicy.types';
 import type { TrackerGithubFollowUpPolicy } from '../TrackerAdapterPollService.types';
@@ -122,5 +123,5 @@ export type TrackerHostLaunchEffects = {
 	now?: () => number;
 	ladderConfig?: TrackerLadderConfig;
 	hostResources?: TrackerHostResources;
-	nucPermit?: unknown;
+	nucPermit?: TrackerHostRunnerOptions['nucPermit'];
 };

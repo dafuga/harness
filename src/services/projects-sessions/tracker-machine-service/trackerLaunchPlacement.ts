@@ -115,7 +115,7 @@ export function trackerNucWorkHold(
 	if (trackerNucWorkRestricted(item, route, scopedJournal))
 		return 'Work is outside the configured scope for dcnuc3';
 	const needsMac = nucBriefText(item).some((text) => nucUnsupportedWork.test(text ?? ''));
-	return item.sensitive || trackerDesktopLaunchHost(item) || needsMac
+	return item.sensitive || trackerPinnedLaunchHost(item) || needsMac
 		? 'Mac-bound or sensitive work is unavailable on dcnuc3'
 		: null;
 }

@@ -57,7 +57,7 @@ export function assistantQa(settings: AssistantQaSettings, runtime: AssistantQaR
 			options.existingThreadIssues
 		)) {
 			if (signal.aborted) return;
-			if (await ledger.hasReservation(event.eventId, event.issue)) continue;
+			if (await ledger.hasThreadOrReservation(event.eventId, event.issue)) continue;
 			const deployedRevision = await deployed();
 			if (!deployedRevision) return;
 			try {
