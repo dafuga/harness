@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-QlsR4p/source
+
+ ✓ test/shared-check-priority.test.ts (4 tests) 21845ms
+   ✓ CheckQueue raises non-release combined checks with waiters to urgent and leaves lone checks normal  672ms
+   ✓ CheckQueue keeps explicit normal and low priorities unchanged even when batched  659ms
+   ✓ CLI submissions queue non-release combined checks with waiters as urgent while lone checks stay normal  11094ms
+   ✓ lone non-release CLI check stays normal and yields to a later urgent check  9419ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  19:40:41
+   Duration  25.95s (transform 101ms, setup 154ms, collect 12ms, tests 21.85s, environment 0ms, prepare 32ms)
+
