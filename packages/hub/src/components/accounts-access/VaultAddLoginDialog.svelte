@@ -27,6 +27,11 @@
 		const target = event.target as Element;
 		if (target === dialog || target.closest('.vault-add-login-close')) onClose?.();
 	}
+
+	function cancel(event: Event) {
+		event.preventDefault();
+		onClose?.();
+	}
 </script>
 
 {#snippet close()}
@@ -39,10 +44,7 @@
 		class="vault-add-login-dialog"
 		aria-label="Add login"
 		data-harness-component="vault-add-login-dialog"
-		oncancel={(event) => {
-			event.preventDefault();
-			onClose?.();
-		}}
+		oncancel={cancel}
 		onclick={closeFrom}
 	>
 		<DialogFrame title="Add login" variant="vaultAddLoginDialog" actions={close}>
