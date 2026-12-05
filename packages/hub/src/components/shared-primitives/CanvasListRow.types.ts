@@ -1,3 +1,4 @@
+// @harness-uid u_ec5rmvruvl
 import type { StatusBadgeProps } from './StatusBadge.types';
 
 export interface CanvasListItem {

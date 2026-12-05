@@ -19,11 +19,7 @@
 			"packages/hub/src/components/planning-collaboration/HubDesignsDesignCanvasList.svelte",
 			"packages/hub/src/components/planning-collaboration/HubDesignsDesignCanvasList.types.ts"
 		],
-		"symbols": [
-			"HubDesignsDesignCanvasList",
-			"example",
-			"HubDesignsDesignCanvasListProps"
-		]
+		"symbols": ["HubDesignsDesignCanvasList", "example", "HubDesignsDesignCanvasListProps"]
 	},
 	"contract": {
 		"origin": "derived",

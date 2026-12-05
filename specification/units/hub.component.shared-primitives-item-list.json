@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-canvas-list-row",
 			"reports.component.shared-primitives-atoms-html-li",
@@ -20,11 +20,7 @@
 			"packages/hub/src/components/shared-primitives/ItemList.svelte",
 			"packages/hub/src/components/shared-primitives/ItemList.types.ts"
 		],
-		"symbols": [
-			"ItemList",
-			"example",
-			"ItemListProps"
-		]
+		"symbols": ["ItemList", "example", "ItemListProps"]
 	},
 	"contract": {
 		"origin": "derived",

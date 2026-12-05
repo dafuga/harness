@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-icon-tile",
 			"hub.component.shared-primitives-status-badge",
@@ -23,18 +23,11 @@
 			"packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
 			"packages/hub/src/components/shared-primitives/CanvasListRow.types.ts"
 		],
-		"symbols": [
-			"CanvasListRow",
-			"example",
-			"CanvasListItem",
-			"CanvasListRowProps"
-		]
+		"symbols": ["CanvasListRow", "example", "CanvasListItem", "CanvasListRowProps"]
 	},
 	"contract": {
 		"origin": "derived",
-		"primitives": [
-			"hub.component.shared-primitives-status-badge"
-		],
+		"primitives": ["hub.component.shared-primitives-status-badge"],
 		"inputs": [
 			{
 				"name": "CanvasListRow.props",
