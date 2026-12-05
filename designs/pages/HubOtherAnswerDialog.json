@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubOtherAnswerDialog",
+  "decision": "approved",
+  "approvalItem": "zf34yjmd9z",
+  "revision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+  "artboards": [
+    {
+      "name": "Other answer dialog: desktop",
+      "path": "designs/hub-other-answer-dialog/Desktop.html",
+      "blob": "61a982a86859da319c629bcad9b9d9c33414e85a"
+    },
+    {
+      "name": "Other answer dialog: phone",
+      "path": "designs/hub-other-answer-dialog/Phone.html",
+      "blob": "ebb89e3bd8738409cdc0554061652e1a741cf0be"
+    }
+  ],
+  "library": []
+}

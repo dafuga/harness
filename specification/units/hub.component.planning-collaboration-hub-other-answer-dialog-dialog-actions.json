@@ -1,0 +1,101 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-other-answer-dialog-dialog-actions",
+	"kind": "component",
+	"title": "HubOtherAnswerDialogDialogActions",
+	"responsibility": "Owns the HubOtherAnswerDialogDialogActions Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-text-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-footer"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubOtherAnswerDialogDialogActions.svelte"
+		],
+		"symbols": ["HubOtherAnswerDialogDialogActions", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubOtherAnswerDialogDialogActions.cancelLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubOtherAnswerDialogDialogActions.sendLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubOtherAnswerDialogDialogActions.empty",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "HubOtherAnswerDialogDialogActions.busy",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "HubOtherAnswerDialogDialogActions.oncancel",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubOtherAnswerDialogDialogActions",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-text-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-footer",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubOtherAnswerDialogDialogActions.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubOtherAnswerDialogDialogActions.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

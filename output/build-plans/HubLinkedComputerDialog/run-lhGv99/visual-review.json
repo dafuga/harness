@@ -1,0 +1,135 @@
+[
+  {
+    "name": "HubLinkedComputerDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full page: sidebar with all nav items and Settings, the Linked computers card with its heading, the Office Mac row and Connect button.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d7b5c37ce2a2f86b4092e60914a516c03d974a12d1d3c2b3a41a99ab4675347d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "b0959a7f15cf2ae77d96836d379b9ccbc7b0099fdcd3d5fbd0b19219742c5e39"
+  },
+  {
+    "name": "Linked computers list",
+    "image": "main-0.png",
+    "elementIds": [
+      "e50"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the single list row for Office Mac, the one representative row the section draws, with its full card body and no neighbouring heading or title.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2e7895fe4ee253f09d2b8298dfe3f342286f3418a89067679800dab8fa8b75ae",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Linked computer row",
+    "image": "main-1.png",
+    "elementIds": [
+      "e51"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "The crop shows the full row: the computer icon in its tile, the name Office Mac, and the Online chip with its green dot. The tile edges and the chip's right edge sit inside the crop, and nothing beyond the row appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "529d1308ac527cf2cf2bc945bff2b128c7a7ce07784c1bff9d4f3af863734619",
+    "priorFailures": [
+      "unrelated: Linked computer row has the same picture as Linked computers list: each part must picture its own element."
+    ],
+    "retries": []
+  },
+  {
+    "name": "Connect button",
+    "image": "main-2.png",
+    "elementIds": [
+      "e61"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the whole Connect button with its rounded corners and label, with no part of it cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "3ba9d988dad506220e43682ba0fd0d489a70e889080b3ebe9a4a4f67aff5df1c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e49"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full heading text Linked computers with no clipping and no other content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "47b38feafe129f02197ca08504c026d461ebe6c43af3ecfd93407f49868b2fb9",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Computer list item",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e50"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole row: the icon container, the \"Office Mac\" name, the \"Online\" badge and the \"Connect\" button, with no cut-off edges and no content beyond the row.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2e7895fe4ee253f09d2b8298dfe3f342286f3418a89067679800dab8fa8b75ae",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e58"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete pill with its 8x8 dot and the \"Online\" text, with the rounded edges fully visible and nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4197a5090fd7ac5b907bf69b6b7a9a1626d67f24d90a426d7270d1c41c1ba443",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Text button",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e61"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete brown button with the \"Connect\" label and rounded corners intact, with no icon or other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "3ba9d988dad506220e43682ba0fd0d489a70e889080b3ebe9a4a4f67aff5df1c",
+    "priorFailures": [],
+    "retries": []
+  }
+]

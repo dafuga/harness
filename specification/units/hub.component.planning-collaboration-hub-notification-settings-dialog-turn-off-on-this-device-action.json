@@ -1,0 +1,80 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-notification-settings-dialog-turn-off-on-this-device-action",
+	"kind": "component",
+	"title": "HubNotificationSettingsDialogTurnOffOnThisDeviceAction",
+	"responsibility": "Owns the HubNotificationSettingsDialogTurnOffOnThisDeviceAction Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-turn-off-button",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/planning-collaboration/HubNotificationSettingsDialogTurnOffOnThisDeviceAction.svelte"
+		],
+		"symbols": ["HubNotificationSettingsDialogTurnOffOnThisDeviceAction", "example"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "HubNotificationSettingsDialogTurnOffOnThisDeviceAction.label",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "HubNotificationSettingsDialogTurnOffOnThisDeviceAction.onclick",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubNotificationSettingsDialogTurnOffOnThisDeviceAction",
+				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-turn-off-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubNotificationSettingsDialogTurnOffOnThisDeviceAction.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubNotificationSettingsDialogTurnOffOnThisDeviceAction.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

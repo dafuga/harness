@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#0d1a2614;--hx-color-text:#0d1a26;--hx-color-text-supporting:#3b4650;--hx-color-text-muted:#56606a;--hx-color-border:#d2d6dc;--hx-color-border-strong:#b2b8bf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f3c33b38;--hx-color-primary-line:#6e612f73;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#f3ad41;--hx-color-warning-soft:#f3ad4124;--hx-color-warning-ink:#6e4c12;--hx-color-error:#ad434b;--hx-color-error-soft:#f2545b1f;--hx-color-error-line:#ad434b66;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#0c6645;--hx-color-success-soft:#34d3992e;--hx-color-success-ink:#0c6645;--hx-color-info:#1b5a99;--hx-color-info-soft:#73b7ff29;--hx-color-info-line:#4875a466;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#b2b8bf;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#e4e8ed}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x800">
+<title>Sign in: desktop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:800px;overflow:hidden}
+body{
+  font-family:var(--hx-font-family-body);
+  background:var(--hx-color-background);
+  color:var(--hx-color-text);
+  -webkit-font-smoothing:antialiased;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.page{
+  width:1440px;
+  min-height:800px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:64px 24px;
+}
+.card{
+  width:440px;
+  max-width:100%;
+  background:var(--hx-color-surface);
+  border:1px solid var(--hx-color-border);
+  border-radius:12px;
+  padding:56px 48px 48px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  box-shadow:0 1px 2px color-mix(in srgb, var(--hx-color-text) 6%, transparent),0 12px 32px color-mix(in srgb, var(--hx-color-text) 6%, transparent);
+}
+.brand{
+  display:block;
+  width:72px;
+  height:72px;
+  flex:none;
+}
+.brand .pillar{fill:var(--hx-color-text)}
+.brand .bar{fill:var(--hx-color-primary)}
+.divider{
+  width:100%;
+  height:1px;
+  background:var(--hx-color-border);
+  margin:40px 0 32px;
+}
+.google{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:12px 20px;
+  min-height:46px;
+  font-family:inherit;
+  font-size:15px;
+  font-weight:600;
+  line-height:20px;
+  letter-spacing:.1px;
+  color:var(--hx-color-text);
+  background:var(--hx-color-on-accent);
+  border:1px solid var(--hx-color-border-strong);
+  border-radius:8px;
+  cursor:pointer;
+  box-shadow:0 1px 2px color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+}
+.google:focus-visible{
+  outline:2px solid var(--hx-color-info);
+  outline-offset:2px;
+}
+.google svg{width:20px;height:20px;flex:none;display:block}
+.g-blue{fill:var(--hx-color-info)}
+.g-green{fill:var(--hx-color-success)}
+.g-yellow{fill:var(--hx-color-primary)}
+.g-red{fill:var(--hx-color-error)}
+.note{
+  margin-top:20px;
+  font-size:13px;
+  line-height:20px;
+  color:var(--hx-color-text-muted);
+  text-align:center;
+  text-wrap:balance;
+}
+</style>
+</head>
+<body>
+<main class="page" aria-label="Sign in">
+  <section class="card">
+    <svg class="brand" role="img" aria-label="Harness" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <rect class="pillar" x="0" y="0" width="18" height="18" rx="3"/>
+      <rect class="pillar" x="0" y="23" width="18" height="18" rx="3"/>
+      <rect class="pillar" x="0" y="46" width="18" height="18" rx="3"/>
+      <rect class="bar" x="23" y="23" width="18" height="18" rx="3"/>
+      <rect class="pillar" x="46" y="0" width="18" height="18" rx="3"/>
+      <rect class="pillar" x="46" y="23" width="18" height="18" rx="3"/>
+      <rect class="pillar" x="46" y="46" width="18" height="18" rx="3"/>
+    </svg>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <button type="button" class="google">
+      <svg viewBox="0 0 18 18" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <path class="g-blue" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/>
+        <path class="g-green" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/>
+        <path class="g-yellow" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/>
+        <path class="g-red" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+      </svg>
+      <span>Sign in with Google</span>
+    </button>
+
+    <p class="note">Use the same Google account on your phone and computer.</p>
+  </section>
+</main>
+</body>
+</html>

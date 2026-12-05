@@ -1,0 +1,41 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Heading element with the visible text \"Linked computers\", sized 912x24, inside the linked computers list section.",
+      "usedBy": [
+        "Linked computers list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Computer list item",
+      "description": "Repeated entry for one linked computer, sized 960x72. It contains an icon container (40x40 holding a 24x24 icon), the name \"Office Mac\", a status badge reading \"Online\", and a \"Connect\" text button.",
+      "usedBy": [
+        "Linked computers list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Badge sized 72x24 showing an 8x8 status dot beside the visible text \"Online\".",
+      "usedBy": [
+        "Computer list item"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Text button",
+      "description": "Labeled button with the visible text \"Connect\", sized 88x32, with the accessible label \"Connect to Office Mac\". It shows no icon.",
+      "usedBy": [
+        "Connect button"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

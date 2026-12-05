@@ -1,0 +1,98 @@
+{
+  "components": [
+    {
+      "name": "Card frame",
+      "description": "Generic bordered or filled box that wraps grouped content. Visible as the 464-wide box around the quiet hours settings and the 464-wide delivery status box.",
+      "usedBy": [
+        "Quiet hours card",
+        "Delivery status card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Quiet hours card",
+      "description": "Card built from the card frame (464x128 box). Holds the quiet hours settings list, which contains the toggle row and the time range row.",
+      "usedBy": [
+        "Quiet hours"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Delivery status card",
+      "description": "Card built from the card frame (464x64 box with role status). Shows a leading 16x16 icon and the last delivery status text line.",
+      "usedBy": [
+        "Last delivery status"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Quiet hours settings list",
+      "description": "List of label and control rows inside the quiet hours card: a checkbox toggle row followed by a time range row.",
+      "usedBy": [
+        "Quiet hours card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Settings row",
+      "description": "Repeated label and control row in the quiet hours settings list. The toggle row shows the 'Quiet hours (Lisbon time)' label with a checkbox. The time range row shows the From and Until label value pairs.",
+      "usedBy": [
+        "Quiet hours settings list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Quiet hours toggle",
+      "description": "Checkbox-role control (16x16 box with check icon) placed beside the 'Quiet hours (Lisbon time)' text label.",
+      "usedBy": [
+        "Quiet hours"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Label value pair",
+      "description": "Field label followed by its value box. Shows 'From' or 'Until' with a required asterisk, then the time value box (208x64 unit).",
+      "usedBy": [
+        "Quiet hours time field",
+        "Quiet hours"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Time input",
+      "description": "Box (208x40) showing a time value, 22:00 for From and 07:00 for Until, with a trailing 16x16 icon. Shown as a plain box with no textbox role in the primary design.",
+      "usedBy": [
+        "Quiet hours time field",
+        "Label value pair"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Turn off button",
+      "description": "Text button (200x40) reading 'Turn off on this device' with a 16x16 icon. It is not icon-only.",
+      "usedBy": [
+        "Turn off on this device action"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Save button",
+      "description": "Text button (64x40) reading 'Save'.",
+      "usedBy": [
+        "Save action"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

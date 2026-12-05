@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubSignInPage",
+  "decision": "approved",
+  "approvalItem": "xnf9snjbvh",
+  "revision": "f1e143d14905c8f4269bec2aa1cc8390acdcf89a",
+  "artboards": [
+    {
+      "name": "Sign in: desktop",
+      "path": "designs/hub-sign-in-page/Desktop.html",
+      "blob": "f2361d6976730015ea101259eb9438b092cf4b4b"
+    },
+    {
+      "name": "Sign in: phone",
+      "path": "designs/hub-sign-in-page/Phone.html",
+      "blob": "64b7212a27d3103c3c58599fff2f770f8767d358"
+    }
+  ],
+  "library": []
+}

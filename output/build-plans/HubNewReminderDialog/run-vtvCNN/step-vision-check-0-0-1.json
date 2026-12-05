@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"HubNewReminderDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h2: New reminder\",\"label: Reminder\",\"input\",\"div: Area\",\"button: Work\",\"button: Personal\",\"div: When\",\"label: Date\",\"label: Time (optional)\",\"button: Cancel\",\"button: Add reminder\"],\"holdsWhole\":[]},{\"name\":\"Reminder title field\",\"description\":\"Labeled text input for the reminder title, shown at the top of the form body under the dialog title. Element e243 with its \\\"Reminder\\\" label (e244) and input (e245).\",\"contains\":[\"label: Reminder\",\"input\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Area selector\",\"description\":\"\\\"Area\\\" label above a two-option group of Work and Personal buttons, each 208x40, for choosing the reminder's area. Elements e247 through e250.\",\"contains\":[\"div: Area\",\"button: Work\",\"button: Personal\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Date and time fields\",\"description\":\"\\\"When\\\" heading above a row of two fields: a required Date input (e255, e256) and an optional Time input labeled \\\"Time (optional)\\\" (e258, e259). Elements e251 through e259.\",\"contains\":[\"div: When\",\"label: Date\",\"input\",\"label: Time (optional)\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Form actions\",\"description\":\"Footer row inside the dialog content with a Cancel button (88x40) and an Add reminder button (128x40). Elements e260 through e262.\",\"contains\":[\"button: Cancel\",\"button: Add reminder\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1}]",
+    "images": [
+      "403c793cd763ececc66e3d757432b8b06a3b110093c2a0a9b4f5cfbb46ab5937",
+      "0ee21c83d6102bcf7ca635c782d8f4bd7c0330fd235e42ba10ffc8f71ea0dcbf",
+      "3a2bd9d81a7a750c6e1d2e13243bf3d93d5cfa76b1c236dfc16fecd32f0091d6",
+      "124900dae3c9119c2840a30499652161f17c282dfb7396f5bff7b8c44207aed0",
+      "8e17b07a43e5736046326cb4fecb6d327169f264113e3f8a40e3a9f608a0c523"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.001106,
+    "minutes": 4.223842427783334,
+    "usage": {
+      "input_tokens": 3555,
+      "output_tokens": 1501,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubNewReminderDialog",
+        "problem": "none",
+        "reason": "The full dialog is visible with its title, Reminder, Area, When, Date, Time, Cancel and Add reminder controls, plus the page behind it. Nothing is cut off."
+      },
+      {
+        "name": "Reminder title field",
+        "problem": "none",
+        "reason": "The Reminder label and the full text input with its border are shown, with only a small margin around them."
+      },
+      {
+        "name": "Area selector",
+        "problem": "none",
+        "reason": "The Area label and both Work and Personal buttons are fully visible, with no other content included."
+      },
+      {
+        "name": "Date and time fields",
+        "problem": "none",
+        "reason": "The When heading, the Date label and input, and the Time (optional) label and input are all fully visible."
+      },
+      {
+        "name": "Form actions",
+        "problem": "none",
+        "reason": "Both the Cancel and Add reminder buttons are fully shown with their edges visible. The description names only these two buttons, so the likeLeftOut count does not make this clipped."
+      }
+    ]
+  },
+  "validation": "passed"
+}
