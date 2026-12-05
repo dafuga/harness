@@ -11,6 +11,7 @@
 		"source": [
 			"src/repositories/projects-sessions/TrackerDispatchRepository.ts",
 			"src/repositories/projects-sessions/TrackerDispatchRepository.types.ts",
+			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchAncestorHold.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit.types.ts",
 			"src/repositories/projects-sessions/tracker-dispatch-repository/dispatchHumanRedo.ts",
@@ -41,6 +42,8 @@
 			"TrackerDispatchRow",
 			"TrackerStoredDispatchRun",
 			"TrackerRunReservation",
+			"trackerAncestorHold",
+			"skippedByAncestor",
 			"dueStartKey",
 			"commitDecision",
 			"retireLegacyRun",
@@ -125,6 +128,36 @@
 			{
 				"name": "TrackerDispatchRepository.readSnapshot.itemId",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerAncestorHold.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "trackerAncestorHold.item",
+				"type": "Pick<TrackerDispatchRow, 'id' | 'parent' | 'clocks'>",
+				"required": true
+			},
+			{
+				"name": "trackerAncestorHold.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "skippedByAncestor.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "skippedByAncestor.row",
+				"type": "Pick<TrackerDispatchRow, 'id' | 'parent' | 'clocks'> & { source: string }",
+				"required": true
+			},
+			{
+				"name": "skippedByAncestor.now",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -776,6 +809,62 @@
 					{
 						"name": "TrackerDispatchRepository.readSnapshot",
 						"type": "TrackerDispatchSnapshot"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAncestorHold",
+				"inputs": [
+					{
+						"name": "trackerAncestorHold.database",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "trackerAncestorHold.item",
+						"type": "Pick<TrackerDispatchRow, 'id' | 'parent' | 'clocks'>",
+						"required": true
+					},
+					{
+						"name": "trackerAncestorHold.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAncestorHold",
+						"type": "TrackerAncestorHold | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "skippedByAncestor",
+				"inputs": [
+					{
+						"name": "skippedByAncestor.database",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "skippedByAncestor.row",
+						"type": "Pick<TrackerDispatchRow, 'id' | 'parent' | 'clocks'> & { source: string }",
+						"required": true
+					},
+					{
+						"name": "skippedByAncestor.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "skippedByAncestor",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

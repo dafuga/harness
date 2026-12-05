@@ -124,7 +124,8 @@ export const nativeTrackerCommandOptions = new Map<
 			flagged: flag,
 			chased: flag,
 			recurring: flag,
-			limit: text
+			limit: text,
+			all: flag
 		}
 	],
 	['check', { agent: text }],
@@ -187,4 +188,23 @@ export function launchAction(
 	if (rest.length !== 1) throw new TypeError(`usage: tracker launch ${target} <id>`);
 	const verb = target === 'off' ? 'unlaunch' : 'schedule-on';
 	return { method: 'POST', path: `/items/${encodeURIComponent(rest[0])}/${verb}` };
+}
+
+/** `--all` lifts the 500 row default of `tracker list`. */
+export function listFields<Fields extends Record<string, unknown>>(input: Fields) {
+	const { all, ...fields } = input;
+	if (!all) return fields;
+	if (fields.limit !== undefined) throw new TypeError('--all conflicts with --limit');
+	return { ...fields, limit: String(Number.MAX_SAFE_INTEGER) };
+}
+
+export function creationKind<Fields extends Record<string, unknown>>(
+	command: string,
+	fields: Fields
+) {
+	if (command !== 'add') return command;
+	if (fields.reminder) return 'reminder';
+	if (fields.remind_at && fields.kind !== 'reminder')
+		throw new TypeError('tracker add --at requires --reminder');
+	return fields.kind;
 }

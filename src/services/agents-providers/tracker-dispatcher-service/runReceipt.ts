@@ -1,4 +1,5 @@
 // @harness-uid u_rzpjc6wqqy
+import { ancestorLaunchHold } from './ancestorPause';
 import type {
 	TrackerDispatchDecision,
 	TrackerDispatchItem,
@@ -197,7 +198,8 @@ function retryDropHold(
 	{ policy, now }: { policy: TrackerDispatchPolicy; now: number }
 ) {
 	const heldAtClaim = run.started_at === null && item.status === 'open';
-	return automaticRequestHold(item, policy, now, heldAtClaim);
+	const own = automaticRequestHold(item, policy, now, heldAtClaim);
+	return own ?? ancestorLaunchHold(item, run.launch_source);
 }
 
 function recordFailedRun(run: TrackerRunReceipt, item?: TrackerDispatchWrites['item']) {

@@ -110,6 +110,7 @@ The Explorer’s APIs catalog lists HTTP endpoints and method exports at the sel
 
 ```bash
 harness tracker list --status in_progress
+harness tracker list --all --json
 harness tracker chase ITEM --note "Daniel asked for an update"
 harness tracker list --chased
 harness tracker digest

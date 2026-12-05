@@ -188,7 +188,7 @@ function ownsPortableLaunch(item: TrackerDispatchItem, node: string, token: stri
 }
 
 function portableLaunchItem(item: TrackerDispatchItem, now: number) {
-	return !item.sensitive && !item.repo && schedulingHold(item, now) === null;
+	return !item.sensitive && !item.repo && !item.ancestorHold && schedulingHold(item, now) === null;
 }
 
 export function hasUnmanagedSession(

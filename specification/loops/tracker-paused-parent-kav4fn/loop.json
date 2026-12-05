@@ -1,0 +1,76 @@
+{
+	"name": "tracker-paused-parent-kav4fn",
+	"goal": "A launch the tracker starts itself never starts a descendant of a paused, parked or never-auto-launch ancestor, and tracker list --all returns every item beyond 500.",
+	"createdAt": "2026-12-05T16:23:44.343Z",
+	"updatedAt": "2026-12-05T21:57:56.228Z",
+	"template": "regression-prevention",
+	"templateLineage": ["regression-prevention"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the regression, prior working behavior, root cause, and evidence.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:24:25.568Z",
+			"evidence": "5 Dec: about 15 children of paused batches (eqgpe2, dka35g) launched from automatic requests queued before the pause or after a 24 hour unlaunch expired (issue 1028; tracker show 9gr5qv, j6wghr, 7zkgb7). Root cause: launch eligibility read only the item's own state, never its parent chain. list capped at 500 rows."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the regression; name the coverage gap and reusable test or shared guard change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:24:27.371Z",
+			"evidence": "Dispatcher tests used items with no parent, so no test asked about a stopped ancestor; list tests never exceeded 500 rows. New guard: test/repositories/projects-sessions/tracker-ancestor-pause.test.ts over the real journal store, plus test/commands/projects-sessions/tracker-list-all.test.ts."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:28:17.812Z",
+			"evidence": "76992e60ddf (test only): 8 tests fail on the unrepaired code, including a queued automatic launch starting under a paused grandparent and unknown option --all."
+		},
+		{
+			"id": "propose",
+			"title": "Propose a root-cause repair and an automated guard for the identified failure.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:28:18.872Z",
+			"evidence": "Repair: read the parent chain in the dispatch snapshot and hold every tracker-started launch under a declared pause, park or never; only a later tracker launch passes. Guard: the new standardized tests in the normal unit suite. list --all sends an unbounded limit."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the repair and wire the prevention test or guard into normal project verification.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:28:21.190Z",
+			"evidence": "4b3fd3deedf: dispatchAncestorHold, ancestorPause, ancestorSkip wired into request, claim, retry, recovery, reopen, queue and launch wait watcher; list --all; tests run in the normal unit suite."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:29:47.002Z",
+			"evidence": "Same unchanged tests pass at 4b3fd3deedf (loop record --phase green)."
+		},
+		{
+			"id": "guard",
+			"title": "In an isolated fixture or temporary workspace, prove reintroducing the original failure makes the guard fail; restore and prove it passes.",
+			"status": "complete",
+			"completedAt": "2026-12-05T16:29:51.759Z",
+			"evidence": "Isolated worktree of 4b3fd3deedf: removing the ancestor hold and the unbounded limit made 8 of 10 tests fail; restoring gave 10 of 10 passing."
+		},
+		{
+			"id": "verify",
+			"title": "Repeat until the guard and relevant project checks pass; verify affected UI flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending while proof fails.",
+			"status": "complete",
+			"completedAt": "2026-12-05T21:57:56.228Z",
+			"evidence": "After rebase onto main 0d59082c36: red eee0ccf84e8 and green e21c59af947 re-recorded; 23 tracker launch test files (90 tests) pass, typecheck and lint of changed files clean, audit has no finding on changed files; units check reports only the stale hosted-workspace unit inherited from main. No UI path changed."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

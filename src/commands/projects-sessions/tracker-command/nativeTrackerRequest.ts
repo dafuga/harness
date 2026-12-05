@@ -15,7 +15,9 @@ import {
 	nativeTrackerCommonOptions,
 	itemFields,
 	nativeTrackerIdVerbs,
-	launchAction
+	launchAction,
+	listFields,
+	creationKind
 } from './nativeTrackerOptions';
 import { nativeTrackerInspectionRequest } from './nativeTrackerInspectionRequest';
 import { nativeTrackerQuery as query, nativeTrackerRunRequest } from './nativeTrackerRunRequest';
@@ -110,7 +112,7 @@ function itemQuery(
 		}
 		case 'list':
 			if (words.length) throw new TypeError('usage: tracker list [options]');
-			return { method: 'GET', path: '/items' + query(fields) };
+			return { method: 'GET', path: '/items' + query(listFields(fields)) };
 		case 'draft':
 			return nativeTrackerDraftRequest(words);
 		case 'stage':
@@ -129,14 +131,6 @@ function itemQuery(
 		default:
 			return nativeTrackerTimedItemRequest(command, words, values);
 	}
-}
-
-function creationKind(command: string, fields: Record<string, unknown>) {
-	if (command !== 'add') return command;
-	if (fields.reminder) return 'reminder';
-	if (fields.remind_at && fields.kind !== 'reminder')
-		throw new TypeError('tracker add --at requires --reminder');
-	return fields.kind;
 }
 
 function itemAction(

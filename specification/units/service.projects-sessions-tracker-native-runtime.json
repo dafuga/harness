@@ -434,6 +434,7 @@
 			"hostGeminiOptions",
 			"TrackerPreferredProvider",
 			"TrackerProviderPreference",
+			"policyNow",
 			"automaticQueueHold",
 			"automaticHostHold",
 			"transferHeldTrackerLaunch",
@@ -2654,6 +2655,11 @@
 			{
 				"name": "hostGeminiOptions.platform",
 				"type": "typeof process.platform",
+				"required": true
+			},
+			{
+				"name": "policyNow.options",
+				"type": "TrackerDispatchSchedulerOptions",
 				"required": true
 			},
 			{
@@ -7953,6 +7959,24 @@
 				"outputs": [
 					{
 						"name": "hostGeminiOptions",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "policyNow",
+				"inputs": [
+					{
+						"name": "policyNow.options",
+						"type": "TrackerDispatchSchedulerOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "policyNow",
 						"type": "unknown"
 					}
 				],

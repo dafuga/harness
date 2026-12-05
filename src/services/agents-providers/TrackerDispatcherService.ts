@@ -1,6 +1,7 @@
 // @harness-uid u_rzpjc6wqqy
 import type {
 	TrackerAttemptVersion,
+	TrackerDispatchDecision,
 	TrackerDispatchEvent,
 	TrackerDispatchPolicy,
 	TrackerDispatchResult,
@@ -10,6 +11,7 @@ import type {
 	TrackerLaunchRequest
 } from './TrackerDispatcherService.types';
 import { canonicalNode, skip } from './tracker-dispatcher-service/launchEligibility';
+import { noteAncestorSkip } from './tracker-dispatcher-service/ancestorSkip';
 import { requestLaunch } from './tracker-dispatcher-service/launchIntent';
 import { claimLaunch, prepareRetry } from './tracker-dispatcher-service/runClaim';
 import { transitionRun } from './tracker-dispatcher-service/runTransition';
@@ -23,13 +25,13 @@ export class TrackerDispatcherService {
 	) {}
 
 	request(itemId: string, request: TrackerLaunchRequest): Promise<TrackerDispatchResult> {
-		return this.store.update(itemId, (snapshot) =>
+		return this.launch(itemId, (snapshot) =>
 			requestLaunch(snapshot, request, this.policy, this.policy.now())
 		);
 	}
 
 	claim(itemId: string, token: string, grant?: TrackerDueGrant): Promise<TrackerDispatchResult> {
-		return this.store.update(itemId, (snapshot) =>
+		return this.launch(itemId, (snapshot) =>
 			claimLaunch(snapshot, { token, grant }, this.policy, this.policy.now())
 		);
 	}
@@ -39,7 +41,7 @@ export class TrackerDispatcherService {
 		attempt: TrackerAttemptVersion,
 		grant?: TrackerDueGrant
 	): Promise<TrackerDispatchResult> {
-		return this.store.update(itemId, (snapshot) => {
+		return this.launch(itemId, (snapshot) => {
 			const run = this.currentRun(snapshot, attempt);
 			if (!run) return skip('ignored', 'attempt changed or is not owned by this computer');
 			return prepareRetry(snapshot, { run, grant }, this.policy, this.policy.now());
@@ -68,6 +70,13 @@ export class TrackerDispatcherService {
 		return this.store.update(itemId, (snapshot) =>
 			creditHumanRedo(snapshot, runIds, { policy: this.policy, now: this.policy.now() })
 		);
+	}
+
+	private launch(
+		itemId: string,
+		decide: (snapshot: TrackerDispatchSnapshot) => TrackerDispatchDecision
+	) {
+		return this.store.update(itemId, (snapshot) => noteAncestorSkip(snapshot, decide(snapshot)));
 	}
 
 	private currentRun({ runs }: TrackerDispatchSnapshot, { id, revision }: TrackerAttemptVersion) {

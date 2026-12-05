@@ -28,6 +28,7 @@ import {
 	hasUnmanagedSession,
 	trackerBriefProjection
 } from './tracker-dispatch-repository/dispatchItemFields';
+import { trackerAncestorHold } from './tracker-dispatch-repository/dispatchAncestorHold';
 import {
 	adoptLegacyDispatchRun,
 	assertLegacyDispatchRollbackSafe,
@@ -132,6 +133,12 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 		return trackerStuckRequests(this.store.database, { now, minimumAge });
 	}
 
+	private snapshotItem(row: TrackerDispatchRow, runs: TrackerRunReceipt[]) {
+		const now = (this.options.now ?? this.store.now)();
+		const ancestorHold = trackerAncestorHold(this.store.database, row, now);
+		return { ...dispatchItem(row, runs, now), ...(ancestorHold && { ancestorHold }) };
+	}
+
 	readSnapshot(itemId: string): TrackerDispatchSnapshot {
 		const database = this.store.database;
 		const row = database
@@ -149,7 +156,7 @@ export class TrackerDispatchRepository implements TrackerDispatchStore {
 		const lastDueStartAt =
 			this.store.getMeta(dueStartKey) ?? this.store.getMeta(previousDueStartKey);
 		return {
-			item: row ? dispatchItem(row, runs, (this.options.now ?? this.store.now)()) : null,
+			item: row ? this.snapshotItem(row, runs) : null,
 			runs,
 			nextRunId: id,
 			activeSessionKeys: sessions?.activeSessionKeys,

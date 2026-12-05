@@ -3,6 +3,7 @@ import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrac
 import { trackerManualIntakeProjection } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { randomUUID } from 'node:crypto';
 import { dispatchLaunchSource } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
+import { skippedByAncestor } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchAncestorHold';
 import { liveLaunchRun } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
@@ -200,7 +201,8 @@ function unclaimedRequests(store: TrackerPersistenceService, now: number) {
 		source: string;
 		priority: string | null;
 	})[];
-	return rows.flatMap((row) => {
+	const wanted = rows.filter((row) => !skippedByAncestor(store.database, row, now));
+	return wanted.flatMap((row) => {
 		const { id, auto, clock, target, source, priority, due } = row;
 		if (source !== 'manual' && trackerScheduleHold(row, now)) return [];
 		const at = trackerClockMilliseconds(clock ?? '');

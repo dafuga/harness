@@ -1,4 +1,5 @@
 // @harness-uid u_rzpjc6wqqy
+import { ancestorLaunchHold } from './ancestorPause';
 import type {
 	TrackerDispatchDecision,
 	TrackerDispatchItem,
@@ -30,7 +31,7 @@ export function recoveryIntent(
 	if (!recoveringItem(item))
 		return skip('ignored', 'item or automatic launch policy changed during recovery');
 	const continuing = continuesStartedRun(request.source, snapshot.runs, policy);
-	const hold = automaticRequestHold(item, policy, now, continuing);
+	const hold = recoveryHold(item, policy, now, continuing);
 	if (hold) return skip('held', hold);
 	if (item.launch?.token === request.token)
 		return { result: { status: 'existing', intent: item.launch } };
@@ -38,6 +39,17 @@ export function recoveryIntent(
 		return skip('conflict', 'item or session state changed during recovery');
 	if (pendingIntent(item, snapshot)) return skip('conflict', 'launch is already pending');
 	return queueRecovery(snapshot, { item, request }, policy, now);
+}
+
+/** Idle work starts nothing that was asked for, so any stopped ancestor holds it. */
+function idleHold(item: TrackerDispatchItem, policy: TrackerDispatchPolicy, now: number) {
+	return automaticRequestHold(item, policy, now) ?? ancestorLaunchHold(item);
+}
+
+/** Recovery continues the item's current launch, so it is judged by that launch. */
+function recoveryHold(...request: Parameters<typeof automaticRequestHold>) {
+	const [item] = request;
+	return automaticRequestHold(...request) ?? ancestorLaunchHold(item, item.launch?.source);
 }
 
 function matchesRecoveryIntent(item: TrackerDispatchItem, expected: string | null) {
@@ -109,7 +121,7 @@ export function unattendedIntent(
 	now: number
 ): TrackerDispatchDecision {
 	const { item, token, unchangedSince } = request;
-	const hold = automaticRequestHold(item, policy, now);
+	const hold = idleHold(item, policy, now);
 	if (hold) return skip('held', hold);
 	if (!startable(item) || (item.updatedAt ?? Infinity) > unchangedSince)
 		return skip('ignored', 'item changed while checking idle work');

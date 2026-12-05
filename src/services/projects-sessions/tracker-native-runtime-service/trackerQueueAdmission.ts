@@ -20,7 +20,12 @@ import {
 	continuesStartedRun,
 	isDueNow
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import { ancestorLaunchHold } from '../../agents-providers/tracker-dispatcher-service/ancestorPause';
 import { retryStart } from '../../agents-providers/tracker-dispatcher-service/providerRedirect';
+
+export function policyNow(options: TrackerDispatchSchedulerOptions) {
+	return (options.policy?.now ?? Date.now)();
+}
 
 export function automaticQueueHold(
 	item: TrackerDispatchItem | null,
@@ -40,12 +45,9 @@ export function automaticQueueHold(
 ) {
 	if (!item || item.launch?.token !== intent.token) return 'launch request changed or is missing';
 	if (!policy) return null;
-	const held = automaticRequestHold(
-		item,
-		policy,
-		now,
-		continuesStartedRun(intent.source, runs, policy)
-	);
+	const continuing = continuesStartedRun(intent.source, runs, policy);
+	const held =
+		automaticRequestHold(item, policy, now, continuing) ?? ancestorLaunchHold(item, intent.source);
 	if (held) return held;
 	// Admit with the model, so a held provider never takes a fleet slot from another one.
 	const retrying = queued && queuedRung(item, queued, { runs, policy });

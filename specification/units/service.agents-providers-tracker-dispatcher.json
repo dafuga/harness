@@ -11,6 +11,9 @@
 		"source": [
 			"src/services/agents-providers/TrackerDispatcherService.ts",
 			"src/services/agents-providers/TrackerDispatcherService.types.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/ancestorPause.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/ancestorPause.types.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/ancestorSkip.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/dueGrantHold.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchEligibility.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/launchIntent.ts",
@@ -79,6 +82,14 @@
 			"TrackerDispatchStore",
 			"TrackerLaunchRequest",
 			"TrackerAttemptVersion",
+			"trackerAncestorPause",
+			"trackerAncestorSkipNote",
+			"ancestorLaunchHold",
+			"TrackerAncestorFields",
+			"TrackerAncestorPause",
+			"TrackerAncestorRow",
+			"TrackerAncestorHold",
+			"noteAncestorSkip",
 			"dueGrantHold",
 			"trackerFleetNodes",
 			"trackerNodeNames",
@@ -250,6 +261,41 @@
 			{
 				"name": "TrackerDispatcherService.creditHumanRedo.runIds",
 				"type": "readonly number[]",
+				"required": true
+			},
+			{
+				"name": "trackerAncestorPause.row",
+				"type": "TrackerAncestorFields",
+				"required": true
+			},
+			{
+				"name": "trackerAncestorPause.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerAncestorSkipNote.reason",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "ancestorLaunchHold.item",
+				"type": "{ ancestorHold?: TrackerAncestorHold }",
+				"required": true
+			},
+			{
+				"name": "ancestorLaunchHold.source",
+				"type": "TrackerLaunchIntent['source']",
+				"required": false
+			},
+			{
+				"name": "noteAncestorSkip.snapshot",
+				"type": "TrackerDispatchSnapshot",
+				"required": true
+			},
+			{
+				"name": "noteAncestorSkip.decision",
+				"type": "TrackerDispatchDecision",
 				"required": true
 			},
 			{
@@ -1284,6 +1330,93 @@
 					{
 						"name": "TrackerDispatcherService.creditHumanRedo",
 						"type": "Promise<TrackerDispatchResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAncestorPause",
+				"inputs": [
+					{
+						"name": "trackerAncestorPause.row",
+						"type": "TrackerAncestorFields",
+						"required": true
+					},
+					{
+						"name": "trackerAncestorPause.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAncestorPause",
+						"type": "TrackerAncestorPause | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAncestorSkipNote",
+				"inputs": [
+					{
+						"name": "trackerAncestorSkipNote.reason",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAncestorSkipNote",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ancestorLaunchHold",
+				"inputs": [
+					{
+						"name": "ancestorLaunchHold.item",
+						"type": "{ ancestorHold?: TrackerAncestorHold }",
+						"required": true
+					},
+					{
+						"name": "ancestorLaunchHold.source",
+						"type": "TrackerLaunchIntent['source']",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "ancestorLaunchHold",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "noteAncestorSkip",
+				"inputs": [
+					{
+						"name": "noteAncestorSkip.snapshot",
+						"type": "TrackerDispatchSnapshot",
+						"required": true
+					},
+					{
+						"name": "noteAncestorSkip.decision",
+						"type": "TrackerDispatchDecision",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "noteAncestorSkip",
+						"type": "TrackerDispatchDecision"
 					}
 				],
 				"errors": [],
@@ -2847,6 +2980,11 @@
 	"dependencies": [
 		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-next-tracker-clock",
 			"via": "import",
 			"origin": "derived"
 		},

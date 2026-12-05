@@ -22,6 +22,7 @@ import {
 	startable,
 	trackerReminderTitle
 } from './launchEligibility';
+import { ancestorLaunchHold } from './ancestorPause';
 import { recoveryIntent, unattendedIntent } from './recoveryIntent';
 
 export function requestLaunch(
@@ -197,7 +198,7 @@ function dueIntentHold(
 	if (item.launch) return 'launch already requested';
 	if (hasOpenSession(snapshot, policy, now)) return 'item already has an open session';
 	return item.repo || item.project || item.agent || policy.opsWorkdirAvailable?.(item)
-		? null
+		? ancestorLaunchHold(item)
 		: 'no repo or project';
 }
 
