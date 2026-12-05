@@ -1,0 +1,130 @@
+{
+	"schemaVersion": 1,
+	"id": "script.retry-native-release-check",
+	"kind": "script",
+	"title": "retry-native-release-check",
+	"responsibility": "Owns the retry-native-release-check build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/retry-native-release-check.ts"],
+		"symbols": ["retryNativeReleaseCheck"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "retryNativeReleaseCheck.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "retryNativeReleaseCheck.item",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "retryNativeReleaseCheck.candidate",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "retryNativeReleaseCheck.base",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "retryNativeReleaseCheck.submit",
+				"type": "(item: string, commit: string) => Promise<number>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "retryNativeReleaseCheck",
+				"type": "Promise<number>"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "retryNativeReleaseCheck",
+				"inputs": [
+					{
+						"name": "retryNativeReleaseCheck.cwd",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "retryNativeReleaseCheck.item",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "retryNativeReleaseCheck.candidate",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "retryNativeReleaseCheck.base",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "retryNativeReleaseCheck.submit",
+						"type": "(item: string, commit: string) => Promise<number>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "retryNativeReleaseCheck",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.run-checks",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/retry-native-release-check.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/retry-native-release-check.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
