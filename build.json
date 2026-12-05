@@ -3902,7 +3902,16 @@
         "task": "build-7s87393pep-hub-sign-in-sign-in-helper-text",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-7s87393pep-hub-sign-in-sign-in-helper-text for hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text at 84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03527413125000003
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text",
         "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b"
       },
