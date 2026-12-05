@@ -121,11 +121,13 @@ export class ModuleTaskWorkerService {
 	}
 	private async runChecked(task: ModuleTask, input: TaskRunInput, { result, quota }: CheckedTask) {
 		const completion = { runner: this.runner, signal: input.signal };
-		const error = await taskCheckLoop(task, input, result, async (turn) => {
-			const execution = await this.run(task, turn, { result, quota });
+		const turn = async (next: TaskRunInput) => {
+			const execution = await this.run(task, next, { result, quota });
 			Object.assign(result, execution);
 			return result.executions.at(-1)!;
-		});
+		};
+		const turns = { turn, allowed: this.options.checkRounds };
+		const error = await taskCheckLoop(task, input, result, turns);
 		if (error) {
 			result.error = error;
 			result.failureCause = 'check';

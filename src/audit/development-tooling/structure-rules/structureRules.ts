@@ -34,7 +34,8 @@ export function auditHarnessStructure(structure: AuditStructure): AuditFinding[]
 
 function auditFolderNames(dirs: string[]): AuditFinding[] {
 	return dirs.flatMap((dir) => {
-		const invalid = pathSegments(dir).find((segment) => !isAllowedFolderName(segment));
+		const segments = pathSegments(dir);
+		const invalid = segments.find((name, i) => !isAllowedFolderName(name, segments.slice(0, i)));
 		if (!invalid) return [];
 		return [
 			{
@@ -176,8 +177,11 @@ function auditDirectSourceFile(file: string, name: string): AuditFinding[] {
 const routeParameter =
 	/^(?:\[(?:\.\.\.)?[A-Za-z0-9_-]+(?:=[A-Za-z0-9_]+)?\]|\[\[[A-Za-z0-9_-]+(?:=[A-Za-z0-9_]+)?\]\])$/;
 
-function isAllowedFolderName(segment: string): boolean {
+// A split component keeps per-page examples in a `<Part>.examples/` folder beside it.
+function isAllowedFolderName(segment: string, parents: string[] = []): boolean {
 	return (
+		(/^[A-Z][A-Za-z0-9]*\.examples$/.test(segment) &&
+			`/${parents.join('/')}/`.includes('/src/components/')) ||
 		segment === '.codex' ||
 		segment === '.agents' ||
 		segment === '.github' ||
