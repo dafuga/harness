@@ -50,11 +50,36 @@ test('durable analytics supports concurrent writers and duplicate identities', a
 		expect(openedUnderLock.exitCode, openedUnderLock.stderr).toBe(0);
 		expect(JSON.parse(openedUnderLock.stdout)).toEqual({ timerProgressed: true, events: [] });
 		await expectWritesWaitForAnalyticsLock(module, root, lockedRoot);
+		await expectReadOpenDuringWrite(module, lockedRoot);
 		await expectFixtureImport(root);
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}
-});
+}, 15000);
+
+async function expectReadOpenDuringWrite(module: string, root: string): Promise<void> {
+	const result = await runCommand(
+		[
+			'bun',
+			'-e',
+			`
+			import { Database } from 'bun:sqlite';
+			import { AnalyticsRepository } from ${JSON.stringify(module)};
+			const holder=new Database('analytics.sqlite');
+			holder.exec('BEGIN IMMEDIATE');
+			try {
+				const repository=await AnalyticsRepository.open(process.cwd());
+				try { console.log(JSON.stringify(repository.events().map(event=>event.id))); }
+				finally { repository.close(); }
+			} finally { holder.close(); }
+			`
+		],
+		root,
+		false
+	);
+	expect(result.exitCode, result.stderr).toBe(0);
+	expect(JSON.parse(result.stdout)).toEqual(['after-async-open']);
+}
 
 async function expectWritesWaitForAnalyticsLock(
 	module: string,
