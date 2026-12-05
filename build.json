@@ -4241,7 +4241,16 @@
         "task": "build-6ze785j6sn-hub-confirm-answer-dialog-decision-summary",
         "uses": [],
         "reused": false,
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-6ze785j6sn-hub-confirm-answer-dialog-decision-summary for hub.component.planning-collaboration-hub-confirm-answer-dialog-decision-summary at 63e5d847a1a90a41aad6bc9ff1b77bd2e5799192",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03860799653333379
+          }
+        ],
         "module": "hub.component.planning-collaboration-hub-confirm-answer-dialog-decision-summary",
         "registered": "63e5d847a1a90a41aad6bc9ff1b77bd2e5799192"
       },
