@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="390x844">
+<title>VaultPairingDialog: phone</title>
+<style>
+:root{
+ --hx-color-primary:#f3c33b;--hx-color-primary-fill:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-ink:#f3c33b;
+ --hx-color-on-fill:#0d1a26;
+ --hx-color-primary-soft:color-mix(in srgb,var(--hx-color-primary) 12%,transparent);
+ --hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-surface-raised:#14273a;--hx-color-control:#14273a;
+ --hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;
+ --hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;
+ --hx-color-error:#f2545b;--hx-color-error-ink:#f2545b;
+ --hx-color-error-soft:color-mix(in srgb,var(--hx-color-error) 14%,transparent);
+ --hx-color-error-line:color-mix(in srgb,var(--hx-color-error) 40%,transparent);
+ --hx-color-success:#34d399;
+ --hx-font-family-body:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+ --hx-font-family-code:'SFMono-Regular',Consolas,'Liberation Mono',monospace;
+ --hx-radius-control:6px;--hx-radius:10px;--hx-radius-sheet:14px;--hx-type-size-tab-label:10px;
+}
+:root[data-theme="dark"]{
+ --hx-color-primary:#f3c33b;--hx-color-primary-fill:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-ink:#f3c33b;
+ --hx-color-on-fill:#0d1a26;
+ --hx-color-primary-soft:color-mix(in srgb,var(--hx-color-primary) 12%,transparent);
+ --hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-surface-raised:#14273a;--hx-color-control:#14273a;
+ --hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;
+ --hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;
+ --hx-color-error:#f2545b;--hx-color-error-ink:#f2545b;
+ --hx-color-error-soft:color-mix(in srgb,var(--hx-color-error) 14%,transparent);
+ --hx-color-error-line:color-mix(in srgb,var(--hx-color-error) 40%,transparent);
+ --hx-color-success:#34d399;
+}
+:root[data-theme="light"]{
+ --hx-color-primary:#755200;--hx-color-primary-fill:#f3c33b;--hx-color-primary-contrast:#ffffff;--hx-color-primary-ink:#6b4a00;
+ --hx-color-on-fill:#0d1a26;
+ --hx-color-primary-soft:#f3c33b38;
+ --hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-raised:#e4e8ed;--hx-color-control:#ffffff;
+ --hx-color-text:#0d1a26;--hx-color-text-supporting:#3b4650;--hx-color-text-muted:#56606a;
+ --hx-color-border:#d2d6dc;--hx-color-border-strong:#b2b8bf;
+ --hx-color-error:#ad434b;--hx-color-error-ink:#a1181f;--hx-color-error-soft:#f2545b1f;--hx-color-error-line:#ad434b66;
+ --hx-color-success:#0c6645;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:390px;height:844px;overflow:hidden;background:var(--hx-color-background)}
+.screen{width:390px;height:844px;display:flex;flex-direction:column;overflow:hidden;background:var(--hx-color-background);
+ color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:15px;line-height:1.5}
+.muted{color:var(--hx-color-text-muted)}
+
+/* top bar */
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--hx-color-border)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;font-weight:700;font-size:1rem;line-height:1.5}
+.brand span{white-space:nowrap}
+.device{min-width:0;font-size:.8125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bm-fill{fill:var(--hx-color-primary-fill)}
+.bm-stroke{stroke:var(--hx-color-on-fill)}
+
+/* scrolling main piece */
+.body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:14px;padding:16px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+.body > *{min-width:0}
+.dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dhead > div{min-width:0}
+.dhead h1{margin:0;font-size:1.5rem;line-height:1.2;letter-spacing:-0.02em;font-weight:700}
+.dhead p{margin:6px 0 0;color:var(--hx-color-text-muted);font-size:.875rem;line-height:1.4}
+.icon-btn{flex:none;width:44px;height:44px;margin:-10px -10px 0 0;padding:0;display:inline-flex;align-items:center;justify-content:center;
+ background:transparent;border:1px solid transparent;border-radius:var(--hx-radius-control);color:var(--hx-color-text-supporting)}
+.sec{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lbl{font-size:.8125rem;font-weight:600;color:var(--hx-color-text-supporting);letter-spacing:.04em;text-transform:uppercase;line-height:1.5}
+
+.scan{display:flex;align-items:center;gap:14px;padding:14px;background:var(--hx-color-surface-raised);
+ border:1px solid var(--hx-color-border);border-radius:var(--hx-radius)}
+.scan > svg{flex:none;display:block;width:96px;height:96px}
+.q-bg{fill:var(--hx-color-background)}
+.q-mod{fill:var(--hx-color-text-muted);opacity:.55}
+.q-frame{fill:none;stroke:var(--hx-color-primary);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.q-line{fill:var(--hx-color-primary);opacity:.8}
+.scan-txt{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
+.scan-txt p{margin:0;font-size:.8125rem;line-height:1.4;color:var(--hx-color-text-supporting)}
+
+.field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.field label{font-size:.875rem;font-weight:600;line-height:1.4}
+.input{min-height:44px;display:flex;align-items:center;padding:0 14px;background:var(--hx-color-control);min-width:0;
+ border:1px solid var(--hx-color-border-strong);border-radius:var(--hx-radius-control);font-size:1rem;color:var(--hx-color-text);
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.input.code{font-family:var(--hx-font-family-code);font-size:1.25rem;letter-spacing:.15em}
+.input.bad{border-color:var(--hx-color-error);background:var(--hx-color-error-soft)}
+.hint{margin:0;font-size:.8125rem;line-height:1.4;color:var(--hx-color-text-muted)}
+.err{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;min-width:0;border:1px solid var(--hx-color-error-line);
+ background:var(--hx-color-error-soft);border-radius:var(--hx-radius-control);color:var(--hx-color-text);font-size:.875rem;line-height:1.4}
+.err > svg{flex:none;display:block;width:18px;height:18px;margin-top:2px;color:var(--hx-color-error)}
+.err > span{min-width:0;overflow-wrap:anywhere}
+.err strong{display:block;color:var(--hx-color-error-ink);font-weight:600}
+.sep{display:flex;align-items:center;gap:12px;color:var(--hx-color-text-muted);font-size:.8125rem;line-height:1.5}
+.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--hx-color-border)}
+
+/* footer: primary actions, then quiet status */
+.dfoot{flex:none;display:flex;flex-direction:column;gap:10px;padding:12px 16px;background:var(--hx-color-surface)}
+.actions{display:flex;align-items:center;gap:10px}
+.btn{flex:none;min-height:44px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ font-family:inherit;font-size:.9375rem;font-weight:600;line-height:1.2;white-space:nowrap;
+ border-radius:var(--hx-radius-control);border:1px solid var(--hx-color-border-strong);background:transparent;color:var(--hx-color-text)}
+.btn.primary{flex:1;background:var(--hx-color-primary-fill);border-color:var(--hx-color-primary-fill);color:var(--hx-color-on-fill)}
+.btn.wide{width:100%}
+.btn > svg{flex:none;width:18px;height:18px}
+.status{display:flex;align-items:center;gap:8px;min-width:0;font-size:.8125rem;line-height:1.5;color:var(--hx-color-text-muted)}
+.status > span{min-width:0}
+.dot{flex:none;display:block;width:8px;height:8px;color:var(--hx-color-success)}
+
+/* bottom tab bar */
+.tabs{flex:none;display:flex;align-items:stretch;gap:4px;padding:4px 8px 8px;background:var(--hx-color-surface);border-top:1px solid var(--hx-color-border)}
+.tab{flex:1 1 0;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ color:var(--hx-color-text-muted);font-size:var(--hx-type-size-tab-label);line-height:12px;border-radius:var(--hx-radius-control)}
+.tab > svg{display:block;width:22px;height:22px}
+.tab > span{white-space:nowrap}
+.tab.on{color:var(--hx-color-primary-ink);background:var(--hx-color-primary-soft)}
+</style>
+</head>
+<body>
+<div class="screen" role="dialog" aria-labelledby="t">
+ <header class="top">
+  <div class="brand">
+   <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><rect class="bm-fill" x="2" y="2" width="24" height="24" rx="7"/><path class="bm-stroke" d="M8 9l6 11 6-11" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <span>Harness Vault</span>
+  </div>
+  <span class="device muted">iPhone · Maya’s iPhone</span>
+ </header>
+
+ <main class="body">
+  <div class="dhead">
+   <div>
+    <h1 id="t">Pair a computer</h1>
+    <p>Scan the QR code or type the pairing code shown in Harness on your computer.</p>
+   </div>
+   <button class="icon-btn" type="button" aria-label="Close">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+   </button>
+  </div>
+
+  <section class="sec">
+   <span class="lbl">Scan QR code</span>
+   <div class="scan">
+    <svg viewBox="0 0 260 260" aria-hidden="true">
+     <rect class="q-bg" x="0" y="0" width="260" height="260" rx="12"/>
+     <g class="q-mod">
+      <rect x="70" y="70" width="40" height="40" rx="4"/><rect x="150" y="70" width="40" height="40" rx="4"/><rect x="70" y="150" width="40" height="40" rx="4"/>
+      <rect x="125" y="125" width="14" height="14"/><rect x="150" y="150" width="14" height="14"/><rect x="176" y="176" width="14" height="14"/><rect x="125" y="176" width="14" height="14"/><rect x="176" y="125" width="14" height="14"/>
+     </g>
+     <g class="q-bg"><rect x="80" y="80" width="20" height="20"/><rect x="160" y="80" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/></g>
+     <g class="q-frame">
+      <path d="M30 70V42a12 12 0 0 1 12-12h28"/><path d="M190 30h28a12 12 0 0 1 12 12v28"/>
+      <path d="M230 190v28a12 12 0 0 1-12 12h-28"/><path d="M70 230H42a12 12 0 0 1-12-12v-28"/>
+     </g>
+     <rect class="q-line" x="40" y="128" width="180" height="3" rx="1.5"/>
+    </svg>
+    <div class="scan-txt">
+     <p>Hold your iPhone steady so the whole code sits inside the frame.</p>
+     <button class="btn wide" type="button">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 6V4a2 2 0 0 1 2-2h2M12 2h2a2 2 0 0 1 2 2v2M16 12v2a2 2 0 0 1-2 2h-2M6 16H4a2 2 0 0 1-2-2v-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="9" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      Scan code
+     </button>
+    </div>
+   </div>
+  </section>
+
+  <section class="sec">
+   <span class="lbl">Enter code instead</span>
+   <div class="field">
+    <label for="code">Pairing code</label>
+    <div class="input code bad" id="code">482 – 917 – 30</div>
+   </div>
+   <div class="err" role="alert">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="12.8" r="1.1" fill="currentColor"/></svg>
+    <span><strong>Code not accepted</strong>That code is not valid or has expired. Check the code on Build server and try again.</span>
+   </div>
+  </section>
+
+  <div class="sep">then name this phone</div>
+
+  <div class="field">
+   <label for="name">Device name</label>
+   <div class="input" id="name">Maya’s iPhone</div>
+   <p class="hint">Shown on your computer in its list of paired devices.</p>
+  </div>
+ </main>
+
+ <footer class="dfoot">
+  <div class="actions">
+   <button class="btn" type="button">Cancel</button>
+   <button class="btn primary" type="button">Pair computer</button>
+  </div>
+  <div class="status">
+   <svg class="dot" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="currentColor"/></svg>
+   <span>Build server is waiting on the same network</span>
+  </div>
+ </footer>
+
+ <nav class="tabs" aria-label="Main">
+  <div class="tab on" aria-current="page">
+   <svg viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="4" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 19h6M11 15v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+   <span>Computers</span>
+  </div>
+  <div class="tab">
+   <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3l8 4.5-8 4.5-8-4.5L11 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M3 12.5l8 4.5 8-4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <span>Builds</span>
+  </div>
+  <div class="tab">
+   <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6h14M4 11h14M4 16h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="14" cy="11" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="16" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+   <span>Settings</span>
+  </div>
+ </nav>
+</div>
+</body>
+</html>
