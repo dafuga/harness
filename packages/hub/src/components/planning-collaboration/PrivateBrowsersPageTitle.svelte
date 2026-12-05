@@ -23,9 +23,25 @@
 		margin: 0;
 		padding: 0;
 		font-size: 26px;
-		font-weight: 700;
+		font-weight: 600;
+		letter-spacing: -0.01em;
 		line-height: 1.2;
 		color: var(--hx-color-text);
 		white-space: nowrap;
+	}
+
+	@media (max-width: 600px) {
+		section {
+			padding: 18px 16px 0;
+		}
+
+		h1 {
+			font-size: 20px;
+			font-weight: 700;
+			letter-spacing: normal;
+			line-height: normal;
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
 	}
 </style>

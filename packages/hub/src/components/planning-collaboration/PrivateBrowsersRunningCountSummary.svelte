@@ -25,4 +25,11 @@
 		color: var(--hx-color-text-muted);
 		white-space: nowrap;
 	}
+
+	@media (max-width: 600px) {
+		.running-count-summary {
+			margin: 0;
+			line-height: normal;
+		}
+	}
 </style>
