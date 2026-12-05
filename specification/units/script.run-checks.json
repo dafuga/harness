@@ -19,6 +19,7 @@
 			"scripts/shared-checks/checkGitHub.ts",
 			"scripts/shared-checks/checkGitHub.types.ts",
 			"scripts/shared-checks/checkInvocation.ts",
+			"scripts/shared-checks/checkIosVault.ts",
 			"scripts/shared-checks/checkLease.ts",
 			"scripts/shared-checks/checkPlanning.ts",
 			"scripts/shared-checks/checkPrimaryDispatch.ts",
@@ -26,6 +27,7 @@
 			"scripts/shared-checks/checkProof.ts",
 			"scripts/shared-checks/checkQueue.ts",
 			"scripts/shared-checks/checkScheduling.ts",
+			"scripts/shared-checks/checkStaticFiles.ts",
 			"scripts/shared-checks/checkUnitWorkers.ts",
 			"scripts/shared-checks/checkWorker.ts",
 			"scripts/shared-checks/sharedCheck.types.ts"
@@ -65,6 +67,7 @@
 			"GitHubCheckProof",
 			"runCheck",
 			"invokeCheck",
+			"iosVaultPlan",
 			"withSharedCheckLease",
 			"installCheckDependencies",
 			"installCheckChromium",
@@ -96,6 +99,7 @@
 			"backgroundArguments",
 			"checkEnvironment",
 			"checkTypeConfig",
+			"changedStaticFiles",
 			"unitTestCommand",
 			"isRootUnitCheck",
 			"unitWorkerArguments",
@@ -347,6 +351,21 @@
 				"required": true
 			},
 			{
+				"name": "iosVaultPlan.changed",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "iosVaultPlan.tree",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "iosVaultPlan.platform",
+				"type": "NodeJS.Platform",
+				"required": true
+			},
+			{
 				"name": "withSharedCheckLease.candidate",
 				"type": "CandidateTree",
 				"required": true
@@ -375,6 +394,11 @@
 				"name": "checkPlan.release",
 				"type": "boolean",
 				"required": true
+			},
+			{
+				"name": "checkPlan.platform",
+				"type": "NodeJS.Platform",
+				"required": false
 			},
 			{
 				"name": "runUnitAcrossHosts.snapshot",
@@ -566,6 +590,16 @@
 			{
 				"name": "checkTypeConfig.files",
 				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "changedStaticFiles.paths",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "changedStaticFiles.config",
+				"type": "Parameters<typeof classifyPath>[1]",
 				"required": true
 			},
 			{
@@ -1249,6 +1283,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "iosVaultPlan",
+				"inputs": [
+					{
+						"name": "iosVaultPlan.changed",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "iosVaultPlan.tree",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "iosVaultPlan.platform",
+						"type": "NodeJS.Platform",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "iosVaultPlan",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "withSharedCheckLease",
 				"inputs": [
 					{
@@ -1293,6 +1355,11 @@
 						"name": "checkPlan.release",
 						"type": "boolean",
 						"required": true
+					},
+					{
+						"name": "checkPlan.platform",
+						"type": "NodeJS.Platform",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -1800,6 +1867,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "changedStaticFiles",
+				"inputs": [
+					{
+						"name": "changedStaticFiles.paths",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "changedStaticFiles.config",
+						"type": "Parameters<typeof classifyPath>[1]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "changedStaticFiles",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "isRootUnitCheck",
 				"inputs": [
 					{
@@ -2058,6 +2148,11 @@
 		},
 		{
 			"unit": "function.run-isolated",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.tree-changes",
 			"via": "import",
 			"origin": "derived"
 		},

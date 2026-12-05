@@ -5,3 +5,9 @@ export interface Sides {
 	base: ImpactSide;
 	head: ImpactSide;
 }
+
+export interface SeededChange {
+	path: string;
+	classification: string;
+	sides: Sides;
+}

@@ -1,0 +1,129 @@
+{
+	"schemaVersion": 1,
+	"revision": "a8e6960f5d7424ec7f496484831a90f281bbf5c4",
+	"bugClass": {
+		"id": "native-change-unclassified",
+		"title": "Native changes are classified as unsupported",
+		"cause": "Change classification maps a native source language such as Swift to a generic or unsupported category, while the check planner has no applicable native check. The planner then reports an unclassified or blocked change with zero checks instead of recognizing and handling that category.",
+		"criteria": "A site exhibits this cause if its change-path classifier treats a supported native source extension as “other” or unknown and the downstream check planner has no check mapping for that category, resulting in a blocked, unclassified, or zero-check outcome. Either the classifier gap or the missing planner mapping can independently expose the same failure when it prevents native changes from being properly handled.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "'.swift'",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "classifyPath",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "unclassified-change",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "blocked",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "\"other\"",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "'.m'",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "'.kt'",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "'.rs'",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "classifyPath",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "planChecks",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "getExtension",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "extname",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "endsWith",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"swift",
+			"native",
+			"extension",
+			"classification",
+			"checks",
+			"planner",
+			"blocked",
+			"other"
+		],
+		"pathHints": [
+			{
+				"contains": "src/core/",
+				"weight": 4
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 1
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "test/support/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	}
+}
