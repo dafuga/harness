@@ -15,8 +15,8 @@ export function hostResourceLimits(
 	return linuxLimits(root, membership);
 }
 function linuxLimits(root: string, membership: string): HostLimits {
-	if (!existsSync(root + '/cgroup.controllers'))
-		throw new HostResourceLimitsError('Resource admission requires cgroup v2 on Linux');
+	// Without v2, admission uses the adapter's CPU counters, affinity and /proc/meminfo.
+	if (readOptional(root + '/cgroup.controllers') === undefined) return {};
 	const relative = /^0::(.*)$/m.exec(readFileSync(membership, 'utf8'))?.[1];
 	if (!relative) throw new HostResourceLimitsError('Cannot establish cgroup membership');
 	if (relative.split('/').includes('..')) throw new HostResourceLimitsError('Invalid cgroup path');
@@ -58,9 +58,20 @@ function readMemoryLimits(path: string, result: HostLimits): void {
 		result.memoryTotalBytes = Math.min(result.memoryTotalBytes ?? Infinity, total);
 		result.memoryAvailableBytes = Math.min(
 			result.memoryAvailableBytes ?? Infinity,
-			Math.max(0, total - current)
+			Math.max(0, total - chargedWorkingSet(path, current))
 		);
 	}
+}
+
+/** Count only clean inactive file pages as reclaimable when the kernel exports a consistent sample. */
+function chargedWorkingSet(path: string, current: number): number {
+	const stats = readOptional(path + '/memory.stat') ?? '';
+	const inactive = Number(/^inactive_file (\d+)$/m.exec(stats)?.[1]);
+	const dirty = Number(/^file_dirty (\d+)$/m.exec(stats)?.[1]);
+	const writeback = Number(/^file_writeback (\d+)$/m.exec(stats)?.[1]);
+	if (inactive > current || ![inactive, dirty, writeback].every(Number.isSafeInteger))
+		return current;
+	return current - Math.max(0, inactive - dirty - writeback);
 }
 
 function readOptional(path: string): string | undefined {

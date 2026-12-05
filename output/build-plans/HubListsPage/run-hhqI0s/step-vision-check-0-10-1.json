@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.\nRows: [{\"name\":\"New list button\",\"description\":\"Link button (104x48) with a 16 px leading icon and the label 'New list'.\"},{\"name\":\"List collection grid\",\"description\":\"Unordered list (1160x368) that holds the nine list cards in three columns with 16 px gaps.\"},{\"name\":\"List card\",\"description\":\"Whole card is one link (376x112) with a title row, an optional date or status badge, a tag row and an activity line. Nine instances: Groceries, Atlas release checklist, Delta invoice checklist, Packing for the January visit, Home repairs, Birch beta feedback, Gift ideas, Books to read, Cedar cleanup.\"},{\"name\":\"Card title heading\",\"description\":\"h3 with the list name in the card's title row (for example Groceries or Atlas release checklist).\"},{\"name\":\"Card date or status badge\",\"description\":\"Text with a 16 px icon in the card's title row, shown on some cards only: a date ('Sat 5 Dec', 'Today 18:00', 'Fri 8 Jan') or a status ('Due now', 'All done').\"}]",
+    "images": [
+      "a568bfc86de37030fc4abd2e8e88fc526ce731bfb034e55f98e317086228546a",
+      "6cc15861bd79857b7cacd5045d8fa31a60b55c31669c9ad9f6ae082812e32b94",
+      "1bd1c967d6f5eb2e96db33616e1e3bc28a886e1292f5800ebd80a4caa83271a0",
+      "07b92de9b189eab1ae241097e3dde7b0d408b786d5837f2153d25c2681cad851",
+      "9bf27a408fb428c2bf857f22d10be5d3f51531c27d2ee22f4f6250bd5f4459c4"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0010842,
+    "minutes": 0.1529648934166665,
+    "usage": {
+      "input_tokens": 1882,
+      "output_tokens": 1792,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "New list button",
+        "ok": true,
+        "reason": "Shows a complete beige button with a leading plus icon and the label 'New list', with no clipping."
+      },
+      {
+        "name": "List collection grid",
+        "ok": true,
+        "reason": "Shows a 3x3 grid of nine list cards with visible gaps between columns and rows, and the grid is not clipped."
+      },
+      {
+        "name": "List card",
+        "ok": true,
+        "reason": "Shows one whole bordered card with a title row (Groceries, badge), a tag row (Personal, On Home), a progress bar, and an activity line ('2 new from Family')."
+      },
+      {
+        "name": "Card title heading",
+        "ok": true,
+        "reason": "Shows the bold heading text 'Groceries' as the list name in the card title position."
+      },
+      {
+        "name": "Card date or status badge",
+        "ok": true,
+        "reason": "Shows a complete grey pill with the date text 'Sat 5 Dec' beside a chevron in the title row; the leading 16 px icon is not clearly distinguishable at this size, but the badge itself is intact."
+      }
+    ]
+  },
+  "validation": "passed"
+}

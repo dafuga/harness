@@ -1,0 +1,98 @@
+// @harness-uid u_kw7hf3onif
+import type { Page } from '@playwright/test';
+import { ExpectedCliError } from '../../../core/errors';
+import type { CropRect, Edges, Elements } from './designCropCandidates.types';
+/** Runs inside the page: raw boxes of every element and of each run of text lying directly inside it. */
+function measureRendered() {
+	const doc = globalThis.document,
+		all = Array.from(doc.body.querySelectorAll('*'));
+	const index = new Map(all.map((el, i) => [el, i]));
+	const box = ({ left, top, right, bottom }: DOMRect) => ({ left, top, right, bottom });
+	const run = (node: ChildNode) => {
+		const range = doc.createRange();
+		range.selectNodeContents(node);
+		return { text: node.textContent ?? '', box: box(range.getBoundingClientRect()) };
+	};
+	const items = all.map((el) => ({
+		shown:
+			!el.parentElement?.closest('svg') &&
+			el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
+		parent: index.get(el.parentElement!) ?? -1,
+		tag: el.tagName.toLowerCase(),
+		role: el.getAttribute('role') ?? '',
+		label: ['aria-label', 'title', 'placeholder', 'alt']
+			.map((k) => el.getAttribute(k))
+			.filter(Boolean)
+			.join(' ')
+			.slice(0, 160),
+		mixed: el.children.length > 0,
+		box: box(el.getBoundingClientRect()),
+		loose: Array.from(el.childNodes)
+			.filter((n) => n.nodeType === 3)
+			.map(run)
+	}));
+	return { width: globalThis.innerWidth, height: globalThis.innerHeight, items };
+}
+/** The whole-pixel part of a box lying inside the artboard, if any. */
+function clipped(b: Edges, width: number, height: number): CropRect | undefined {
+	const x = Math.max(0, Math.floor(b.left)),
+		y = Math.max(0, Math.floor(b.top));
+	const rect = { x, y, width: Math.min(width, Math.ceil(b.right)) - x, height: 0 };
+	rect.height = Math.min(height, Math.ceil(b.bottom)) - y;
+	return rect.width > 0 && rect.height > 0 ? rect : undefined;
+}
+const clean = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 140);
+export async function renderedCropBoxes(page: Page) {
+	const { width, height, items } = await page.evaluate(measureRendered);
+	const rows: Elements = [];
+	const ids = new Map<number, string>();
+	const clip = (b: Edges) => clipped(b, width, height);
+	const add = (row: Omit<Elements[number], 'size' | 'rect'>, rect: CropRect) => {
+		const size = [rect.width, rect.height].map((v) => Math.max(8, Math.round(v / 8) * 8));
+		rows.push({ ...row, size: size.join('x'), rect });
+	};
+	for (const [i, { shown, tag, role, label, loose, ...item }] of items.entries()) {
+		const rect = clip(item.box);
+		if (!shown || !rect) continue;
+		const id = 'e' + (i + 1);
+		ids.set(i, id);
+		let up = item.parent;
+		while (up >= 0 && !ids.has(up)) up = items[up].parent;
+		const text = clean(loose.map((l) => l.text).join(' '));
+		add({ id, parent: ids.get(up) ?? '-', tag, role, label, text }, rect);
+		// Text sharing its element with child elements can be selected without them.
+		const runs = loose
+			.map((l) => ({ text: clean(l.text), box: clip(l.box) }))
+			.filter((l) => item.mixed && l.text && l.box);
+		for (const l of runs)
+			add(
+				{ id: 't' + rows.length, parent: id, tag: 'text', role: '', label: '', text: l.text },
+				l.box!
+			);
+	}
+	return rows;
+}
+export function elementText(elements: Elements) {
+	return [
+		'id|parent|tag|role|accessible label|visible text|rough size',
+		...elements.map((e) =>
+			[e.id, e.parent, e.tag, e.role, e.label, e.text, e.size]
+				.map((s) => s.replaceAll('|', '/'))
+				.join('|')
+		)
+	].join('\n');
+}
+export function elementUnion(elements: Elements, ids: string[]) {
+	const boxes = ids.map((id) => elements.find((e) => e.id === id)?.rect);
+	if (!ids.length || new Set(ids).size !== ids.length || boxes.some((b) => !b))
+		throw new ExpectedCliError('Select distinct IDs from the primary design element inventory.');
+	const known = boxes.filter((b): b is CropRect => Boolean(b));
+	const x = Math.min(...known.map((r) => r.x)),
+		y = Math.min(...known.map((r) => r.y));
+	return {
+		x,
+		y,
+		width: Math.max(...known.map((r) => r.x + r.width)) - x,
+		height: Math.max(...known.map((r) => r.y + r.height)) - y
+	};
+}

@@ -1,0 +1,65 @@
+{
+	"name": "mvex0j-cloud-memory-cache",
+	"goal": "Cloud resource admission counts reclaimable Linux cgroup cache separately while preserving the reserve, host limits, and cgroup hierarchy.",
+	"createdAt": "2026-12-04T10:20:30.018Z",
+	"updatedAt": "2026-12-04T10:23:23.125Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-04T10:22:42.725Z",
+			"evidence": "Google Antigravity had about 5 GiB of inactive file cache. Linux cgroup memory.current caused the 2 GiB managed-test threshold to queue before the shared tester could run."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-04T10:22:44.262Z",
+			"evidence": "Existing cgroup hierarchy examples had no memory.stat sample. The same test now includes inactive file pages, dirty pages, writeback and a stale inconsistent sample."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-04T10:23:02.299Z",
+			"evidence": "The unchanged quota test reports 1000 bytes of headroom where 2500 bytes are expected once clean cache is accounted for."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-04T10:23:04.402Z",
+			"evidence": "Credit only clean inactive file pages from a complete, consistent cgroup stat sample. Retain the existing host cap, reserve and tightest ancestor."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-04T10:23:23.125Z",
+			"evidence": "The same quota case passes with 2500 bytes available and falls back on an inconsistent sample. All nine focused Linux resource tests pass."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -1,5 +1,6 @@
 // @harness-uid u_rw64iex44n
 import { createHash } from 'node:crypto';
+import { inputTokens } from './pictureInputTokens';
 import type { CountInputTokens, InputPart, RequestContext } from './requestContext.types';
 
 /** Fingerprint request input in memory and reuse the estimate for unchanged content. */
@@ -22,7 +23,7 @@ export function requestContext(
 		fields: new Map(fields),
 		items: items.map((value, index) => fingerprint(value, prior?.items[index], count)),
 		incremental,
-		tokens: !prior || incremental ? count(body) : 0
+		tokens: !prior || incremental ? inputTokens(payload, count) : 0
 	};
 }
 
@@ -45,7 +46,7 @@ function fingerprint(
 ): InputPart {
 	const text = JSON.stringify(value);
 	const hash = createHash('sha256').update(text).digest('hex');
-	return prior?.hash === hash ? prior : { hash, tokens: count(text) };
+	return prior?.hash === hash ? prior : { hash, tokens: inputTokens(value, count) };
 }
 
 export async function inputTokenCounter(): Promise<CountInputTokens> {

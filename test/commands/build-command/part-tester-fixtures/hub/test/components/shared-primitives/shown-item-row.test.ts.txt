@@ -1,0 +1,10 @@
+import { render } from 'svelte/server';
+import { expect, test } from 'vitest';
+import ShownItemRow, {
+	example
+} from '../../../src/components/shared-primitives/ShownItemRow.svelte';
+
+test('a to-do row renders the name it is given', () => {
+	expect(render(ShownItemRow, { props: example }).body).toContain('Oat milk');
+	expect(render(ShownItemRow, { props: { ...example, name: 'Lemons' } }).body).toContain('Lemons');
+});

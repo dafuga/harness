@@ -1,0 +1,191 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Infer the data and behavior required by this page. State each need and the visible part that uses it.\nUse plain names. The inventory describes the rendered approved design. Ignore global navigation, hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for HubListsPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x904\ne2|e1|aside||||224x904\ne3|e2|div||||192x40\ne4|e3|i||||24x24\ne5|e3|b|||Harness Hub|96x24\ne6|e2|nav||Pages||192x384\ne7|e6|a||||192x48\ne8|e7|svg||||24x24\ne10|e7|span|||Home|40x24\ne11|e6|a||||192x48\ne12|e11|svg||||24x24\ne14|e11|span|||Tasks|40x24\ne15|e11|b|||4|24x24\ne16|e6|a||||192x48\ne17|e16|svg||||24x24\ne19|e16|span|||Reminders|72x24\ne20|e16|b|||3|24x24\ne21|e6|a||||192x48\ne22|e21|svg||||24x24\ne24|e21|span|||Lists|32x24\ne25|e6|a||||192x48\ne26|e25|svg||||24x24\ne28|e25|span|||Agents|48x24\ne29|e6|a||||192x48\ne30|e29|svg||||24x24\ne32|e29|span|||Projects|56x24\ne33|e6|a||||192x48\ne34|e33|svg||||24x24\ne36|e33|span|||Scheduled|72x24\ne37|e6|a||||192x48\ne38|e37|svg||||24x24\ne40|e37|span|||Plans|40x24\ne41|e2|div||||192x392\ne42|e2|nav||Account||192x48\ne43|e42|a||||192x48\ne44|e43|svg||||24x24\ne46|e43|span|||Settings|56x24\ne47|e1|div||||1224x904\ne48|e47|header||||1224x64\ne49|e48|h1|||Lists|40x24\ne50|e48|div|group|Show work, personal or both||256x48\ne51|e50|a|||Work|80x40\ne52|e51|svg||||16x16\ne54|e50|a|||Personal|104x40\ne55|e54|svg||||16x16\ne57|e50|a|||Both|56x40\ne58|e48|div||Alerts||432x48\ne59|e58|a||||160x48\ne60|e59|svg||||16x16\ne62|e59|span|||Laptop overloaded|112x16\ne64|e58|a||||112x48\ne65|e64|i||||8x8\ne66|e64|span|||4 need you|64x16\ne67|e58|a||||144x48\ne68|e67|svg||||16x16\ne70|e67|span|||3 reminders due|96x16\ne72|e47|main||||1224x840\ne73|e72|div||||1160x48\ne74|e73|span|||9 lists · 4 on Home · 55 items left|192x24\ne75|e73|a|||New list|104x48\ne76|e75|svg||||16x16\ne78|e72|ul||||1160x368\ne79|e78|li||||376x112\ne80|e79|a||Open Groceries||376x112\ne81|e79|div||||344x24\ne82|e81|h3||Groceries|Groceries|248x24\ne83|e81|span|||Sat 5 Dec|64x24\ne84|e81|svg||||16x16\ne86|e79|div|img|5 of 12 done||344x16\ne87|e86|span||||264x8\ne88|e87|i||||112x8\ne89|e86|span|||5 of 12 done|72x16\ne90|e79|div||||344x24\ne91|e90|span|||Personal|72x16\ne92|e91|svg||||16x16\ne94|e90|span|||On Home|88x24\ne95|e94|svg||||16x16\ne97|e90|i|img|New items||8x8\ne98|e90|span|||2 new from Family|96x16\ne99|e78|li||||376x112\ne100|e99|a||Open Atlas release checklist||376x112\ne101|e99|div||||344x24\ne102|e101|h3||Atlas release checklist|Atlas release checklist|232x24\ne103|e101|span|||Today 18:00|80x24\ne104|e101|svg||||16x16\ne106|e99|div|img|7 of 9 done||344x16\ne107|e106|span||||272x8\ne108|e107|i||||208x8\ne109|e106|span|||7 of 9 done|64x16\ne110|e99|div||||344x24\ne111|e110|span|||Work|56x16\ne112|e111|svg||||16x16\ne114|e110|span|||On Home|88x24\ne115|e114|svg||||16x16\ne117|e110|span|||Atlas ticked 2 today|104x16\ne118|e78|li||||376x112\ne119|e118|a||Open Delta invoice checklist||376x112\ne120|e118|div||||344x24\ne121|e120|h3||Delta invoice checklist|Delta invoice checklist|248x24\ne122|e120|span|||Due now|64x24\ne123|e120|svg||||16x16\ne125|e118|div|img|3 of 4 done||344x16\ne126|e125|span||||272x8\ne127|e126|i||||208x8\ne128|e125|span|||3 of 4 done|64x16\ne129|e118|div||||344x24\ne130|e129|span|||Work|56x16\ne131|e130|svg||||16x16\ne133|e129|span|||On Home|88x24\ne134|e133|svg||||16x16\ne136|e129|span|||Changed today 09:12|120x16\ne137|e78|li||||376x112\ne138|e137|a||Open Packing for the January visit||376x112\ne139|e137|div||||344x24\ne140|e139|h3||Packing for the January visit|Packing for the January visit|248x24\ne141|e139|span|||Fri 8 Jan|64x24\ne142|e139|svg||||16x16\ne144|e137|div|img|3 of 18 done||344x16\ne145|e144|span||||264x8\ne146|e145|i||||48x8\ne147|e144|span|||3 of 18 done|72x16\ne148|e137|div||||344x24\ne149|e148|span|||Personal|72x16\ne150|e149|svg||||16x16\ne152|e148|span|||On Home|88x24\ne153|e152|svg||||16x16\ne155|e148|span|||Changed Sun 29 Nov|120x16\ne156|e78|li||||376x112\ne157|e156|a||Open Home repairs||376x112\ne158|e156|div||||344x24\ne159|e158|h3||Home repairs|Home repairs|320x24\ne160|e158|svg||||16x16\ne162|e156|div|img|2 of 7 done||344x16\ne163|e162|span||||272x8\ne164|e163|i||||80x8\ne165|e162|span|||2 of 7 done|64x16\ne166|e156|div||||344x24\ne167|e166|span|||Personal|72x16\ne168|e167|svg||||16x16\ne170|e166|span|||Chores added 1|88x16\ne171|e78|li||||376x112\ne172|e171|a||Open Birch beta feedback||376x112\ne173|e171|div||||344x24\ne174|e173|h3||Birch beta feedback|Birch beta feedback|320x24\ne175|e173|svg||||16x16\ne177|e171|div|img|2 of 14 done||344x16\ne178|e177|span||||264x8\ne179|e178|i||||40x8\ne180|e177|span|||2 of 14 done|72x16\ne181|e171|div||||344x24\ne182|e181|span|||Work|56x16\ne183|e182|svg||||16x16\ne185|e181|span|||Birch added 3 this week|128x16\ne186|e78|li||||376x112\ne187|e186|a||Open Gift ideas||376x112\ne188|e186|div||||344x24\ne189|e188|h3||Gift ideas|Gift ideas|320x24\ne190|e188|svg||||16x16\ne192|e186|div|img|0 of 6 done||344x16\ne193|e192|span||||272x8\ne195|e192|span|||0 of 6 done|64x16\ne196|e186|div||||344x24\ne197|e196|span|||Personal|72x16\ne198|e197|svg||||16x16\ne200|e196|span|||Changed Tue 24 Nov|112x16\ne201|e78|li||||376x112\ne202|e201|a||Open Books to read||376x112\ne203|e201|div||||344x24\ne204|e203|h3||Books to read|Books to read|320x24\ne205|e203|svg||||16x16\ne207|e201|div|img|4 of 11 done||344x16\ne208|e207|span||||264x8\ne209|e208|i||||96x8\ne210|e207|span|||4 of 11 done|72x16\ne211|e201|div||||344x24\ne212|e211|span|||Personal|72x16\ne213|e212|svg||||16x16\ne215|e211|span|||Changed Wed 18 Nov|120x16\ne216|e78|li||||376x112\ne217|e216|a||Open Cedar cleanup||376x112\ne218|e216|div||||344x24\ne219|e218|h3||Cedar cleanup|Cedar cleanup|248x24\ne220|e218|span|||All done|64x24\ne221|e218|svg||||16x16\ne223|e216|div|img|All 9 done||344x16\ne224|e223|span||||280x8\ne225|e224|i||||280x8\ne226|e223|span|||All 9 done|56x16\ne227|e216|div||||344x24\ne228|e227|span|||Work|56x16\ne229|e228|svg||||16x16\ne231|e227|span|||Finished Mon 30 Nov|112x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Lists: Work only (Mac)\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||1440x904\\ne2|e1|aside||||224x904\\ne3|e2|div||||56x16\\ne4|e3|i||||16x16\\ne5|e3|i||||16x16\\ne6|e3|i||||16x16\\ne7|e2|div||||192x40\\ne8|e7|i||||24x24\\ne9|e7|b|||Harness Hub|96x24\\ne10|e2|nav||Pages||192x384\\ne11|e10|a||||192x48\\ne12|e11|svg||||24x24\\ne14|e11|span|||Home|40x24\\ne15|e10|a||||192x48\\ne16|e15|svg||||24x24\\ne18|e15|span|||Tasks|40x24\\ne19|e15|b|||4|24x24\\ne20|e10|a||||192x48\\ne21|e20|svg||||24x24\\ne23|e20|span|||Reminders|72x24\\ne24|e20|b|||3|24x24\\ne25|e10|a||||192x48\\ne26|e25|svg||||24x24\\ne28|e25|span|||Lists|32x24\\ne29|e10|a||||192x48\\ne30|e29|svg||||24x24\\ne32|e29|span|||Agents|48x24\\ne33|e10|a||||192x48\\ne34|e33|svg||||24x24\\ne36|e33|span|||Projects|56x24\\ne37|e10|a||||192x48\\ne38|e37|svg||||24x24\\ne40|e37|span|||Scheduled|72x24\\ne41|e10|a||||192x48\\ne42|e41|svg||||24x24\\ne44|e41|span|||Plans|40x24\\ne45|e2|div||||192x360\\ne46|e2|nav||Account||192x48\\ne47|e46|a||||192x48\\ne48|e47|svg||||24x24\\ne50|e47|span|||Settings|56x24\\ne51|e1|div||||1224x904\\ne52|e51|header||||1224x64\\ne53|e52|h1|||Lists|40x24\\ne54|e52|div|group|Show work, personal or both||256x48\\ne55|e54|a|||Work|80x40\\ne56|e55|svg||||16x16\\ne58|e54|a|||Personal|104x40\\ne59|e58|svg||||16x16\\ne61|e54|a|||Both|56x40\\ne62|e52|div||Alerts||432x48\\ne63|e62|a||||160x48\\ne64|e63|svg||||16x16\\ne66|e63|span|||Laptop overloaded|112x16\\ne68|e62|a||||112x48\\ne69|e68|i||||8x8\\ne70|e68|span|||4 need you|64x16\\ne71|e62|a||||144x48\\ne72|e71|svg||||16x16\\ne74|e71|span|||3 reminders due|96x16\\ne76|e51|main||||1224x840\\ne77|e76|div||||1160x48\\ne78|e77|span|||4 lists · 2 on Home · 15 items left|192x24\\ne79|e77|a|||New list|104x48\\ne80|e79|svg||||16x16\\ne82|e76|ul||||1160x240\\ne83|e82|li||||376x112\\ne84|e83|a||Open Atlas release checklist||376x112\\ne85|e83|div||||344x24\\ne86|e85|h3||Atlas release checklist|Atlas release checklist|232x24\\ne87|e85|span|||Today 18:00|80x24\\ne88|e85|svg||||16x16\\ne90|e83|div|img|7 of 9 done||344x16\\ne91|e90|span||||272x8\\ne92|e91|i||||208x8\\ne93|e90|span|||7 of 9 done|64x16\\ne94|e83|div||||344x24\\ne95|e94|span|||On Home|80x24\\ne96|e95|svg||||16x16\\ne98|e94|span|||Atlas ticked 2 today|104x16\\ne99|e82|li||||376x112\\ne100|e99|a||Open Delta invoice checklist||376x112\\ne101|e99|div||||344x24\\ne102|e101|h3||Delta invoice checklist|Delta invoice checklist|248x24\\ne103|e101|span|||Due now|64x24\\ne104|e101|svg||||16x16\\ne106|e99|div|img|3 of 4 done||344x16\\ne107|e106|span||||272x8\\ne108|e107|i||||200x8\\ne109|e106|span|||3 of 4 done|64x16\\ne110|e99|div||||344x24\\ne111|e110|span|||On Home|88x24\\ne112|e111|svg||||16x16\\ne114|e110|span|||Changed today 09:12|112x16\\ne115|e82|li||||376x112\\ne116|e115|a||Open Birch beta feedback||376x112\\ne117|e115|div||||344x24\\ne118|e117|h3||Birch beta feedback|Birch beta feedback|320x24\\ne119|e117|svg||||16x16\\ne121|e115|div|img|2 of 14 done||344x16\\ne122|e121|span||||264x8\\ne123|e122|i||||40x8\\ne124|e121|span|||2 of 14 done|72x16\\ne125|e115|div||||344x24\\ne126|e125|span|||Birch added 3 this week|128x16\\ne127|e82|li||||376x112\\ne128|e127|a||Open Cedar cleanup||376x112\\ne129|e127|div||||344x24\\ne130|e129|h3||Cedar cleanup|Cedar cleanup|248x24\\ne131|e129|span|||All done|64x24\\ne132|e129|svg||||16x16\\ne134|e127|div|img|All 9 done||344x16\\ne135|e134|span||||280x8\\ne136|e135|i||||280x8\\ne137|e134|span|||All 9 done|56x16\\ne138|e127|div||||344x24\\ne139|e138|span|||Finished Mon 30 Nov|112x16\"},{\"name\":\"Lists: Both (iPhone)\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x848\\ne2|e1|header||||392x56\\ne3|e2|h1|||Lists|40x24\\ne4|e2|div||Alerts||136x48\\ne5|e4|a||||48x48\\ne6|e5|svg||||24x24\\ne9|e5|b|||1|16x16\\ne10|e4|a||||48x48\\ne11|e10|svg||||24x24\\ne13|e10|b|||4|16x16\\ne14|e4|a||||48x48\\ne15|e14|svg||||24x24\\ne18|e14|b|||3|16x16\\ne19|e1|main||||392x704\\ne20|e19|div|group|Show work, personal or both||360x56\\ne21|e20|a|||Work|120x48\\ne22|e21|svg||||16x16\\ne24|e20|a|||Personal|120x48\\ne25|e24|svg||||16x16\\ne27|e20|a|||Both|120x48\\ne28|e19|div||||360x48\\ne29|e28|span|||9 lists · 4 on Home · 55 items left|192x24\\ne30|e28|a|||New list|104x48\\ne31|e30|svg||||16x16\\ne33|e19|ul||||360x528\\ne34|e33|li||||360x96\\ne35|e34|a||Open Groceries||360x96\\ne36|e34|div||||328x24\\ne37|e36|h3||Groceries|Groceries|232x24\\ne38|e36|span|||Sat 5 Dec|64x24\\ne39|e36|svg||||16x16\\ne41|e34|div|img|5 of 12 done||328x16\\ne42|e41|span||||248x8\\ne43|e42|i||||104x8\\ne44|e41|span|||5 of 12 done|72x16\\ne45|e34|div||||328x24\\ne46|e45|span|||Personal|72x16\\ne47|e46|svg||||16x16\\ne49|e45|span|||On Home|88x24\\ne50|e49|svg||||16x16\\ne52|e45|i|img|New items||8x8\\ne53|e45|span|||2 new from Family|96x16\\ne54|e33|li||||360x96\\ne55|e54|a||Open Atlas release checklist||360x96\\ne56|e54|div||||328x24\\ne57|e56|h3||Atlas release checklist|Atlas release checklist|216x24\\ne58|e56|span|||Today 18:00|80x24\\ne59|e56|svg||||16x16\\ne61|e54|div|img|7 of 9 done||328x16\\ne62|e61|span||||256x8\\ne63|e62|i||||200x8\\ne64|e61|span|||7 of 9 done|64x16\\ne65|e54|div||||328x24\\ne66|e65|span|||Work|56x16\\ne67|e66|svg||||16x16\\ne69|e65|span|||On Home|88x24\\ne70|e69|svg||||16x16\\ne72|e65|span|||Atlas ticked 2 today|104x16\\ne73|e33|li||||360x96\\ne74|e73|a||Open Delta invoice checklist||360x96\\ne75|e73|div||||328x24\\ne76|e75|h3||Delta invoice checklist|Delta invoice checklist|232x24\\ne77|e75|span|||Due now|64x24\\ne78|e75|svg||||16x16\\ne80|e73|div|img|3 of 4 done||328x16\\ne81|e80|span||||256x8\\ne82|e81|i||||192x8\\ne83|e80|span|||3 of 4 done|64x16\\ne84|e73|div||||328x24\\ne85|e84|span|||Work|56x16\\ne86|e85|svg||||16x16\\ne88|e84|span|||On Home|88x24\\ne89|e88|svg||||16x16\\ne91|e84|span|||Changed today 09:12|112x16\\ne92|e33|li||||360x96\\ne93|e92|a||Open Packing for the January visit||360x96\\ne94|e92|div||||328x24\\ne95|e94|h3||Packing for the January visit|Packing for the January visit|232x24\\ne96|e94|span|||Fri 8 Jan|64x24\\ne97|e94|svg||||16x16\\ne99|e92|div|img|3 of 18 done||328x16\\ne100|e99|span||||248x8\\ne101|e100|i||||40x8\\ne102|e99|span|||3 of 18 done|72x16\\ne103|e92|div||||328x24\\ne104|e103|span|||Personal|72x16\\ne105|e104|svg||||16x16\\ne107|e103|span|||On Home|88x24\\ne108|e107|svg||||16x16\\ne110|e103|span|||Changed Sun 29 Nov|120x16\\ne111|e33|li||||360x96\\ne112|e111|a||Open Home repairs||360x96\\ne113|e111|div||||328x24\\ne114|e113|h3||Home repairs|Home repairs|304x24\\ne115|e113|svg||||16x16\\ne117|e111|div|img|2 of 7 done||328x16\\ne118|e117|span||||256x8\\ne119|e118|i||||72x8\\ne120|e117|span|||2 of 7 done|64x16\\ne121|e111|div||||328x24\\ne122|e121|span|||Personal|72x16\\ne123|e122|svg||||16x16\\ne125|e121|span|||Chores added 1|88x16\\ne126|e1|nav||Pages||392x80\\ne127|e126|a||||72x48\\ne128|e127|svg||||24x24\\ne130|e127|span|||Home|32x16\\ne131|e126|a||||80x48\\ne132|e131|svg||||24x24\\ne134|e131|span|||Tasks|32x16\\ne135|e131|b|||4|16x16\\ne136|e126|a||||80x48\\ne137|e136|svg||||24x24\\ne139|e136|span|||Reminders|56x16\\ne140|e136|b|||3|16x16\\ne141|e126|a||||80x48\\ne142|e141|svg||||24x24\\ne144|e141|span|||Agents|32x16\\ne145|e126|a||||72x48\\ne146|e145|svg||||24x24\\ne148|e145|span|||More|24x16\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0054514,
+    "minutes": 0.6404822745333334,
+    "usage": {
+      "input_tokens": 8834,
+      "output_tokens": 9136,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Page title",
+        "description": "The heading text for the page.",
+        "usedBy": [
+          "Page heading \"Lists\" (e49)"
+        ]
+      },
+      {
+        "name": "Lists summary",
+        "description": "Total number of lists, number of lists shown on Home, and total items left across all lists.",
+        "usedBy": [
+          "Summary line \"9 lists · 4 on Home · 55 items left\" (e74)"
+        ]
+      },
+      {
+        "name": "Scope selection",
+        "description": "Which scope is currently chosen (Work, Personal, or Both) for filtering the list collection.",
+        "usedBy": [
+          "Scope control \"Show work, personal or both\" with Work (e51), Personal (e54), and Both (e57)"
+        ]
+      },
+      {
+        "name": "Alerts",
+        "description": "Zero or more attention items, each with a message, an optional count, and a destination.",
+        "usedBy": [
+          "Alerts group (e58)",
+          "\"Laptop overloaded\" alert (e59, e62)",
+          "\"4 need you\" alert (e64, e66)",
+          "\"3 reminders due\" alert (e67, e70)"
+        ]
+      },
+      {
+        "name": "New list action",
+        "description": "Entry point for creating a new list.",
+        "usedBy": [
+          "\"New list\" action (e75) with its plus icon (e76)"
+        ]
+      },
+      {
+        "name": "List collection",
+        "description": "The lists shown on the page, in display order.",
+        "usedBy": [
+          "List container (e78) holding the nine list cards (e79, e99, e118, e137, e156, e171, e186, e201, e216)"
+        ]
+      },
+      {
+        "name": "List name",
+        "description": "The display name of each list.",
+        "usedBy": [
+          "Groceries (e82)",
+          "Atlas release checklist (e102)",
+          "Delta invoice checklist (e121)",
+          "Packing for the January visit (e140)",
+          "Home repairs (e159)",
+          "Birch beta feedback (e174)",
+          "Gift ideas (e189)",
+          "Books to read (e204)",
+          "Cedar cleanup (e219)"
+        ]
+      },
+      {
+        "name": "List open link",
+        "description": "Destination for opening a list. The link has no visible text, so its accessible label \"Open [list name]\" must be available.",
+        "usedBy": [
+          "Card link on Groceries (e80)",
+          "Card link on Atlas release checklist (e100)",
+          "Card link on Delta invoice checklist (e119)",
+          "Card link on Packing for the January visit (e138)",
+          "Card link on Home repairs (e157)",
+          "Card link on Birch beta feedback (e172)",
+          "Card link on Gift ideas (e187)",
+          "Card link on Books to read (e202)",
+          "Card link on Cedar cleanup (e217)"
+        ]
+      },
+      {
+        "name": "Due date or status",
+        "description": "Optional timing or completion label for a list, such as a date, a time, \"Due now\", or \"All done\". Absent on some lists.",
+        "usedBy": [
+          "\"Sat 5 Dec\" on Groceries (e83)",
+          "\"Today 18:00\" on Atlas release checklist (e103)",
+          "\"Due now\" on Delta invoice checklist (e122)",
+          "\"Fri 8 Jan\" on Packing for the January visit (e141)",
+          "\"All done\" on Cedar cleanup (e220)"
+        ]
+      },
+      {
+        "name": "Item progress",
+        "description": "Completed item count and total item count for each list. Drives the progress text and the progress bar.",
+        "usedBy": [
+          "Progress bars (e86, e106, e125, e144, e162, e177, e192, e207, e223)",
+          "Progress text \"5 of 12 done\", \"7 of 9 done\", \"3 of 4 done\", \"3 of 18 done\", \"2 of 7 done\", \"2 of 14 done\", \"0 of 6 done\", \"4 of 11 done\", \"All 9 done\" (e89, e109, e128, e147, e165, e180, e195, e210, e226)"
+        ]
+      },
+      {
+        "name": "List scope tag",
+        "description": "Whether each list is Work or Personal, shown as an icon and label on the card.",
+        "usedBy": [
+          "\"Personal\" on Groceries (e91), Packing for the January visit (e149), Home repairs (e167), Gift ideas (e197), Books to read (e212)",
+          "\"Work\" on Atlas release checklist (e111), Delta invoice checklist (e130), Birch beta feedback (e182), Cedar cleanup (e228)"
+        ]
+      },
+      {
+        "name": "Home pin status",
+        "description": "Whether a list is shown on Home. Lists on Home display an \"On Home\" label.",
+        "usedBy": [
+          "\"On Home\" on Groceries (e94), Atlas release checklist (e114), Delta invoice checklist (e133), Packing for the January visit (e152)"
+        ]
+      },
+      {
+        "name": "Last activity note",
+        "description": "A short phrase describing the latest change to each list, such as a time, a day, a count of additions, or a finished state.",
+        "usedBy": [
+          "\"2 new from Family\" on Groceries (e98)",
+          "\"Atlas ticked 2 today\" on Atlas release checklist (e117)",
+          "\"Changed today 09:12\" on Delta invoice checklist (e136)",
+          "\"Changed Sun 29 Nov\" on Packing for the January visit (e155)",
+          "\"Chores added 1\" on Home repairs (e170)",
+          "\"Birch added 3 this week\" on Birch beta feedback (e185)",
+          "\"Changed Tue 24 Nov\" on Gift ideas (e200)",
+          "\"Changed Wed 18 Nov\" on Books to read (e215)",
+          "\"Finished Mon 30 Nov\" on Cedar cleanup (e231)"
+        ]
+      },
+      {
+        "name": "New items marker",
+        "description": "Flag showing a list has items added by someone else since the last visit. Has the accessible label \"New items\".",
+        "usedBy": [
+          "Small marker on Groceries card (e97)"
+        ]
+      },
+      {
+        "name": "Change scope behavior",
+        "description": "Choosing Work, Personal, or Both changes which lists appear in the collection.",
+        "usedBy": [
+          "Scope control options Work (e51), Personal (e54), Both (e57)"
+        ]
+      },
+      {
+        "name": "Open alert behavior",
+        "description": "Activating an alert navigates to its destination.",
+        "usedBy": [
+          "\"Laptop overloaded\" (e59)",
+          "\"4 need you\" (e64)",
+          "\"3 reminders due\" (e67)"
+        ]
+      },
+      {
+        "name": "Create list behavior",
+        "description": "Activating the New list action starts creating a new list.",
+        "usedBy": [
+          "\"New list\" action (e75)"
+        ]
+      },
+      {
+        "name": "Open list behavior",
+        "description": "Activating a list card opens that list.",
+        "usedBy": [
+          "List open links on all nine cards (e80, e100, e119, e138, e157, e172, e187, e202, e217)"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

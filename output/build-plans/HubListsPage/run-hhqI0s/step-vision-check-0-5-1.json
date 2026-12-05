@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.\nRows: [{\"name\":\"List collection\",\"description\":\"The main list of nine repeated list cards in display order: Groceries, Atlas release checklist, Delta invoice checklist, Packing for the January visit, Home repairs, Birch beta feedback, Gift ideas, Books to read, and Cedar cleanup. Each card shows an open link covering the card, the list name, an optional due date or status, a progress bar with a \\\"done\\\" count, a Work or Personal scope tag, an optional \\\"On Home\\\" label, and a last activity note. Groceries also shows a \\\"New items\\\" marker.\"},{\"name\":\"Page title heading\",\"description\":\"Header frame (1224x64) holding the h1 'Lists' at the top of the main area.\"},{\"name\":\"Scope segmented control\",\"description\":\"Group labelled 'Show work, personal or both' (256x48) with three tab links: Work (16 px icon), Personal (16 px icon) and Both (no icon).\"},{\"name\":\"Alert chip\",\"description\":\"Link chip inside the Alerts group (432x48 total) with a leading 16 px icon or 8 px dot and a short label: 'Laptop overloaded', '4 need you' (dot) and '3 reminders due'.\"},{\"name\":\"Summary line\",\"description\":\"Text line '9 lists · 4 on Home · 55 items left' (192x24) that summarises the list collection.\"}]",
+    "images": [
+      "6cc15861bd79857b7cacd5045d8fa31a60b55c31669c9ad9f6ae082812e32b94",
+      "74cd707596ef2c356604ffea099068358cc73bba9e1b0bf7663ccf6d444b6f20",
+      "9266c126712c743bfc16097bcf27d3ab6d15cb75267c83ed1677f9ac0ba12a34",
+      "90322f20d96ae5634ee8eeb6dabb615c0972cabb66bc0e2c9709969acb54e7f9",
+      "c97ee972e4a731e32034293e95ee5454bcd4175ebd77b19b28e51a67969c1ce3"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008742,
+    "minutes": 0.20212318893333334,
+    "usage": {
+      "input_tokens": 2052,
+      "output_tokens": 1338,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "List collection",
+        "ok": true,
+        "reason": "Shows a 3x3 grid of nine list cards with names, progress bars, done counts, Work/Personal tags, On Home labels, and activity notes. Groceries shows a New items marker. Cards are small but intact and in display order."
+      },
+      {
+        "name": "Page title heading",
+        "ok": true,
+        "reason": "Shows the full header bar with the 'Lists' h1 at left, followed by the scope control and alert chips. The header frame is complete and not clipped."
+      },
+      {
+        "name": "Scope segmented control",
+        "ok": true,
+        "reason": "Shows the complete group with three tabs: Work (briefcase icon), Personal (person icon), and Both (no icon, selected). The rounded container is fully visible."
+      },
+      {
+        "name": "Alert chip",
+        "ok": true,
+        "reason": "Shows one intact 'Laptop overloaded' chip with a leading monitor icon and label, with its rounded border fully visible. This is a representative instance of the alert chip."
+      },
+      {
+        "name": "Summary line",
+        "ok": true,
+        "reason": "Shows the text line '9 lists · 4 on Home · 55 items left' in full, with no clipping. The text is small but legible."
+      }
+    ]
+  },
+  "validation": "passed"
+}

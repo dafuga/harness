@@ -88,6 +88,21 @@ test('async commands stop on deadline, output overflow, cancellation or failed l
 	await expect(adapter.run('harness-nonexistent-fixture-command')).rejects.toThrow();
 	expect(() => adapter.run('bun', [], { timeoutMs: Infinity })).toThrow(/positive finite/);
 });
+test('a child the runtime stops watching is killed and rejected at once with its errno code', async () => {
+	const lost = Object.assign(new Error('EBADF: bad file descriptor, epoll_ctl'), { code: 'EBADF' });
+	const started = Date.now();
+	let pid = 0;
+	const failed = await new BoundedCommandAdapter()
+		.run('bun', ['-e', 'setInterval(()=>{},100)'], {
+			timeoutMs: 4000,
+			onSpawn: (child) => void ((pid = child.pid!), child.emit('error', lost))
+		})
+		.catch((error) => error);
+	expect(Date.now() - started).toBeLessThan(2000);
+	expect(failed).toMatchObject({ message: lost.message, code: 'EBADF' });
+	expect(() => process.kill(pid, 0)).toThrow();
+});
+
 test('timeout kills a nested child as well as its command wrapper', async () => {
 	await withTempDir('bounded-nested-', async (dir) => {
 		const pidPath = join(dir, 'child.pid');

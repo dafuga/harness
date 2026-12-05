@@ -1,0 +1,89 @@
+// @harness-uid u_kw7hf3onif
+import { join } from 'node:path';
+import { ExpectedCliError } from '../../../core/errors';
+import { changeLookup } from './buildChangeLookup';
+import { publishedBuildPlan } from './publishedBuildPlan';
+import { taskBuildPorts } from './buildTaskPorts';
+import { newTaskBuild, runTaskBuild } from './buildTaskStages';
+import { writeLiveReceipt } from './liveReceipt';
+import type { BuildOptions } from './buildStages.types';
+import type { TaskBuild } from './buildTask.types';
+import type { LiveReceipt } from './liveReceipt.types';
+
+const intelligences = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
+
+/** Build the initial task-build state for a page with a published plan; undefined when none exists. */
+export async function prepareTaskBuild(
+	receipt: LiveReceipt,
+	options: BuildOptions
+): Promise<TaskBuild | undefined> {
+	const root = process.cwd();
+	const plan = await resolveBuildPlan(root, receipt, options.parts);
+	if (!plan) return undefined;
+	const target = options.target ?? receipt.inventory.target?.source;
+	if (!target)
+		throw new ExpectedCliError(
+			'This page has no route yet. Name the file to create with --target.'
+		);
+	const base = receipt.inventory.baseCommit;
+	return newTaskBuild(receipt.item, plan, target, {
+		...coderOptions(options),
+		base,
+		changeOut: join(root, '.cache/harness/build-change', receipt.item),
+		...(await changeLookup(root, plan, target, base))
+	});
+}
+
+async function resolveBuildPlan(root: string, receipt: LiveReceipt, parts: string | undefined) {
+	if (receipt.kind !== 'page') {
+		if (parts !== undefined)
+			throw new ExpectedCliError('--parts is only supported for page builds.');
+		return undefined;
+	}
+	const plan = await publishedBuildPlan(root, receipt.name);
+	if (!plan && parts !== undefined)
+		throw new ExpectedCliError('--parts requires a published plan. Run harness plan page first.');
+	return plan;
+}
+
+function coderOptions(options: BuildOptions) {
+	const intelligence = (options.intelligence ?? 'medium') as TaskBuild['intelligence'];
+	if (!intelligences.includes(intelligence))
+		throw new ExpectedCliError('--intelligence must be one of ' + intelligences.join(', ') + '.');
+	const concurrency = positiveOption(options.concurrency, '--concurrency', true);
+	const reserveUsd = positiveOption(options.reserveUsd, '--reserve-usd', false);
+	return {
+		codeModel: options.model ?? 'claude-haiku-5-5',
+		intelligence,
+		...(concurrency ? { concurrency } : {}),
+		...(reserveUsd ? { reserveUsd } : {}),
+		...(options.parts !== undefined ? { parts: options.parts } : {})
+	};
+}
+
+/** Hand a page with an approved design and a published plan to the Harness task queue. */
+export async function startTaskBuild(receipt: LiveReceipt, commit: string, options: BuildOptions) {
+	receipt.taskBuild ??= await prepareTaskBuild(receipt, options);
+	if (!receipt.taskBuild) return undefined;
+	return continueTaskBuild(receipt, commit);
+}
+
+/** Validate a positive numeric CLI flag, refusing zero, negative, non-finite or fractional whole counts. */
+export function positiveOption(value: string | undefined, flag: string, whole: boolean) {
+	if (value === undefined) return undefined;
+	const amount = Number(value);
+	if (!(amount > 0) || !Number.isFinite(amount) || (whole && !Number.isInteger(amount)))
+		throw new ExpectedCliError(`${flag} must be a positive ${whole ? 'whole ' : ''}number.`);
+	return amount;
+}
+
+export async function continueTaskBuild(receipt: LiveReceipt, commit: string) {
+	const plan = await publishedBuildPlan(process.cwd(), receipt.name);
+	if (!plan || plan.folder !== receipt.taskBuild?.plan)
+		throw new ExpectedCliError('The published plan for this build changed or is missing.');
+	let previous = commit;
+	const save = async (next: LiveReceipt) => {
+		previous = await writeLiveReceipt(next, previous);
+	};
+	return runTaskBuild(receipt, plan, taskBuildPorts(process.cwd(), receipt.item), save);
+}

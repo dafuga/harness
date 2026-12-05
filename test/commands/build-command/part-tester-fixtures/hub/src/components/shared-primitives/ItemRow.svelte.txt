@@ -1,0 +1,72 @@
+<script module lang="ts">
+	// Added for the tester: the props this part's own test renders. The rest is build 9b01f29ba.
+	export const example = {
+		name: 'Oat milk',
+		note: 'Family added · 18:36',
+		newLabel: 'New',
+		checked: false,
+		completed: false,
+		isNew: true
+	};
+</script>
+
+<script lang="ts">
+	import TickCheckbox from './TickCheckbox.svelte';
+	import DragHandleButton from './DragHandleButton.svelte';
+	import NewBadge from './NewBadge.svelte';
+
+	let {
+		name,
+		note,
+		newLabel,
+		checked,
+		completed,
+		isNew
+	}: {
+		name: string;
+		note: string;
+		newLabel: string;
+		checked: boolean;
+		completed: boolean;
+		isNew: boolean;
+	} = $props();
+</script>
+
+<div class="item-row">
+	{#if !completed}
+		<DragHandleButton label={name} {completed} />
+	{/if}
+	<div class="item-body">
+		<TickCheckbox {checked} label={name} />
+		{#if !completed}
+			<span class="item-note">{note}</span>
+		{/if}
+	</div>
+	{#if !completed && isNew}
+		<NewBadge label={newLabel} />
+	{/if}
+</div>
+
+<style>
+	.item-row {
+		display: flex;
+		align-items: center;
+		gap: var(--hx-space-12);
+		padding: var(--hx-space-10) var(--hx-space-12);
+		border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+		color: var(--hx-color-text);
+	}
+
+	.item-body {
+		display: flex;
+		flex: 1;
+		min-width: 0;
+		flex-direction: column;
+		gap: var(--hx-space-2);
+	}
+
+	.item-note {
+		font-size: var(--hx-type-size-xs);
+		color: var(--hx-color-text-muted);
+	}
+</style>

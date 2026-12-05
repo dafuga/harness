@@ -1,0 +1,19 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Card activity line",
+      "image": "shared-12.png",
+      "elementIds": [
+        "e98"
+      ],
+      "verdict": "rejected",
+      "reason": "Shows only '2 new from Family' text, which is the new-items text rather than an activity line such as 'Changed today 09:12'.",
+      "model": "claude-haiku-5-5",
+      "sha256": "946a1f4193054ccb4da19af6673a2d7fe0667add146db710d55e6339591dd514",
+      "priorFailures": [
+        "Shows only '2 new from Family' text, which is the new-items text rather than an activity line such as 'Changed today 09:12'."
+      ]
+    }
+  ]
+}

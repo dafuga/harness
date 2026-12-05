@@ -1,0 +1,54 @@
+<script lang="ts">
+	let {
+		done,
+		total,
+		labelled = false,
+		brown = false
+	}: {
+		done: number;
+		total: number;
+		/** The wrong build the tester must refuse: a caption the crop of the bar does not show. */
+		labelled?: boolean;
+		/** Another the tester must refuse: the primary colour where the design paints green. */
+		brown?: boolean;
+	} = $props();
+
+	const name = $derived(`${done} of ${total} done`);
+</script>
+
+<div class="progress-bar">
+	{#if labelled}<p>{name}</p>{/if}
+	<div
+		class="progress-bar-track"
+		role="progressbar"
+		aria-label={name}
+		aria-valuemin={0}
+		aria-valuemax={total}
+		aria-valuenow={done}
+	>
+		<span
+			class="progress-bar-fill"
+			class:progress-bar-brown={brown}
+			style:width="{(done / total) * 100}%"
+		></span>
+	</div>
+</div>
+
+<style>
+	.progress-bar-track {
+		height: var(--hx-space-8);
+		border-radius: var(--hx-radius-card);
+		background: var(--hx-color-border);
+	}
+
+	.progress-bar-fill {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--hx-color-success);
+	}
+
+	.progress-bar-brown {
+		background: var(--hx-color-primary);
+	}
+</style>

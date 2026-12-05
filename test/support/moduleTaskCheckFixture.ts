@@ -11,17 +11,13 @@ import { observedTaskOperation } from './taskProfiles';
 
 export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted') {
 	const f = await moduleTaskFixture();
+	const priorCache = process.env.PLAYWRIGHT_BROWSERS_PATH;
+	const cache = join(f.root, 'custom-chromium-cache');
+	process.env.PLAYWRIGHT_BROWSERS_PATH = cache;
 	try {
 		const service = new ModuleTaskService(f.root);
 		await f.feature();
-		const check = {
-			argv: [
-				process.execPath,
-				'--input-type=module',
-				'--eval',
-				"const file = (await import('node:fs')).readFileSync('src/orders.ts', 'utf8'); if (!file.includes('orders = 3')) { console.error('Expected order count 3'); process.exit(1); }"
-			]
-		};
+		const check = declaredCheck(cache);
 		await service.add(JSON.parse(await readFile(await f.input({ check }), 'utf8')));
 		const { runner, calls, sessionId } = checkedTaskRunner(outcome === 'repaired');
 		expect(await new ModuleTaskWorkerService(f.root, runner).once('owner')).toMatchObject({
@@ -61,8 +57,23 @@ export async function assertDeclaredTaskCheck(outcome: 'repaired' | 'exhausted')
 			expect(call.cwd).toBe(calls[0].cwd);
 		}
 	} finally {
+		if (priorCache === undefined) delete process.env.PLAYWRIGHT_BROWSERS_PATH;
+		else process.env.PLAYWRIGHT_BROWSERS_PATH = priorCache;
 		await f.dispose();
 	}
+}
+
+function declaredCheck(cache: string) {
+	return {
+		argv: [
+			process.execPath,
+			'--input-type=module',
+			'--eval',
+			"if (!process.env.PATH || process.env.PLAYWRIGHT_BROWSERS_PATH !== process.argv.at(-1)) process.exit(2); const file = (await import('node:fs')).readFileSync('src/orders.ts', 'utf8'); if (!file.includes('orders = 3')) { console.error('Expected order count 3'); process.exit(1); }",
+			'--',
+			cache
+		]
+	};
 }
 
 function checkedTaskRunner(repair: boolean) {

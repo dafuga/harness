@@ -1,0 +1,37 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.\nRows: [{\"name\":\"Card activity line\",\"description\":\"Text at the end of the card's tag row, such as 'Changed today 09:12', 'Atlas ticked 2 today', 'Chores added 1' or 'Finished Mon 30 Nov'.\"}]",
+    "images": [
+      "2e09bb2a401599524d30462be3657f47d25a86552fc6e089a5c1a50b1c4d3623"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-1-0",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "costUsd": 0.004346,
+    "minutes": 0.04129108856666668,
+    "usage": {
+      "input_tokens": 1448,
+      "output_tokens": 145,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Card activity line",
+        "ok": true,
+        "reason": "The crop shows the complete, unclipped text 'Changed today 09:12' in small blue-gray type. It matches the activity line pattern like 'Changed today 09:12'. The component is only text, so no other body is needed."
+      }
+    ]
+  },
+  "validation": "passed"
+}

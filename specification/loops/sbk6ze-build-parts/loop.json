@@ -1,0 +1,47 @@
+{
+	"name": "sbk6ze-build-parts",
+	"goal": "Add --parts <names> to harness build page so one or two parts of a plan can be built for real, and --concurrency <count> to harness build continue.",
+	"createdAt": "2026-12-03T18:05:37.000Z",
+	"updatedAt": "2026-12-03T18:32:00.000Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:08:00.000Z",
+			"evidence": "Daniel's build-optimization rule forbids full-page builds while iterating and limits real runs to 1-2 parts at --concurrency 2 on load < 6, starting from feat/sbk6ze-build-templates (3b5878285). Scope: (a) --parts <names> on harness build page validates exact comma-separated plan names, rejects missing composed dependencies unless already built/reused, persists taskBuild.selected in the first receipt before tracker notes, and registers/builds/tests/lands only selected parts ending with status parts-built (or built if every planned part is built); (b) --concurrency <count> on harness build continue validates positive whole numbers before mutating the receipt and updates taskBuild.concurrency."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:28:30.000Z",
+			"evidence": "f38e18649: Added buildTaskSelect.ts (selectedParts, activeParts), TaskBuild.selected and BuildCoder.parts in types/schema/order, scoped prepare/waves/land and parts-built status in buildTaskStages.ts, prepareTaskBuild before first writeLiveReceipt in liveBuild.ts/liveTaskBuild.ts, --concurrency validation and override in manageLiveBuild/resumeLiveBuild, CLI options in BuildCommand.ts, and guide notes in src/guides/development-tooling/build.ts."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:23:29.000Z",
+			"evidence": "76b3d1396 (RED: 14 fail, 2 pass) and f38e18649 (GREEN: 16/16 pass): test/commands/build-command/build-task-parts.test.ts (10 cases: selection trimming/order/dedup, unknown/empty refusal, transitive dependency refusal, reused dependency pass, scoped register/build/land/parts-built, 2-wave dependency order, failure blocking, full selection ending built, continue retry and idempotency), build-live-parts.test.ts (3 Bun CLI/git cases: pre-receipt refusal, first-receipt persistence on interrupted tracker note, continue --concurrency validation/override/idempotency), build-task-parts-cli.test.ts (3 Commander/guide cases)."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:28:13.000Z",
+			"evidence": "On f38e18649: test/build-command.test.ts + test/build-command.e2e.test.ts + 3 parts test files 21/21 pass (5/5 files); test/commands/build-command/*.test.ts 25/25 files 195/195 pass; eslint 0 errors on all 17 changed/new files; tsc --noEmit 0 errors; prettier clean. Note: specification/units/command.development-tooling-build.json reindex deferred while ex5yh1g1nn holds its area claim."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

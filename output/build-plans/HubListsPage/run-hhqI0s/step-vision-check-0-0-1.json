@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.\nRows: [{\"name\":\"HubListsPage\",\"description\":\"The entire primary page\"},{\"name\":\"Page title\",\"description\":\"The page heading \\\"Lists\\\" at the top of the main content area, in the header row.\"},{\"name\":\"Scope selection\",\"description\":\"A grouped control labeled \\\"Show work, personal or both\\\" with Work, Personal, and Both options that filter which lists appear in the collection.\"},{\"name\":\"Alerts\",\"description\":\"A group of attention items in the header, each showing a message with an optional count and linking to its destination: \\\"Laptop overloaded\\\", \\\"4 need you\\\", and \\\"3 reminders due\\\".\"},{\"name\":\"Summary and new list bar\",\"description\":\"The row below the header with the summary line \\\"9 lists · 4 on Home · 55 items left\\\" and the \\\"New list\\\" action with its plus icon.\"}]",
+    "images": [
+      "f9300f7d8a01b7f73b55f984ce99621fa77ffe279072b6b1bd0c9a095278cd5c",
+      "c92a1f4ca9496fd95b63984673e002666bcfbcf2527783ea6a079ffc20b03854",
+      "9266c126712c743bfc16097bcf27d3ab6d15cb75267c83ed1677f9ac0ba12a34",
+      "80078bdf05a3ecc103c75dcbdd76a24113cebb499b05c0183ca518fd7e44e875",
+      "a1a02896366db185d6da71af5f2fa805b60f5e35bc1ae42377fa50e97e8988ae"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008357,
+    "minutes": 0.1122188205999999,
+    "usage": {
+      "input_tokens": 1847,
+      "output_tokens": 1302,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubListsPage",
+        "ok": true,
+        "reason": "Full app screenshot is visible: left sidebar with nav items, header with the Lists title and Work/Personal/Both control, a grid of list cards, and the summary bar. The page is intact and not clipped."
+      },
+      {
+        "name": "Page title",
+        "ok": true,
+        "reason": "Bold heading text reading \"Lists\" is visible as a standalone heading."
+      },
+      {
+        "name": "Scope selection",
+        "ok": true,
+        "reason": "The full segmented control is visible with Work, Personal, and Both options, and the Both option is shown selected. The group label \"Show work, personal or both\" is not visible in the crop, but the control itself is complete."
+      },
+      {
+        "name": "Alerts",
+        "ok": true,
+        "reason": "All three attention chips are visible: \"Laptop overloaded\", \"4 need you\" with a count dot, and \"3 reminders due\" with a count. The group is complete, though link destinations cannot be verified from pixels."
+      },
+      {
+        "name": "Summary and new list bar",
+        "ok": true,
+        "reason": "The full row is visible, showing the summary line \"9 lists · 4 on Home · 55 items left\" and the \"+ New list\" button with its plus icon."
+      }
+    ]
+  },
+  "validation": "passed"
+}

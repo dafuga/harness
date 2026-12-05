@@ -8,14 +8,35 @@ import { previewBuild } from './build-command/previewBuild';
 import { manageBuild, startBuild } from './build-command/mockBuild';
 import type { BuildKind, BuildOptions } from './build-command/buildStages.types';
 
+/** Code-stage options for a page with a published plan. */
+function codeOptions(command: Command) {
+	return command
+		.option('--model <id>', 'Model that writes the code (default claude-haiku-5-5).')
+		.addOption(
+			new Option('--intelligence <level>', 'Code model effort.').choices([
+				'low',
+				'medium',
+				'high',
+				'xhigh',
+				'max'
+			])
+		)
+		.option('--target <path>', 'Route file to create when the page has none yet.')
+		.option('--parts <names>', 'Build only these named parts from the plan, comma-separated.')
+		.option('--concurrency <count>', 'Part tasks that run at once in a wave (default 12).')
+		.option(
+			'--reserve-usd <amount>',
+			'Spend set aside for each code attempt before it starts (default 0.25).'
+		);
+}
+
 export class BuildCommand {
 	register(program: Command) {
 		const build = program
 			.command('build')
 			.description('Design, review and build a page, component or feature.');
 		for (const kind of ['component', 'page', 'feature'] as const) {
-			build
-				.command(kind + ' <name>')
+			codeOptions(build.command(kind + ' <name>'))
 				.option('--verbose', 'Include contract paths, module IDs and source revisions.')
 				.option('--json', 'Print the full machine-readable result.')
 				.option('--goal <text>', 'What to create or change.')
@@ -49,13 +70,22 @@ export class BuildCommand {
 			const step = build.command(action + ' <item>').option('--mock', 'Use the offline tracker.');
 			if (action === 'status') step.option('--json', 'Print the build receipt as JSON.');
 			if (action === 'continue')
-				step.option('--mock-review <item>', 'Simulate approval for this offline item.');
-			step.action(async (item: string, options: { mock?: boolean; mockReview?: string }) => {
-				if (this.offline(options))
-					return this.print(manageBuild(action, item, true, options.mockReview));
-				if (options.mockReview) throw new ExpectedCliError('--mock-review requires mock mode.');
-				return this.print(await manageLiveBuild(action, item));
-			});
+				step
+					.option('--mock-review <item>', 'Simulate approval for this offline item.')
+					.option('--concurrency <count>', 'Part tasks that run at once in a wave.');
+			step.action(
+				async (
+					item: string,
+					options: { mock?: boolean; mockReview?: string; concurrency?: string }
+				) => {
+					if (this.offline(options))
+						return this.print(manageBuild(action, item, true, options.mockReview));
+					if (options.mockReview) throw new ExpectedCliError('--mock-review requires mock mode.');
+					return this.print(
+						await manageLiveBuild(action, item, { concurrency: options.concurrency })
+					);
+				}
+			);
 		}
 	}
 
@@ -77,6 +107,7 @@ export class BuildCommand {
 			const target = command
 				.command(kind + ' <name>')
 				.option('--json', 'Print the complete receipt.')
+				.option('--verbose', 'Include the run directory, model, routing and cost receipts.')
 				.option('--budget-usd <amount>', 'Maximum model spend.');
 			if (mode === 'design')
 				target
@@ -103,7 +134,16 @@ export class BuildCommand {
 		if (typeof result === 'string') console.log(result);
 		else {
 			console.log(JSON.stringify(result, null, 2));
-			if ('status' in result && result.status === 'blocked') process.exitCode = 1;
+			if (shouldFailExit(result)) process.exitCode = 1;
 		}
 	}
+}
+
+function shouldFailExit(result: object) {
+	if (!('status' in result)) return false;
+	if (result.status === 'blocked') return true;
+	if (result.status !== 'build-blocked' || !('taskBuild' in result)) return false;
+	const parts = (result.taskBuild as { parts?: { stages: { cause?: string }[] }[] } | undefined)
+		?.parts;
+	return Boolean(parts?.some((part) => part.stages.at(-1)?.cause === 'auth'));
 }

@@ -1,0 +1,61 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. Judge only the pixels in that image. Can you identify the entire named component? Reject empty, nearly uniform, clipped and unrelated content. A title beside a chip cannot stand for the chip. A meter must contain its visible track; a card or section must contain its body. An intact representative instance suffices. Rendered small icons may be valid when the actual shape is clear. State what is visible.\nRows: [{\"name\":\"Card progress meter\",\"description\":\"Meter with role img and a label such as '5 of 12 done', 'All 9 done' or '0 of 6 done'. It has a track, a fill and a text label.\"},{\"name\":\"Card tag chip\",\"description\":\"Work or Personal tag with a 16 px icon and the word, at the start of the card's tag row.\"},{\"name\":\"Card On Home chip\",\"description\":\"Chip 'On Home' with a 16 px icon. Shown on the four cards that are on Home: Groceries, Atlas release checklist, Delta invoice checklist and Packing for the January visit.\"},{\"name\":\"Card activity line\",\"description\":\"Text at the end of the card's tag row, such as 'Changed today 09:12', 'Atlas ticked 2 today', 'Chores added 1' or 'Finished Mon 30 Nov'.\"},{\"name\":\"New items dot\",\"description\":\"Icon-only 8 px dot with the accessible label 'New items'. It sits before the '2 new from Family' text on the Groceries card only.\"}]",
+    "images": [
+      "0b74b08b1d70264eb01bd4e3cf02a38b11fca3c00644b2ba95c795cc4092ae21",
+      "6fb67ff67c9e1c3ecb7537d1070307405a83b11f8d2f7c6c5c8e71767ed709e0",
+      "7e447bf69f22f7b93c8f334183f7fc1f3832792b5372c9659d9b3f23ba77b2aa",
+      "03f149398972ed12bcf166e07b25e57690caaada072b788a7751ca850eadd3ad",
+      "44f9f1411f6642ce90c89535198bf64ad3b3e2f14a5626ee22aefdf2bf31164d"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-15",
+    "attempt": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007756999999999999,
+    "minutes": 0.11142110411666654,
+    "usage": {
+      "input_tokens": 1732,
+      "output_tokens": 1205,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Card progress meter",
+        "ok": true,
+        "reason": "Shows the full meter: a light gray track, a green fill covering about 40% of it, and the label '5 of 12 done' beside it."
+      },
+      {
+        "name": "Card tag chip",
+        "ok": true,
+        "reason": "Shows a small pill chip with a person icon followed by the word 'Personal', consistent with the Work/Personal tag at the start of a tag row."
+      },
+      {
+        "name": "Card On Home chip",
+        "ok": true,
+        "reason": "Shows a pill chip with a house icon and the text 'On Home', matching the described chip."
+      },
+      {
+        "name": "Card activity line",
+        "ok": false,
+        "reason": "Shows only '2 new from Family' text, which is the new-items text rather than an activity line such as 'Changed today 09:12'."
+      },
+      {
+        "name": "New items dot",
+        "ok": true,
+        "reason": "Shows a single solid blue circle of dot size with a clear round shape. It is a plausible 8 px dot, though the crop has no surrounding context to confirm it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

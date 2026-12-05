@@ -1,0 +1,53 @@
+<script lang="ts">
+	let {
+		label,
+		detail,
+		value,
+		valueNear = false
+	}: {
+		label: string;
+		detail: string;
+		value: string;
+		/** The wrong build the tester must refuse: the value follows its label, short of the right end. */
+		valueNear?: boolean;
+	} = $props();
+</script>
+
+<div class="label-value-pair" class:label-value-pair-near={valueNear}>
+	<div class="label-value-pair-text">
+		<p class="label-value-pair-label">{label}</p>
+		<p class="label-value-pair-detail">{detail}</p>
+	</div>
+	<p class="label-value-pair-value">{value}</p>
+</div>
+
+<style>
+	.label-value-pair {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--hx-space-12);
+		color: var(--hx-color-text);
+	}
+
+	.label-value-pair-near {
+		justify-content: flex-start;
+	}
+
+	.label-value-pair-near .label-value-pair-text {
+		flex: 0 0 40%;
+	}
+
+	.label-value-pair p {
+		margin: 0;
+	}
+
+	.label-value-pair-value {
+		flex: none;
+	}
+
+	.label-value-pair-detail {
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-xs);
+	}
+</style>
