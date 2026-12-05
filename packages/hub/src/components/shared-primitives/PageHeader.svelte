@@ -24,6 +24,7 @@
 	import PageHeaderGameSettings from './PageHeader.GameSettings.svelte';
 	import PageHeaderFilter from './PageHeader.Filter.svelte';
 	import PageHeaderTrackerInboxDetail from './PageHeader.TrackerInboxDetail.svelte';
+	import PageHeaderThread from './PageHeader.Thread.svelte';
 
 	let {
 		title,
@@ -35,7 +36,8 @@
 		primaryLabel,
 		status,
 		project,
-		issueId
+		issueId,
+		onClose
 	}: PageHeaderProps = $props();
 </script>
 
@@ -90,6 +92,8 @@
 			<PageHeaderGameSettings {actions} {closeLabel} />
 		{:else if variant === 'filter-dialog'}
 			<PageHeaderFilter {actions} {closeLabel} />
+		{:else if variant === 'thread-page'}
+			<PageHeaderThread {actions} {closeLabel} {onClose} />
 		{:else if actions}
 			<hx-div class="page-header-actions">
 				{@render actions()}

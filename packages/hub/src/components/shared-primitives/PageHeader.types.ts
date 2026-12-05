@@ -27,7 +27,8 @@ export type PageHeaderVariant =
 	| 'phone-connection-dialog'
 	| 'game-settings-page'
 	| 'filter-dialog'
-	| 'tracker-inbox-detail-dialog';
+	| 'tracker-inbox-detail-dialog'
+	| 'thread-page';
 
 export interface PageHeaderProps {
 	title: string;
@@ -40,4 +41,5 @@ export interface PageHeaderProps {
 	variant?: PageHeaderVariant;
 	closeLabel?: string;
 	primaryLabel?: string;
+	onClose?: () => void;
 }

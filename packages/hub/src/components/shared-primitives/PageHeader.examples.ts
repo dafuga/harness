@@ -25,6 +25,7 @@ import { PhoneConnectionDialog } from './PageHeader.examples/PhoneConnectionDial
 import { GameSettingsPage } from './PageHeader.examples/GameSettingsPage';
 import { FilterDialog } from './PageHeader.examples/FilterDialog';
 import { TrackerInboxDetailDialog } from './PageHeader.examples/TrackerInboxDetailDialog';
+import { ThreadPage } from './PageHeader.examples/ThreadPage';
 import { exampleActions } from './PageHeader.examples/actions';
 
 export const example = {
@@ -61,5 +62,6 @@ export const examples = {
 	PhoneConnectionDialog,
 	GameSettingsPage,
 	FilterDialog,
-	TrackerInboxDetailDialog
+	TrackerInboxDetailDialog,
+	ThreadPage
 } satisfies Record<string, PageHeaderProps>;
