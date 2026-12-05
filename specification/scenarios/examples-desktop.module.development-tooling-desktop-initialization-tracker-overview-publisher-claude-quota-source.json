@@ -1,0 +1,73 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-claude-quota-source",
+	"title": "desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-claude-quota-source examples",
+	"kind": "headless",
+	"units": [
+		"desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-claude-quota-source"
+	],
+	"builds": [],
+	"states": [
+		{
+			"id": "reads-the-limits-list-into-left-percentages",
+			"title": "Reads the limits list into left percentages",
+			"coverage": "required"
+		},
+		{
+			"id": "falls-back-to-window-keys-and-clamps-usage",
+			"title": "Falls back to window keys and clamps usage",
+			"coverage": "required"
+		},
+		{
+			"id": "returns-null-without-any-readable-limit",
+			"title": "Returns null without any readable limit",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-claude-quota-source.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"reads-the-limits-list-into-left-percentages",
+				"falls-back-to-window-keys-and-clamps-usage",
+				"returns-null-without-any-readable-limit"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"reads-the-limits-list-into-left-percentages",
+				"falls-back-to-window-keys-and-clamps-usage",
+				"returns-null-without-any-readable-limit"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"reads-the-limits-list-into-left-percentages",
+				"falls-back-to-window-keys-and-clamps-usage",
+				"returns-null-without-any-readable-limit"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
