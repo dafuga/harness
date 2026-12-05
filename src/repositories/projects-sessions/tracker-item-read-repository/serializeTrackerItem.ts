@@ -50,6 +50,7 @@ export function serializeTrackerItem(
 		computer: nullIfEmpty(row.computer),
 		...launchFields(row, now),
 		model: nullIfEmpty(row.model),
+		context_limit: row.context_limit ? Number(row.context_limit) : null,
 		sensitive: Boolean(Number(row.sensitive)),
 		...recurrenceFields(row),
 		owner: row.owner,
