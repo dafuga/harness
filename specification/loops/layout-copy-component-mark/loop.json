@@ -2,7 +2,7 @@
 	"name": "layout-copy-component-mark",
 	"goal": "The shared layout copy check recognises a shared component's own elements styled by global CSS, so pages using PageHeader dialog variants pass.",
 	"createdAt": "2026-12-05T09:55:03.673Z",
-	"updatedAt": "2026-12-05T09:56:23.966Z",
+	"updatedAt": "2026-12-05T10:03:41.814Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T10:01:55.654Z",
+			"evidence": "red 0e675efd0d: part-tester-layout-use.e2e 'imports and renders the shared sidebar ... passes' got exit 1, 6 of 6 rows drawn outside the shared component"
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T10:03:06.987Z",
+			"evidence": "94668426ca: layoutMarks adds the root element's data-harness-component selector to scoped classes; layoutCopies uses the selectors"
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T10:03:41.814Z",
+			"evidence": "green 94668426ca: same command 3/3; with part-tester-layout.e2e and layout-copy 13/13"
 		},
 		{
 			"id": "siblings",
