@@ -3,6 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
+import { planReviewQuestion } from '../../../src/commands/development-tooling/build-command/planReviewRecord';
 import { runCommand } from '../../support/cli';
 import { syntheticPng } from '../../support/syntheticPng';
 import { createTempDirectory } from '../../support/temporary';
@@ -13,11 +14,18 @@ const item = 'zv81my49pj';
 const target = 'packages/hub/src/routes/lists/+page.svelte';
 const branch = `build/${item}`;
 
-/** The tracker a live build asks: the item is there, and every note fails, as an outage would. */
+const reviewItem = 'pr7k2m9x4q';
+
+/**
+ * The tracker a live build asks: the item is there, the plan review holds the answer in
+ * plan-review.json beside it, and every note fails, as an outage would.
+ */
 const tracker = `#!/usr/bin/env node
-const [action] = process.argv.slice(2);
+const [action, id] = process.argv.slice(2);
 if (action !== 'show') process.exit(action === 'note' ? 1 : 2);
-console.log(JSON.stringify({ id: '${item}', title: 'Build the Lists page', project: 'harness' }));
+if (id === '${reviewItem}')
+	console.log(require('node:fs').readFileSync(__dirname + '/plan-review.json', 'utf8'));
+else console.log(JSON.stringify({ id: '${item}', title: 'Build the Lists page', project: 'harness' }));
 `;
 
 let root = '';
@@ -25,11 +33,12 @@ const git = (...args: string[]) =>
 	execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-/** A repository whose one commit holds the approved design and the published plan. */
-async function planRepo() {
+/** A repository whose commits hold the approved design, the published plan and its review. */
+async function planRepo(answer = 'Approve') {
 	root = await createTempDirectory('build-live-parts-');
 	const plan = buildPlanFixture();
-	const approved = { decision: 'approved', artboards: [{ path: plan.artboards[0] }] };
+	const revision = plan.designRevision;
+	const approved = { decision: 'approved', revision, artboards: [{ path: plan.artboards[0] }] };
 	const result = { ...plan, folder: undefined, artboards: undefined };
 	for (const folder of ['designs/pages', plan.folder, 'bin'])
 		mkdirSync(join(root, folder), { recursive: true });
@@ -42,6 +51,20 @@ async function planRepo() {
 	git('config', 'user.email', 'harness-fixture@example.invalid');
 	git('add', 'designs', 'output');
 	git('commit', '-qm', 'chore: plan');
+	reviewPlan(plan.folder, answer);
+}
+
+/** The plan's review, pinned to the commit that holds the plan, and Daniel's answer to it. */
+function reviewPlan(folder: string, answer: string) {
+	const commit = git('rev-parse', 'HEAD');
+	const question = planReviewQuestion(commit, null);
+	const review = { schemaVersion: 1, item: reviewItem, question, commit, marks: null };
+	writeFileSync(join(root, folder, 'review.json'), JSON.stringify(review));
+	const record = { id: reviewItem, project: 'harness', resolved: true, needs_daniel: false };
+	const answered = { ...record, answered_by: 'Daniel', answer, question };
+	writeFileSync(join(root, 'bin/plan-review.json'), JSON.stringify(answered));
+	git('add', 'output');
+	git('commit', '-qm', 'chore: plan review');
 }
 
 /** One live build entry, run as the CLI runs it: under Bun, in the repository, MOCK worker only. */
@@ -74,6 +97,14 @@ function storeBlockedSelection() {
 }
 
 describe('harness build page --parts', () => {
+	test('a plan Daniel has not approved is refused before the build has a receipt', async () => {
+		await planRepo('Request changes');
+		const refused = await start('Pill');
+		expect(refused.exitCode).toBe(1);
+		expect(refused.stderr).toContain('is not approved');
+		expect(receipts()).toBe('');
+	}, 120_000);
+
 	test('a selection the plan cannot satisfy is refused before the build has a receipt', async () => {
 		await planRepo();
 		const unknown = await start('Pill, Nope');
