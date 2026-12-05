@@ -1,5 +1,8 @@
 import { chromium, type Browser, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
 import { pageLooks } from '../../../src/commands/development-tooling/build-command/designLook';
 import type { PartRows } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import { lookFailures } from '../../../src/commands/development-tooling/build-command/part-tester/partLookChecks';
@@ -7,6 +10,9 @@ import { partSightScript } from '../../../src/commands/development-tooling/build
 import type { PageSight } from '../../../src/commands/development-tooling/build-command/part-tester/partVisibility.types';
 import { browserErrorCollector } from '../../support/browserTest';
 import { builtBare, builtRight, iconArtboard, seen } from './iconPaintFixture';
+import { planLookArtboard } from './partLookFixture';
+import { partTesterWorkspace, realPlanFolder } from './partTesterFixture';
+import { brandSheet, brandTheme } from './partTokenFixture';
 import {
 	markAsRect,
 	markAsSpan,
@@ -125,4 +131,28 @@ describe('a colour the design paints, filled by an svg shape in the built part',
 	test.each(Object.entries(unfilled))('%s paints no colour', async (_name, html) => {
 		expect(await markJudged(html)).toEqual([['e3', 'no colour painted']]);
 	});
+});
+
+describe('what a worker is told of a mark drawn in several colours', () => {
+	test('its brief names every colour role the crop draws, the further ones too', async () => {
+		const workspace = await partTesterWorkspace();
+		try {
+			const design = { phone: false, theme: brandTheme };
+			const plan = await planLookArtboard(workspace.root, design, brandSheet);
+			const { PATH, HOME, TMPDIR, LD_LIBRARY_PATH } = process.env;
+			await fixBuildJudge(workspace.root, plan, { PATH, HOME, TMPDIR, LD_LIBRARY_PATH });
+			const file = join(workspace.root, realPlanFolder, 'part-facts/brand-mark.md');
+			const facts = readFileSync(file, 'utf8');
+			expect(facts).toContain(
+				'- icon: var(--hx-color-text) = #0d1a26\n- icon: var(--hx-color-primary-fill) = #f3c33b'
+			);
+			expect(facts).toContain(
+				'colour var(--hx-color-text) = #0d1a26, other shapes in var(--hx-color-primary-fill) = #f3c33b'
+			);
+			// A colour no token holds is the asset's own; an open line's black fill is no colour.
+			expect(facts).not.toMatch(/#c800ff|#000000|rgb\((?:200,0,255|0,0,0)\)/);
+		} finally {
+			workspace.remove();
+		}
+	}, 120_000);
 });

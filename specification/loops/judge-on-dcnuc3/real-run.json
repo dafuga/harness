@@ -1,0 +1,73 @@
+{
+	"what": "Real (non-mock) harness build started on a Mac (hostname Mac), judged on dcnuc3 over SSH",
+	"command": "harness build page HubConfirmAnswerDialog --from x43jwthghx --parts \"Page header,Dialog frame\" --budget-usd 0.5",
+	"tree": "commit a9259515d45 plus the plan folder and design manifest of build/1vsvq44zdy; failureDoctor and registry publish off in the throwaway clone",
+	"status": "parts-built",
+	"codeCostUsd": 0.024499580000000007,
+	"judge": {
+		"rows": "output/build-plans/HubConfirmAnswerDialog/run-SVGmqz/part-rows.json",
+		"hash": "8e433ee2c1dc52e492a7890fb40d99493f3d1e0e245199b4a75cf248c6e0ff74",
+		"notes": ["judge fixed on dcnuc3, handed over from Mac"]
+	},
+	"receipt": [
+		{
+			"part": "Page header",
+			"stage": "tester",
+			"result": "pass",
+			"detail": "existing packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout) matches its design: 1 rows seen; PASS, tolerated by eye review: 1 tier-1 row (The icon box, check icon and \"Confirm answer\" text match in content, position and size, and the only difference is a slightly bluer, greyer background in the built part (about #f1f5f9 against near-white), which a person would not call wrong at normal size.) (captured on dcnuc3, handed over from Mac)"
+		},
+		{
+			"part": "Dialog frame",
+			"stage": "tester",
+			"result": "fail",
+			"detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): e190 [style] expected: background rgb(250,252,254), border 1px solid rgb(207,214,224), radius 10px, as the design draws this part (e190); seen: background rgb(242,245,250), border-left 1px solid rgb(207,214,224), square corners | slot:dialog-body [slot] expected: the placeholder child passed as `children` fills the dialog-body slot: 480x170 px at 480,424 on the artboard (each side within 2px or 4%); seen: 480x170 px at 481,454 (captured on dcnuc3, handed over from Mac) | Reused as it is from the shared comp"
+		},
+		{
+			"part": "Dialog frame",
+			"stage": "contracts",
+			"result": "pass",
+			"detail": "task build-x43jwthghx-dialog-frame for hub.component.shared-primitives-dialog-frame at 6e16bab5b545dc5628f2ef4adbfd8807145e484f"
+		},
+		{
+			"part": "Dialog frame",
+			"stage": "code",
+			"result": "pass",
+			"detail": "worker committed d8b396118dd30a086f58406187ebad6af6e8691a"
+		},
+		{
+			"part": "Dialog frame",
+			"stage": "tester",
+			"result": "pass",
+			"detail": "judge 8e433ee2c1dc52e492a7890fb40d99493f3d1e0e245199b4a75cf248c6e0ff74: 1 rows seen; PASS, tolerated by eye review: 1 tier-1 row (The header icon, title text and layout match; the built header background looks marginally more blue-grey and the title slightly wider, and the grey rectangle starts about 1px higher, but a person would not notice any of this at normal size.) (captured on dcnuc3, handed over from Mac)"
+		}
+	],
+	"reports": [
+		{
+			"file": "layout-1.json",
+			"part": "Dialog frame",
+			"verdict": "pass",
+			"captured": {
+				"computer": "dcnuc3",
+				"from": "Mac"
+			},
+			"eyeModel": "claude-sonnet-5-5",
+			"eyeCostUsd": 0.014792
+		},
+		{
+			"file": "layout-2.json",
+			"part": "Page header",
+			"verdict": "pass",
+			"captured": {
+				"computer": "dcnuc3",
+				"from": "Mac"
+			},
+			"eyeModel": "claude-sonnet-5-5",
+			"eyeCostUsd": 0.008346
+		}
+	],
+	"rowsCaptured": {
+		"computer": "dcnuc3",
+		"from": "Mac"
+	},
+	"rowsHostDrift": ["e196", "t7", "t8", "t9", "e199", "e200", "e208", "e209"]
+}

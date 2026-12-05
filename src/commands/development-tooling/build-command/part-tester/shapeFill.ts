@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { colourParts } from './partLook';
 
-/* global DOMPoint, getComputedStyle, SVGGeometryElement */
+/* global DOMPoint, getComputedStyle, SVGElement, SVGGeometryElement */
 /*
  * In-page functions, like partStyle. A design draws a mark as a box with a CSS background; a
  * built part may draw the same mark as an svg shape. A person sees one fill, so both are read.
@@ -46,4 +46,23 @@ export function shapeFill(el: Element): { colour: number[]; share: number } | un
 	if (seen < faintest) return undefined;
 	const share = filledShare(el);
 	return share > 0 ? { colour: [red, green, blue, seen], share } : undefined;
+}
+
+/** `rgb(r,g,b)` of a colour as it lies on white. */
+const onWhite = ([red, green, blue, alpha]: number[]) =>
+	`rgb(${[red, green, blue].map((part) => Math.round(part * alpha + 255 * (1 - alpha))).join(',')})`;
+
+/**
+ * Every colour a person sees one shape of an svg draw, on white: that of its stroke, and that
+ * of its fill where the fill covers area. Nothing for a shape that only defines another.
+ */
+export function shapeColours(shape: SVGElement): string[] {
+	const style = getComputedStyle(shape);
+	const hidden = style.display === 'none' || style.visibility === 'hidden';
+	if (hidden || shape.closest('defs,clipPath,mask,pattern,marker,symbol')) return [];
+	const stroked = style.stroke !== 'none' && parseFloat(style.strokeWidth) > 0;
+	const said = /currentcolor/i.test(style.stroke) ? style.color : style.stroke;
+	const line = stroked ? colourParts(said) : undefined;
+	const drawn = [line && line[3] >= 0.05 ? line : undefined, shapeFill(shape)?.colour];
+	return drawn.flatMap((colour) => (colour ? [onWhite(colour)] : []));
 }
