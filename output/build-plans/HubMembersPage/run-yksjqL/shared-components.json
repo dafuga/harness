@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "page": "HubMembersPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubMembersPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Invite someone button",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Member row",
+      "mark": "page-specific"
+    },
+    {
+      "part": "People list",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "e3c543c8a25957e744b0f86d64839595eeb411db"
+    },
+    {
+      "part": "Primary action button",
+      "component": "TextButton",
+      "target": "packages/hub/src/components/shared-primitives/TextButton.svelte",
+      "owner": "s7weq1",
+      "mark": "reuse-existing",
+      "branch": "share/s7weq1-textbutton-variants",
+      "commit": "7c39484d5706267c2addd7b9de3aa071d0428863"
+    },
+    {
+      "part": "Project filter",
+      "component": "ProjectFilter",
+      "target": "packages/hub/src/components/shared-primitives/ProjectFilter.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Section heading",
+      "component": "SectionHeading",
+      "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
+    },
+    {
+      "part": "Person list item",
+      "component": "PersonListItem",
+      "target": "packages/hub/src/components/shared-primitives/PersonListItem.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Avatar",
+      "component": "Avatar",
+      "target": "packages/hub/src/components/shared-primitives/Avatar.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Role and status badge",
+      "component": "RoleAndStatusBadge",
+      "target": "packages/hub/src/components/shared-primitives/RoleAndStatusBadge.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    }
+  ]
+}

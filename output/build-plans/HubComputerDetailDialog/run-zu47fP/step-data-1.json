@@ -1,0 +1,103 @@
+{
+  "inputs": {
+    "prompt": "Step 1. Plan the real non-visual CODE MODULES this page needs: stores, API clients/endpoints, data-fetching sources, pure helpers (grouping, filtering, sorting, formatting), mutation actions, and state/dialog controllers. Do NOT list individual UI data fields, static text, or labels (never list \"Task name\", \"Run time\", \"Dialog title\", \"Row number\", or \"Field name\" as separate modules — group them into the store, API, helper, action, or controller module that owns them, such as \"Scheduled tasks store / API\", \"Day-grouping helper\", \"Filter state\", \"Create-schedule action\", \"Dialog open/close controller\"). Aim for 4 to 9 cohesive code modules (maximum 12). Match each module against Existing repo modules below: set repoPath to the exact path from that list with status \"exists\" (use as-is) or \"changes\" (needs update), or set repoPath to \"NEW\" with status \"new\". Never invent a path not in Existing repo modules.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nExisting repo modules:\n- packages/hub/src/components/projects-sessions/hubHomeClient.ts: Reads the authenticated Hub Home projection and exposes its snapshot only when the account is granted access.\n- packages/hub/src/components/projects-sessions/hubHomeNeedsTarget.ts: Decides where a clicked notification lands as Home's asks arrive.\n- packages/hub/src/components/projects-sessions/hubHomeReads.ts: Reads Hub Home and linked computers, opens a current ask’s document or pinned canvas, and discards responses a\n- packages/hub/src/utils/networking-security/browserDeviceKeys.ts: Keeps one device key pair per account and computer in browser storage, so a reload reconnects as the same devi\n- packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts: Takes a clicked notification to its ask's session chat, or to the needs-you list.\n- packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts: Words the notification row and the last-delivery line.\n- packages/hub/src/components/projects-sessions/hubHomeReading.ts: Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when th\n- packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts: Provides and retrieves the reactive Svelte context sharing one Hub Home reading, snapshot cache, and live upda\n- packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts: Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace \n- packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/lib/projects-sessions/personalMockFixtures.ts: Owns the personalMockFixtures library module.\n- packages/hub/src/lib/projects-sessions/personalMockStore.ts: Owns the personalMockStore library module.\n- packages/hub/src/lib/stores/projects-sessions/session.svelte.ts: Owns the session store unit.\n- packages/hub/src/repositories/projects-sessions/SessionRepository.ts: Owns the SessionRepository persistence boundary.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/+server.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.ts: Owns the /(projects-sessions)/api/outgoing-drafts HTTP endpoint.\n- packages/hub/src/routes/api/[...path]/d1-auth-store-adapter/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/routes/api/[...path]/hubRateLimit.ts: Count selected POST requests in a per-address, per-route one-minute database window.\n- packages/hub/src/routes/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cookie.\n- packages/hub/src/services/networking-security/LinkedHomeService.ts: Reads the Home view of every online computer linked to the signed-in account over the encrypted device connect\n- packages/hub/src/utils/browserApi.ts: Create browser request helpers for the hub API using the existing same-origin session cookie.\n- packages/hub/src/utils/networking-security/d1CredentialStores.ts: Provide database methods to create, find and revoke authentication sessions.\n- packages/hub/src/utils/projects-sessions/browserProjects.ts: Expose project, membership, invitation and GitHub connection calls for the signed-in browser.\n- packages/hub/src/components/accounts-access/login-panel/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/routes/downloads/[asset]/+server.ts: Stream the single vetted Mac archive at /downloads/Harness-mac-arm64.zip from a dedicated private R2 binding.\n- packages/hub/src/utils/accounts-access/authFail.ts: Create stable authentication error codes with their mapped HTTP status.\n- packages/hub/src/utils/accounts-access/googleButton.ts: Load the fixed Google Identity script and render its popup sign-in button.\n- packages/hub/src/utils/public-site/publishedDownload.ts: Check whether a same-origin public file is currently available with its expected media type.\n- packages/hub/src/utils/verification-evidence/hub-evidence-revision/hubEvidenceRevision.ts: Build evidence detail and judgment for an exact commit from pinned records and notes.\n- packages/hub/src/controllers/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/+layout.ts: Provides the browser session and shared workspace styles around the current hosted page.\n- packages/hub/src/routes/api/[...path]/hub-api-controller/hubEvidenceQuery.ts: Reconstruct approved evidence query fields and bind the project from the route.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hub-evidence-service/hubNotes.ts: Read commit-keyed notes from an immutable revision and memoize within one authorized context.\n- packages/hub/src/routes/api/[...path]/hub-projection-service/hubSize.ts: Summarize the sizes recorded in the source tree without reading file content.\n- packages/hub/src/routes/api/[...path]/hubRemote.ts: Create the remote-host runtime only when its origin and object binding are usable.\n- packages/hub/src/routes/api/hub-home/design/+server.ts: Reads a commit-pinned canvas from a signed-in owner’s current Tracker ask through an authorized Hub project.\n- packages/hub/src/routes/api/hub-home/homeLivePayload.ts: home Live Payload\n- packages/hub/src/routes/api/hub-home/homePayload.ts: home Payload\n- packages/hub/src/routes/api/push/pushPayload.ts: push Payload\n- packages/hub/src/routes/api/sync/syncAccount.ts: sync Account\n- packages/hub/src/routes/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/services/request-session-service/authHttp.ts: Build uncached auth responses and validate bounded JSON requests and authentication headers.\n- packages/hub/src/utils/accounts-access/browserAuth.ts: Expose the browser-facing authentication endpoints through the supplied API client.\n- packages/hub/src/utils/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/development-tooling/browserContext.ts: Create and retrieve page-scoped API, session and project services through Svelte context.\n- packages/hub/src/utils/development-tooling/hub-metadata/hubMetadata.ts: Load or reuse one pinned metadata bundle into the authorized source context.\n- packages/hub/src/utils/verification-evidence/composeHubAuth.ts: Wire configured session, sign-in, email proof, native handoff and optional GitHub services.\n- packages/hub/src/models/accounts-access/HubAuthValues.ts: Owns the HubAuth data model.\n- packages/hub/src/services/accounts-access/LoginChallengeService.ts: Owns the LoginChallengeService service workflow.\nApproved primary design for HubComputerDetailDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne190|-|div|dialog|||640x624\ne191|e190|div||||640x104\ne192|e191|h1|||{computer name}|168x32\ne193|e191|span|||{status}|88x24\nt4|e193|text|||{status}|88x24\ne194|e193|svg||||8x8\ne196|e190|div||||640x528\ne197|e196|div||||584x136\ne198|e197|div|||{reason} · {reason}|552x24\ne199|e197|div|||CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target|552x24\ne200|e197|div||||552x40\ne201|e200|svg||||16x16\ne204|e200|span|||{pressure message}|552x40\ne205|e196|div||||584x176\ne206|e205|div||||552x40\ne207|e206|span|||RAM|32x24\ne208|e206|span|||{free} GB free of {total} GB|176x24\ne209|e205|div||||552x40\ne210|e209|span|||CPU · 1 minute|96x24\ne211|e209|span|||{load} load / {cores} · {free} estimated free cores|312x24\ne212|e205|div||||552x40\ne213|e212|span|||Startup disk|80x24\ne214|e212|span|||{free} GB free|88x24\ne215|e196|div||||584x136\ne216|e215|h2|||Running sessions|552x24\ne217|e215|div||||552x48\ne218|e217|a|||{session title}|96x24\ne219|e217|span|||From {origin}|96x24\ne220|e215|div|||{count} without listed details|552x24\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Computer detail: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x1000\\ne2|e1|div||||40x8\\ne3|e1|div||||360x56\\ne4|e3|div||||48x48\\ne5|e4|svg||||24x24\\ne8|e3|div||||152x56\\ne9|e8|h1|||{computer name}|152x24\\ne10|e8|span|||{status}|80x24\\nt8|e10|text|||{status}|80x24\\ne11|e10|svg||||8x8\\ne13|e1|div||||360x152\\ne14|e13|p|||{reason} · {reason}|328x24\\ne15|e13|p|||CPU {cpu}% / {cpu target}% · RAM {ram}% / {ram target}% target|328x40\\ne16|e13|div||||328x40\\ne17|e16|svg||||16x16\\ne20|e16|p|||{pressure message}|328x40\\ne21|e1|div||||360x208\\ne22|e21|div||||328x48\\ne23|e22|span|||RAM|328x16\\ne24|e22|span|||{free} GB free of {total} GB|328x24\\ne25|e21|div||||328x56\\ne26|e25|span|||CPU · 1 minute|328x16\\ne27|e25|span|||{load} load / {cores} · {free} estimated free cores|328x24\\ne28|e21|div||||328x56\\ne29|e28|span|||Startup disk|328x16\\ne30|e28|span|||{free} GB free|328x24\\ne31|e1|div||||360x192\\ne32|e31|h2|||Running sessions|328x24\\ne33|e31|div||||328x48\\ne34|e33|a|||{session title}|96x24\\ne35|e33|span|||From {origin}|96x24\\ne36|e31|div||||328x48\\ne37|e36|a|||{session title}|96x24\\ne38|e36|span|||From {origin}|96x24\\ne39|e31|p|||{count} without listed details|328x24\"}]",
+    "images": []
+  },
+  "measurement": {
+    "stage": "data",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0027695,
+    "minutes": 0.32912549236666666,
+    "usage": {
+      "input_tokens": 5880,
+      "output_tokens": 4363,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "name": "Hub Home snapshot store",
+        "description": "Shares one Hub Home reading and its snapshot cache so the dialog reads the selected computer from live data.",
+        "usedBy": [
+          "Computer detail dialog content"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Hub Home reading refresh",
+        "description": "Starts and refreshes the signed-in Home reading while the dialog is open and keeps the last complete snapshot.",
+        "usedBy": [
+          "Hub Home snapshot store"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Linked computer detail read",
+        "description": "Reads the selected linked computer's CPU and RAM usage, targets, pressure reasons, startup disk and running session details for the dialog.",
+        "usedBy": [
+          "Hub Home reading refresh"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Linked computer Home service",
+        "description": "Reads the Home view of each online linked computer over the encrypted device connection.",
+        "usedBy": [
+          "Linked computer detail read"
+        ],
+        "repoPath": "packages/hub/src/services/networking-security/LinkedHomeService.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Computer capacity formatter",
+        "description": "Pure helper that formats CPU and RAM usage against targets, joins pressure reasons, and derives free RAM, startup disk space and estimated free cores.",
+        "usedBy": [
+          "Computer detail dialog content"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Running sessions grouping helper",
+        "description": "Pure helper that orders running sessions with their origin and counts the sessions that have no listed details.",
+        "usedBy": [
+          "Running sessions list"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Open running session action",
+        "description": "Takes a clicked running session to its session chat, reusing the existing follow path for session links.",
+        "usedBy": [
+          "Running sessions list"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Computer detail dialog controller",
+        "description": "Owns which computer is open in the dialog, opening it for a chosen computer and clearing the selection on close.",
+        "usedBy": [
+          "HubComputerDetailDialog"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ]
+  },
+  "validation": "passed"
+}

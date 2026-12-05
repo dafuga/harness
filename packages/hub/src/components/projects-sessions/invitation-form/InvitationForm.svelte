@@ -3,14 +3,34 @@
 <!-- @harness-uid u_fawmjo2keq -->
 <script lang="ts">
 	import { formatTime } from '$reports/helpers/strings/formatTime';
-	import Select from '$shared/Select.svelte';
 	import type { Invitation } from 'collaboration';
 	import { browserContext } from '../../../utils/development-tooling/browserContext';
 	import { invitationLink } from './browserProjects';
+	import HubInviteDialogCreateInvitationFooter from '../../planning-collaboration/HubInviteDialogCreateInvitationFooter.svelte';
+	import HubInviteDialogEmailField from '../../planning-collaboration/HubInviteDialogEmailField.svelte';
+	import HubInviteDialogRoleSelector from '../../planning-collaboration/HubInviteDialogRoleSelector.svelte';
 	let { projectId }: { projectId: string } = $props();
 	const { projects } = browserContext();
 	let email = $state('');
-	let role = $state('commenter');
+	/** Stable role IDs are persisted; the display copy below is never sent to the server. */
+	let role = $state<'writer' | 'commenter' | 'viewer'>('commenter');
+	let roleOpen = $state(false);
+	const roleOptions = [
+		{ value: 'writer', text: 'Write · read, comment and ask AI' },
+		{ value: 'commenter', text: 'Comment · read and leave comments' },
+		{ value: 'viewer', text: 'Read · browse only' }
+	];
+	const roleText = $derived(roleOptions.find((option) => option.value === role)?.text ?? '');
+	const roleRows = $derived(
+		roleOptions.map((option) => ({ ...option, selected: option.value === role }))
+	);
+	function roleFrom(value: string): 'writer' | 'commenter' | 'viewer' {
+		return value === 'viewer' ? 'viewer' : value === 'writer' ? 'writer' : 'commenter';
+	}
+	function chooseRole(value: string) {
+		role = roleFrom(value);
+		roleOpen = false;
+	}
 	let invitation = $state<Invitation | null>(null);
 	let error = $state('');
 	let copied = $state('');
@@ -24,7 +44,7 @@
 		try {
 			const input = {
 				email: email.trim(),
-				role: role === 'viewer' ? 'viewer' : role === 'writer' ? 'writer' : 'commenter'
+				role: roleFrom(role)
 			};
 			invitation = await projects.invite(
 				projectId,
@@ -55,16 +75,27 @@
 			void invite();
 		}}
 	>
-		<hx-label
-			>Email<hx-input type="email" bind:value={email} required autocomplete="off" /></hx-label
-		><hx-label
-			>Role<Select label="Role" bind:value={role}
-				><hx-option value="writer">Write · read, comment and ask AI</hx-option><hx-option
-					value="commenter">Comment · read and leave comments</hx-option
-				><hx-option value="viewer">Read · browse only</hx-option></Select
-			></hx-label
-		>
-		<hx-button class="primary" disabled={saving || !email.trim()}>Create invitation</hx-button>
+		<HubInviteDialogEmailField
+			label="Email"
+			marker="*"
+			required={true}
+			value={email}
+			onvalueinput={(value) => (email = value)}
+		/>
+		<HubInviteDialogRoleSelector
+			label="Role"
+			{roleText}
+			expanded={roleOpen}
+			listboxId="hub-invite-role-listbox"
+			rows={roleRows}
+			ontoggle={() => (roleOpen = !roleOpen)}
+			onselect={chooseRole}
+		/>
+		<HubInviteDialogCreateInvitationFooter
+			label="Create invitation"
+			type="submit"
+			disabled={saving || !email.trim()}
+		/>
 		{#if error}<hx-p class="error" role="alert">{error}</hx-p>{/if}
 	</hx-form>
 	{#if invitation}<hx-div class="hub-form invitation-result">
