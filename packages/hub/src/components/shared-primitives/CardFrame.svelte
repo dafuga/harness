@@ -7,16 +7,16 @@
 	};
 
 	// Page-keyed example props for the named variants. Each one renders the frame its page uses.
-	export const HubSettingsHomePage = {
-		appearance: 'settings' as const
-	};
-
-	export const HubAboutPage = {
-		appearance: 'about' as const
-	};
-
-	export const NewDeviceCodePage = {
-		appearance: 'new-device-code' as const
+	export const examples = {
+		HubSettingsHomePage: {
+			appearance: 'settings' as const
+		},
+		HubAboutPage: {
+			appearance: 'about' as const
+		},
+		NewDeviceCodePage: {
+			appearance: 'new-device-code' as const
+		}
 	};
 </script>
 
