@@ -6,6 +6,8 @@ export const buildGuide: Guide = {
 	summary: 'Save the approved design, plan from its pictures, and start a tracked build.',
 	steps: [
 		'Run harness plan page <name> to find its saved design and infer data needs, page sections and shared controls. The receipt records the pictures, planning calls and actual cost.',
+		'harness plan page <name> ends by flagging "Review the plan (<plan commit>)?" on the tracker item "Review plan: <name>" to Chief of Staff, with a table of every part, its crop as a picture and its reuse mark, shared and new parts first; the run\'s review.json names that ask. harness plan page <name> --shared-only posts it for a plan that has none or whose marks changed.',
+		'A build refuses a plan until that ask is answered Approve by Daniel, or "approved for Daniel (pilot rule)" by Chief of Staff on Reminders, WorkDialog or Tasks only, and refuses it again if a reviewed plan file, its marks or the saved design changed since.',
 		'Run harness design page <name> first. Approved designs are saved by exact name and revision; the plan command requires this manifest.',
 		'Run a dry run in a Git checkout to resolve a component, page or feature at HEAD. Choose a registered ID if the name is ambiguous.',
 		'A live request records the inventory at build/<item>:build.json. When a run ends, passed or failed, the build pushes that branch to origin itself, never forced: a refused push is reported with the command to make it and changes no outcome, harness build continue pushes an unpublished receipt again, and a MOCK worker rehearsal pushes only to a repository on this computer. Fetch that branch to read the same receipt from another checkout. Use the full tracker ID returned by the command.',
