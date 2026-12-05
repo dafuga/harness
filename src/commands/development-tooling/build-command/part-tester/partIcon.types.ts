@@ -16,6 +16,8 @@ export interface IconLook {
 	mark?: string;
 	/** The colour most of its line is drawn in, as seen on white: a stroke's, else a fill's. */
 	colour?: string;
+	/** Every other colour its shapes draw, as seen on white: a mark of several colours. */
+	others?: string[];
 	/** The box its svg is laid out in, in pixels. */
 	size?: { width: number; height: number };
 }

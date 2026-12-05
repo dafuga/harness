@@ -1,0 +1,11 @@
+<script lang="ts">
+	// As the real Hub's root layout: the part tester renders a part in the sheets imported here.
+	import '$desktop/lib/styles/workspace.css';
+	import '$desktop/lib/styles/design.css';
+	import '../lib/styles/hub.css';
+	import '../lib/styles/hub-list.css';
+
+	let { children } = $props();
+</script>
+
+{@render children()}
