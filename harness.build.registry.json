@@ -16,6 +16,48 @@
 			"at": "2026-12-04T19:14:58.576Z"
 		},
 		{
+			"component": "BrokerStatusBadge",
+			"target": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte"
+			],
+			"owner": "VaultRequestsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "11d48834cfb34362dca25c44097e9b423ce8f6aa",
+			"at": "2026-12-05T08:28:09.728Z"
+		},
+		{
+			"component": "BrokerStatusList",
+			"target": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/BrokerStatusList.svelte"
+			],
+			"owner": "VaultRequestsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "30a230bbf0a7a3a86f1647f10664ca6fbf707fb4",
+			"at": "2026-12-05T08:29:04.483Z",
+			"aliases": [
+				"BrokerList"
+			]
+		},
+		{
+			"component": "BrokerStatusRow",
+			"target": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte"
+			],
+			"owner": "VaultRequestsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "74a78367503b08a4c1cbe04af48a7fb86d108c6c",
+			"at": "2026-12-05T08:28:29.889Z",
+			"aliases": [
+				"BrokerRow"
+			]
+		},
+		{
 			"component": "CardFrame",
 			"target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
 			"files": [
