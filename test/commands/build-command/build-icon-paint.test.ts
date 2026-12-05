@@ -137,6 +137,18 @@ describe('the theme token of an icon colour and of a tile', () => {
 		});
 		expect(iconsOf('Step row', { parts: [step] } as never)[0].colour).toBe('rgb(30,120,76)');
 	});
+
+	// va7nyj: the artboard draws --hx-color-error in its dark value; the light theme gives it another.
+	test('a colour the design draws with an app token is judged on that token in the light theme', () => {
+		const light = { ...theme, '--hx-color-primary': 'rgb(173,67,75)' };
+		const design = { '--hx-color-primary': seen.gold };
+		const tokened = withColourTokens(rows, light, design);
+		expect(named('Menu link row', tokened).colours).toContainEqual({
+			...{ use: 'icon', colour: seen.gold },
+			...{ token: '--hx-color-primary', replacement: 'rgb(173,67,75)' }
+		});
+		expect(missingTokenBlock(tokened, page) ?? '').not.toContain('#755200');
+	});
 });
 
 describe('what a worker is told of an icon', () => {
