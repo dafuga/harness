@@ -1,0 +1,1197 @@
+{
+	"schemaVersion": 1,
+	"revision": "e055b1d34c55065488f5170808e40d5336f474c5",
+	"bugClass": {
+		"id": "duplicate-check-after-effects",
+		"title": "Side effects occur before duplicate-state checks",
+		"cause": "An ordinary delivery workflow performs expensive or durable side effects before consulting persisted duplicate-event or existing-thread state, so repeated deliveries can repeat work or recording.",
+		"criteria": "Classify a workflow when it independently exhibits either ordering: it generates or records output before checking durable duplicate-event state, or it generates or records output before checking whether an existing thread should be reused. Look for an incoming event handler, then compare the order of its effectful operations with the persisted-state lookup or guard.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Promise.all(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "await",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "insert(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "upsert(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "generate(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "createThread(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "findExisting",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "duplicate",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "idempotencyKey",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "createThread",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "generate",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "insert",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "upsert",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "find",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "get",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"event",
+			"delivery",
+			"thread",
+			"duplicate",
+			"idempotency",
+			"workflow",
+			"repository",
+			"record"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 2
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -1
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10587,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "47f9c7354995c993facb",
+			"path": "src/services/agents-providers/QaThreadService.ts",
+			"line": 30,
+			"lastLine": 38,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "confirmed",
+			"impact": 3,
+			"evidence": "In `QaThreadService.ts` lines 25–30, `writeSteps` and `record` run before the second durable reservation check at lines 31–32; a concurrent duplicate can therefore perform those effects before `reserve` reports `duplicate`. The earlier `hasThreadOrReservation` check at lines 22–23 limits this to a race after that check."
+		},
+		{
+			"id": "7b9ef3f95bd1f8902633",
+			"path": "src/services/agents-providers/module-task-service/reviewModuleTask.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`reviewModuleTask.ts` lines 19–22 reads persisted tasks and checks `recordedReview` before the excerpt ends. Although the comment mentions duplicate reviews, the visible code does not establish whether later effects occur before or after that check."
+		},
+		{
+			"id": "44d9cfe2e886a2a3a058",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerDuplicateAdd.ts",
+			"line": 8,
+			"lastLine": 12,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "`reportDuplicateAdd` awaits a response, handles only status 409, and parses the duplicate matches (lines 13–19). The excerpt ends before any persistence or other side effects, so their order relative to duplicate-state checks cannot be established."
+		},
+		{
+			"id": "13013594204135a01071",
+			"path": "src/services/projects-sessions/tracker-web-push-service/deliverNeedsYou.ts",
+			"line": 17,
+			"lastLine": 20,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 5–20 send to all subscriptions with `Promise.all` before reporting delivery results, but the excerpt does not show whether duplicate-event state or existing-thread reuse is checked earlier in the calling workflow. The send may repeat if the caller retries, but that trigger and missing guard are not established here."
+		},
+		{
+			"id": "7a3f90d3157d00ea6f8a",
+			"path": "src/services/projects-sessions/tracker-local-api-service/trackerLocalItemMutation.ts",
+			"line": 144,
+			"lastLine": 144,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 132–144 establish parsing and mutation-context setup, including a `duplicate`-related match, but show no incoming delivery workflow or ordering between an effectful operation and a persisted duplicate/thread lookup."
+		},
+		{
+			"id": "ee720318a4d24bf90cbb",
+			"path": "src/repositories/agents-providers/QaLedgerRepository.ts",
+			"line": 14,
+			"lastLine": 21,
+			"score": 15,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 14–21 show the repository checks persisted ledger entries through `hasThreadOrReservation` before `reserve` appends a reservation. The documented workflow reserves before posting, so this site has a duplicate-state guard before its recording effect."
+		},
+		{
+			"id": "fe67f1a0dbc3b7656e68",
+			"path": "packages/reports/src/repositories/reports-media/report-repository/reportIngest.ts",
+			"line": 21,
+			"lastLine": 28,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "upsert(",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "upsert",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 21–28 show an in-memory report update: `upsert` replaces an item with the same ID, and `reportIngest` updates the requested report fields. This excerpt does not show an incoming delivery workflow or effects performed before a persisted duplicate-event or existing-thread lookup."
+		},
+		{
+			"id": "ee18cc4d8e91314544c3",
+			"path": "src/services/verification-evidence/task-completion-service/codeAudit.ts",
+			"line": 23,
+			"lastLine": 29,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 11–29 load a verification record before dynamically importing services and running checks. This is a verification CLI path with no visible incoming event delivery, output recording, or thread lookup."
+		},
+		{
+			"id": "c099f610642740c89bcb",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/snapshotCaptureContext.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`snapshotCaptureContext.ts` lines 9–16 returns early when there are no video slots, then reads git refs in parallel. No output generation or recording precedes a duplicate-event or existing-thread lookup in this excerpt."
+		},
+		{
+			"id": "2940942cdf5fd7621a63",
+			"path": "src/services/git-source-history/CatalogWriteService.ts",
+			"line": 28,
+			"lastLine": 33,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "insert(",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "insert",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "get",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 16–33 replace a derived SQLite catalog inside a transaction by deleting and reinserting index rows. The excerpt shows catalog rebuilding, not an incoming delivery workflow or effects ordered before duplicate-event or existing-thread state checks."
+		},
+		{
+			"id": "0c9974ae0280c3e5c1ba",
+			"path": "src/services/module-system/ModuleResourceService.ts",
+			"line": 107,
+			"lastLine": 112,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "generate(",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "generate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 95–112 assemble and generate module resource files in response to a module request. This is scaffolding, with no visible event-delivery path or persisted duplicate-event/existing-thread check."
+		},
+		{
+			"id": "74f9b6347dc3895e272f",
+			"path": "packages/reports/src/repositories/reports-media/report-repository/ReportRepository.ts",
+			"line": 40,
+			"lastLine": 44,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "get",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`ReportRepository.ts` lines 40–44 show `get` validating a report directory and `list` reading existing manifests. This excerpt does not show an incoming delivery workflow, output generation, or a duplicate/thread-state check."
+		},
+		{
+			"id": "e1ed792be216080ee817",
+			"path": "src/workflows/projects-sessions/generate-code/groupedFiles.ts",
+			"line": 56,
+			"lastLine": 64,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "find",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`groupedFiles.ts` lines 48–63 checks existing module names before failing on a duplicate; it does not show an incoming event workflow or effects performed before persisted duplicate state is checked."
+		},
+		{
+			"id": "5ea3729a9382f7490a41",
+			"path": "packages/desktop/src/services/agents-providers/provider-discovery-service/ProviderDiscoveryService.ts",
+			"line": 12,
+			"lastLine": 17,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`ProviderDiscoveryService.ts` lines 9–22 discovers and selects available providers and validates models. No incoming delivery workflow, output recording, or duplicate/thread-state lookup is visible."
+		},
+		{
+			"id": "5d7f24be7086948ddfb8",
+			"path": "packages/desktop/src/services/projects-sessions/project-session-service/planning-facade-adapter/planningReads.ts",
+			"line": 14,
+			"lastLine": 17,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`planningReads.ts` lines 9–17 reads and maps planning snapshots; lines 20–26 reads a plan and verifies the requested thread belongs to the entity. The excerpt shows no delivery side effect before duplicate or thread reuse checks."
+		},
+		{
+			"id": "bf5a04487f7ddac52f8b",
+			"path": "src/services/agents-providers/XDigestSendService.ts",
+			"line": 33,
+			"lastLine": 39,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`XDigestSendService.ts` lines 28–48 sends each message, then saves progress; its visible guards and state save concern retry behavior after send results. The excerpt does not show an incoming event workflow with a prior output effect followed by a duplicate-event or existing-thread lookup."
+		},
+		{
+			"id": "f6d65240304403026e91",
+			"path": "src/services/execution-runtimes/JobBackfillService.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 12,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`JobBackfillService.import` calls `history.import(record)` and increments imported or duplicate counts based on its return value (lines 17–19). This is an import workflow with duplicate handling at the persistence boundary; the excerpt shows no output generation or thread creation before a duplicate-state check."
+		},
+		{
+			"id": "4ec614836048a36e0a8b",
+			"path": "packages/reports/src/services/accounts-access/preview-server-service/previewOwner.ts",
+			"line": 33,
+			"lastLine": 36,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The preview-owner code checks protocol, URL, and identity, then returns the existing URL or waits while startup is in progress (lines 21–34). It explicitly prevents launching a duplicate; no delivery side effect before a persisted event or thread lookup is visible."
+		},
+		{
+			"id": "fb7055f29fb9edfb23da",
+			"path": "packages/reports/src/services/reports-media/AudioUploadService.ts",
+			"line": 56,
+			"lastLine": 59,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`uploadComparison` reads and validates both files before entering `mutateActive`, then writes assets and updates the report manifest inside the mutation (lines 52–59). This is a user-initiated upload flow; the excerpt shows no incoming delivery, duplicate-event lookup, or existing-thread reuse condition."
+		},
+		{
+			"id": "a30a87f6bad538485f75",
+			"path": "src/cli/program/AnalyticsService.ts",
+			"line": 21,
+			"lastLine": 29,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The import operation calls `importAnalytics` and reports that duplicates are ignored (lines 11–18). The remaining path syncs analytics and opens a repository for reads (lines 20–29). No generated output or thread creation before a persisted duplicate or existing-thread check is established."
+		},
+		{
+			"id": "12b757f74f7cc643cea2",
+			"path": "src/repositories/execution-runtimes/job-history/jobValidation.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`jobKey` forms a stable key from source, id, and attempt, explicitly described as preventing duplicate imports and retries (lines 29–31). The excerpt shows identity construction, not a workflow that performs side effects before consulting persisted duplicate or thread state."
+		},
+		{
+			"id": "0f49d5a32cf0344301c1",
+			"path": "src/repositories/projects-sessions/TrackerAdapterSourceRepository.ts",
+			"line": 119,
+			"lastLine": 119,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`TrackerAdapterSourceRepository.add` saves or revives a source through an upsert whose conflict update is limited to removed rows (lines 119–127). This is configuration persistence with a database conflict guard; no delivery output or thread side effect before a duplicate-state lookup is visible."
+		},
+		{
+			"id": "228274b7004296e3fa31",
+			"path": "src/repositories/verification-evidence/RegressionProofRepository.ts",
+			"line": 46,
+			"lastLine": 54,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`RegressionProofRepository` compares commit trees, derives origins, and loads regression history in parallel (lines 36–54). `save` begins by canonicalizing the record (line 54 onward); the excerpt does not show an incoming delivery workflow or side effects before duplicate-event or thread-reuse checks."
+		},
+		{
+			"id": "fa1a9651c9bee24b24a7",
+			"path": "src/services/agents-providers/agent-activity-service/AgentActivityService.ts",
+			"line": 140,
+			"lastLine": 142,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "In `AgentActivityService.ts` lines 128–142, `findAgent` reads the registry and returns or fails before `forget` runs. `forget` then loads all registrations, filters stale entries, and removes them in parallel. This is cleanup after lookup, not an incoming delivery workflow that performs output or recording before a duplicate or thread-reuse check."
+		},
+		{
+			"id": "4e9504ff72be65924a92",
+			"path": "src/services/agents-providers/completion-hooks/lcovCoverage.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "In `lcovCoverage.ts` lines 6–18, each LCOV record is parsed and filtered against allowed source paths; the code checks `coverage[path]` and throws on a duplicate before assigning the record. This is a duplicate-record validation path, not a delivery workflow with side effects before persisted duplicate or existing-thread state is checked."
+		},
+		{
+			"id": "8594055399edf42ec0fa",
+			"path": "src/services/agents-providers/module-task-service/acceptanceEvidence.ts",
+			"line": 62,
+			"lastLine": 65,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "get",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "In `acceptanceEvidence.ts` lines 50–65, the function rejects empty submissions, loads checkpoint and commit blobs in parallel, then compares them and throws if they differ. No output-generation or recording side effect occurs before a duplicate-event or thread-reuse lookup; this is evidence validation."
+		},
+		{
+			"id": "38b40c9d1ee0805aba56",
+			"path": "src/services/development-tooling/source-index-service/ComponentPropsResolver.ts",
+			"line": 90,
+			"lastLine": 98,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "find",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "In `ComponentPropsResolver.ts` lines 78–98, `named` reads source, searches type declarations, and resolves inherited or imported type members. These are source-analysis operations, with no incoming delivery, output recording, duplicate-event check, or existing-thread lookup."
+		},
+		{
+			"id": "f5c138237b160a4bf0c3",
+			"path": "src/services/execution-runtimes/resource-queue-service/resource-monitor-service/host-resources-adapter/hostMemory.ts",
+			"line": 39,
+			"lastLine": 45,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "In `hostMemory.ts` lines 27–45, the Darwin path runs two bounded system commands in parallel to read memory statistics, while Linux and Windows use system memory APIs. This resource sampling has no delivery workflow or duplicate/thread state."
+		},
+		{
+			"id": "59908f3a5d9102edb6ee",
+			"path": "src/services/execution-runtimes/scripted-deploy/DeployPlanning.ts",
+			"line": 73,
+			"lastLine": 73,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "In `DeployPlanning.ts` lines 61–73, `inventory` inspects configured deployment targets in parallel and validates each observation before returning them. This is planning-time inventory, with no output generation or recording before a duplicate-event or existing-thread lookup."
+		},
+		{
+			"id": "936d3f84235dfe128443",
+			"path": "src/services/explorer-ui/revision-detail-service/unitMetadata.ts",
+			"line": 90,
+			"lastLine": 97,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "get",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "In `unitMetadata.ts` lines 78–97, the code hydrates unit metadata and resolves helpers in batches of at most 64 paths, then enriches units. The visible batch limit applies to metadata analysis; no incoming delivery, generation/recording side effect, or persisted duplicate/thread check is shown."
+		},
+		{
+			"id": "6e9e2b11147eab24e383",
+			"path": "src/services/projects-sessions/project-activity-service/ProjectActivityService.ts",
+			"line": 65,
+			"lastLine": 66,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "In `ProjectActivityService.ts` lines 53–66, the code assembles project activity and samples shown worktrees and the agent roster in parallel. It performs no delivery side effect before a duplicate-event or thread-reuse lookup."
+		},
+		{
+			"id": "ce41d933a88927c5066b",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHubChiefMessages.ts",
+			"line": 32,
+			"lastLine": 40,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "get",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 20–40 show pending messages are selected and a missing channel is recorded before send; for available channels the code sends each message and delegates receipt handling to `sendOne`. The excerpt identifies same-ID retry safety and a retry-time guard, but no output generation before a durable duplicate-event or thread-reuse check."
+		},
+		{
+			"id": "fb135425f386b31f8e9c",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealthPanes.ts",
+			"line": 16,
+			"lastLine": 19,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "find",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 4–19 inspect a snapshot, use exact or prefix matching, and collect item IDs to protect possible owners from duplicate launches. This is a health-pane lookup path, with no delivery side effect preceding a persisted duplicate or existing-thread check."
+		},
+		{
+			"id": "27ac6da2d698c7da8597",
+			"path": "src/services/projects-sessions/TrackerNativeRuntimeService.ts",
+			"line": 117,
+			"lastLine": 123,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 105–123 run link processes and await their shutdown; this service lifecycle path shows no incoming delivery, output generation, or duplicate/thread-state ordering."
+		},
+		{
+			"id": "f0822743bf8419700c5c",
+			"path": "src/services/projects-sessions/TrackerSpokeSyncService.ts",
+			"line": 125,
+			"lastLine": 129,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 113–129 apply pull operations, then write the cursor; the excerpt explicitly says the journal deduplicates operations on retry if the cursor write fails. This is sync replay with a visible deduplication guard, not delivery output before duplicate/thread lookup."
+		},
+		{
+			"id": "132b787640e16f234590",
+			"path": "src/services/verification-evidence/native-video-recorder-service/nativeCapture.ts",
+			"line": 58,
+			"lastLine": 62,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 46–62 close the recording context and prepare a page by awaiting setup, fonts, and image decoding. The code is capture preparation, with no delivery workflow or persisted duplicate/thread check."
+		},
+		{
+			"id": "a6479c2a5fc44ecf3db7",
+			"path": "src/workflows/development-tooling/guide-units/guideUnits.types.ts",
+			"line": 74,
+			"lastLine": 74,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 62–74 define a contract-finding enum, including `uid-duplicate`; this is a type definition, not an incoming-event workflow or an effect before a persisted-state lookup."
+		},
+		{
+			"id": "4896c73ca716dfc84ac9",
+			"path": "src/workflows/development-tooling/loop-templates/loopTemplates.ts",
+			"line": 70,
+			"lastLine": 71,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 64–70 read project template JSON files concurrently with Promise.all; this is a file-reading operation, not an incoming delivery workflow that generates or records output before checking persisted duplicate or thread state."
+		},
+		{
+			"id": "3972dad6282b0889abf8",
+			"path": "src/workflows/reports-media/analyticsRecord.ts",
+			"line": 13,
+			"lastLine": 19,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "find",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 13–19 derive project identity by reading Git worktree metadata and selecting a worktree line; the excerpt shows no delivery side effect or duplicate/thread-state check ordering."
+		},
+		{
+			"id": "b52dce7dbfa3f08ba35e",
+			"path": "test/repositories/analytics.test.ts",
+			"line": 6,
+			"lastLine": 11,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 6–18 are a test asserting that six concurrent repository writes with the same event identity yield one stored event. This tests duplicate handling rather than exposing a workflow that performs effects before checking duplicate state."
+		},
+		{
+			"id": "1db65cabce0c8d739f22",
+			"path": "test/services/agents-providers/qa-thread.test.ts",
+			"line": 104,
+			"lastLine": 111,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "duplicate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 104–111 are a test showing that a repeated event ID and a relabel event are skipped as duplicates and that only one post and record occur. It provides evidence of deduplication behavior, not an implementation ordering defect."
+		},
+		{
+			"id": "06319bc6cfe9277bc6fe",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-bridge/GameImageService.ts",
+			"line": 60,
+			"lastLine": 62,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "generate(",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "generate",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 48–62 build a gameplay image prompt, call the image adapter, and save the result for a checkpoint. This is an image-generation request path; the excerpt shows no incoming delivery workflow or duplicate-event/thread lookup."
+		},
+		{
+			"id": "05db2c1cc1a3eda4aa20",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/installBundledTracker.ts",
+			"line": 48,
+			"lastLine": 51,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 48–51 inspect link states concurrently before applying symlink changes; this is a tracker installation workflow with no incoming delivery, output generation, or duplicate-event/existing-thread lookup."
+		},
+		{
+			"id": "ddc20b7c633b34f7f4d8",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/stageTrackerRelease.ts",
+			"line": 33,
+			"lastLine": 41,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 33–41 compute file checksums and reuse an existing content-addressed release when its checksum manifest matches. This is release staging, not an event-delivery workflow that performs output effects before duplicate or thread-state checks."
+		},
+		{
+			"id": "3afef98338877374ff31",
+			"path": "packages/desktop/src/services/projects-sessions/project-session-service/catalog-service/CatalogService.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 15–27 load catalog data concurrently from source and planning adapters, then derive catalog results. The excerpt shows no event delivery, effectful generation/recording, or persisted duplicate/thread-state check."
+		},
+		{
+			"id": "ba4c5b2aaf9145e2a724",
+			"path": "packages/desktop/src/services/projects-sessions/project-session-service/git-source-adapter/GitSourceAdapter.ts",
+			"line": 113,
+			"lastLine": 121,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "Promise.all(",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 101–121 read Git file lists, source text, documentation, and file sizes. The Promise.all at lines 113–118 gathers size reads; this is a read-only source inspection path with no delivery side effect preceding a duplicate or thread lookup."
+		},
+		{
+			"id": "beb56a7e5d28b2008983",
+			"path": "packages/hub/src/routes/api/sync/syncObjects.ts",
+			"line": 59,
+			"lastLine": 60,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "await",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "upsert(",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "upsert",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 47–60 show a sync write path guarded by `commit` and a stale-revision check; for large objects, the R2 write precedes `upsert`, but a lost race deletes the new object. The visible mechanism is revision concurrency control and cleanup, not duplicate delivery or thread reuse."
+		},
+		{
+			"id": "ffc731ba776c17ccec9b",
+			"path": "src/adapters/development-tooling/SqliteAdapter.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "insert",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 32–44 show generic SQLite adapter methods; `create` delegates to `insert`, and find methods are available. No incoming event handler or ordering between effectful delivery work and a duplicate/thread-state lookup is visible."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/duplicate-check-after-effects.json",
+	"fullReportSha256": "e782b3e71e4bc68b4215eb52db311461f85eb29fcaffdb453384521631a85180",
+	"unreviewedCandidates": 17788
+}
