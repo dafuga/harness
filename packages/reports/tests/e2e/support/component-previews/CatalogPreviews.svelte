@@ -2,21 +2,18 @@
 	import { setContext, onDestroy, untrack } from 'svelte';
 	import { Controls, SvelteFlow, type Edge, type Node } from '@xyflow/svelte';
 	import { key } from '../../../../../hub/src/utils/browserContext';
-	import {
-		nativeAccountContext,
-		remoteContext
-	} from '../../../../../desktop/src/models/development-tooling/Environment.types';
-	import type {
-		EnvironmentHost,
-		NativeAccountContext
-	} from '../../../../../desktop/src/models/development-tooling/Environment.types';
+	import type { HostedBrowser } from '../../../../../hub/src/utils/development-tooling/browserContext';
+	import { provideHubHomeSource } from '../../../../../hub/src/components/projects-sessions/hubHomeSource.svelte';
+	import { provideHomeCosChat } from '../../../../src/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
+	import { remoteContext } from '../../../../../desktop/src/models/development-tooling/Environment.types';
+	import NativeHomeShell from '../../../../../desktop/src/components/projects-sessions/NativeHomeShell.svelte';
 	import { exampleDocument } from '../../../../../game/src/index';
 	import ChoiceRow from '../../../../../desktop/src/components/shared-primitives/ChoiceRow.svelte';
 	import HtmlButton from '../../../../src/components/shared-primitives/atoms/HtmlButton.svelte';
 	import HtmlUl from '../../../../src/components/shared-primitives/atoms/HtmlUl.svelte';
 	import { previewUnits, previewComponent } from './units';
 	import { previewFixture } from './fixtures.svelte';
-	import { previewTracker } from './remote.svelte';
+	import { provideDesktopPreviewEnvironment } from './routeDesktop.svelte';
 	import { routePreview } from './visualUnits';
 	import PresentationPreviews from './PresentationPreviews.svelte';
 	import ExplorerIndexPreview from './ExplorerIndexPreview.svelte';
@@ -84,25 +81,17 @@
 	);
 	let flowEdges = $state.raw<Edge[]>([]);
 	setContext(key, fixture.hub);
+	if (
+		id === 'hub.page.root' ||
+		id === 'hub.component.projects-sessions-hub-home' ||
+		id === 'hub.component.projects-sessions-hub-agent-dock'
+	) {
+		const browser = fixture.hub as unknown as HostedBrowser;
+		const home = provideHubHomeSource(browser, () => browser.session.actor?.id);
+		provideHomeCosChat(home.refresh);
+	}
 	setContext(remoteContext, fixture.remote);
-	if (id === 'desktop.page.tracker')
-		setContext<NativeAccountContext>(nativeAccountContext, {
-			environment: { kind: 'capacitor', bridge: undefined, local: false, tracker: previewTracker },
-			signedIn: true,
-			signOut: () => {}
-		});
-	// These pages use the signed-in environment their layout supplies.
-	if (['desktop.page.designs', 'desktop.page.root'].includes(id))
-		setContext<NativeAccountContext>(nativeAccountContext, {
-			environment: {
-				kind: 'electron',
-				bridge: (window as Window & EnvironmentHost).harness,
-				local: true
-			},
-			signedIn: true,
-			accountName: 'Ada Morgan',
-			signOut: () => {}
-		});
+	const nativeEnvironment = provideDesktopPreviewEnvironment(id);
 	onDestroy(fixture.cleanup);
 </script>
 
@@ -144,6 +133,15 @@
 				{/snippet}
 				{#if Root}
 					<Root><Component {...fixture.props} children={layoutChild} /></Root>
+				{:else if id === 'desktop.page.root' && nativeEnvironment}
+					<NativeHomeShell environment={nativeEnvironment}
+						><Component {...fixture.props} /></NativeHomeShell
+					>
+				{:else if id === 'desktop.component.projects-sessions-native-home-shell'}
+					<Component {...fixture.props} children={layoutChild} />
+				{:else if id === 'desktop.component.game-authoring-game-workspace-chips' && variant === 'demo'}
+					<Component {...fixture.props} />
+					<p class="muted">Demo: an in-memory example. Nothing here is saved.</p>
 				{:else if id === 'reports.component.harness-entity-history-row'}
 					<div class="ex-scroll">
 						<table class="ex-table ex-history" aria-label="History row preview">

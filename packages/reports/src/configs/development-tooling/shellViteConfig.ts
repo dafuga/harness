@@ -4,6 +4,10 @@ import { defineConfig, type Plugin, type UserConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import {
+	currentShellRevision,
+	shellFixtureRevisionFile
+} from '../../../tests/e2e/support/shellFixtureRevision';
 // One page of the shell fixture as one script and one stylesheet: the shell alone over a made-up
 // history, with no server, no index and no build of the application behind it. The run that
 // builds it names the page and a directory of its own.
@@ -23,13 +27,14 @@ const contextStyles: Plugin = {
 	}
 };
 export default defineConfig(async (): Promise<UserConfig> => {
+	const revisionStamp = fixtureRevision();
 	const data = page === 'catalog' ? await loadCatalogData() : '';
 	return {
 		define: {
 			'process.env.NODE_ENV': JSON.stringify('production'),
 			...(data ? { __COMPONENT_PREVIEW_DATA__: data } : {})
 		},
-		plugins: [page === 'catalog' && contextStyles, fixtureMedia(data), svelte()],
+		plugins: [page === 'catalog' && contextStyles, fixtureMedia(data), revisionStamp, svelte()],
 		resolve: ['components', 'catalog', 'outgoing'].includes(page)
 			? {
 					alias: {
@@ -84,6 +89,19 @@ async function loadCatalogData(): Promise<string> {
 		maxBuffer: 16 * 1024 * 1024
 	});
 	return stdout;
+}
+
+function fixtureRevision(): Plugin | false {
+	if (process.env.SHELL_FIXTURE_OUT) return false;
+	const revision = currentShellRevision();
+	if (!revision) return false;
+	return {
+		name: 'shell-fixture-revision',
+		generateBundle() {
+			if (currentShellRevision() === revision)
+				this.emitFile({ type: 'asset', fileName: shellFixtureRevisionFile, source: revision });
+		}
+	};
 }
 
 /** Publish the original sealed bytes with the bundle, for its media router and admission check. */

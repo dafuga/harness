@@ -10,9 +10,10 @@ import type {
 } from '../../../../src/lib/projects-sessions/hub-home/hubHome.types';
 import { previewAnswerOptions } from './shared';
 
-const prefix = 'hub.component.projects-sessions-hub-';
 export function isHubHomePreview(id: string) {
-	return id.startsWith(prefix + 'home') || id === prefix + 'quota-subscription';
+	return /^(hub\.component\.projects-sessions-hub-(home|quota-subscription$)|reports\.component\.projects-sessions-hub-home-hub-)/.test(
+		id
+	);
 }
 
 const catalogAsk = {

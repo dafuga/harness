@@ -24,6 +24,7 @@ export async function assertCatalogBeforeCapture({
 		);
 	await assertAudioIconState(component, unit.id);
 	await assertAccountAndLayoutPreviews(component, unit.id);
+	await assertReminderActions(component, unit.id);
 	await assertRequiredShellState(component, unit.id, variant);
 	await assertCatalogNames(component, unit.id, variant);
 	await assertCatalogState(component, unit.id, variant, viewport.id);
@@ -40,6 +41,16 @@ export async function assertCatalogBeforeCapture({
 		await assertPermissionPanelStyles(component);
 	if (unit.id === 'desktop.component.project-agent')
 		await assertAgentPreview(page, component, variant);
+}
+
+async function assertReminderActions(component: Locator, id: string) {
+	if (id !== 'desktop.component.development-tooling-tracker-inbox-tracker-inbox-reminder') return;
+	await expect(
+		component.getByRole('button', { name: 'Done: Renew the sample sign-in' })
+	).toBeVisible();
+	await expect(
+		component.getByRole('button', { name: 'Snooze: Renew the sample sign-in' })
+	).toBeVisible();
 }
 
 async function assertAgentPreview(page: Page, component: Locator, variant: string) {
