@@ -1,0 +1,39 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Progress bar",
+      "image": "main-5.png",
+      "elementIds": [
+        "e86"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "The filled track is complete, but the crop also shows the text count \"5 of 12 done\" beside it, which the description marks as extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "7495d6ab19257ec0740d63850949a01cfbf0fd45acace513a79dad1032c2220f",
+      "priorFailures": [
+        "extra: The filled track is complete, but the crop also shows the text count \"5 of 12 done\" beside it, which the description marks as extra."
+      ],
+      "retries": []
+    },
+    {
+      "name": "List tile",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e79"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "List tile has the same picture as Card frame: each part must picture its own element.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4c25354a49cb9f0d102465d3d8e0bf0620b751c244732ea7edace42b5c4bda46",
+      "priorFailures": [
+        "unrelated: List tile has the same picture as Card frame: each part must picture its own element."
+      ],
+      "retries": []
+    }
+  ]
+}

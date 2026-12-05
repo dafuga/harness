@@ -1,0 +1,240 @@
+Contract rows, fixed by the build before you started (design element, kind, example value):
+- e49 text "Lists"
+- e62 text "Laptop overloaded"
+- e66 text "4 need you"
+- e70 text "3 reminders due"
+- e51 text "Work"
+- e51 link "Work"
+- e54 text "Personal"
+- e54 link "Personal"
+- e57 text "Both"
+- e57 link "Both"
+- e74 text "9 lists · 4 on Home · 55 items left"
+- e75 text "New list"
+- e75 link "New list"
+- e80 link "Open Groceries"
+- e82 text "Groceries"
+- e83 text "Sat 5 Dec"
+- e89 text "5 of 12 done"
+- e91 text "Personal"
+- e94 text "On Home"
+- e98 text "2 new from Family"
+- e100 link "Open Atlas release checklist"
+- e102 text "Atlas release checklist"
+- e103 text "Today 18:00"
+- e109 text "7 of 9 done"
+- e111 text "Work"
+- e114 text "On Home"
+- e117 text "Atlas ticked 2 today"
+- e119 link "Open Delta invoice checklist"
+- e121 text "Delta invoice checklist"
+- e122 text "Due now"
+- e128 text "3 of 4 done"
+- e130 text "Work"
+- e133 text "On Home"
+- e136 text "Changed today 09:12"
+- e138 link "Open Packing for the January visit"
+- e140 text "Packing for the January visit"
+- e141 text "Fri 8 Jan"
+- e147 text "3 of 18 done"
+- e149 text "Personal"
+- e152 text "On Home"
+- e155 text "Changed Sun 29 Nov"
+- e157 link "Open Home repairs"
+- e159 text "Home repairs"
+- e165 text "2 of 7 done"
+- e167 text "Personal"
+- e170 text "Chores added 1"
+- e172 link "Open Birch beta feedback"
+- e174 text "Birch beta feedback"
+- e180 text "2 of 14 done"
+- e182 text "Work"
+- e185 text "Birch added 3 this week"
+- e187 link "Open Gift ideas"
+- e189 text "Gift ideas"
+- e195 text "0 of 6 done"
+- e197 text "Personal"
+- e200 text "Changed Tue 24 Nov"
+- e202 link "Open Books to read"
+- e204 text "Books to read"
+- e210 text "4 of 11 done"
+- e212 text "Personal"
+- e215 text "Changed Wed 18 Nov"
+- e217 link "Open Cedar cleanup"
+- e219 text "Cedar cleanup"
+- e220 text "All done"
+- e226 text "All 9 done"
+- e228 text "Work"
+- e231 text "Finished Mon 30 Nov"
+- e5 text "Harness Hub"
+- e10 text "Home"
+- e14 text "Tasks"
+- e15 text "4"
+- e19 text "Reminders"
+- e20 text "3"
+- e24 text "Lists"
+- e28 text "Agents"
+- e32 text "Projects"
+- e36 text "Scheduled"
+- e40 text "Plans"
+- e46 text "Settings"
+
+Look, read from the approved design by script and judged by the shared tester:
+- text "Laptop overloaded" (e62): background var(--hx-color-warning-soft)
+- text "4 need you" (e66): background var(--hx-color-error-soft)
+- text "3 reminders due" (e70): background var(--hx-color-primary-soft)
+- text "Personal" (e91): background var(--hx-color-info-soft)
+- text "Today 18:00" (e103): background var(--hx-color-info-soft)
+- text "Due now" (e122): background var(--hx-color-primary-soft)
+- text "Personal" (e149): background var(--hx-color-info-soft)
+- text "Personal" (e167): background var(--hx-color-info-soft)
+- text "Personal" (e197): background var(--hx-color-info-soft)
+- text "Personal" (e212): background var(--hx-color-info-soft)
+- text "All done" (e220): background var(--hx-color-success-soft)
+- text "4" (e15): background var(--hx-color-error)
+- text "3" (e20): background var(--hx-color-primary-fill)
+- one box (e50) around the 3 rows from text "Work" (e51) to link "Both" (e57)
+- one box (e79) around the 7 rows from link "Open Groceries" (e80) to text "2 new from Family" (e98)
+- one box (e99) around the 7 rows from link "Open Atlas release checklist" (e100) to text "Atlas ticked 2 today" (e117)
+- one box (e118) around the 7 rows from link "Open Delta invoice checklist" (e119) to text "Changed today 09:12" (e136)
+- one box (e137) around the 7 rows from link "Open Packing for the January visit" (e138) to text "Changed Sun 29 Nov" (e155)
+- one box (e156) around the 5 rows from link "Open Home repairs" (e157) to text "Chores added 1" (e170)
+- one box (e171) around the 5 rows from link "Open Birch beta feedback" (e172) to text "Birch added 3 this week" (e185)
+- one box (e186) around the 5 rows from link "Open Gift ideas" (e187) to text "Changed Tue 24 Nov" (e200)
+- one box (e201) around the 5 rows from link "Open Books to read" (e202) to text "Changed Wed 18 Nov" (e215)
+- one box (e216) around the 6 rows from link "Open Cedar cleanup" (e217) to text "Finished Mon 30 Nov" (e231)
+- icon beside "Laptop overloaded" (e60): <svg viewBox="0 0 24 24"><path d="M4 5h16v11H4zM9 20h6M12 16v4"/></svg>; 16x16px; colour var(--hx-color-text) = #0d1a26
+- icon beside "3 reminders due" (e68): <svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg>; 16x16px; colour var(--hx-color-text) = #0d1a26
+- icon beside "Work Work" (e52): <svg viewBox="0 0 24 24"><path d="M4 8h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>; 14x14px; colour var(--hx-color-text-supporting) = #3b4650
+- icon beside "Personal Personal" (e55): <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0"/></svg>; 14x14px; colour var(--hx-color-text-supporting) = #3b4650
+- icon beside "New list New list" (e76): <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>; 14x14px; colour var(--hx-color-text) = #0d1a26
+- icon beside "Groceries Sat 5 Dec" (e84) and 8 more like it: <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>; 18x18px; colour var(--hx-color-text-muted) = #56606a
+- icon beside "Personal Personal" (e92) and 4 more like it: <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0"/></svg>; 12x12px; colour var(--hx-color-info-ink) = #1b5a99
+- icon beside "On Home On Home" (e95) and 3 more like it: <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>; 12x12px; colour var(--hx-color-text-muted) = #56606a
+- icon beside "Work Work" (e112) and 3 more like it: <svg viewBox="0 0 24 24"><path d="M4 8h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>; 12x12px; colour var(--hx-color-text-supporting) = #3b4650
+- icon beside "Home" (e8): <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>; 20x20px; colour var(--hx-color-text-supporting) = #3b4650
+- icon beside "Tasks 4" (e12): <svg viewBox="0 0 24 24"><path d="M5 5h3v14H5z M10.5 5h3v9h-3z M16 5h3v11h-3z"/></svg>; 20x20px; colour var(--hx-color-text-supporting) = #3b4650
+- icon beside "Reminders 3" (e17): <svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg>; 20x20px; colour var(--hx-color-text-supporting) = #3b4650
+- icon beside "Lists" (e22): <svg viewBox="0 0 24 24"><path d="M4 6l1.5 1.5L8 5M11.5 6.5H20M4 12l1.5 1.5L8 11M11.5 12.5H20M4 18l1.5 1.5L8 17M11.5 18.5H20"/></svg>; 20x20px; colour var(--hx-color-text) = #0d1a26
+- icon beside "Agents" (e26): <svg viewBox="0 0 24 24"><path d="M12 4v3M6 7h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 12v2M15 12v2"/></svg>; 20x20px; colour var(--hx-color-text-supporting) = #3b4650
+- icon beside "Projects" (e30): <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>; 20x20px; colour var(--hx-color-text-supporting) = #3b4650
+- icon beside "Scheduled" (e34): <svg viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 4v4M16 4v4"/></svg>; 20x20px; colour var(--hx-color-text-supporting) = #3b4650
+- icon beside "Plans" (e38): <svg viewBox="0 0 24 24"><path d="M7 4h8l4 4v12H7zM15 4v4h4M10 12h6M10 16h6"/></svg>; 20x20px; colour var(--hx-color-text-supporting) = #3b4650
+- icon beside "Settings" (e44): <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>; 20x20px; colour var(--hx-color-text-supporting) = #3b4650
+- 18px text: "Lists"
+- 15px text: "Groceries", "Atlas release checklist", "Delta invoice checklist", "Packing for the January visit", "Home repairs", "Birch beta feedback" and 4 more
+- 14px text: "New list", "Home", "Tasks", "Reminders", "Lists", "Agents" and 4 more
+- 13px text: "Work", "Personal", "Both", "9 lists · 4 on Home · 55 item..."
+- 12px text: "Laptop overloaded", "4 need you", "3 reminders due", "5 of 12 done", "2 new from Family", "7 of 9 done" and 15 more
+- 11px text: "Sat 5 Dec", "Personal", "On Home", "Today 18:00", "Work", "Due now" and 14 more
+- sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
+
+Style, read from the approved design by script and judged by the shared tester:
+- text "4" (e15): 20x20px, background rgb(173,67,75), radius pill, padding 0px 6px 0px 6px, text rgb(242,239,227) 11px bold
+- text "3" (e20): 20x20px, background rgb(243,195,59), radius pill, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px bold
+- text "All done" (e220): 59x19px, background rgb(218,247,237), radius pill, padding 2px 8px 2px 8px, text rgb(12,102,69) 11px bold
+- text "Due now" (e122): 62x19px, background rgb(252,242,212), radius pill, padding 2px 8px 2px 8px, text rgb(110,97,47) 11px bold
+- text "Fri 8 Jan" (e141): 61x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px bold
+- text "Sat 5 Dec" (e83): 66x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px bold
+- text "Personal" (e91): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
+- text "Personal" (e149): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
+- text "Personal" (e167): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
+- text "Personal" (e197): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
+- and 56 more elements, judged the same way
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+
+Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
+- text: var(--hx-color-text) = #0d1a26
+- background: var(--hx-color-warning-soft) = #fdf3e4
+- border: var(--hx-color-warning-line) = #fadeb3
+- background: var(--hx-color-error-soft) = #fdeaeb
+- border: var(--hx-color-error-line) = #deb4b7
+- background: var(--hx-color-primary-soft) = #fcf2d4
+- border: var(--hx-color-primary-line) = #beb8a1
+- text: var(--hx-color-text-supporting) = #3b4650
+- background: var(--hx-color-selected) = #ecedee
+- text: var(--hx-color-text-muted) = #56606a
+- border: var(--hx-color-border-strong) = #b2b8bf
+- background: var(--hx-color-surface-raised) = #e4e8ed
+- background: var(--hx-color-info-soft) = #e8f3ff
+- text: var(--hx-color-info-ink) = #1b5a99 (board #4875a4)
+- text: var(--hx-color-accent) = #6e612f
+- background: var(--hx-color-success-soft) = #daf7ed
+
+Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
+- text "Lists" (p1) at 16,17, 42x20px
+- text "1" (p2) at 281,12, 6x11px
+- text "4" (p3) at 325,12, 6x11px
+- text "3" (p4) at 369,12, 6x11px
+- text "Work" (p5) at 72,90, 32x15px
+- text "Personal" (p6) at 178,90, 54x15px
+- text "Both" (p7) at 298,90, 29x15px
+- text "9 lists · 4 on Home · 55 items left" (p8) at 16,154, 190x15px
+- text "New list" (p9) at 306,153, 53x16px
+- text "Home" (p10) at 32,799, 27x11px
+- text "Tasks" (p11) at 106,799, 28x11px
+- text "Reminders" (p13) at 169,799, 52x11px
+- text "Agents" (p15) at 253,799, 34x11px
+- text "More" (p16) at 333,799, 24x11px
+- button "Laptop overloaded1" (p17) at 250,6, 44x44px
+- button "4" (p3) at 294,6, 44x44px
+- button "3 reminders due3" (p19) at 338,6, 44x44px
+- button "Work" (p5) at 20,76, 115x44px
+- button "Personal" (p6) at 137,76, 116x44px
+- button "Both" (p7) at 255,76, 115x44px
+- button "New list" (p9) at 269,140, 105x44px
+- button "Open Groceries" (p24) at 17,201, 356x94px
+- button "Open Atlas release checklist" (p25) at 17,309, 356x94px
+- button "Open Delta invoice checklist" (p26) at 17,417, 356x94px
+- button "Open Packing for the January visit" (p27) at 17,525, 356x94px
+- button "Open Home repairs" (p28) at 17,633, 356x94px
+- button "Home" (p10) at 8,770, 75x48px
+- button "Tasks4" (p30) at 83,770, 75x48px
+- button "Reminders3" (p31) at 158,770, 74x48px
+- button "Agents" (p15) at 232,770, 75x48px
+- button "More" (p16) at 307,770, 75x48px
+It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
+- text "4 need you" (e66)
+- text "Sat 5 Dec" (e83)
+- text "5 of 12 done" (e89)
+- text "2 new from Family" (e98)
+- text "Today 18:00" (e103)
+- text "7 of 9 done" (e109)
+- text "Atlas ticked 2 today" (e117)
+- text "Due now" (e122)
+- text "3 of 4 done" (e128)
+- text "Changed today 09:12" (e136)
+- text "Fri 8 Jan" (e141)
+- text "3 of 18 done" (e147)
+- text "Changed Sun 29 Nov" (e155)
+- text "2 of 7 done" (e165)
+- text "Chores added 1" (e170)
+- link "Open Birch beta feedback" (e172)
+- text "Birch beta feedback" (e174)
+- text "2 of 14 done" (e180)
+- text "Birch added 3 this week" (e185)
+- link "Open Gift ideas" (e187)
+- text "Gift ideas" (e189)
+- text "0 of 6 done" (e195)
+- text "Changed Tue 24 Nov" (e200)
+- link "Open Books to read" (e202)
+- text "Books to read" (e204)
+- text "4 of 11 done" (e210)
+- text "Changed Wed 18 Nov" (e215)
+- link "Open Cedar cleanup" (e217)
+- text "Cedar cleanup" (e219)
+- text "All done" (e220)
+- text "All 9 done" (e226)
+- text "Finished Mon 30 Nov" (e231)
+- text "Harness Hub" (e5)
+- text "Projects" (e32)
+- text "Scheduled" (e36)
+- text "Plans" (e40)
+- text "Settings" (e46)
+These sections draw rows of it and were judged on them at the phone size before the page: compose each section there and never draw its rows again in the page:
+- Top bar: p1
+- Scope toggle: p7
+- Summary and new list bar: p8, p9
+- Lists grid: p25, p26, p27, p28
+At 390px wide nothing may be wider than the screen: the shared tester fails a section or page that scrolls sideways there.

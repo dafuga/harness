@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"New list button\",\"description\":\"Link styled as a button with a small icon and the text New list. Starts a new list.\",\"contains\":[\"a: New list\",\"svg\"],\"holdsWhole\":[\"a\"],\"enlarged\":3},{\"name\":\"Card frame\",\"description\":\"Bordered box around the content of a single list tile.\",\"contains\":[\"h3: Groceries\",\"span: Sat 5 Dec\",\"svg\",\"span: 5 of 12 done\",\"span: Personal\",\"span: On Home\",\"span: 2 new from Family\"],\"holdsWhole\":[\"li\"],\"enlarged\":2},{\"name\":\"List tile\",\"description\":\"Whole-card link to one list. Shows the list name as a heading, a due date label, a progress track and fill with its caption, a scope tag (Work or Personal), an On Home chip, and a changed-time line. The entire card opens the list. This is the repeated row of the Tile collection.\",\"contains\":[\"h3: Groceries\",\"span: Sat 5 Dec\",\"svg\",\"span: 5 of 12 done\",\"span: Personal\",\"span: On Home\",\"span: 2 new from Family\"],\"holdsWhole\":[\"li\"],\"enlarged\":2},{\"name\":\"Tile collection\",\"description\":\"Unordered list container that holds the list tiles in the lists area.\",\"contains\":[\"h3: Groceries\",\"span: Sat 5 Dec\",\"svg\",\"span: 5 of 12 done\",\"span: Personal\",\"span: On Home\",\"span: 2 new from Family\",\"h3: Atlas release checklist\",\"span: Today 18:00\",\"span: 7 of 9 done\",\"span: Work\",\"span: Atlas ticked 2 today\",\"h3: Delta invoice checklist\",\"span: Due now\"],\"holdsWhole\":[\"ul\"]},{\"name\":\"Progress track and fill\",\"description\":\"Thin meter made of a track and a fill that shows how many items of a list are done. The count caption (for example 5 of 12 done) is separate text and is not part of this component.\",\"contains\":[],\"holdsWhole\":[\"span\",\"i\"],\"enlarged\":2}]",
+    "images": [
+      "63605febb1ee4fd469b96b9b8ea964b9db99eef3291c1bf7e08f4e1f04bccfad",
+      "ad922930c78f31087d79a9439da28864e98b9ec795832f748d083389573dcc29",
+      "ad922930c78f31087d79a9439da28864e98b9ec795832f748d083389573dcc29",
+      "1ea2f58ef924d0630838b9776eb96732de7f5eab2da5f2e548a0f4575533cad7",
+      "20b784104ddd3505045d66b962a0ca146c7d4aac958cabd8760407a3b06fc3da"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0011446,
+    "minutes": 0.47537855249999994,
+    "usage": {
+      "input_tokens": 4046,
+      "output_tokens": 1480,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "New list button",
+        "problem": "none",
+        "reason": "The crop shows the full button outline with the plus icon and the text New list, with only a small margin around it."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows the complete bordered card around a single tile's content, with all four edges visible and nothing from neighbouring cards."
+      },
+      {
+        "name": "List tile",
+        "problem": "none",
+        "reason": "The crop shows one whole tile card with its heading, due date, progress track and caption, scope tag, On Home chip, and changed-time line, all inside the border."
+      },
+      {
+        "name": "Tile collection",
+        "problem": "none",
+        "reason": "The crop shows the full grid of nine list tiles in three rows, with all card edges visible and no tile cut off."
+      },
+      {
+        "name": "Progress track and fill",
+        "problem": "none",
+        "reason": "The crop shows the thin meter as a complete track with its green fill and rounded ends, with no count caption beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

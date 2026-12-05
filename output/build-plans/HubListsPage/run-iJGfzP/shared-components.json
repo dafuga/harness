@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "page": "HubListsPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubListsPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Top bar",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Scope toggle",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Summary and new list bar",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Lists grid",
+      "mark": "page-specific"
+    },
+    {
+      "part": "List card",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Progress bar",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Phone tab bar",
+      "component": "PhoneTabBar",
+      "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "c718a229af6eb659bcae35087878f5a3a560d500"
+    },
+    {
+      "part": "Segmented control",
+      "component": "SegmentedControl",
+      "target": "packages/hub/src/components/shared-primitives/SegmentedControl.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Alert chip",
+      "component": "AlertChip",
+      "target": "packages/hub/src/components/shared-primitives/AlertChip.svelte",
+      "owner": "HubListsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Section heading",
+      "component": "SectionHeading",
+      "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
+    },
+    {
+      "part": "New list button",
+      "component": "NewListButton",
+      "target": "packages/hub/src/components/shared-primitives/NewListButton.svelte",
+      "owner": "HubListsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Card frame",
+      "component": "CardFrame",
+      "target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
+      "owner": "vsg883",
+      "mark": "reuse-existing",
+      "branch": "share/vsg883-card-frame-label-value",
+      "commit": "dd2379dd2f26e137934b7da45595fd0a7f28938a"
+    },
+    {
+      "part": "List tile",
+      "component": "ListTile",
+      "target": "packages/hub/src/components/shared-primitives/ListTile.svelte",
+      "owner": "HubListsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Tile collection",
+      "component": "TileCollection",
+      "target": "packages/hub/src/components/shared-primitives/TileCollection.svelte",
+      "owner": "HubListsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Progress track and fill",
+      "component": "ProgressTrackAndFill",
+      "target": "packages/hub/src/components/shared-primitives/ProgressTrackAndFill.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    },
+    {
+      "part": "Scope tag",
+      "component": "ScopeTag",
+      "target": "packages/hub/src/components/shared-primitives/ScopeTag.svelte",
+      "owner": "HubListsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "On Home chip",
+      "component": "OnHomeChip",
+      "target": "packages/hub/src/components/shared-primitives/OnHomeChip.svelte",
+      "owner": "HubListsPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "Due date label",
+      "component": "DueDateLabel",
+      "target": "packages/hub/src/components/shared-primitives/DueDateLabel.svelte",
+      "owner": "this checkout",
+      "mark": "reuse-existing"
+    }
+  ]
+}

@@ -1,0 +1,1538 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubListsPage",
+    "designRevision": "b465618725422f5828e2f18d71eadddf819ce6b6",
+    "approvalItem": "rkvbena0rh",
+    "imageFolder": "output/build-plans/HubListsPage/run-iJGfzP",
+    "pictures": [
+      {
+        "name": "HubListsPage",
+        "file": "artboard-0.png",
+        "sha256": "9e714ade80f1ff89428432a83296cbd80007865cedb38e018997a8ff1276db63",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "8994a592065ab292a23eb441f5dcef791d57eb46e58130aa877586a3761e4fdf",
+        "width": 1440,
+        "height": 900,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Phone tab bar",
+        "file": "layout-1.png",
+        "sha256": "586dac95b624c2c5f3c6a743e76ccb9a0778dc51406dbf404ff7fb75fe9188ec",
+        "width": 390,
+        "height": 81,
+        "x": 0,
+        "y": 763
+      },
+      {
+        "name": "Top bar",
+        "file": "main-0.png",
+        "sha256": "e5c192a7c773484325fb6b87718c1e2835e7b23fe96351b6e8238d5f7fef6ba9",
+        "width": 1164,
+        "height": 53,
+        "x": 248,
+        "y": 5
+      },
+      {
+        "name": "Scope toggle",
+        "file": "main-1.png",
+        "sha256": "1d955f2ff67b7bed146861d875c948d97d5fa5107b8a94df10a9c8e0cf22ab37",
+        "width": 261,
+        "height": 53,
+        "x": 318,
+        "y": 5
+      },
+      {
+        "name": "Summary and new list bar",
+        "file": "main-2.png",
+        "sha256": "07b73d45d3863a3d636468824fd87e9c1900eff9b070f04cc1197a6138ce5c98",
+        "width": 1164,
+        "height": 52,
+        "x": 248,
+        "y": 84
+      },
+      {
+        "name": "Lists grid",
+        "file": "main-3.png",
+        "sha256": "a711872bbf8a1a5b35e859a38a1d035e9f70e2a82f4c190784c62dc604884047",
+        "width": 1164,
+        "height": 374,
+        "x": 248,
+        "y": 152
+      },
+      {
+        "name": "List card",
+        "file": "main-4.png",
+        "sha256": "4c25354a49cb9f0d102465d3d8e0bf0620b751c244732ea7edace42b5c4bda46",
+        "width": 386,
+        "height": 122,
+        "x": 248,
+        "y": 152
+      },
+      {
+        "name": "Progress bar",
+        "file": "main-5.png",
+        "sha256": "17be657ea347bb829067005ba5c484b8118e7d84bf43e654d00de5dbf6c1ad51",
+        "width": 272,
+        "height": 14,
+        "x": 265,
+        "y": 208
+      },
+      {
+        "name": "Segmented control",
+        "file": "shared-0.png",
+        "sha256": "1d955f2ff67b7bed146861d875c948d97d5fa5107b8a94df10a9c8e0cf22ab37",
+        "width": 261,
+        "height": 53,
+        "x": 318,
+        "y": 5
+      },
+      {
+        "name": "Alert chip",
+        "file": "shared-1.png",
+        "sha256": "ffe30690570cb3e1b373eccfa5435b4ef7cdb76f9d6e8316f516b0362eaa75d6",
+        "width": 170,
+        "height": 53,
+        "x": 971,
+        "y": 5
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-2.png",
+        "sha256": "52ec8849aaca2838be439e5187c4a829064fc5e80414f93df1fe757851f5ed5e",
+        "width": 51,
+        "height": 35,
+        "x": 248,
+        "y": 14
+      },
+      {
+        "name": "New list button",
+        "file": "shared-3.png",
+        "sha256": "522878407c16aeb0fc512d14b226a9afc8f85976a79b374e2ec2a2c98ae66939",
+        "width": 113,
+        "height": 52,
+        "x": 1299,
+        "y": 84
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-4.png",
+        "sha256": "4c25354a49cb9f0d102465d3d8e0bf0620b751c244732ea7edace42b5c4bda46",
+        "width": 386,
+        "height": 122,
+        "x": 248,
+        "y": 152
+      },
+      {
+        "name": "List tile",
+        "file": "shared-5.png",
+        "sha256": "283ed3a48d16bd7e15c8958e06c912c113106b3014637b886d3b3445fb3d261a",
+        "width": 352,
+        "height": 88,
+        "x": 265,
+        "y": 169
+      },
+      {
+        "name": "Tile collection",
+        "file": "shared-6.png",
+        "sha256": "a711872bbf8a1a5b35e859a38a1d035e9f70e2a82f4c190784c62dc604884047",
+        "width": 1164,
+        "height": 374,
+        "x": 248,
+        "y": 152
+      },
+      {
+        "name": "Progress track and fill",
+        "file": "shared-7.png",
+        "sha256": "17be657ea347bb829067005ba5c484b8118e7d84bf43e654d00de5dbf6c1ad51",
+        "width": 272,
+        "height": 14,
+        "x": 265,
+        "y": 208
+      },
+      {
+        "name": "Scope tag",
+        "file": "shared-8.png",
+        "sha256": "59a327ced24c36dc15746b345afada19cde36bd45dae05f1cba807f3f8e88c91",
+        "width": 83,
+        "height": 26,
+        "x": 265,
+        "y": 230
+      },
+      {
+        "name": "On Home chip",
+        "file": "shared-9.png",
+        "sha256": "59317e4afccd112a4c0e60a4db65c754b15789247cac107cce8fd854554ef80e",
+        "width": 92,
+        "height": 28,
+        "x": 347,
+        "y": 229
+      },
+      {
+        "name": "Due date label",
+        "file": "shared-10.png",
+        "sha256": "c4a3c94e02dc2e3ca46b2459a09081ab857f91559655fc7cbede32f16e755fc4",
+        "width": 101,
+        "height": 28,
+        "x": 516,
+        "y": 171
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0038479,
+          "minutes": 0.40785383891666666,
+          "usage": {
+            "input_tokens": 12839,
+            "output_tokens": 5128,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0030445,
+          "minutes": 0.34097833933333327,
+          "usage": {
+            "input_tokens": 10005,
+            "output_tokens": 4088,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0102716,
+          "minutes": 1.1260118548166667,
+          "usage": {
+            "input_tokens": 27931,
+            "output_tokens": 14957,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0037711,
+          "minutes": 0.4727258353166668,
+          "usage": {
+            "input_tokens": 6931,
+            "output_tokens": 6156,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007117,
+          "minutes": 0.19902196725000007,
+          "usage": {
+            "input_tokens": 2737,
+            "output_tokens": 876,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010509,
+          "minutes": 0.32033930898333346,
+          "usage": {
+            "input_tokens": 4744,
+            "output_tokens": 1153,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011446,
+          "minutes": 0.47537855249999994,
+          "usage": {
+            "input_tokens": 4046,
+            "output_tokens": 1480,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008476,
+          "minutes": 0.5061900197,
+          "usage": {
+            "input_tokens": 3541,
+            "output_tokens": 987,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0033714,
+          "minutes": 0.5076927487666665,
+          "usage": {
+            "input_tokens": 5659,
+            "output_tokens": 5611,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008611000000000001,
+          "minutes": 0.11642498248333334,
+          "usage": {
+            "input_tokens": 2701,
+            "output_tokens": 1182,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 4.472617448066667,
+      "costUsd": 0.028922399999999997,
+      "artboard": "designs/lists/ListsDesktop.html",
+      "artboardBlob": "482b61724b6ce8077ab1cf4a032f0d1226d75b50"
+    },
+    "main": [
+      {
+        "name": "HubListsPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Top bar",
+        "description": "Top bar row of the Lists page (e48). Contains the \"Lists\" page title (h1, e49) and the Alerts group (e58) with three alert links: \"Laptop overloaded\", \"4 need you\", and \"3 reminders due\". Ordinary page content, not a layout header.",
+        "usedBy": [
+          "HubListsPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Scope toggle",
+        "description": "Reusable segmented control (group \"Show work, personal or both\", e50) with three links: Work (with icon), Personal (with icon), and Both. Chooses which lists the page shows.",
+        "usedBy": [
+          "HubListsPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Summary and new list bar",
+        "description": "Row below the top bar (e73). Contains the summary line (e74, \"9 lists · 4 on Home · 55 items left\") and the \"New list\" button (e75, link with plus icon).",
+        "usedBy": [
+          "HubListsPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Lists grid",
+        "description": "Unordered list container (ul, e78) that holds six list cards in a single contiguous group: Groceries, Atlas release checklist, Delta invoice checklist, Packing for the January visit, Home repairs, Birch beta feedback, Gift ideas, Books to read, and Cedar cleanup. Note: the grid shows nine items in the primary design.",
+        "usedBy": [
+          "HubListsPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "List card",
+        "description": "Repeated card item (li) inside the Lists grid, one per list. Each card has a full-card \"Open [list name]\" link, a title heading (h3), a status line with a date or state label (for example \"Sat 5 Dec\", \"Today 18:00\", \"Due now\", \"All done\"), a progress bar with a count (for example \"5 of 12 done\"), and tag and status items (scope tag such as Personal or Work, On Home marker with icon, optional \"New items\" marker, and a note such as \"2 new from Family\" or \"Changed today 09:12\").",
+        "usedBy": [
+          "HubListsPage"
+        ],
+        "image": "main-4.png"
+      },
+      {
+        "name": "Progress bar",
+        "description": "Reusable progress control inside each List card. It is a labelled image-role group (for example \"5 of 12 done\") with a filled track and a text count beside it. Repeated once per list card.",
+        "usedBy": [
+          "HubListsPage"
+        ],
+        "image": "main-5.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Segmented control",
+        "description": "Group labelled 'Show work, personal or both' with three link options: Work and Personal each show a small icon beside the word, and Both shows the word only. Sets which lists are shown.",
+        "usedBy": [
+          "Scope toggle"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Alert chip",
+        "description": "Link-style chip in the Alerts group with an icon or a small dot beside a short message, such as Laptop overloaded, 4 need you, and 3 reminders due.",
+        "usedBy": [
+          "Top bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Section heading",
+        "description": "Heading element with the visible text Lists, shown at the top of the page in the top bar.",
+        "usedBy": [
+          "Top bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "New list button",
+        "description": "Link styled as a button with a small icon and the text New list. Starts a new list.",
+        "usedBy": [
+          "Summary and new list bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Bordered box around the content of a single list tile.",
+        "usedBy": [
+          "List card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "List tile",
+        "description": "Whole-card link to one list. Shows the list name as a heading, a due date label, a progress track and fill with its caption, a scope tag (Work or Personal), an On Home chip, and a changed-time line. The entire card opens the list. This is the repeated row of the Tile collection.",
+        "usedBy": [
+          "List card",
+          "Lists grid"
+        ],
+        "decision": "reuse",
+        "designMatch": "List card",
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Tile collection",
+        "description": "Unordered list container that holds the list tiles in the lists area.",
+        "usedBy": [
+          "Lists grid"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Progress track and fill",
+        "description": "Thin meter made of a track and a fill that shows how many items of a list are done. The count caption (for example 5 of 12 done) is separate text and is not part of this component.",
+        "usedBy": [
+          "Progress bar",
+          "List tile"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Scope tag",
+        "description": "Small tag with an icon and the word Work or Personal, showing which scope a list belongs to.",
+        "usedBy": [
+          "List tile"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "On Home chip",
+        "description": "Small chip with an icon and the words On Home, shown on a list tile when the list is on the Home page.",
+        "usedBy": [
+          "List tile"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      },
+      {
+        "name": "Due date label",
+        "description": "Short label with an icon after the text that shows a list's date or state, for example Sat 5 Dec, Today 18:00, Due now, Fri 8 Jan, or All done.",
+        "usedBy": [
+          "List tile"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-10.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Lists workspace store",
+        "description": "Reactive client store for the personal workspace that loads the signed-in account's lists, holds the persisted Work, Personal or Both scope choice, and exposes the filtered lists.",
+        "usedBy": [
+          "Lists header scope control",
+          "Lists grid",
+          "Lists summary line"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Lists API endpoint",
+        "description": "Server endpoint that returns the signed-in account's lists for the personal workspace and accepts new list creation.",
+        "usedBy": [
+          "Lists workspace store",
+          "Create-list action"
+        ],
+        "repoPath": "packages/hub/src/routes/api/hub-personal/+server.ts",
+        "status": "changes"
+      },
+      {
+        "name": "Create-list action",
+        "description": "Mutation action that submits a new list from the New list button and refreshes the lists store when it succeeds.",
+        "usedBy": [
+          "New list button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Hub Home alerts source",
+        "description": "Shares the Hub Home reading so the Alerts group and the On Home markers on each list card read one snapshot.",
+        "usedBy": [
+          "Alerts group",
+          "On Home markers on list cards"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Alert click routing",
+        "description": "Sends a clicked alert to its ask's session chat, or to the needs-you list when no single ask applies.",
+        "usedBy": [
+          "Alert chips in the header"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Alert wording helper",
+        "description": "Builds the short wording for each alert chip from the Hub Home notification data.",
+        "usedBy": [
+          "Alert chips in the header"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts",
+        "status": "exists"
+      },
+      {
+        "name": "List progress and summary helper",
+        "description": "Pure helper that computes per-list done fractions for progress bars and the page totals (list count, lists on Home, items left) from the filtered lists.",
+        "usedBy": [
+          "Lists summary line",
+          "List card progress bars"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "List date label helper",
+        "description": "Pure formatter that turns each list's due, finished, or changed timestamps into the short date and status line shown on its card.",
+        "usedBy": [
+          "List card status line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubListsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 900
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "artboard": "designs/lists/ListsDesktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 900
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "kind": "layout",
+        "name": "Phone tab bar",
+        "description": "Shared bottom navigation tab bar for phone screens.",
+        "usedBy": [
+          "HubListsPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "elementId": "e126",
+        "rect": {
+          "x": 0,
+          "y": 763,
+          "width": 390,
+          "height": 81
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "artboard": "designs/lists/ListsPhone.html",
+        "artboardIndex": 2,
+        "slot": null,
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubListsPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full page screenshot shows the sidebar, top bar, summary bar, and all nine list cards with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9e714ade80f1ff89428432a83296cbd80007865cedb38e018997a8ff1276db63",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "8994a592065ab292a23eb441f5dcef791d57eb46e58130aa877586a3761e4fdf"
+      },
+      {
+        "name": "Phone tab bar",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e126"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e126.",
+        "sha256": "586dac95b624c2c5f3c6a743e76ccb9a0778dc51406dbf404ff7fb75fe9188ec"
+      },
+      {
+        "name": "Top bar",
+        "image": "main-0.png",
+        "elementIds": [
+          "e49",
+          "e58"
+        ],
+        "separate": true,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the Lists heading and the three alert links (Laptop overloaded, 4 need you, 3 reminders due), with no neighbouring content and no clipping.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e5c192a7c773484325fb6b87718c1e2835e7b23fe96351b6e8238d5f7fef6ba9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Scope toggle",
+        "image": "main-1.png",
+        "elementIds": [
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full segmented control with Work, Personal and Both, with rounded borders visible on both ends and no clipping.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1d955f2ff67b7bed146861d875c948d97d5fa5107b8a94df10a9c8e0cf22ab37",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Summary and new list bar",
+        "image": "main-2.png",
+        "elementIds": [
+          "e73"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the summary line and the New list button with its plus icon and full border, with nothing extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "07b73d45d3863a3d636468824fd87e9c1900eff9b070f04cc1197a6138ce5c98",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Lists grid",
+        "image": "main-3.png",
+        "elementIds": [
+          "e78"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole grid of list cards in a 3-by-3 layout with all card edges visible and no extra parts beside the grid.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a711872bbf8a1a5b35e859a38a1d035e9f70e2a82f4c190784c62dc604884047",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "List card",
+        "image": "main-4.png",
+        "elementIds": [
+          "e79"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole card with its border on all sides, the Groceries heading, Sat 5 Dec date chip, chevron, progress bar, count, and the Personal, On Home, and 2 new from Family items.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4c25354a49cb9f0d102465d3d8e0bf0620b751c244732ea7edace42b5c4bda46",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Progress bar",
+        "image": "main-5.png",
+        "elementIds": [
+          "e87",
+          "e88"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Shows one complete track with its filled portion and rounded ends, with no count or caption beside it, which the description allows.",
+        "model": "claude-haiku-5-5",
+        "sha256": "17be657ea347bb829067005ba5c484b8118e7d84bf43e654d00de5dbf6c1ad51",
+        "priorFailures": [
+          "extra: The filled track is complete, but the crop also shows the text count \"5 of 12 done\" beside it, which the description marks as extra."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Segmented control",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full rounded group with Work (briefcase icon), Personal (person icon), and Both, with its border visible on every side.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1d955f2ff67b7bed146861d875c948d97d5fa5107b8a94df10a9c8e0cf22ab37",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Alert chip",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e59"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole pill-shaped chip with its border intact, the monitor icon, and the Laptop overloaded text.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ffe30690570cb3e1b373eccfa5435b4ef7cdb76f9d6e8316f516b0362eaa75d6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e49"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows only the h1 text \"Lists\" with no clipping and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "52ec8849aaca2838be439e5187c4a829064fc5e80414f93df1fe757851f5ed5e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "New list button",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e75"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full button outline with the plus icon and the text New list, with only a small margin around it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "522878407c16aeb0fc512d14b226a9afc8f85976a79b374e2ec2a2c98ae66939",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e79"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete bordered card around a single tile's content, with all four edges visible and nothing from neighbouring cards.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4c25354a49cb9f0d102465d3d8e0bf0620b751c244732ea7edace42b5c4bda46",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "List tile",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e81",
+          "e86",
+          "e90"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Shows the whole tile content: the Groceries heading, Sat 5 Dec due chip, chevron, progress track with the '5 of 12 done' caption, Personal tag, On Home chip and '2 new from Family' line, all belonging to the tile.",
+        "model": "claude-haiku-5-5",
+        "sha256": "283ed3a48d16bd7e15c8958e06c912c113106b3014637b886d3b3445fb3d261a",
+        "priorFailures": [
+          "unrelated: List tile has the same picture as Card frame: each part must picture its own element."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Tile collection",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e78"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full grid of nine list tiles in three rows, with all card edges visible and no tile cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a711872bbf8a1a5b35e859a38a1d035e9f70e2a82f4c190784c62dc604884047",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Progress track and fill",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e87",
+          "e88"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the thin meter as a complete track with its green fill and rounded ends, with no count caption beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "17be657ea347bb829067005ba5c484b8118e7d84bf43e654d00de5dbf6c1ad51",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Scope tag",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e91"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the person icon and the word Personal inside its full rounded pill, with no clipping and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "59a327ced24c36dc15746b345afada19cde36bd45dae05f1cba807f3f8e88c91",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "On Home chip",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e94"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the house icon and the words On Home inside the complete outlined pill, with nothing extra beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "59317e4afccd112a4c0e60a4db65c754b15789247cac107cce8fd854554ef80e",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Due date label",
+        "image": "shared-10.png",
+        "elementIds": [
+          "e83",
+          "e84"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the Sat 5 Dec text in its full pill, followed by the trailing chevron svg that the description and holdsWhole name as part of the label.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c4a3c94e02dc2e3ca46b2459a09081ab857f91559655fc7cbede32f16e755fc4",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 20,
+    "layout": 2,
+    "main": 7,
+    "shared": 11,
+    "behaviors": 8,
+    "chargedAttempts": 10
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubListsPage.json",
+    "artboards": [
+      {
+        "name": "Lists: work and personal lists together (web)",
+        "path": "designs/lists/ListsDesktop.html",
+        "blob": "482b61724b6ce8077ab1cf4a032f0d1226d75b50"
+      },
+      {
+        "name": "Lists: Work only (Mac)",
+        "path": "designs/lists/ListsMac.html",
+        "blob": "e1188faf29e137602d80ce9f47a4149a6e13c066"
+      },
+      {
+        "name": "Lists: Both (iPhone)",
+        "path": "designs/lists/ListsPhone.html",
+        "blob": "f0edf15b356dd47495c4ce3346768b35dc32b2e8"
+      }
+    ],
+    "library": [
+      {
+        "name": "List card",
+        "path": "designs/lists/ListCardStates.html",
+        "blob": "453e22753b6e0c28322d86b24dc9384f9ff2f78c"
+      },
+      {
+        "name": "List items",
+        "path": "designs/lists/ListItemStates.html",
+        "blob": "4cf29eeab1768ce4be1f7da10cb04c5942b5b319"
+      },
+      {
+        "name": "Agent-kept rows",
+        "path": "designs/lists/AgentRowStates.html",
+        "blob": "5996fb7db5137943bec6a83e1ecda1b03f61d403"
+      },
+      {
+        "name": "Refresh states and the live card on the Lists page",
+        "path": "designs/lists/RefreshStates.html",
+        "blob": "498ada81e518f7aff8f4b97d8ef21600db6c8301"
+      },
+      {
+        "name": "Live list on Home, on Scheduled and as a session card",
+        "path": "designs/lists/LiveCardStates.html",
+        "blob": "244e8daf5e75340f94b2f5baef49eea133b9536e"
+      }
+    ],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Lists workspace store",
+          "description": "Reactive client store for the personal workspace that loads the signed-in account's lists, holds the persisted Work, Personal or Both scope choice, and exposes the filtered lists.",
+          "usedBy": [
+            "Lists header scope control",
+            "Lists grid",
+            "Lists summary line"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Lists API endpoint",
+          "description": "Server endpoint that returns the signed-in account's lists for the personal workspace and accepts new list creation.",
+          "usedBy": [
+            "Lists workspace store",
+            "Create-list action"
+          ],
+          "repoPath": "packages/hub/src/routes/api/hub-personal/+server.ts",
+          "status": "changes"
+        },
+        {
+          "name": "Create-list action",
+          "description": "Mutation action that submits a new list from the New list button and refreshes the lists store when it succeeds.",
+          "usedBy": [
+            "New list button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Hub Home alerts source",
+          "description": "Shares the Hub Home reading so the Alerts group and the On Home markers on each list card read one snapshot.",
+          "usedBy": [
+            "Alerts group",
+            "On Home markers on list cards"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Alert click routing",
+          "description": "Sends a clicked alert to its ask's session chat, or to the needs-you list when no single ask applies.",
+          "usedBy": [
+            "Alert chips in the header"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Alert wording helper",
+          "description": "Builds the short wording for each alert chip from the Hub Home notification data.",
+          "usedBy": [
+            "Alert chips in the header"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/hubHomeNotificationText.ts",
+          "status": "exists"
+        },
+        {
+          "name": "List progress and summary helper",
+          "description": "Pure helper that computes per-list done fractions for progress bars and the page totals (list count, lists on Home, items left) from the filtered lists.",
+          "usedBy": [
+            "Lists summary line",
+            "List card progress bars"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "List date label helper",
+          "description": "Pure formatter that turns each list's due, finished, or changed timestamps into the short date and status line shown on its card.",
+          "usedBy": [
+            "List card status line"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Top bar",
+          "description": "Top bar row of the Lists page (e48). Contains the \"Lists\" page title (h1, e49) and the Alerts group (e58) with three alert links: \"Laptop overloaded\", \"4 need you\", and \"3 reminders due\". Ordinary page content, not a layout header."
+        },
+        {
+          "name": "Scope toggle",
+          "description": "Reusable segmented control (group \"Show work, personal or both\", e50) with three links: Work (with icon), Personal (with icon), and Both. Chooses which lists the page shows."
+        },
+        {
+          "name": "Summary and new list bar",
+          "description": "Row below the top bar (e73). Contains the summary line (e74, \"9 lists · 4 on Home · 55 items left\") and the \"New list\" button (e75, link with plus icon)."
+        },
+        {
+          "name": "Lists grid",
+          "description": "Unordered list container (ul, e78) that holds six list cards in a single contiguous group: Groceries, Atlas release checklist, Delta invoice checklist, Packing for the January visit, Home repairs, Birch beta feedback, Gift ideas, Books to read, and Cedar cleanup. Note: the grid shows nine items in the primary design."
+        },
+        {
+          "name": "List card",
+          "description": "Repeated card item (li) inside the Lists grid, one per list. Each card has a full-card \"Open [list name]\" link, a title heading (h3), a status line with a date or state label (for example \"Sat 5 Dec\", \"Today 18:00\", \"Due now\", \"All done\"), a progress bar with a count (for example \"5 of 12 done\"), and tag and status items (scope tag such as Personal or Work, On Home marker with icon, optional \"New items\" marker, and a note such as \"2 new from Family\" or \"Changed today 09:12\")."
+        },
+        {
+          "name": "Progress bar",
+          "description": "Reusable progress control inside each List card. It is a labelled image-role group (for example \"5 of 12 done\") with a filled track and a text count beside it. Repeated once per list card."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Segmented control",
+          "description": "Group labelled 'Show work, personal or both' with three link options: Work and Personal each show a small icon beside the word, and Both shows the word only. Sets which lists are shown.",
+          "usedBy": [
+            "Scope toggle"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Alert chip",
+          "description": "Link-style chip in the Alerts group with an icon or a small dot beside a short message, such as Laptop overloaded, 4 need you, and 3 reminders due.",
+          "usedBy": [
+            "Top bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Section heading",
+          "description": "Heading element with the visible text Lists, shown at the top of the page in the top bar.",
+          "usedBy": [
+            "Top bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "New list button",
+          "description": "Link styled as a button with a small icon and the text New list. Starts a new list.",
+          "usedBy": [
+            "Summary and new list bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Bordered box around the content of a single list tile.",
+          "usedBy": [
+            "List card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "List tile",
+          "description": "Whole-card link to one list. Shows the list name as a heading, a due date label, a progress track and fill with its caption, a scope tag (Work or Personal), an On Home chip, and a changed-time line. The entire card opens the list. This is the repeated row of the Tile collection.",
+          "usedBy": [
+            "List card",
+            "Lists grid"
+          ],
+          "decision": "reuse",
+          "library": "List card"
+        },
+        {
+          "name": "Tile collection",
+          "description": "Unordered list container that holds the list tiles in the lists area.",
+          "usedBy": [
+            "Lists grid"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Progress track and fill",
+          "description": "Thin meter made of a track and a fill that shows how many items of a list are done. The count caption (for example 5 of 12 done) is separate text and is not part of this component.",
+          "usedBy": [
+            "Progress bar",
+            "List tile"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Scope tag",
+          "description": "Small tag with an icon and the word Work or Personal, showing which scope a list belongs to.",
+          "usedBy": [
+            "List tile"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "On Home chip",
+          "description": "Small chip with an icon and the words On Home, shown on a list tile when the list is on the Home page.",
+          "usedBy": [
+            "List tile"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Due date label",
+          "description": "Short label with an icon after the text that shows a list's date or state, for example Sat 5 Dec, Today 18:00, Due now, Fri 8 Jan, or All done.",
+          "usedBy": [
+            "List tile"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubListsPage",
+      "file": "artboard-0.png",
+      "sha256": "9e714ade80f1ff89428432a83296cbd80007865cedb38e018997a8ff1276db63",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "8994a592065ab292a23eb441f5dcef791d57eb46e58130aa877586a3761e4fdf",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Phone tab bar",
+      "file": "layout-1.png",
+      "sha256": "586dac95b624c2c5f3c6a743e76ccb9a0778dc51406dbf404ff7fb75fe9188ec",
+      "width": 390,
+      "height": 81,
+      "x": 0,
+      "y": 763
+    },
+    {
+      "name": "Top bar",
+      "file": "main-0.png",
+      "sha256": "e5c192a7c773484325fb6b87718c1e2835e7b23fe96351b6e8238d5f7fef6ba9",
+      "width": 1164,
+      "height": 53,
+      "x": 248,
+      "y": 5
+    },
+    {
+      "name": "Scope toggle",
+      "file": "main-1.png",
+      "sha256": "1d955f2ff67b7bed146861d875c948d97d5fa5107b8a94df10a9c8e0cf22ab37",
+      "width": 261,
+      "height": 53,
+      "x": 318,
+      "y": 5
+    },
+    {
+      "name": "Summary and new list bar",
+      "file": "main-2.png",
+      "sha256": "07b73d45d3863a3d636468824fd87e9c1900eff9b070f04cc1197a6138ce5c98",
+      "width": 1164,
+      "height": 52,
+      "x": 248,
+      "y": 84
+    },
+    {
+      "name": "Lists grid",
+      "file": "main-3.png",
+      "sha256": "a711872bbf8a1a5b35e859a38a1d035e9f70e2a82f4c190784c62dc604884047",
+      "width": 1164,
+      "height": 374,
+      "x": 248,
+      "y": 152
+    },
+    {
+      "name": "List card",
+      "file": "main-4.png",
+      "sha256": "4c25354a49cb9f0d102465d3d8e0bf0620b751c244732ea7edace42b5c4bda46",
+      "width": 386,
+      "height": 122,
+      "x": 248,
+      "y": 152
+    },
+    {
+      "name": "Progress bar",
+      "file": "main-5.png",
+      "sha256": "17be657ea347bb829067005ba5c484b8118e7d84bf43e654d00de5dbf6c1ad51",
+      "width": 272,
+      "height": 14,
+      "x": 265,
+      "y": 208
+    },
+    {
+      "name": "Segmented control",
+      "file": "shared-0.png",
+      "sha256": "1d955f2ff67b7bed146861d875c948d97d5fa5107b8a94df10a9c8e0cf22ab37",
+      "width": 261,
+      "height": 53,
+      "x": 318,
+      "y": 5
+    },
+    {
+      "name": "Alert chip",
+      "file": "shared-1.png",
+      "sha256": "ffe30690570cb3e1b373eccfa5435b4ef7cdb76f9d6e8316f516b0362eaa75d6",
+      "width": 170,
+      "height": 53,
+      "x": 971,
+      "y": 5
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-2.png",
+      "sha256": "52ec8849aaca2838be439e5187c4a829064fc5e80414f93df1fe757851f5ed5e",
+      "width": 51,
+      "height": 35,
+      "x": 248,
+      "y": 14
+    },
+    {
+      "name": "New list button",
+      "file": "shared-3.png",
+      "sha256": "522878407c16aeb0fc512d14b226a9afc8f85976a79b374e2ec2a2c98ae66939",
+      "width": 113,
+      "height": 52,
+      "x": 1299,
+      "y": 84
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-4.png",
+      "sha256": "4c25354a49cb9f0d102465d3d8e0bf0620b751c244732ea7edace42b5c4bda46",
+      "width": 386,
+      "height": 122,
+      "x": 248,
+      "y": 152
+    },
+    {
+      "name": "List tile",
+      "file": "shared-5.png",
+      "sha256": "283ed3a48d16bd7e15c8958e06c912c113106b3014637b886d3b3445fb3d261a",
+      "width": 352,
+      "height": 88,
+      "x": 265,
+      "y": 169
+    },
+    {
+      "name": "Tile collection",
+      "file": "shared-6.png",
+      "sha256": "a711872bbf8a1a5b35e859a38a1d035e9f70e2a82f4c190784c62dc604884047",
+      "width": 1164,
+      "height": 374,
+      "x": 248,
+      "y": 152
+    },
+    {
+      "name": "Progress track and fill",
+      "file": "shared-7.png",
+      "sha256": "17be657ea347bb829067005ba5c484b8118e7d84bf43e654d00de5dbf6c1ad51",
+      "width": 272,
+      "height": 14,
+      "x": 265,
+      "y": 208
+    },
+    {
+      "name": "Scope tag",
+      "file": "shared-8.png",
+      "sha256": "59a327ced24c36dc15746b345afada19cde36bd45dae05f1cba807f3f8e88c91",
+      "width": 83,
+      "height": 26,
+      "x": 265,
+      "y": 230
+    },
+    {
+      "name": "On Home chip",
+      "file": "shared-9.png",
+      "sha256": "59317e4afccd112a4c0e60a4db65c754b15789247cac107cce8fd854554ef80e",
+      "width": 92,
+      "height": 28,
+      "x": 347,
+      "y": 229
+    },
+    {
+      "name": "Due date label",
+      "file": "shared-10.png",
+      "sha256": "c4a3c94e02dc2e3ca46b2459a09081ab857f91559655fc7cbede32f16e755fc4",
+      "width": 101,
+      "height": 28,
+      "x": 516,
+      "y": 171
+    }
+  ]
+}

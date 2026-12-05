@@ -1,0 +1,315 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubListsPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full page screenshot shows the sidebar, top bar, summary bar, and all nine list cards with nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "9e714ade80f1ff89428432a83296cbd80007865cedb38e018997a8ff1276db63",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "8994a592065ab292a23eb441f5dcef791d57eb46e58130aa877586a3761e4fdf"
+    },
+    {
+      "name": "Phone tab bar",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e126"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e126.",
+      "sha256": "586dac95b624c2c5f3c6a743e76ccb9a0778dc51406dbf404ff7fb75fe9188ec"
+    },
+    {
+      "name": "Top bar",
+      "image": "main-0.png",
+      "elementIds": [
+        "e49",
+        "e58"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the Lists heading and the three alert links (Laptop overloaded, 4 need you, 3 reminders due), with no neighbouring content and no clipping.",
+      "model": "claude-haiku-5-5",
+      "sha256": "e5c192a7c773484325fb6b87718c1e2835e7b23fe96351b6e8238d5f7fef6ba9",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Scope toggle",
+      "image": "main-1.png",
+      "elementIds": [
+        "e50"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full segmented control with Work, Personal and Both, with rounded borders visible on both ends and no clipping.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1d955f2ff67b7bed146861d875c948d97d5fa5107b8a94df10a9c8e0cf22ab37",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Summary and new list bar",
+      "image": "main-2.png",
+      "elementIds": [
+        "e73"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the summary line and the New list button with its plus icon and full border, with nothing extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "07b73d45d3863a3d636468824fd87e9c1900eff9b070f04cc1197a6138ce5c98",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Lists grid",
+      "image": "main-3.png",
+      "elementIds": [
+        "e78"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole grid of list cards in a 3-by-3 layout with all card edges visible and no extra parts beside the grid.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a711872bbf8a1a5b35e859a38a1d035e9f70e2a82f4c190784c62dc604884047",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "List card",
+      "image": "main-4.png",
+      "elementIds": [
+        "e79"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole card with its border on all sides, the Groceries heading, Sat 5 Dec date chip, chevron, progress bar, count, and the Personal, On Home, and 2 new from Family items.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4c25354a49cb9f0d102465d3d8e0bf0620b751c244732ea7edace42b5c4bda46",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Progress bar",
+      "image": "main-5.png",
+      "elementIds": [
+        "e87",
+        "e88"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "Shows one complete track with its filled portion and rounded ends, with no count or caption beside it, which the description allows.",
+      "model": "claude-haiku-5-5",
+      "sha256": "17be657ea347bb829067005ba5c484b8118e7d84bf43e654d00de5dbf6c1ad51",
+      "priorFailures": [
+        "extra: The filled track is complete, but the crop also shows the text count \"5 of 12 done\" beside it, which the description marks as extra."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Segmented control",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e50"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full rounded group with Work (briefcase icon), Personal (person icon), and Both, with its border visible on every side.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1d955f2ff67b7bed146861d875c948d97d5fa5107b8a94df10a9c8e0cf22ab37",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Alert chip",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e59"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole pill-shaped chip with its border intact, the monitor icon, and the Laptop overloaded text.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ffe30690570cb3e1b373eccfa5435b4ef7cdb76f9d6e8316f516b0362eaa75d6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e49"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows only the h1 text \"Lists\" with no clipping and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "52ec8849aaca2838be439e5187c4a829064fc5e80414f93df1fe757851f5ed5e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "New list button",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e75"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full button outline with the plus icon and the text New list, with only a small margin around it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "522878407c16aeb0fc512d14b226a9afc8f85976a79b374e2ec2a2c98ae66939",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e79"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete bordered card around a single tile's content, with all four edges visible and nothing from neighbouring cards.",
+      "model": "claude-haiku-5-5",
+      "sha256": "4c25354a49cb9f0d102465d3d8e0bf0620b751c244732ea7edace42b5c4bda46",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "List tile",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e81",
+        "e86",
+        "e90"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "Shows the whole tile content: the Groceries heading, Sat 5 Dec due chip, chevron, progress track with the '5 of 12 done' caption, Personal tag, On Home chip and '2 new from Family' line, all belonging to the tile.",
+      "model": "claude-haiku-5-5",
+      "sha256": "283ed3a48d16bd7e15c8958e06c912c113106b3014637b886d3b3445fb3d261a",
+      "priorFailures": [
+        "unrelated: List tile has the same picture as Card frame: each part must picture its own element."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Tile collection",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e78"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full grid of nine list tiles in three rows, with all card edges visible and no tile cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a711872bbf8a1a5b35e859a38a1d035e9f70e2a82f4c190784c62dc604884047",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Progress track and fill",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e87",
+        "e88"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the thin meter as a complete track with its green fill and rounded ends, with no count caption beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "17be657ea347bb829067005ba5c484b8118e7d84bf43e654d00de5dbf6c1ad51",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Scope tag",
+      "image": "shared-8.png",
+      "elementIds": [
+        "e91"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the person icon and the word Personal inside its full rounded pill, with no clipping and no other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "59a327ced24c36dc15746b345afada19cde36bd45dae05f1cba807f3f8e88c91",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "On Home chip",
+      "image": "shared-9.png",
+      "elementIds": [
+        "e94"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the house icon and the words On Home inside the complete outlined pill, with nothing extra beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "59317e4afccd112a4c0e60a4db65c754b15789247cac107cce8fd854554ef80e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Due date label",
+      "image": "shared-10.png",
+      "elementIds": [
+        "e83",
+        "e84"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the Sat 5 Dec text in its full pill, followed by the trailing chevron svg that the description and holdsWhole name as part of the label.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c4a3c94e02dc2e3ca46b2459a09081ab857f91559655fc7cbede32f16e755fc4",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 20,
+  "layout": 2,
+  "main": 7,
+  "shared": 11,
+  "behaviors": 8,
+  "chargedAttempts": 10
+}
