@@ -1,0 +1,71 @@
+{
+	"name": "host-text-drift",
+	"goal": "Contracts allow text drawn up to 4px wider by another host's fonts; same-host plans stay exact (#964)",
+	"createdAt": "2026-12-05T12:08:44.045Z",
+	"updatedAt": "2026-12-05T13:14:12.275Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:30:47.418Z",
+			"evidence": "Mac-drawn HubConfirmAnswerDialog/HubOtherAnswerDialog plans refuse at contracts on dcnuc3: 10 text boxes 1-4px wider, x shifts follow; expected host text drift allowed, same host exact (#964)."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:31:20.203Z",
+			"evidence": "No test covered a plan measured on another host: artboardDrift tests (build-part-looks) only had same-host fixtures. Added design-host-drift.test.ts with the real run-SVGmqz drift."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:38:20.969Z",
+			"evidence": "c90ccf8659: 2 of 4 fail, expected [ { id: 'e196', …(2) }, …(7) ] to deeply equal [] (loop record red)."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:38:53.663Z",
+			"evidence": "8a8774b986: hostTextDrift splits host font text drift from moved; new plans record host; same command 4/4 (loop record green); build-part-looks, part-picture-pieces, build-judge-scope/tokens 24/24."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:39:42.040Z",
+			"evidence": "8a8774b986: hostTextDrift splits host font text drift from moved; new plans record host; same command 4/4 (loop record green); build-part-looks, part-picture-pieces, build-judge-scope/tokens 24/24."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-05T12:52:04.287Z",
+			"evidence": "siblings-ab5236e3-42c6-4f77-88c8-e9643d28a020.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-05T13:14:12.275Z",
+			"evidence": "Fix 8a8774b986 (merged in #966 as 3bd1794f26): dcnuc3 real run HubConfirmAnswerDialog Page header+Dialog frame: contracts pass, 8 host drift texts logged, both parts tester PASS, USD 0.22. Focused 24/24, tsc clean. No app UI changed."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

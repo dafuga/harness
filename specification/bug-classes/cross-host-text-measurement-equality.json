@@ -1,0 +1,135 @@
+{
+	"schemaVersion": 1,
+	"revision": "8a8774b9863c9285cc92b56e7a993140ebc88f9c",
+	"bugClass": {
+		"id": "cross-host-text-measurement-equality",
+		"title": "Exact text geometry comparisons fail across rendering hosts",
+		"cause": "Text geometry measured on one host can differ slightly when rendered on another because font metrics and rasterization vary by OS. Comparing measured text widths or bounding boxes with exact equality therefore rejects visually equivalent layouts.",
+		"criteria": "Match when code compares text-derived width, bounds, or rectangle measurements for exact equality across capture and render contexts without host-aware normalization or tolerance. Admit either direct exact comparison of text dimensions or exact comparison of a rectangle containing text dimensions independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "designLook",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "textWidth",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "getBoundingClientRect",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "measureText",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "width ===",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "=== width",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "rect.width ===",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "bounds.width ===",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "fontFamily",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "same",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "measureText",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "toEqual",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "DOMRect",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"width",
+			"bounds",
+			"rect",
+			"font",
+			"measure",
+			"capture",
+			"render",
+			"pixelratio",
+			"tolerance"
+		],
+		"pathHints": [
+			{
+				"contains": "src/utils/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 1
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/examples/",
+				"weight": -3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -1
+			}
+		]
+	}
+}

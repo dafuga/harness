@@ -147,6 +147,8 @@
 			"src/commands/development-tooling/build-command/designCropSheet.ts",
 			"src/commands/development-tooling/build-command/designCropUnion.ts",
 			"src/commands/development-tooling/build-command/designElement.types.ts",
+			"src/commands/development-tooling/build-command/designHostDrift.ts",
+			"src/commands/development-tooling/build-command/designHostDrift.types.ts",
 			"src/commands/development-tooling/build-command/designLook.ts",
 			"src/commands/development-tooling/build-command/designLook.types.ts",
 			"src/commands/development-tooling/build-command/designOnlyPlan.ts",
@@ -298,6 +300,7 @@
 			"src/commands/development-tooling/build-command/planChangeContext.ts",
 			"src/commands/development-tooling/build-command/planChangeFit.ts",
 			"src/commands/development-tooling/build-command/planChangeRows.ts",
+			"src/commands/development-tooling/build-command/planReplay.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
 			"src/commands/development-tooling/build-command/repeatedInstance.ts",
@@ -781,6 +784,12 @@
 			"FieldRow",
 			"Focused",
 			"PartRoots",
+			"hostTextSlack",
+			"hostTextDrift",
+			"hostDriftWords",
+			"RenderHosts",
+			"HostTextDrift",
+			"HostDriftRead",
 			"artboardDrift",
 			"pageLooks",
 			"readDesignLooks",
@@ -1381,6 +1390,9 @@
 			"fitParts",
 			"partChange",
 			"decideChangeRows",
+			"newPlanRun",
+			"planReplies",
+			"replayReply",
 			"previewBuild",
 			"publishedBuildPlan",
 			"likeSiblings",
@@ -4624,6 +4636,26 @@
 				"description": "Distinct element ids selected for one crop."
 			},
 			{
+				"name": "hostTextDrift.plan",
+				"type": "DesignElement[]",
+				"required": true
+			},
+			{
+				"name": "hostTextDrift.moved",
+				"type": "MovedElement[]",
+				"required": true
+			},
+			{
+				"name": "hostTextDrift.hosts",
+				"type": "RenderHosts",
+				"required": true
+			},
+			{
+				"name": "hostDriftWords.read",
+				"type": "HostDriftRead",
+				"required": true
+			},
+			{
 				"name": "artboardDrift.plan",
 				"type": "DesignElement[]",
 				"required": true,
@@ -5240,6 +5272,11 @@
 				"required": false,
 				"default": false,
 				"description": "Print each model step as it runs. Defaults to false."
+			},
+			{
+				"name": "generateDesignPlan.replies",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "designResult.name",
@@ -9037,6 +9074,51 @@
 			{
 				"name": "decideChangeRows.facts",
 				"type": "ChangeFacts",
+				"required": true
+			},
+			{
+				"name": "newPlanRun.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "newPlanRun.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "newPlanRun.replies",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "planReplies.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planReplies.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planReplies.asked",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "replayReply.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "replayReply.step",
+				"type": "{ stage: string; prompt: string }",
+				"required": true
+			},
+			{
+				"name": "replayReply.attempt",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -16364,6 +16446,52 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "hostTextDrift",
+				"inputs": [
+					{
+						"name": "hostTextDrift.plan",
+						"type": "DesignElement[]",
+						"required": true
+					},
+					{
+						"name": "hostTextDrift.moved",
+						"type": "MovedElement[]",
+						"required": true
+					},
+					{
+						"name": "hostTextDrift.hosts",
+						"type": "RenderHosts",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hostTextDrift",
+						"type": "HostTextDrift"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hostDriftWords",
+				"inputs": [
+					{
+						"name": "hostDriftWords.read",
+						"type": "HostDriftRead",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hostDriftWords",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "artboardDrift",
 				"inputs": [
 					{
@@ -17656,6 +17784,11 @@
 						"required": false,
 						"default": false,
 						"description": "Print each model step as it runs. Defaults to false."
+					},
+					{
+						"name": "generateDesignPlan.replies",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -26104,6 +26237,100 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "newPlanRun",
+				"inputs": [
+					{
+						"name": "newPlanRun.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "newPlanRun.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "newPlanRun.replies",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "newPlanRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planReplies",
+				"inputs": [
+					{
+						"name": "planReplies.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planReplies.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planReplies.asked",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "planReplies",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "replayReply",
+				"inputs": [
+					{
+						"name": "replayReply.folder",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "replayReply.step",
+						"type": "{ stage: string; prompt: string }",
+						"required": true
+					},
+					{
+						"name": "replayReply.attempt",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "replayReply",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "previewBuild",
 				"inputs": [
 					{
@@ -26546,6 +26773,11 @@
 		},
 		{
 			"unit": "command.development-tooling-contracts-command-contracts-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-build-mock-switch",
 			"via": "import",
 			"origin": "derived"
 		},

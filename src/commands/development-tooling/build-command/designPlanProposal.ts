@@ -12,6 +12,7 @@ import {
 } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import { planCallLimits, withCallDeadline } from './planCallDeadline';
 import { structuredDesignCall } from '../../../adapters/agents-providers/module-task-runner-adapter/structuredDesignCall';
+import { replayReply } from './planReplay';
 const word = z.string().trim().min(1);
 const section = z.strictObject({ name: word, description: word });
 export const dataStage = z.object({
@@ -39,9 +40,12 @@ export function stageSession(input: ProposalInput, run: string) {
 	const attempts: Receipt[] = [];
 	return { input, run, attempts };
 }
-async function planningRungs() {
+/** The ladder a MOCK plan names on a host without the model table: it replays, so it calls none. */
+const mockRungs = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'];
+async function planningRungs(mock: boolean) {
 	const path = process.env.HARNESS_MODEL_STATUS_FILE ?? join(homedir(), 'coding/model-status.md');
 	const status = await readFile(path, 'utf8').catch(() => {
+		if (mock) return '### PLAN STEPS\n' + mockRungs.join(' ');
 		throw new ExpectedCliError('Missing planning model table: ' + path);
 	});
 	const row = /^#{1,4}[ \t]+PLAN STEPS[^\n]*\r?\n([^\n]+)/im.exec(status)?.[1];
@@ -72,18 +76,20 @@ async function measuredCall(
 	if (input.verbose)
 		console.error('Plan model: ' + stage + ' ' + selected.model + ' (' + selected.effort + ')');
 	const request = { ...selected, budget, schema, images, prompt };
-	const result = await withCallDeadline(
-		(signal, start) => {
-			start();
-			return structuredDesignCall(input.cwd, { ...request, signal });
-		},
-		{ stage, run: session.run, ...planCallLimits(), report: (line) => console.error(line) }
-	);
+	const result = input.replies
+		? await replayReply(input.replies, step, at.attempt)
+		: await withCallDeadline(
+				(signal, start) => {
+					start();
+					return structuredDesignCall(input.cwd, { ...request, signal });
+				},
+				{ stage, run: session.run, ...planCallLimits(), report: (line) => console.error(line) }
+			);
 	const receipt = {
 		stage,
 		attempt: at.attempt,
 		try: at.try,
-		routingRow: 'model-status.md PLAN STEPS / ' + spec,
+		routingRow: (input.replies ? 'MOCK replay' : 'model-status.md PLAN STEPS') + ' / ' + spec,
 		model: result.model,
 		effort: selected.effort,
 		costUsd: result.costUsd,
@@ -145,7 +151,7 @@ export async function proposeDesignPlan<T extends z.ZodType>(
 	step: Step<T>,
 	score: (result: z.output<T>, last: boolean) => void
 ) {
-	const rungs = (await planningRungs()).slice(step.rung ?? 0);
+	const rungs = (await planningRungs(session.input.replies !== undefined)).slice(step.rung ?? 0);
 	let feedback = '';
 	let attempt = 0;
 	for (const [i, spec] of rungs.entries()) {

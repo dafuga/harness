@@ -13,7 +13,10 @@
 	let { links }: { links: { label: string; href: string }[] } = $props();
 </script>
 
-<nav class="proof-side">
+<!-- As the shared PageHeader has it: the rows are styled by global rules, not scoped ones, and
+	only a part inside carries the component's scoped class. The root names the component. -->
+<nav class="proof-side" data-harness-component="proof-sidebar">
+	<span class="proof-mark"></span>
 	{#each links as link (link.href)}
 		<a class="proof-link" href={link.href}>{link.label}</a>
 	{/each}
@@ -21,7 +24,11 @@
 
 <style>
 	/* The design's own values: the tester holds the picture, not the tokens, against the crop. */
-	.proof-side {
+	.proof-mark {
+		display: none;
+	}
+
+	:global(.proof-side) {
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
@@ -33,7 +40,7 @@
 		background: #fafcfe;
 	}
 
-	.proof-link {
+	:global(.proof-side .proof-link) {
 		font: 600 14px/20px sans-serif;
 		letter-spacing: 0;
 		color: #1a2330;

@@ -8,13 +8,13 @@ import { markPlanRun } from './componentRegistryLive';
 import { publishedBuildPlan } from './publishedBuildPlan';
 import { postPlanReview } from './planReviewPost';
 import { planMarksDigest, planPublication, readPlanReview } from './planReviewRecord';
+import { planReplies } from './planReplay';
 import type { PlanMarks } from './componentRegistry.types';
 import type { PostedPlan } from './planReviewPost.types';
 import type { BuildKind, BuildOptions } from './buildStages.types';
 
 function checkPlanInput(options: BuildOptions) {
-	if (options.mock || process.env.HARNESS_BUILD_MOCK === '1')
-		throw new ExpectedCliError('Design planning needs a live model. Mock mode made no model call.');
+	if (options.replies && !options.mock) throw new ExpectedCliError('--replies requires --mock.');
 	if ([options.goal, options.from, options.designTier, options.video].some(Boolean))
 		throw new ExpectedCliError('Planning accepts only the target name as input.');
 }
@@ -27,13 +27,26 @@ export async function planTarget(kind: BuildKind, name: string, options: BuildOp
 		throw new ExpectedCliError('Plan budget must be positive.');
 	const detailed = [options.verbose, options.json].some(Boolean);
 	const root = process.cwd();
-	const plan = await generateDesignPlan(name, root, { budget, kind, verbose: detailed });
+	const replies = options.mock ? await planReplies(root, name, options.replies) : undefined;
+	const plan = await generateDesignPlan(name, root, { budget, kind, verbose: detailed, replies });
 	const run = { ...plan, folder: plan.imageFolder };
 	const shared = await sharedMarks(root, run, options.target);
-	const review = await planReview(root, run, shared?.marks);
-	if (detailed)
-		return { ...plan, ...(shared && { sharedComponents: shared.marks ?? shared.text }), review };
-	return [formatDesignOnlyPlan(plan), shared?.text, review].filter(Boolean).join('\n\n');
+	// A MOCK plan is never put to Daniel: only a real plan is posted for review.
+	const review = replies ? undefined : await planReview(root, run, shared?.marks);
+	return planOutput(plan, shared, { detailed, mocked: replies !== undefined, review });
+}
+
+/** The plan as printed, with its shared marks and review; a MOCK plan says so first. */
+function planOutput(
+	plan: Awaited<ReturnType<typeof generateDesignPlan>>,
+	shared: Awaited<ReturnType<typeof sharedMarks>>,
+	{ detailed, mocked, review }: { detailed: boolean; mocked: boolean; review?: string }
+) {
+	const mock = mocked ? { mock: 'MOCK: replayed recorded replies; no model called, USD 0.' } : {};
+	const marks = shared ? { sharedComponents: shared.marks ?? shared.text } : {};
+	if (detailed) return { ...plan, ...mock, ...marks, ...(review && { review }) };
+	const text = [formatDesignOnlyPlan(plan), shared?.text, review].filter(Boolean).join('\n\n');
+	return mocked ? mock.mock + '\n\n' + text : text;
 }
 
 /** The plan is paid for and saved: a review that cannot be posted leaves it unposted, with why. */

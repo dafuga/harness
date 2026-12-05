@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { Design } from './generateDesignPlan.types';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import type { Page } from '@playwright/test';
@@ -17,6 +17,8 @@ import type { BuildKind } from './buildStages.types';
 import { checkDesignPlan } from './checkDesignPlan';
 import type { Visual } from './checkDesignPlan.types';
 import { formatDesignOnlyPlan } from './designOnlyPlan';
+import { newPlanRun } from './planReplay';
+import type { ProposalInput } from './designPlanProposal.types';
 import { reviewDesignCrops } from './reviewDesignCrops';
 import { renderedCropBoxes } from './designCropCandidates';
 import { readPageDesign } from './pageDesignManifest';
@@ -57,17 +59,10 @@ async function capture(page: Page, design: Design, kind: 'artboards' | 'library'
 async function planOnPage(
 	page: Page,
 	design: Design,
-	ctx: {
-		name: string;
-		root: string;
-		run: string;
-		cwd: string;
-		budget: number;
-		kind: BuildKind;
-		verbose: boolean;
-	}
+	ctx: { root: string; run: string; kind: BuildKind; input: ProposalInput }
 ) {
-	const { name, root, run, cwd, budget, kind, verbose } = ctx;
+	const { root, run, kind, input } = ctx;
+	const { name, replies } = input;
 	const boards = await capture(page, design, 'artboards', run);
 	const library = await capture(page, design, 'library', run);
 	const primary = boards[0];
@@ -76,7 +71,6 @@ async function planOnPage(
 		design,
 		boards
 	);
-	const input = { name, cwd, budget, verbose };
 	const stages = await runDesignStages(input, run, boards, library);
 	await saveRenderedArtboard(run, design.artboards[0], primary);
 	const session = { input, run, attempts: stages.steps };
@@ -101,7 +95,7 @@ async function planOnPage(
 	};
 	await writeFile(join(run, 'visual-review.json'), JSON.stringify(merged.visual, null, 2) + '\n');
 	return savePlan(
-		{ name, root, run, change, layouts: primary.layouts, existingLayouts, repoModules },
+		{ name, root, run, change, layouts: primary.layouts, existingLayouts, repoModules, replies },
 		design,
 		stages,
 		merged
@@ -113,17 +107,17 @@ export async function generateDesignPlan(
 	{
 		budget,
 		kind = 'page',
-		verbose = false
-	}: { budget: number; kind?: BuildKind; verbose?: boolean }
+		verbose = false,
+		replies
+	}: { budget: number; kind?: BuildKind; verbose?: boolean; replies?: string }
 ) {
 	const design = await readPageDesign(root, name, kind);
-	const folder = join(root, 'output/build-plans', encodeURIComponent(name));
-	await mkdir(folder, { recursive: true });
-	const run = await mkdtemp(join(folder, 'run-'));
+	const run = await newPlanRun(root, name, replies);
 	const cwd = await mkdtemp(join(tmpdir(), 'harness-plan-model-'));
+	const input = { name, cwd, budget, verbose, replies };
 	try {
 		return await inspectPlanBoard(root, '<html></html>', (page) =>
-			planOnPage(page, design, { name, root, run, cwd, budget, kind, verbose })
+			planOnPage(page, design, { root, run, kind, input })
 		);
 	} finally {
 		await rm(cwd, { recursive: true, force: true });
@@ -138,6 +132,7 @@ async function savePlan(
 		layouts: PlannedLayout[];
 		existingLayouts: ExistingLayout[];
 		repoModules: RepoModuleCatalog;
+		replies?: string;
 	},
 	design: Design,
 	stages: Awaited<ReturnType<typeof runDesignStages>>,
@@ -171,7 +166,7 @@ async function savePlan(
 		join(run, 'run.json'),
 		JSON.stringify({ result, check, inputs, proposal, crops: result.pictures }, null, 2) + '\n'
 	);
-	await publishRun(root, run, result.imageFolder);
+	if (!ctx.replies) await publishRun(root, run, result.imageFolder);
 	return result;
 }
 export function designResult(

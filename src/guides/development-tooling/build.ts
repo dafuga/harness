@@ -28,6 +28,8 @@ export const buildGuide: Guide = {
 		'The inventory lists committed component contracts and design canvases. A canvas entry alone does not establish design approval.',
 		'Offline runs use fixture actors and local receipts. Their reported cost is zero. Only feature runs and runs with --video include a video fixture.',
 		'Use --mock or HARNESS_BUILD_MOCK=1 in an isolated environment. Production destinations are refused.',
+		'Mock mode first: design, plan and build each take --mock (or HARNESS_BUILD_MOCK=1), print MOCK, and refuse every paid claude, codex or gemini call before it starts, in the command and its children. Mock mode is refused when NODE_ENV, HARNESS_ENVIRONMENT or HARNESS_HUB_ENV is production.',
+		'harness plan page <Page> --mock replays the model replies a real plan run recorded (its step-<stage>-<attempt>.json files): the newest committed run under output/build-plans/<Page>, or --replies <run folder>. It writes to .cache/harness/mock-plans, publishes nothing, and stops at a step the recording never made. Pilot tests run with --mock; the one real run per command per pilot runs without it and its committed run is the recording.',
 		'Never edit a plan or shared-components.json by hand to bind a part: add the existing component to the list with its alias and mark the plan again.',
 		'Rehearse the eye review for free: HARNESS_BUILD_MOCK_EYE=real or too-strict, or eye-review --mock, swaps in a fake reviewer, prints MOCK and calls no model.',
 		'A design question a batch would stop on (a colour or variant the shared lists lack, reuse or new, a part with both turns spent, a write with no backend, design against tester) is decided by harness info build-rules, not by asking.'
@@ -36,6 +38,7 @@ export const buildGuide: Guide = {
 	exampleCommands: [
 		'harness plan page HubListDetailPage',
 		'harness plan page HubListDetailPage --shared-only',
+		'harness plan page HubDesignsPage --mock',
 		'harness plan shared',
 		'harness plan shared add packages/hub/src/components/shared-primitives/BrokerStatusList.svelte --commit <sha> --alias BrokerList --page VaultRequestsPage',
 		'harness plan shared release packages/hub/src/components/shared-primitives/BrokerList.svelte --page VaultRequestsPage',
