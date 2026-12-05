@@ -31,12 +31,16 @@ import type {
 import type { TrackerModelItem } from './classifyTrackerTask.types';
 import { climbedStep, geminiOverflowPick, trackerEscalation } from './trackerEscalation';
 import { trackerExplicitModel } from './trackerExplicitModel';
-import { geminiTaskHold, trackerModelRoute } from './trackerModelRoute';
+import {
+	fixedModuleRouteReason,
+	geminiTaskHold,
+	subscriptionRouteReason,
+	trackerModelRoute
+} from './trackerModelRoute';
 import { trackerTaskType } from './trackerTaskType';
 
 const resetWindowNote = 'Claude only until the Codex reset, 27 Nov 10:39 Lisbon';
 
-/** Everything a route depends on, read once for a pick, a retry or a redirect. */
 export function trackerSelectionContext(
 	item: TrackerModelItem,
 	options: TrackerModelSelectionOptions
@@ -44,6 +48,7 @@ export function trackerSelectionContext(
 	const preferred = activePreferenceEnd(options.claudePreferredUntil, options.now);
 	const geminiPreferred = activePreferenceEnd(options.geminiPreferredUntil, options.now);
 	return {
+		allowanceOrder: options.allowanceOrder,
 		preferred,
 		geminiPreferred,
 		geminiPreferredFallback: options.geminiPreferredFallback,
@@ -78,7 +83,6 @@ export function pickTrackerModel(
 	return { ...selection, taskType };
 }
 
-// A model saved on the item before --model choices were recorded.
 function pinnedSelection(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
@@ -120,6 +124,10 @@ function automaticSelection(
 			kind,
 			reason: plan.why
 		};
+	if ([subscriptionRouteReason, fixedModuleRouteReason].includes(plan.why)) {
+		const rung = plan.steps[climbedStep(plan.steps, evidence)];
+		return { rung, kind, reason: `${kind}/${size}: ${rung.id}. ${plan.why}` };
+	}
 	const learned =
 		preferred || geminiPreferred
 			? { index: 0, why: [] }
@@ -182,7 +190,6 @@ function raisedPinReason(
 	return null;
 }
 
-// Automatic selection starts at its eligibility floor. Learning can only move up.
 function adjustByHistory(
 	ladder: readonly TrackerModelRung[],
 	history?: TrackerModelHistory,
@@ -202,7 +209,6 @@ function adjustByHistory(
 	return { index, why };
 }
 
-/** The success rate that is low enough to move up, if there are enough samples to say so. */
 function poorSuccess(
 	counts: TrackerModelHistory[string],
 	{ minSamples = 3, upBelow = 0.5 }: TrackerLearningConfig = {}

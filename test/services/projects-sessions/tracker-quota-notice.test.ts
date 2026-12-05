@@ -14,7 +14,10 @@ import {
 } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerProviderHolds';
 import { recoverTrackerSession } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerSessionRecovery';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
-import { trackerQuotaRemaining } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerQuotaReading';
+import {
+	antigravityUsageRemaining,
+	trackerQuotaRemaining
+} from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerQuotaReading';
 import { withTempDir } from '../../support/temporary';
 
 test('recognizes CLI exhaustion notices and ignores warnings and quoted text', () => {
@@ -53,7 +56,16 @@ test('autolaunch pause, resume and clear-quota are native commands', () => {
 		path: '/autolaunch/clear-quota',
 		body: { provider: 'gemini' }
 	});
-	expect(() => nativeTrackerArgs(['autolaunch', 'clear-quota'])).toThrow('<codex|claude|gemini>');
+	expect(
+		nativeTrackerArgs(['autolaunch', 'clear-quota', 'antigravity-claude-gpt']).request
+	).toEqual({
+		method: 'POST',
+		path: '/autolaunch/clear-quota',
+		body: { provider: 'antigravity-claude-gpt' }
+	});
+	expect(() => nativeTrackerArgs(['autolaunch', 'clear-quota'])).toThrow(
+		'<codex|claude|gemini|antigravity-claude-gpt>'
+	);
 	expect(() => nativeTrackerArgs(['autolaunch', 'pause', 'now'])).toThrow('usage');
 });
 
@@ -67,6 +79,23 @@ test('routing consumes only fresh private readings from the local quota publishe
 		expect(trackerQuotaRemaining('codex', now + 600_000, directory)).toBeNull();
 		chmodSync(file, 0o644);
 		expect(trackerQuotaRemaining('codex', now, directory)).toBeNull();
+		const group = 'Claude and GPT models';
+		const weekly = `${group}\tWeekly Limit Remaining\t79.50%\t`;
+		const session = `${group}\tFive Hour Limit Remaining\t19%\t`;
+		const quota = (...rows: string[]) =>
+			JSON.stringify({ status: 'SUCCESS', response: rows.join('\n') });
+		expect(
+			antigravityUsageRemaining(
+				quota(weekly, session, 'Gemini Models\tWeekly Limit Remaining\t0%'),
+				group
+			)
+		).toBe(19);
+		expect(antigravityUsageRemaining(quota(weekly, session.replace('19%', '0%')), group)).toBe(0);
+		expect(
+			antigravityUsageRemaining(quota(weekly, session.replace('19%', 'disabled')), group)
+		).toBe(0);
+		expect(antigravityUsageRemaining(quota(weekly), group)).toBeNull();
+		expect(antigravityUsageRemaining(quota(weekly, session, session), group)).toBeNull();
 	}));
 
 test('a headless Gemini exit holds Gemini once even after its pane disappears', () => {
@@ -105,6 +134,13 @@ test('a headless Gemini exit holds Gemini once even after its pane disappears', 
 		clearTrackerQuotaHold(store, 'gemini');
 		observeTrackerExitQuota(store, observation);
 		expect(trackerQuotaHold(store, 'gemini')).toBeNull();
+		observeTrackerExitQuota(store, {
+			...observation,
+			runs: runs.map((run) => ({ ...run, model: 'antigravity-claude-sonnet-5-5' }))
+		});
+		expect(trackerQuotaHold(store, 'antigravity-claude-gpt')).toBe(new Date(now).toISOString());
+		expect(trackerQuotaHold(store, 'gemini')).toBeNull();
+		expect(trackerQuotaHold(store, 'claude')).toBeNull();
 	} finally {
 		database.close();
 	}

@@ -40,6 +40,11 @@
 				"name": "trackerHostModelPolicy.platform",
 				"type": "typeof process.platform",
 				"required": false
+			},
+			{
+				"name": "trackerHostModelPolicy.routeFor",
+				"type": "TrackerHostRoute",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -77,6 +82,11 @@
 					{
 						"name": "trackerHostModelPolicy.platform",
 						"type": "typeof process.platform",
+						"required": false
+					},
+					{
+						"name": "trackerHostModelPolicy.routeFor",
+						"type": "TrackerHostRoute",
 						"required": false
 					}
 				],
@@ -130,11 +140,6 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-native-runtime",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-quota-reading",
 			"via": "import",
 			"origin": "derived"
 		},

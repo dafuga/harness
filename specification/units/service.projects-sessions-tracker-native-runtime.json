@@ -304,6 +304,7 @@
 			"freeHostSessionSlots",
 			"occupiedHostSlots",
 			"occupiedHostRuns",
+			"adapterProjectCapacity",
 			"TrackerOccupiedRun",
 			"formatTrackerHostBrief",
 			"trackerLaunchContext",
@@ -410,6 +411,8 @@
 			"trackerLegacySession",
 			"adoptTrackerHandLaunches",
 			"trackerProviders",
+			"trackerQuotaPools",
+			"trackerRunQuotaPool",
 			"trackerQuotaHold",
 			"heldTrackerProviders",
 			"clearTrackerQuotaHold",
@@ -427,6 +430,8 @@
 			"trackerClaudePreferredSince",
 			"activeTrackerProviderPreference",
 			"observeTrackerProviderPreference",
+			"trackerAllowanceOrder",
+			"hostGeminiOptions",
 			"TrackerPreferredProvider",
 			"TrackerProviderPreference",
 			"automaticQueueHold",
@@ -1516,6 +1521,16 @@
 				"required": true
 			},
 			{
+				"name": "adapterProjectCapacity.config",
+				"type": "TrackerHostLaunchConfig",
+				"required": true
+			},
+			{
+				"name": "adapterProjectCapacity.repositories",
+				"type": "ReadonlyMap<string, TrackerHostRepository>",
+				"required": true
+			},
+			{
 				"name": "formatTrackerHostBrief.item",
 				"type": "TrackerItem",
 				"required": true
@@ -2291,6 +2306,11 @@
 				"required": true
 			},
 			{
+				"name": "trackerItemViews.pickModel",
+				"type": "TrackerDispatchPolicy['pickModel']",
+				"required": false
+			},
+			{
 				"name": "trackerLaunchWait.runtime",
 				"type": "TrackerNativeRuntimeService",
 				"required": true
@@ -2364,6 +2384,16 @@
 				"name": "adoptTrackerHandLaunches.panes",
 				"type": "readonly WatchdogPane[]",
 				"required": true
+			},
+			{
+				"name": "trackerRunQuotaPool.cli",
+				"type": "Cli",
+				"required": true
+			},
+			{
+				"name": "trackerRunQuotaPool.model",
+				"type": "string | null",
+				"required": false
 			},
 			{
 				"name": "trackerQuotaHold.store",
@@ -2574,6 +2604,56 @@
 			{
 				"name": "observeTrackerProviderPreference.policy",
 				"type": "TrackerWireValue",
+				"required": true
+			},
+			{
+				"name": "trackerAllowanceOrder.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerAllowanceOrder.at",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerAllowanceOrder.native",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "hostGeminiOptions.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "hostGeminiOptions.configured",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "hostGeminiOptions.local",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "hostGeminiOptions.defaultGemini",
+				"type": "'neon'",
+				"required": false
+			},
+			{
+				"name": "hostGeminiOptions.routing",
+				"type": "TrackerLadderConfig['autolaunch']",
+				"required": true
+			},
+			{
+				"name": "hostGeminiOptions.at",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "hostGeminiOptions.platform",
+				"type": "typeof process.platform",
 				"required": true
 			},
 			{
@@ -5634,6 +5714,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "adapterProjectCapacity",
+				"inputs": [
+					{
+						"name": "adapterProjectCapacity.config",
+						"type": "TrackerHostLaunchConfig",
+						"required": true
+					},
+					{
+						"name": "adapterProjectCapacity.repositories",
+						"type": "ReadonlyMap<string, TrackerHostRepository>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "adapterProjectCapacity",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "formatTrackerHostBrief",
 				"inputs": [
 					{
@@ -7125,6 +7228,11 @@
 						"name": "trackerItemViews.runtime",
 						"type": "TrackerNativeRuntimeService",
 						"required": true
+					},
+					{
+						"name": "trackerItemViews.pickModel",
+						"type": "TrackerDispatchPolicy['pickModel']",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -7315,6 +7423,29 @@
 					{
 						"name": "adoptTrackerHandLaunches",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerRunQuotaPool",
+				"inputs": [
+					{
+						"name": "trackerRunQuotaPool.cli",
+						"type": "Cli",
+						"required": true
+					},
+					{
+						"name": "trackerRunQuotaPool.model",
+						"type": "string | null",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerRunQuotaPool",
+						"type": "Cli | typeof antigravityClaudePool"
 					}
 				],
 				"errors": [],
@@ -7747,6 +7878,82 @@
 					{
 						"name": "observeTrackerProviderPreference",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAllowanceOrder",
+				"inputs": [
+					{
+						"name": "trackerAllowanceOrder.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerAllowanceOrder.at",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "trackerAllowanceOrder.native",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAllowanceOrder",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hostGeminiOptions",
+				"inputs": [
+					{
+						"name": "hostGeminiOptions.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "hostGeminiOptions.configured",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "hostGeminiOptions.local",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "hostGeminiOptions.defaultGemini",
+						"type": "'neon'",
+						"required": false
+					},
+					{
+						"name": "hostGeminiOptions.routing",
+						"type": "TrackerLadderConfig['autolaunch']",
+						"required": true
+					},
+					{
+						"name": "hostGeminiOptions.at",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "hostGeminiOptions.platform",
+						"type": "typeof process.platform",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hostGeminiOptions",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
