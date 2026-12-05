@@ -634,10 +634,36 @@ until each linked item is done and its grace period has passed. The sweep checks
 the provider prompt and pane identity immediately before closing, including the
 attempt marker for a managed launch.
 
-Closure leaves provider transcripts and worktrees in place. Tracker adds a note
+Closure leaves provider transcripts and worktrees in place; finished worktrees
+are reclaimed later (below). Tracker adds a note
 with the computer, closed session and provider resume command. Long-lived
 control sessions fall outside the auto-launch name filter. Pending flagged
 launches report `waiting on Daniel (flagged)` in autolaunch status.
+
+### Finished worktree reclaim
+
+A node with a managed launcher checks its own attempt directories every ten
+minutes, inspecting at most 20 checkouts per pass. It removes the checkout
+and its attempt directory when all of these hold:
+
+- Its run on this node finished and its tmux session is absent. Its item is
+  done or the run finished at least `launch.worktreeGraceHours` ago (default 24).
+- The attempt directory contains only the checkout and known launcher files.
+- No item that is not done names the first eight characters of the attempt
+  directory, and its own open item has no "resume from" note written during the
+  run or within an hour after it.
+- A configured repository registered it. It has no checked-out submodule, no
+  assume-unchanged or skip-worktree file, no tracked or untracked change, and no
+  ignored file outside rebuildable output (such as `node_modules`, `dist`,
+  `build`, `target` and `.cache`). `.env` files and unknown directories keep it.
+- HEAD and each branch or detached commit in its HEAD reflog is on a branch
+  that `git ls-remote` reports now, or merging it into the remote default branch
+  changes nothing (a squash merge). A detached commit held by a local branch
+  also counts. If no remote answers, the checkout stays.
+
+Removal runs `git worktree remove` without `--force`, so a locked or newly
+changed checkout stays. Local branches are never deleted. Each removal is
+logged. `launch.worktreeGraceHours` is a new key: remove it before rolling back.
 
 ### Launch events and waiting requests
 
