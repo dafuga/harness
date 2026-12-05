@@ -15,7 +15,11 @@
 	import HubDesignsDesignCanvasList from '../../../components/planning-collaboration/HubDesignsDesignCanvasList.svelte';
 	import HubDesignsPageShell from '../../../components/planning-collaboration/HubDesignsPageShell.svelte';
 	import HubFrame from '../../../components/shared-primitives/HubFrame.svelte';
-	import type { CanvasListItem } from '../../../components/shared-primitives/CanvasListRow.types';
+	import type {
+		CanvasListItem,
+		CanvasReview,
+		ReviewedCanvas
+	} from '../../../components/shared-primitives/CanvasListRow.types';
 	import { browserContext } from '../../../utils/development-tooling/browserContext';
 
 	const { api, session, projects } = browserContext();
@@ -51,9 +55,6 @@
 
 	// Placeholder owner: Tracker wfgz1w8wb6. The canvas list read sends no review yet: a row without
 	// one shows no chip rather than a state nobody recorded.
-	type CanvasReview = { state: 'waiting' | 'approved' | 'redraw'; approvedAt?: string };
-	type ReviewedCanvas = DesignCanvasSummary & { review?: CanvasReview };
-
 	function reviewStatus({ state, approvedAt }: CanvasReview): CanvasListItem['status'] {
 		if (state === 'waiting') return { text: 'waiting for review', tone: 'warning' };
 		if (state === 'redraw') return { text: 'redraw requested', tone: 'error' };
