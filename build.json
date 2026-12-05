@@ -3992,7 +3992,10 @@
           "component": "AnswerTextarea",
           "target": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
           "owner": "HubOtherAnswerDialog",
-          "state": "build"
+          "state": "build",
+          "branch": "build/integration-4dec",
+          "commit": "7331fb5bbe51b5796f59bb0c90ef0ac02776c922",
+          "published": true
         },
         "stages": [
           {
@@ -4024,7 +4027,8 @@
         "module": "hub.component.shared-primitives-answer-textarea",
         "registered": "a19ecc8136dd64345d8f748924b9de6408143adb",
         "scaffold": "atomic",
-        "checkpoint": "a08e8c30cf508094217d04e289a6731c50a642dd"
+        "checkpoint": "a08e8c30cf508094217d04e289a6731c50a642dd",
+        "landed": "de31f9977d234018e1f13443ea64f0ecd3602012"
       },
       {
         "name": "Cancel button",
@@ -4063,7 +4067,10 @@
           "component": "SendAnswerButton",
           "target": "packages/hub/src/components/shared-primitives/SendAnswerButton.svelte",
           "owner": "HubOtherAnswerDialog",
-          "state": "build"
+          "state": "build",
+          "branch": "build/integration-4dec",
+          "commit": "f5238712f856672df76c54f322416e55c50a5228",
+          "published": true
         },
         "stages": [
           {
@@ -4095,7 +4102,8 @@
         "module": "hub.component.shared-primitives-send-answer-button",
         "registered": "a19ecc8136dd64345d8f748924b9de6408143adb",
         "scaffold": "atomic",
-        "checkpoint": "d21afa08522497975832c13c0d2def9057c4fb90"
+        "checkpoint": "d21afa08522497975832c13c0d2def9057c4fb90",
+        "landed": "de31f9977d234018e1f13443ea64f0ecd3602012"
       },
       {
         "name": "Agent question",
@@ -4137,7 +4145,8 @@
         ],
         "module": "hub.component.planning-collaboration-hub-other-answer-dialog-agent-question",
         "registered": "a19ecc8136dd64345d8f748924b9de6408143adb",
-        "checkpoint": "487f6c3b35dca741902a6f476e367c44943758ef"
+        "checkpoint": "487f6c3b35dca741902a6f476e367c44943758ef",
+        "landed": "de31f9977d234018e1f13443ea64f0ecd3602012"
       },
       {
         "name": "Answer input",
