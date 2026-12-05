@@ -3774,7 +3774,13 @@
   },
   "schemaVersion": 1,
   "mode": "live",
-  "status": "routing-design",
+  "status": "design-routed",
   "costUsd": 0,
-  "inventoryMinutes": 0.06824538033333333
+  "inventoryMinutes": 0.06824538033333333,
+  "designRoute": {
+    "item": "gn2v6ht18b",
+    "model": "claude-fable-5-2",
+    "cli": "claude",
+    "effort": "high"
+  }
 }
