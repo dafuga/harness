@@ -8,6 +8,7 @@ const record = z.object({
 	html: z.string().regex(/^[\w.-]+\.html$/),
 	blob: z.string().min(7),
 	elementIdScheme: z.string().optional(),
+	host: z.string().min(1).optional(),
 	viewport: z.object({ width: z.number().int().positive(), height: z.number().int().positive() })
 });
 
@@ -39,8 +40,8 @@ export async function savedPlanRender(
 	const html = await readFile(join(root, folder, parsed.html), 'utf8').catch(() => {
 		throw refuse(`${parsed.html} is not in the plan's run folder.`);
 	});
-	const { blob, viewport, elementIdScheme: scheme } = parsed;
-	return { html, blob, viewport, ...(scheme ? { scheme } : {}) };
+	const { blob, viewport, elementIdScheme: scheme, host } = parsed;
+	return { html, blob, viewport, ...(scheme ? { scheme } : {}), ...(host ? { host } : {}) };
 }
 
 /**

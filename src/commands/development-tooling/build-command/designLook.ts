@@ -1,7 +1,9 @@
 // @harness-uid u_kw7hf3onif
+import { hostname } from 'node:os';
 import type { Page } from '@playwright/test';
 import type { DesignBox, DesignElement, MovedElement } from './buildPartRows.types';
 import { renderedCropBoxes } from './designCropCandidates';
+import { hostDriftWords, hostTextDrift } from './designHostDrift';
 import type { DesignLooks, DesignReader } from './designLook.types';
 import { inspectPlanBoard } from './designPlanArtboard';
 import { measureScheme, savedPlanRender } from './designRender';
@@ -46,6 +48,21 @@ export function artboardDrift(
 		if (seen && same(seen, rect)) return [];
 		return [{ id, plan: rect, ...(seen ? { now: seen } : {}) }];
 	});
+}
+
+/**
+ * The moved elements less the text this computer's fonts only drew wider than the plan's did,
+ * which is logged as host text drift and kept with the reading. A plan that does not say where
+ * it measured was measured on another computer.
+ */
+function allowHostDrift(plan: DesignElement[], found: MovedElement[], host?: string) {
+	const hosts = { ...(host ? { plan: host } : {}), here: hostname() };
+	const { moved, drift } = hostTextDrift(plan, found, hosts);
+	if (!drift.length) return { moved };
+	const where = { plan: host ?? 'an unrecorded computer', here: hosts.here };
+	const hostDrift = { ...where, ids: drift.map(({ id }) => id) };
+	process.stderr.write(`${hostDriftWords(hostDrift)}\n`);
+	return { moved, hostDrift };
 }
 
 /** The approved desktop artboard as the design tree holds it: its blob, and its markup. */
@@ -116,9 +133,17 @@ export async function readDesignLooks(
 		return await inspectPlanBoard(root, html, async (page) => {
 			if (saved) await page.setViewportSize(saved.viewport);
 			const viewport = saved?.viewport ?? (await fitArtboard(page));
-			const moved = artboardDrift(plan, await renderedCropBoxes(page));
+			const found = artboardDrift(plan, await renderedCropBoxes(page));
+			const { moved, hostDrift } = allowHostDrift(plan, found, saved?.host);
 			const { looks: byId, tokens, count } = await pageLooks(page, script);
-			const read = { blob: approved.blob, viewport, elements: count, scheme: measureScheme };
+			const scheme = measureScheme;
+			const read = {
+				blob: approved.blob,
+				viewport,
+				elements: count,
+				scheme,
+				...(hostDrift ? { hostDrift } : {})
+			};
 			return { looks: byId, moved, tokens, read };
 		});
 	} catch (error) {
