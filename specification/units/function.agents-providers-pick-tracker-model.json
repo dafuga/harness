@@ -4,11 +4,13 @@
 	"uid": "u_gs5pnxnxt4",
 	"kind": "function",
 	"title": "pickTrackerModel",
-	"responsibility": "Select a Tracker model by task type, let an explicit --model win, honor the provider preference, climb after failed attempts and escalate hard work.",
+	"responsibility": "Select a Tracker model by task type, run new and pinned launches on Antigravity Opus while that rule is in force, let an explicit --model choose the model, honor the provider preference, climb after failed attempts and escalate hard work.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
+			"src/utils/agents-providers/adjustByHistory.ts",
+			"src/utils/agents-providers/antigravityRoute.ts",
 			"src/utils/agents-providers/designTaskRoute.ts",
 			"src/utils/agents-providers/designTaskRoute.types.ts",
 			"src/utils/agents-providers/fixedTaskRoute.ts",
@@ -25,6 +27,12 @@
 			"src/utils/agents-providers/trackerModelRoute.ts"
 		],
 		"symbols": [
+			"adjustByHistory",
+			"antigravityTask",
+			"antigravityEffort",
+			"deployWork",
+			"antigravityModel",
+			"antigravityPinnedSelection",
 			"classifyDesignTier",
 			"designTaskRoute",
 			"DesignTier",
@@ -84,6 +92,105 @@
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "adjustByHistory.ladder",
+				"type": "readonly TrackerModelRung[]",
+				"required": true,
+				"description": "Route steps in climb order; further efforts of one model share its record."
+			},
+			{
+				"name": "adjustByHistory.history",
+				"type": "TrackerModelHistory",
+				"required": false,
+				"default": null,
+				"description": "Successes and failures per model on similar finished work; absent means no learning."
+			},
+			{
+				"name": "adjustByHistory.cfg",
+				"type": "TrackerLadderConfig",
+				"required": false,
+				"default": null,
+				"description": "Ladder configuration whose learning thresholds apply; absent uses 3 samples and 50%."
+			},
+			{
+				"name": "antigravityTask.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker item whose route and title decide the Antigravity exemptions."
+			},
+			{
+				"name": "antigravityTask.type",
+				"type": "TrackerTaskType",
+				"required": true,
+				"description": "Task type; module jobs and computer use keep their own models."
+			},
+			{
+				"name": "antigravityEffort.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker item whose explicit type, kind and route set the effort."
+			},
+			{
+				"name": "antigravityEffort.type",
+				"type": "TrackerTaskType",
+				"required": true,
+				"description": "Task type: simple lookups low, hard, coordinator and deploy high, else medium."
+			},
+			{
+				"name": "deployWork.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker item whose route may name a live deploy."
+			},
+			{
+				"name": "deployWork.type",
+				"type": "TrackerTaskType",
+				"required": true,
+				"description": "Task type; deploy work never falls back to Codex."
+			},
+			{
+				"name": "antigravityModel.name",
+				"type": "'opus' | 'sonnet'",
+				"required": true,
+				"description": "Claude family offered by Antigravity."
+			},
+			{
+				"name": "antigravityModel.effort",
+				"type": "string",
+				"required": true,
+				"description": "Antigravity effort: low, medium or high."
+			},
+			{
+				"name": "antigravityModel.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Model ladder used to resolve the Antigravity rung."
+			},
+			{
+				"name": "antigravityPinnedSelection.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker item with its model pin and whether --model named it."
+			},
+			{
+				"name": "antigravityPinnedSelection.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Model ladder used to resolve the pin and its replacement."
+			},
+			{
+				"name": "antigravityPinnedSelection.allowanceOrder",
+				"type": "TrackerAllowanceOrder",
+				"required": false,
+				"default": null,
+				"description": "Which subscription allowances this host may use now; absent leaves pins unchanged."
+			},
+			{
+				"name": "antigravityPinnedSelection.kind",
+				"type": "TrackerTaskKind",
+				"required": true,
+				"description": "Work kind reported with the selection."
+			},
 			{
 				"name": "classifyDesignTier.item",
 				"type": "TrackerModelItem",
@@ -613,6 +720,189 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "adjustByHistory",
+				"inputs": [
+					{
+						"name": "adjustByHistory.ladder",
+						"type": "readonly TrackerModelRung[]",
+						"required": true,
+						"description": "Route steps in climb order; further efforts of one model share its record."
+					},
+					{
+						"name": "adjustByHistory.history",
+						"type": "TrackerModelHistory",
+						"required": false,
+						"default": null,
+						"description": "Successes and failures per model on similar finished work; absent means no learning."
+					},
+					{
+						"name": "adjustByHistory.cfg",
+						"type": "TrackerLadderConfig",
+						"required": false,
+						"default": null,
+						"description": "Ladder configuration whose learning thresholds apply; absent uses 3 samples and 50%."
+					}
+				],
+				"outputs": [
+					{
+						"name": "adjustByHistory",
+						"type": "unknown",
+						"description": "Index of the first step to try and the reasons it skipped earlier models."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "antigravityTask",
+				"inputs": [
+					{
+						"name": "antigravityTask.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker item whose route and title decide the Antigravity exemptions."
+					},
+					{
+						"name": "antigravityTask.type",
+						"type": "TrackerTaskType",
+						"required": true,
+						"description": "Task type; module jobs and computer use keep their own models."
+					}
+				],
+				"outputs": [
+					{
+						"name": "antigravityTask",
+						"type": "boolean",
+						"description": "True when the rule sends this work to Antigravity."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "antigravityEffort",
+				"inputs": [
+					{
+						"name": "antigravityEffort.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker item whose explicit type, kind and route set the effort."
+					},
+					{
+						"name": "antigravityEffort.type",
+						"type": "TrackerTaskType",
+						"required": true,
+						"description": "Task type: simple lookups low, hard, coordinator and deploy high, else medium."
+					}
+				],
+				"outputs": [
+					{
+						"name": "antigravityEffort",
+						"type": "string",
+						"description": "Antigravity effort for this work."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "deployWork",
+				"inputs": [
+					{
+						"name": "deployWork.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker item whose route may name a live deploy."
+					},
+					{
+						"name": "deployWork.type",
+						"type": "TrackerTaskType",
+						"required": true,
+						"description": "Task type; deploy work never falls back to Codex."
+					}
+				],
+				"outputs": [
+					{
+						"name": "deployWork",
+						"type": "boolean",
+						"description": "True for deploy type or a live-deploy route."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "antigravityModel",
+				"inputs": [
+					{
+						"name": "antigravityModel.name",
+						"type": "'opus' | 'sonnet'",
+						"required": true,
+						"description": "Claude family offered by Antigravity."
+					},
+					{
+						"name": "antigravityModel.effort",
+						"type": "string",
+						"required": true,
+						"description": "Antigravity effort: low, medium or high."
+					},
+					{
+						"name": "antigravityModel.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Model ladder used to resolve the Antigravity rung."
+					}
+				],
+				"outputs": [
+					{
+						"name": "antigravityModel",
+						"type": "TrackerModelRung",
+						"description": "Unpinned Antigravity Claude rung at that effort."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "antigravityPinnedSelection",
+				"inputs": [
+					{
+						"name": "antigravityPinnedSelection.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker item with its model pin and whether --model named it."
+					},
+					{
+						"name": "antigravityPinnedSelection.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Model ladder used to resolve the pin and its replacement."
+					},
+					{
+						"name": "antigravityPinnedSelection.allowanceOrder",
+						"type": "TrackerAllowanceOrder",
+						"required": false,
+						"default": null,
+						"description": "Which subscription allowances this host may use now; absent leaves pins unchanged."
+					},
+					{
+						"name": "antigravityPinnedSelection.kind",
+						"type": "TrackerTaskKind",
+						"required": true,
+						"description": "Work kind reported with the selection."
+					}
+				],
+				"outputs": [
+					{
+						"name": "antigravityPinnedSelection",
+						"type": "unknown",
+						"description": "Antigravity or Codex replacement for the pin, or undefined when the pin keeps its provider."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "classifyDesignTier",
 				"inputs": [

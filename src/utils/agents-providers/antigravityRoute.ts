@@ -1,10 +1,14 @@
 // @harness-uid u_gs5pnxnxt4
 import { classifyTrackerTask, trackerTaskRoute } from './classifyTrackerTask';
-import type { TrackerModelItem, TrackerTaskType } from './classifyTrackerTask.types';
+import type {
+	TrackerModelItem,
+	TrackerTaskKind,
+	TrackerTaskType
+} from './classifyTrackerTask.types';
 import { parseUnpinned } from './fixedTaskRoute';
 import { isAntigravityClaude, parseTrackerModelSpec } from './parseTrackerModelSpec';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
-import type { SelectionContext } from './pickTrackerModel.types';
+import type { TrackerAllowanceOrder } from './pickTrackerModel.types';
 import { hasExplicitModel } from './trackerExplicitModel';
 import { trackerTaskType } from './trackerTaskType';
 
@@ -86,7 +90,7 @@ function antigravityPin(
 export function antigravityPinnedSelection(
 	item: TrackerModelItem,
 	ladder: TrackerModelRung[],
-	{ allowanceOrder: order, kind }: Pick<SelectionContext, 'allowanceOrder' | 'kind'>
+	{ allowanceOrder: order, kind }: { allowanceOrder?: TrackerAllowanceOrder; kind: TrackerTaskKind }
 ) {
 	const type = trackerTaskType(item);
 	if (!order || !item.model || type === 'computer-use' || exempt(item)) return undefined;
@@ -113,7 +117,7 @@ function codexInstead(
 		type: TrackerTaskType;
 		ladder: TrackerModelRung[];
 		codex: boolean;
-		kind: SelectionContext['kind'];
+		kind: TrackerTaskKind;
 	}
 ) {
 	if (hasExplicitModel(item) || !codex || deployWork(item, type)) return undefined;
