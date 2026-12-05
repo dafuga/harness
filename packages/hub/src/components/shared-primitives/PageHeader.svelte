@@ -21,6 +21,7 @@
 	import PageHeaderMark from './PageHeaderMark.svelte';
 	import PageHeaderPhoneConnection from './PageHeader.PhoneConnection.svelte';
 	import PageHeaderAccountMenu from './PageHeader.AccountMenu.svelte';
+	import PageHeaderGameSettings from './PageHeader.GameSettings.svelte';
 
 	let {
 		title,
@@ -70,6 +71,8 @@
 			<PageHeaderPhoneConnection {actions} {closeLabel} />
 		{:else if variant === 'account-menu-dialog'}
 			<PageHeaderAccountMenu {actions} {closeLabel} />
+		{:else if variant === 'game-settings-page'}
+			<PageHeaderGameSettings {actions} {closeLabel} />
 		{:else if actions}
 			<hx-div class="page-header-actions">
 				{@render actions()}

@@ -22,6 +22,7 @@ import { VaultAddLoginDialog } from './PageHeader.examples/VaultAddLoginDialog';
 import { VaultImportDialog } from './PageHeader.examples/VaultImportDialog';
 import { HubAccountMenuDialog } from './PageHeader.examples/HubAccountMenuDialog';
 import { PhoneConnectionDialog } from './PageHeader.examples/PhoneConnectionDialog';
+import { GameSettingsPage } from './PageHeader.examples/GameSettingsPage';
 import { exampleActions } from './PageHeader.examples/actions';
 
 export const example = {
@@ -55,5 +56,6 @@ export const examples = {
 	VaultAddLoginDialog,
 	VaultImportDialog,
 	HubAccountMenuDialog,
-	PhoneConnectionDialog
+	PhoneConnectionDialog,
+	GameSettingsPage
 } satisfies Record<string, PageHeaderProps>;

@@ -24,7 +24,8 @@ export type PageHeaderVariant =
 	| 'vault-add-login'
 	| 'vault-import'
 	| 'account-menu-dialog'
-	| 'phone-connection-dialog';
+	| 'phone-connection-dialog'
+	| 'game-settings-page';
 
 export interface PageHeaderProps {
 	title: string;
