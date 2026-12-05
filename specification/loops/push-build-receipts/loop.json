@@ -2,7 +2,7 @@
 	"name": "push-build-receipts",
 	"goal": "A build run pushes its build/<item> receipt branch to origin itself",
 	"createdAt": "2026-12-05T13:42:03.920Z",
-	"updatedAt": "2026-12-05T14:12:49.138Z",
+	"updatedAt": "2026-12-05T14:29:36.075Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -55,7 +55,9 @@
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T14:29:36.075Z",
+			"evidence": "At 94fec5cecb: live-parts 7/7 and build adopt, task, mock, registry suites pass; eslint and tsc clean. build-command.test design case, readable-unit-contracts (48 gaps) and shared-select-impact fail identically on base c1579dcf35. Queued check blocked by integration base. No UI paths."
 		}
 	],
 	"evaluators": [
