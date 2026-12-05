@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { fixBuildJudge } from '../../../src/commands/development-tooling/build-command/buildJudge';
+import { judgeFix } from '../../../src/commands/development-tooling/build-command/judge-host/judgeFixEntry';
 import type { BuildRows } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
 import { judgeVerdict } from '../../../src/commands/development-tooling/build-command/buildJudge';
 import { partTesterEntry } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterHash';
@@ -98,6 +99,30 @@ describe('a run started off dcnuc3', () => {
 		expect(ran.stdout).toContain('PART TESTER FAIL: Item row');
 		expect(ran.status).toBe(1);
 		expect(report('changed')).toMatchObject({ verdict: 'fail', captured: { computer: 'dcnuc3' } });
+	}, 240_000);
+});
+
+describe('what the judging host is asked and cannot do', () => {
+	test('answers a project without the tester as one made here would: no judge, no files', async () => {
+		const request = join(standIn, 'request.json');
+		writeFileSync(request, JSON.stringify({ plan: itemRowPlan(), scope: {} }));
+		const bare = await createTempDirectory('judge-bare-');
+		const run = (...args: string[]) => execFileSync('git', args, { cwd: bare, stdio: 'pipe' });
+		run('init', '-q');
+		run(
+			'-c',
+			'user.name=Bare',
+			'-c',
+			'user.email=b@example.invalid',
+			'commit',
+			'-qm',
+			'x',
+			'--allow-empty'
+		);
+		const before = process.cwd();
+		process.chdir(bare);
+		await judgeFix([request, standIn]).finally(() => process.chdir(before));
+		expect(JSON.parse(readFileSync(join(standIn, 'answer.json'), 'utf8'))).toEqual({ files: [] });
 	}, 240_000);
 
 	test('judges nothing itself when dcnuc3 cannot be reached', () => {
