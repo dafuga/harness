@@ -1,0 +1,163 @@
+{
+	"schemaVersion": 1,
+	"id": "script.prune-host-disk",
+	"uid": "u_5cv2enyos2",
+	"kind": "script",
+	"title": "prune-host-disk",
+	"responsibility": "Prunes finished attempt artifacts and clean remote worktrees, old Harness releases, and quiet Codex thread-history SQLite rows while measuring host free disk before and after.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/prune-host-disk.ts", "scripts/prune-host-disk.types.ts"],
+		"symbols": [
+			"CodexPruneReport",
+			"CommandRunner",
+			"LiveSets",
+			"PlannedAttempts",
+			"PruneCliArgs",
+			"PruneHostDiskOptions",
+			"PruneHostDiskReport",
+			"detectLocalCodexQuiet",
+			"discoverLiveSets",
+			"pruneHostDisk",
+			"parseCliArgs",
+			"CodexPruneReport",
+			"CommandRunner",
+			"PruneHostDiskOptions",
+			"PruneHostDiskReport",
+			"PlannedAttempts",
+			"LiveSets",
+			"PruneCliArgs"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "pruneHostDisk.options",
+				"type": "PruneHostDiskOptions",
+				"required": true,
+				"description": "Directories, retention thresholds, protected key sets, quietness check, and dry-run/apply flag."
+			},
+			{
+				"name": "parseCliArgs.argv",
+				"type": "string[]",
+				"required": true,
+				"description": "CLI argument tokens passed after the script path."
+			}
+		],
+		"outputs": [
+			{
+				"name": "pruneHostDisk",
+				"type": "Promise<PruneHostDiskReport>",
+				"description": "Summary of free disk bytes before/after, reclaimed paths, skipped worktrees, and Codex DB pruning status."
+			},
+			{
+				"name": "parseCliArgs",
+				"type": "PruneCliArgs",
+				"description": "Parsed and validated CLI options with default keepReleases=5."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "Thrown when keepReleases is negative/non-finite, codexRetentionDays is non-positive/non-finite, or a numeric CLI flag is missing or malformed."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "pruneHostDisk",
+				"inputs": [
+					{
+						"name": "pruneHostDisk.options",
+						"type": "PruneHostDiskOptions",
+						"required": true,
+						"description": "Pruning directories, active/protected sets, retention days, and apply flag."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pruneHostDisk",
+						"type": "Promise<PruneHostDiskReport>",
+						"description": "Pruning plan or applied deletion report with before/after free bytes."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Thrown when keepReleases or codexRetentionDays fails numeric validation."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "parseCliArgs",
+				"inputs": [
+					{
+						"name": "parseCliArgs.argv",
+						"type": "string[]",
+						"required": true,
+						"description": "CLI flags such as --apply, --json, --artifacts-only, --codex-retention-days, and --keep-releases."
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseCliArgs",
+						"type": "PruneCliArgs",
+						"description": "Validated CLI option values."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Thrown when a numeric flag is missing its value, non-numeric, or out of range."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.prune-host-disk-discover-live-sets",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.prune-host-disk-prune-codex",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.prune-host-disk-prune-targets",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/prune-host-disk.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/prune-host-disk.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

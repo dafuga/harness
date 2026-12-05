@@ -3,7 +3,12 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { pruneHostDisk } from '../scripts/prune-host-disk';
+import {
+	detectLocalCodexQuiet,
+	discoverLiveSets,
+	parseCliArgs,
+	pruneHostDisk
+} from '../scripts/prune-host-disk';
 import { createTempDirectory } from './support/temporary';
 
 const roots: string[] = [];
@@ -108,4 +113,59 @@ test('rejects invalid keepReleases and non-positive codexRetentionDays options',
 			apply: true
 		})
 	).rejects.toThrow(/codexRetentionDays/i);
+});
+
+test('detectLocalCodexQuiet ignores --codex-retention-days self-args and plugin paths', () => {
+	const ignoreList = [
+		'51667 zsh -c bun scripts/prune-host-disk.ts --codex-retention-days 14',
+		'89855 /Users/test/.codex/plugins/cache/openai/chrome/ChatGPT for Chrome'
+	].join('\n');
+	const quiet = detectLocalCodexQuiet('/tmp/none.sqlite', {
+		selfPid: 99999,
+		run: (cmd) => ({ ok: true, stdout: cmd === 'lsof' ? '' : ignoreList })
+	});
+	expect(quiet).toEqual({ quiet: true });
+
+	const busy = detectLocalCodexQuiet('/tmp/none.sqlite', {
+		selfPid: 99999,
+		run: (cmd) => ({
+			ok: true,
+			stdout: cmd === 'lsof' ? '' : `${ignoreList}\n45257 /Users/test/.codex/bin/codex app-server`
+		})
+	});
+	expect(busy).toEqual({ quiet: false, reason: '1 Codex-related process(es) active' });
+});
+
+test('parseCliArgs rejects invalid numeric flags and discoverLiveSets fails closed on tracker error', () => {
+	expect(() => parseCliArgs(['--keep-releases', 'abc'])).toThrow(/Invalid value/);
+	expect(() => parseCliArgs(['--keep-releases', '-1'])).toThrow(/Invalid value/);
+	expect(() => parseCliArgs(['--codex-retention-days', '0'])).toThrow(/Invalid value/);
+	expect(() => parseCliArgs(['--codex-retention-days'])).toThrow(/Missing numeric value/);
+	expect(() =>
+		discoverLiveSets('/tmp/attempts', '/tmp/tools', () => ({ ok: false, stdout: '' }))
+	).toThrow(/tracker runs/i);
+});
+
+test('prunes Codex SQLite database under bun runtime via openSqlite', async () => {
+	const root = await makeRoot();
+	const dbPath = join(root, 'thread_history_1.sqlite');
+	const now = Date.parse('2026-12-05T19:00:00Z');
+	const script = `
+		import { Database } from 'bun:sqlite';
+		import { pruneHostDisk } from './scripts/prune-host-disk.ts';
+		const db = new Database(${JSON.stringify(dbPath)});
+		db.exec('PRAGMA auto_vacuum = INCREMENTAL; CREATE TABLE thread_turns (thread_id TEXT, turn_id TEXT, started_at INTEGER); CREATE TABLE thread_items (thread_id TEXT, turn_id TEXT, item_id TEXT, created_at_ms INTEGER, item_json TEXT);');
+		db.prepare('INSERT INTO thread_turns VALUES (?, ?, ?)').run('old', 't1', ${Math.floor((now - 30 * 86_400_000) / 1000)});
+		db.prepare('INSERT INTO thread_items VALUES (?, ?, ?, ?, ?)').run('old', 't1', 'i1', ${now - 30 * 86_400_000}, 'old');
+		db.close();
+		const res = await pruneHostDisk({ codexDbPath: ${JSON.stringify(dbPath)}, codexRetentionDays: 14, codexQuiet: () => ({ quiet: true }), apply: true, now: ${now} });
+		console.log(JSON.stringify(res.codex));
+	`;
+	const res = spawnSync(bunBinary(), ['-e', script], { encoding: 'utf8' });
+	expect(res.status, res.stderr).toBe(0);
+	expect(JSON.parse(res.stdout)).toMatchObject({
+		status: 'pruned',
+		deletedItems: 1,
+		deletedTurns: 1
+	});
 });
