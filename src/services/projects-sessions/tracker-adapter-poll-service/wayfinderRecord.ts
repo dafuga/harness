@@ -60,23 +60,28 @@ function sessionInstructions(
 }
 
 export function raiseWayfinderAsk(
-	{ store, dependencies }: TrackerAdapterIntakeContext,
+	context: TrackerAdapterIntakeContext,
 	itemId: string,
-	{ url, reason }: { url: string; reason: string }
+	ask: { url: string; reason: string }
 ): void {
 	recordWatchdogAlert(
-		store,
-		{ itemId, kind: alertKind, identity: url, reason: `Wayfinder ticket ${url}: ${reason}.` },
-		(dependencies.now ?? Date.now)()
+		context.store,
+		{
+			itemId,
+			kind: alertKind,
+			identity: ask.url,
+			reason: `Wayfinder ticket ${ask.url}: ${ask.reason}.`
+		},
+		(context.dependencies.now ?? Date.now)()
 	);
 }
 
-export function clearWayfinderAsk({ store }: TrackerAdapterIntakeContext, itemId: string): void {
-	const alerts = readWatchdogAlerts(store);
+export function clearWayfinderAsk(context: TrackerAdapterIntakeContext, itemId: string): void {
+	const alerts = readWatchdogAlerts(context.store);
 	const key = `${itemId}:${alertKind}`;
 	if (!alerts[key]) return;
 	delete alerts[key];
-	store.writeMeta({ watchdog_alerts: JSON.stringify(alerts) });
+	context.store.writeMeta({ watchdog_alerts: JSON.stringify(alerts) });
 }
 
 function safeTitle({ dependencies }: TrackerAdapterIntakeContext, title: string): string {

@@ -2,8 +2,8 @@
 import type { TrackerAdapterSource } from '../../../repositories/projects-sessions/TrackerAdapterRepository.types';
 import type { TrackerGithubIssue } from '../TrackerAdapterPollService.types';
 
-export function isWayfinderIssue({ labels }: Pick<TrackerGithubIssue, 'labels'>): boolean {
-	return labels.some(({ name }) => name.toLowerCase().startsWith('wayfinder:'));
+export function isWayfinderIssue(issue: Pick<TrackerGithubIssue, 'labels'>): boolean {
+	return issue.labels.some(({ name }) => name.toLowerCase().startsWith('wayfinder:'));
 }
 
 /** Chief of Staff titles ticket items `repo#n:`; the plain intake writes `owner/repo #n:`. */
