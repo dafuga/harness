@@ -103,10 +103,17 @@ function canSendAttention(
 function nextSuggestion(
 	state: TrackerNotificationState,
 	{ suggestions }: TrackerWebhookOptions,
+	source: TrackerNotificationSource,
 	now: number
 ): string | undefined {
 	if (!suggestions?.length || quietHourBoundary(now, danielQuietHours) > now) return undefined;
-	return suggestions[(state.digestsSent ?? 0) % suggestions.length];
+	const openItems = suggestions
+		.map((id) => source.item(id))
+		.filter((item): item is TrackerNotificationItem => item?.status === 'open' && !item.deleted);
+	if (!openItems.length) return undefined;
+	const item = openItems[(state.digestsSent ?? 0) % openItems.length];
+	const title = item.title?.replace(/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]+/gu, ' ').trim();
+	return title ? `#${item.id} — ${title.slice(0, 120)}` : `#${item.id}`;
 }
 
 function prepareAttention(
@@ -135,7 +142,7 @@ function prepareAttention(
 			waiting_minutes: Math.max(0, Math.floor((now - at) / minute))
 		};
 	});
-	const suggestion = nextSuggestion(state, webhook, now);
+	const suggestion = nextSuggestion(state, webhook, source, now);
 	const text = items.map(lineText);
 	if (suggestion) text.push(`Until the next digest: ${suggestion}`);
 	const keys = group.lines.map((row) => row.key);
