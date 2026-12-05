@@ -7,7 +7,7 @@ import type { AdoptRequest, AdoptResult } from './buildAdopt.types';
 import { adoptEffects } from './buildAdoptEffects';
 import { taskBuildPorts } from './buildTaskPorts';
 import type { TaskBuildPorts } from './buildTask.types';
-import { readLiveReceipt, writeLiveReceipt } from './liveReceipt';
+import { publishingReceipt, readLiveReceipt, writeLiveReceipt } from './liveReceipt';
 import type { LiveReceipt } from './liveReceipt.types';
 import { publishedBuildPlan } from './publishedBuildPlan';
 
@@ -34,14 +34,12 @@ export async function adoptLive(
 	const save = async (next: LiveReceipt) => {
 		previous = await writeLiveReceipt(next, previous);
 	};
-	return adoptKeptPart(
-		{
-			...{ receipt, plan, save, effects: adoptEffects(root) },
-			ports: ports ?? taskBuildPorts(root, item),
-			changeOut: join(root, '.cache/harness/build-change', item)
-		},
-		request
-	);
+	const run = {
+		...{ receipt, plan, save, effects: adoptEffects(root) },
+		ports: ports ?? taskBuildPorts(root, item),
+		changeOut: join(root, '.cache/harness/build-change', item)
+	};
+	return publishingReceipt(item, () => adoptKeptPart(run, request));
 }
 
 const line = (result: AdoptResult) =>
