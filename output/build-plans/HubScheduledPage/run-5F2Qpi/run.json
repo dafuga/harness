@@ -1,0 +1,1376 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubScheduledPage",
+    "designRevision": "39c75ff1f9db27d0bbcc43a8a6cb7d44cad12c59",
+    "approvalItem": "348x65b8zb",
+    "imageFolder": "output/build-plans/HubScheduledPage/run-5F2Qpi",
+    "pictures": [
+      {
+        "name": "HubScheduledPage",
+        "file": "artboard-0.png",
+        "sha256": "fa642dcb952e7ffbd13b344e8302ab073c76676cc9768b186f8f0e7bd335d5d9",
+        "width": 1440,
+        "height": 920,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "1d727a04473e3dfdfaa09c68dd5898bba78650574c3a5fd0dcf9fa61b94b67f2",
+        "width": 1440,
+        "height": 920,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Dialog frame",
+        "file": "layout-1.png",
+        "sha256": "7669021e4b3d26f021427d2644edeea47165fcce4029e4e0860a93d9eccabaa2",
+        "width": 880,
+        "height": 799,
+        "x": 280,
+        "y": 72
+      },
+      {
+        "name": "Top bar title",
+        "file": "main-0.png",
+        "sha256": "0269d00df85dd8bf4b0f37d06859d0a23c4de8949502535fda368f2a8046d97f",
+        "width": 208,
+        "height": 61,
+        "x": 301,
+        "y": 93
+      },
+      {
+        "name": "Top bar actions",
+        "file": "main-1.png",
+        "sha256": "c69fce3688bbba71a4a6e14a5c3231dcbab4a742adc2a3a887c124eb782866d9",
+        "width": 187,
+        "height": 49,
+        "x": 952,
+        "y": 99
+      },
+      {
+        "name": "Filter tabs",
+        "file": "main-2.png",
+        "sha256": "52d51f291eddc1d90a591c4195c476f62c704d7047c185f455232434be7e6ebc",
+        "width": 878,
+        "height": 75,
+        "x": 281,
+        "y": 163
+      },
+      {
+        "name": "Day sections",
+        "file": "main-3.png",
+        "sha256": "1c464726798e7487974e003c44d08c34db0332ea528dbcea998dffdaa475c95b",
+        "width": 838,
+        "height": 613,
+        "x": 301,
+        "y": 237
+      },
+      {
+        "name": "Schedule rows",
+        "file": "main-4.png",
+        "sha256": "5031f932de402b2f6b2eae94b59a32cde2de5c7f6760806000c89434cf2ba737",
+        "width": 838,
+        "height": 577,
+        "x": 301,
+        "y": 273
+      },
+      {
+        "name": "Day heading",
+        "file": "shared-0.png",
+        "sha256": "be3bada3ab50b8e19a43df55beccd278500dfd51c19d49539078ae0767176082",
+        "width": 838,
+        "height": 37,
+        "x": 301,
+        "y": 237
+      },
+      {
+        "name": "Schedule list",
+        "file": "shared-1.png",
+        "sha256": "f36ee8b9255aad00a3677aa3aaa6ec161ea4f9746fc6678d561f65e73a609f76",
+        "width": 838,
+        "height": 147,
+        "x": 301,
+        "y": 393
+      },
+      {
+        "name": "Schedule task card",
+        "file": "shared-2.png",
+        "sha256": "8550f4e08db51ca014526b35ca3b128a1feb1a3783ed66c193ca899cf7303ccc",
+        "width": 838,
+        "height": 77,
+        "x": 301,
+        "y": 273
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-3.png",
+        "sha256": "8550f4e08db51ca014526b35ca3b128a1feb1a3783ed66c193ca899cf7303ccc",
+        "width": 838,
+        "height": 77,
+        "x": 301,
+        "y": 273
+      },
+      {
+        "name": "Frequency chip",
+        "file": "shared-4.png",
+        "sha256": "65206f270f0c9504a8729274284b1ac31c7fd9754a3d9d82be221a0ac10940c9",
+        "width": 83,
+        "height": 33,
+        "x": 1039,
+        "y": 293
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-5.png",
+        "sha256": "37b12a167035f2cce7aec82092a6110e834ea6cd9f82765d9fa47488fb8039dd",
+        "width": 97,
+        "height": 33,
+        "x": 1025,
+        "y": 793
+      },
+      {
+        "name": "Filter option button",
+        "file": "shared-6.png",
+        "sha256": "e1ff936ff0edfbf446ab63b4f752ddf5658a0c061477d9939e8fce29d3d54b3f",
+        "width": 75,
+        "height": 41,
+        "x": 301,
+        "y": 180
+      },
+      {
+        "name": "Count badge",
+        "file": "shared-7.png",
+        "sha256": "1630492c2fc778023a4581ef758875ea0a3d93cf2f4b6c2e9f796b1d453bf439",
+        "width": 19,
+        "height": 24,
+        "x": 342,
+        "y": 188
+      },
+      {
+        "name": "Labeled icon button",
+        "file": "shared-8.png",
+        "sha256": "88f96982884b91aa5b748693523d02dff3c3712b8a585dc8dc685ad52ec05f50",
+        "width": 135,
+        "height": 49,
+        "x": 952,
+        "y": 99
+      },
+      {
+        "name": "Icon-only close button",
+        "file": "shared-9.png",
+        "sha256": "533ba7aa4c5b42957063d4654e8f69bd573b17b361236df46799742166290d44",
+        "width": 48,
+        "height": 49,
+        "x": 1091,
+        "y": 99
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0023608,
+          "minutes": 0.2929165195833333,
+          "usage": {
+            "input_tokens": 7793,
+            "output_tokens": 3163,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0018343,
+          "minutes": 0.21156937315000002,
+          "usage": {
+            "input_tokens": 5288,
+            "output_tokens": 2611,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.004685399999999999,
+          "minutes": 0.6341365473666667,
+          "usage": {
+            "input_tokens": 4924,
+            "output_tokens": 8386,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0024332,
+          "minutes": 0.30040118774999985,
+          "usage": {
+            "input_tokens": 4482,
+            "output_tokens": 3970,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0004027,
+          "minutes": 0.06451074634999993,
+          "usage": {
+            "input_tokens": 2287,
+            "output_tokens": 348,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007281,
+          "minutes": 0.12766505273333315,
+          "usage": {
+            "input_tokens": 2981,
+            "output_tokens": 860,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011537000000000001,
+          "minutes": 0.19066395728333324,
+          "usage": {
+            "input_tokens": 4747,
+            "output_tokens": 1358,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0016212000000000002,
+          "minutes": 0.28492804961666673,
+          "usage": {
+            "input_tokens": 3892,
+            "output_tokens": 2464,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 2.106791433833333,
+      "costUsd": 0.015219400000000001,
+      "artboard": "designs/hub-scheduled-page/Desktop.html",
+      "artboardBlob": "4cb8b24fc2f6a252aefcadf1ae58734dc5e2d669"
+    },
+    "main": [
+      {
+        "name": "HubScheduledPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Top bar title",
+        "description": "Header block at the top of the page with the 'Scheduled tasks' heading and the summary line '6 upcoming · 5 routines'.",
+        "usedBy": [
+          "HubScheduledPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Top bar actions",
+        "description": "Top-bar button group with the 'Schedule' button (with plus icon) that opens the create-schedule flow and the icon-only 'Close' button.",
+        "usedBy": [
+          "HubScheduledPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Filter tabs",
+        "description": "Row of four filter tab buttons (All, Routines, One-off, Paused), each showing a label and a count badge. One tab is selected at a time.",
+        "usedBy": [
+          "HubScheduledPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Day sections",
+        "description": "Repeated day groups, each with an uppercase day heading (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC) followed by its list of schedule rows.",
+        "usedBy": [
+          "HubScheduledPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Schedule rows",
+        "description": "Repeated clickable task rows inside each day section. Each row shows the start time, the task name, the owning computer line, and a recurrence label (Daily, Every day, Weekly, One-off, or Paused) with an optional repeat icon.",
+        "usedBy": [
+          "HubScheduledPage"
+        ],
+        "image": "main-4.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Day heading",
+        "description": "Section heading (h3) that labels each day group with uppercase text: TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC. Sits above that day's list of schedule items.",
+        "usedBy": [
+          "Day sections"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Schedule list",
+        "description": "Container that stacks the schedule task cards for one day group. In TODAY it holds one item; in TOMORROW, MON 23 NOV, and TUE 1 DEC it holds one or two items.",
+        "usedBy": [
+          "Day sections"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Schedule task card",
+        "description": "Repeated clickable row (link) for one scheduled task. Shows a time at the left, a task title with a subtitle line (owner or host, such as 'Tracker keeper · the box'), and a trailing frequency chip or status badge.",
+        "usedBy": [
+          "Schedule list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Bordered box that surrounds a single schedule item's content. Each schedule task card is built on this frame.",
+        "usedBy": [
+          "Schedule task card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Frequency chip",
+        "description": "Small tag (72–104px wide, 24px tall) showing a recurrence label such as Daily, Every day, One-off, or Weekly. Some chips include a 16px leading icon; the One-off chip shows text only.",
+        "usedBy": [
+          "Schedule task card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small badge (88px wide, 24px tall) showing the Paused state, with a 16px leading icon and the text 'Paused'.",
+        "usedBy": [
+          "Schedule task card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Filter option button",
+        "description": "Button (64–104px wide, 32px tall) with a text label and a trailing count. Four are shown: All, Routines, One-off, and Paused.",
+        "usedBy": [
+          "Filter tabs"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Count badge",
+        "description": "Small numeric label (8px wide, 16px tall) inside a filter option button, showing the item count for that option: 6, 5, 1, and 1.",
+        "usedBy": [
+          "Filter option button"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Labeled icon button",
+        "description": "Button (128x40) with a 16x16 icon at the start and the visible text 'Schedule'. It sits in the top bar actions.",
+        "usedBy": [
+          "Top bar actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Icon-only close button",
+        "description": "Square 40x40 button with no visible text, showing a 16x16 icon. Its accessible label is 'Close'. It sits in the top bar actions.",
+        "usedBy": [
+          "Top bar actions"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Scheduled tasks store / API",
+        "description": "Loads the upcoming routines and one-off tasks for the signed-in workspace and holds the snapshot, loading state and errors for the page.",
+        "usedBy": [
+          "Header count line",
+          "Filter tabs",
+          "Day sections",
+          "Schedule rows"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Browser request helpers",
+        "description": "Sends the scheduled tasks list and create requests to the hub API using the existing same-origin session cookie.",
+        "usedBy": [
+          "Scheduled tasks store / API",
+          "Create-schedule action"
+        ],
+        "repoPath": "packages/hub/src/routes/browserApi.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Page API context",
+        "description": "Retrieves the page-scoped API service from Svelte context so the page store and actions share one client.",
+        "usedBy": [
+          "Scheduled tasks store / API",
+          "Create-schedule action"
+        ],
+        "repoPath": "packages/hub/src/routes/browserContext.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Day grouping and ordering helper",
+        "description": "Pure helper that sorts tasks by time and groups them under day headings (today, tomorrow, then dated days), dropping empty days.",
+        "usedBy": [
+          "Day sections"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Filter state and counts",
+        "description": "Holds the selected filter (All, Routines, One-off, Paused), applies it to the task list and computes the count shown on each tab.",
+        "usedBy": [
+          "Filter tabs",
+          "Day sections",
+          "Header count line"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Schedule row formatting helper",
+        "description": "Formats each row's start time, recurrence label (Daily, Every day, Weekly, One-off, Paused) and owning computer line.",
+        "usedBy": [
+          "Schedule rows"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Create-schedule action",
+        "description": "Submits a new scheduled task through the API and refreshes the list when it succeeds.",
+        "usedBy": [
+          "Schedule button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Schedule dialog open/close controller",
+        "description": "Tracks whether the create-schedule dialog and the page are open and handles the Schedule and Close actions.",
+        "usedBy": [
+          "Schedule button",
+          "Close button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubScheduledPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 240,
+          "height": 920
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 920
+        },
+        "artboard": "designs/hub-scheduled-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 240,
+          "y": 0,
+          "width": 1200,
+          "height": 920
+        },
+        "backdrop": true,
+        "image": "layout-0.png"
+      },
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "kind": "layout",
+        "name": "Dialog frame",
+        "description": "Shared modal dialog or sheet frame with a dialog-body slot.",
+        "usedBy": [
+          "HubScheduledPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "elementId": "e85",
+        "rect": {
+          "x": 280,
+          "y": 72,
+          "width": 880,
+          "height": 799
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 920
+        },
+        "artboard": "designs/hub-scheduled-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "dialog-body",
+          "x": 292,
+          "y": 84,
+          "width": 856,
+          "height": 775
+        },
+        "backdrop": false,
+        "image": "layout-1.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubScheduledPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full page: sidebar, Home header and the complete Scheduled tasks modal, with nothing of the named page cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "fa642dcb952e7ffbd13b344e8302ab073c76676cc9768b186f8f0e7bd335d5d9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "1d727a04473e3dfdfaa09c68dd5898bba78650574c3a5fd0dcf9fa61b94b67f2"
+      },
+      {
+        "name": "Dialog frame",
+        "image": "layout-1.png",
+        "elementIds": [
+          "e85"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected dialog-frame layout component (DialogFrame) at e85.",
+        "sha256": "7669021e4b3d26f021427d2644edeea47165fcce4029e4e0860a93d9eccabaa2"
+      },
+      {
+        "name": "Top bar title",
+        "image": "main-0.png",
+        "elementIds": [
+          "e87"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete 'Scheduled tasks' heading and the '6 upcoming · 5 routines' summary line, with no clipping and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0269d00df85dd8bf4b0f37d06859d0a23c4de8949502535fda368f2a8046d97f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Top bar actions",
+        "image": "main-1.png",
+        "elementIds": [
+          "e90"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full yellow '+ Schedule' button and the icon-only close button with its border intact, and nothing else.",
+        "model": "claude-haiku-5-5",
+        "sha256": "c69fce3688bbba71a4a6e14a5c3231dcbab4a742adc2a3a887c124eb782866d9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter tabs",
+        "image": "main-2.png",
+        "elementIds": [
+          "e98"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all four filter tabs (All 6, Routines 5, One-off 1, Paused 1) with their borders and counts, and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "52d51f291eddc1d90a591c4195c476f62c704d7047c185f455232434be7e6ebc",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Day sections",
+        "image": "main-3.png",
+        "elementIds": [
+          "e112",
+          "e127",
+          "e149",
+          "e176"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows all four day groups (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC) with their schedule rows, and the last card's bottom edge is visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1c464726798e7487974e003c44d08c34db0332ea528dbcea998dffdaa475c95b",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Schedule rows",
+        "image": "main-4.png",
+        "elementIds": [
+          "e115",
+          "e130",
+          "e142",
+          "e152",
+          "e164",
+          "e179"
+        ],
+        "separate": true,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows six complete task rows across the day groups, each with time, task name, owner line and recurrence label (Daily, Every day, One-off, Weekly, Paused). Nothing is cut off and no headings are included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5031f932de402b2f6b2eae94b59a32cde2de5c7f6760806000c89434cf2ba737",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Day heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e113"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows only the uppercase heading TODAY with margin around it. The text is complete and no list content is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "be3bada3ab50b8e19a43df55beccd278500dfd51c19d49539078ae0767176082",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Schedule list",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e129"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows one bordered container holding two complete task items (07:30 Morning brief for Daniel and 09:00 Nudge production call test). No heading or other day group is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f36ee8b9255aad00a3677aa3aaa6ec161ea4f9746fc6678d561f65e73a609f76",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Schedule task card",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e115"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows one complete task card: 23:00 time, 'Nightly tracker backup' title, 'Tracker keeper · the box' subtitle and the Daily chip with its repeat icon. Nothing is missing or extra.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8550f4e08db51ca014526b35ca3b128a1feb1a3783ed66c193ca899cf7303ccc",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e115"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full bordered box around the single 23:00 'Nightly tracker backup' item, with its border visible on all sides and only the card's own contents inside.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8550f4e08db51ca014526b35ca3b128a1feb1a3783ed66c193ca899cf7303ccc",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Frequency chip",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e120"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full chip with its recurrence icon and the complete 'Daily' label. Nothing else is in the crop beyond the chip's margin.",
+        "model": "claude-haiku-5-5",
+        "sha256": "65206f270f0c9504a8729274284b1ac31c7fd9754a3d9d82be221a0ac10940c9",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e184"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the full Paused badge with the pause icon and the complete 'Paused' text, with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "37b12a167035f2cce7aec82092a6110e834ea6cd9f82765d9fa47488fb8039dd",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter option button",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e99"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole 'All' button with its label and trailing count '6', fully enclosed by the rounded border.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e1ff936ff0edfbf446ab63b4f752ddf5658a0c061477d9939e8fce29d3d54b3f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Count badge",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e101"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the complete numeral '6' on the button's fill colour, with only a small margin around it and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1630492c2fc778023a4581ef758875ea0a3d93cf2f4b6c2e9f796b1d453bf439",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Labeled icon button",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e91"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Shows the whole 'Schedule' button with its leading plus icon and complete text, fully enclosed by the button's shape.",
+        "model": "claude-haiku-5-5",
+        "sha256": "88f96982884b91aa5b748693523d02dff3c3712b8a585dc8dc685ad52ec05f50",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Icon-only close button",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e95"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full rounded square button border on all four sides, with the X icon centred inside. Only a small margin surrounds it, and no neighbouring content appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "533ba7aa4c5b42957063d4654e8f69bd573b17b361236df46799742166290d44",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 18,
+    "layout": 2,
+    "main": 6,
+    "shared": 10,
+    "behaviors": 8,
+    "chargedAttempts": 8
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubScheduledPage.json",
+    "artboards": [
+      {
+        "name": "Scheduled tasks: desktop",
+        "path": "designs/hub-scheduled-page/Desktop.html",
+        "blob": "4cb8b24fc2f6a252aefcadf1ae58734dc5e2d669"
+      },
+      {
+        "name": "Scheduled tasks: phone",
+        "path": "designs/hub-scheduled-page/Phone.html",
+        "blob": "57a252fb39ccd8f16190c3b7d5295d7f6dcdfc60"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Scheduled tasks store / API",
+          "description": "Loads the upcoming routines and one-off tasks for the signed-in workspace and holds the snapshot, loading state and errors for the page.",
+          "usedBy": [
+            "Header count line",
+            "Filter tabs",
+            "Day sections",
+            "Schedule rows"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Browser request helpers",
+          "description": "Sends the scheduled tasks list and create requests to the hub API using the existing same-origin session cookie.",
+          "usedBy": [
+            "Scheduled tasks store / API",
+            "Create-schedule action"
+          ],
+          "repoPath": "packages/hub/src/routes/browserApi.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Page API context",
+          "description": "Retrieves the page-scoped API service from Svelte context so the page store and actions share one client.",
+          "usedBy": [
+            "Scheduled tasks store / API",
+            "Create-schedule action"
+          ],
+          "repoPath": "packages/hub/src/routes/browserContext.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Day grouping and ordering helper",
+          "description": "Pure helper that sorts tasks by time and groups them under day headings (today, tomorrow, then dated days), dropping empty days.",
+          "usedBy": [
+            "Day sections"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Filter state and counts",
+          "description": "Holds the selected filter (All, Routines, One-off, Paused), applies it to the task list and computes the count shown on each tab.",
+          "usedBy": [
+            "Filter tabs",
+            "Day sections",
+            "Header count line"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Schedule row formatting helper",
+          "description": "Formats each row's start time, recurrence label (Daily, Every day, Weekly, One-off, Paused) and owning computer line.",
+          "usedBy": [
+            "Schedule rows"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Create-schedule action",
+          "description": "Submits a new scheduled task through the API and refreshes the list when it succeeds.",
+          "usedBy": [
+            "Schedule button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Schedule dialog open/close controller",
+          "description": "Tracks whether the create-schedule dialog and the page are open and handles the Schedule and Close actions.",
+          "usedBy": [
+            "Schedule button",
+            "Close button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Top bar title",
+          "description": "Header block at the top of the page with the 'Scheduled tasks' heading and the summary line '6 upcoming · 5 routines'."
+        },
+        {
+          "name": "Top bar actions",
+          "description": "Top-bar button group with the 'Schedule' button (with plus icon) that opens the create-schedule flow and the icon-only 'Close' button."
+        },
+        {
+          "name": "Filter tabs",
+          "description": "Row of four filter tab buttons (All, Routines, One-off, Paused), each showing a label and a count badge. One tab is selected at a time."
+        },
+        {
+          "name": "Day sections",
+          "description": "Repeated day groups, each with an uppercase day heading (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC) followed by its list of schedule rows."
+        },
+        {
+          "name": "Schedule rows",
+          "description": "Repeated clickable task rows inside each day section. Each row shows the start time, the task name, the owning computer line, and a recurrence label (Daily, Every day, Weekly, One-off, or Paused) with an optional repeat icon."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Day heading",
+          "description": "Section heading (h3) that labels each day group with uppercase text: TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC. Sits above that day's list of schedule items.",
+          "usedBy": [
+            "Day sections"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Schedule list",
+          "description": "Container that stacks the schedule task cards for one day group. In TODAY it holds one item; in TOMORROW, MON 23 NOV, and TUE 1 DEC it holds one or two items.",
+          "usedBy": [
+            "Day sections"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Schedule task card",
+          "description": "Repeated clickable row (link) for one scheduled task. Shows a time at the left, a task title with a subtitle line (owner or host, such as 'Tracker keeper · the box'), and a trailing frequency chip or status badge.",
+          "usedBy": [
+            "Schedule list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Bordered box that surrounds a single schedule item's content. Each schedule task card is built on this frame.",
+          "usedBy": [
+            "Schedule task card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Frequency chip",
+          "description": "Small tag (72–104px wide, 24px tall) showing a recurrence label such as Daily, Every day, One-off, or Weekly. Some chips include a 16px leading icon; the One-off chip shows text only.",
+          "usedBy": [
+            "Schedule task card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small badge (88px wide, 24px tall) showing the Paused state, with a 16px leading icon and the text 'Paused'.",
+          "usedBy": [
+            "Schedule task card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter option button",
+          "description": "Button (64–104px wide, 32px tall) with a text label and a trailing count. Four are shown: All, Routines, One-off, and Paused.",
+          "usedBy": [
+            "Filter tabs"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Count badge",
+          "description": "Small numeric label (8px wide, 16px tall) inside a filter option button, showing the item count for that option: 6, 5, 1, and 1.",
+          "usedBy": [
+            "Filter option button"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Labeled icon button",
+          "description": "Button (128x40) with a 16x16 icon at the start and the visible text 'Schedule'. It sits in the top bar actions.",
+          "usedBy": [
+            "Top bar actions"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Icon-only close button",
+          "description": "Square 40x40 button with no visible text, showing a 16x16 icon. Its accessible label is 'Close'. It sits in the top bar actions.",
+          "usedBy": [
+            "Top bar actions"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubScheduledPage",
+      "file": "artboard-0.png",
+      "sha256": "fa642dcb952e7ffbd13b344e8302ab073c76676cc9768b186f8f0e7bd335d5d9",
+      "width": 1440,
+      "height": 920,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "1d727a04473e3dfdfaa09c68dd5898bba78650574c3a5fd0dcf9fa61b94b67f2",
+      "width": 1440,
+      "height": 920,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Dialog frame",
+      "file": "layout-1.png",
+      "sha256": "7669021e4b3d26f021427d2644edeea47165fcce4029e4e0860a93d9eccabaa2",
+      "width": 880,
+      "height": 799,
+      "x": 280,
+      "y": 72
+    },
+    {
+      "name": "Top bar title",
+      "file": "main-0.png",
+      "sha256": "0269d00df85dd8bf4b0f37d06859d0a23c4de8949502535fda368f2a8046d97f",
+      "width": 208,
+      "height": 61,
+      "x": 301,
+      "y": 93
+    },
+    {
+      "name": "Top bar actions",
+      "file": "main-1.png",
+      "sha256": "c69fce3688bbba71a4a6e14a5c3231dcbab4a742adc2a3a887c124eb782866d9",
+      "width": 187,
+      "height": 49,
+      "x": 952,
+      "y": 99
+    },
+    {
+      "name": "Filter tabs",
+      "file": "main-2.png",
+      "sha256": "52d51f291eddc1d90a591c4195c476f62c704d7047c185f455232434be7e6ebc",
+      "width": 878,
+      "height": 75,
+      "x": 281,
+      "y": 163
+    },
+    {
+      "name": "Day sections",
+      "file": "main-3.png",
+      "sha256": "1c464726798e7487974e003c44d08c34db0332ea528dbcea998dffdaa475c95b",
+      "width": 838,
+      "height": 613,
+      "x": 301,
+      "y": 237
+    },
+    {
+      "name": "Schedule rows",
+      "file": "main-4.png",
+      "sha256": "5031f932de402b2f6b2eae94b59a32cde2de5c7f6760806000c89434cf2ba737",
+      "width": 838,
+      "height": 577,
+      "x": 301,
+      "y": 273
+    },
+    {
+      "name": "Day heading",
+      "file": "shared-0.png",
+      "sha256": "be3bada3ab50b8e19a43df55beccd278500dfd51c19d49539078ae0767176082",
+      "width": 838,
+      "height": 37,
+      "x": 301,
+      "y": 237
+    },
+    {
+      "name": "Schedule list",
+      "file": "shared-1.png",
+      "sha256": "f36ee8b9255aad00a3677aa3aaa6ec161ea4f9746fc6678d561f65e73a609f76",
+      "width": 838,
+      "height": 147,
+      "x": 301,
+      "y": 393
+    },
+    {
+      "name": "Schedule task card",
+      "file": "shared-2.png",
+      "sha256": "8550f4e08db51ca014526b35ca3b128a1feb1a3783ed66c193ca899cf7303ccc",
+      "width": 838,
+      "height": 77,
+      "x": 301,
+      "y": 273
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-3.png",
+      "sha256": "8550f4e08db51ca014526b35ca3b128a1feb1a3783ed66c193ca899cf7303ccc",
+      "width": 838,
+      "height": 77,
+      "x": 301,
+      "y": 273
+    },
+    {
+      "name": "Frequency chip",
+      "file": "shared-4.png",
+      "sha256": "65206f270f0c9504a8729274284b1ac31c7fd9754a3d9d82be221a0ac10940c9",
+      "width": 83,
+      "height": 33,
+      "x": 1039,
+      "y": 293
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-5.png",
+      "sha256": "37b12a167035f2cce7aec82092a6110e834ea6cd9f82765d9fa47488fb8039dd",
+      "width": 97,
+      "height": 33,
+      "x": 1025,
+      "y": 793
+    },
+    {
+      "name": "Filter option button",
+      "file": "shared-6.png",
+      "sha256": "e1ff936ff0edfbf446ab63b4f752ddf5658a0c061477d9939e8fce29d3d54b3f",
+      "width": 75,
+      "height": 41,
+      "x": 301,
+      "y": 180
+    },
+    {
+      "name": "Count badge",
+      "file": "shared-7.png",
+      "sha256": "1630492c2fc778023a4581ef758875ea0a3d93cf2f4b6c2e9f796b1d453bf439",
+      "width": 19,
+      "height": 24,
+      "x": 342,
+      "y": 188
+    },
+    {
+      "name": "Labeled icon button",
+      "file": "shared-8.png",
+      "sha256": "88f96982884b91aa5b748693523d02dff3c3712b8a585dc8dc685ad52ec05f50",
+      "width": 135,
+      "height": 49,
+      "x": 952,
+      "y": 99
+    },
+    {
+      "name": "Icon-only close button",
+      "file": "shared-9.png",
+      "sha256": "533ba7aa4c5b42957063d4654e8f69bd573b17b361236df46799742166290d44",
+      "width": 48,
+      "height": 49,
+      "x": 1091,
+      "y": 99
+    }
+  ]
+}

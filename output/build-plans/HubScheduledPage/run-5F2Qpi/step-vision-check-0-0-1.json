@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubScheduledPage\",\"description\":\"The entire primary page\",\"contains\":[\"h2: Scheduled tasks\",\"p: 6 upcoming · 5 routines\",\"svg\",\"span: Schedule\",\"span: All\",\"span: 6\",\"span: Routines\",\"span: 5\",\"span: One-off\",\"span: 1\",\"span: Paused\",\"h3: TODAY\",\"span: 23:00\",\"span: Nightly tracker backup\"],\"holdsWhole\":[]},{\"name\":\"Top bar title\",\"description\":\"Header block at the top of the page with the 'Scheduled tasks' heading and the summary line '6 upcoming · 5 routines'.\",\"contains\":[\"h2: Scheduled tasks\",\"p: 6 upcoming · 5 routines\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":3},{\"name\":\"Top bar actions\",\"description\":\"Top-bar button group with the 'Schedule' button (with plus icon) that opens the create-schedule flow and the icon-only 'Close' button.\",\"contains\":[\"svg\",\"span: Schedule\"],\"holdsWhole\":[\"div\"],\"section\":true,\"enlarged\":3},{\"name\":\"Filter tabs\",\"description\":\"Row of four filter tab buttons (All, Routines, One-off, Paused), each showing a label and a count badge. One tab is selected at a time.\",\"contains\":[\"span: All\",\"span: 6\",\"span: Routines\",\"span: 5\",\"span: One-off\",\"span: 1\",\"span: Paused\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":2},{\"name\":\"Day sections\",\"description\":\"Repeated day groups, each with an uppercase day heading (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC) followed by its list of schedule rows.\",\"contains\":[\"h3: TODAY\",\"span: 23:00\",\"span: Nightly tracker backup\",\"span: Tracker keeper · the box\",\"svg\",\"span: Daily\",\"h3: TOMORROW\",\"span: 07:30\",\"span: Morning brief for Daniel\",\"span: Chief of Staff · primary Mac\",\"span: Every day\",\"span: 09:00\",\"span: Nudge production call test\",\"span: Grok Bot · the box\"],\"holdsWhole\":[\"section\",\"section\",\"section\",\"section\"],\"section\":true}]",
+    "images": [
+      "f8bcc1dfe3da6ae6a947ae1d83d41aa28e6ca003ec7813712c1c1cf34f4e0dca",
+      "5b73d3117f1602bf3fd531598b77f3a8d8eceabb8a64cc9907e23009b63108bc",
+      "a1ee7e9a6f2a0375a0a9b22f67788fc281b27b6107c181aeb2d469bdb78233c3",
+      "a5c1f14a614575826508110c6799911e246d27e06343d71e5d0194d9b92a2940",
+      "39479a3af24fa978c9f854142ef00ee573c5c74750fa2771b73c5414c44c563c"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0011537000000000001,
+    "minutes": 0.19066395728333324,
+    "usage": {
+      "input_tokens": 4747,
+      "output_tokens": 1358,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubScheduledPage",
+        "problem": "none",
+        "reason": "Shows the full page: sidebar, Home header and the complete Scheduled tasks modal, with nothing of the named page cut off."
+      },
+      {
+        "name": "Top bar title",
+        "problem": "none",
+        "reason": "Shows the complete 'Scheduled tasks' heading and the '6 upcoming · 5 routines' summary line, with no clipping and no other content."
+      },
+      {
+        "name": "Top bar actions",
+        "problem": "none",
+        "reason": "Shows the full yellow '+ Schedule' button and the icon-only close button with its border intact, and nothing else."
+      },
+      {
+        "name": "Filter tabs",
+        "problem": "none",
+        "reason": "Shows all four filter tabs (All 6, Routines 5, One-off 1, Paused 1) with their borders and counts, and no neighbouring content."
+      },
+      {
+        "name": "Day sections",
+        "problem": "none",
+        "reason": "Shows all four day groups (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC) with their schedule rows, and the last card's bottom edge is visible."
+      }
+    ]
+  },
+  "validation": "passed"
+}

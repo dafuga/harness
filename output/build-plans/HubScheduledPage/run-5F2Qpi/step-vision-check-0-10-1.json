@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Frequency chip\",\"description\":\"Small tag (72–104px wide, 24px tall) showing a recurrence label such as Daily, Every day, One-off, or Weekly. Some chips include a 16px leading icon; the One-off chip shows text only.\",\"contains\":[\"svg\",\"span: Daily\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"Status badge\",\"description\":\"Small badge (88px wide, 24px tall) showing the Paused state, with a 16px leading icon and the text 'Paused'.\",\"contains\":[\"svg\",\"span: Paused\"],\"holdsWhole\":[\"span\"],\"enlarged\":4},{\"name\":\"Filter option button\",\"description\":\"Button (64–104px wide, 32px tall) with a text label and a trailing count. Four are shown: All, Routines, One-off, and Paused.\",\"contains\":[\"span: All\",\"span: 6\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Count badge\",\"description\":\"Small numeric label (8px wide, 16px tall) inside a filter option button, showing the item count for that option: 6, 5, 1, and 1.\",\"contains\":[\"span: 6\"],\"holdsWhole\":[\"span\"],\"enlarged\":7},{\"name\":\"Labeled icon button\",\"description\":\"Button (128x40) with a 16x16 icon at the start and the visible text 'Schedule'. It sits in the top bar actions.\",\"contains\":[\"svg\",\"span: Schedule\"],\"holdsWhole\":[\"button\"],\"enlarged\":3}]",
+    "images": [
+      "b9163965d6bce221c54a16a94488a6a3d07c4e6f5c7a8f2adaec6fecb3ea36b0",
+      "4a236c0ac5d07f39b7bd5122580b53d88989c4427bf613461de253c644d6a31c",
+      "747c2752e9ba424c965474697ed873724f489287e322b6ce8712f09015970612",
+      "a15a9931934108c18b940accfaf5b72dd0cb25ce5294cfc1b970dd1e285579ca",
+      "aee34dbc6a2908da966ece2d1ed52bd2be85324f0cbef4f8870b50fbb46c129b"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007281,
+    "minutes": 0.12766505273333315,
+    "usage": {
+      "input_tokens": 2981,
+      "output_tokens": 860,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Frequency chip",
+        "problem": "none",
+        "reason": "Shows the full chip with its recurrence icon and the complete 'Daily' label. Nothing else is in the crop beyond the chip's margin."
+      },
+      {
+        "name": "Status badge",
+        "problem": "none",
+        "reason": "Shows the full Paused badge with the pause icon and the complete 'Paused' text, with no neighbouring content."
+      },
+      {
+        "name": "Filter option button",
+        "problem": "none",
+        "reason": "Shows the whole 'All' button with its label and trailing count '6', fully enclosed by the rounded border."
+      },
+      {
+        "name": "Count badge",
+        "problem": "none",
+        "reason": "Shows the complete numeral '6' on the button's fill colour, with only a small margin around it and no other content."
+      },
+      {
+        "name": "Labeled icon button",
+        "problem": "none",
+        "reason": "Shows the whole 'Schedule' button with its leading plus icon and complete text, fully enclosed by the button's shape."
+      }
+    ]
+  },
+  "validation": "passed"
+}

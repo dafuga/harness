@@ -1,0 +1,274 @@
+[
+  {
+    "name": "HubScheduledPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full page: sidebar, Home header and the complete Scheduled tasks modal, with nothing of the named page cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "fa642dcb952e7ffbd13b344e8302ab073c76676cc9768b186f8f0e7bd335d5d9",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "1d727a04473e3dfdfaa09c68dd5898bba78650574c3a5fd0dcf9fa61b94b67f2"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e85"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e85.",
+    "sha256": "7669021e4b3d26f021427d2644edeea47165fcce4029e4e0860a93d9eccabaa2"
+  },
+  {
+    "name": "Top bar title",
+    "image": "main-0.png",
+    "elementIds": [
+      "e87"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete 'Scheduled tasks' heading and the '6 upcoming · 5 routines' summary line, with no clipping and no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "0269d00df85dd8bf4b0f37d06859d0a23c4de8949502535fda368f2a8046d97f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Top bar actions",
+    "image": "main-1.png",
+    "elementIds": [
+      "e90"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full yellow '+ Schedule' button and the icon-only close button with its border intact, and nothing else.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c69fce3688bbba71a4a6e14a5c3231dcbab4a742adc2a3a887c124eb782866d9",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Filter tabs",
+    "image": "main-2.png",
+    "elementIds": [
+      "e98"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows all four filter tabs (All 6, Routines 5, One-off 1, Paused 1) with their borders and counts, and no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "52d51f291eddc1d90a591c4195c476f62c704d7047c185f455232434be7e6ebc",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Day sections",
+    "image": "main-3.png",
+    "elementIds": [
+      "e112",
+      "e127",
+      "e149",
+      "e176"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows all four day groups (TODAY, TOMORROW, MON 23 NOV, TUE 1 DEC) with their schedule rows, and the last card's bottom edge is visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1c464726798e7487974e003c44d08c34db0332ea528dbcea998dffdaa475c95b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Schedule rows",
+    "image": "main-4.png",
+    "elementIds": [
+      "e115",
+      "e130",
+      "e142",
+      "e152",
+      "e164",
+      "e179"
+    ],
+    "separate": true,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows six complete task rows across the day groups, each with time, task name, owner line and recurrence label (Daily, Every day, One-off, Weekly, Paused). Nothing is cut off and no headings are included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "5031f932de402b2f6b2eae94b59a32cde2de5c7f6760806000c89434cf2ba737",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Day heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e113"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows only the uppercase heading TODAY with margin around it. The text is complete and no list content is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "be3bada3ab50b8e19a43df55beccd278500dfd51c19d49539078ae0767176082",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Schedule list",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e129"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows one bordered container holding two complete task items (07:30 Morning brief for Daniel and 09:00 Nudge production call test). No heading or other day group is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f36ee8b9255aad00a3677aa3aaa6ec161ea4f9746fc6678d561f65e73a609f76",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Schedule task card",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e115"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows one complete task card: 23:00 time, 'Nightly tracker backup' title, 'Tracker keeper · the box' subtitle and the Daily chip with its repeat icon. Nothing is missing or extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "8550f4e08db51ca014526b35ca3b128a1feb1a3783ed66c193ca899cf7303ccc",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e115"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the full bordered box around the single 23:00 'Nightly tracker backup' item, with its border visible on all sides and only the card's own contents inside.",
+    "model": "claude-haiku-5-5",
+    "sha256": "8550f4e08db51ca014526b35ca3b128a1feb1a3783ed66c193ca899cf7303ccc",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Frequency chip",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e120"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full chip with its recurrence icon and the complete 'Daily' label. Nothing else is in the crop beyond the chip's margin.",
+    "model": "claude-haiku-5-5",
+    "sha256": "65206f270f0c9504a8729274284b1ac31c7fd9754a3d9d82be221a0ac10940c9",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e184"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full Paused badge with the pause icon and the complete 'Paused' text, with no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "37b12a167035f2cce7aec82092a6110e834ea6cd9f82765d9fa47488fb8039dd",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Filter option button",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e99"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole 'All' button with its label and trailing count '6', fully enclosed by the rounded border.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e1ff936ff0edfbf446ab63b4f752ddf5658a0c061477d9939e8fce29d3d54b3f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Count badge",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e101"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete numeral '6' on the button's fill colour, with only a small margin around it and no other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1630492c2fc778023a4581ef758875ea0a3d93cf2f4b6c2e9f796b1d453bf439",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Labeled icon button",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e91"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole 'Schedule' button with its leading plus icon and complete text, fully enclosed by the button's shape.",
+    "model": "claude-haiku-5-5",
+    "sha256": "88f96982884b91aa5b748693523d02dff3c3712b8a585dc8dc685ad52ec05f50",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Icon-only close button",
+    "image": "shared-9.png",
+    "elementIds": [
+      "e95"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full rounded square button border on all four sides, with the X icon centred inside. Only a small margin surrounds it, and no neighbouring content appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "533ba7aa4c5b42957063d4654e8f69bd573b17b361236df46799742166290d44",
+    "priorFailures": [],
+    "retries": []
+  }
+]
