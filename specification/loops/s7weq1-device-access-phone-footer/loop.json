@@ -2,7 +2,7 @@
 	"name": "s7weq1-device-access-phone-footer",
 	"goal": "Keep the New Device Access phone footer at the approved 24px bottom inset without shifting desktop actions.",
 	"createdAt": "2026-12-05T07:55:40.595Z",
-	"updatedAt": "2026-12-05T07:57:07.930Z",
+	"updatedAt": "2026-12-05T07:58:58.395Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T07:58:58.395Z",
+			"evidence": "Harness recorded green on 44386409d3. The same browser assertion and command passed 2/2 on harbor-mbp-2 with one headless worker and no unexpected browser errors. Both fresh comparisons were inspected."
 		},
 		{
 			"id": "siblings",
