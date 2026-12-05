@@ -203,7 +203,8 @@ export const commandHelp = [
 	plainHelp('credential', 'Manage Credential Vault requests.', 'credential [options]'),
 	plainHelp(
 		'vault',
-		'Generate, store and fill passwords in Harness Vault without disclosing them.'
+		'Generate, store and fill passwords in Harness Vault without disclosing them. Manage Vault login requests and devices. Approval happens on the iPhone with Face ID.',
+		'vault [options]'
 	),
 	plainHelp(
 		'container-browser',
