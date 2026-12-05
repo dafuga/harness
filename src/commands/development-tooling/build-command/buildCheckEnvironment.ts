@@ -1,9 +1,13 @@
 // @harness-uid u_kw7hf3onif
+import { mockComputerName, mockHostName } from './judge-host/judgePlace';
 import { eyeMockSwitch } from './part-tester/partEyeMock';
 import { reviewerSignIn } from './part-tester/partEyeSignIn';
 
-/** What a part check is given as it is, when set: where programs, the home and scratch files are, and the eye review's mock switch. */
-const kept = ['PATH', 'HOME', 'TMPDIR', eyeMockSwitch];
+/** The MOCK switches a rehearsal keeps, so its checks neither call a model nor leave this computer. */
+const mocks = [eyeMockSwitch, 'HARNESS_BUILD_MOCK', mockHostName, mockComputerName];
+
+/** What a part check is given as it is, when set: where programs, the home and scratch files are, and the MOCK switches. */
+const kept = ['PATH', 'HOME', 'TMPDIR', ...mocks];
 
 /**
  * The environment of a part check the build starts itself (an adoption's, an existing
