@@ -63,8 +63,8 @@ function thread(itemId: string) {
 	return hubSessionMessages(items.getStored(itemId).notes_log);
 }
 
-function port(result: 'delivered' | 'busy' | 'missing' = 'delivered') {
-	const deliver = vi.fn(async () => result);
+function port(result: 'delivered' | 'busy' | 'missing' | 'unsubmitted' = 'delivered') {
+	const deliver = vi.fn(async (_input: { observeOnly?: boolean }) => result);
 	const driver: TrackerWatchdogPort = {
 		scan: async () => [],
 		nudge: async () => false,
@@ -106,10 +106,15 @@ test('a session message goes only to that exact live run, on the computer that r
 	expect(thread(itemId)).toMatchObject([{ id, status: 'stored' }]);
 
 	const live = port();
-	now += 60_000;
+	now += 2 * 60_000;
 	await trackerHubMessageDelivery({ store, driver: live.driver, now: () => now })(signal);
 	expect(live.deliver).toHaveBeenCalledExactlyOnceWith(
-		{ session: `auto-${itemId}-r7`, message: expect.stringContaining('Rebase first') },
+		{
+			session: `auto-${itemId}-r7`,
+			message: expect.stringContaining('Rebase first'),
+			observeOnly: false,
+			expected: { startedAt: now - 2 * 60_000, cli: 'claude', key: undefined }
+		},
 		signal
 	);
 	expect(thread(itemId)).toMatchObject([{ id, status: 'delivered', session: `auto-${itemId}-r7` }]);
@@ -162,4 +167,32 @@ test('messages and replies are checked before anything is written', async () => 
 	expect((await request(`/messages/${itemId}-00000000/reply`, { text: 'x' })).status).toBe(404);
 	expect((await request('/messages/not-an-id/reply', { text: 'x' })).status).toBe(400);
 	expect(items.getStored(itemId).notes_log).toEqual([]);
+});
+
+test('a message left in the composer has a failed receipt and a content-free Chief of Staff alert', async () => {
+	const itemId = await task();
+	run(7, itemId);
+	const draft = 'A synthetic draft that must stay out of alerts';
+	const { id } = await (
+		await request('/messages', { id: uuid, target: { item: itemId, node, run: 7 }, text: draft })
+	).json();
+	const { driver, deliver } = port('unsubmitted');
+	const poll = trackerHubMessageDelivery({ store, driver, now: () => now });
+	await poll(signal);
+	now += 60_000;
+	await poll(signal);
+	expect(deliver.mock.calls.filter(([value]) => !value.observeOnly)).toHaveLength(1);
+	expect(thread(itemId)).toMatchObject([{ id, status: 'stored' }]);
+	now += 60_000;
+	await poll(signal);
+	now += 60_000;
+	await poll(signal);
+	expect(deliver.mock.calls.filter(([value]) => !value.observeOnly)).toHaveLength(2);
+	expect(thread(itemId)).toMatchObject([
+		{ id, status: 'refused', reason: expect.stringContaining('composer') }
+	]);
+	const alerts = store.getMeta('watchdog_alerts') ?? '{}';
+	expect(alerts).toContain('pane-delivery');
+	expect(alerts).toContain(itemId);
+	expect(alerts).not.toContain(draft);
 });
