@@ -10,10 +10,19 @@
 	"owns": {
 		"source": [
 			"src/guides/development-tooling/build.ts",
+			"src/guides/development-tooling/buildRules.ts",
 			"src/guides/development-tooling/guide.ts",
 			"src/guides/development-tooling/guide.types.ts"
 		],
-		"symbols": ["buildGuide", "guides", "findGuide", "availableGuideTopics", "Guide", "Guide"]
+		"symbols": [
+			"buildGuide",
+			"buildRulesGuide",
+			"guides",
+			"findGuide",
+			"availableGuideTopics",
+			"Guide",
+			"Guide"
+		]
 	},
 	"contract": {
 		"origin": "declared",

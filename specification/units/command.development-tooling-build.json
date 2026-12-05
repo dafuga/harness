@@ -381,6 +381,7 @@
 			"handoffLimitMs",
 			"handOffFailures",
 			"handOffPart",
+			"handoffRule",
 			"BuildHandoff",
 			"HandedPart",
 			"HandoffInput",
@@ -1964,6 +1965,16 @@
 				"name": "handOffPart.effects",
 				"type": "HandoffEffects",
 				"required": true
+			},
+			{
+				"name": "handoffRule.turns",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "handoffRule.cause",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "gatedParts.parts",
@@ -10579,6 +10590,29 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "handoffRule",
+				"inputs": [
+					{
+						"name": "handoffRule.turns",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "handoffRule.cause",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "handoffRule",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "gatedParts",
