@@ -100,6 +100,7 @@
 			"src/commands/development-tooling/build-command/buildSheetCheck.ts",
 			"src/commands/development-tooling/build-command/buildSheetHtml.ts",
 			"src/commands/development-tooling/build-command/buildShellBrief.ts",
+			"src/commands/development-tooling/build-command/buildSizeRows.types.ts",
 			"src/commands/development-tooling/build-command/buildSlotBrief.ts",
 			"src/commands/development-tooling/build-command/buildStages.ts",
 			"src/commands/development-tooling/build-command/buildStages.types.ts",
@@ -117,6 +118,9 @@
 			"src/commands/development-tooling/build-command/buildTaskSelect.ts",
 			"src/commands/development-tooling/build-command/buildTaskStages.ts",
 			"src/commands/development-tooling/build-command/buildTaskWaves.ts",
+			"src/commands/development-tooling/build-command/buildThemeBrief.ts",
+			"src/commands/development-tooling/build-command/buildThemeRows.ts",
+			"src/commands/development-tooling/build-command/buildThemeRows.types.ts",
 			"src/commands/development-tooling/build-command/buildThemeTokens.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
 			"src/commands/development-tooling/build-command/buildTypeBrief.ts",
@@ -172,6 +176,11 @@
 			"src/commands/development-tooling/build-command/designPlanStages.ts",
 			"src/commands/development-tooling/build-command/designPlanStages.types.ts",
 			"src/commands/development-tooling/build-command/designRender.ts",
+			"src/commands/development-tooling/build-command/designSizePictures.ts",
+			"src/commands/development-tooling/build-command/designSizePictures.types.ts",
+			"src/commands/development-tooling/build-command/designSizeTable.ts",
+			"src/commands/development-tooling/build-command/designSizes.ts",
+			"src/commands/development-tooling/build-command/designSizes.types.ts",
 			"src/commands/development-tooling/build-command/designViewport.ts",
 			"src/commands/development-tooling/build-command/duplicatePartPicture.ts",
 			"src/commands/development-tooling/build-command/duplicatePartPicture.types.ts",
@@ -289,6 +298,8 @@
 			"src/commands/development-tooling/build-command/part-tester/partTesterCheck.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTesterHash.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTesterProject.ts",
+			"src/commands/development-tooling/build-command/part-tester/partThemes.ts",
+			"src/commands/development-tooling/build-command/part-tester/partThemes.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partType.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTypeChecks.ts",
 			"src/commands/development-tooling/build-command/part-tester/partTypeWords.ts",
@@ -529,6 +540,8 @@
 			"DesignBox",
 			"DesignElement",
 			"PartRoots",
+			"PhoneFacts",
+			"PhoneShare",
 			"ContractRow",
 			"RowLook",
 			"StruckText",
@@ -541,8 +554,6 @@
 			"PartSlot",
 			"PartPass",
 			"PartFields",
-			"PhoneShare",
-			"PhoneFacts",
 			"PartRows",
 			"SlotPlace",
 			"BuildRows",
@@ -572,6 +583,7 @@
 			"UnshownUse",
 			"JudgedPartRows",
 			"JudgedBuildRows",
+			"narrowBrief",
 			"phoneBrief",
 			"buildPlanDetails",
 			"validatePictures",
@@ -629,6 +641,9 @@
 			"shellFacts",
 			"shellBrief",
 			"shellInput",
+			"PhoneShare",
+			"PhoneFacts",
+			"SizeReasons",
 			"slotBrief",
 			"slotInput",
 			"stagePlan",
@@ -695,6 +710,10 @@
 			"built",
 			"readyParts",
 			"waveNote",
+			"themeBrief",
+			"gatedThemes",
+			"sizedThemes",
+			"ThemeInput",
 			"readThemeTokens",
 			"withThemeColours",
 			"trackerBuildCall",
@@ -840,12 +859,16 @@
 			"DesignReader",
 			"SavedRender",
 			"formatDesignOnlyPlan",
+			"narrowView",
 			"phoneSize",
+			"readNarrowDesign",
 			"readPhoneDesign",
 			"phoneRows",
 			"phoneFacts",
+			"withNarrow",
 			"withPhone",
 			"PhoneDesign",
+			"PageSections",
 			"phoneClaim",
 			"phoneOwners",
 			"phoneHolds",
@@ -887,6 +910,35 @@
 			"planRenderFile",
 			"savedPlanRender",
 			"artboardPicture",
+			"planSizePictures",
+			"SizeAsked",
+			"SizeCapture",
+			"SizeView",
+			"PartViews",
+			"PlanSizes",
+			"SizedReview",
+			"SizeBoards",
+			"DarkBoards",
+			"PutImage",
+			"sizeTables",
+			"NarrowSize",
+			"SizeName",
+			"ThemeName",
+			"sizeNames",
+			"themeNames",
+			"sizeName",
+			"drawsDark",
+			"inTheme",
+			"darkFile",
+			"isDarkFile",
+			"lightFile",
+			"themedFile",
+			"themedAttributes",
+			"SizeName",
+			"NarrowSize",
+			"ThemeName",
+			"ShownDesign",
+			"DesignColours",
 			"declaredSize",
 			"readDesignViewport",
 			"duplicatePictureFaults",
@@ -1328,7 +1380,6 @@
 			"PartPage",
 			"PartTools",
 			"LookAt",
-			"PhoneLooks",
 			"PropLeaf",
 			"CheckFlags",
 			"PropMarker",
@@ -1338,6 +1389,22 @@
 			"partTesterEntry",
 			"partTesterHash",
 			"partTesterProject",
+			"darkInput",
+			"sizeVerdicts",
+			"bothThemes",
+			"judgeThemes",
+			"sizesLine",
+			"FailureScreen",
+			"ThemeAsked",
+			"SizeVerdict",
+			"SizedReport",
+			"PhoneLooks",
+			"ThemesAsked",
+			"ThemePorts",
+			"Used",
+			"ReviewContext",
+			"NarrowInput",
+			"NarrowViewport",
 			"typeFacts",
 			"LinePieces",
 			"linePieces",
@@ -2361,6 +2428,12 @@
 				"required": true
 			},
 			{
+				"name": "readLayoutBoards.theme",
+				"type": "ThemeName",
+				"required": false,
+				"default": "light"
+			},
+			{
 				"name": "saveLayoutBoards.root",
 				"type": "string",
 				"required": true
@@ -2899,6 +2972,21 @@
 				"required": false,
 				"default": [],
 				"description": "Planned children not asked of the part. Defaults to none."
+			},
+			{
+				"name": "narrowBrief.kind",
+				"type": "BuildPartKind",
+				"required": true
+			},
+			{
+				"name": "narrowBrief.rows",
+				"type": "PartRows",
+				"required": true
+			},
+			{
+				"name": "narrowBrief.size",
+				"type": "NarrowSize",
+				"required": true
 			},
 			{
 				"name": "phoneBrief.kind",
@@ -3767,6 +3855,36 @@
 				"description": "Each part of the wave with the stage rows this wave added, in receipt order."
 			},
 			{
+				"name": "themeBrief.part",
+				"type": "PartRows",
+				"required": true
+			},
+			{
+				"name": "gatedThemes.input",
+				"type": "ThemeInput",
+				"required": true
+			},
+			{
+				"name": "gatedThemes.selected",
+				"type": "string[]",
+				"required": false
+			},
+			{
+				"name": "sizedThemes.input",
+				"type": "ThemeInput",
+				"required": true
+			},
+			{
+				"name": "sizedThemes.light",
+				"type": "{ rows: BuildRows; boards: CapturedBoard[]; said: { notes?: string[] } }",
+				"required": true
+			},
+			{
+				"name": "sizedThemes.dark",
+				"type": "{ rows: BuildRows; boards: CapturedBoard[]; said: { notes?: string[] } } | string",
+				"required": true
+			},
+			{
 				"name": "readThemeTokens.root",
 				"type": "string",
 				"required": true
@@ -3801,6 +3919,12 @@
 				"name": "withThemeColours.design",
 				"type": "Record<string, string>",
 				"required": false
+			},
+			{
+				"name": "withThemeColours.theme",
+				"type": "string",
+				"required": false,
+				"default": "light"
 			},
 			{
 				"name": "trackerBuildCall.args",
@@ -4875,8 +4999,14 @@
 				"required": false
 			},
 			{
+				"name": "readDesignLooks.theme",
+				"type": "string",
+				"required": false,
+				"default": "light"
+			},
+			{
 				"name": "formatDesignOnlyPlan.plan",
-				"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; }",
+				"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; sizes?: PlanSizes; }",
 				"required": true,
 				"description": "Plan generated from approved visual artifacts."
 			},
@@ -4888,10 +5018,47 @@
 				"description": "Link pictures beside the file instead of through the image folder. Defaults to false."
 			},
 			{
+				"name": "narrowView.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "narrowView.size",
+				"type": "NarrowSize",
+				"required": true
+			},
+			{
+				"name": "narrowView.path",
+				"type": "string",
+				"required": false,
+				"default": ""
+			},
+			{
 				"name": "phoneSize.html",
 				"type": "string",
 				"required": true,
 				"description": "Artboard HTML that declares its size."
+			},
+			{
+				"name": "readNarrowDesign.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readNarrowDesign.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readNarrowDesign.size",
+				"type": "NarrowSize",
+				"required": true
+			},
+			{
+				"name": "readNarrowDesign.theme",
+				"type": "ThemeName",
+				"required": false,
+				"default": "light"
 			},
 			{
 				"name": "readPhoneDesign.root",
@@ -4912,6 +5079,11 @@
 				"description": "Texts and controls seen on the rendered phone artboard."
 			},
 			{
+				"name": "phoneRows.mark",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "phoneFacts.part",
 				"type": "PartRows",
 				"required": true,
@@ -4922,6 +5094,37 @@
 				"type": "Exclude<PhoneDesign, { reason: string }>",
 				"required": true,
 				"description": "The phone artboard as read, with size and sight."
+			},
+			{
+				"name": "phoneFacts.mark",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "withNarrow.rows",
+				"type": "Rows",
+				"required": true
+			},
+			{
+				"name": "withNarrow.pages",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "withNarrow.sections",
+				"type": "PlanPart[]",
+				"required": true
+			},
+			{
+				"name": "withNarrow.design",
+				"type": "PhoneDesign",
+				"required": true
+			},
+			{
+				"name": "withNarrow.size",
+				"type": "NarrowSize",
+				"required": false,
+				"default": "phone"
 			},
 			{
 				"name": "withPhone.rows",
@@ -5312,6 +5515,77 @@
 				"name": "artboardPicture.folder",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "planSizePictures.asked",
+				"type": "SizeAsked",
+				"required": true
+			},
+			{
+				"name": "sizeTables.sizes",
+				"type": "PlanSizes | undefined",
+				"required": true
+			},
+			{
+				"name": "sizeTables.image",
+				"type": "(file: string) => string",
+				"required": true
+			},
+			{
+				"name": "sizeName.width",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "drawsDark.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inTheme.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inTheme.theme",
+				"type": "ThemeName",
+				"required": true
+			},
+			{
+				"name": "darkFile.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isDarkFile.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "lightFile.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "themedFile.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "themedFile.theme",
+				"type": "ThemeName",
+				"required": true
+			},
+			{
+				"name": "themedAttributes.attributes",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "themedAttributes.theme",
+				"type": "ThemeName",
+				"required": false,
+				"default": "light"
 			},
 			{
 				"name": "declaredSize.html",
@@ -7642,6 +7916,12 @@
 				"description": "Phone viewport."
 			},
 			{
+				"name": "sidewaysFailures.check",
+				"type": "NarrowSize",
+				"required": false,
+				"default": "phone"
+			},
+			{
 				"name": "phoneFailures.wanted",
 				"type": "PartRows",
 				"required": true,
@@ -7661,21 +7941,14 @@
 			},
 			{
 				"name": "phoneFailures.view",
-				"type": "Viewport",
+				"type": "NarrowViewport",
 				"required": true,
 				"description": "Phone viewport."
 			},
 			{
-				"name": "judgePhone.target",
-				"type": "string",
-				"required": true,
-				"description": "File of the part."
-			},
-			{
-				"name": "judgePhone.rows",
-				"type": "PartRows",
-				"required": true,
-				"description": "The part's fixed rows with phone facts when read."
+				"name": "judgePhone.input",
+				"type": "NarrowInput",
+				"required": true
 			},
 			{
 				"name": "judgePhone.report",
@@ -7684,26 +7957,8 @@
 				"description": "Report the phone failures and screenshots are added to."
 			},
 			{
-				"name": "judgePhone.example",
-				"type": "PartProps",
-				"required": true,
-				"description": "Example props of the part."
-			},
-			{
-				"name": "judgePhone.at",
-				"type": "(rows?: PartRows) => LookAt",
-				"required": true,
-				"description": "Opens a look at a viewport for the given rows."
-			},
-			{
-				"name": "judgePhone.desk",
-				"type": "PageSight",
-				"required": true,
-				"description": "Sight of the desktop render, for comparison."
-			},
-			{
-				"name": "judgePhone.wide",
-				"type": "Viewport",
+				"name": "judgePhone.looks",
+				"type": "PhoneLooks",
 				"required": true
 			},
 			{
@@ -7727,8 +7982,13 @@
 				"required": true
 			},
 			{
-				"name": "groundFailures.viewport",
-				"type": "string",
+				"name": "groundFailures.view",
+				"type": "Viewport",
+				"required": true
+			},
+			{
+				"name": "groundFailures.which",
+				"type": "NarrowSize",
 				"required": true
 			},
 			{
@@ -7745,6 +8005,12 @@
 				"name": "phoneTypeFailures.viewport",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "phoneTypeFailures.which",
+				"type": "NarrowSize",
+				"required": false,
+				"default": "phone"
 			},
 			{
 				"name": "askedCrop.folder",
@@ -8513,6 +8779,66 @@
 				"required": false,
 				"default": "process.cwd()",
 				"description": "Repository the part is built in, where the package's root layout is read. Defaults to process.cwd()."
+			},
+			{
+				"name": "darkInput.light",
+				"type": "PartJudgeInput",
+				"required": true
+			},
+			{
+				"name": "darkInput.fixed",
+				"type": "BuildRows",
+				"required": true
+			},
+			{
+				"name": "darkInput.flags",
+				"type": "Pick<CheckFlags, 'layouts'> & { reused?: string }",
+				"required": true
+			},
+			{
+				"name": "darkInput.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "sizeVerdicts.asked",
+				"type": "ThemesAsked",
+				"required": true
+			},
+			{
+				"name": "sizeVerdicts.light",
+				"type": "PartReport",
+				"required": true
+			},
+			{
+				"name": "sizeVerdicts.dark",
+				"type": "PartReport",
+				"required": false
+			},
+			{
+				"name": "bothThemes.light",
+				"type": "PartReport",
+				"required": true
+			},
+			{
+				"name": "bothThemes.dark",
+				"type": "PartReport",
+				"required": false
+			},
+			{
+				"name": "judgeThemes.asked",
+				"type": "ThemesAsked",
+				"required": true
+			},
+			{
+				"name": "judgeThemes.ports",
+				"type": "ThemePorts",
+				"required": true
+			},
+			{
+				"name": "sizesLine.sizes",
+				"type": "SizeVerdict[] | undefined",
+				"required": true
 			},
 			{
 				"name": "typeFacts.el",
@@ -11758,6 +12084,12 @@
 						"name": "readLayoutBoards.plan",
 						"type": "PublishedPlan",
 						"required": true
+					},
+					{
+						"name": "readLayoutBoards.theme",
+						"type": "ThemeName",
+						"required": false,
+						"default": "light"
 					}
 				],
 				"outputs": [
@@ -12997,6 +13329,34 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "narrowBrief",
+				"inputs": [
+					{
+						"name": "narrowBrief.kind",
+						"type": "BuildPartKind",
+						"required": true
+					},
+					{
+						"name": "narrowBrief.rows",
+						"type": "PartRows",
+						"required": true
+					},
+					{
+						"name": "narrowBrief.size",
+						"type": "NarrowSize",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "narrowBrief",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "phoneBrief",
@@ -14905,6 +15265,75 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "themeBrief",
+				"inputs": [
+					{
+						"name": "themeBrief.part",
+						"type": "PartRows",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "themeBrief",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "gatedThemes",
+				"inputs": [
+					{
+						"name": "gatedThemes.input",
+						"type": "ThemeInput",
+						"required": true
+					},
+					{
+						"name": "gatedThemes.selected",
+						"type": "string[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "gatedThemes",
+						"type": "Promise<{ light: GatedTheme; dark: GatedTheme | string; said: { notes?: string[] } }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sizedThemes",
+				"inputs": [
+					{
+						"name": "sizedThemes.input",
+						"type": "ThemeInput",
+						"required": true
+					},
+					{
+						"name": "sizedThemes.light",
+						"type": "{ rows: BuildRows; boards: CapturedBoard[]; said: { notes?: string[] } }",
+						"required": true
+					},
+					{
+						"name": "sizedThemes.dark",
+						"type": "{ rows: BuildRows; boards: CapturedBoard[]; said: { notes?: string[] } } | string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sizedThemes",
+						"type": "Promise<{ rows: BuildRows; boards: CapturedBoard[] }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "readThemeTokens",
 				"inputs": [
 					{
@@ -14955,6 +15384,12 @@
 						"name": "withThemeColours.design",
 						"type": "Record<string, string>",
 						"required": false
+					},
+					{
+						"name": "withThemeColours.theme",
+						"type": "string",
+						"required": false,
+						"default": "light"
 					}
 				],
 				"outputs": [
@@ -17210,6 +17645,12 @@
 						"name": "readDesignLooks.folder",
 						"type": "string",
 						"required": false
+					},
+					{
+						"name": "readDesignLooks.theme",
+						"type": "string",
+						"required": false,
+						"default": "light"
 					}
 				],
 				"outputs": [
@@ -17227,7 +17668,7 @@
 				"inputs": [
 					{
 						"name": "formatDesignOnlyPlan.plan",
-						"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; }",
+						"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; sizes?: PlanSizes; }",
 						"required": true,
 						"description": "Plan generated from approved visual artifacts."
 					},
@@ -17250,6 +17691,35 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "narrowView",
+				"inputs": [
+					{
+						"name": "narrowView.html",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "narrowView.size",
+						"type": "NarrowSize",
+						"required": true
+					},
+					{
+						"name": "narrowView.path",
+						"type": "string",
+						"required": false,
+						"default": ""
+					}
+				],
+				"outputs": [
+					{
+						"name": "narrowView",
+						"type": "{ width: number; height: number } | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "phoneSize",
 				"inputs": [
 					{
@@ -17268,6 +17738,40 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "readNarrowDesign",
+				"inputs": [
+					{
+						"name": "readNarrowDesign.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readNarrowDesign.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readNarrowDesign.size",
+						"type": "NarrowSize",
+						"required": true
+					},
+					{
+						"name": "readNarrowDesign.theme",
+						"type": "ThemeName",
+						"required": false,
+						"default": "light"
+					}
+				],
+				"outputs": [
+					{
+						"name": "readNarrowDesign",
+						"type": "Promise<PhoneDesign>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "readPhoneDesign",
@@ -17303,6 +17807,11 @@
 						"type": "DesignSight",
 						"required": true,
 						"description": "Texts and controls seen on the rendered phone artboard."
+					},
+					{
+						"name": "phoneRows.mark",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -17329,6 +17838,11 @@
 						"type": "Exclude<PhoneDesign, { reason: string }>",
 						"required": true,
 						"description": "The phone artboard as read, with size and sight."
+					},
+					{
+						"name": "phoneFacts.mark",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -17340,6 +17854,45 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "withNarrow",
+				"inputs": [
+					{
+						"name": "withNarrow.rows",
+						"type": "Rows",
+						"required": true
+					},
+					{
+						"name": "withNarrow.pages",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "withNarrow.sections",
+						"type": "PlanPart[]",
+						"required": true
+					},
+					{
+						"name": "withNarrow.design",
+						"type": "PhoneDesign",
+						"required": true
+					},
+					{
+						"name": "withNarrow.size",
+						"type": "NarrowSize",
+						"required": false,
+						"default": "phone"
+					}
+				],
+				"outputs": [
+					{
+						"name": "withNarrow",
+						"type": "Rows"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "withPhone",
@@ -18117,6 +18670,207 @@
 					{
 						"name": "artboardPicture",
 						"type": "Promise<string>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planSizePictures",
+				"inputs": [
+					{
+						"name": "planSizePictures.asked",
+						"type": "SizeAsked",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planSizePictures",
+						"type": "Promise<PlanSizes>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sizeTables",
+				"inputs": [
+					{
+						"name": "sizeTables.sizes",
+						"type": "PlanSizes | undefined",
+						"required": true
+					},
+					{
+						"name": "sizeTables.image",
+						"type": "(file: string) => string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sizeTables",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sizeName",
+				"inputs": [
+					{
+						"name": "sizeName.width",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sizeName",
+						"type": "SizeName"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "drawsDark",
+				"inputs": [
+					{
+						"name": "drawsDark.html",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawsDark",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "inTheme",
+				"inputs": [
+					{
+						"name": "inTheme.html",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "inTheme.theme",
+						"type": "ThemeName",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "inTheme",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "darkFile",
+				"inputs": [
+					{
+						"name": "darkFile.file",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "darkFile",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isDarkFile",
+				"inputs": [
+					{
+						"name": "isDarkFile.file",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isDarkFile",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "lightFile",
+				"inputs": [
+					{
+						"name": "lightFile.file",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "lightFile",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "themedFile",
+				"inputs": [
+					{
+						"name": "themedFile.file",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "themedFile.theme",
+						"type": "ThemeName",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "themedFile",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "themedAttributes",
+				"inputs": [
+					{
+						"name": "themedAttributes.attributes",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "themedAttributes.theme",
+						"type": "ThemeName",
+						"required": false,
+						"default": "light"
+					}
+				],
+				"outputs": [
+					{
+						"name": "themedAttributes",
+						"type": "string"
 					}
 				],
 				"errors": [],
@@ -23348,6 +24102,12 @@
 						"type": "Viewport",
 						"required": true,
 						"description": "Phone viewport."
+					},
+					{
+						"name": "sidewaysFailures.check",
+						"type": "NarrowSize",
+						"required": false,
+						"default": "phone"
 					}
 				],
 				"outputs": [
@@ -23383,7 +24143,7 @@
 					},
 					{
 						"name": "phoneFailures.view",
-						"type": "Viewport",
+						"type": "NarrowViewport",
 						"required": true,
 						"description": "Phone viewport."
 					}
@@ -23402,16 +24162,9 @@
 				"name": "judgePhone",
 				"inputs": [
 					{
-						"name": "judgePhone.target",
-						"type": "string",
-						"required": true,
-						"description": "File of the part."
-					},
-					{
-						"name": "judgePhone.rows",
-						"type": "PartRows",
-						"required": true,
-						"description": "The part's fixed rows with phone facts when read."
+						"name": "judgePhone.input",
+						"type": "NarrowInput",
+						"required": true
 					},
 					{
 						"name": "judgePhone.report",
@@ -23420,26 +24173,8 @@
 						"description": "Report the phone failures and screenshots are added to."
 					},
 					{
-						"name": "judgePhone.example",
-						"type": "PartProps",
-						"required": true,
-						"description": "Example props of the part."
-					},
-					{
-						"name": "judgePhone.at",
-						"type": "(rows?: PartRows) => LookAt",
-						"required": true,
-						"description": "Opens a look at a viewport for the given rows."
-					},
-					{
-						"name": "judgePhone.desk",
-						"type": "PageSight",
-						"required": true,
-						"description": "Sight of the desktop render, for comparison."
-					},
-					{
-						"name": "judgePhone.wide",
-						"type": "Viewport",
+						"name": "judgePhone.looks",
+						"type": "PhoneLooks",
 						"required": true
 					}
 				],
@@ -23496,8 +24231,13 @@
 						"required": true
 					},
 					{
-						"name": "groundFailures.viewport",
-						"type": "string",
+						"name": "groundFailures.view",
+						"type": "Viewport",
+						"required": true
+					},
+					{
+						"name": "groundFailures.which",
+						"type": "NarrowSize",
 						"required": true
 					}
 				],
@@ -23527,6 +24267,12 @@
 						"name": "phoneTypeFailures.viewport",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "phoneTypeFailures.which",
+						"type": "NarrowSize",
+						"required": false,
+						"default": "phone"
 					}
 				],
 				"outputs": [
@@ -25308,6 +26054,131 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "darkInput",
+				"inputs": [
+					{
+						"name": "darkInput.light",
+						"type": "PartJudgeInput",
+						"required": true
+					},
+					{
+						"name": "darkInput.fixed",
+						"type": "BuildRows",
+						"required": true
+					},
+					{
+						"name": "darkInput.flags",
+						"type": "Pick<CheckFlags, 'layouts'> & { reused?: string }",
+						"required": true
+					},
+					{
+						"name": "darkInput.folder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "darkInput",
+						"type": "PartJudgeInput | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sizeVerdicts",
+				"inputs": [
+					{
+						"name": "sizeVerdicts.asked",
+						"type": "ThemesAsked",
+						"required": true
+					},
+					{
+						"name": "sizeVerdicts.light",
+						"type": "PartReport",
+						"required": true
+					},
+					{
+						"name": "sizeVerdicts.dark",
+						"type": "PartReport",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "sizeVerdicts",
+						"type": "SizeVerdict[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "bothThemes",
+				"inputs": [
+					{
+						"name": "bothThemes.light",
+						"type": "PartReport",
+						"required": true
+					},
+					{
+						"name": "bothThemes.dark",
+						"type": "PartReport",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "bothThemes",
+						"type": "PartReport"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "judgeThemes",
+				"inputs": [
+					{
+						"name": "judgeThemes.asked",
+						"type": "ThemesAsked",
+						"required": true
+					},
+					{
+						"name": "judgeThemes.ports",
+						"type": "ThemePorts",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "judgeThemes",
+						"type": "Promise<PartReport>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sizesLine",
+				"inputs": [
+					{
+						"name": "sizesLine.sizes",
+						"type": "SizeVerdict[] | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sizesLine",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "typeFacts",

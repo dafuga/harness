@@ -17,13 +17,15 @@ import { openPartPage } from './partPage';
 import { askedCrop, unjudgedPicture } from './partPicture';
 import { askedReused } from './partOwnRows';
 import { partReportLines } from './partReport';
+import { darkInput, judgeThemes } from './partThemes';
+import type { ReviewContext, Used } from './partThemes.types';
 import { scaffoldFailures } from './partScaffold';
 import { partSightScript } from './partSightScript';
 import { partTesterEntry, partTesterHash } from './partTesterHash';
 import { partTextMode } from './pictureTextMode';
 import { lookReason } from './partUnread';
 import { partTesterProject } from './partTesterProject';
-import type { PartJudgeInput, PartReport } from './partTester.types';
+import type { CheckFlags, PartJudgeInput, PartReport, RowFailure } from './partTester.types';
 import type { Asked } from './partTesterCheck.types';
 import { composeFailures } from './partUses';
 import { openPartRenderer } from './renderPart';
@@ -78,7 +80,7 @@ async function placed(values: Asked, repo: string) {
 	}
 }
 
-/** Judge the part, keep the report beside its screenshots and print it for the retry. */
+/** Judge the part in each theme and size, keep the report beside its screenshots and print it. */
 async function verdict(values: Asked, repo: string) {
 	const { target, libs } = values;
 	const fixed = JSON.parse(await readFile(resolve(repo, values.rows), 'utf8')) as BuildRows;
@@ -94,34 +96,59 @@ async function verdict(values: Asked, repo: string) {
 	const props = values.props && JSON.parse(await readFile(values.props, 'utf8'));
 	const { viewport, pageName } = fixed;
 	const look = lookReason(fixed);
-	const picture = askedCrop(resolve(repo, dirname(values.rows)), rows, stem);
+	const plan = resolve(repo, dirname(values.rows));
+	const picture = askedCrop(plan, rows, stem);
 	const layouts = askedLayouts(values.layouts, fixed);
 	const reused = askedReused(values.reused, fixed, rows.part);
 	const shown = { rows, props, out, stem, look, viewport, picture, layouts, pageName, reused };
-	const part = { repo, kind, layout, target, ...shown };
+	const light = { repo, kind, layout, target, ...shown };
+	const dark = darkInput(light, fixed, { flags: values, folder: plan });
 	// Read before the renderer starts: its tools change the environment of this process.
 	const captured = judgeCapture();
-	const report: PartReport = { ...(await judged(part, libs)), captured };
-	// Rows cannot tell a planned part from a copy of it drawn inline: the source can.
-	const source = await readFile(resolve(repo, target), 'utf8').catch(() => '');
-	const shared = layouts.map((used) => used.target);
-	report.failures.push(...composeFailures(source, target, usedFiles(values.uses), shared));
-	// A part that began as the project's scaffold keeps it: the registry's own rule, before landing.
-	report.failures.push(...scaffoldFailures(source, target, values.scaffold));
-	if (report.failures.length) report.verdict = 'fail';
-	// Tier 2: a fail of visual rows only is shown to the eye reviewer; what it holds real fails.
-	const ask = { model: values['eye-model'], disputed: values['eye-disputed'] };
-	const reviewer = () => eyeReviewerFrom(ask, process.env, repo);
-	// Rows measured at the phone size are judged on the phone artboard beside the phone render.
-	const plan = resolve(repo, dirname(values.rows));
-	const into = phonePairFiles(out, stem);
-	if (eyeReviewAsked(ask, process.env)) {
-		const phone = await eyePhonePort(report, { plan, rows, into });
-		await eyeTier(report, { reviewer, cache: join(out, 'eye-review'), ...phone });
-	}
+	const source = await sourceFailures({ ...values, layouts }, repo);
+	const review = { repo, plan, values, source };
+	const ports = {
+		judge: (input: PartJudgeInput) => judged(input, libs),
+		review: (report: PartReport, input: PartJudgeInput) => reviewed(report, input, review)
+	};
+	const asked = { light, ...(dark ? { dark } : {}), why: fixed };
+	const report: PartReport = { ...(await judgeThemes(asked, ports)), captured };
 	await writeFile(file, JSON.stringify(report, null, '\t') + '\n');
 	console.log([...partReportLines(report, file), ...unjudgedPicture(report, picture)].join('\n'));
 	return report.verdict === 'pass' ? 0 : 1;
+}
+
+/** Rows cannot tell a planned part from a copy of it drawn inline: the source can. */
+async function sourceFailures(
+	{ target, uses, scaffold, layouts }: Pick<CheckFlags, 'uses' | 'scaffold'> & Used,
+	repo: string
+): Promise<RowFailure[]> {
+	const source = await readFile(resolve(repo, target), 'utf8').catch(() => '');
+	const shared = layouts.map((used) => used.target);
+	return [
+		...composeFailures(source, target, usedFiles(uses), shared),
+		// A part that began as the project's scaffold keeps it: the registry's rule, before landing.
+		...scaffoldFailures(source, target, scaffold)
+	];
+}
+
+/**
+ * What the check adds to one theme's verdict: the source rules, once, to the light one; then
+ * tier 2, where a fail of visual rows only is shown to the eye reviewer and what it holds real
+ * fails.
+ */
+async function reviewed(report: PartReport, input: PartJudgeInput, context: ReviewContext) {
+	const { repo, plan, values, source } = context;
+	if (!input.theme) report.failures.push(...source);
+	if (report.failures.length) report.verdict = 'fail';
+	const ask = { model: values['eye-model'], disputed: values['eye-disputed'] };
+	if (!eyeReviewAsked(ask, process.env)) return;
+	const reviewer = () => eyeReviewerFrom(ask, process.env, repo);
+	// Rows measured at the phone size are judged on the phone artboard beside the phone render.
+	const into = phonePairFiles(input.out, input.stem);
+	const pair = { plan, rows: input.rows, into, theme: input.theme };
+	const phone = await eyePhonePort(report, pair);
+	await eyeTier(report, { reviewer, cache: join(input.out, 'eye-review'), ...phone });
 }
 
 /** The files --uses names: the build gives them all in one comma-separated argument. */

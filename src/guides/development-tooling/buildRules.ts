@@ -58,7 +58,7 @@ const tieRules = [
 	'Ties 4. A tier-1 number opens a question and the eye review settles it: a visual row it holds too strict passes. Render, compose, scaffold, swap and slot rows are never excused. Antialiasing and 1 px of text between computers are no reason for a coder turn.',
 	'Ties 5. The words of the plan against the picture: the picture wins, and the row is reported as a plan fault.',
 	'Ties 6. Two approved designs that draw one component differently are both right: two variants, not a vote. One design that draws one control two ways with no state to explain it: build the drawing of the artboard the crop comes from, note the choice, and report the design fault without waiting.',
-	'Ties 7. Desktop and phone artboards each rule their own screen size.',
+	'Ties 7. Desktop, tablet and phone artboards each rule their own screen size, in light and dark alike.',
 	'Ties 8. Ask Daniel only when a choice changes what he approved: a new colour role, a control or text the design does not draw, removing or renaming a shared component, or spending past the budget. Everything else is decided, noted and built.'
 ];
 
