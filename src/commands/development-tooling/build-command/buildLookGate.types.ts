@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { HostDriftRead } from './designHostDrift.types';
 
 /**
  * What the contract stage read for the rows it fixed: the blob of the approved desktop artboard,
@@ -10,6 +11,8 @@ export interface LookRead {
 	elements: number;
 	/** How the plan numbered and measured its elements: the scheme the drift check read them by. */
 	scheme?: string;
+	/** Text another host's fonts drew wider, allowed rather than called moved. */
+	hostDrift?: HostDriftRead;
 }
 
 /** Rows that say what was read for them. Rows without the record prove nothing: no part passes. */
