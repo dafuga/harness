@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import type { DesignBox } from '../buildPartRows.types';
 import { elementBoxes } from '../designCropCandidates';
+import { lightFile } from '../designSizes';
 import type { Elements } from '../designCropCandidates.types';
 import { paddedCropBoxes } from '../paddedCropBoxes';
 import type { Picture } from './partPicture.types';
@@ -29,7 +30,7 @@ export async function cropPieces(
 	const run = JSON.parse(await readFile(join(folder, 'run.json'), 'utf8')) as {
 		check?: { visual?: CropVerdict[] };
 	};
-	const cut = run.check?.visual?.find((verdict) => verdict.image === basename(crop));
+	const cut = run.check?.visual?.find((verdict) => verdict.image === lightFile(basename(crop)));
 	const ids = cut?.elementIds ?? [];
 	if (!cut?.separate || ids.length < 2) return undefined;
 	const elements = JSON.parse(await readFile(join(folder, 'elements.json'), 'utf8')) as Elements;

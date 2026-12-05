@@ -16,7 +16,11 @@ const visual: ReadonlySet<RowFailure['check']> = new Set([
  * Pure: whether a failed tier-1 row may go to the eye review. A look nobody read is a plan
  * defect no picture settles, so it is not visual either.
  */
-export const isVisualRow = (failure: RowFailure) => visual.has(failure.check) && !isUnread(failure);
+export const isVisualRow = (failure: RowFailure) =>
+	visual.has(failure.check) && !isUnread(failure) && !unpaired(failure);
+
+/** A stored report's dark rows and tablet rows are in no pair of pictures a later review reads. */
+const unpaired = ({ theme, size }: RowFailure) => theme === 'dark' || size === 'tablet';
 
 const rendered = /\.(?:example|phone|swap)-(\d+)x\d+\.png$/;
 const width = (viewport: string) => Number.parseInt(viewport, 10) || 0;

@@ -3,13 +3,14 @@ import type { ShellFields } from './buildLayoutRows.types';
 import type { ReadRows } from './buildLookGate.types';
 import type { PlanPart } from './buildTask.types';
 import type { PartIcon } from './part-tester/partIcon.types';
-import type { InnerContent, PictureFacts } from './part-tester/partPicture.types';
+import type { InnerContent } from './part-tester/partPicture.types';
 import type { LookBorder, LookFill, LookShape } from './part-tester/partLook.types';
 import type { ColourToken, RootStyle, StyleFacts } from './part-tester/partStyle.types';
 import type { PartMark, PartSurface } from './buildPartSurface.types';
 import type { DesignBox, DesignElement, FieldRow, Focused, PartRoots } from './designElement.types';
+import type { PhoneFacts, PhoneShare, SizeReasons } from './buildSizeRows.types';
 
-export type { DesignBox, DesignElement, PartRoots };
+export type { DesignBox, DesignElement, PartRoots, PhoneFacts, PhoneShare };
 
 /** One thing a person must find in the built part: a visible text, or a control by role and name. */
 export interface ContractRow extends FieldRow {
@@ -131,36 +132,14 @@ export interface PartFields {
 	passes?: PartPass[];
 }
 
-/** A section that draws rows of the phone artboard, and the rows it is judged on first. */
-export interface PhoneShare {
-	part: string;
-	rows: string[];
-}
-
-/**
- * What the approved phone artboard shows, read by script at the contract stage: the page at the
- * phone size is that artboard, not the desktop layout stacked, and a section is its share of it.
- */
-export interface PhoneFacts {
-	/** The size the phone artboard declares. */
-	width: number;
-	height: number;
-	/** The texts and controls it shows, as `p<n>`, with their boxes there: all, or a section's. */
-	rows: ContractRow[];
-	/** Design elements of the part's desktop rows that the phone artboard does not show in it. */
-	absent: string[];
-	/** The page only: the sections that own some of its rows. */
-	shares?: PhoneShare[];
-	/** The icons the phone artboard draws, as `pi<n>`. */
-	icons?: PartIcon[];
-	/** The page only: its first screen as the phone artboard paints it. */
-	ground?: PictureFacts;
-}
-
 export interface PartRows extends PartFields, PartLookFacts, ShellFields {
 	part: string;
 	/** A page or section: what the approved phone artboard shows of it; absent when none was read. */
 	phone?: PhoneFacts;
+	/** The same of the approved tablet artboard. */
+	tablet?: PhoneFacts;
+	/** The part as the approved artboards draw it in the dark theme, judged as a second pass. */
+	dark?: PartRows;
 	/** The box around the part's root element(s) on the desktop artboard; none for the page. */
 	box?: DesignBox;
 	/** The look that was not read, because its elements moved: the part fails on it; absent when none did. */
@@ -194,7 +173,7 @@ export interface SlotPlace {
 }
 
 /** Every part's rows, fixed before any worker starts, and the data rows no part holds. */
-export interface BuildRows extends ReadRows {
+export interface BuildRows extends ReadRows, SizeReasons {
 	/** The plan’s page, used to select a shared part’s example for this crop. */
 	pageName?: string;
 	parts: PartRows[];
@@ -203,8 +182,6 @@ export interface BuildRows extends ReadRows {
 	look?: string;
 	/** Plan elements the artboard draws elsewhere now: only their own look is left unread. */
 	moved?: MovedElement[];
-	/** Why the page has no phone facts: no phone artboard, or it could not be read. */
-	phone?: string;
 	/** The size the plan measured the desktop artboard at: built parts are pictured in it. */
 	viewport?: { width: number; height: number };
 }

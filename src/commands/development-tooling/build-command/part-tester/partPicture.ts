@@ -2,6 +2,7 @@
 import { readdir, readFile, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import type { DesignBox, PartRows } from '../buildPartRows.types';
+import { lightFile } from '../designSizes';
 import { designDrift } from './partPictureBoard';
 import { picturePalette } from './partPicturePalette';
 import { placesNotes, proofPieces } from './partPicturePieces';
@@ -53,7 +54,8 @@ export async function cropPlace(crop: string): Promise<{ x: number; y: number } 
 			result?: { pictures?: CropCut[] };
 		};
 		const cuts = run.crops ?? run.result?.pictures ?? [];
-		return cuts.find((cut) => cut.file === basename(crop));
+		// A dark crop is cut where its light twin is.
+		return cuts.find((cut) => cut.file === lightFile(basename(crop)));
 	} catch {
 		return undefined;
 	}
