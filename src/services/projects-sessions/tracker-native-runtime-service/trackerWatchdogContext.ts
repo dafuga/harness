@@ -13,8 +13,9 @@ export const trackerContextCheckpointPrefix = 'stopped: watchdog context handoff
 import type { TrackerContextSample, TrackerTranscriptRecord } from './trackerWatchdogContext.types';
 
 export function isContextCheckpoint(text: string): boolean {
-	const prefix = trackerContextCheckpointPrefix;
-	return text.toLowerCase().startsWith(prefix) && text.slice(prefix.length).trim().length > 8;
+	const prefix = /^stopped: watchdog context handoff(?: \([^()\r\n]{1,60}\))?; resume from:/i;
+	const match = prefix.exec(text);
+	return Boolean(match && text.slice(match[0].length).trim().length > 8);
 }
 
 export async function sampleTrackerContexts(

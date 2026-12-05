@@ -10,6 +10,7 @@ import {
 	staleDispatchHeartbeatKind
 } from './trackerCosAlertKinds';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
+import { stallAlertKind } from './trackerStallEvents';
 import { readTrackerWatchdogPeer } from './trackerWatchdogPeer';
 import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trackerWorkstream';
 import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
@@ -65,7 +66,10 @@ const backlogInterval = 2 * minute;
 function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatchdogPort {
 	let nextCosTick = 0;
 	return {
-		selectBatch: selectCosBatch,
+		selectBatch(alerts) {
+			const urgent = chiefOfStaff ? alerts.filter(isPrivateUrgentAlert) : [];
+			return selectCosBatch(urgent.length ? urgent : alerts);
+		},
 		...(chiefOfStaff && { peers: readTrackerWatchdogPeer }),
 		close: (input, signal) => tmux.closeIdle(input, signal),
 		scan: (signal) => tmux.scan(signal),
@@ -86,16 +90,24 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		},
 		async send(alerts, signal, queue) {
 			const now = Date.now();
-			if (cosSendWindowStart(now) === null) return false;
-			if (now < nextCosTick && !alerts.some(skipsCosTick)) return false;
+			const privateBatch = chiefOfStaff && alerts.length > 0 && alerts.every(isPrivateUrgentAlert);
+			if (!privateBatch && !canSendRegularCos(alerts, now, nextCosTick)) return false;
 			const panes = await tmux.scan(signal, /^cos$/);
 			if (panes.length !== 1) return false;
 			const message = cosMessage(alerts);
 			const sent = await tmux.nudge({ pane: panes[0], cli: 'claude', message }, signal);
-			if (sent) nextCosTick = now + (queue?.backlog ? backlogInterval : cosInterval);
+			if (sent && !privateBatch) nextCosTick = now + (queue?.backlog ? backlogInterval : cosInterval);
 			return sent;
 		}
 	};
+}
+
+function isPrivateUrgentAlert({ kind }: TrackerWatchdogAlert) {
+	return kind === stallAlertKind || kind === urgentQueueAlertKind;
+}
+
+function canSendRegularCos(alerts: readonly TrackerWatchdogAlert[], now: number, next: number) {
+	return cosSendWindowStart(now) !== null && (now >= next || alerts.some(skipsCosTick));
 }
 
 /** Decisions and outages cannot wait behind the routine cadence. */

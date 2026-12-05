@@ -1,0 +1,128 @@
+{
+	"schemaVersion": 1,
+	"revision": "b76c8c624f43cfafc845a1ad0297d458afa6d7b4",
+	"bugClass": {
+		"id": "urgent-alert-gated",
+		"title": "Urgent watchdog alerts pass through routine delivery gates",
+		"cause": "Technical stall or urgent launch-queue alerts can be delayed or lost when watchdog delivery shares routine scheduling or quiet-hour gates, waits in a decision batch, or lacks a durable delivery receipt.",
+		"criteria": "Classify another site as exhibiting this cause when a Tracker watchdog alert for a technical stall or urgent launch queue is routed through `nextCosTick`, Lisbon quiet-hour checks, or another routine send gate; is held with a decision batch before delivery; or has no durable receipt confirming delivery. Any one of these paths qualifies. Limit matches to the named Tracker symbols and equivalent Tracker watchdog delivery calls.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "sendWatchdogAlerts",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "watchStallWake",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "trackerChiefReviewAlerts",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "canSendRegularCos",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "urgentQueueAlertKind",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "nextCosTick",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "urgentQueueAlertKind",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "sendWatchdogAlerts",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "watchStallWake",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "trackerChiefReviewAlerts",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "canSendRegularCos",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "tmux",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "quietHours",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "receipt",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"tracker",
+			"watchdog",
+			"stall",
+			"alert",
+			"urgent",
+			"queue",
+			"tmux",
+			"nextcostick",
+			"quiet",
+			"receipt"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -2
+			}
+		]
+	}
+}

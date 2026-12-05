@@ -1,0 +1,69 @@
+{
+	"name": "tracker-stall-retros",
+	"goal": "Prove the hub creates one actionable retro and alerts Chief of Staff when stalled work is recorded",
+	"createdAt": "2026-12-01T00:26:20.311Z",
+	"updatedAt": "2026-12-01T02:11:36.853Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-01T00:26:59.487Z",
+			"evidence": "Run 1771 recorded a real deployed verification block, but no CoS stall notification or child was created."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-01T00:27:03.082Z",
+			"evidence": "TrackerLocalApiService block lifecycle asserted only status and original notes; it now verifies the hub child, alert, explicit waits, grouping and open-cause dedupe."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-01T01:02:29.769Z",
+			"evidence": "Harness committed Vitest checkpoints: 47601a3464 reproduced missing stall child and alert; c7c9673301 reproduced the production tmux port withholding the private technical-stall prompt during routine cooldown. The same fixture asserts delivery after 22:00 and receipt persistence."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-01T01:49:39.312Z",
+			"evidence": "The primary Chief of Staff tmux port sends private session-stall and urgent-launch alerts independently of its routine cadence and quiet hours."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-01T01:49:41.649Z",
+			"evidence": "Harness clean snapshots on harbor-mbp-2: cd1e0e396f failed at the missing technical-stall prompt. The identical tracked lifecycle test passed at 2559439436 and checked daytime wake, overnight receipts, and held routine and decision alerts."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-01T02:11:36.853Z",
+			"evidence": "siblings-68b6bb40-6a98-4372-b2d8-fd2277f22b81.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

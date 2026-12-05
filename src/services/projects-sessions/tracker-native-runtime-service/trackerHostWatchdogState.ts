@@ -17,6 +17,7 @@ import { heldTrackerProviders } from './trackerProviderHolds';
 import { trackerWatchdogAlerts } from './trackerHostWatchdogSchema';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
 import { staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
+import { trackerStallFields } from './trackerStallEvents';
 
 export function watchdogItem(item: TrackerItem): WatchdogItem {
 	return {
@@ -59,14 +60,20 @@ export function finishObservedRuns(
 	ids: readonly number[],
 	now: number
 ): void {
-	if (!ids.length) return;
+	for (const id of ids) finishObservedRun(store, id, now);
+}
+
+function finishObservedRun(store: TrackerPersistenceService, id: number, now: number): void {
 	store.commitLocal(() => {
-		const finish = store.database
-			.prepare(`UPDATE runs SET state = 'finished', outcome = 'abandoned',
-			failure_reason = 'Hand-launched session ended or its item closed', ended_at = ?
-			WHERE id = ? AND state = 'observed'`);
-		for (const id of ids) finish.run(now, id);
-		return { result: undefined };
+		const reason = 'Hand-launched session ended or its item closed';
+		const run = store.database
+			.prepare(
+				`UPDATE runs SET state = 'finished', outcome = 'abandoned', failure_reason = ?,
+				ended_at = ? WHERE id = ? AND state = 'observed' RETURNING item_id`
+			)
+			.get(reason, now, id) as { item_id: string } | undefined;
+		const fields = trackerStallFields('abandoned', reason, String(id));
+		return { result: undefined, operation: run && { itemId: run.item_id, fields } };
 	});
 }
 export function watchdogSnapshot(

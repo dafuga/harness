@@ -44,6 +44,7 @@ import { composeTrackerFleet } from './tracker-native-runtime-service/composeTra
 import { configuredTrackerReminderHost } from './tracker-native-runtime-service/configuredTrackerReminderHost';
 import { openTrackerReviewStore } from './tracker-native-runtime-service/openTrackerReviewStore';
 import { configuredTrackerDestinations } from './tracker-native-runtime-service/configuredTrackerDestinations';
+import { watchTrackerStalls } from './tracker-native-runtime-service/trackerStallRetros';
 
 export class TrackerNativeRuntimeService {
 	readonly outgoingDrafts: ReturnType<typeof composeOutgoingDrafts>;
@@ -150,6 +151,9 @@ function composeItemApi(
 ) {
 	const { store, now: runtimeNow } = runtime;
 	const items = new TrackerItemReadRepository(store.database, runtimeNow);
+	const retroLaunch = runtime.watchdog?.chiefOfStaff ? planLaunch : undefined;
+	if (role === 'hub' && !runtime.hostEffectsHeld)
+		watchTrackerStalls(store, { planLaunch: retroLaunch, validateModel });
 	return new TrackerLocalApiService(store, items, {
 		now,
 		phoneReplica:

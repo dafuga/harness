@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test, vi } from 'vitest';
+import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerDispatchRunner } from '../../../src/services/projects-sessions/TrackerDispatchSchedulerService.types';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { trackerHostRunner } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostRunner';
@@ -17,27 +18,35 @@ const signal = new AbortController().signal;
 const noon = Date.parse('2026-11-25T12:00:00Z');
 const minute = 60_000;
 
-function launchRuntime(database: DatabaseSync, clock: { now: number }) {
+function launchRuntime(
+	database: DatabaseSync,
+	clock: { now: number },
+	recoverDroppedSessions = false
+) {
 	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ run, key }) => ({
 		type: 'session',
 		session: { key, id: run.item_id, state: 'live', startedAt: clock.now }
 	}));
 	const overdue = vi.fn();
+	const observe = vi.fn<TrackerDispatchRunner['observe']>(async () => ({
+		type: 'monitor',
+		session: 'live'
+	}));
 	const runtime = new TrackerNativeRuntimeService(database, {
 		node: primary,
 		role: 'hub',
 		now: () => clock.now,
 		manualLaunch: true,
 		dispatch: {
-			policy: fixturePolicy(() => clock.now),
+			policy: { ...fixturePolicy(() => clock.now), recoverDroppedSessions },
 			runner: {
 				start,
 				overdue,
-				observe: async () => ({ type: 'monitor', session: 'live' })
+				observe
 			}
 		}
 	});
-	return { runtime, start, overdue };
+	return { runtime, start, overdue, observe };
 }
 
 const itemId = 'live000001';
@@ -62,25 +71,58 @@ function runRows(database: DatabaseSync) {
 	return database.prepare('SELECT attempt, state, outcome FROM runs ORDER BY id').all();
 }
 
-test('the scheduler reports an overdue live run without ending it or starting another', async () => {
-	const database = new DatabaseSync(':memory:');
-	const clock = { now: noon };
-	const { runtime, start, overdue } = launchRuntime(database, clock);
-	try {
-		seed(runtime);
-		await runtime.scheduler!.tick(signal);
-		clock.now += 600 * minute;
-		await runtime.scheduler!.tick(signal);
-		expect(start).toHaveBeenCalledTimes(1);
-		expect(runRows(database)).toEqual([{ attempt: 1, state: 'running', outcome: null }]);
-		expect(overdue).toHaveBeenCalledWith(
-			expect.objectContaining({ item_id: itemId }),
-			'ran past the 480 min cap; its session is still alive'
-		);
-	} finally {
-		database.close();
+test.each([
+	{ session: 'exited', recover: false, outcome: 'failed' },
+	{ session: 'exited', recover: true, outcome: 'failed' },
+	{ session: 'lost', recover: true, outcome: 'abandoned' }
+] as const)(
+	'reports an overdue live run and handles $session with recovery=$recover',
+	async ({ session, recover, outcome }) => {
+		const database = new DatabaseSync(':memory:');
+		const clock = { now: noon };
+		const { runtime, start, overdue, observe } = launchRuntime(database, clock, recover);
+		try {
+			seed(runtime);
+			await runtime.scheduler!.tick(signal);
+			const startItem = await runtime.items.handle(
+				new Request(`http://tracker-fixture.invalid/items/${itemId}/start`, { method: 'POST' })
+			);
+			expect(startItem.status).toBe(200);
+			clock.now += 600 * minute;
+			await runtime.scheduler!.tick(signal);
+			expect(start).toHaveBeenCalledTimes(1);
+			expect(runRows(database)).toEqual([{ attempt: 1, state: 'running', outcome: null }]);
+			expect(overdue).toHaveBeenCalledWith(
+				expect.objectContaining({ item_id: itemId }),
+				'ran past the 480 min cap; its session is still alive'
+			);
+			observe.mockResolvedValue({ type: 'monitor', session, exitCode: 1 });
+			await runtime.scheduler!.tick(signal);
+			expect(runRows(database)[0]).toMatchObject({ state: 'finished', outcome });
+			const retros = () => new TrackerItemReadRepository(database).list({ parent: itemId });
+			if (recover) {
+				expect(retros(), 'the watchdog owns escalation while recovery is pending').toEqual([]);
+				runtime.store.appendLocal({
+					itemId,
+					fields: {
+						status: 'blocked',
+						blocked_reason: 'Tracker recovery: relaunch budget exhausted.'
+					}
+				});
+			}
+			expect(retros()).toMatchObject([
+				{
+					title: `Retro: ${itemId}`,
+					notes: expect.stringContaining(
+						recover ? 'relaunch budget exhausted' : 'session exited without tracker done'
+					)
+				}
+			]);
+		} finally {
+			database.close();
+		}
 	}
-});
+);
 
 test('the host raises one Chief of Staff alert for an overdue run', async () => {
 	const database = new DatabaseSync(':memory:');
@@ -99,7 +141,8 @@ test('the host raises one Chief of Staff alert for an overdue run', async () => 
 		runner.overdue(overdue, 'fixture is overdue');
 		runner.overdue(overdue, 'fixture is overdue');
 		expect(Object.values(readWatchdogAlerts(runtime.store))).toMatchObject([
-			{ kind: 'overdue', item_id: itemId }
+			{ kind: 'overdue', item_id: itemId },
+			{ kind: 'session-stall', item_id: itemId }
 		]);
 		expect(
 			runtime.store.database.prepare('SELECT text FROM item_notes WHERE item_id = ?').all(itemId)
@@ -141,6 +184,9 @@ test.each(['unlaunch', 'unlaunch-never'])(
 				outcome: 'abandoned',
 				failure_reason: 'launch cancelled before startup'
 			});
+			expect(new TrackerItemReadRepository(database).list({ parent: itemId })).toMatchObject([
+				{ title: `Retro: ${itemId}`, notes: expect.stringContaining('fixture start failure') }
+			]);
 		} finally {
 			database.close();
 		}
@@ -149,16 +195,21 @@ test.each(['unlaunch', 'unlaunch-never'])(
 
 test('pending human review suppresses an ETA stall until the hard cap', async () => {
 	const fixture = dispatcherFixture({
-		policy: { defaultEtaMinutes: 3, stallMinutes: 2, maxRunMinutes: 10 }
+		policy: { defaultEtaMinutes: 8, stallMinutes: 2, maxRunMinutes: 10 }
 	});
 	const { run } = await runFixture(fixture);
 	const { service, advance, changeItem } = fixture;
 	const monitor = { type: 'monitor', session: 'live', idleReview: true } as const;
-	changeItem({ awaitingAnswer: true });
+	changeItem({ awaitingAnswer: true, due: new Date(run.started_at! + minute).toISOString() });
 	advance(5 * 60_000);
 	expect(await service.record(sampleId, run, monitor)).toEqual({
 		status: 'held',
 		reason: 'run still active'
+	});
+	changeItem({ awaitingAnswer: false });
+	expect(await service.record(sampleId, run, monitor)).toMatchObject({
+		status: 'held',
+		reason: expect.stringContaining('stalled past its due time')
 	});
 	advance(6 * 60_000);
 	expect(await service.record(sampleId, run, monitor)).toEqual({
