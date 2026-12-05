@@ -1,0 +1,67 @@
+{
+	"name": "x9d7xs-monitor-debounce",
+	"goal": "Prove that Hub Home sends one unverified alert after three consecutive readings, resets on recovery and keeps stale alerts working.",
+	"createdAt": "2026-12-02T18:31:46.818Z",
+	"updatedAt": "2026-12-02T18:34:54.400Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-02T18:32:10.196Z",
+			"evidence": "Installed monitor log shows unverified followed by unverified (alert recorded). Require three consecutive unverified scheduled reads and continue logging each reading."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-02T18:32:11.426Z",
+			"evidence": "Existing unverified delivery-retry test expected an alert on the second check. Expand its sequence to exercise two quiet misses, interruption, third-read alert, retry, and deduplication."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-02T18:33:15.669Z",
+			"evidence": "Second miss called the notifier early and raised Tracker unavailable at e69a9612e7."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-02T18:33:17.767Z",
+			"evidence": "Track consecutive unverified readings in persisted state and reset on an intervening condition."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-02T18:34:54.400Z",
+			"evidence": "Unchanged committed regression passes 2/2 at e8787f2772; green checkpoint recorded."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
