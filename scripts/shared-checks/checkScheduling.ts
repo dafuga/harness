@@ -58,3 +58,8 @@ export function checkTypeConfig(root: string, cwd: string, files: string[]): str
 	);
 	return config;
 }
+
+/** The command that type-checks the files a scoped type config names. */
+export function typeCheckArguments(cwd: string, config: string): string[] {
+	return ['bun', 'x', '--no-install', 'tsc', '--noEmit', '-p', config];
+}
