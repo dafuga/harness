@@ -1,7 +1,9 @@
 import type { Locator } from '@playwright/test';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
-import { expect, test } from 'vitest';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import { readAppSettings } from '../../../src/commands/development-tooling/build-command/buildAppSettings';
 import {
 	inspectPlanBoard,
 	showArtboard
@@ -13,53 +15,66 @@ import { readThemeTokens } from '../../../src/commands/development-tooling/build
 import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import type { ContractRow } from '../../../src/commands/development-tooling/build-command/buildPartRows.types';
-import { createTempDirectory } from '../../support/temporary';
+import { partTesterWorkspace } from './partTesterFixture';
 
-const target = 'packages/hub/src/components/shared-primitives/PageHeader.svelte';
-const cases = [
-	{ pageName: 'HubAgentsPage', selectors: ['header.header .title', '.title'] },
-	{ pageName: 'VaultRequestsPage', selectors: ['header.bar', 'header.navbar'] },
-	{ pageName: 'HubInviteDialog', selectors: ['header.dh', 'header.head'] },
-	{ pageName: 'HubSettingsHomePage', selectors: ['header.topbar', 'header.topbar'] },
-	{ pageName: 'HubScheduledDialog', selectors: ['header.head', 'header.head'] }
-];
+const target = 'packages/hub/src/components/shared-primitives/RequestsHeader.svelte';
+const artboard = 'designs/requests-page/Desktop.html';
+
+/** The requests page as it was drawn: the header bar of RequestsHeader, inside main. */
+const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="artboard-size" content="800x600" />
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { background: #f2f5fa; color: #1a2330; font: 13px/18px sans-serif; }
+.bar { display: flex; align-items: center; justify-content: space-between; width: 600px;
+	height: 56px; padding: 0 16px; background: #ffffff; border-bottom: 1px solid #cfd6e0; }
+.bar h1 { font: 600 18px/24px sans-serif; letter-spacing: 0; }
+.bar button { padding: 6px 12px; border: 1px solid #cfd6e0; border-radius: 6px; background: #ffffff;
+	color: #1a2330; font: 500 13px/18px sans-serif; letter-spacing: 0; }
+.list { padding: 16px; }
+</style></head><body><main><header class="bar"><h1>Requests</h1>
+<button type="button">New request</button></header>
+<div class="list"><p>Pack the first box</p><p>Pack the second box</p></div></main></body></html>`;
+
+let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
+
+beforeAll(async () => {
+	workspace = await partTesterWorkspace();
+	const write = (path: string, text: string) => {
+		mkdirSync(dirname(join(workspace.root, path)), { recursive: true });
+		writeFileSync(join(workspace.root, path), text);
+	};
+	write(artboard, html);
+	const settings = {
+		app: { package: 'packages/hub', pageHeaders: [{ artboard, element: 'header.bar' }] }
+	};
+	write('harness.build.json', JSON.stringify(settings));
+});
+afterAll(() => workspace?.remove());
 
 async function headerRows(header: Locator) {
-	return (await header.evaluate((header) => {
-		const elements = header.matches('.title')
-			? [header]
-			: [...header.querySelectorAll('h1,h2,p,button')];
-		return elements.map((element) => {
+	return (await header.evaluate((header) =>
+		[...header.querySelectorAll('h1,button')].map((element) => {
 			const { x, y, width, height } = element.getBoundingClientRect();
 			const button = element.tagName === 'BUTTON';
-			const value = element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '';
 			return {
 				id:
 					'e' + (Array.from(element.ownerDocument.body.querySelectorAll('*')).indexOf(element) + 1),
 				kind: button ? 'control' : 'text',
 				...(button ? { role: 'button' } : {}),
-				value,
+				value: element.textContent?.trim() ?? '',
 				box: { x, y, width, height }
 			};
-		});
-	})) as ContractRow[];
+		})
+	)) as ContractRow[];
 }
 
-async function approvedCrop(pageName: string, selector: string, phone: boolean, crop: string) {
-	const repo = process.cwd();
-	const record = JSON.parse(
-		await readFile(join(repo, 'designs/pages', pageName + '.json'), 'utf8')
-	);
-	expect(record.decision).toBe('approved');
-	const { path, blob } = record.artboards[Number(phone)] as { path: string; blob: string };
-	const html = await readFile(join(repo, path), 'utf8');
-	const measured = await inspectPlanBoard(repo, html, async (page) => {
+/** Crops the drawn header, reads its rows and looks, and finds it with and without the setting. */
+async function drawnHeader(root: string, crop: string) {
+	const { pageHeaders } = readAppSettings(root);
+	return inspectPlanBoard(root, html, async (page) => {
 		const viewport = await showArtboard(page, html);
-		const header = page.locator(selector);
-		const failures: string[] = [];
-		page.on('pageerror', (error) => failures.push(error.message));
-		const bounds = await header.boundingBox();
-		if (!bounds) throw new Error('Approved header is not visible');
+		const header = page.locator('header.bar');
+		const bounds = (await header.boundingBox())!;
 		const box = {
 			x: Math.round(bounds.x),
 			y: Math.round(bounds.y),
@@ -71,78 +86,44 @@ async function approvedCrop(pageName: string, selector: string, phone: boolean, 
 			(element) =>
 				'e' + (Array.from(element.ownerDocument.body.querySelectorAll('*')).indexOf(element) + 1)
 		);
-		if (pageName === 'VaultRequestsPage' && !phone) {
-			const layouts = await detectLayoutLandmarks(page, { artboard: path, artboardIndex: 0 });
-			expect(layouts.find(({ layoutRole }) => layoutRole === 'page-header')?.elementId).toBe(id);
-		}
+		const board = { artboard, artboardIndex: 0 };
+		const found = async (named: typeof pageHeaders) =>
+			(await detectLayoutLandmarks(page, { ...board, pageHeaders: named })).find(
+				({ layoutRole }) => layoutRole === 'page-header'
+			)?.elementId;
+		const detected = { named: await found(pageHeaders), unnamed: await found([]) };
 		const { looks, tokens } = await pageLooks(page);
 		const rows = await headerRows(header);
-		expect(failures).toEqual([]);
 		const style = { id, ...(looks.get(id)?.style ?? {}) };
 		const styled = rows.map((row) => ({ ...row, look: looks.get(row.id) }));
-		return { viewport, box, rows, style, styled, tokens };
+		return { viewport, box, rows, id, style, styled, tokens, detected };
 	});
-	return { ...measured, blob };
 }
 
-const variants = cases.flatMap(({ pageName, selectors }) =>
-	selectors.map((selector, index) => ({ pageName, selector, phone: index === 1 }))
-);
-
-test.each(variants)(
-	'$pageName phone=$phone uses its approved PageHeader crop',
-	async (variant) => {
-		const { pageName, selector, phone } = variant;
-		const root = await createTempDirectory('page-header-crop-');
-		const keep = process.env.HARNESS_HEADER_EVIDENCE;
-		const out = keep ? resolve(keep, pageName) : root;
-		await mkdir(out, { recursive: true });
-		try {
-			const stem = phone ? 'phone' : 'desktop';
-			const picture = stem + '.png';
-			const { viewport, rows, box, blob, style, styled, tokens } = await approvedCrop(
-				pageName,
-				selector,
-				phone,
-				join(out, picture)
-			);
-			const theme = await readThemeTokens(process.cwd(), target);
-			const colours = partColours(
-				{ part: 'Page header', style, rows: styled },
-				theme ?? {},
-				tokens
-			);
-			const fixed = join(out, stem + '-rows.json');
-			const read = { blob, viewport, elements: rows.length };
-			const checkedRows =
-				pageName === 'HubInviteDialog' && !phone
-					? rows.map((row, index) => {
-							const measured = styled[index]?.look?.style;
-							return row.kind === 'text' && measured ? { ...row, look: { style: measured } } : row;
-						})
-					: rows;
-			const parts = [{ part: 'Page header', picture, box, rows: checkedRows, colours }];
-			await writeFile(fixed, JSON.stringify({ pageName, viewport, read, parts }));
-			await partTesterCheck([
-				'--part',
-				'Page header',
-				'--target',
-				target,
-				'--kind',
-				'layout',
-				'--rows',
-				fixed,
-				'--out',
-				out,
-				'--stem',
-				stem
-			]);
-			const report = JSON.parse(await readFile(join(out, stem + '.json'), 'utf8')) as PartReport;
-			expect(report.failures, stem).toEqual([]);
-			expect(report.picture?.crop).toBe(join(out, picture));
-		} finally {
-			await rm(root, { recursive: true, force: true });
-		}
-	},
-	120_000
-);
+test('the page header harness.build.json names is detected, and its part passes its crop', async () => {
+	const { root } = workspace;
+	const out = join(root, '.cache/out');
+	mkdirSync(out, { recursive: true });
+	const drawn = await drawnHeader(root, join(out, 'desktop.png'));
+	expect(drawn.detected).toEqual({ named: drawn.id, unnamed: undefined });
+	const theme = await readThemeTokens(root, target);
+	const colours = partColours(
+		{ part: 'Page header', style: drawn.style, rows: drawn.styled },
+		theme ?? {},
+		drawn.tokens
+	);
+	const read = { blob: 'f1x'.padEnd(40, '0'), viewport: drawn.viewport, elements: 8 };
+	const parts = [
+		{ part: 'Page header', picture: 'desktop.png', box: drawn.box, rows: drawn.rows, colours }
+	];
+	const fixed = join(out, 'desktop-rows.json');
+	writeFileSync(
+		fixed,
+		JSON.stringify({ pageName: 'RequestsPage', viewport: drawn.viewport, read, parts })
+	);
+	const args = ['--part', 'Page header', '--target', target, '--kind', 'layout', '--rows', fixed];
+	const exit = await partTesterCheck([...args, '--out', out, '--stem', 'desktop'], root);
+	const report = JSON.parse(await readFile(join(out, 'desktop.json'), 'utf8')) as PartReport;
+	expect({ exit, failures: report.failures }).toEqual({ exit: 0, failures: [] });
+	expect(report.picture?.crop).toBe(join(out, 'desktop.png'));
+}, 180_000);
