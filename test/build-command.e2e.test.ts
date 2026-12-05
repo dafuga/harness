@@ -51,6 +51,9 @@ test(
 			);
 			expect(start.exitCode).toBe(1);
 			expect(start.stderr).toMatch(/Tracker note failed/);
+			// A name-only re-run finds its open build item: `tracker check` exits 5 on a match.
+			const again = await runHarness(['build', 'page', 'List', '--goal', 'x'], root, false, env);
+			expect(again.stderr).toMatch(/Build testitem already exists/);
 			const before = JSON.parse((await run('status', 'testitem')).stdout);
 			expect(before).toMatchObject({
 				mode: 'live',
@@ -100,7 +103,10 @@ const path = require('node:path');
 const store = path.join(__dirname,'tracker.json');
 const state = fs.existsSync(store) ? JSON.parse(fs.readFileSync(store)) : {notes_log:[]};
 const [action, ,note] = process.argv.slice(2);
-if (action === 'show') console.log(JSON.stringify({ id:'testitem', title:'A single list', ...state }));
+const listed = {id:'testitem',title:'Build page: List',status:'open'};
+if (action === 'show' && process.argv[3] === 'otherproj') console.log(JSON.stringify({id:'otherproj',title:listed.title,project:'other'}));
+else if (action === 'show') console.log(JSON.stringify({ id:'testitem', title:'A single list', project:'harness', ...state }));
+else if (action === 'check') { console.log(JSON.stringify({ignored:[],open:[{...listed,id:'otherproj'},listed]})); process.exit(5); }
 else if (action === 'list') console.log('[]');
 else if (action === 'add') console.log(JSON.stringify({id:'designchild',parent:'testitem',project:'harness',title:process.argv[3]}));
 else if (action === 'unlaunch' && process.argv[3] === 'designchild' && note === '--never') process.exit(0);

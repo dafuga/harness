@@ -13,13 +13,14 @@ const itemShape = z.object({
 		.optional()
 });
 
-export async function trackerBuildCall(args: string[]) {
+/** `tracker check` exits 5 when it lists similar items; callers name such codes as answers. */
+export async function trackerBuildCall(args: string[], answers: number[] = [0]) {
 	const result = await new BoundedCommandAdapter().run('tracker', args, {
 		cwd: process.cwd(),
 		timeoutMs: 30_000,
 		maxBuffer: 4 * 1024 * 1024
 	});
-	if (result.code !== 0)
+	if (!answers.includes(result.code))
 		throw new ExpectedCliError(`Tracker ${args[0]} failed (exit ${result.code}).`);
 	return result.stdout.toString('utf8');
 }
@@ -38,14 +39,24 @@ export async function resolveBuildItem(kind: string, name: string, from?: string
 		return trackerItem(['show', from]);
 	}
 	const title = `Build ${kind}: ${name}`;
+	const listed = z.object({ id: z.string(), title: z.string() });
 	const checked = z
-		.object({ open: z.array(itemShape), ignored: z.array(itemShape) })
-		.parse(JSON.parse(await trackerBuildCall(['check', title, '--json'])));
-	const same = (item: z.infer<typeof itemShape>) =>
-		item.title === title && item.project === 'harness';
-	if (checked.ignored.some(same))
+		.object({ open: z.array(listed), ignored: z.array(listed) })
+		.parse(JSON.parse(await trackerBuildCall(['check', title, '--json'], [0, 5])));
+	// Check rows carry no project, so each exact title is confirmed through `show`.
+	const same = async (rows: z.infer<typeof listed>[]) => {
+		const shown = await Promise.all(
+			rows
+				.filter((row) => row.title === title)
+				.map(async (row) =>
+					itemShape.parse(JSON.parse(await trackerBuildCall(['show', row.id, '--json'])))
+				)
+		);
+		return shown.filter((item) => item.project === 'harness');
+	};
+	if ((await same(checked.ignored)).length)
 		throw new ExpectedCliError('A matching request was ignored on the tracker.');
-	const matches = checked.open.filter(same);
+	const matches = await same(checked.open);
 	if (matches.length > 1)
 		throw new ExpectedCliError('Multiple open build requests match. Select one using --from.');
 	return matches.length

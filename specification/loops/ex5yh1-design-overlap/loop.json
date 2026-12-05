@@ -1,0 +1,67 @@
+{
+	"name": "ex5yh1-design-overlap",
+	"goal": "harness design page fails a drawing where one text is drawn over another",
+	"createdAt": "2026-12-03T00:26:09.339Z",
+	"updatedAt": "2026-12-03T01:03:07.967Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T01:00:51.765Z",
+			"evidence": "Both redrawn Task detail desktops stacked option cards over the question text and passed every check. Expected: a drawing with text under other text or a small box fails."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T01:01:24.364Z",
+			"evidence": "The fake model in test/support/design-reference-fixture.ts never drew one text over another. Reusable change: the RegionsPage phone case for Sonnet draws two overlapping rows."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T01:01:58.874Z",
+			"evidence": "44756fe60: the test fails with expected [ 'desktop haiku check failed', ...(4) ] to deeply equal [ 'desktop haiku check failed', ...(5) ]"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T01:02:32.328Z",
+			"evidence": "d5035749a probes each line of letters at its centre for other letters or a small filled box over it."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T01:03:07.967Z",
+			"evidence": "d5035749a: same unchanged test passes 4/4 (loop record green). Both bad Task detail desktops fail it; the other 18 drawings pass."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
