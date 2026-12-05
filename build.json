@@ -3970,7 +3970,12 @@
         "module": "hub.component.shared-primitives-form-field-list",
         "registered": "edb8797acc66db2feb88e9826506fe314c722950",
         "scaffold": "atomic",
-        "checkpoint": "00a7afe98724779b03481e56585e67fc9209443f"
+        "checkpoint": "00a7afe98724779b03481e56585e67fc9209443f",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/6y3r76g48s/shared-3",
+          "doctor": "sbk6zejn71",
+          "rows": 3
+        }
       },
       {
         "name": "Labeled form row",
