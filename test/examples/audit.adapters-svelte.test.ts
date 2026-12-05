@@ -109,9 +109,24 @@ test('svelteAdapter audit checked route and component file names', () => {
 		audited('Route file named Settings', 'src/routes/Settings.svelte', page),
 		audited('Nested route file named +layout', 'src/routes/blog/+layout.svelte', page),
 		audited('Component named icon-button', 'src/components/icon-button.svelte', component),
-		audited('Component named Button2, with a digit', 'src/components/Button2.svelte', component)
+		audited('Component named Button2, with a digit', 'src/components/Button2.svelte', component),
+		audited(
+			'Companion Sidebar.DefaultIcon',
+			'src/components/Sidebar.DefaultIcon.svelte',
+			component
+		),
+		audited('Companion Sidebar.icon', 'src/components/Sidebar.icon.svelte', component),
+		audited('Companion A.B.C, two dots', 'src/components/Sidebar.A.B.svelte', component)
 	];
-	expect(rules(cases)).toEqual([['svelte-route-file'], [], ['svelte-component-name'], []]);
+	expect(rules(cases)).toEqual([
+		['svelte-route-file'],
+		[],
+		['svelte-component-name'],
+		[],
+		[],
+		['svelte-component-name'],
+		['svelte-component-name']
+	]);
 	recordExampleCases(
 		{
 			unitId: 'audit.adapters-svelte',
