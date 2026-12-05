@@ -303,6 +303,20 @@
 			"at": "2026-12-04T18:57:38.497Z"
 		},
 		{
+			"component": "MilestoneChecklist",
+			"target": "packages/hub/src/components/shared-primitives/MilestoneChecklist.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/MilestoneChecklist.svelte",
+				"packages/hub/test/components/shared-primitives/milestone-checklist.test.ts"
+			],
+			"owner": "HubPlansPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "10d5fe1f3f3b67c33cb6c7dc257d99dc8b390f19",
+			"receipt": "98544194ed62682322b7375362e847d3c09dff55f6e8bb2732d12aa771ec6ed2",
+			"at": "2026-12-05T08:35:18.317Z"
+		},
+		{
 			"component": "MilestoneItem",
 			"target": "packages/hub/src/components/shared-primitives/MilestoneItem.svelte",
 			"files": [
