@@ -29,8 +29,10 @@ export const changeReportFile = (build: Pick<TaskBuild, 'changeOut'>, component:
  */
 export function changeCheckArgv(build: TaskBuild, part: BuildPart, then?: string[]) {
 	const tests = part.tests ?? { existing: [], users: [], added: [] };
+	// An extended shared part may have been fetched after build.base; registered holds its tree.
+	const base = part.extended ? (part.registered ?? build.base ?? 'HEAD') : (build.base ?? 'HEAD');
 	return [
-		...['bun', 'run', changeCheckEntry, '--base', build.base ?? 'HEAD'],
+		...['bun', 'run', changeCheckEntry, '--base', base],
 		...['--target', part.target, '--added', part.test],
 		...list('--existing', tests.existing),
 		...list('--users', tests.users),

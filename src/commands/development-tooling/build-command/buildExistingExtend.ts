@@ -5,20 +5,29 @@ import type { TaskRun } from './buildTaskRun.types';
 
 const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 const packageRoot = (target: string) => /^(packages\/[^/]+)\//.exec(target)?.[1];
+const inPackage = (file: string) => file.startsWith('packages/');
 
 /** Pure: the test a page's build adds beside a shared part's own: one file for each page. */
-export const extendTest = (test: string, page: string) =>
-	test.replace(/\.test\.ts$/, `.${kebab(page)}.test.ts`);
+export function extendTest(test: string, page: string) {
+	const suffix = `.${kebab(page)}`;
+	if (test.includes(`${suffix}.`)) return test;
+	return /\.(test|spec)\.ts$/.test(test)
+		? test.replace(/\.(test|spec)\.ts$/, `${suffix}.$1.ts`)
+		: `${test}${suffix}.test.ts`;
+}
 
 /**
- * An existing layout part becomes this page's additive edit of it: a task with the edit's
- * check, a test file of this page's own, and the unit's tests in its own package read-only.
- * What the tester measured on it as it is stands as the reason.
+ * An existing layout or leaf shared part becomes this page's additive edit of it: a task with
+ * the edit's check, a test file of this page's own, the unit's tests in its own package
+ * read-only, and cross-package callers' tests in `users`.
  */
 function extend(part: BuildPart, page: string, unit: RegisteredTarget, tests: string[]) {
 	const test = extendTest(part.test, page);
 	const own = packageRoot(part.target);
 	const existing = tests.filter((file) => file !== test && (!own || file.startsWith(`${own}/`)));
+	const users = own
+		? tests.filter((file) => file !== test && inPackage(file) && !file.startsWith(`${own}/`))
+		: [];
 	const reason = part.stages.at(-1)?.detail;
 	delete part.existing;
 	delete part.way;
@@ -26,7 +35,7 @@ function extend(part: BuildPart, page: string, unit: RegisteredTarget, tests: st
 	Object.assign(part, {
 		...{ action: 'edit', extended: page, test, reason },
 		...{ module: unit.module, registered: unit.commit },
-		tests: { existing, users: [], added: [test] }
+		tests: { existing, users, added: [test] }
 	});
 }
 

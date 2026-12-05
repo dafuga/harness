@@ -432,6 +432,7 @@
 			"elementRole",
 			"designTree",
 			"extendTest",
+			"extendExistingPart",
 			"settleExisting",
 			"judgeExistingFile",
 			"differsSeen",
@@ -2139,6 +2140,16 @@
 			{
 				"name": "extendTest.page",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extendExistingPart.run",
+				"type": "TaskRun",
+				"required": true
+			},
+			{
+				"name": "extendExistingPart.part",
+				"type": "BuildPart",
 				"required": true
 			},
 			{
@@ -11659,6 +11670,29 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "extendExistingPart",
+				"inputs": [
+					{
+						"name": "extendExistingPart.run",
+						"type": "TaskRun",
+						"required": true
+					},
+					{
+						"name": "extendExistingPart.part",
+						"type": "BuildPart",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extendExistingPart",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "settleExisting",

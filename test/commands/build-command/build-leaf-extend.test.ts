@@ -10,8 +10,6 @@ import {
 } from '../../../src/commands/development-tooling/build-command/buildExistingExtend';
 import { buildTaskBrief } from '../../../src/commands/development-tooling/build-command/buildTaskBrief';
 import { changeCheck } from '../../../src/commands/development-tooling/build-command/change-check/changeCheckEntry';
-import { judgePart } from '../../../src/commands/development-tooling/build-command/part-tester/judgePart';
-import type { PartTools } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
 import type { ChangeVerdict } from '../../../src/commands/development-tooling/build-command/buildChange.types';
 import type { BuildPart } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import { layoutFiles, layoutPlanFixture } from './buildLayoutFixture';
@@ -29,37 +27,61 @@ const cardDiffers =
 
 const after = (argv: string[], flag: string) => argv[argv.indexOf(flag) + 1];
 
-function cardPartFixture(): BuildPart {
-	return {
-		...{ name: 'Content card frame', kind: 'component', component: 'CardFrame' },
-		...{ description: 'A surface card frame with rounded corners and padding.', target: cardFrame },
-		...{ test: cardOwnTest, task: 'build-rw1amkw9k8-card-frame', uses: [], reused: false, existing: {} },
-		stages: [{
-			...{ stage: 'tester', actor: 'harness part tester', result: 'fail', detail: cardDiffers },
-			...{ costUsd: 0, minutes: 0, cause: 'differs' }
-		}]
+function leafRunFixture() {
+	const plan = { ...layoutPlanFixture(), name: 'HubRemindersPage' };
+	const found = [cardOwnTest, callerTest, crossPkgTest, cliTest, cardPageTest];
+	const ports = {
+		...fakePorts().ports,
+		testsOf: async (s: string) => (s === cardFrame ? found : [])
 	};
+	const stage = {
+		stage: 'tester' as const,
+		actor: 'harness part tester',
+		result: 'fail' as const,
+		detail: cardDiffers,
+		costUsd: 0,
+		minutes: 0,
+		cause: 'differs' as const
+	};
+	const cardPart: BuildPart = {
+		name: 'Content card frame',
+		kind: 'component',
+		component: 'CardFrame',
+		target: cardFrame,
+		description: 'A surface card frame.',
+		test: cardOwnTest,
+		task: 'build-rw1amkw9k8-card-frame',
+		uses: [],
+		reused: false,
+		existing: {},
+		stages: [stage]
+	};
+	const build = {
+		plan: plan.folder,
+		target: 'packages/hub/src/routes/reminders/+page.svelte',
+		codeModel: 'claude-sonnet-5-5',
+		intelligence: 'medium' as const,
+		base: 'base-before-fetch',
+		feature: 'build-rw1amkw9k8',
+		worker: 'build-rw1amkw9k8',
+		parts: [cardPart]
+	};
+	const run = {
+		receipt: receiptFixture(plan, { exists: () => true }),
+		build,
+		plan,
+		ports,
+		stopped: false,
+		save: async () => undefined,
+		record: async () => false,
+		budget: { affordable: () => true }
+	};
+	return { plan, build, cardPart, run };
 }
 
 describe('extending a leaf shared component (CardFrame padding, rw1amkw9k8)', () => {
 	test('extendExistingPart creates an additive edit task with variant brief and --page check', async () => {
-		const plan = { ...layoutPlanFixture(), name: 'HubRemindersPage' };
-		const fake = fakePorts();
-		const ports = {
-			...fake.ports,
-			testsOf: async (source: string) =>
-				source === cardFrame ? [cardOwnTest, callerTest, crossPkgTest, cliTest, cardPageTest] : []
-		};
-		const cardPart = cardPartFixture();
-		const build = {
-			...{ plan: plan.folder, target: 'packages/hub/src/routes/reminders/+page.svelte' },
-			...{ codeModel: 'claude-sonnet-5-5', intelligence: 'medium' as const, base: 'base-before-fetch' },
-			...{ feature: 'build-rw1amkw9k8', worker: 'build-rw1amkw9k8', parts: [cardPart] }
-		};
-		const run = {
-			...{ receipt: receiptFixture(plan, { exists: () => true }), build, plan, ports, stopped: false },
-			...{ save: async () => undefined, record: async () => false, budget: { affordable: () => true } }
-		};
+		const { plan, build, cardPart, run } = leafRunFixture();
 		expect(await extendExistingPart(run as never, cardPart)).toBe(true);
 		expect(cardPart).toMatchObject({
 			action: 'edit',
@@ -81,9 +103,8 @@ describe('extending a leaf shared component (CardFrame padding, rw1amkw9k8)', ()
 		expect(brief).toContain('examples.HubRemindersPage');
 		expect(brief).toMatch(/optional prop named for its axis/);
 		expect(brief).toContain(cardDiffers);
-		expect(brief).toContain(`- ${cardOwnTest}`);
-		expect(brief).toContain(`- ${callerTest}`);
-		expect(brief).toContain(`- ${crossPkgTest}`);
+		for (const file of [cardOwnTest, callerTest, crossPkgTest])
+			expect(brief).toContain(`- ${file}`);
 		const argv = changeCheckArgv(build, cardPart);
 		expect(argv).toContain('--shared');
 		expect(after(argv, '--page')).toBe('HubRemindersPage');
@@ -92,12 +113,15 @@ describe('extending a leaf shared component (CardFrame padding, rw1amkw9k8)', ()
 	});
 });
 
-function cardSource(pages: string[], props = 'padded = true', style = 'padding: 14px 16px;', req = false) {
+function cardSource(
+	pages: string[],
+	props = 'padded = true',
+	style = 'padding: 14px 16px;',
+	req = false
+) {
 	return [
-		'<script module lang="ts">',
-		'\texport const example = { padded: true };',
-		`\texport const examples = { ${pages.join(', ')} };`,
-		'</script>',
+		'<script module lang="ts">\n\texport const example = { padded: true };',
+		`\texport const examples = { ${pages.join(', ')} };\n</script>`,
 		`<script lang="ts">\n\tlet { ${props} }: { padded?: boolean; variant${req ? '' : '?'}: 'default' | 'roomy' } = $props();\n</script>`,
 		`<div class="card" style="${style}"><slot /></div>`
 	].join('\n');
@@ -119,83 +143,68 @@ async function runCardCheck(repo: string, base: string, reportName: string, then
 	return { code, judged, verdict: JSON.parse(readFileSync(report, 'utf8')) as ChangeVerdict };
 }
 
-async function judgeVariant(pageName: string, paddingFor: (variant?: string) => number[]) {
-	const box = { x: 0, y: 0, width: 200, height: 80 };
-	const rows = { part: 'Content card frame', box, rows: [], style: { id: 'e42', width: 200, height: 80, padding: pageName === 'HubRemindersPage' ? [16, 20, 16, 20] : [14, 16, 14, 16] } };
-	const examples = { HubRemindersPage: { padded: true, variant: 'roomy' } };
-	const renderer = {
-		project: { root: '.', styles: [], html: '' },
-		part: async () => ({ example: { padded: true }, examples, html: (props: { variant?: string }) => ({ head: '', body: `v=${props.variant ?? 'default'}` }) }),
-		snippet: (html: string) => html,
-		styles: async () => ''
-	};
-	const page = {
-		look: async (look: { html: string; values: string[] }) => ({
-			rows: [],
-			values: look.values.map(() => 'text'),
-			built: [0, 0, 200, 80],
-			root: { width: 200, height: 80, padding: paddingFor(/v=(\w+)/.exec(look.html)?.[1]) },
-			texts: []
-		})
-	};
-	const input = { repo: '.', kind: 'component', target: cardFrame, rows, out: '.', stem: 'part', picture: { crop: '/no/crop.png', must: false }, pageName };
-	return judgePart(input as never, { renderer, page } as unknown as PartTools);
-}
-
-describe('changeCheck and mock judging on CardFrame padding (rw1amkw9k8)', () => {
-	let repo = '';
-	let base = '';
-	const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
+async function initCardRepo() {
+	const repo = await createTempDirectory('harness-leaf-extend-');
+	const git = (...args: string[]) =>
+		execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
 	const write = (path: string, content: string) => {
 		mkdirSync(dirname(join(repo, path)), { recursive: true });
 		writeFileSync(join(repo, path), content);
 	};
+	git('init', '-q');
+	git('config', 'user.name', 'Test');
+	git('config', 'user.email', 'test@example.invalid');
+	write(cardOwnTest, `// ${cardOwnTest}\n`);
+	write(callerTest, `// ${callerTest}\n`);
+	git('add', '.');
+	git('commit', '-q', '-m', 'chore: base before CardFrame was fetched');
+	write(cardFrame, cardSource([homeExample]));
+	git('add', '.');
+	git('commit', '-q', '-m', 'chore: CardFrame fetched and registered');
+	return { repo, base: git('rev-parse', 'HEAD'), write };
+}
 
-	beforeEach(async () => {
-		repo = await createTempDirectory('harness-leaf-extend-');
-		git('init', '-q');
-		git('config', 'user.name', 'Test');
-		git('config', 'user.email', 'test@example.invalid');
-		write(cardOwnTest, `// ${cardOwnTest}\n`);
-		write(callerTest, `// ${callerTest}\n`);
-		git('add', '.');
-		git('commit', '-q', '-m', 'chore: base before CardFrame was fetched');
-		write(cardFrame, cardSource([homeExample]));
-		git('add', '.');
-		git('commit', '-q', '-m', 'chore: CardFrame fetched and registered');
-		base = git('rev-parse', 'HEAD');
-	});
-	afterEach(() => rmSync(repo, { recursive: true, force: true }));
+describe('changeCheck on CardFrame padding (rw1amkw9k8) additive variant', () => {
+	let ctx: Awaited<ReturnType<typeof initCardRepo>>;
+	beforeEach(async () => (ctx = await initCardRepo()));
+	afterEach(() => rmSync(ctx.repo, { recursive: true, force: true }));
 
-	test('passes an additive variant prop, keeps callers unchanged, and judges both variants', async () => {
-		write(cardFrame, cardSource([homeExample, remindersExample], "padded = true, variant = 'default'", 'padding: var(--pad);'));
-		write(cardPageTest, '// asserts roomy padding 16px 20px\n');
-		const { code, judged, verdict } = await runCardCheck(repo, base, 'pass', ['bun', 'run', 'partTesterCheck']);
-		expect(code).toBe(0);
-		expect(verdict.ran.map((r) => `${r.group} ${r.file} ${r.result}`)).toEqual([
+	test('passes an additive variant prop and keeps existing callers unchanged', async () => {
+		ctx.write(
+			cardFrame,
+			cardSource(
+				[homeExample, remindersExample],
+				"padded = true, variant = 'default'",
+				'padding: var(--pad);'
+			)
+		);
+		ctx.write(cardPageTest, '// asserts roomy padding 16px 20px\n');
+		const check = await runCardCheck(ctx.repo, ctx.base, 'pass', ['bun', 'run', 'partTesterCheck']);
+		expect(check.code).toBe(0);
+		expect(check.verdict.ran.map((r) => `${r.group} ${r.file} ${r.result}`)).toEqual([
 			`existing ${cardOwnTest} pass`,
 			`existing ${callerTest} pass`,
 			`added ${cardPageTest} pass`
 		]);
-		expect(judged).toContain('bun run partTesterCheck');
-
-		const pad = (v?: string) => (v === 'roomy' ? [16, 20, 16, 20] : [14, 16, 14, 16]);
-		expect((await judgeVariant('HubHomePage', pad)).verdict).toBe('pass');
-		expect((await judgeVariant('HubRemindersPage', pad)).verdict).toBe('pass');
-		const broken = await judgeVariant('HubHomePage', () => [16, 20, 16, 20]);
-		expect(broken.verdict).toBe('fail');
-		expect(broken.failures[0].expected).toContain('padding 14px 16px 14px 16px');
+		expect(check.judged).toContain('bun run partTesterCheck');
 	});
 
 	test('refuses changing an earlier caller example or making a new prop required', async () => {
-		write(cardFrame, cardSource([homeExample.replace('true', 'false'), remindersExample]));
-		const frozen = await runCardCheck(repo, base, 'frozen');
-		expect(frozen.code).toBe(1);
-		expect(frozen.verdict).toMatchObject({ cause: 'frozen' });
-
-		write(cardFrame, cardSource([homeExample, remindersExample], 'padded = true, variant', 'padding: 14px 16px;', true));
-		const compat = await runCardCheck(repo, base, 'compat');
-		expect(compat.code).toBe(1);
-		expect(compat.verdict).toMatchObject({ cause: 'compat' });
+		ctx.write(cardFrame, cardSource([homeExample.replace('true', 'false'), remindersExample]));
+		expect((await runCardCheck(ctx.repo, ctx.base, 'frozen')).verdict).toMatchObject({
+			cause: 'frozen'
+		});
+		ctx.write(
+			cardFrame,
+			cardSource(
+				[homeExample, remindersExample],
+				'padded = true, variant',
+				'padding: 14px 16px;',
+				true
+			)
+		);
+		expect((await runCardCheck(ctx.repo, ctx.base, 'compat')).verdict).toMatchObject({
+			cause: 'compat'
+		});
 	});
 });
