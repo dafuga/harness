@@ -1,0 +1,504 @@
+{
+	"parts": [
+		{
+			"part": "Completed items",
+			"box": {
+				"x": 253,
+				"y": 638,
+				"width": 738,
+				"height": 196
+			},
+			"rows": [
+				{
+					"id": "e168",
+					"box": {
+						"x": 253,
+						"y": 638,
+						"width": 738,
+						"height": 45
+					},
+					"kind": "text",
+					"value": "Done",
+					"data": ["Done count"],
+					"look": {
+						"struck": false
+					}
+				},
+				{
+					"id": "e169",
+					"box": {
+						"x": 309,
+						"y": 652,
+						"width": 8,
+						"height": 18
+					},
+					"kind": "text",
+					"value": "5",
+					"data": ["Done count"],
+					"look": {
+						"struck": false
+					}
+				},
+				{
+					"id": "e170",
+					"box": {
+						"x": 908,
+						"y": 639,
+						"width": 71,
+						"height": 44
+					},
+					"kind": "text",
+					"value": "Clear done",
+					"data": ["Done count", "Clear completed items"],
+					"look": {
+						"struck": false
+					}
+				},
+				{
+					"id": "e170",
+					"box": {
+						"x": 908,
+						"y": 639,
+						"width": 71,
+						"height": 44
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Clear done",
+					"data": ["Done count", "Clear completed items"],
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e195",
+					"box": {
+						"x": 269,
+						"y": 790,
+						"width": 83,
+						"height": 44
+					},
+					"kind": "text",
+					"value": "Show 3 more",
+					"data": ["Show more completed items"],
+					"look": {
+						"struck": false
+					}
+				},
+				{
+					"id": "e195",
+					"box": {
+						"x": 269,
+						"y": 790,
+						"width": 83,
+						"height": 44
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Show 3 more",
+					"data": ["Show more completed items"],
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				}
+			],
+			"struck": [
+				{
+					"id": "e181",
+					"value": "Bread"
+				},
+				{
+					"id": "e192",
+					"value": "Eggs"
+				}
+			],
+			"paints": [
+				{
+					"id": "e177",
+					"hue": 163,
+					"box": {
+						"x": 304,
+						"y": 699,
+						"width": 22,
+						"height": 22
+					}
+				}
+			]
+		},
+		{
+			"part": "Progress card",
+			"box": {
+				"x": 1008,
+				"y": 156,
+				"width": 400,
+				"height": 140
+			},
+			"rows": [
+				{
+					"id": "e199",
+					"box": {
+						"x": 1025,
+						"y": 169,
+						"width": 61,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Progress",
+					"look": {
+						"struck": false
+					}
+				},
+				{
+					"id": "e201",
+					"box": {
+						"x": 1025,
+						"y": 201,
+						"width": 366,
+						"height": 33
+					},
+					"kind": "text",
+					"value": "5 of 12",
+					"data": ["Progress figures"],
+					"look": {
+						"struck": false
+					}
+				},
+				{
+					"id": "e202",
+					"box": {
+						"x": 1107,
+						"y": 211,
+						"width": 35,
+						"height": 16
+					},
+					"kind": "text",
+					"value": "done",
+					"data": ["Progress figures"],
+					"look": {
+						"struck": false
+					}
+				},
+				{
+					"id": "e206",
+					"box": {
+						"x": 1025,
+						"y": 262,
+						"width": 366,
+						"height": 17
+					},
+					"kind": "text",
+					"value": "7 left · last change 18:36 by Family",
+					"data": ["Progress figures"],
+					"look": {
+						"struck": false
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Card frame",
+					"part": "Progress card",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"paints": [
+				{
+					"id": "e205",
+					"hue": 163,
+					"box": {
+						"x": 1025,
+						"y": 244,
+						"width": 154,
+						"height": 8
+					}
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e197",
+					"box": {
+						"x": 1008,
+						"y": 156,
+						"width": 400,
+						"height": 140
+					},
+					"rows": ["e199", "e201", "e202", "e206"]
+				}
+			]
+		},
+		{
+			"part": "Agents card",
+			"box": {
+				"x": 1008,
+				"y": 541,
+				"width": 400,
+				"height": 149
+			},
+			"rows": [
+				{
+					"id": "e229",
+					"box": {
+						"x": 1025,
+						"y": 555,
+						"width": 134,
+						"height": 20
+					},
+					"kind": "text",
+					"value": "Agents that can add",
+					"look": {
+						"struck": false
+					}
+				},
+				{
+					"id": "e231",
+					"box": {
+						"x": 1025,
+						"y": 586,
+						"width": 116,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Family",
+					"data": ["Agents that can add"],
+					"look": {
+						"struck": false
+					}
+				},
+				{
+					"id": "e232",
+					"box": {
+						"x": 1032,
+						"y": 592,
+						"width": 24,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "FA",
+					"data": ["Agents that can add"],
+					"look": {
+						"struck": false
+					}
+				},
+				{
+					"id": "e233",
+					"box": {
+						"x": 1113,
+						"y": 594,
+						"width": 21,
+						"height": 21
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Remove Family",
+					"data": ["Agents that can add", "Remove agent"],
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e234",
+					"box": {
+						"x": 1148,
+						"y": 586,
+						"width": 119,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Chores",
+					"data": ["Agents that can add"],
+					"look": {
+						"struck": false
+					}
+				},
+				{
+					"id": "e235",
+					"box": {
+						"x": 1155,
+						"y": 592,
+						"width": 25,
+						"height": 25
+					},
+					"kind": "text",
+					"value": "CH",
+					"data": ["Agents that can add"],
+					"look": {
+						"struck": false
+					}
+				},
+				{
+					"id": "e236",
+					"box": {
+						"x": 1239,
+						"y": 594,
+						"width": 21,
+						"height": 21
+					},
+					"kind": "control",
+					"role": "button",
+					"value": "Remove Chores",
+					"data": ["Agents that can add", "Remove agent"],
+					"look": {
+						"border": "none",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e237",
+					"box": {
+						"x": 1274,
+						"y": 586,
+						"width": 114,
+						"height": 37
+					},
+					"kind": "text",
+					"value": "Add an agent",
+					"data": ["Add agent action"],
+					"look": {
+						"struck": false
+					}
+				},
+				{
+					"id": "e237",
+					"box": {
+						"x": 1274,
+						"y": 586,
+						"width": 114,
+						"height": 37
+					},
+					"kind": "control",
+					"role": "link",
+					"value": "Add an agent",
+					"data": ["Add agent action"],
+					"look": {
+						"border": "dashed",
+						"fill": "none"
+					}
+				},
+				{
+					"id": "e238",
+					"box": {
+						"x": 1025,
+						"y": 638,
+						"width": 366,
+						"height": 35
+					},
+					"kind": "text",
+					"value": "They add items and tick the ones they finish. Only you rename, reorder or delete.",
+					"data": ["Agent permission rule"],
+					"look": {
+						"struck": false
+					}
+				}
+			],
+			"passes": [
+				{
+					"into": "Card frame",
+					"part": "Agents card",
+					"prop": "children",
+					"frame": true
+				}
+			],
+			"surfaces": [
+				{
+					"id": "e227",
+					"box": {
+						"x": 1008,
+						"y": 541,
+						"width": 400,
+						"height": 149
+					},
+					"rows": ["e229", "e231", "e232", "e233", "e234", "e235", "e236", "e237", "e238"]
+				},
+				{
+					"id": "e231",
+					"box": {
+						"x": 1025,
+						"y": 586,
+						"width": 116,
+						"height": 37
+					},
+					"rows": ["e231", "e232", "e233"]
+				},
+				{
+					"id": "e234",
+					"box": {
+						"x": 1148,
+						"y": 586,
+						"width": 119,
+						"height": 37
+					},
+					"rows": ["e234", "e235", "e236"]
+				}
+			]
+		},
+		{
+			"part": "Progress bar",
+			"box": {
+				"x": 1025,
+				"y": 244,
+				"width": 366,
+				"height": 8
+			},
+			"rows": [],
+			"paints": [
+				{
+					"id": "e205",
+					"hue": 163,
+					"box": {
+						"x": 1025,
+						"y": 244,
+						"width": 154,
+						"height": 8
+					}
+				}
+			]
+		},
+		{
+			"part": "Toggle switch",
+			"box": {
+				"x": 1347,
+				"y": 372,
+				"width": 44,
+				"height": 27
+			},
+			"rows": [
+				{
+					"id": "e216",
+					"box": {
+						"x": 1347,
+						"y": 372,
+						"width": 44,
+						"height": 27
+					},
+					"kind": "control",
+					"role": "switch",
+					"value": "Show on Home",
+					"data": ["Show on Home setting"],
+					"look": {
+						"border": "none",
+						"fill": {
+							"hue": 163
+						}
+					}
+				}
+			],
+			"paints": [
+				{
+					"id": "e216",
+					"hue": 163,
+					"box": {
+						"x": 1347,
+						"y": 372,
+						"width": 44,
+						"height": 27
+					}
+				}
+			]
+		}
+	],
+	"page": []
+}

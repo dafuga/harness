@@ -1,0 +1,67 @@
+{
+	"name": "build-crop-false-rejections",
+	"goal": "Stop the picture check rejecting correct crops because of notes the command adds or layout words in a description.",
+	"createdAt": "2026-12-02T19:48:19.887Z",
+	"updatedAt": "2026-12-02T19:55:18.638Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-02T19:48:57.441Z",
+			"evidence": "HubListsPage at 906c02ce3: Haiku's picture check rejected the correct 'Card list' crop (e78) as clipped. The contents list the command sent ended with '(22 more not listed)', read as lists continuing past the crop, and the description said 'vertical list' for a three-column grid. Round 1 then climbed to Sonnet. Expected: a correct crop passes on the first check."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-02T19:49:35.106Z",
+			"evidence": "test/build-command.test.ts with test/support/build-plan-fixture.ts never sent a crop holding more than 14 visible items, so the truncation note was never produced, and its pretend reviewer never misread command-added notes. The fixture artboard gains 16 marks and the reviewer rejects any contents entry that counts unlisted items."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-02T19:51:18.754Z",
+			"evidence": "bun x vitest run test/build-command.test.ts failed: plan page ExamplePage exited 1 with 'Visual verification failed: ExamplePage — Reads a note about more items as content past the crop edge; Message actions — ...'."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-02T19:54:40.258Z",
+			"evidence": "cropContents truncates silently; the picture-check prompt judges only what the image shows; the shared step forbids guessed layout words and section-name reuse, and its duplicate-name error names the parts."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-02T19:55:18.638Z",
+			"evidence": "The same unchanged bun x vitest run test/build-command.test.ts passed 2/2 at the fix commit, recorded with loop record --phase green."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

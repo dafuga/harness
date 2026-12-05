@@ -1,0 +1,67 @@
+{
+	"name": "sbk6ze-frame-slot",
+	"goal": "A frame part several parts are built on takes its content as snippet children, is judged for it by the shared tester, and its users are told to render inside it",
+	"createdAt": "2026-12-03T05:19:14.225Z",
+	"updatedAt": "2026-12-03T05:28:09.711Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T05:24:12.522Z",
+			"evidence": "Run 112 clone proof-compose: Card frame, cropped at the whole Progress card (e197) with 0 rows, was built as a Progress card (title, 5 of 12, bar as props). Progress card and Tracking card then failed check compose 4 rounds. Expected: the frame draws only the frame and takes content as children."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T05:24:42.509Z",
+			"evidence": "build-part-rows.test.ts only asserted the frame has no rows; build-task-judge.test.ts had no frame brief case; part-tester-check.e2e.test.ts never judged a part with 0 rows, so a painted frame passed. Added frame slot/pass, brief and tester cases with fixture CardFrame."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T05:25:14.609Z",
+			"evidence": "9ea18a5d5 (test-only): loop record red failed as required; output holds 'expected undefined to deeply equal' (Card frame has no slots, users no passes). Painted fixture frame exits 0 before the fix."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T05:26:16.911Z",
+			"evidence": "abe031fb7 (src only): partFrames/frameFields give a frame the slot children (frame: true) and each user a frame pass; buildSlotBrief Frame lines; PageSight.texts and frameFailures fail a frame with text of its own."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T05:28:09.711Z",
+			"evidence": "abe031fb7: loop record green passed on the same three unchanged test files, command and environment."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

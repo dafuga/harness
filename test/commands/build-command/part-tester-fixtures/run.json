@@ -1,0 +1,435 @@
+{
+	"result": {
+		"name": "HubListDetailPage",
+		"designRevision": "b465618725422f5828e2f18d71eadddf819ce6b6",
+		"approvalItem": "rkvbena0rh",
+		"main": [
+			{
+				"name": "HubListDetailPage",
+				"description": "The complete approved page.",
+				"usedBy": [],
+				"image": "artboard-0.png"
+			},
+			{
+				"name": "Page header",
+				"description": "The page title row showing the parent section label \"Lists /\" followed by the open list's name, \"Groceries\".",
+				"usedBy": ["HubListDetailPage"],
+				"image": "main-0.png"
+			},
+			{
+				"name": "Attention alerts",
+				"description": "A group of three alert links that need the user's attention: \"Laptop overloaded\", \"4 need you\", and \"3 reminders due\". Each opens the item it refers to.",
+				"usedBy": ["HubListDetailPage"],
+				"image": "main-1.png"
+			},
+			{
+				"name": "List summary and actions",
+				"description": "The summary line \"Personal list · 12 items · 7 left\" with the \"Edit list\" and \"Delete list\" actions.",
+				"usedBy": ["HubListDetailPage"],
+				"image": "main-2.png"
+			},
+			{
+				"name": "To do list",
+				"description": "The \"To do\" heading with the open item count (7) and the seven open item rows (Oat milk, Candles for Saturday, Lemons, Olive oil, Coffee beans, Dishwasher tablets, Birthday card for Dad). Each row has a reorder handle, a completion checkbox, and its name, with source and time or a \"New\" tag where shown. Olive oil also has a delete button.",
+				"usedBy": ["HubListDetailPage"],
+				"image": "main-3.png"
+			},
+			{
+				"name": "Add item entry",
+				"description": "A text field labelled \"Add an item\" with an \"Add\" button for adding a new item to the list.",
+				"usedBy": ["HubListDetailPage"],
+				"image": "main-4.png"
+			},
+			{
+				"name": "Completed items",
+				"description": "The \"Done\" heading with the completed count (5), the two visible completed rows (Bread, Eggs) with completion checkboxes, the \"Show 3 more\" link, and the \"Clear done\" action.",
+				"usedBy": ["HubListDetailPage"],
+				"image": "main-5.png"
+			},
+			{
+				"name": "Progress",
+				"description": "The Progress panel showing \"5 of 12 done\" with a progress bar and the line \"7 left · last change 18:36 by Family\".",
+				"usedBy": ["HubListDetailPage"],
+				"image": "main-6.png"
+			},
+			{
+				"name": "Tracking",
+				"description": "The Tracking panel with the \"Change the date\" action, the \"Show on Home\" on/off setting, the due date and time \"Sat 5 Dec, 10:00\", and the reminder date and time \"Fri 4 Dec, 18:00\".",
+				"usedBy": ["HubListDetailPage"],
+				"image": "main-7.png"
+			},
+			{
+				"name": "Agents that can add",
+				"description": "The panel listing agents allowed to add items to this list (Family and Chores), each with a remove button, the \"Add an agent\" link, and the fixed note that agents can add and tick items while only the user can rename, reorder or delete them.",
+				"usedBy": ["HubListDetailPage"],
+				"image": "main-8.png"
+			}
+		],
+		"shared": [
+			{
+				"name": "Page title",
+				"description": "Large heading with the list name Groceries and a small Lists / breadcrumb label in the same line.",
+				"usedBy": ["Page header"],
+				"image": "shared-0.png"
+			},
+			{
+				"name": "Alert chip",
+				"description": "Link chip in the Alerts group, each with an icon or a small dot and a short line such as Laptop overloaded, 4 need you and 3 reminders due.",
+				"usedBy": ["Attention alerts"],
+				"image": "shared-1.png"
+			},
+			{
+				"name": "Icon text button",
+				"description": "Button with an icon and a text label, Edit list and Delete list, shown in the list summary bar.",
+				"usedBy": ["List summary and actions"],
+				"image": "shared-2.png"
+			},
+			{
+				"name": "Section heading",
+				"description": "Title text at the top of a section, such as To do, Done, Progress, Tracking and Agents that can add.",
+				"usedBy": [
+					"To do list",
+					"Completed items",
+					"Progress card",
+					"Tracking card",
+					"Agents card"
+				],
+				"image": "shared-3.png"
+			},
+			{
+				"name": "Count badge",
+				"description": "Small numeral beside a section heading showing how many items the section holds, shown as 7 beside To do and 5 beside Done.",
+				"usedBy": ["To do list", "Completed items"],
+				"image": "shared-4.png"
+			},
+			{
+				"name": "Text action button",
+				"description": "Text-only link-style button labelled Show 3 more, Clear done or Change the date.",
+				"usedBy": ["To do list", "Completed items", "Tracking card"],
+				"image": "shared-5.png"
+			},
+			{
+				"name": "Add button",
+				"description": "Button labelled Add shown next to the item text input, and Add an agent shown in the agents card.",
+				"usedBy": ["Add item entry", "Agents card"],
+				"image": "shared-6.png"
+			},
+			{
+				"name": "Item list",
+				"description": "List of item rows, shown once for the to-do items and once for the completed items.",
+				"usedBy": ["To do list", "Completed items"],
+				"image": "shared-7.png"
+			},
+			{
+				"name": "Item row",
+				"description": "Row with a tick checkbox and the item name. To-do rows also show a drag handle, a note line such as Family added and a New badge. Completed rows show the checkbox and name only.",
+				"usedBy": ["Item list"],
+				"image": "shared-8.png"
+			},
+			{
+				"name": "Tick checkbox",
+				"description": "Square checkbox with a check icon inside, one per item row.",
+				"usedBy": ["Item row"],
+				"image": "shared-9.png"
+			},
+			{
+				"name": "Drag handle button",
+				"description": "Icon-only button labelled Drag to reorder, shown on to-do item rows. Completed rows do not show it.",
+				"usedBy": ["Item row"],
+				"image": "shared-10.png"
+			},
+			{
+				"name": "Icon-only delete button",
+				"description": "Icon-only button labelled Delete with the item name, 40 by 40, shown on the Olive oil to-do row.",
+				"usedBy": ["Item row"],
+				"image": "shared-11.png"
+			},
+			{
+				"name": "New badge",
+				"description": "Small tag reading New on a to-do item row.",
+				"usedBy": ["Item row"],
+				"image": "shared-12.png"
+			},
+			{
+				"name": "Text input",
+				"description": "Single-line text field with the placeholder Add an item, used to type new to-do items.",
+				"usedBy": ["Add item entry"],
+				"image": "shared-13.png"
+			},
+			{
+				"name": "Card frame",
+				"description": "Box with a border or fill around a group of content in the right column. Each of the three right-column sections sits in one.",
+				"usedBy": ["Progress card", "Tracking card", "Agents card"],
+				"image": "shared-14.png"
+			},
+			{
+				"name": "Progress card",
+				"description": "Right-column card titled Progress that holds the progress bar, its count line and a text line about items left.",
+				"usedBy": ["Progress"],
+				"image": "shared-15.png"
+			},
+			{
+				"name": "Tracking card",
+				"description": "Right-column card titled Tracking that holds a settings list and a Change the date link.",
+				"usedBy": ["Tracking"],
+				"image": "shared-16.png"
+			},
+			{
+				"name": "Agents card",
+				"description": "Right-column card titled Agents that can add that holds agent chips, an Add an agent button and an explanatory text line.",
+				"usedBy": ["Agents that can add"],
+				"image": "shared-17.png"
+			},
+			{
+				"name": "Progress bar",
+				"description": "Thin meter labelled 5 of 12 done, showing a partly filled bar track.",
+				"usedBy": ["Progress card"],
+				"image": "shared-18.png"
+			},
+			{
+				"name": "Settings list",
+				"description": "Group of three label rows in the Tracking card: one with a toggle and two with values.",
+				"usedBy": ["Tracking card"],
+				"image": "shared-19.png"
+			},
+			{
+				"name": "Settings row",
+				"description": "Repeated row with a bold label, a small line of description and one control or value.",
+				"usedBy": ["Settings list"],
+				"image": "shared-20.png"
+			},
+			{
+				"name": "Label and value pair",
+				"description": "Bold label such as Due or Reminder paired with a short value such as Sat 5 Dec, 10:00 or Fri 4 Dec, 18:00.",
+				"usedBy": ["Settings row"],
+				"image": "shared-21.png"
+			},
+			{
+				"name": "Toggle switch",
+				"description": "On/off switch labelled Show on Home.",
+				"usedBy": ["Settings row"],
+				"image": "shared-22.png"
+			},
+			{
+				"name": "Agent chip",
+				"description": "Pill holding an initials avatar, the agent name and an icon-only remove button. Shows Family and Chores.",
+				"usedBy": ["Agents card"],
+				"image": "shared-23.png"
+			},
+			{
+				"name": "Initials avatar",
+				"description": "Small square with two letters, FA or CH, shown inside an agent chip.",
+				"usedBy": ["Agent chip"],
+				"image": "shared-24.png"
+			},
+			{
+				"name": "Remove agent button",
+				"description": "Icon-only × button labelled Remove with the agent name, shown at the end of each agent chip.",
+				"usedBy": ["Agent chip"],
+				"image": "shared-25.png"
+			}
+		],
+		"data": [
+			{
+				"name": "List name",
+				"description": "The name of the open list, shown as the page title.",
+				"usedBy": ["Page heading \"Groceries\" (e49, t40)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Parent section label",
+				"description": "The name of the section the list belongs to, shown before the list name. Plain text in this view.",
+				"usedBy": ["Page heading prefix \"Lists /\" (e50)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Attention alerts",
+				"description": "A short set of alerts that need the user's attention, each with a title and a count or status line.",
+				"usedBy": [
+					"Alerts group title and entries: \"Laptop overloaded\" (e52–e55)",
+					"Alert count line \"4 need you\" (e57–e59)",
+					"Alert count line \"3 reminders due\" (e60–e63)"
+				],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Alert navigation",
+				"description": "Each alert can be opened to go to the item it refers to.",
+				"usedBy": [
+					"Alert link \"Laptop overloaded\" (e52)",
+					"Alert link \"4 need you\" (e57)",
+					"Alert link \"3 reminders due\" (e60)"
+				],
+				"status": "Implied by design"
+			},
+			{
+				"name": "List summary",
+				"description": "The list's kind (Personal), total item count (12), and number of items left (7).",
+				"usedBy": ["Summary line \"Personal list · 12 items · 7 left\" (e67)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Edit list action",
+				"description": "Opens editing for this list's details.",
+				"usedBy": ["\"Edit list\" action with icon (e68–e69)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Delete list action",
+				"description": "Removes this whole list.",
+				"usedBy": ["\"Delete list\" action with icon (e71–e72)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Open item names",
+				"description": "The names of the items still to do, in their current order.",
+				"usedBy": [
+					"To do rows: Oat milk, Candles for Saturday, Lemons, Olive oil, Coffee beans, Dishwasher tablets, Birthday card for Dad (e83–e157)"
+				],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Open item count",
+				"description": "The number of items still to do.",
+				"usedBy": ["To do heading count \"7\" (e78)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Item completion toggle",
+				"description": "A checkbox on each item that marks it done or reopens it. Checked state is not shown in the inventory for the open rows.",
+				"usedBy": [
+					"Checkboxes on open item rows (e87, e100, e113, e124, e138, e149, e161)",
+					"Checkboxes on done item rows (e176, e187)"
+				],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Item reorder",
+				"description": "Open items can be dragged into a new order. Done items have no reorder handle.",
+				"usedBy": [
+					"\"Drag to reorder\" handles on open item rows (e84, e97, e110, e121, e135, e146, e158)"
+				],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Item source and time",
+				"description": "Who added an item and when, such as a family member or the Chores agent, with a time or date.",
+				"usedBy": [
+					"\"Family added · 18:36\" under Oat milk (e93)",
+					"\"Family added · 18:36\" under Candles for Saturday (e106)",
+					"\"Chores added · Mon 30 Nov\" under Dishwasher tablets (e155)"
+				],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Recently added marker",
+				"description": "A \"New\" tag on items that were recently added.",
+				"usedBy": ["\"New\" tag on Oat milk (e95)", "\"New\" tag on Candles for Saturday (e108)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Item delete",
+				"description": "Removes a single item from the list. Shown on one row in this view.",
+				"usedBy": ["\"Delete Olive oil\" button (e131–e132)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Add item entry",
+				"description": "A text field to type a new item name and an Add action that adds it to the list.",
+				"usedBy": ["Text field \"Add an item\" (e80)", "\"Add\" button (e81)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Done count",
+				"description": "The number of completed items.",
+				"usedBy": ["Done heading count \"5\" (e168–e169)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Completed items",
+				"description": "The names of completed items. Two are shown and three are hidden in this view.",
+				"usedBy": ["Done rows: Bread (e172–e181), Eggs (e183–e192)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Show more completed items",
+				"description": "Expands the hidden completed items.",
+				"usedBy": ["\"Show 3 more\" link (e195)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Clear completed items",
+				"description": "Removes all completed items from the list.",
+				"usedBy": ["\"Clear done\" action (e170)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Progress figures",
+				"description": "Done count (5), total items (12), items left (7), and the time and person of the last change (18:36, Family).",
+				"usedBy": [
+					"\"5 of 12 done\" text (e201, t161, e202)",
+					"\"7 left · last change 18:36 by Family\" text (e206)"
+				],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Progress bar",
+				"description": "A bar showing the share of items done, with an accessible label \"5 of 12 done\".",
+				"usedBy": ["Progress bar with label \"5 of 12 done\" (e203–e205)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Due date and time",
+				"description": "When the list is due, shown with the note that it appears on Reminders and the calendar.",
+				"usedBy": [
+					"Due row \"Sat 5 Dec, 10:00\" with note \"On Reminders and the calendar\" (e218–e221)"
+				],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Reminder date and time",
+				"description": "When the reminder fires, shown with the note that it appears in Hub and on iPhone.",
+				"usedBy": [
+					"Reminder row \"Fri 4 Dec, 18:00\" with note \"In Hub and on iPhone\" (e223–e226)"
+				],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Change date action",
+				"description": "Changes the date tracked for this list.",
+				"usedBy": ["\"Change the date\" link (e211)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Show on Home setting",
+				"description": "An on/off switch that controls whether this list's progress appears in the Lists card on Home.",
+				"usedBy": ["\"Show on Home\" switch (e212–e216)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Agents that can add",
+				"description": "The agents allowed to add items to this list, each with a name and initials. Shown: Family (FA) and Chores (CH).",
+				"usedBy": ["Family agent entry (e231–e232)", "Chores agent entry (e234–e235)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Remove agent",
+				"description": "Removes an agent's permission to add items to this list.",
+				"usedBy": ["\"Remove Family\" button (e233)", "\"Remove Chores\" button (e236)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Add agent action",
+				"description": "Gives another agent permission to add items to this list.",
+				"usedBy": ["\"Add an agent\" link (e237)"],
+				"status": "Implied by design"
+			},
+			{
+				"name": "Agent permission rule",
+				"description": "Fixed text stating that agents can add and tick items, while only the user can rename, reorder or delete them. This is static copy, not data.",
+				"usedBy": ["Agents section explanation (e238)"],
+				"status": "Implied by design"
+			}
+		]
+	}
+}

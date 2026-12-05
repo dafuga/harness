@@ -1,0 +1,67 @@
+{
+	"name": "sbk6ze-worker-session-end",
+	"goal": "A build worker session ends once its final answer is in, with the commands it left running, and each part's worker turn has a wall limit named in its code row",
+	"createdAt": "2026-12-03T02:02:30.481Z",
+	"updatedAt": "2026-12-03T02:49:36.507Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T02:46:31.923Z",
+			"evidence": "Run 106: SettingsRow's worker answered after 3.0 min but its session stayed open 9 more minutes on a backgrounded whole-disk search, holding wave 2 for 12.7 min. Expected: the session ends with its commands once the final answer is in, and a part's turn has a wall limit."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T02:47:00.260Z",
+			"evidence": "task-process-exit-close.test.ts covered a worker that exits by itself and group stops, never a worker still open after its result event nor a command in its own session; build-task-stages.test.ts never ran the live port's worker limit (1 h)."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T02:48:22.189Z",
+			"evidence": "f45fe207f: the two strengthened test files fail on the committed test; first assertion: expected 'still open' to be 'ended'; also the own-session command stays alive and turns are not stopped after 17 min."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T02:48:59.259Z",
+			"evidence": "b4bd45658: a Claude worker still open 5 s after its result event is ended with its whole process tree, own-session commands included; the build's worker turn is limited to 17 min (3 x the longest real turn of run 106)."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T02:49:36.507Z",
+			"evidence": "b4bd45658: the same unchanged two test files pass 16 of 16; both leftover sleeps are asserted gone."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

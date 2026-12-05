@@ -1,0 +1,67 @@
+{
+	"name": "build-crop-loose-text",
+	"goal": "Cut a title alone when it shares its heading element with a breadcrumb, and keep the review table when the last model answers incompletely.",
+	"createdAt": "2026-12-02T20:09:57.367Z",
+	"updatedAt": "2026-12-02T20:24:20.674Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-02T20:10:37.494Z",
+			"evidence": "HubListDetailPage at 2a49a64b9: 'Page title' was rejected twice as extra because the h1 holds the 'Lists /' breadcrumb link and the loose text 'Groceries', so no listed element holds the title alone. In round 3 Opus returned no selection and the command stopped with 'Return each exact part name once and in the supplied order' without crop-review.md. Expected: the title text is selectable alone; an incomplete last answer keeps the rejected crop and fails closed with the table."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-02T20:11:17.500Z",
+			"evidence": "test/build-command.test.ts with test/support/build-plan-fixture.ts drew every heading as an element holding only its own text, and its pretend models always answered every row. The fixture h1 now holds a breadcrumb link beside the title text, the pretend reviewer rejects the heading for that breadcrumb, and omit-selection and omit-verdict flags make the last model answer with no rows."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-02T20:14:53.458Z",
+			"evidence": "bun x vitest run test/build-command.test.ts failed at f9d2fe17e: plan page ExamplePage exited 1 with 'Visual verification failed: Page title — Also shows the Mail breadcrumb'."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-02T20:21:47.622Z",
+			"evidence": "The element list gains a row tagged text for each run of text lying directly inside an element beside child elements, cut from its own measured box. Selection and picture-check answers from the last model are matched by name: a row with no usable answer keeps its prior crop or is marked unchecked, so the table is always written."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-02T20:24:20.674Z",
+			"evidence": "The same unchanged bun x vitest run test/build-command.test.ts passed 2/2 at 8269445c2, recorded with loop record --phase green. With only the loose-text half applied, the same test failed on the omit-selection case with 'Error: Return each exact part name once and in the supplied order.'"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

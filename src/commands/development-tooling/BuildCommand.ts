@@ -8,14 +8,34 @@ import { previewBuild } from './build-command/previewBuild';
 import { manageBuild, startBuild } from './build-command/mockBuild';
 import type { BuildKind, BuildOptions } from './build-command/buildStages.types';
 
+/** Code-stage options for a page with a published plan. */
+function codeOptions(command: Command) {
+	return command
+		.option('--model <id>', 'Model that writes the code (default claude-haiku-5-5).')
+		.addOption(
+			new Option('--intelligence <level>', 'Code model effort.').choices([
+				'low',
+				'medium',
+				'high',
+				'xhigh',
+				'max'
+			])
+		)
+		.option('--target <path>', 'Route file to create when the page has none yet.')
+		.option('--concurrency <count>', 'Part tasks that run at once in a wave (default 12).')
+		.option(
+			'--reserve-usd <amount>',
+			'Spend set aside for each code attempt before it starts (default 0.25).'
+		);
+}
+
 export class BuildCommand {
 	register(program: Command) {
 		const build = program
 			.command('build')
 			.description('Design, review and build a page, component or feature.');
 		for (const kind of ['component', 'page', 'feature'] as const) {
-			build
-				.command(kind + ' <name>')
+			codeOptions(build.command(kind + ' <name>'))
 				.option('--verbose', 'Include contract paths, module IDs and source revisions.')
 				.option('--json', 'Print the full machine-readable result.')
 				.option('--goal <text>', 'What to create or change.')
@@ -77,6 +97,7 @@ export class BuildCommand {
 			const target = command
 				.command(kind + ' <name>')
 				.option('--json', 'Print the complete receipt.')
+				.option('--verbose', 'Include the run directory, model, routing and cost receipts.')
 				.option('--budget-usd <amount>', 'Maximum model spend.');
 			if (mode === 'design')
 				target

@@ -51,6 +51,7 @@
 			"WorkerOutsideModuleError",
 			"ModuleTaskWorkerOptions",
 			"ProviderRejection",
+			"TaskLaunchHooks",
 			"TaskDispatch",
 			"CheckedTask",
 			"workspacePreflight",
@@ -108,6 +109,13 @@
 				"type": "AbortSignal",
 				"required": false,
 				"description": "Abort signal given to the runner as TaskRunInput.signal; the quota fallback checks it with throwIfAborted() before dispatching again. Defaults to AbortSignal.timeout(900000), which aborts after 900000 ms (15 minutes)."
+			},
+			{
+				"name": "ModuleTaskWorkerService.once.hooks",
+				"type": "TaskLaunchHooks",
+				"required": false,
+				"default": {},
+				"description": "What the caller hears from the turn: onLaunch receives each launch of its worker waiting for admission, starting, or stalling. Passed on to the task runner unchanged."
 			},
 			{
 				"name": "QuotaFallback.constructor.root",
@@ -921,6 +929,13 @@
 						"type": "AbortSignal",
 						"required": false,
 						"description": "Abort signal given to the runner as TaskRunInput.signal; the quota fallback checks it with throwIfAborted() before dispatching again. Defaults to AbortSignal.timeout(900000), which aborts after 900000 ms (15 minutes)."
+					},
+					{
+						"name": "ModuleTaskWorkerService.once.hooks",
+						"type": "TaskLaunchHooks",
+						"required": false,
+						"default": {},
+						"description": "What the caller hears from the turn: onLaunch receives each launch of its worker waiting for admission, starting, or stalling. Passed on to the task runner unchanged."
 					}
 				],
 				"outputs": [

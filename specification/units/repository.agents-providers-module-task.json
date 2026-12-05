@@ -40,6 +40,7 @@
 			"TaskPlatform",
 			"TaskSelection",
 			"TaskRunInput",
+			"TaskLaunchEvent",
 			"TaskSupervision",
 			"TaskRunResult",
 			"TaskRunner",

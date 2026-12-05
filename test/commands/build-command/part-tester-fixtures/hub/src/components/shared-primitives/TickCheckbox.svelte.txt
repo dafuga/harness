@@ -1,0 +1,62 @@
+<script lang="ts">
+	let { checked, label }: { checked: boolean; label: string } = $props();
+</script>
+
+<span class="tick-checkbox" data-checked={checked ? 'true' : 'false'}>
+	<span class="tick-checkbox-box" aria-hidden="true">
+		{#if checked}
+			<svg viewBox="0 0 16 16" focusable="false">
+				<path
+					d="M3.5 8.5l3 3 6-6.5"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+			</svg>
+		{/if}
+	</span>
+	<span class="tick-checkbox-label">{label}</span>
+</span>
+
+<style>
+	.tick-checkbox {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--hx-space-8);
+	}
+
+	.tick-checkbox-box {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		width: var(--hx-space-18);
+		height: var(--hx-space-18);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		border-radius: var(--hx-radius-small);
+		background: var(--hx-color-surface);
+		color: var(--hx-color-surface);
+	}
+
+	.tick-checkbox[data-checked='true'] .tick-checkbox-box {
+		border-color: var(--hx-color-primary);
+		background: var(--hx-color-primary);
+	}
+
+	.tick-checkbox svg {
+		width: var(--hx-space-14);
+		height: var(--hx-space-14);
+	}
+
+	/* Accessible name only: the design crop shows the box, not visible text. */
+	.tick-checkbox-label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+</style>

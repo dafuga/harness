@@ -1,5 +1,6 @@
 // @harness-uid u_b4uzqkb2i6
 import type { ProviderPreferenceReader } from '../../../adapters/agents-providers/TrackerProviderPreferenceAdapter';
+import type { TaskRunInput } from '../../../repositories/agents-providers/ModuleTaskRepository.types';
 import type { QuotaFallback } from './QuotaFallback';
 import type { taskWorkspace } from './taskWorkspace';
 
@@ -14,7 +15,10 @@ export interface ModuleTaskWorkerOptions {
 /** Whatever a provider runner threw; only a structured quota rejection is acted on. */
 export type ProviderRejection = Error | { quotaRejected?: boolean; quotaResetsAt?: number } | null;
 
-export interface TaskDispatch {
+/** What the caller of one turn may hear from it: each launch waiting, starting or stalling. */
+export type TaskLaunchHooks = Pick<TaskRunInput, 'onLaunch'>;
+
+export interface TaskDispatch extends TaskLaunchHooks {
 	signal: AbortSignal;
 	quota: QuotaFallback;
 }

@@ -1,0 +1,67 @@
+{
+	"name": "sbk6ze-change-plan-rows",
+	"goal": "A change plan saved by harness plan page (rows in result.change) is built as edits, not from scratch; a variant row is built under its variant name.",
+	"createdAt": "2026-12-03T13:38:36.813Z",
+	"updatedAt": "2026-12-03T13:51:21.892Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T13:42:22.762Z",
+			"evidence": "M2 (bwstjg, planChange.types.ts ChangePlan) saves every decision in run.json result.change.rows, keyed by part, with action, unit, source, tests, users, compatibility.statement and variantOf/variant. The build reads change fields only from the parts in result.main and result.shared, and its plan schema drops result.change. So a real change plan has no part with a source: every part is built from scratch over the existing page. Expected: the rows are folded onto their parts (action as the decision), and a variant row is built under its variant name beside the unit."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T13:43:01.427Z",
+			"evidence": "test/commands/build-command/build-task-order.test.ts and buildChangeFixture.ts cover a change plan only with the change fields spelled on each part, a shape no command writes; no case reads a committed run.json through publishedBuildPlan, and no fixture has a variant or gone row. Strengthened: savedChangePlanFixture (the saved shape, library decisions on shared parts, gone row), savedChangePlanRepo (committed run read by the plan reader) and three cases in the standard order test."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T13:50:08.420Z",
+			"evidence": "Red 3807ef7ce (test only): bunx vitest run test/commands/build-command/build-task-order.test.ts, 3 of 8 fail: expected [ 'Pill undefined', …(5) ] to include 'Pill edit'; the saved rows give tasks built from scratch and the variant is not named."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T13:50:46.559Z",
+			"evidence": "Fix c7045e611: buildChangeRows.rowsOnParts folds each row of result.change.rows onto the part it names (action as decision, unit, source, contract, reason, tests, users, compatibility statement, variant); the plan reader keeps the block; a variant is built under its variant name with variantOf recorded and a brief line."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T13:51:21.892Z",
+			"evidence": "Green c7045e611: the same command and unchanged test file, 8 of 8 pass."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

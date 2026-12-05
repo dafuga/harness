@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { buildInventory } from './buildInventory';
 import type { BuildRequest } from './buildStages.types';
+import type { TaskBuild } from './buildTask.types';
 
 export type BuildInventory = Awaited<ReturnType<typeof buildInventory>>;
 
@@ -13,8 +14,13 @@ export interface LiveReceipt extends BuildRequest {
 		| 'awaiting-design'
 		| 'routing-design'
 		| 'design-routed'
+		| 'registering-target'
+		| 'queued-task'
+		| 'built'
+		| 'build-blocked'
 		| 'cancelled';
 	designRoute?: { item: string; model: string; cli: string; effort: string };
+	taskBuild?: TaskBuild;
 	costUsd: number;
 	inventoryMinutes: number;
 }

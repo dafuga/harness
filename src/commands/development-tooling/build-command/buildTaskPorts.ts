@@ -1,0 +1,96 @@
+// @harness-uid u_kw7hf3onif
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
+import { ExpectedCliError } from '../../../core/errors';
+import { ModuleTaskService } from '../../../services/agents-providers/ModuleTaskService';
+import { ModuleTaskWorkerService } from '../../../services/agents-providers/ModuleTaskWorkerService';
+import { loadUnits } from '../../../workflows/development-tooling/load-units/loadUnits';
+import { changeVerdict } from './buildChangeLookup';
+import { partLimit } from './buildPartLimit';
+import { fixBuildJudge, judgeVerdict } from './buildJudge';
+import { commitPaths, indexBuiltUnits, landBuiltParts } from './landBuiltParts';
+import { mockTaskRunner } from './mockTaskRunner';
+import { trackerBuildCall } from './buildTracker';
+import type { BuildTargetInput, BuiltPartInput, TaskBuildPorts } from './buildTask.types';
+
+/** Live effects: committed target units, the task queue and one foreground worker turn per call. */
+export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
+	const service = new ModuleTaskService(root);
+	return {
+		registerTargets: (targets) => registerTargets(root, targets),
+		land: (parts) => landAndIndex(root, parts),
+		// The MOCK worker writes no part, so a rehearsal keeps each part's own test as its check.
+		judge: async (plan) => (mockTaskRunner([]) ? undefined : fixBuildJudge(root, plan)),
+		verdict: judgeVerdict,
+		change: changeVerdict,
+		source: async (path) =>
+			existsSync(join(root, path)) ? readFile(join(root, path), 'utf8') : undefined,
+		note: async (text) => void (await trackerBuildCall(['note', tracker, text])),
+		feature: async (input) => void (await service.feature(input)),
+		add: async (input) => void (await service.add(input)),
+		retry: async (task) => void (await service.retry(task)),
+		work: async (worker, module, files) => {
+			const runner = mockTaskRunner(files);
+			const workers = runner
+				? new ModuleTaskWorkerService(root, runner, tracker, { allowTaskChecks: true })
+				: new ModuleTaskWorkerService(root, undefined, tracker, { allowTaskChecks: true });
+			const limit = partLimit();
+			const outcome = await workers
+				.once(worker, [module], limit.signal, { onLaunch: limit.onLaunch })
+				.finally(limit.clear);
+			if (!('task' in outcome))
+				return { status: outcome.status, costUsd: 0, checkPassed: false, error: problems(outcome) };
+			const result = outcome.result;
+			const executions = result.executions ?? [];
+			return {
+				status: outcome.status,
+				// A turn the limit stopped fails with the limit, in place of the CLI's interruption.
+				error: limit.signal.aborted && result.error ? limit.reason : result.error,
+				checkpoint: result.checkpointCommit,
+				model: result.reportedModel ?? result.model,
+				costUsd: executions.reduce((sum, row) => sum + (row.apiCost?.usd ?? 0), 0),
+				checkPassed: result.checkRounds?.at(-1)?.status === 'passed',
+				startWaitMs: limit.waited()
+			};
+		},
+		now: () => performance.now()
+	};
+}
+
+function problems(outcome: { problems?: unknown }) {
+	return outcome.problems ? JSON.stringify(outcome.problems).slice(0, 400) : undefined;
+}
+
+/** Land a wave, then index its units. The index serves later plans: failing it never undoes a landing. */
+async function landAndIndex(root: string, parts: BuiltPartInput[]) {
+	const landed = await landBuiltParts(root, parts);
+	const files = parts.flatMap((part) => part.files);
+	return indexBuiltUnits(root, files).catch(() => landed);
+}
+
+/** Create missing targets and commit their registry manifests in one index pass and one commit. */
+async function registerTargets(root: string, targets: BuildTargetInput[]) {
+	const git = new GitAdapter(root);
+	for (const { target, title } of targets) {
+		const file = join(root, target);
+		if (existsSync(file)) continue;
+		await mkdir(dirname(file), { recursive: true });
+		await writeFile(file, `<h1>${title}</h1>\n`);
+	}
+	const loaded = await loadUnits(root);
+	const units = targets.map(({ target }) => {
+		const unit = loaded.fresh.manifests.find((row) => row.owns.source.includes(target));
+		if (!unit) throw new ExpectedCliError(`No unit owns ${target} after indexing.`);
+		return unit;
+	});
+	const written = await loaded.repository.write(units);
+	const subject =
+		targets.length === 1
+			? `chore: register the ${targets[0].title} build target`
+			: `chore: register ${targets.length} build targets`;
+	const paths = [...targets.map((row) => row.target), ...written];
+	const commit = await commitPaths(git, subject, paths);
+	return units.map((unit) => ({ module: unit.id, commit }));
+}
