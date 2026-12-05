@@ -9,7 +9,8 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
+			"hub.component.shared-primitives-cancel-button",
+			"hub.component.shared-primitives-confirm-answer-button",
 			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
@@ -17,22 +18,30 @@
 		"source": [
 			"packages/hub/src/components/planning-collaboration/HubConfirmAnswerDialogAnswerActions.svelte"
 		],
-		"symbols": ["HubConfirmAnswerDialogAnswerActions"]
+		"symbols": ["HubConfirmAnswerDialogAnswerActions", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "HubConfirmAnswerDialogAnswerActions.label",
+				"name": "HubConfirmAnswerDialogAnswerActions.cancelLabel",
 				"type": "string",
-				"required": false,
-				"default": "HubConfirmAnswerDialogAnswerActions"
+				"required": true
+			},
+			{
+				"name": "HubConfirmAnswerDialogAnswerActions.confirmLabel",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubConfirmAnswerDialogAnswerActions",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,7 +51,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-cancel-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-confirm-answer-button",
 			"via": "import",
 			"origin": "derived"
 		},
