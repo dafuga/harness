@@ -1,4 +1,5 @@
 export type TrackerCalls = string[][];
+export type FixtureVariant = 'rejected-round1' | 'rejected-round2' | 'approved';
 
 /** The parts of a drawing receipt the tests read. */
 export interface DrawRun {

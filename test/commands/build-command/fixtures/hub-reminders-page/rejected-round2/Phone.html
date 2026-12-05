@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<meta name="artboard-size" content="390x844">
+<title>Reminders: phone</title>
+<style>
+:root{
+--hx-font-family-body:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+--hx-radius-compact:6px;
+--hx-radius-large:12px;
+--hx-color-background:#f2efe3;
+--hx-color-surface:#f2f5fa;
+--hx-color-surface-card:#f2f5fa;
+--hx-color-surface-card-line:#cfd6e0;
+--hx-color-control:#fafcfe;
+--hx-color-border:#d2d6dc;
+--hx-color-border-strong:#b2b8bf;
+--hx-color-text:#0d1a26;
+--hx-color-text-supporting:#3b4650;
+--hx-color-text-muted:#56606a;
+--hx-color-primary:#755200;
+--hx-color-info:#1b5a99;
+--hx-color-info-soft:#73b7ff33;
+--hx-color-info-ink:#1b5a99;
+--hx-color-chip-rec:#ecdfb4;
+--hx-color-chip-rec-text:#5e4500;
+--hx-color-chip-grey:#e3e6eb;
+--hx-color-chip-grey-text:#33414f;
+--hx-color-warning-fill:#f3ad41;
+--hx-color-on-warning:#0d1a26;
+--hx-color-error-fill:#d9373f;
+--hx-color-on-error:#ffffff;
+--hx-color-badge-slate:#5d6f8c;
+}
+:root[data-theme="dark"]{
+--hx-color-primary:#f3c33b;
+--hx-color-background:#0d1a26;
+--hx-color-surface:#101f2d;
+--hx-color-surface-card:#14273a;
+--hx-color-surface-card-line:#2c4259;
+--hx-color-control:#14273a;
+--hx-color-border:#1f3144;
+--hx-color-border-strong:#2c4259;
+--hx-color-text:#f2f5fa;
+--hx-color-text-supporting:#cbd5e1;
+--hx-color-text-muted:#8fa1b8;
+--hx-color-info:#73b7ff;
+--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);
+--hx-color-info-ink:#73b7ff;
+--hx-color-chip-rec:color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
+--hx-color-chip-rec-text:var(--hx-color-primary);
+--hx-color-chip-grey:#1f3144;
+--hx-color-chip-grey-text:#cbd5e1;
+--hx-color-warning-fill:#f3ad41;
+--hx-color-on-warning:#0d1a26;
+--hx-color-error-fill:#f2545b;
+--hx-color-on-error:#0d1a26;
+--hx-color-badge-slate:#8fa1b8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden;background:var(--hx-color-background)}
+body{font-family:var(--hx-font-family-body);color:var(--hx-color-text);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.screen{width:390px;height:844px;display:flex;flex-direction:column;background:var(--hx-color-background);overflow:hidden}
+
+/* top bar */
+.top{flex:none;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px;border-bottom:1px solid var(--hx-color-border)}
+.top h1{font-size:20px;font-weight:700;letter-spacing:-0.01em}
+.icons{display:flex;align-items:center}
+.ib{position:relative;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;padding:0;border-radius:50%;color:var(--hx-color-text-supporting)}
+.ib svg{width:24px;height:24px}
+
+.badge{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;font-size:11px;font-weight:700;line-height:18px;text-align:center;background:var(--hx-color-warning-fill);color:var(--hx-color-on-warning)}
+.badge.red{background:var(--hx-color-error-fill);color:var(--hx-color-on-error)}
+.badge.grey{background:var(--hx-color-badge-slate);color:var(--hx-color-on-error)}
+
+/* group 1: primary actions */
+.actions{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px}
+.actions p{font-size:13px;line-height:1.4;color:var(--hx-color-text-muted);min-width:0}
+.btn{flex:none;min-height:44px;padding:0 16px;border-radius:var(--hx-radius-large);border:1px solid var(--hx-color-border-strong);background:var(--hx-color-control);color:var(--hx-color-text);font:600 15px/1 var(--hx-font-family-body);display:inline-flex;align-items:center;cursor:pointer}
+
+/* group 2: main piece, list cards */
+.list{flex:none;display:flex;flex-direction:column;gap:16px;padding:0 16px}
+.card{background:var(--hx-color-surface-card);border:1px solid var(--hx-color-surface-card-line);border-radius:var(--hx-radius-large);overflow:hidden}
+.card-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;min-height:40px;padding:10px 16px}
+.card-h h2{font-size:16px;font-weight:600}
+.card-h span{font-size:14px;color:var(--hx-color-text-muted)}
+
+.row{display:flex;align-items:center;gap:8px;padding:9px 8px 9px 16px;border-top:1px solid var(--hx-color-border)}
+.row-main{flex:1;min-width:0}
+.row-name{font-size:16px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.row-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:13px;line-height:1.4;color:var(--hx-color-text-muted)}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip.due{background:var(--hx-color-chip-rec);color:var(--hx-color-chip-rec-text)}
+.chip.today{background:var(--hx-color-info-soft);color:var(--hx-color-info-ink)}
+.chip.tom{background:var(--hx-color-chip-grey);color:var(--hx-color-chip-grey-text)}
+
+/* row buttons: the button itself is the 44px circle */
+.acts{flex:none;display:flex;align-items:center;gap:8px}
+.round{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--hx-color-border-strong);border-radius:50%;background:none;padding:0;color:var(--hx-color-text-supporting);cursor:pointer}
+.round svg{width:16px;height:16px}
+
+.more{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 16px;border:0;border-top:1px solid var(--hx-color-border);background:none;color:var(--hx-color-text-supporting);font:600 14px/1.2 var(--hx-font-family-body);text-align:left;cursor:pointer}
+.more svg{width:16px;height:16px;flex:none}
+
+/* group 3: quiet navigation */
+.tabs{margin-top:auto;flex:none;display:flex;padding:6px 4px 26px;border-top:1px solid var(--hx-color-border);background:var(--hx-color-background)}
+.tab{flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:0;color:var(--hx-color-text-supporting);font:500 11px/1.2 var(--hx-font-family-body)}
+.tab .ic{position:relative;width:28px;height:24px;display:grid;place-items:center}
+.tab svg{width:24px;height:24px}
+.tab .badge{top:-4px;right:-8px}
+.tab.on{color:var(--hx-color-text);font-weight:700}
+</style>
+</head>
+<body>
+<!-- @harness-view overview -->
+<!-- Phone width: the bottom tab bar is the navigation, so no desktop sidebar is drawn. -->
+<div class="screen" data-page="HubRemindersPage">
+
+  <header class="top">
+    <h1>Reminders</h1>
+    <div class="icons">
+      <button class="ib" type="button" aria-label="Desktop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+        <span class="badge">1</span>
+      </button>
+      <button class="ib" type="button" aria-label="Tasks board">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>
+        <span class="badge red">3</span>
+      </button>
+      <button class="ib" type="button" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+        <span class="badge">2</span>
+      </button>
+      <button class="ib" type="button" aria-label="Sign in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+        <span class="badge grey">1</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Group 1: primary action with the quiet status line beside it -->
+  <section class="actions">
+    <p>11 in the next 14 days · 2 due now</p>
+    <button class="btn" type="button">New reminder</button>
+  </section>
+
+  <!-- Group 2: the main piece, a list of cards. Every hidden item has a visible Show N more control. -->
+  <section class="list" aria-label="Reminders">
+
+    <article class="card">
+      <div class="card-h"><h2>Work</h2><span>7 · 2 due now</span></div>
+
+      <div class="row">
+        <div class="row-main">
+          <div class="row-name">Run the weekly approvals</div>
+          <div class="row-meta"><span class="chip due">Due now</span><span>Atlas · Weekly</span></div>
+        </div>
+        <div class="acts">
+          <button class="round" type="button" aria-label="Mark done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+          <button class="round" type="button" aria-label="Snooze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-main">
+          <div class="row-name">Check the Birch payment balance</div>
+          <div class="row-meta"><span class="chip due">Due now</span><span>Birch · Daily</span></div>
+        </div>
+        <div class="acts">
+          <button class="round" type="button" aria-label="Mark done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+          <button class="round" type="button" aria-label="Snooze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-main">
+          <div class="row-name">Renew the Cedar test build</div>
+          <div class="row-meta"><span class="chip today">Today 18:00</span><span>Cedar</span></div>
+        </div>
+        <div class="acts">
+          <button class="round" type="button" aria-label="Mark done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+          <button class="round" type="button" aria-label="Snooze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-main">
+          <div class="row-name">Review the Delta store listing</div>
+          <div class="row-meta"><span class="chip tom">Tomorrow 09:00</span><span>Delta</span></div>
+        </div>
+        <div class="acts">
+          <button class="round" type="button" aria-label="Mark done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+          <button class="round" type="button" aria-label="Snooze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+        </div>
+      </div>
+
+      <button class="more" type="button">
+        Show 3 more
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </article>
+
+    <article class="card">
+      <div class="card-h"><h2>Personal</h2><span>4</span></div>
+
+      <div class="row">
+        <div class="row-main">
+          <div class="row-name">Call the garage about the service</div>
+          <div class="row-meta"><span class="chip today">Today 17:30</span><span>Car</span></div>
+        </div>
+        <div class="acts">
+          <button class="round" type="button" aria-label="Mark done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+          <button class="round" type="button" aria-label="Snooze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-main">
+          <div class="row-name">Pay the home insurance</div>
+          <div class="row-meta"><span class="chip tom">Tomorrow</span><span>Due Thu 3 Dec</span></div>
+        </div>
+        <div class="acts">
+          <button class="round" type="button" aria-label="Mark done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+          <button class="round" type="button" aria-label="Snooze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+        </div>
+      </div>
+
+      <button class="more" type="button">
+        Show 2 more
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </article>
+
+  </section>
+
+  <!-- Group 3: bottom navigation -->
+  <nav class="tabs" aria-label="Main">
+    <button class="tab" type="button">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+      Home
+    </button>
+    <button class="tab" type="button">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg><span class="badge red">3</span></span>
+      Tasks
+    </button>
+    <button class="tab on" type="button" aria-current="page">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge">2</span></span>
+      Reminders
+    </button>
+    <button class="tab" type="button">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/></svg></span>
+      Agents
+    </button>
+    <button class="tab" type="button">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>
+      More
+    </button>
+  </nav>
+
+</div>
+</body>
+</html>
