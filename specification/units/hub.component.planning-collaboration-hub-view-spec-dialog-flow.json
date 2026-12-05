@@ -1,0 +1,106 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-view-spec-dialog-flow",
+	"uid": "u_5suu4gt7uy",
+	"kind": "component",
+	"title": "HubViewSpecDialogFlow",
+	"responsibility": "Shows the spec's ordered flow as labeled steps joined by directional arrows.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-flow-step-chip",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h4",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/planning-collaboration/HubViewSpecDialogFlow.svelte"],
+		"symbols": ["HubViewSpecDialogFlow", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubViewSpecDialogFlow.title",
+				"type": "string",
+				"required": true,
+				"description": "Heading displayed above the flow."
+			},
+			{
+				"name": "HubViewSpecDialogFlow.steps",
+				"type": "string[]",
+				"required": true,
+				"description": "Step labels in display order."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubViewSpecDialogFlow",
+				"type": "markup",
+				"description": "A heading and one shared chip per step, with a decorative arrow between adjacent chips."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Heading and step labels used by the build tester for the approved Flow crop."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-flow-step-chip",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h4",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubViewSpecDialogFlow.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubViewSpecDialogFlow.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

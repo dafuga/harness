@@ -19,10 +19,9 @@
 		start;
 	let location = $state(kept());
 	let scope = $derived(shellScope(location));
-	// A host reads a revision before it hands its entities over. `__searchLag` makes that read take
-	// time, during which this host still hands over what it read before; `__searchExtra` adds rows.
-	const { __searchLag: lag = 0, __searchExtra: extra = [] } = globalThis as unknown as {
-		__searchLag?: number;
+	// In the loading case the host keeps the previous results until the test releases its next read.
+	const { __holdSearch: holdSearch = false, __searchExtra: extra = [] } = globalThis as unknown as {
+		__holdSearch?: boolean;
 		__searchExtra?: Array<Record<string, string>>;
 	};
 	const read = (at: typeof scope) => [
@@ -32,9 +31,10 @@
 	let entries = $state(read(shellScope(kept())));
 	$effect(() => {
 		const fresh = read(scope);
-		if (!lag) return void (entries = fresh);
-		const timer = setTimeout(() => (entries = fresh), lag);
-		return () => clearTimeout(timer);
+		if (!holdSearch) return void (entries = fresh);
+		const publish = () => (entries = fresh);
+		window.addEventListener('fixture:search-ready', publish, { once: true });
+		return () => window.removeEventListener('fixture:search-ready', publish);
 	});
 	// The links a host page of the console gave its header before the explorer.
 	const links = [

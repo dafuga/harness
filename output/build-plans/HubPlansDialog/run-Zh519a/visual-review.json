@@ -1,0 +1,269 @@
+[
+  {
+    "name": "HubPlansDialog",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Full screenshot shows the whole page: the Plans dialog with header, status filter, five plan cards, and the surrounding app shell. Nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "bfe6905f6f727c39c866ef16f81952f7f65536d22f67a3ec135f3c8333d0243f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e3"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e3.",
+    "sha256": "47638ea8e9965a0d6a25637e055c317e9431f61d365339f92ed478560076b92d"
+  },
+  {
+    "name": "Dialog frame",
+    "image": "layout-1.png",
+    "elementIds": [
+      "e191"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected dialog-frame layout component (DialogFrame) at e191.",
+    "sha256": "c51d099ee8de755df8558464f7333571591cb3be9063135b7316a04d7ce30c8e"
+  },
+  {
+    "name": "Page header",
+    "image": "layout-2.png",
+    "elementIds": [
+      "e192"
+    ],
+    "separate": false,
+    "backdrop": false,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected page-header layout component (PageHeader) at e192.",
+    "sha256": "faf275ee463722e0e48f7710abaec5344a3d0127e8c1004e01c5bd2550453ef1"
+  },
+  {
+    "name": "Plan status filter",
+    "image": "main-0.png",
+    "elementIds": [
+      "e201"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete row of six pills (All 5, Draft 1, In review 1, Approved 1, In progress 1, Done 1) with their borders and a thin top divider. No neighbouring heading or other part is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "86e50f397d1c67463f3080a3f7912998e0d17f33f976f78c917e303da75a0a6c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Plan card list",
+    "image": "main-1.png",
+    "elementIds": [
+      "e214"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows all five plan cards in order (Hub home redesign, Tracker hub failover, Signed desktop releases, Nudge billing v2, iOS pairing polish), each with its title, badge, meta line, progress bar, checklist, and both buttons. No extra parts are included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f1261d6fa487bd13cbab15b3451f0a2e072e6742f7b45681f79f8a5c0e9afb1d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e194"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the single word \"Plans\" fully, with no clipping of the letters and no other content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d91d6ec0cce0c78f6da4fa6708f5820479a07baf0b4efa87798dd4dde0a51c03",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "New plan button",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e197"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole dark button with its rounded corners and the full label \"New plan\". Nothing is cut off or extra.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9d5dceae6699c08b15b9577c2d7d88180b921abbc119bcf81f85837a409c6594",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Close icon button",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e198"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full rounded button outline is visible on all sides, with the X icon centred inside. Nothing else appears in the crop.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d490202932ecb30daad129fd43c4f6eef533f371804d34e654a11442710b84ba",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status filter chip",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e202"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole dark pill is visible, showing the 'All' label and the '5' count. The count is part of the chip as described, so including it is correct.",
+    "model": "claude-haiku-5-5",
+    "sha256": "422535024b41f057118e998ac25174fa707ff97533f89d03ffbe0fac3d2220b3",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e215"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full article box is visible with its border on every side. It contains the title, status badge, meta line, progress bar, step list and both buttons.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b405fb10ee1d9f6972f2a57a8a5c53ce0610af70c6b2aecd7d5413d2bbc68324",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Plan card",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e216",
+      "e219",
+      "e220",
+      "e224",
+      "e234"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete card: heading, status badge, meta line, progress bar with its 2/5 count, the three-item step list, and both buttons. It holds no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f0615e39f9c0b647c34da28b7d692c4bf11737970b2ee6e423f4fdb5180ccce2",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e218"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole 'In review' pill is visible with its rounded ends and no other content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "679f2398b2ea07c569adab0c6cb9c80248a1e7bb2334ee1788ae0af2fb62f27b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Progress bar",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e221",
+      "e222"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full track with its brown fill and light gray remainder, with no caption or count beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "b9933f5d55e6fdf9959164001ee38fc5e2b6553f856cc7cc289e7cd3127081dc",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Plan step list",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e224"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full list with three bulleted items, including Agree the five sections, Mockups at four widths, and Design review.",
+    "model": "claude-haiku-5-5",
+    "sha256": "28f6482811de49d6ed50893442c989af3c0fcaca084695f92043f21f358db889",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Plan step row",
+    "image": "shared-9.png",
+    "elementIds": [
+      "e225"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one intact list item, Agree the five sections, with its green dot icon. One intact instance suffices.",
+    "model": "claude-haiku-5-5",
+    "sha256": "35947f8535355e23e9555d4f0de6a86c2a0712095e5bd900a6ee872d5653cba6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Open plan button",
+    "image": "shared-10.png",
+    "elementIds": [
+      "e235"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole dark rounded button with its Open plan label fully visible and its edges intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2b40d88e04c95aa325a79130dfebb667069e870188ad32610daa619d6be5769b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Discuss button",
+    "image": "shared-11.png",
+    "elementIds": [
+      "e236"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the whole light rounded button with its Discuss label and border fully visible.",
+    "model": "claude-haiku-5-5",
+    "sha256": "37d17eb7fdec32b928758f5f56c87fe5af87a1aea050cfad9dc6045330125630",
+    "priorFailures": [],
+    "retries": []
+  }
+]

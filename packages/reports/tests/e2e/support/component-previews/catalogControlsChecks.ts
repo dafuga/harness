@@ -27,12 +27,15 @@ export async function assertCatalogControls({
 	await assertVideoCatalogState({ component, unit, variant });
 	await assertDesktopChoices(component, unit.id);
 	await assertTrackerChoices(component, unit.id);
+	await assertHostedAccountMenu(component, unit.id, viewport.width);
 	if (
 		['remote-connection', 'remote-host-panel'].some(
 			(name) => unit.id === `desktop.component.${name}`
 		)
 	)
-		await expect(component.getByText('Expires in 5:00', { exact: true })).toBeVisible();
+		await expect(component.getByRole('list', { name: 'Connected devices' })).toContainText(
+			'Ada’s iPhone'
+		);
 	if (unit.id === 'desktop.component.agent-controls' && !variant) {
 		const provider = component
 			.getByRole('group', { name: 'Agent', exact: true })
@@ -50,14 +53,33 @@ export async function assertCatalogControls({
 		await expect(component.getByText('GPT 6.1', { exact: true })).toBeVisible();
 		await expect(component.getByText('Claude Opus 5.5', { exact: true })).toBeVisible();
 	}
-	if (unit.id === 'reports.component.harness-explorer-page-card') {
-		await expect(component.locator('article')).toHaveCSS('display', 'grid');
-		await expect(component.locator('img')).toHaveCSS('object-fit', 'contain');
-		await expect(component.locator('img')).toHaveAttribute('src', /synthetic-card-input\.svg$/);
-		await expect(
-			component.getByRole('link', { name: 'Open OrderCard', exact: true })
-		).toHaveAttribute('title', /Synthetic preview input/);
-	}
+	if (unit.id === 'reports.component.harness-explorer-page-card')
+		await assertRecordedPageCard(component);
+}
+
+async function assertRecordedPageCard(component: Locator) {
+	await expect(component.locator('article')).toHaveCSS('display', 'grid');
+	await expect(component.locator('img')).toHaveCSS('object-fit', 'contain');
+	await expect(component.locator('img')).toHaveAttribute('src', /synthetic-card-input\.svg$/);
+	await expect(
+		component.getByRole('link', { name: 'Open OrderCard', exact: true })
+	).toHaveAttribute('title', /Synthetic preview input/);
+}
+
+async function assertHostedAccountMenu(component: Locator, id: string, width: number) {
+	if (
+		width > 560 ||
+		!['hub.component.hosted-workspace', 'hub.page.projects-project-id-harness-path'].includes(id)
+	)
+		return;
+	const menu = component.getByRole('button', { name: 'Menu', exact: true });
+	await menu.click();
+	const dialog = component.getByRole('dialog', { name: 'Menu' });
+	await expect(dialog.getByRole('link', { name: 'Members', exact: true })).toBeVisible();
+	await expect(dialog.getByRole('link', { name: 'Designs', exact: true })).toBeVisible();
+	await component.page().keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+	await expect(menu).toBeFocused();
 }
 
 async function assertTrackerChoices(component: Locator, id: string) {

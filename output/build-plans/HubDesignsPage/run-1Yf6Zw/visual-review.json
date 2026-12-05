@@ -1,0 +1,151 @@
+[
+  {
+    "name": "HubDesignsPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full page is shown, including sidebar, top bar with heading and button, and the canvas list.",
+    "model": "claude-haiku-5-5",
+    "sha256": "869d136a0b22f5cfe2f7e989d3adbf9557724bb48f904798ddf14dc6c411633f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "16247593764f7d8e9cfc17a65e50486e53e2c792a9760c1ba90425d3564bb3b2"
+  },
+  {
+    "name": "New design button",
+    "image": "main-0.png",
+    "elementIds": [
+      "e42"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole button is visible with its rounded border, plus icon, and 'New design' label, with no part cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "50301ca07fff1ffd9cc4b0c894b18fb47477d227b465bc88656a3b63905bf908",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Design canvas list",
+    "image": "main-1.png",
+    "elementIds": [
+      "e46"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The card shows all six rows with names, artboard counts, and status labels, and its edges are intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "0c32715b8af51ec52c5762ec144e247854e8645e3593b07cedd5ad43b7c39f5b",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Page title heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e41"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full 'Harness · Designs' heading is visible with no text cut off and no neighbouring elements.",
+    "model": "claude-haiku-5-5",
+    "sha256": "ef5581f4cef8569fd55f13b9d5cb6f9fd83f3e065964e47ead0e55b2b755d561",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Add design button",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e42"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The whole button is visible with its rounded border, plus icon, and 'New design' label, with no part cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "50301ca07fff1ffd9cc4b0c894b18fb47477d227b465bc88656a3b63905bf908",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Item list",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e47",
+      "e57"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "The crop shows both canvas rows in full, Tracker inbox page and Vault requests page, with their icons, artboard counts and status chips. No neighbouring heading, tab or button appears. The list's own name label is not visible, but the crop is cut around the list items, so the list body is complete.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2ce119b834494ee2d1eb507748b12808ed5e3636be1f5f1f7c302925e7eb9c1f",
+    "priorFailures": [
+      "unrelated: Item list has the same picture as Canvas list row: pick a container showing multiple items instead of a single item."
+    ],
+    "retries": []
+  },
+  {
+    "name": "Canvas list row",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e48"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full row: icon tile, title, artboard count caption and status badge, with nothing cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2074a4af053deb46a9b51de8b9d2225cb2f3dcc82b57ee3cfbc79c9d8c29d072",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e55"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The pill shows the 8x8 dot and the full text 'waiting for review' with its rounded edges intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c26bd3a829c86eba3d6d5b2fe3a7d02d1b4091e7800eb02a71cc8f70ab83e7cc",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Icon tile",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e50"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The rounded 32x32 tile is complete with its border and the 16x16 icon centred inside.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c16d2cf52fecee4c2daf3eaa843819b783e8e9ece2c13be947e7640e4603f09d",
+    "priorFailures": [],
+    "retries": []
+  }
+]

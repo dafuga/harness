@@ -1,0 +1,91 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-plan-step-row",
+	"uid": "u_j6dixzkpxp",
+	"kind": "component",
+	"title": "PlanStepRow",
+	"responsibility": "Renders a plan step label beside a filled or hollow decorative marker in a Hub plan card.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-circle",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/shared-primitives/PlanStepRow.svelte",
+			"packages/hub/src/components/shared-primitives/PlanStepRow.types.ts"
+		],
+		"symbols": ["PlanStepRow", "example", "PlanStepRowProps"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PlanStepRow.props",
+				"type": "PlanStepRowProps",
+				"required": true,
+				"description": "The visible step label and optional done flag. Omitting done shows the filled marker."
+			}
+		],
+		"outputs": [
+			{
+				"name": "PlanStepRow",
+				"type": "markup",
+				"description": "A list item containing the step label and a completion marker hidden from assistive technology."
+			},
+			{
+				"name": "example",
+				"type": "PlanStepRowProps",
+				"description": "Example step label for the approved Plans dialog crop."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-circle",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PlanStepRow.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PlanStepRow.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

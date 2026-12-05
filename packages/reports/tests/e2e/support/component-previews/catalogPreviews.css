@@ -112,3 +112,8 @@ h1 {
 .design-preview-host[data-design='canvas'] {
 	height: 460px;
 }
+/* The isolated phone surface has no responsive calendar parent to choose it. */
+[data-preview-unit='reports.component.projects-sessions-hub-home-hub-calendar-phone']
+	:global(.hc-phone) {
+	display: block;
+}

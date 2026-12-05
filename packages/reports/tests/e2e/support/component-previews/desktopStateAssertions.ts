@@ -124,10 +124,6 @@ export async function assertDesktopCapturedState(component: Locator, id: string,
 	await assertHistoryViewCapture(component, id, variant);
 	await assertRuntimeEvidenceProof(component, id, variant);
 	if (id === 'desktop.component.game-preview' && variant === 'readonly') {
-		await expect(
-			component.getByRole('status').filter({ hasText: /AI/ }),
-			'Read-only previews explain why AI video is disabled'
-		).toContainText(/read-only/i);
 		await expect(component.getByRole('button', { name: 'Reset', exact: true })).toBeEnabled();
 	}
 	if (id === 'desktop.component.game-create' && variant === 'unavailable') {

@@ -13,7 +13,12 @@ const visibleText = (body: string) =>
 test('MilestoneItem shows its design', () => {
 	const done = render(MilestoneItem, { props: { text: 'Agree the five sections — Done' } });
 	expect(visibleText(done.body)).toBe('Agree the five sections — Done');
+	expect(done.body).toMatch(/<circle\b/);
+	expect(done.body).toMatch(/<path\b/);
 
-	const notDone = render(MilestoneItem, { props: { text: 'Mockups at four widths — Not done' } });
+	const incomplete = { text: 'Mockups at four widths — Not done', done: false };
+	const notDone = render(MilestoneItem, { props: incomplete });
 	expect(visibleText(notDone.body)).toBe('Mockups at four widths — Not done');
+	expect(notDone.body).toMatch(/<circle\b/);
+	expect(notDone.body).not.toMatch(/<path\b/);
 });

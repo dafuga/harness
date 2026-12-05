@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Close icon button\",\"description\":\"Icon-only button in the dialog header with an accessible label of Close, containing a 16x16 svg (32x32).\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Status filter chip\",\"description\":\"Button in the plan status group showing a status label (All, Draft, In review, Approved, In progress, Done) followed by a count span.\",\"contains\":[\"button: All\",\"span: 5\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Card frame\",\"description\":\"Article container (392x232) that groups one plan's header, meta line, progress, step list and actions into a single box.\",\"contains\":[\"h3: Hub home redesign\",\"span: In review\",\"p: Harness · updated 20m\",\"span: 2/5\",\"li: Agree the five sections\",\"svg\",\"li: Mockups at four widths\",\"li: Design review\",\"button: Open plan\",\"button: Discuss\"],\"holdsWhole\":[\"article\"]},{\"name\":\"Plan card\",\"description\":\"Specific plan card built on the card frame: a title heading, status badge, meta line, progress bar with its count, a step list, and Open plan and Discuss buttons.\",\"contains\":[\"h3: Hub home redesign\",\"span: In review\",\"p: Harness · updated 20m\",\"span: 2/5\",\"li: Agree the five sections\",\"svg\",\"li: Mockups at four widths\",\"li: Design review\",\"button: Open plan\",\"button: Discuss\"],\"holdsWhole\":[\"div\",\"p\",\"div\",\"ul\",\"div\"]},{\"name\":\"Status badge\",\"description\":\"Small span showing a plan's status word (In review, In progress, Approved, Draft or Done) in the top row of a plan card.\",\"contains\":[\"span: In review\"],\"holdsWhole\":[\"span\"],\"enlarged\":5}]",
+    "images": [
+      "2e51679b476ce68788aef2d1457cf9eef8b7183d41884f891eb06b36653edbf4",
+      "1ea58ec011ff4d481026f3f757dd57dee81571f9b057d97ea32f31e3dbcc8933",
+      "a446f7d12a51ff2c0c4c3c733e0df01befe50c4791c576a3d0f23fae1f9de28e",
+      "bea923e5e7a238096b3bddc5ec7dc42c9c37fde1328c68a46a6693e28011eba5",
+      "64f624a26730d5178e0cda6a93c58b69b5b7c48b7463be007d20cd85319d737b"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008367,
+    "minutes": 2.124873374983333,
+    "usage": {
+      "input_tokens": 3182,
+      "output_tokens": 1037,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Close icon button",
+        "problem": "none",
+        "reason": "The full rounded button outline is visible on all sides, with the X icon centred inside. Nothing else appears in the crop."
+      },
+      {
+        "name": "Status filter chip",
+        "problem": "none",
+        "reason": "The whole dark pill is visible, showing the 'All' label and the '5' count. The count is part of the chip as described, so including it is correct."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The full article box is visible with its border on every side. It contains the title, status badge, meta line, progress bar, step list and both buttons."
+      },
+      {
+        "name": "Plan card",
+        "problem": "none",
+        "reason": "The crop shows the complete card: heading, status badge, meta line, progress bar with its 2/5 count, the three-item step list, and both buttons. It holds no neighbouring content."
+      },
+      {
+        "name": "Status badge",
+        "problem": "none",
+        "reason": "The whole 'In review' pill is visible with its rounded ends and no other content beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

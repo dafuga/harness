@@ -25,8 +25,11 @@ export async function assertEntitySectionContent(component: Locator, id: string,
 export async function assertEntityCategory(component: Locator, id: string, variant: string) {
 	if (id !== 'desktop.component.entity-view') return;
 	const category = variant === 'helper-examples' ? 'functions' : 'pages';
-	const text = await component.locator('.breadcrumb').innerText();
-	expect(text, 'Entity breadcrumb category').toMatch(new RegExp(`^${category} ›`));
+	const back = component.getByRole('link', { name: `‹ ${category}`, exact: true });
+	await expect(back, 'Entity back link opens its category').toHaveAttribute(
+		'href',
+		new RegExp(`/${category}$`)
+	);
 	if (!variant || variant === 'conversation-closed')
 		await expect(component.getByRole('button', { name: 'Close conversation' })).toHaveCount(
 			variant ? 0 : 1

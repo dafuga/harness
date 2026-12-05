@@ -6,14 +6,21 @@
 </script>
 
 <script lang="ts">
-	let { rows }: { rows: string[] } = $props();
+	import type { StepRowEntry, StepRowItem, StepRowProps } from './StepRow.types';
+
+	let { rows }: StepRowProps = $props();
+
+	function toEntry(row: StepRowItem): StepRowEntry {
+		return typeof row === 'string' ? { title: row, done: true } : row;
+	}
 </script>
 
 <hx-ul class="step-list" data-harness-component="step-row">
-	{#each rows as title, index (index)}
+	{#each rows.map(toEntry) as step, index (index)}
 		<hx-li class="step-row">
 			<hx-svg
 				class="step-icon"
+				class:step-icon-open={!step.done}
 				width="18"
 				height="18"
 				viewBox="0 0 18 18"
@@ -25,9 +32,11 @@
 				aria-hidden="true"
 			>
 				<hx-svg-circle cx="9" cy="9" r="7.5" />
-				<hx-svg-path d="M5.5 9.2l2.4 2.4 4.6-5" />
+				{#if step.done}
+					<hx-svg-path d="M5.5 9.2l2.4 2.4 4.6-5" />
+				{/if}
 			</hx-svg>
-			<hx-span class="step-title">{title}</hx-span>
+			<hx-span class="step-title">{step.title}</hx-span>
 		</hx-li>
 	{/each}
 </hx-ul>
@@ -35,7 +44,7 @@
 <style>
 	.step-list {
 		display: grid;
-		gap: var(--hx-space-4);
+		gap: var(--hx-space-8);
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -58,6 +67,10 @@
 		width: 18px;
 		height: 18px;
 		color: var(--hx-color-success-ink);
+	}
+
+	.step-icon-open {
+		color: var(--hx-color-text-muted);
 	}
 
 	.step-title {

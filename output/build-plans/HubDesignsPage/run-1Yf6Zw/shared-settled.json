@@ -1,0 +1,59 @@
+{
+  "components": [
+    {
+      "name": "Page title heading",
+      "description": "Level-one heading reading \"Harness · Designs\" in the top bar, 184x24.",
+      "usedBy": [
+        "HubDesignsPage"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Add design button",
+      "description": "Button labeled \"New design\" with a 16x16 icon inside, 136x32.",
+      "usedBy": [
+        "New design button"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Item list",
+      "description": "Labeled list named \"Design canvases\" that holds the canvas rows, 1160x440.",
+      "usedBy": [
+        "Design canvas list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Canvas list row",
+      "description": "Repeated clickable row, 1152x72, showing a canvas title, an artboard count caption, and a status badge. The list shows five of these, one per design canvas.",
+      "usedBy": [
+        "Item list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small box holding an 8x8 dot and a status text, such as \"waiting for review\", \"approved 3 Dec\", or \"redraw requested\".",
+      "usedBy": [
+        "Canvas list row"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Icon tile",
+      "description": "32x32 square container holding a 16x16 icon, shown at the start of each canvas row.",
+      "usedBy": [
+        "Canvas list row"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

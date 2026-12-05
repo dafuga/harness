@@ -4,7 +4,7 @@
 	"uid": "u_kpfzjrou7c",
 	"kind": "component",
 	"title": "MilestoneItem",
-	"responsibility": "Renders one completed milestone as a check-circle icon followed by a single-line muted text label.",
+	"responsibility": "Displays a plan milestone label with its completed or incomplete marker.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -18,8 +18,11 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/MilestoneItem.svelte"],
-		"symbols": ["MilestoneItem", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/MilestoneItem.svelte",
+			"packages/hub/src/components/shared-primitives/MilestoneItem.types.ts"
+		],
+		"symbols": ["MilestoneItem", "example", "MilestoneItemProps"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -28,23 +31,30 @@
 				"name": "MilestoneItem.text",
 				"type": "string",
 				"required": true,
-				"description": "The milestone label shown next to the check icon."
+				"description": "Visible milestone label and status text, formatted by the caller."
+			},
+			{
+				"name": "MilestoneItem.done",
+				"type": "boolean",
+				"required": false,
+				"default": true,
+				"description": "Shows a completed check when true and a hollow circle when false."
 			}
 		],
 		"outputs": [
 			{
 				"name": "MilestoneItem",
 				"type": "markup",
-				"description": "The inline icon-and-label row, truncating nothing and never wrapping."
+				"description": "A text row with an aria-hidden marker for the supplied completion state."
 			},
 			{
 				"name": "example",
-				"type": "unknown",
-				"description": "Fixture props with a sample completed milestone text."
+				"type": "{ text: string }",
+				"description": "An example completed milestone showing its title and status."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

@@ -32,13 +32,14 @@ export async function expectCallouts(page: Page): Promise<void> {
 	);
 }
 
-/** ETA words follow the rule: Overdue, No ETA, or a due date. */
+/** Check the scheduled, missing and current ETA labels on their representative cards. */
 export async function expectEtaWords(page: Page): Promise<void> {
 	const cinder = page.getByRole('article', { name: 'Cinder', exact: true });
 	await expect(cinder.locator('.po-eta[data-tone="scheduled"]').first()).toHaveText(/^Due /);
 	await expect(cinder.locator('.po-eta[data-tone="none"]').first()).toHaveText('No ETA');
 	const atlas = page.getByRole('article', { name: 'Atlas', exact: true });
-	await expect(atlas.locator('.po-eta[data-tone="overdue"]')).toHaveText('Overdue');
+	const due = atlas.locator('.po-item').filter({ hasText: 'Check the overdue reconciliation' });
+	await expect(due.locator('.po-eta[data-tone="current"]')).toHaveText('Due now');
 }
 
 /** A chip selects its state; the cards outside that state leave the page. */

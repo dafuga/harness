@@ -4,7 +4,7 @@
 	"uid": "u_lnbgfngx42",
 	"kind": "component",
 	"title": "StepRow",
-	"responsibility": "Renders a vertical list of step rows, each a bordered row with a check-circle icon and the step title.",
+	"responsibility": "Renders ordered Plan Detail steps and their completed or incomplete markers.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -19,33 +19,36 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/StepRow.svelte"],
-		"symbols": ["StepRow", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/StepRow.svelte",
+			"packages/hub/src/components/shared-primitives/StepRow.types.ts"
+		],
+		"symbols": ["StepRow", "example", "StepRowEntry", "StepRowItem", "StepRowProps"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
 				"name": "StepRow.rows",
-				"type": "string[]",
+				"type": "StepRowItem[]",
 				"required": true,
-				"description": "Step titles in display order; one row is rendered per entry."
+				"description": "Ordered step strings and structured entries. Strings render as completed steps."
 			}
 		],
 		"outputs": [
 			{
 				"name": "StepRow",
 				"type": "markup",
-				"description": "Markup for a list with one icon-and-title row per step title."
+				"description": "A list of visible steps with decorative check or hollow-circle markers."
 			},
 			{
 				"name": "example",
-				"type": "unknown",
-				"description": "Sample props object used by catalog previews and tests; not rendered output."
+				"type": "{ rows: string[] }",
+				"description": "A single completed step with the approved placeholder title."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

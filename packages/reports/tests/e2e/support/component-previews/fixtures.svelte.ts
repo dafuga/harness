@@ -21,6 +21,7 @@ import { routeFixture } from './routePages';
 import { desktopRoute } from './routeDesktop.svelte';
 import { hubRoute } from './routeHub';
 import { noop, type PreviewCases } from './shared';
+import { catalogTrackerHomeSource } from './hubHomeCatalogData';
 import { nativeAtomFixture } from './nativeAtomProps';
 import { projectAgentStateFixture } from './projectAgentStateFixtures';
 import type { ProjectAgentState } from './projectAgentStateFixtures.types';
@@ -29,7 +30,15 @@ import { desktopPreviewVariant } from './desktopPreviewVariants';
 import { desktopRuntimeReady } from './desktopRuntimeVariants';
 import { shellArtworkProps } from './shellArtwork';
 import ShellContentPreview from './ShellContentPreview.svelte';
-const desktopChooserCases: PreviewCases = {
+const desktopStandaloneCases: PreviewCases = {
+	'desktop.component.projects-sessions-native-account-menu': {
+		surface: 'mac',
+		devices: noop,
+		signOut: noop
+	},
+	'desktop.component.projects-sessions-native-home-shell': {
+		environment: { kind: 'electron', local: true, trackerHome: catalogTrackerHomeSource }
+	},
 	'desktop.component.explorer-ui-entity-section-tabs': {
 		names: ['Overview', 'States', 'History', 'Source'],
 		tab: 'States',
@@ -67,7 +76,7 @@ export function previewFixture(id: string, variant = '') {
 		...gameCases,
 		...remote.cases,
 		...hub.cases,
-		...desktopChooserCases,
+		...desktopStandaloneCases,
 		'reports.component.accounts-access-device-list-row': { name: 'Harbor Mac', status: 'Online' },
 		'desktop.component.remote-connection': { workspace: desktop.workspace }
 	};

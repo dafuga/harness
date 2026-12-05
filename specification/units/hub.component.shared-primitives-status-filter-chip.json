@@ -1,0 +1,82 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-status-filter-chip",
+	"uid": "u_evjfhc5pmo",
+	"kind": "component",
+	"title": "StatusFilterChip",
+	"responsibility": "Displays a Hub plan status filter with its count.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/StatusFilterChip.svelte"],
+		"symbols": ["StatusFilterChip", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "StatusFilterChip.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible status filter label and accessible button name."
+			},
+			{
+				"name": "StatusFilterChip.count",
+				"type": "string",
+				"required": true,
+				"description": "Visible count as formatted by the caller."
+			}
+		],
+		"outputs": [
+			{
+				"name": "StatusFilterChip",
+				"type": "markup",
+				"description": "A native button with a status label and displayed count."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example All filter with a count of five."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/StatusFilterChip.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

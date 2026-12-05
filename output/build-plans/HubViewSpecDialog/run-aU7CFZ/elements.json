@@ -1,0 +1,1141 @@
+[
+  {
+    "id": "e190",
+    "parent": "-",
+    "tag": "div",
+    "role": "dialog",
+    "label": "Spec review",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "1120x696",
+    "rect": {
+      "x": 160,
+      "y": 134,
+      "width": 1120,
+      "height": 692
+    }
+  },
+  {
+    "id": "e191",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1120x80",
+    "rect": {
+      "x": 161,
+      "y": 135,
+      "width": 1118,
+      "height": 80
+    }
+  },
+  {
+    "id": "e192",
+    "parent": "e191",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "256x48",
+    "rect": {
+      "x": 185,
+      "y": 151,
+      "width": 257,
+      "height": 47
+    }
+  },
+  {
+    "id": "e193",
+    "parent": "e192",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Spec review",
+    "painted": false,
+    "trimmed": false,
+    "size": "256x24",
+    "rect": {
+      "x": 185,
+      "y": 151,
+      "width": 257,
+      "height": 27
+    }
+  },
+  {
+    "id": "e194",
+    "parent": "e192",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Notes app · notification-service.md · PR 12",
+    "painted": false,
+    "trimmed": false,
+    "size": "256x16",
+    "rect": {
+      "x": 185,
+      "y": 179,
+      "width": 257,
+      "height": 19
+    }
+  },
+  {
+    "id": "e195",
+    "parent": "e191",
+    "tag": "button",
+    "role": "",
+    "label": "Close",
+    "text": "×",
+    "painted": true,
+    "trimmed": false,
+    "size": "32x32",
+    "rect": {
+      "x": 1223,
+      "y": 158,
+      "width": 32,
+      "height": 33
+    }
+  },
+  {
+    "id": "e196",
+    "parent": "e190",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1120x608",
+    "rect": {
+      "x": 161,
+      "y": 214,
+      "width": 1118,
+      "height": 611
+    }
+  },
+  {
+    "id": "e197",
+    "parent": "e196",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "584x560",
+    "rect": {
+      "x": 185,
+      "y": 238,
+      "width": 580,
+      "height": 563
+    }
+  },
+  {
+    "id": "e198",
+    "parent": "e197",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "Notification service",
+    "painted": false,
+    "trimmed": false,
+    "size": "528x32",
+    "rect": {
+      "x": 210,
+      "y": 261,
+      "width": 530,
+      "height": 30
+    }
+  },
+  {
+    "id": "e199",
+    "parent": "e197",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Sample spec. A session that needs a decision sends one push to the owner’s phone. The push carries an item id, never message text.",
+    "painted": false,
+    "trimmed": false,
+    "size": "528x40",
+    "rect": {
+      "x": 210,
+      "y": 298,
+      "width": 530,
+      "height": 38
+    }
+  },
+  {
+    "id": "e200",
+    "parent": "e197",
+    "tag": "h4",
+    "role": "",
+    "label": "",
+    "text": "Flow",
+    "painted": false,
+    "trimmed": false,
+    "size": "528x24",
+    "rect": {
+      "x": 210,
+      "y": 355,
+      "width": 530,
+      "height": 22
+    }
+  },
+  {
+    "id": "e201",
+    "parent": "e197",
+    "tag": "div",
+    "role": "img",
+    "label": "Session to queue to sender to phone",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "528x40",
+    "rect": {
+      "x": 210,
+      "y": 384,
+      "width": 530,
+      "height": 41
+    }
+  },
+  {
+    "id": "e202",
+    "parent": "e201",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Session",
+    "painted": true,
+    "trimmed": false,
+    "size": "104x40",
+    "rect": {
+      "x": 210,
+      "y": 384,
+      "width": 106,
+      "height": 41
+    }
+  },
+  {
+    "id": "e203",
+    "parent": "e201",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "24x16",
+    "rect": {
+      "x": 323,
+      "y": 398,
+      "width": 21,
+      "height": 13
+    }
+  },
+  {
+    "id": "e205",
+    "parent": "e201",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Queue",
+    "painted": true,
+    "trimmed": false,
+    "size": "104x40",
+    "rect": {
+      "x": 351,
+      "y": 384,
+      "width": 106,
+      "height": 41
+    }
+  },
+  {
+    "id": "e206",
+    "parent": "e201",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "24x16",
+    "rect": {
+      "x": 465,
+      "y": 398,
+      "width": 20,
+      "height": 13
+    }
+  },
+  {
+    "id": "e208",
+    "parent": "e201",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Sender",
+    "painted": true,
+    "trimmed": false,
+    "size": "104x40",
+    "rect": {
+      "x": 493,
+      "y": 384,
+      "width": 106,
+      "height": 41
+    }
+  },
+  {
+    "id": "e209",
+    "parent": "e201",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "24x16",
+    "rect": {
+      "x": 606,
+      "y": 398,
+      "width": 21,
+      "height": 13
+    }
+  },
+  {
+    "id": "e211",
+    "parent": "e201",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "Phone",
+    "painted": true,
+    "trimmed": false,
+    "size": "104x40",
+    "rect": {
+      "x": 634,
+      "y": 384,
+      "width": 106,
+      "height": 41
+    }
+  },
+  {
+    "id": "e212",
+    "parent": "e197",
+    "tag": "h4",
+    "role": "",
+    "label": "",
+    "text": "Delivery rules",
+    "painted": false,
+    "trimmed": false,
+    "size": "528x24",
+    "rect": {
+      "x": 210,
+      "y": 444,
+      "width": 530,
+      "height": 22
+    }
+  },
+  {
+    "id": "e213",
+    "parent": "e197",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "528x152",
+    "rect": {
+      "x": 210,
+      "y": 473,
+      "width": 530,
+      "height": 152
+    }
+  },
+  {
+    "id": "e214",
+    "parent": "e213",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "528x40",
+    "rect": {
+      "x": 211,
+      "y": 474,
+      "width": 528,
+      "height": 36
+    }
+  },
+  {
+    "id": "e215",
+    "parent": "e214",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Case",
+    "painted": false,
+    "trimmed": false,
+    "size": "136x16",
+    "rect": {
+      "x": 223,
+      "y": 483,
+      "width": 137,
+      "height": 18
+    }
+  },
+  {
+    "id": "e216",
+    "parent": "e214",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "|",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x16",
+    "rect": {
+      "x": 367,
+      "y": 483,
+      "width": 5,
+      "height": 18
+    }
+  },
+  {
+    "id": "e217",
+    "parent": "e214",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Behaviour",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x16",
+    "rect": {
+      "x": 379,
+      "y": 483,
+      "width": 219,
+      "height": 18
+    }
+  },
+  {
+    "id": "e218",
+    "parent": "e214",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "|",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x16",
+    "rect": {
+      "x": 605,
+      "y": 483,
+      "width": 5,
+      "height": 18
+    }
+  },
+  {
+    "id": "e219",
+    "parent": "e214",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Retry",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 618,
+      "y": 483,
+      "width": 109,
+      "height": 18
+    }
+  },
+  {
+    "id": "e220",
+    "parent": "e213",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "528x40",
+    "rect": {
+      "x": 211,
+      "y": 509,
+      "width": 528,
+      "height": 39
+    }
+  },
+  {
+    "id": "e221",
+    "parent": "e220",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "New question",
+    "painted": false,
+    "trimmed": false,
+    "size": "136x24",
+    "rect": {
+      "x": 223,
+      "y": 519,
+      "width": 137,
+      "height": 20
+    }
+  },
+  {
+    "id": "e222",
+    "parent": "e220",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "|",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x24",
+    "rect": {
+      "x": 367,
+      "y": 519,
+      "width": 5,
+      "height": 20
+    }
+  },
+  {
+    "id": "e223",
+    "parent": "e220",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "One push per open question",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x24",
+    "rect": {
+      "x": 379,
+      "y": 519,
+      "width": 219,
+      "height": 20
+    }
+  },
+  {
+    "id": "e224",
+    "parent": "e220",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "|",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x24",
+    "rect": {
+      "x": 605,
+      "y": 519,
+      "width": 5,
+      "height": 20
+    }
+  },
+  {
+    "id": "e225",
+    "parent": "e220",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "3 tries",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x24",
+    "rect": {
+      "x": 618,
+      "y": 519,
+      "width": 109,
+      "height": 20
+    }
+  },
+  {
+    "id": "e226",
+    "parent": "e213",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "528x40",
+    "rect": {
+      "x": 211,
+      "y": 547,
+      "width": 528,
+      "height": 39
+    }
+  },
+  {
+    "id": "e227",
+    "parent": "e226",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Answered",
+    "painted": false,
+    "trimmed": false,
+    "size": "136x24",
+    "rect": {
+      "x": 223,
+      "y": 557,
+      "width": 137,
+      "height": 20
+    }
+  },
+  {
+    "id": "e228",
+    "parent": "e226",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "|",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x24",
+    "rect": {
+      "x": 367,
+      "y": 557,
+      "width": 5,
+      "height": 20
+    }
+  },
+  {
+    "id": "e229",
+    "parent": "e226",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Pending push is cancelled",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x24",
+    "rect": {
+      "x": 379,
+      "y": 557,
+      "width": 219,
+      "height": 20
+    }
+  },
+  {
+    "id": "e230",
+    "parent": "e226",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "|",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x24",
+    "rect": {
+      "x": 605,
+      "y": 557,
+      "width": 5,
+      "height": 20
+    }
+  },
+  {
+    "id": "e231",
+    "parent": "e226",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "None",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x24",
+    "rect": {
+      "x": 618,
+      "y": 557,
+      "width": 109,
+      "height": 20
+    }
+  },
+  {
+    "id": "e232",
+    "parent": "e213",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "528x40",
+    "rect": {
+      "x": 211,
+      "y": 585,
+      "width": 528,
+      "height": 39
+    }
+  },
+  {
+    "id": "e233",
+    "parent": "e232",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Phone offline",
+    "painted": false,
+    "trimmed": false,
+    "size": "136x24",
+    "rect": {
+      "x": 223,
+      "y": 595,
+      "width": 137,
+      "height": 20
+    }
+  },
+  {
+    "id": "e234",
+    "parent": "e232",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "|",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x24",
+    "rect": {
+      "x": 367,
+      "y": 595,
+      "width": 5,
+      "height": 20
+    }
+  },
+  {
+    "id": "e235",
+    "parent": "e232",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Held by the platform for 24h",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x24",
+    "rect": {
+      "x": 379,
+      "y": 595,
+      "width": 219,
+      "height": 20
+    }
+  },
+  {
+    "id": "e236",
+    "parent": "e232",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "|",
+    "painted": false,
+    "trimmed": false,
+    "size": "8x24",
+    "rect": {
+      "x": 605,
+      "y": 595,
+      "width": 5,
+      "height": 20
+    }
+  },
+  {
+    "id": "e237",
+    "parent": "e232",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Platform",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x24",
+    "rect": {
+      "x": 618,
+      "y": 595,
+      "width": 109,
+      "height": 20
+    }
+  },
+  {
+    "id": "e238",
+    "parent": "e197",
+    "tag": "h4",
+    "role": "",
+    "label": "",
+    "text": "Cost",
+    "painted": false,
+    "trimmed": false,
+    "size": "528x24",
+    "rect": {
+      "x": 210,
+      "y": 644,
+      "width": 530,
+      "height": 21
+    }
+  },
+  {
+    "id": "e239",
+    "parent": "e197",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Runs within the free tier at the expected volume of under 200 pushes a day.",
+    "painted": false,
+    "trimmed": false,
+    "size": "528x24",
+    "rect": {
+      "x": 210,
+      "y": 672,
+      "width": 530,
+      "height": 20
+    }
+  },
+  {
+    "id": "e240",
+    "parent": "e197",
+    "tag": "h4",
+    "role": "",
+    "label": "",
+    "text": "Out of scope",
+    "painted": false,
+    "trimmed": false,
+    "size": "528x24",
+    "rect": {
+      "x": 210,
+      "y": 711,
+      "width": 530,
+      "height": 21
+    }
+  },
+  {
+    "id": "e241",
+    "parent": "e197",
+    "tag": "ul",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "528x40",
+    "rect": {
+      "x": 210,
+      "y": 739,
+      "width": 530,
+      "height": 39
+    }
+  },
+  {
+    "id": "e242",
+    "parent": "e241",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "Email and SMS",
+    "painted": false,
+    "trimmed": false,
+    "size": "512x24",
+    "rect": {
+      "x": 230,
+      "y": 739,
+      "width": 510,
+      "height": 20
+    }
+  },
+  {
+    "id": "e243",
+    "parent": "e241",
+    "tag": "li",
+    "role": "",
+    "label": "",
+    "text": "Quiet hours",
+    "painted": false,
+    "trimmed": false,
+    "size": "512x24",
+    "rect": {
+      "x": 230,
+      "y": 758,
+      "width": 510,
+      "height": 20
+    }
+  },
+  {
+    "id": "e244",
+    "parent": "e196",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "464x408",
+    "rect": {
+      "x": 789,
+      "y": 238,
+      "width": 466,
+      "height": 409
+    }
+  },
+  {
+    "id": "e245",
+    "parent": "e244",
+    "tag": "h3",
+    "role": "",
+    "label": "",
+    "text": "Your decision",
+    "painted": false,
+    "trimmed": false,
+    "size": "424x24",
+    "rect": {
+      "x": 810,
+      "y": 261,
+      "width": 424,
+      "height": 24
+    }
+  },
+  {
+    "id": "e246",
+    "parent": "e244",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "Approve this spec before the build starts?",
+    "painted": false,
+    "trimmed": false,
+    "size": "424x24",
+    "rect": {
+      "x": 810,
+      "y": 288,
+      "width": 424,
+      "height": 20
+    }
+  },
+  {
+    "id": "e247",
+    "parent": "e244",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "424x72",
+    "rect": {
+      "x": 810,
+      "y": 323,
+      "width": 424,
+      "height": 69
+    }
+  },
+  {
+    "id": "e248",
+    "parent": "e247",
+    "tag": "b",
+    "role": "",
+    "label": "",
+    "text": "Approve and start the build",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x24",
+    "rect": {
+      "x": 825,
+      "y": 336,
+      "width": 219,
+      "height": 21
+    }
+  },
+  {
+    "id": "e249",
+    "parent": "e247",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Recommended",
+    "painted": true,
+    "trimmed": false,
+    "size": "112x24",
+    "rect": {
+      "x": 1053,
+      "y": 338,
+      "width": 109,
+      "height": 21
+    }
+  },
+  {
+    "id": "e250",
+    "parent": "e247",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Merges the spec, then the build session starts",
+    "painted": false,
+    "trimmed": false,
+    "size": "392x16",
+    "rect": {
+      "x": 825,
+      "y": 361,
+      "width": 394,
+      "height": 18
+    }
+  },
+  {
+    "id": "e251",
+    "parent": "e244",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "424x72",
+    "rect": {
+      "x": 810,
+      "y": 401,
+      "width": 424,
+      "height": 68
+    }
+  },
+  {
+    "id": "e252",
+    "parent": "e251",
+    "tag": "b",
+    "role": "",
+    "label": "",
+    "text": "Approve without Android",
+    "painted": false,
+    "trimmed": false,
+    "size": "200x24",
+    "rect": {
+      "x": 825,
+      "y": 414,
+      "width": 199,
+      "height": 21
+    }
+  },
+  {
+    "id": "e253",
+    "parent": "e251",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "iOS ships first; Android becomes a later task",
+    "painted": false,
+    "trimmed": false,
+    "size": "392x16",
+    "rect": {
+      "x": 825,
+      "y": 438,
+      "width": 394,
+      "height": 18
+    }
+  },
+  {
+    "id": "e254",
+    "parent": "e244",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "424x72",
+    "rect": {
+      "x": 810,
+      "y": 478,
+      "width": 424,
+      "height": 68
+    }
+  },
+  {
+    "id": "e255",
+    "parent": "e254",
+    "tag": "b",
+    "role": "",
+    "label": "",
+    "text": "Ask for changes",
+    "painted": false,
+    "trimmed": false,
+    "size": "128x24",
+    "rect": {
+      "x": 825,
+      "y": 491,
+      "width": 127,
+      "height": 22
+    }
+  },
+  {
+    "id": "e256",
+    "parent": "e254",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "The session revises the spec and asks again",
+    "painted": false,
+    "trimmed": false,
+    "size": "392x16",
+    "rect": {
+      "x": 825,
+      "y": 515,
+      "width": 394,
+      "height": 18
+    }
+  },
+  {
+    "id": "e257",
+    "parent": "e244",
+    "tag": "button",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "424x72",
+    "rect": {
+      "x": 810,
+      "y": 555,
+      "width": 424,
+      "height": 69
+    }
+  },
+  {
+    "id": "e258",
+    "parent": "e257",
+    "tag": "b",
+    "role": "",
+    "label": "",
+    "text": "Other…",
+    "painted": false,
+    "trimmed": false,
+    "size": "56x24",
+    "rect": {
+      "x": 825,
+      "y": 568,
+      "width": 59,
+      "height": 22
+    }
+  },
+  {
+    "id": "e259",
+    "parent": "e257",
+    "tag": "span",
+    "role": "",
+    "label": "",
+    "text": "Write your own answer",
+    "painted": false,
+    "trimmed": false,
+    "size": "392x16",
+    "rect": {
+      "x": 825,
+      "y": 592,
+      "width": 394,
+      "height": 19
+    }
+  }
+]

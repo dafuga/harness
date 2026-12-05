@@ -1,0 +1,76 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-plan-step-list",
+	"uid": "u_id7svdo33d",
+	"kind": "component",
+	"title": "PlanStepList",
+	"responsibility": "Displays a list of plan steps with their completed or incomplete markers.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-plan-step-row",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/PlanStepList.svelte"],
+		"symbols": ["PlanStepList", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PlanStepList.rows",
+				"type": "PlanStepRowProps[]",
+				"required": true,
+				"description": "Ordered step labels and completion flags supplied to the step rows."
+			}
+		],
+		"outputs": [
+			{
+				"name": "PlanStepList",
+				"type": "markup",
+				"description": "An unordered list with one plan step row per supplied entry."
+			},
+			{
+				"name": "example",
+				"type": "{ rows: PlanStepRowProps[] }",
+				"description": "A completed example step followed by two incomplete steps."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-plan-step-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PlanStepList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PlanStepList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

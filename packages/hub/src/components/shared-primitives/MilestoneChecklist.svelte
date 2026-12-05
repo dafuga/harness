@@ -1,5 +1,6 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_gvnjxiglg2 -->
 <script module lang="ts">
 	export const example = {
 		items: [
@@ -17,7 +18,7 @@
 </script>
 
 <hx-ul data-harness-component="milestone-checklist" class="milestone-checklist">
-	{#each items as item}
+	{#each items as item, index (index)}
 		<hx-li class="milestone-checklist-entry">
 			<MilestoneItem text={item.text} done={item.done} />
 		</hx-li>
@@ -29,7 +30,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 15px;
+		gap: var(--hx-space-15);
 		margin: 0;
 		padding: 0;
 		list-style: none;

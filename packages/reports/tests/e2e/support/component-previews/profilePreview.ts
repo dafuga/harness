@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type {} from '../shell/catalogEntry.types';
 import { performance } from 'node:perf_hooks';
 import { median } from '../../../../../../src/utils/benchSamples';
 import { recordCapture } from '../../../../../../src/utils/reports-media/record-capture/recordCapture';
