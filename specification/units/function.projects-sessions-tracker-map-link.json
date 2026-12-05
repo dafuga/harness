@@ -12,10 +12,7 @@
 			"src/utils/projects-sessions/trackerMapLink.ts",
 			"src/utils/projects-sessions/trackerMapLink.types.ts"
 		],
-		"symbols": [
-			"trackerMapLink",
-			"TrackerMapLink"
-		]
+		"symbols": ["trackerMapLink", "TrackerMapLink"]
 	},
 	"contract": {
 		"origin": "declared",

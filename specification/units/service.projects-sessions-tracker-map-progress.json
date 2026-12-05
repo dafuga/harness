@@ -23,28 +23,32 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerMapProgressService.constructor.store",
 				"type": "TrackerPersistenceService",
-				"required": true
+				"required": true,
+				"description": "Tracker store whose database holds items and the local map progress table."
 			},
 			{
 				"name": "TrackerMapProgressService.constructor.dependencies",
 				"type": "TrackerMapProgressDependencies",
-				"required": true
+				"required": true,
+				"description": "GitHub map ticket reader, ownership check, clock and optional poll spacing."
 			},
 			{
 				"name": "TrackerMapProgressService.tick.signal",
 				"type": "AbortSignal",
-				"required": true
+				"required": true,
+				"description": "Supervisor lifetime signal; aborting stops between items or during a read."
 			}
 		],
 		"outputs": [
 			{
 				"name": "TrackerMapProgressService.tick",
-				"type": "Promise<TrackerMapPollResult>"
+				"type": "Promise<TrackerMapPollResult>",
+				"description": "Number of items whose counts were stored and number whose read failed this tick."
 			}
 		],
 		"errors": [
@@ -62,13 +66,15 @@
 					{
 						"name": "TrackerMapProgressService.tick.signal",
 						"type": "AbortSignal",
-						"required": true
+						"required": true,
+						"description": "Supervisor lifetime signal; aborting stops between items or during a read."
 					}
 				],
 				"outputs": [
 					{
 						"name": "TrackerMapProgressService.tick",
-						"type": "Promise<TrackerMapPollResult>"
+						"type": "Promise<TrackerMapPollResult>",
+						"description": "Number of items whose counts were stored and number whose read failed this tick."
 					}
 				],
 				"errors": [
@@ -88,12 +94,14 @@
 					{
 						"name": "TrackerMapProgressService.constructor.store",
 						"type": "TrackerPersistenceService",
-						"required": true
+						"required": true,
+						"description": "Tracker store whose database holds items and the local map progress table."
 					},
 					{
 						"name": "TrackerMapProgressService.constructor.dependencies",
 						"type": "TrackerMapProgressDependencies",
-						"required": true
+						"required": true,
+						"description": "GitHub map ticket reader, ownership check, clock and optional poll spacing."
 					}
 				],
 				"outputs": [
