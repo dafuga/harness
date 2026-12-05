@@ -1,5 +1,5 @@
 // @harness-uid u_kw7hf3onif
-import type { ContractRow, PartPass, PartRows, PartSlot } from './buildPartRows.types';
+import type { ContractRow, DesignBox, PartPass, PartRows, PartSlot } from './buildPartRows.types';
 import type { TaskBuild } from './buildTask.types';
 
 const label = (row: ContractRow) =>
@@ -15,17 +15,39 @@ function marks({ rows, slots }: PartRows, slot: PartSlot) {
 	return drawn.sort((a, b) => a.box.y - b.box.y);
 }
 
-/** The place in words a worker can find: what the design draws just above and just below. */
-function place(part: PartRows, slot: PartSlot) {
+const bottom = (box: DesignBox) => box.y + box.height;
+
+/** What the design draws just above and just below a slot, among the part's rows and slots. */
+function neighbours(part: PartRows, slot: PartSlot) {
 	const drawn = marks(part, slot);
-	const above = drawn.filter((mark) => mark.box.y + mark.box.height <= slot.box.y).at(-1);
-	const below = drawn.find((mark) => mark.box.y >= slot.box.y + slot.box.height);
+	const above = drawn.filter((mark) => bottom(mark.box) <= slot.box.y).at(-1);
+	const below = drawn.find((mark) => mark.box.y >= bottom(slot.box));
+	return { above, below };
+}
+
+/** The place in words a worker can find: what the design draws just above and just below. */
+function place({ above, below }: ReturnType<typeof neighbours>) {
 	const said = [above && `below ${above.said}`, below && `above ${below.said}`];
 	return said.filter(Boolean).join(' and ') || 'between the pieces of its crop';
 }
 
-const slotLine = (part: PartRows, slot: PartSlot) =>
-	`Slot: the design draws ${slot.part} inside this part, ${place(part, slot)}, but this part does not build it. Take it as an optional snippet prop \`${slot.prop}\` (\`${slot.prop}?: Snippet\`, with \`import type { Snippet } from 'svelte'\`) and render it at that place with \`{@render ${slot.prop}?.()}\`, inside the same frame as the rest. The part that composes this one passes it in. Leave it out of the example props: the shared tester passes a snippet of its own and fails this part unless it shows at that place.`;
+/** The distances the picture is judged on: the box filled into the slot, its place and gaps. */
+function sizes(part: PartRows, slot: PartSlot, { above, below }: ReturnType<typeof neighbours>) {
+	const { box } = part;
+	if (!box) return '';
+	const { x, y, width, height } = slot.box;
+	const gaps = [
+		above && `${y - bottom(above.box)} px under ${above.said}`,
+		below && `${below.box.y - bottom(slot.box)} px over ${below.said}`
+	].filter(Boolean);
+	const apart = gaps.length ? `: ${gaps.join(' and ')}` : '';
+	return ` The shared tester fills it with a ${width}x${height} px box, which the design draws at x ${x - box.x}, y ${y - box.y} of this part's ${box.width}x${box.height} px box${apart}. Keep these distances to the pixel, with the --hx-* spacing token of that value, and add no height around the slot.`;
+}
+
+function slotLine(part: PartRows, slot: PartSlot) {
+	const near = neighbours(part, slot);
+	return `Slot: the design draws ${slot.part} inside this part, ${place(near)}, but this part does not build it. Take it as an optional snippet prop \`${slot.prop}\` (\`${slot.prop}?: Snippet\`, with \`import type { Snippet } from 'svelte'\`) and render it at that place with \`{@render ${slot.prop}?.()}\`, inside the same frame as the rest. The part that composes this one passes it in. Leave it out of the example props: the shared tester passes a snippet of its own and fails this part unless it shows at that place.${sizes(part, slot, near)}`;
+}
 
 function passLine(build: TaskBuild, pass: PartPass) {
 	const component = (name: string) =>
