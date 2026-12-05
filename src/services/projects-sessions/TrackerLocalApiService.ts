@@ -120,7 +120,6 @@ export class TrackerLocalApiService {
 	}
 }
 
-<<<<<<< HEAD
 function readDigestResponse(
 	items: TrackerItemReadRepository,
 	options: TrackerLocalApiOptions,
@@ -148,7 +147,7 @@ function trackerSpecialResponse(
 	if (parts[0] === 'messages')
 		return trackerMessageEndpoint(request, parts, {
 			...dependencies,
-			actor: readTrackerActor(request.headers)
+			actor: readActor(request.headers)
 		}).then((result) =>
 			result
 				? trackerResponse(result.status, result.body)
@@ -164,7 +163,7 @@ function trackerItemSpecialResponse(
 ): Promise<Response> | undefined {
 	if (!/^items\/[^/]+\/(?:inbox|stage|artifact|reject)$/.test(parts.join('/'))) return undefined;
 	const [, id, verb] = parts;
-	const actor = readTrackerActor(request.headers);
+	const actor = readActor(request.headers);
 	if (verb === 'inbox')
 		return trackerInboxItem(request, id, { ...dependencies, actor }).then((item) =>
 			trackerResponse(200, item)

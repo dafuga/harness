@@ -57,7 +57,6 @@ function nextReviewStep(id: string, review: ChiefReview) {
 	const accept = `tracker review ${id} --accept --by "Chief of Staff"`;
 	return `To keep the block as it is: ${accept}. Otherwise answer it, or release it to Daniel.`;
 }
-}
 
 /** Publish what Chief of Staff or Daniel raised during the night hold. */
 export function publishApprovedReviews(store: TrackerPersistenceService, now: number): void {

@@ -23,15 +23,11 @@ const draft = {
 	}
 };
 
-<<<<<<< HEAD
-function fixture() {
+function fixture(agentChannels?: NativeAgentChannelOptions) {
 	vi.useFakeTimers({ now: now() });
 	onTestFinished(() => {
 		vi.useRealTimers();
 	});
-=======
-function fixture(agentChannels?: NativeAgentChannelOptions) {
->>>>>>> 688f001f99
 	const database = new DatabaseSync(':memory:');
 	onTestFinished(() => database.close());
 	const fleet = new TrackerSyncAuthService('synthetic-fleet-key');
@@ -115,7 +111,6 @@ test('fleet creation returns a redacted receipt and only the owner grant can aut
 	expect(send).toHaveBeenCalledTimes(1);
 });
 
-<<<<<<< HEAD
 test('fleet show and discard work by prefix for the owning peer and block cross-peer or sent drafts', async () => {
 	const { call, fleet, owner } = fixture();
 	const prefix = id.slice(0, 8);

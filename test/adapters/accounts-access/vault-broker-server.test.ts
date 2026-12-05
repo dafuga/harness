@@ -137,7 +137,6 @@ test('without a kernel-verified peer the broker files requests but refuses a CDP
 	).rejects.toMatchObject({ status: 403 });
 });
 
-<<<<<<< HEAD
 async function servedPrivateOffer() {
 	const checked = { submitted: false };
 	const dispose = async () => undefined;
