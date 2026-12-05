@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-milestone-checklist",
+	"uid": "u_gvnjxiglg2",
 	"kind": "component",
 	"title": "MilestoneChecklist",
-	"responsibility": "Owns the MilestoneChecklist Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays a wrapping checklist of plan milestones with their completion markers.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-milestone-item",
 			"reports.component.shared-primitives-atoms-html-li",
@@ -15,30 +16,38 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/hub/src/components/shared-primitives/MilestoneChecklist.svelte"],
-		"symbols": ["MilestoneChecklist", "example"]
+		"source": [
+			"packages/hub/src/components/shared-primitives/MilestoneChecklist.svelte"
+		],
+		"symbols": [
+			"MilestoneChecklist",
+			"example"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "MilestoneChecklist.items",
 				"type": "{ text: string; done: boolean }[]",
-				"required": true
+				"required": true,
+				"description": "Ordered visible labels and completion flags passed to the milestone rows."
 			}
 		],
 		"outputs": [
 			{
 				"name": "MilestoneChecklist",
-				"type": "markup"
+				"type": "markup",
+				"description": "A wrapping list with one milestone row per supplied item."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "{ items: { text: string; done: boolean }[] }",
+				"description": "Three example rows showing a completed milestone and two incomplete milestones."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},
