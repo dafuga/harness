@@ -1,0 +1,49 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-page-header-vault-styles",
+	"uid": "u_qkwka4ymjc",
+	"kind": "component",
+	"title": "PageHeaderVaultStyles",
+	"responsibility": "Owns the PageHeaderVaultStyles Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": []
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/PageHeaderVaultStyles.svelte"],
+		"symbols": ["PageHeaderVaultStyles"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "PageHeaderVaultStyles",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PageHeaderVaultStyles.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PageHeaderVaultStyles.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

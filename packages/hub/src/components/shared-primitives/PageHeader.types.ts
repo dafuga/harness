@@ -1,0 +1,36 @@
+import type { Snippet } from 'svelte';
+
+export type PageHeaderVariant =
+	| 'panel'
+	| 'dialog'
+	| 'page'
+	| 'title'
+	| 'toolbar'
+	| 'takeover'
+	| 'docked'
+	| 'notification-settings'
+	| 'vault-approval'
+	| 'heading'
+	| 'agents-dialog'
+	| 'plans-page'
+	| 'plans-dialog'
+	| 'plan-detail'
+	| 'computer-detail'
+	| 'new-project-dialog'
+	| 'confirm-answer-dialog'
+	| 'other-answer-dialog'
+	| 'view-spec-dialog'
+	| 'work-dialog'
+	| 'vault-add-login'
+	| 'vault-import';
+
+export interface PageHeaderProps {
+	title: string;
+	subtitle?: string;
+	status?: string;
+	actions?: Snippet;
+	leading?: Snippet;
+	variant?: PageHeaderVariant;
+	closeLabel?: string;
+	primaryLabel?: string;
+}

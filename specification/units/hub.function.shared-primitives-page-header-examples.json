@@ -1,0 +1,164 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.shared-primitives-page-header-examples",
+	"kind": "function",
+	"title": "PageHeader",
+	"responsibility": "Owns the PageHeader shared function.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/PageHeader.examples.ts"],
+		"symbols": ["example", "examples"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "example",
+				"type": "unknown"
+			},
+			{
+				"name": "examples",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-page-header",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-actions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-agents-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-agents-page",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-browser-viewer-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-computer-detail-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-confirm-answer-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-invite-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-members-page",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-new-project-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-notification-settings-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-other-answer-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-plan-detail-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-plans-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-plans-page",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-settings-home-page",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-view-spec-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-hub-work-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-private-takeover-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-toolbar-examples",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-vault-add-login-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-vault-import-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.shared-primitives-page-header-vault-request-review-dialog",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PageHeader.examples.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PageHeader.examples.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
