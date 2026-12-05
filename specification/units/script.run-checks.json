@@ -4,7 +4,7 @@
 	"uid": "u_sbz3zzk4fx",
 	"kind": "script",
 	"title": "run-checks",
-	"responsibility": "Submits committed Harness checks to one host queue. It combines candidate commits, selects their impacted tests, reuses matching checked tree results, and reports each verdict. It also defines the full release order and CI partitions.",
+	"responsibility": "Queues committed checks on one host, selects Harness impact or Fluora landing checks, reuses matching tree results, and reports each verdict. It also defines the Harness release order and CI partitions.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -26,8 +26,10 @@
 			"scripts/shared-checks/checkProof.ts",
 			"scripts/shared-checks/checkQueue.ts",
 			"scripts/shared-checks/checkScheduling.ts",
+			"scripts/shared-checks/checkSubmission.ts",
 			"scripts/shared-checks/checkUnitWorkers.ts",
 			"scripts/shared-checks/checkWorker.ts",
+			"scripts/shared-checks/fluoraCheckPlan.ts",
 			"scripts/shared-checks/sharedCheck.types.ts"
 		],
 		"symbols": [
@@ -96,6 +98,10 @@
 			"backgroundArguments",
 			"checkEnvironment",
 			"checkTypeConfig",
+			"queueCheckRequest",
+			"waitForCheck",
+			"runFluoraLandingCheck",
+			"trackerNote",
 			"unitTestCommand",
 			"isRootUnitCheck",
 			"unitWorkerArguments",
@@ -104,6 +110,9 @@
 			"unitWorkerBudget",
 			"workCheckQueue",
 			"reportCompleted",
+			"fluoraLandingRepository",
+			"fluoraCheckIds",
+			"fluoraCheckPlan",
 			"CheckPriority",
 			"CheckRequest",
 			"CandidateTree",
@@ -569,6 +578,86 @@
 				"required": true
 			},
 			{
+				"name": "queueCheckRequest.queue",
+				"type": "CheckQueue",
+				"required": true,
+				"description": "Host queue that stores the request after the candidate ref is pinned."
+			},
+			{
+				"name": "queueCheckRequest.request",
+				"type": "CheckRequest",
+				"required": true,
+				"description": "Candidate revision, repository and settings to persist."
+			},
+			{
+				"name": "queueCheckRequest.supersede",
+				"type": "string",
+				"required": false,
+				"default": null,
+				"description": "Request ID to replace atomically on admission. Defaults to no supersession."
+			},
+			{
+				"name": "waitForCheck.queue",
+				"type": "CheckQueue",
+				"required": true,
+				"description": "Host queue whose worker latch and result store the caller uses."
+			},
+			{
+				"name": "waitForCheck.note",
+				"type": "CheckWorkerDependencies['note']",
+				"required": true,
+				"description": "Callback that delivers completed results to Tracker."
+			},
+			{
+				"name": "waitForCheck.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Stops the worker wait and aborts work owned by the caller."
+			},
+			{
+				"name": "waitForCheck.id",
+				"type": "string",
+				"required": false,
+				"default": null,
+				"description": "Request ID to wait for. Defaults to serving the queue until cancellation."
+			},
+			{
+				"name": "runFluoraLandingCheck.cwd",
+				"type": "string",
+				"required": true,
+				"description": "Checkout used to resolve the candidate’s Git repository."
+			},
+			{
+				"name": "runFluoraLandingCheck.item",
+				"type": "string",
+				"required": true,
+				"description": "Tracker item ID to receive the shared check result."
+			},
+			{
+				"name": "runFluoraLandingCheck.head",
+				"type": "string",
+				"required": true,
+				"description": "Exact rebased commit to check in the queue snapshot."
+			},
+			{
+				"name": "runFluoraLandingCheck.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Stops waiting and interrupts work owned by this caller."
+			},
+			{
+				"name": "trackerNote.item",
+				"type": "string",
+				"required": true,
+				"description": "Tracker item ID to receive the result note."
+			},
+			{
+				"name": "trackerNote.text",
+				"type": "string",
+				"required": true,
+				"description": "Shared check result summary."
+			},
+			{
 				"name": "isRootUnitCheck.check",
 				"type": "SharedCheck",
 				"required": true
@@ -637,6 +726,12 @@
 				"name": "reportCompleted.deps",
 				"type": "Pick<CheckWorkerDependencies, 'note'>",
 				"required": true
+			},
+			{
+				"name": "fluoraCheckPlan.candidate",
+				"type": "CandidateTree",
+				"required": true,
+				"description": "Pinned Git repository, base, commit, and source tree for check execution."
 			}
 		],
 		"outputs": [
@@ -1800,6 +1895,166 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "queueCheckRequest",
+				"inputs": [
+					{
+						"name": "queueCheckRequest.queue",
+						"type": "CheckQueue",
+						"required": true,
+						"description": "Host queue that stores the request after the candidate ref is pinned."
+					},
+					{
+						"name": "queueCheckRequest.request",
+						"type": "CheckRequest",
+						"required": true,
+						"description": "Candidate revision, repository and settings to persist."
+					},
+					{
+						"name": "queueCheckRequest.supersede",
+						"type": "string",
+						"required": false,
+						"default": null,
+						"description": "Request ID to replace atomically on admission. Defaults to no supersession."
+					}
+				],
+				"outputs": [
+					{
+						"name": "queueCheckRequest",
+						"type": "string",
+						"description": "ID of the admitted request or an existing equivalent exact request."
+					}
+				],
+				"errors": [
+					{
+						"name": "Check operation failed",
+						"type": "thrown",
+						"description": "Queue admission or Git ref update failed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "waitForCheck",
+				"inputs": [
+					{
+						"name": "waitForCheck.queue",
+						"type": "CheckQueue",
+						"required": true,
+						"description": "Host queue whose worker latch and result store the caller uses."
+					},
+					{
+						"name": "waitForCheck.note",
+						"type": "CheckWorkerDependencies['note']",
+						"required": true,
+						"description": "Callback that delivers completed results to Tracker."
+					},
+					{
+						"name": "waitForCheck.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Stops the worker wait and aborts work owned by the caller."
+					},
+					{
+						"name": "waitForCheck.id",
+						"type": "string",
+						"required": false,
+						"default": null,
+						"description": "Request ID to wait for. Defaults to serving the queue until cancellation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "waitForCheck",
+						"type": "Promise<CheckResult | undefined>",
+						"description": "Durable result for the requested ID, or undefined when the wait ends without a result."
+					}
+				],
+				"errors": [
+					{
+						"name": "Check operation failed",
+						"type": "thrown",
+						"description": "The host queue, executor, or abort signal terminated the worker."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runFluoraLandingCheck",
+				"inputs": [
+					{
+						"name": "runFluoraLandingCheck.cwd",
+						"type": "string",
+						"required": true,
+						"description": "Checkout used to resolve the candidate’s Git repository."
+					},
+					{
+						"name": "runFluoraLandingCheck.item",
+						"type": "string",
+						"required": true,
+						"description": "Tracker item ID to receive the shared check result."
+					},
+					{
+						"name": "runFluoraLandingCheck.head",
+						"type": "string",
+						"required": true,
+						"description": "Exact rebased commit to check in the queue snapshot."
+					},
+					{
+						"name": "runFluoraLandingCheck.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Stops waiting and interrupts work owned by this caller."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runFluoraLandingCheck",
+						"type": "Promise<string>",
+						"description": "JSON receipt containing the committed head and the queue’s passing exact check result."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Queue or check execution failed, or the receipt omitted a required Fluora check."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "trackerNote",
+				"inputs": [
+					{
+						"name": "trackerNote.item",
+						"type": "string",
+						"required": true,
+						"description": "Tracker item ID to receive the result note."
+					},
+					{
+						"name": "trackerNote.text",
+						"type": "string",
+						"required": true,
+						"description": "Shared check result summary."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerNote",
+						"type": "Promise<void>",
+						"description": "Resolves once the Tracker command has recorded the note."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Tracker failed to deliver the note or exceeded its timeout."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "isRootUnitCheck",
 				"inputs": [
 					{
@@ -1959,6 +2214,32 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "fluoraCheckPlan",
+				"inputs": [
+					{
+						"name": "fluoraCheckPlan.candidate",
+						"type": "CandidateTree",
+						"required": true,
+						"description": "Pinned Git repository, base, commit, and source tree for check execution."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fluoraCheckPlan",
+						"type": "CheckPlan | undefined",
+						"description": "Focused Svelte setup, type checks, smoke test, and affected Vitest plan for the Fluora origin. Returns undefined for other origins."
+					}
+				],
+				"errors": [
+					{
+						"name": "Check operation failed",
+						"type": "thrown",
+						"description": "Git could not read the repository or its origin configuration."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [

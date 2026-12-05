@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, writeFileSync, readFileSync, realpathSync } from
 import { join } from 'node:path';
 import { expect } from 'vitest';
 import { withTempDir } from './temporary';
+import { writeLandingCheckFixture } from './trackerLandingCheckFixtures';
 import {
 	fixtureConfig,
 	fixtureTrackerJson,
@@ -30,7 +31,7 @@ case "$2" in
    printf '{"baseRefName":"%s","headRefName":"${stackBranch}","headRefOid":"%s","isCrossRepository":false,"isDraft":%s,"closingIssuesReferences":[],"state":"%s","mergeCommit":%s}' "$FIXTURE_BASE" "$head" "$FIXTURE_DRAFT" "$state" "$merger"
    ;;
  merge)
-   test "$3" = 7 && test "$4" = --repo && test "$5" = fixture/project && test "$6" = --squash && test "$7" = --match-head-commit
+   test "$3" = 7 && test "$4" = --repo && test "$5" = "$FIXTURE_SLUG" && test "$6" = --squash && test "$7" = --match-head-commit
    head=$(git rev-parse refs/remotes/origin/${stackBranch})
    test "$8" = "$head"
    git -C "$FIXTURE_REPO/publisher" fetch origin >/dev/null
@@ -43,16 +44,7 @@ case "$2" in
 esac
 `;
 
-const checkFixture = `import {execFileSync} from 'node:child_process';
-import {writeFileSync} from 'node:fs';
-const git=(...args)=>execFileSync('/usr/bin/git',args,{encoding:'utf8'}).trim();
-const [itemFlag,item,commitFlag,sha,exact,json]=process.argv.slice(2);
-if (itemFlag!=='--item'||!item||commitFlag!=='--commit'||sha!==git('rev-parse','HEAD')||exact!=='--exact'||json!=='--json') process.exit(3);
-const result={schemaVersion:1,status:'passed',mode:'focused',checks:[{id:'fixture'}],commit:sha,testedCommit:sha,base:git('rev-parse','origin/dev'),tree:git('rev-parse','HEAD^{tree}')};
-writeFileSync(process.env.FIXTURE_REPO+'/check.json',JSON.stringify(result));
-console.log(JSON.stringify(result));`;
-
-function prepare(root: string) {
+function prepare(root: string, repo: string) {
 	const cwd = join(root, 'author'),
 		publisher = join(root, 'publisher'),
 		bare = join(root, 'origin.git');
@@ -70,12 +62,7 @@ function prepare(root: string) {
 		git(dir, 'config', 'user.email', 'fixture@example.invalid');
 		git(dir, 'remote', 'add', 'origin', bare);
 	}
-	mkdirSync(join(cwd, 'scripts'));
-	writeFileSync(
-		join(cwd, 'package.json'),
-		JSON.stringify({ scripts: { check: 'bun scripts/shared-checks.ts' } })
-	);
-	writeFileSync(join(cwd, 'scripts', 'shared-checks.ts'), checkFixture);
+	writeLandingCheckFixture(cwd, bin, repo);
 	git(cwd, 'add', '.');
 	git(cwd, 'commit', '-qm', 'initial');
 	git(cwd, 'push', '-u', 'origin', 'dev');
@@ -93,17 +80,21 @@ function prepare(root: string) {
 	git(publisher, 'commit', '-qm', 'sibling');
 	git(publisher, 'push', '-u', 'origin', 'dev');
 	const base = git(publisher, 'rev-parse', 'HEAD');
+	if (repo === 'dafuga/fluora') {
+		git(cwd, 'remote', 'set-url', 'origin', 'https://github.com/' + repo);
+		git(cwd, 'config', 'url.' + bare + '.insteadOf', 'https://github.com/' + repo);
+	}
 	// Only origin discovery and GitHub PR transport are substituted. All Git writes stay in the fixture.
 	writeFileSync(
 		join(bin, 'git'),
-		'#!/bin/sh\nif test "$1" = remote && test "$2" = get-url; then echo https://github.com/fixture/project; else exec /usr/bin/git "$@"; fi\n',
+		'#!/bin/sh\nif test "$1" = remote && test "$2" = get-url; then echo "https://github.com/$FIXTURE_SLUG"; else exec /usr/bin/git "$@"; fi\n',
 		{ mode: 0o700 }
 	);
 	writeFileSync(join(bin, 'gh'), githubFixture, { mode: 0o700 });
-	return { cwd, bin, initial, main, base, git };
+	return { cwd, bin, initial, main, base, git, repo };
 }
 
-export async function proveTrackerLandingCli() {
+export async function proveTrackerLandingCli(repo: string) {
 	await withTempDir('hnt-landing-', async (temporary) => {
 		const root = realpathSync(temporary);
 		trackerFixtureFiles(root);
@@ -113,7 +104,7 @@ export async function proveTrackerLandingCli() {
 			role: 'hub',
 			syncPort: sync
 		});
-		const checkout = prepare(root);
+		const checkout = prepare(root, repo);
 		const spoke = writeTrackerFixture(root, {
 			...fixtureConfig(root, 'synthetic-spoke', spokeApi),
 			role: 'spoke',
@@ -147,6 +138,7 @@ export async function proveTrackerLandingCli() {
 				'PR must target the repository default branch dev'
 			);
 			expect(existsSync(join(root, 'check.json'))).toBe(false);
+			if (repo === 'dafuga/fluora') assertFailedFluoraCheck(root, land);
 			const output = land();
 			expect(output.stderr).toBe('');
 			expect(output.status).toBe(0);
@@ -156,6 +148,12 @@ export async function proveTrackerLandingCli() {
 			await server.stop();
 		}
 	});
+}
+
+function assertFailedFluoraCheck(root: string, land: () => { stderr: string }) {
+	expect(land().stderr).toContain('fluora:smoke failed');
+	expect(existsSync(join(root, 'merged'))).toBe(false);
+	writeFileSync(join(root, 'pass-fluora'), '');
 }
 
 function assertLandingResult(root: string, checkout: ReturnType<typeof prepare>, stdout: string) {
@@ -195,6 +193,7 @@ function runLanding(
 			PATH: checkout.bin + ':' + env.PATH,
 			FIXTURE_REPO: root,
 			FIXTURE_BASE: base,
+			FIXTURE_SLUG: checkout.repo,
 			FIXTURE_DRAFT: String(isDraft)
 		},
 		encoding: 'utf8',

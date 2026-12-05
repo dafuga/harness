@@ -1,4 +1,5 @@
 // @harness-uid u_r7qgepnoax
+import { fluoraLandingRepository } from '../../../../scripts/shared-checks/fluoraCheckPlan';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -34,7 +35,7 @@ export function trackerLandingGit(cwd: string, signal: AbortSignal) {
 			return { branch, repo: fetch, sha: oid.parse(await git('rev-parse', 'HEAD')) };
 		},
 		...landingGitRefs(git),
-		...landingCommands(command)
+		...landingCommands(command, cwd, signal)
 	};
 }
 
@@ -103,7 +104,9 @@ function repositoryName(remote: string) {
 }
 
 function landingCommands(
-	command: (bin: string, args: string[], timeout?: number) => Promise<string>
+	command: (bin: string, args: string[], timeout?: number) => Promise<string>,
+	cwd: string,
+	signal: AbortSignal
 ) {
 	return {
 		async pull(repo: string, number: number) {
@@ -122,20 +125,12 @@ function landingCommands(
 			);
 		},
 		async check(id: string, head: string, base: string) {
-			await command('git', ['cat-file', '-e', head + ':scripts/shared-checks.ts']);
-			const pkg = JSON.parse(await command('git', ['show', head + ':package.json'])) as {
-				scripts?: { check?: string };
-			};
-			if (pkg.scripts?.check !== 'bun scripts/shared-checks.ts')
-				throw new ExpectedCliError(
-					'Shared focused check entry point from tzd4cw is required before landing'
-				);
+			const repo = repositoryName(await command('git', ['remote', 'get-url', 'origin']));
 			const expectedTree = await command('git', ['rev-parse', head + '^{tree}']);
-			const output = await command(
-				'bun',
-				['run', 'check', '--item', id, '--commit', head, '--exact', '--json'],
-				3600000
-			);
+			const output =
+				repo === fluoraLandingRepository
+					? await checkFluora(cwd, id, head, signal)
+					: await checkFromRepository(command, id, head);
 			verifyReceipt(output, head, base, expectedTree);
 		},
 		merge(repo: string, pr: number, head: string) {
@@ -151,6 +146,37 @@ function landingCommands(
 			]);
 		}
 	};
+}
+
+async function checkFluora(cwd: string, item: string, head: string, signal: AbortSignal) {
+	const { runFluoraLandingCheck } =
+		await import('../../../../scripts/shared-checks/checkSubmission');
+	return runFluoraLandingCheck(
+		cwd,
+		item,
+		head,
+		AbortSignal.any([signal, AbortSignal.timeout(3600000)])
+	);
+}
+
+async function checkFromRepository(
+	command: (bin: string, args: string[], timeout?: number) => Promise<string>,
+	id: string,
+	head: string
+) {
+	await command('git', ['cat-file', '-e', head + ':scripts/shared-checks.ts']);
+	const pkg = JSON.parse(await command('git', ['show', head + ':package.json'])) as {
+		scripts?: { check?: string };
+	};
+	if (pkg.scripts?.check !== 'bun scripts/shared-checks.ts')
+		throw new ExpectedCliError(
+			'Shared focused check entry point from tzd4cw is required before landing'
+		);
+	return command(
+		'bun',
+		['run', 'check', '--item', id, '--commit', head, '--exact', '--json'],
+		3600000
+	);
 }
 
 function landingRunner(cwd: string, signal: AbortSignal) {
