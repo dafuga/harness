@@ -1,0 +1,71 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-adapter.agents-providers-health-probe",
+	"title": "adapter.agents-providers-health-probe examples",
+	"kind": "headless",
+	"units": ["adapter.agents-providers-health-probe"],
+	"builds": [],
+	"states": [
+		{
+			"id": "probes-named-https-target",
+			"title": "Probes a named HTTPS target and reports its status",
+			"coverage": "required"
+		},
+		{
+			"id": "failed-fetch-is-unreachable",
+			"title": "Reports unreachable when the fetch fails",
+			"coverage": "required"
+		},
+		{
+			"id": "http-or-unknown-target-refused",
+			"title": "Refuses plain HTTP targets and unknown names",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/adapter.agents-providers-health-probe.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"probes-named-https-target",
+				"failed-fetch-is-unreachable",
+				"http-or-unknown-target-refused"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"probes-named-https-target",
+				"failed-fetch-is-unreachable",
+				"http-or-unknown-target-refused"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"probes-named-https-target",
+				"failed-fetch-is-unreachable",
+				"http-or-unknown-target-refused"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
