@@ -15,8 +15,8 @@
 		"symbols": [
 			"claudeTrustDialog",
 			"confirmOwnedWorktreeTrust",
-			"TrackerClaudeTrustPane",
-			"confirmGeminiWorktreeTrust"
+			"confirmGeminiWorktreeTrust",
+			"TrackerClaudeTrustPane"
 		]
 	},
 	"contract": {
@@ -64,17 +64,11 @@
 			},
 			{
 				"name": "confirmGeminiWorktreeTrust",
-				"type": "Promise<void>"
+				"type": "unknown"
 			}
 		],
-		"errors": [
-			{
-				"name": "Error",
-				"description": "The start was cancelled, or tmux or the private trust receipt could not be accessed.",
-				"type": "Error"
-			}
-		],
-		"errorStatus": "declared",
+		"errors": [],
+		"errorStatus": "unknown",
 		"operations": [
 			{
 				"name": "claudeTrustDialog",
@@ -139,17 +133,11 @@
 				"outputs": [
 					{
 						"name": "confirmGeminiWorktreeTrust",
-						"type": "Promise<void>"
+						"type": "unknown"
 					}
 				],
-				"errors": [
-					{
-						"name": "Error",
-						"description": "The start was cancelled, or tmux or the private trust receipt could not be accessed.",
-						"type": "Error"
-					}
-				],
-				"errorStatus": "declared"
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []

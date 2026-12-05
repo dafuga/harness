@@ -3,13 +3,13 @@ import type {
 	HomeChatInput,
 	HomeChatReceipt,
 	OwnerHomeSnapshot
-} from '../../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
-import { homeShowsDecision } from '../../../../../reports/src/lib/projects-sessions/hub-home/homeDirectAgents';
-import { coalesced } from '../../../../../reports/src/lib/projects-sessions/realtime/coalesced';
+} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import { homeShowsDecision } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
+import { coalesced } from '$reports/lib/projects-sessions/realtime/coalesced';
 import {
 	homeSnapshotCache,
 	homeSnapshotFreshness
-} from '../../../../../reports/src/utils/projects-sessions/homeSnapshotCache';
+} from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { NativeHomeReader } from './nativeHome.svelte.types';
 
 /** The renderer's Home reading in the Electron profile of the current Hub account. */

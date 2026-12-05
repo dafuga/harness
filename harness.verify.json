@@ -242,6 +242,162 @@
 			"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}"
 		},
 		{
+			"path": "packages/reports/tests/e2e/explorer-shell-component-catalog.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/explorer-shell-outgoing-drafts.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/explorer-shell-verification-chip.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-design-0.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-design-1.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-design-2.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-design.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-evidence.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-projects.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-remote.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-responsive.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-workspace-0.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-workspace-1.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-desktop-style-workspace.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-hub-style-hub.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-component-shared-primitives-contract-table-info.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-component-shared-primitives-contract-table-mobile.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-analytics.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-app-tokens.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-audio-comparison.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-audio.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-base-2.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-base-3.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-base.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-entity-evidence.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-entity-history.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-entity-index.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-entity-states.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-entity-summary.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-entity.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-explorer-controls.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-explorer-navbar.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-explorer-styles.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-explorer.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-gallery-2.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-gallery.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-harness.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-platforms.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
+			"path": "packages/reports/tests/e2e/units/explorer-shell-unit-reports-style-provider-picker.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
 			"path": "packages/reports/test/entity-preview-actions.spec.ts",
 			"profile": "entity-preview-playwright"
 		},
@@ -255,6 +411,10 @@
 		},
 		{
 			"path": "packages/reports/test/entity-preview-captures.spec.ts",
+			"profile": "entity-preview-playwright"
+		},
+		{
+			"path": "packages/reports/test/entity-preview-contract.spec.ts",
 			"profile": "entity-preview-playwright"
 		},
 		{
@@ -379,6 +539,9 @@
 		"desktop-ci-playwright": {
 			"command": "CI=1 bun x playwright test {target}",
 			"timeoutMs": 180000
+		},
+		"reports-shell-playwright": {
+			"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}"
 		},
 		"entity-preview-playwright": {
 			"command": "ENTITY_PREVIEW_HOME=output/entity-preview bun x playwright test --config test/entityPreviewPlaywright.ts {target}"

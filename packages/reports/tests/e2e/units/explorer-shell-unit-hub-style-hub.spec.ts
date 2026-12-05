@@ -4,11 +4,9 @@ import { catalogViewports } from '../support/component-previews/catalogUnits';
 import * as preview from '../support/component-previews/previewPage';
 
 /**
- * The hub stylesheet is applied to every hub.* preview. Its only rendered state here is the
- * signed-in project list of the root page: the other rules (error card, copy row, members table)
- * need data this unit does not own, so no further state is captured for it.
+ * The signed-in Shared Projects route renders the HubFrame content column from hub.css.
  */
-const unit = 'hub.page.root';
+const unit = 'hub.page.projects';
 const states = [{ id: 'default', variant: '' }] as const;
 
 let home = '';
@@ -28,7 +26,7 @@ for (const viewport of catalogViewports) {
 			const main = page.locator('.hub-main');
 			await expect(main).toHaveCSS('display', 'grid');
 			await expect(main).toHaveCSS('max-width', '860px');
-			await expect(page.getByRole('region', { name: 'Owned by you', exact: true })).toBeVisible();
+			await expect(page.getByRole('region', { name: 'Your projects', exact: true })).toBeVisible();
 			await captureShell(page, home, { state: state.id, viewport: viewport.id });
 		});
 	}

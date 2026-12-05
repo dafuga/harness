@@ -25,6 +25,11 @@
 				"name": "spokeReport.report",
 				"type": "ReturnType<typeof machineReport>",
 				"required": true
+			},
+			{
+				"name": "spokeReport.signal",
+				"type": "AbortSignal",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -47,6 +52,11 @@
 					{
 						"name": "spokeReport.report",
 						"type": "ReturnType<typeof machineReport>",
+						"required": true
+					},
+					{
+						"name": "spokeReport.signal",
+						"type": "AbortSignal",
 						"required": true
 					}
 				],

@@ -6,6 +6,14 @@ import { TrackerSupervisorService } from '../../src/services/projects-sessions/T
 import { watchLaunchRequests } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests';
 import { trackerNodeApi } from '../../src/services/projects-sessions/tracker-node-service/trackerNodeListeners';
 
+function seedTask(
+	runtime: TrackerNativeRuntimeService,
+	itemId: string,
+	fields: Record<string, unknown>
+) {
+	runtime.store.appendLocal({ itemId, fields: { kind: 'task', status: 'open', ...fields } });
+}
+
 export async function verifyLaunchWatchdogBoundary(
 	runtime: TrackerNativeRuntimeService,
 	signal: AbortSignal,
@@ -13,16 +21,11 @@ export async function verifyLaunchWatchdogBoundary(
 ) {
 	const requestId = 'waiting123';
 	const minute = 60_000;
-	runtime.store.appendLocal({
-		itemId: requestId,
-		fields: {
-			title: 'Remote launch without a run',
-			kind: 'task',
-			status: 'open',
-			launch_target: 'harbor-mbp-2',
-			auto: 'fixture-request',
-			'note+': 'auto-launch requested on harbor-mbp-2'
-		}
+	seedTask(runtime, requestId, {
+		title: 'Remote launch without a run',
+		launch_target: 'harbor-mbp-2',
+		auto: 'fixture-request',
+		'note+': 'auto-launch requested on harbor-mbp-2'
 	});
 	advance(minute - 1);
 	await runtime.watchdog!.tick(signal);
@@ -109,20 +112,15 @@ function seedUnlaunchableItems(runtime: TrackerNativeRuntimeService, database: D
 		['recurring1', { every: 'daily' }],
 		['plan123456', { kind: 'plan' }]
 	] as [string, Record<string, string>][]) {
-		runtime.store.appendLocal({
-			itemId: id,
-			fields: {
-				title: id,
-				kind: 'task',
-				status: 'open',
-				project: 'Harness',
-				auto: id,
-				computer,
-				launch_target: computer,
-				launch_source: 'manual',
-				'note+': 'auto-launch requested on ' + computer,
-				...overrides
-			}
+		seedTask(runtime, id, {
+			title: id,
+			project: 'Harness',
+			auto: id,
+			computer,
+			launch_target: computer,
+			launch_source: 'manual',
+			'note+': 'auto-launch requested on ' + computer,
+			...overrides
 		});
 	}
 	database
@@ -198,16 +196,11 @@ export async function verifyIdleCapacityQueue(
 function verifyUrgentQueueAlert(runtime: TrackerNativeRuntimeService) {
 	const id = 'urgent0001';
 	const now = runtime.now();
-	runtime.store.appendLocal({
-		itemId: id,
-		fields: {
-			title: 'Urgent tester intake',
-			kind: 'task',
-			status: 'open',
-			priority: 'urgent',
-			adapter_due_owner: runtime.store.node,
-			due: new Date(now).toISOString()
-		}
+	seedTask(runtime, id, {
+		title: 'Urgent tester intake',
+		priority: 'urgent',
+		adapter_due_owner: runtime.store.node,
+		due: new Date(now).toISOString()
 	});
 	const alerts = () => runtime.watchdog!.alerts().filter(({ item_id }) => item_id === id);
 	watchLaunchRequests(runtime.store, now + 15 * 60_000);

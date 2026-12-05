@@ -1,0 +1,2145 @@
+{
+	"result": {
+		"mode": "plan",
+		"dataModules": [
+			{
+				"id": "reports.function.projects-sessions-hub-home-hub-list-detail-helpers",
+				"name": "List detail helpers",
+				"description": "Works out the page state: item split, completion delay, undo toast, ordering and agent controls.",
+				"usedBy": [
+					"List detail page",
+					"List detail sidebar",
+					"HubListDetailPage",
+					"HubListDetailSidebar"
+				],
+				"status": "reuse"
+			},
+			{
+				"id": "reports.module.projects-sessions-hub-home-hub-lists",
+				"name": "Lists model",
+				"description": "Projects list state into progress counts, Home tracking, due reminders and agent selection for the page.",
+				"usedBy": [
+					"List detail page",
+					"List detail sidebar",
+					"List item row",
+					"List detail helpers",
+					"Item row helpers",
+					"HubListDetailPage",
+					"HubListDetailSidebar",
+					"HubListItemRow",
+					"Hub lists client",
+					"Item reducer",
+					"HubListsSection",
+					"Lists model",
+					"Lists actions",
+					"Lists client types",
+					"Mock lists store",
+					"R2 lists store",
+					"Lists store interface",
+					"listsApiSchema",
+					"Lists reducer",
+					"Lists mock fixtures"
+				],
+				"status": "reuse"
+			},
+			{
+				"id": "reports.function.projects-sessions-hub-home-hub-list-item-row",
+				"name": "Item row helpers",
+				"description": "Works out attribution text and turns keyboard, edit and swipe input into row actions.",
+				"usedBy": ["List item row", "HubListItemRow"],
+				"status": "reuse"
+			},
+			{
+				"id": "reports.module.projects-sessions-hub-home-hub-calendar-model",
+				"name": "Calendar model",
+				"description": "Calendar logic. Nothing on this screen uses it.",
+				"usedBy": ["List detail helpers", "Lists model", "hubListDetailHelpers", "hubLists"],
+				"status": "reuse"
+			},
+			{
+				"id": "reports.module.projects-sessions-hub-home-hub-calendar-model-types",
+				"name": "Calendar model types",
+				"description": "Type file for calendar data. Nothing on this screen uses it.",
+				"usedBy": ["Lists model", "Calendar model", "hubCalendarModel", "hubLists"],
+				"status": "reuse"
+			},
+			{
+				"id": "reports.module.projects-sessions-hub-home-hub-scope-types",
+				"name": "Scope types",
+				"description": "Type file for the hub scope. Nothing on this screen uses it.",
+				"usedBy": ["Lists model", "hubLists"],
+				"status": "reuse"
+			},
+			{
+				"id": "hub.endpoint.api-hub-lists",
+				"name": "Lists HTTP route",
+				"description": "Live path: reads and changes the signed-in owner's list snapshot that this page shows.",
+				"usedBy": ["Lists model"],
+				"status": "reuse"
+			},
+			{
+				"id": "hub.function.projects-sessions-hub-lists-client-types",
+				"name": "Lists client types",
+				"description": "Type definitions for the client inputs, response state and updates behind this page's data.",
+				"usedBy": ["Hub lists client"],
+				"status": "reuse"
+			},
+			{
+				"id": "hub.function.projects-sessions-hub-lists-client",
+				"name": "Hub lists client",
+				"description": "Live path: keeps the open list in sync with the REST snapshot, with revision checks and offline cache.",
+				"usedBy": ["HubHome"],
+				"status": "reuse"
+			},
+			{
+				"id": "hub.module.projects-sessions-hub-lists-mock-store",
+				"name": "Mock lists store",
+				"description": "Mock path: serves in-memory owner-specific list snapshots and mutations for this page.",
+				"usedBy": ["listsApiHandlers"],
+				"status": "reuse"
+			},
+			{
+				"id": "hub.module.projects-sessions-hub-lists-r2-store",
+				"name": "R2 lists store",
+				"description": "Live path: saves each owner's private list snapshot and checks revisions on item changes.",
+				"usedBy": ["listsApiHandlers"],
+				"status": "reuse"
+			},
+			{
+				"id": "hub.module.projects-sessions-hub-lists-store-error",
+				"name": "Lists store error translation",
+				"description": "Turns permission and lookup errors from item edits into HTTP error kinds.",
+				"usedBy": [
+					"listsApiHandlers",
+					"Mock lists store",
+					"R2 lists store",
+					"Lists store interface"
+				],
+				"status": "reuse"
+			},
+			{
+				"id": "hub.module.projects-sessions-hub-lists-store-types",
+				"name": "Lists store interface",
+				"description": "Defines the owner-scoped store contract, config and error kinds shared by mock and live stores.",
+				"usedBy": [
+					"listsApiHandlers",
+					"Mock lists store",
+					"R2 lists store",
+					"Lists store error translation",
+					"listsApiHandlers.types"
+				],
+				"status": "reuse"
+			},
+			{
+				"id": "hub.module.projects-sessions-lists-mock-fixtures",
+				"name": "Lists mock fixtures",
+				"description": "Mock path: builds the fixed snapshot with the items, Family and Chores agents and due dates.",
+				"usedBy": ["Mock lists store"],
+				"status": "reuse"
+			},
+			{
+				"id": "reports.module.projects-sessions-hub-home-hub-list-permission-error",
+				"name": "List permission error",
+				"description": "Carries the permission, lookup or invalid-input code for rejected item changes.",
+				"usedBy": ["Lists store error translation", "Item reducer"],
+				"status": "reuse"
+			},
+			{
+				"id": "reports.module.projects-sessions-hub-home-hub-lists-actions",
+				"name": "Lists actions",
+				"description": "Turns add, tick, reorder and delete into store mutation requests.",
+				"usedBy": ["Hub lists client"],
+				"status": "reuse"
+			},
+			{
+				"id": "reports.module.projects-sessions-hub-home-hub-lists-item-reducer",
+				"name": "Item reducer",
+				"description": "Applies item edits, completion, ordering and receipts to a copy of the snapshot.",
+				"usedBy": ["Lists reducer"],
+				"status": "reuse"
+			},
+			{
+				"id": "reports.module.projects-sessions-hub-home-hub-lists-reducer",
+				"name": "Lists reducer",
+				"description": "Applies owner or agent actions to the snapshot under permission rules, in both mock and live stores.",
+				"usedBy": ["Mock lists store", "R2 lists store"],
+				"status": "reuse"
+			}
+		],
+		"kind": "page",
+		"name": "HubListDetailPage",
+		"target": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+		"responsibility": "Render one list with item editing, ordering, completion, tracking, and reversible deletion.",
+		"buildRevision": "b11b3c18a56bb2d91e30e153ccbf8f4a3ba23f50",
+		"sourceRevision": "fdd1a10f7a9a24fbb43ba8b2e2e7aac09e134a03",
+		"imageBase": "/tmp/bwstjg-generator-accept/output/build-plans/hub-list-detail-page/run-Rlx99J",
+		"imageFolder": "output/build-plans/hub-list-detail-page/run-Rlx99J",
+		"artboard": "designs/lists/ListDesktop.html",
+		"approvedInput": false,
+		"estimatedUsd": [5, 5],
+		"costUsd": 0.05635,
+		"modules": [
+			{
+				"title": "List detail page",
+				"kind": "component",
+				"source": "packages/reports/src/components/projects-sessions/hub-home/HubListDetailPage.svelte",
+				"parent": "packages/reports/src/components/projects-sessions/hub-home",
+				"status": "existing",
+				"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+				"contract": "specification/units/reports.component.projects-sessions-hub-home-hub-list-detail-page.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-lists-section",
+						"title": "HubListsSection",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"image": "0-list-detail-page.png",
+				"visible": true,
+				"change": "Lay out the list summary, actions, items card and sidebar; own add, complete, reorder and delete state."
+			},
+			{
+				"title": "Add item row",
+				"kind": "component",
+				"status": "new",
+				"id": "component.add-item-row",
+				"contract": "specification/units/component.add-item-row.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "page-specific",
+				"plannedParent": "packages/reports/src/components/projects-sessions/hub-home/hub-list-detail-page",
+				"callers": [
+					{
+						"id": "component.items-card",
+						"title": "Items card",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["component.items-card"],
+				"image": "5-add-item-row.png",
+				"visible": true,
+				"change": "Take new item text and add it on Add."
+			},
+			{
+				"title": "Agent chip",
+				"kind": "component",
+				"status": "new",
+				"id": "component.agent-chip",
+				"contract": "specification/units/component.agent-chip.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives",
+				"callers": [
+					{
+						"id": "component.agents-card",
+						"title": "Agents card",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["component.agents-card"],
+				"image": "21-agent-chip.png",
+				"visible": true,
+				"change": "Show an agent avatar and name with a remove control."
+			},
+			{
+				"title": "Agents card",
+				"kind": "component",
+				"status": "new",
+				"id": "component.agents-card",
+				"contract": "specification/units/component.agents-card.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "page-specific",
+				"plannedParent": "packages/reports/src/components/projects-sessions/hub-home/hub-list-detail-page",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+						"title": "List detail sidebar",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["reports.component.projects-sessions-hub-home-hub-list-detail-sidebar"],
+				"image": "20-agents-card.png",
+				"visible": true,
+				"change": "Show allowed agents as removable chips, an add agent chip and a note."
+			},
+			{
+				"title": "Done subheader",
+				"kind": "component",
+				"status": "new",
+				"id": "component.done-subheader",
+				"contract": "specification/units/component.done-subheader.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "page-specific",
+				"plannedParent": "packages/reports/src/components/projects-sessions/hub-home/hub-list-detail-page",
+				"callers": [
+					{
+						"id": "component.items-card",
+						"title": "Items card",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["component.items-card"],
+				"image": "11-done-subheader.png",
+				"visible": true,
+				"change": "Show the done count and the Clear done link."
+			},
+			{
+				"title": "Icon delete button",
+				"kind": "component",
+				"status": "new",
+				"id": "component.icon-delete-button",
+				"contract": "specification/units/component.icon-delete-button.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+						"title": "List item row",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["reports.component.projects-sessions-hub-home-hub-list-item-row"],
+				"image": "10-icon-delete-button.png",
+				"visible": true,
+				"change": "Icon-only button that deletes the hovered item."
+			},
+			{
+				"title": "Item check box",
+				"kind": "component",
+				"status": "new",
+				"id": "component.item-check-box",
+				"contract": "specification/units/component.item-check-box.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+						"title": "List item row",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["reports.component.projects-sessions-hub-home-hub-list-item-row"],
+				"image": "8-item-check-box.png",
+				"visible": true,
+				"change": "Toggle an item's done state with a check mark."
+			},
+			{
+				"title": "Items card",
+				"kind": "component",
+				"status": "new",
+				"id": "component.items-card",
+				"contract": "specification/units/component.items-card.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "page-specific",
+				"plannedParent": "packages/reports/src/components/projects-sessions/hub-home/hub-list-detail-page",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+						"title": "List detail page",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["reports.component.projects-sessions-hub-home-hub-list-detail-page"],
+				"image": "3-items-card.png",
+				"visible": true,
+				"change": "Group the open items, the add row, the done items, clear done and show more."
+			},
+			{
+				"title": "List summary actions",
+				"kind": "component",
+				"status": "new",
+				"id": "component.list-summary-actions",
+				"contract": "specification/units/component.list-summary-actions.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "page-specific",
+				"plannedParent": "packages/reports/src/components/projects-sessions/hub-home/hub-list-detail-page",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+						"title": "List detail page",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["reports.component.projects-sessions-hub-home-hub-list-detail-page"],
+				"image": "1-list-summary-actions.png",
+				"visible": true,
+				"change": "Show the scope, item count and items left, with edit and delete list actions."
+			},
+			{
+				"title": "Progress card",
+				"kind": "component",
+				"status": "new",
+				"id": "component.progress-card",
+				"contract": "specification/units/component.progress-card.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "page-specific",
+				"plannedParent": "packages/reports/src/components/projects-sessions/hub-home/hub-list-detail-page",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+						"title": "List detail sidebar",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["reports.component.projects-sessions-hub-home-hub-list-detail-sidebar"],
+				"image": "15-progress-card.png",
+				"visible": true,
+				"change": "Show the done count, progress bar and last change."
+			},
+			{
+				"title": "Progress meter",
+				"kind": "component",
+				"status": "new",
+				"id": "component.progress-meter",
+				"contract": "specification/units/component.progress-meter.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives",
+				"callers": [
+					{
+						"id": "component.progress-card",
+						"title": "Progress card",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["component.progress-card"],
+				"image": "16-progress-meter.png",
+				"visible": true,
+				"change": "Draw a bar filled to the share of items done."
+			},
+			{
+				"title": "Text link",
+				"kind": "component",
+				"status": "new",
+				"id": "component.text-link",
+				"contract": "specification/units/component.text-link.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives",
+				"callers": [
+					{
+						"id": "component.done-subheader",
+						"title": "Done subheader",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.activity-list",
+						"title": "Show more link",
+						"kind": "component"
+					},
+					{
+						"id": "component.tracking-card",
+						"title": "Tracking card",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [
+					"component.done-subheader",
+					"reports.component.activity-list",
+					"component.tracking-card"
+				],
+				"image": "12-text-link.png",
+				"visible": true,
+				"change": "Inline text link action for clear done, show more and change the date."
+			},
+			{
+				"title": "Toggle switch",
+				"kind": "component",
+				"status": "new",
+				"id": "component.toggle-switch",
+				"contract": "specification/units/component.toggle-switch.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives",
+				"callers": [
+					{
+						"id": "component.tracking-card",
+						"title": "Tracking card",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["component.tracking-card"],
+				"image": "19-toggle-switch.png",
+				"visible": true,
+				"change": "Switch for showing the list on Home."
+			},
+			{
+				"title": "Tracking card",
+				"kind": "component",
+				"status": "new",
+				"id": "component.tracking-card",
+				"contract": "specification/units/component.tracking-card.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "page-specific",
+				"plannedParent": "packages/reports/src/components/projects-sessions/hub-home/hub-list-detail-page",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+						"title": "List detail sidebar",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["reports.component.projects-sessions-hub-home-hub-list-detail-sidebar"],
+				"image": "17-tracking-card.png",
+				"visible": true,
+				"change": "Show Home toggle, due date and reminder, and link to change the date."
+			},
+			{
+				"title": "Show more link",
+				"kind": "component",
+				"source": "packages/reports/src/components/projects-sessions/ActivityList.svelte",
+				"parent": "packages/reports/src/components/projects-sessions",
+				"status": "existing",
+				"id": "reports.component.activity-list",
+				"contract": "specification/units/reports.component.activity-list.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives",
+				"callers": [
+					{
+						"id": "desktop.component.agents-providers-chat-agents",
+						"title": "Agents panel",
+						"kind": "component"
+					},
+					{
+						"id": "component.items-card",
+						"title": "Items card",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["component.items-card"],
+				"image": "13-show-more-link.png",
+				"visible": true,
+				"change": "Show the first items, with a link that reveals the rest."
+			},
+			{
+				"title": "Section heading",
+				"kind": "component",
+				"source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
+				"parent": "packages/reports/src/components/explorer-ui/explorer-kit",
+				"status": "existing",
+				"id": "reports.component.explorer-ui-explorer-kit-card",
+				"contract": "specification/units/reports.component.explorer-ui-explorer-kit-card.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives",
+				"callers": [
+					{
+						"id": "component.items-card",
+						"title": "Items card",
+						"kind": "component"
+					},
+					{
+						"id": "component.progress-card",
+						"title": "Progress card",
+						"kind": "component"
+					},
+					{
+						"id": "component.tracking-card",
+						"title": "Tracking card",
+						"kind": "component"
+					},
+					{
+						"id": "component.agents-card",
+						"title": "Agents card",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [
+					"component.items-card",
+					"component.progress-card",
+					"component.tracking-card",
+					"component.agents-card"
+				],
+				"image": "4-section-heading.png",
+				"visible": true,
+				"change": "Draws supplied content in an article, labelled section or list item with the shared card or module treatment."
+			},
+			{
+				"title": "Explorer empty state",
+				"kind": "component",
+				"source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
+				"parent": "packages/reports/src/components/explorer-ui/explorer-kit",
+				"status": "existing",
+				"id": "reports.component.explorer-ui-explorer-kit-empty-state",
+				"contract": "specification/units/reports.component.explorer-ui-explorer-kit-empty-state.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/explorer-ui/explorer-kit",
+				"callers": [
+					{
+						"id": "reports.component.activity-list",
+						"title": "Activity list",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Says that a list or screen has nothing to show at this revision, and why."
+			},
+			{
+				"title": "Status chip",
+				"kind": "component",
+				"source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+				"parent": "packages/reports/src/components/explorer-ui/explorer-kit",
+				"status": "existing",
+				"id": "reports.component.explorer-ui-explorer-kit-pill",
+				"contract": "specification/units/reports.component.explorer-ui-explorer-kit-pill.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+						"title": "List item row",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["reports.component.projects-sessions-hub-home-hub-list-item-row"],
+				"image": "9-status-chip.png",
+				"visible": true,
+				"change": "Shows a short inline label, such as a state or a count, in the explorer pill style."
+			},
+			{
+				"title": "List detail sidebar",
+				"kind": "component",
+				"source": "packages/reports/src/components/projects-sessions/hub-home/HubListDetailSidebar.svelte",
+				"parent": "packages/reports/src/components/projects-sessions/hub-home",
+				"status": "existing",
+				"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+				"contract": "specification/units/reports.component.projects-sessions-hub-home-hub-list-detail-sidebar.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "page-specific",
+				"plannedParent": "packages/reports/src/components/projects-sessions/hub-home/hub-list-detail-page",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+						"title": "HubListDetailPage",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["reports.component.projects-sessions-hub-home-hub-list-detail-page"],
+				"image": "14-list-detail-sidebar.png",
+				"visible": true,
+				"change": "Stack the progress, tracking and agents cards."
+			},
+			{
+				"title": "List item row",
+				"kind": "component",
+				"source": "packages/reports/src/components/projects-sessions/hub-home/HubListItemRow.svelte",
+				"parent": "packages/reports/src/components/projects-sessions/hub-home",
+				"status": "existing",
+				"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+				"contract": "specification/units/reports.component.projects-sessions-hub-home-hub-list-item-row.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+						"title": "HubListDetailPage",
+						"kind": "component"
+					},
+					{
+						"id": "component.items-card",
+						"title": "Items card",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["component.items-card"],
+				"image": "7-list-item-row.png",
+				"visible": true,
+				"change": "Render one list item with status, attribution, editing, reordering, and delete or undo controls."
+			},
+			{
+				"title": "HtmlA",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlA.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-a",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-a.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+						"title": "HubListItemRow",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native a element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlArticle",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlArticle.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-article",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-article.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.explorer-ui-explorer-kit-card",
+						"title": "Explorer card",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native article element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlAside",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlAside.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-aside",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-aside.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+						"title": "HubListDetailSidebar",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native aside element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "Action button",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlButton.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-button",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-button.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives",
+				"callers": [
+					{
+						"id": "reports.component.activity-list",
+						"title": "Activity list",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+						"title": "HubListDetailPage",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+						"title": "HubListDetailSidebar",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+						"title": "HubListItemRow",
+						"kind": "component"
+					},
+					{
+						"id": "component.list-summary-actions",
+						"title": "List summary actions",
+						"kind": "component"
+					},
+					{
+						"id": "component.add-item-row",
+						"title": "Add item row",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["component.list-summary-actions", "component.add-item-row"],
+				"image": "2-action-button.png",
+				"visible": true,
+				"change": "Renders the native button element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlDd",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlDd.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-dd",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-dd.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.shared-primitives-detail-list",
+						"title": "DetailList",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native dd element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlDiv",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlDiv.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-div",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-div.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+						"title": "HubListDetailPage",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+						"title": "HubListDetailSidebar",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.shared-primitives-detail-list",
+						"title": "DetailList",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native div element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlDl",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlDl.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-dl",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-dl.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.shared-primitives-detail-list",
+						"title": "DetailList",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native dl element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlDt",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlDt.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-dt",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-dt.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.shared-primitives-detail-list",
+						"title": "DetailList",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native dt element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlElement",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlElement.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-element",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-element.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.activity-list",
+						"title": "Activity list",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.explorer-ui-explorer-kit-pill",
+						"title": "Explorer pill",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.explorer-ui-explorer-kit-empty-state",
+						"title": "Explorer empty state",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native element selected by its this property without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlH1",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlH1.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-h1",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-h1.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+						"title": "HubListDetailPage",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native h1 element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlH2",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlH2.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-h2",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-h2.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+						"title": "HubListDetailPage",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+						"title": "HubListDetailSidebar",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native h2 element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "Text input",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlInput.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-input",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-input.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+						"title": "HubListItemRow",
+						"kind": "component"
+					},
+					{
+						"id": "component.add-item-row",
+						"title": "Add item row",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["component.add-item-row"],
+				"image": "6-text-input.png",
+				"visible": true,
+				"change": "Renders the native input element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlLi",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlLi.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-li",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-li.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.activity-list",
+						"title": "Activity list",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.explorer-ui-explorer-kit-card",
+						"title": "Explorer card",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+						"title": "HubListDetailSidebar",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+						"title": "HubListItemRow",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native li element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlP",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlP.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-p",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-p.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+						"title": "HubListDetailPage",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+						"title": "HubListDetailSidebar",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.shared-primitives-detail-list",
+						"title": "DetailList",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native p element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlSection",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlSection.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-section",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-section.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.explorer-ui-explorer-kit-card",
+						"title": "Explorer card",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+						"title": "HubListDetailPage",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+						"title": "HubListDetailSidebar",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native section element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlSmall",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlSmall.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-small",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-small.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+						"title": "HubListDetailSidebar",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+						"title": "HubListItemRow",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native small element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlSpan",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlSpan.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-span",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-span.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+						"title": "HubListDetailPage",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+						"title": "HubListDetailSidebar",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+						"title": "HubListItemRow",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native span element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlTextarea",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlTextarea.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-textarea",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-textarea.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+						"title": "HubListDetailPage",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native textarea element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "HtmlUl",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/HtmlUl.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-html-ul",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-html-ul.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+						"title": "HubListDetailPage",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+						"title": "HubListDetailSidebar",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native ul element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "SvgPath",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/SvgPath.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-svg-path",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-svg-path.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+						"title": "HubListItemRow",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native path element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "SvgSvg",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/atoms/SvgSvg.svelte",
+				"parent": "packages/reports/src/components/shared-primitives/atoms",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-atoms-svg-svg",
+				"contract": "specification/units/reports.component.shared-primitives-atoms-svg-svg.json",
+				"builder": null,
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives/atoms",
+				"callers": [
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+						"title": "HubListItemRow",
+						"kind": "component"
+					}
+				],
+				"visualCallers": [],
+				"visible": false,
+				"change": "Renders the native svg element without extra wrapper DOM or feature behavior."
+			},
+			{
+				"title": "Setting row",
+				"kind": "component",
+				"source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
+				"parent": "packages/reports/src/components/shared-primitives",
+				"status": "existing",
+				"id": "reports.component.shared-primitives-detail-list",
+				"contract": "specification/units/reports.component.shared-primitives-detail-list.json",
+				"builder": "Haiku",
+				"tester": "shared contract tester",
+				"ownership": "shared",
+				"plannedParent": "packages/reports/src/components/shared-primitives",
+				"callers": [
+					{
+						"id": "desktop.component.contract-panel",
+						"title": "Contract panel",
+						"kind": "component"
+					},
+					{
+						"id": "desktop.component.deployment-details",
+						"title": "DeploymentDetails",
+						"kind": "component"
+					},
+					{
+						"id": "desktop.component.deployment-dialog",
+						"title": "DeploymentDialog",
+						"kind": "component"
+					},
+					{
+						"id": "desktop.component.measures-panel",
+						"title": "Measures panel",
+						"kind": "component"
+					},
+					{
+						"id": "desktop.component.runtime-artifact",
+						"title": "Runtime artifact",
+						"kind": "component"
+					},
+					{
+						"id": "desktop.component.runtime-behavior",
+						"title": "Runtime behavior",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.contract-example",
+						"title": "Contract example",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.entity-contract",
+						"title": "Typed contract",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.evidence-provenance",
+						"title": "Evidence provenance",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.explorer-ui-explorer-platform-details",
+						"title": "ExplorerPlatformDetails",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.explorer-ui-explorer-platforms",
+						"title": "ExplorerPlatforms",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.harness-entity-artifact",
+						"title": "Entity artifact",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.harness-entity-behavior",
+						"title": "Entity behavior",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.harness-entity-config",
+						"title": "Entity config",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.harness-entity-summary",
+						"title": "Measurement summary",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-home-computer-detail",
+						"title": "HubHomeComputerDetail",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-hub-home-hub-home-outgoing-draft-card",
+						"title": "HubHomeOutgoingDraftCard",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.projects-sessions-project-overview-project-overview",
+						"title": "ProjectOverview",
+						"kind": "component"
+					},
+					{
+						"id": "reports.component.recorded-value",
+						"title": "Recorded test value",
+						"kind": "component"
+					},
+					{
+						"id": "component.tracking-card",
+						"title": "Tracking card",
+						"kind": "component"
+					}
+				],
+				"visualCallers": ["component.tracking-card"],
+				"image": "18-setting-row.png",
+				"visible": true,
+				"change": "Show a title and hint with a toggle or value."
+			}
+		],
+		"generation": {
+			"model": "claude-sonnet-5-5",
+			"effort": "medium",
+			"costUsd": 0.05635,
+			"minutes": 0.27439023285,
+			"usage": {
+				"input_tokens": 14770,
+				"output_tokens": 2681,
+				"cache_creation_input_tokens": 0,
+				"cache_read_input_tokens": 0,
+				"cache_creation": {
+					"ephemeral_5m_input_tokens": 0,
+					"ephemeral_1h_input_tokens": 0
+				}
+			},
+			"artboard": "designs/lists/ListDesktop.html",
+			"artboardBlob": "bd3207a05cf340e38f492c41c2ba92e57d92cf08"
+		}
+	},
+	"proposal": {
+		"parts": [
+			{
+				"name": "List detail page",
+				"node": 0,
+				"existing": "45",
+				"role": "page",
+				"status": "adapt",
+				"change": "Lay out the list summary, actions, items card and sidebar; own add, complete, reorder and delete state.",
+				"uses": ["List summary actions", "Items card", "List detail sidebar"]
+			},
+			{
+				"name": "List summary actions",
+				"node": 1,
+				"existing": "",
+				"role": "section",
+				"status": "build",
+				"change": "Show the scope, item count and items left, with edit and delete list actions.",
+				"uses": ["Action button"]
+			},
+			{
+				"name": "Action button",
+				"node": 3,
+				"existing": "53",
+				"role": "shared",
+				"status": "reuse",
+				"change": "Render the plain, primary and danger action buttons for edit, delete and add.",
+				"uses": []
+			},
+			{
+				"name": "Items card",
+				"node": 6,
+				"existing": "",
+				"role": "section",
+				"status": "build",
+				"change": "Group the open items, the add row, the done items, clear done and show more.",
+				"uses": [
+					"Section heading",
+					"Add item row",
+					"List item row",
+					"Done subheader",
+					"Show more link"
+				]
+			},
+			{
+				"name": "Section heading",
+				"node": 7,
+				"existing": "30",
+				"role": "shared",
+				"status": "reuse",
+				"change": "Draw the card and its title with an optional count or link.",
+				"uses": []
+			},
+			{
+				"name": "Add item row",
+				"node": 10,
+				"existing": "",
+				"role": "section",
+				"status": "build",
+				"change": "Take new item text and add it on Add.",
+				"uses": ["Text input", "Action button"]
+			},
+			{
+				"name": "Text input",
+				"node": 11,
+				"existing": "55",
+				"role": "shared",
+				"status": "reuse",
+				"change": "Native input for the new item text.",
+				"uses": []
+			},
+			{
+				"name": "List item row",
+				"node": 14,
+				"existing": "48",
+				"role": "shared",
+				"status": "reuse",
+				"change": "Show an item with grip, check box, text, who added it and when, a New chip and a hover delete.",
+				"uses": ["Item check box", "Status chip", "Icon delete button"]
+			},
+			{
+				"name": "Item check box",
+				"node": 16,
+				"existing": "",
+				"role": "shared",
+				"status": "build",
+				"change": "Toggle an item's done state with a check mark.",
+				"uses": []
+			},
+			{
+				"name": "Status chip",
+				"node": 22,
+				"existing": "34",
+				"role": "shared",
+				"status": "reuse",
+				"change": "Show the New label on recent items.",
+				"uses": []
+			},
+			{
+				"name": "Icon delete button",
+				"node": 45,
+				"existing": "",
+				"role": "shared",
+				"status": "build",
+				"change": "Icon-only button that deletes the hovered item.",
+				"uses": []
+			},
+			{
+				"name": "Done subheader",
+				"node": 65,
+				"existing": "",
+				"role": "section",
+				"status": "build",
+				"change": "Show the done count and the Clear done link.",
+				"uses": ["Text link"]
+			},
+			{
+				"name": "Text link",
+				"node": 67,
+				"existing": "",
+				"role": "shared",
+				"status": "build",
+				"change": "Inline text link action for clear done, show more and change the date.",
+				"uses": []
+			},
+			{
+				"name": "Show more link",
+				"node": 79,
+				"existing": "25",
+				"role": "shared",
+				"status": "adapt",
+				"change": "Show the first items, with a link that reveals the rest.",
+				"uses": ["Text link"]
+			},
+			{
+				"name": "List detail sidebar",
+				"node": 81,
+				"existing": "46",
+				"role": "section",
+				"status": "adapt",
+				"change": "Stack the progress, tracking and agents cards.",
+				"uses": ["Progress card", "Tracking card", "Agents card"]
+			},
+			{
+				"name": "Progress card",
+				"node": 82,
+				"existing": "",
+				"role": "section",
+				"status": "build",
+				"change": "Show the done count, progress bar and last change.",
+				"uses": ["Section heading", "Progress meter"]
+			},
+			{
+				"name": "Progress meter",
+				"node": 88,
+				"existing": "",
+				"role": "shared",
+				"status": "build",
+				"change": "Draw a bar filled to the share of items done.",
+				"uses": []
+			},
+			{
+				"name": "Tracking card",
+				"node": 92,
+				"existing": "",
+				"role": "section",
+				"status": "build",
+				"change": "Show Home toggle, due date and reminder, and link to change the date.",
+				"uses": ["Section heading", "Text link", "Setting row", "Toggle switch"]
+			},
+			{
+				"name": "Setting row",
+				"node": 96,
+				"existing": "63",
+				"role": "shared",
+				"status": "adapt",
+				"change": "Show a title and hint with a toggle or value.",
+				"uses": []
+			},
+			{
+				"name": "Toggle switch",
+				"node": 100,
+				"existing": "",
+				"role": "shared",
+				"status": "build",
+				"change": "Switch for showing the list on Home.",
+				"uses": []
+			},
+			{
+				"name": "Agents card",
+				"node": 111,
+				"existing": "",
+				"role": "section",
+				"status": "build",
+				"change": "Show allowed agents as removable chips, an add agent chip and a note.",
+				"uses": ["Section heading", "Agent chip"]
+			},
+			{
+				"name": "Agent chip",
+				"node": 115,
+				"existing": "",
+				"role": "shared",
+				"status": "build",
+				"change": "Show an agent avatar and name with a remove control.",
+				"uses": []
+			}
+		],
+		"data": [
+			{
+				"unit": "0",
+				"name": "Lists HTTP route",
+				"description": "Live path: reads and changes the signed-in owner's list snapshot that this page shows.",
+				"usedBy": ["Hub lists client"]
+			},
+			{
+				"unit": "1",
+				"name": "Lists client types",
+				"description": "Type definitions for the client inputs, response state and updates behind this page's data.",
+				"usedBy": ["Hub lists client"]
+			},
+			{
+				"unit": "2",
+				"name": "Hub lists client",
+				"description": "Live path: keeps the open list in sync with the REST snapshot, with revision checks and offline cache.",
+				"usedBy": ["List detail page"]
+			},
+			{
+				"unit": "3",
+				"name": "Mock lists store",
+				"description": "Mock path: serves in-memory owner-specific list snapshots and mutations for this page.",
+				"usedBy": ["Lists HTTP route"]
+			},
+			{
+				"unit": "4",
+				"name": "R2 lists store",
+				"description": "Live path: saves each owner's private list snapshot and checks revisions on item changes.",
+				"usedBy": ["Lists HTTP route"]
+			},
+			{
+				"unit": "5",
+				"name": "Lists store error translation",
+				"description": "Turns permission and lookup errors from item edits into HTTP error kinds.",
+				"usedBy": ["Lists HTTP route"]
+			},
+			{
+				"unit": "6",
+				"name": "Lists store interface",
+				"description": "Defines the owner-scoped store contract, config and error kinds shared by mock and live stores.",
+				"usedBy": ["Lists HTTP route"]
+			},
+			{
+				"unit": "7",
+				"name": "Lists mock fixtures",
+				"description": "Mock path: builds the fixed snapshot with the items, Family and Chores agents and due dates.",
+				"usedBy": ["Mock lists store"]
+			},
+			{
+				"unit": "8",
+				"name": "List detail helpers",
+				"description": "Works out the page state: item split, completion delay, undo toast, ordering and agent controls.",
+				"usedBy": ["List detail page", "List detail sidebar"]
+			},
+			{
+				"unit": "9",
+				"name": "Item row helpers",
+				"description": "Works out attribution text and turns keyboard, edit and swipe input into row actions.",
+				"usedBy": ["List item row"]
+			},
+			{
+				"unit": "10",
+				"name": "Calendar model types",
+				"description": "Type file for calendar data. Nothing on this screen uses it.",
+				"usedBy": []
+			},
+			{
+				"unit": "11",
+				"name": "Calendar model",
+				"description": "Calendar logic. Nothing on this screen uses it.",
+				"usedBy": []
+			},
+			{
+				"unit": "12",
+				"name": "List permission error",
+				"description": "Carries the permission, lookup or invalid-input code for rejected item changes.",
+				"usedBy": ["Lists store error translation"]
+			},
+			{
+				"unit": "13",
+				"name": "Lists actions",
+				"description": "Turns add, tick, reorder and delete into store mutation requests.",
+				"usedBy": ["Hub lists client"]
+			},
+			{
+				"unit": "14",
+				"name": "Item reducer",
+				"description": "Applies item edits, completion, ordering and receipts to a copy of the snapshot.",
+				"usedBy": ["Lists reducer"]
+			},
+			{
+				"unit": "15",
+				"name": "Lists reducer",
+				"description": "Applies owner or agent actions to the snapshot under permission rules, in both mock and live stores.",
+				"usedBy": ["Mock lists store", "R2 lists store"]
+			},
+			{
+				"unit": "16",
+				"name": "Lists model",
+				"description": "Projects list state into progress counts, Home tracking, due reminders and agent selection for the page.",
+				"usedBy": ["List detail page", "List detail sidebar", "List item row"]
+			},
+			{
+				"unit": "17",
+				"name": "Scope types",
+				"description": "Type file for the hub scope. Nothing on this screen uses it.",
+				"usedBy": []
+			}
+		]
+	},
+	"crops": [
+		{
+			"id": "reports.component.projects-sessions-hub-home-hub-list-detail-page",
+			"image": "0-list-detail-page.png",
+			"selector": "html > body > div > div > main",
+			"element": {
+				"i": 0,
+				"selector": "html > body > div > div > main",
+				"parent": -1,
+				"tag": "main",
+				"classes": "content",
+				"label": "Personal list · 12 items · 7 leftEdit listDelete listTo do7Add an itemAddOat milkFamily adde",
+				"x": 220,
+				"y": 64,
+				"width": 1220,
+				"height": 836
+			},
+			"sha256": "a12ddc2d7fbcbc7ba00ec46d701ea1da80ff8bdce92ae00a588cc40f64a8a312"
+		},
+		{
+			"id": "component.list-summary-actions",
+			"image": "1-list-summary-actions.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(1)",
+			"element": {
+				"i": 1,
+				"selector": "html > body > div > div > main > div:nth-of-type(1)",
+				"parent": 0,
+				"tag": "div",
+				"classes": "actions",
+				"label": "Personal list · 12 items · 7 leftEdit listDelete list",
+				"x": 252,
+				"y": 88,
+				"width": 1156,
+				"height": 44
+			},
+			"sha256": "5938e6458cd73be946eeb39a594debb90f85e3c5ad6b42d37488bf51e2448ddb"
+		},
+		{
+			"id": "reports.component.shared-primitives-atoms-html-button",
+			"image": "2-action-button.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(1) > a:nth-of-type(1)",
+			"element": {
+				"i": 3,
+				"selector": "html > body > div > div > main > div:nth-of-type(1) > a:nth-of-type(1)",
+				"parent": 1,
+				"tag": "a",
+				"classes": "btn",
+				"label": "Edit list",
+				"x": 1175,
+				"y": 88,
+				"width": 103,
+				"height": 44
+			},
+			"sha256": "92636de3316f81ce2f7844514e7957d9f65237f7a2ce007587123f56900e3702"
+		},
+		{
+			"id": "component.items-card",
+			"image": "3-items-card.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > section",
+			"element": {
+				"i": 6,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > section",
+				"parent": 5,
+				"tag": "section",
+				"classes": "card",
+				"label": "To do7Add an itemAddOat milkFamily added · 18:36NewCandles for SaturdayFamily added · 18:36N",
+				"x": 252,
+				"y": 156,
+				"width": 740,
+				"height": 679
+			},
+			"sha256": "d02339298e1caf5076ac9212c9871a1faad3a419a697fa262bbe0057669eead6"
+		},
+		{
+			"id": "reports.component.explorer-ui-explorer-kit-card",
+			"image": "4-section-heading.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > section > div:nth-of-type(1)",
+			"element": {
+				"i": 7,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > section > div:nth-of-type(1)",
+				"parent": 6,
+				"tag": "div",
+				"classes": "card-head",
+				"label": "To do7",
+				"x": 253,
+				"y": 157,
+				"width": 738,
+				"height": 44
+			},
+			"sha256": "7a507317d26f720ff271bdb8530dbc75db75410eee3de01be5577f43a208992a"
+		},
+		{
+			"id": "component.add-item-row",
+			"image": "5-add-item-row.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > section > div:nth-of-type(2)",
+			"element": {
+				"i": 10,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > section > div:nth-of-type(2)",
+				"parent": 6,
+				"tag": "div",
+				"classes": "addrow",
+				"label": "Add an itemAdd",
+				"x": 253,
+				"y": 201,
+				"width": 738,
+				"height": 60
+			},
+			"sha256": "19283e1d385a9e4e1a2ebe18cb17109ca8ca4b7496dc3b63cbc048036a51e281"
+		},
+		{
+			"id": "reports.component.shared-primitives-atoms-html-input",
+			"image": "6-text-input.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > section > div:nth-of-type(2) > span",
+			"element": {
+				"i": 11,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > section > div:nth-of-type(2) > span",
+				"parent": 10,
+				"tag": "span",
+				"classes": "input",
+				"label": "Add an item",
+				"x": 269,
+				"y": 205,
+				"width": 645,
+				"height": 44
+			},
+			"sha256": "ddebe5edb30f128e484761d9380b320c232768dbf0667182c3affca1d6045446"
+		},
+		{
+			"id": "reports.component.projects-sessions-hub-home-hub-list-item-row",
+			"image": "7-list-item-row.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > section > ul:nth-of-type(1) > li:nth-of-type(1)",
+			"element": {
+				"i": 14,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > section > ul:nth-of-type(1) > li:nth-of-type(1)",
+				"parent": 13,
+				"tag": "li",
+				"classes": "it",
+				"label": "Oat milkFamily added · 18:36New",
+				"x": 253,
+				"y": 261,
+				"width": 738,
+				"height": 55
+			},
+			"sha256": "8b6a3f29aa56bcbfe3947996a8ff56b9fcc71477bc390f1161580c6ac9096b59"
+		},
+		{
+			"id": "component.item-check-box",
+			"image": "8-item-check-box.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > section > ul:nth-of-type(1) > li:nth-of-type(1) > span:nth-of-type(2)",
+			"element": {
+				"i": 16,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > section > ul:nth-of-type(1) > li:nth-of-type(1) > span:nth-of-type(2)",
+				"parent": 14,
+				"tag": "span",
+				"classes": "box",
+				"label": "Oat milk",
+				"x": 293,
+				"y": 267,
+				"width": 44,
+				"height": 44
+			},
+			"sha256": "6cd3054e6cfaf02116629c7f073edcb5b1e20f607028b81235c83f5de33b0804"
+		},
+		{
+			"id": "reports.component.explorer-ui-explorer-kit-pill",
+			"image": "9-status-chip.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > section > ul:nth-of-type(1) > li:nth-of-type(1) > span:nth-of-type(4) > span",
+			"element": {
+				"i": 22,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > section > ul:nth-of-type(1) > li:nth-of-type(1) > span:nth-of-type(4) > span",
+				"parent": 21,
+				"tag": "span",
+				"classes": "chip today",
+				"label": "New",
+				"x": 940,
+				"y": 279,
+				"width": 39,
+				"height": 19
+			},
+			"sha256": "d0c08bac13003129f7856760902d7048f37a1143a819a0f2cf90f493d031e175"
+		},
+		{
+			"id": "component.icon-delete-button",
+			"image": "10-icon-delete-button.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > section > ul:nth-of-type(1) > li:nth-of-type(4) > span:nth-of-type(4) > button",
+			"element": {
+				"i": 45,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > section > ul:nth-of-type(1) > li:nth-of-type(4) > span:nth-of-type(4) > button",
+				"parent": 44,
+				"tag": "button",
+				"classes": "icon-btn",
+				"label": "Delete Olive oil",
+				"x": 943,
+				"y": 433,
+				"width": 36,
+				"height": 36
+			},
+			"sha256": "1820cb36258f97b56f9f08826ca2ef958178440fa935d08ef3beeffd1bed0eb5"
+		},
+		{
+			"id": "component.done-subheader",
+			"image": "11-done-subheader.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > section > div:nth-of-type(3)",
+			"element": {
+				"i": 65,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > section > div:nth-of-type(3)",
+				"parent": 6,
+				"tag": "div",
+				"classes": "subhead",
+				"label": "Done5Clear done",
+				"x": 253,
+				"y": 638,
+				"width": 738,
+				"height": 45
+			},
+			"sha256": "ca825596aa46d0e7d0e81aab25a4c3f2bb8102ca85c2e3e187a7085aeb18192a"
+		},
+		{
+			"id": "component.text-link",
+			"image": "12-text-link.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > section > div:nth-of-type(3) > a",
+			"element": {
+				"i": 67,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > section > div:nth-of-type(3) > a",
+				"parent": 65,
+				"tag": "a",
+				"classes": "tlink",
+				"label": "Clear done",
+				"x": 909,
+				"y": 639,
+				"width": 70,
+				"height": 44
+			},
+			"sha256": "142a94b6820f13b3d5f35c6c1086c4df4e1821e34ba86a811c7499f9067c1211"
+		},
+		{
+			"id": "reports.component.activity-list",
+			"image": "13-show-more-link.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > section > div:nth-of-type(4)",
+			"element": {
+				"i": 79,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > section > div:nth-of-type(4)",
+				"parent": 6,
+				"tag": "div",
+				"classes": "morerow",
+				"label": "Show 3 more",
+				"x": 253,
+				"y": 789,
+				"width": 738,
+				"height": 45
+			},
+			"sha256": "6ab39bfe2a9f4a36cab4b29c1ac716efbfc76b1a4ccecaef7b2f82ed0ff16927"
+		},
+		{
+			"id": "reports.component.projects-sessions-hub-home-hub-list-detail-sidebar",
+			"image": "14-list-detail-sidebar.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > div",
+			"element": {
+				"i": 81,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > div",
+				"parent": 5,
+				"tag": "div",
+				"classes": "stack",
+				"label": "Progress5 of 12 done7 left · last change 18:36 by Family TrackingChange the dateShow on Home",
+				"x": 1008,
+				"y": 156,
+				"width": 400,
+				"height": 533
+			},
+			"sha256": "116d2e7b2b1834590c725ca440a1a32a4294df2b252959493d9a2e5fdeacae5d"
+		},
+		{
+			"id": "component.progress-card",
+			"image": "15-progress-card.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(1)",
+			"element": {
+				"i": 82,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(1)",
+				"parent": 81,
+				"tag": "section",
+				"classes": "card",
+				"label": "Progress5 of 12 done7 left · last change 18:36 by Family",
+				"x": 1008,
+				"y": 156,
+				"width": 400,
+				"height": 140
+			},
+			"sha256": "4237db789c5ac1a0dfcb48f530e96808440762911fbb8ccbc955b7806080de1b"
+		},
+		{
+			"id": "component.progress-meter",
+			"image": "16-progress-meter.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(1) > div:nth-of-type(2) > div",
+			"element": {
+				"i": 88,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(1) > div:nth-of-type(2) > div",
+				"parent": 85,
+				"tag": "div",
+				"classes": "prog big",
+				"label": "5 of 12 done",
+				"x": 1025,
+				"y": 244,
+				"width": 366,
+				"height": 8
+			},
+			"sha256": "bbde2d032418e7c84bfc2bf0402d1347a6872b19289d4a73e8e947a128d06d36"
+		},
+		{
+			"id": "component.tracking-card",
+			"image": "17-tracking-card.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(2)",
+			"element": {
+				"i": 92,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(2)",
+				"parent": 81,
+				"tag": "section",
+				"classes": "card",
+				"label": "TrackingChange the dateShow on HomeProgress in the Lists card on HomeDueOn Reminders and the",
+				"x": 1008,
+				"y": 312,
+				"width": 400,
+				"height": 214
+			},
+			"sha256": "be2546137cd82c7858c852d356709cde4ba270f500509c9b289aa73935c40258"
+		},
+		{
+			"id": "reports.component.shared-primitives-detail-list",
+			"image": "18-setting-row.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(2) > div:nth-of-type(2)",
+			"element": {
+				"i": 96,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(2) > div:nth-of-type(2)",
+				"parent": 92,
+				"tag": "div",
+				"classes": "kv",
+				"label": "Show on HomeProgress in the Lists card on Home",
+				"x": 1009,
+				"y": 357,
+				"width": 398,
+				"height": 56
+			},
+			"sha256": "2707825550607b3b0bef0763e525336441753e5a5318f56638580e2cf069bbc4"
+		},
+		{
+			"id": "component.toggle-switch",
+			"image": "19-toggle-switch.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(2) > div:nth-of-type(2) > i",
+			"element": {
+				"i": 100,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(2) > div:nth-of-type(2) > i",
+				"parent": 96,
+				"tag": "i",
+				"classes": "tog on",
+				"label": "Show on Home",
+				"x": 1347,
+				"y": 372,
+				"width": 44,
+				"height": 26
+			},
+			"sha256": "c143fb4027bf1e161a04310e8d5967ea1bf4ec2409add38604a7d4cde4635483"
+		},
+		{
+			"id": "component.agents-card",
+			"image": "20-agents-card.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(3)",
+			"element": {
+				"i": 111,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(3)",
+				"parent": 81,
+				"tag": "section",
+				"classes": "card",
+				"label": "Agents that can addFAFamily×CHChores×Add an agentThey add items and tick the ones they finis",
+				"x": 1008,
+				"y": 542,
+				"width": 400,
+				"height": 148
+			},
+			"sha256": "a912540ccaa2175e0e67171e6470235abb565408dc10532f76071eb0ea1d4b28"
+		},
+		{
+			"id": "component.agent-chip",
+			"image": "21-agent-chip.png",
+			"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(3) > div:nth-of-type(2) > span:nth-of-type(1)",
+			"element": {
+				"i": 115,
+				"selector": "html > body > div > div > main > div:nth-of-type(2) > div > section:nth-of-type(3) > div:nth-of-type(2) > span:nth-of-type(1)",
+				"parent": 114,
+				"tag": "span",
+				"classes": "pchip",
+				"label": "FAFamily×",
+				"x": 1025,
+				"y": 587,
+				"width": 115,
+				"height": 36
+			},
+			"sha256": "c844b1abb4b4f44cdc3175fa60570bbdb431b8833dcda92899eaaa2356828e20"
+		}
+	],
+	"attempts": [
+		{
+			"model": "claude-sonnet-5-5",
+			"effort": "medium",
+			"costUsd": 0.05635,
+			"minutes": 0.27439023285,
+			"usage": {
+				"input_tokens": 14770,
+				"output_tokens": 2681,
+				"cache_creation_input_tokens": 0,
+				"cache_read_input_tokens": 0,
+				"cache_creation": {
+					"ephemeral_5m_input_tokens": 0,
+					"ephemeral_1h_input_tokens": 0
+				}
+			}
+		}
+	]
+}

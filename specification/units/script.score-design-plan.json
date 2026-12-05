@@ -1,0 +1,91 @@
+{
+	"schemaVersion": 1,
+	"id": "script.score-design-plan",
+	"uid": "u_kkngllbxvw",
+	"kind": "script",
+	"title": "score-design-plan",
+	"responsibility": "Owns the score-design-plan build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/score-design-plan.ts"],
+		"symbols": ["scoreDesignPlan"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "scoreDesignPlan.args",
+				"type": "string[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "scoreDesignPlan",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "TypeError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "scoreDesignPlan",
+				"inputs": [
+					{
+						"name": "scoreDesignPlan.args",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "scoreDesignPlan",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.score-build-plan-design-inputs",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.score-build-plan-design-report",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/score-design-plan.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/score-design-plan.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

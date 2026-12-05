@@ -17,6 +17,10 @@ export interface BuildOptions {
 	designTier?: 'variant' | 'page' | 'core';
 	mock?: boolean;
 	dryRun?: boolean;
+	plan?: boolean;
+	design?: boolean;
+	json?: boolean;
+	verbose?: boolean;
 	video?: boolean;
 	budgetUsd?: string;
 }

@@ -1,3 +1,4 @@
+// @harness-uid u_5lhnerjg42
 export type PersonalScope = 'work' | 'personal' | 'both';
 export type PersonalAgentScope = 'work' | 'personal';
 export type DraftStatus = 'draft' | 'sent' | 'discarded' | 'failed';

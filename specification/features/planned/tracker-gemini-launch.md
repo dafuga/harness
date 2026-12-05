@@ -1,3 +1,8 @@
+---
+status: planned
+shippedIn: null
+---
+
 # Feature: Tracker Gemini Launch
 
 ## Overview

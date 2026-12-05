@@ -55,9 +55,7 @@ async function proveTickRecovery() {
 			// Model the open transaction observed in production without real host or provider I/O.
 			database.exec('BEGIN IMMEDIATE');
 			database.prepare('UPDATE items SET title = ? WHERE id = ?').run('Uncommitted', sampleId);
-			return new Promise<void>((resolve) => {
-				unblock = resolve;
-			});
+			return new Promise<void>((resolve) => void (unblock = resolve));
 		})
 		.mockResolvedValue(undefined);
 	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ key }) => ({
@@ -110,9 +108,7 @@ async function proveIndependentDispatch() {
 	let settleStart: (() => void) | undefined;
 	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ run, key }) => {
 		if (run.item_id === failed)
-			return new Promise<undefined>((resolve) => {
-				settleStart = () => resolve(undefined);
-			});
+			return new Promise<undefined>((resolve) => void (settleStart = () => resolve(undefined)));
 		return { type: 'session', session: { key, id: 'live', startedAt: clock, state: 'live' } };
 	});
 	const scheduler = new TrackerDispatchSchedulerService(repo, localDispatcher, {
@@ -169,22 +165,17 @@ async function proveManagedAdoption(root: string) {
 	const dbPath = join(root, 'tracker.db');
 	let state = openDispatcher(dbPath);
 	const fixture = managedRunner(root, () => state, now());
-
 	const { runner } = fixture;
+	const makeScheduler = () =>
+		new TrackerDispatchSchedulerService(state.repo, state.dispatcher, { runner, policy });
 	try {
 		queueFixtureItem(state.store);
-		const scheduler = new TrackerDispatchSchedulerService(state.repo, state.dispatcher, {
-			runner,
-			policy
-		});
+		const scheduler = makeScheduler();
 		await expect.soft(scheduler.tick(signal)).resolves.toBeUndefined();
 		expect(() => state.repo.assertLegacyRollbackSafe()).toThrow('(queued)');
 		state.database.close();
 		state = openDispatcher(dbPath);
-		const restarted = new TrackerDispatchSchedulerService(state.repo, state.dispatcher, {
-			runner,
-			policy
-		});
+		const restarted = makeScheduler();
 		runner.observe.mockResolvedValueOnce({
 			type: 'session',
 			session: { key: 'unrelated-key', id: 'unrelated', startedAt: now(), state: 'live' }
@@ -202,10 +193,8 @@ async function proveManagedAdoption(root: string) {
 		expect(brief).toMatch(
 			/tracker done[\s\S]+only as the final step[\s\S]+Never remove your current working directory/
 		);
-		expect(runner.observe.mock.calls.map(([, key]) => key)).toEqual([
-			fixture.startedKey,
-			fixture.startedKey
-		]);
+		const keys = runner.observe.mock.calls.map(([, key]) => key);
+		expect(keys).toEqual([fixture.startedKey, fixture.startedKey]);
 	} finally {
 		fixture.child?.kill();
 		await fixture.exited;

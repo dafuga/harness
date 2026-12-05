@@ -1,3 +1,4 @@
+// @harness-uid u_i33qhtw7n7
 import { SvelteDate } from 'svelte/reactivity';
 import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 import {

@@ -1,4 +1,5 @@
 // @harness-uid u_ycw5btyp23
+import type { IncludedTrackerItem } from '../project-overview/projectOverviewTracker.types';
 import type { HomeWorkRow } from './homeLive.types';
 
 export type HomeBoardColumn = 'todo' | 'progress' | 'blocked' | 'done';
@@ -36,4 +37,9 @@ export type HomeBoardCount = { project: string } & Record<HomeBoardColumn, numbe
 export interface HomeBoard {
 	cards: HomeBoardCard[];
 	counts: HomeBoardCount[];
+}
+
+export interface HomeBoardWork {
+	item: IncludedTrackerItem;
+	row: HomeWorkRow;
 }

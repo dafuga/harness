@@ -31,14 +31,12 @@ import {
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 import { homeOutgoingPath } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
-
 const changed = 'The account on this phone changed. Reload and try again.';
 const notMade = 'This request is not made from this phone.';
 const overviewPath = '/api/tracker-overview';
 const unavailableOverview: OverviewSnapshot = { status: 'unavailable' };
 /** The Hub's answers that deny this account the overview: not signed in, not the owner, or not found. */
 const denying = [401, 403, 404];
-
 /** Only a complete overview is shown; any other answer reads as unavailable, with no rows. */
 function readableOverview(value: unknown): OverviewSnapshot {
 	const snapshot = value as { status?: unknown; projects?: unknown; machines?: unknown } | null;
@@ -46,19 +44,16 @@ function readableOverview(value: unknown): OverviewSnapshot {
 	if (!Array.isArray(snapshot.machines)) return unavailableOverview;
 	return snapshot as OverviewSnapshot;
 }
-
 function deniedBy(cause: unknown): boolean {
 	const status = (cause as { status?: unknown } | null)?.status;
 	return typeof status === 'number' && denying.includes(status);
 }
-
 /** A 403 of a project path clears those projects; the overview's own 403 only withdraws its offer. */
 function projectDenied(call: AccountNativeCall, status: number): boolean {
 	return (
 		status === 403 && (call.path === '/api/projects' || call.path.startsWith('/api/projects/'))
 	);
 }
-
 /** The API of the shared reads over the plugin: the same paths, no origin and no credential. */
 function browserApiOf(send: (call: AccountNativeCall) => Promise<AccountNativeReply>): BrowserApi {
 	const read = (path: string, query?: Query) => send({ method: 'GET', path, query: fields(query) });
@@ -76,7 +71,6 @@ function browserApiOf(send: (call: AccountNativeCall) => Promise<AccountNativeRe
 			decoded((await read(path, query)).data, replyLimit)
 	};
 }
-
 function accountBrowserBridge(
 	send: (call: AccountNativeCall) => Promise<AccountNativeReply>
 ): DesktopBridge {
@@ -86,7 +80,6 @@ function accountBrowserBridge(
 			json(await send({ method: 'GET', path: '/api/hub-home/design', query: { id } }))
 	};
 }
-
 async function listAccountProjects(shared: DesktopBridge): Promise<DesktopProject[]> {
 	try {
 		return await shared.listProjects!();
@@ -96,7 +89,6 @@ async function listAccountProjects(shared: DesktopBridge): Promise<DesktopProjec
 		throw cause;
 	}
 }
-
 /**
  * This phone's own Hub account as a product interface. Google sign-in, the session and every
  * credential stay in the native plugin; here each read is one call of the Hub's project API
@@ -112,7 +104,6 @@ export class CapacitorAccountAdapter {
 	/** The generation in which the Hub denied the overview; the offer stays withdrawn until the account changes. */
 	private refusedAt: number | null = null;
 	constructor(private readonly config: CapacitorAccountAdapterConfig) {}
-
 	/** Owner review uses the phone’s Hub account, independently of its paired computer. */
 	readonly outgoing: HomeOutgoingSource = {
 		read: async () => json(await this.send({ method: 'GET', path: homeOutgoingPath })),

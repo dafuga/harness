@@ -67,15 +67,20 @@ function planState(item: TrackerItemRecord): HomePlan['state'] {
 	return item.resolved && item.answer ? 'approved' : 'draft';
 }
 
+function visibleTrackerItems(sources: TrackerSources | null) {
+	return (
+		sources?.items.filter(
+			(item) => !item.deleted && !item.sensitive && item.status !== 'ignored'
+		) ?? []
+	);
+}
+
 export function buildHomeSnapshot(
 	sources: TrackerSources | null,
 	providers: HomeProviderReadings,
 	now: number
 ): OwnerHomeSnapshot {
-	const shown =
-		sources?.items.filter(
-			(item) => !item.deleted && !item.sensitive && item.status !== 'ignored'
-		) ?? [];
+	const shown = visibleTrackerItems(sources);
 	const items = shown.filter((item) => !trackerPersonalAgent(item.agent));
 	const overview = sources
 		? projectOverviewSnapshot(sources, now)

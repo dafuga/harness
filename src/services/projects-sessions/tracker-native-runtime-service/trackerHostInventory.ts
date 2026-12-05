@@ -1,10 +1,19 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
-import { trackerReminderTitle } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import {
+	attemptKey,
+	trackerReminderTitle
+} from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { observeTrackerExitQuota, watchTrackerQuota } from './trackerProviderHolds';
+import {
+	observeTrackerExitQuota,
+	trackerQuotaHold,
+	trackerRunQuotaPool,
+	watchTrackerQuota
+} from './trackerProviderHolds';
+import { antigravityClaudePool, trackerAntigravityRemaining } from './trackerQuotaReading';
 import type { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
 import { watchdogManualPrefix } from '../WatchdogPaneService';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
@@ -54,9 +63,40 @@ export async function trackerHostInventory(
 	});
 	await watchTrackerQuota(store, { tmux, runs, now }, signal);
 	signal.throwIfAborted();
+	await stopExhaustedAntigravityRuns({ store, driver, runs, sessions, now }, signal);
 	if (tmux) await closeFinishedTrackerSessions(store, { tmux, panes, node, now }, signal);
 	const active = tmux ? await withPaneActivity(sessions, { tmux, panes, now }, signal) : sessions;
 	return { sessions: [...active, ...direct], panes, windows };
+}
+
+async function stopExhaustedAntigravityRuns(
+	{
+		store,
+		driver,
+		runs,
+		sessions,
+		now
+	}: {
+		store: TrackerPersistenceService;
+		driver: TrackerHostLaunchPort;
+		runs: readonly TrackerRunReceipt[];
+		sessions: readonly TrackerHostSession[];
+		now: number;
+	},
+	signal: AbortSignal
+) {
+	if (!driver.stop) return;
+	const live = new Set(sessions.filter(({ state }) => state === 'live').map(({ key }) => key));
+	for (const run of runs) {
+		if (run.cli !== 'gemini' || !live.has(attemptKey(run))) continue;
+		const pool =
+			trackerRunQuotaPool(run.cli, run.model) === antigravityClaudePool
+				? antigravityClaudePool
+				: 'gemini';
+		const exhausted =
+			trackerQuotaHold(store, pool) ?? trackerAntigravityRemaining(store, pool, now) === 0;
+		if (exhausted) await driver.stop(run, signal);
+	}
 }
 
 /** The launcher's receipt has no activity time; its own pane does. */

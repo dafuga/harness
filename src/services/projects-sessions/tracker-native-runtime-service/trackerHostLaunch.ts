@@ -1,8 +1,11 @@
 // @harness-uid u_bl6xl2h4a3
 import { statSync } from 'node:fs';
-import { freeHostSessionSlots, trackerHostAdmission } from './trackerHostAdmission';
 import {
 	adapterProjectCapacity,
+	freeHostSessionSlots,
+	trackerHostAdmission
+} from './trackerHostAdmission';
+import {
 	chooseCloudHost,
 	cloudHostConfigured,
 	isCloudTarget,
@@ -29,8 +32,9 @@ import type {
 	TrackerHostRouteItem,
 	TrackerHostTarget
 } from './trackerHostLaunch.types';
-import { configuredTrackerProviderHold } from './trackerProviderHolds';
+import { clearTrackerQuotaHold, configuredTrackerProviderHold } from './trackerProviderHolds';
 import { trackerHostRunner } from './trackerHostRunner';
+import { antigravityClaudePool, trackerAntigravityQuotaRefresh } from './trackerQuotaReading';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 
 const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
@@ -63,8 +67,9 @@ export function trackerHostLaunch(
 	);
 	const hostResources =
 		effects.hostResources ?? ('managed' in config ? new TrackerHostResourceAdapter() : undefined);
+	const opsWorkdir = 'managed' in config ? config.managed.opsWorkdir : undefined;
 	const routeFor = (item: TrackerHostRouteItem) =>
-		approvedRoute(item, repositories, node, 'managed' in config ? config.managed.opsWorkdir : undefined);
+		approvedRoute(item, repositories, node, opsWorkdir);
 	const host = trackerHostRunner(store, driver, routeFor, {
 		tmux: trackerLaunchTmux(config, node, effects.tmuxExecutable),
 		legacyRunDirectory: config.legacyRunDirectory,
@@ -74,7 +79,11 @@ export function trackerHostLaunch(
 		automaticEnabled: effects.automaticEnabled
 	});
 	return {
-		runner: trackerCapacityRunner(host, store, config, { repositories, hostResources, now: effects.now }),
+		runner: trackerCapacityRunner(host, store, config, {
+			repositories,
+			hostResources,
+			now: effects.now
+		}),
 		sessions: host.sessions,
 		policy: hostDispatchPolicy(store, config, effects, { routeFor, node, hostResources }),
 		...hostDueSchedule(config, adapter)
@@ -84,13 +93,7 @@ export function trackerHostLaunch(
 function hostDispatchPolicy(
 	store: TrackerPersistenceService,
 	config: TrackerHostLaunchConfig,
-	effects: {
-		recoverDroppedSessions?: boolean;
-		automaticEnabled?(): boolean;
-		adapter?: TrackerHostAdapterConfig;
-		now?: () => number;
-		ladderConfig?: TrackerLadderConfig;
-	},
+	effects: NonNullable<Parameters<typeof trackerHostLaunch>[2]>,
 	{
 		routeFor,
 		node,
@@ -107,7 +110,7 @@ function hostDispatchPolicy(
 		opsWorkdirAvailable: (item: TrackerHostRouteItem) => 'workdir' in (routeFor(item) ?? {}),
 		admit: trackerHostAdmission(store, { ...effects, config, routeFor, hostResources }),
 		providerHold: configuredTrackerProviderHold(store, config.codexPausedUntil, effects.now),
-		...trackerHostModelPolicy(store, config, effects)
+		...trackerHostModelPolicy(store, config, { ...effects, routeFor })
 	};
 }
 
@@ -131,17 +134,22 @@ function trackerCapacityRunner(
 	{
 		repositories,
 		hostResources,
-		now
+		now = Date.now
 	}: {
 		repositories: ReadonlyMap<string, TrackerHostRepository>;
 		hostResources?: TrackerHostResources;
 		now?: () => number;
 	}
 ) {
+	const agy = 'managed' in config ? config.managed.native?.agy : undefined;
+	const refreshQuota = trackerAntigravityQuotaRefresh(store, agy, {
+		now,
+		partnerRefilled: () => clearTrackerQuotaHold(store, antigravityClaudePool)
+	});
 	return {
 		...host.runner,
 		refresh: async (...tick: Parameters<typeof host.runner.refresh>) => {
-			await hostResources?.refresh?.();
+			await Promise.all([hostResources?.refresh?.(), refreshQuota(tick[0])]);
 			await host.runner.refresh(...tick);
 		},
 		capacity: () => ({

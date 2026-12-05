@@ -10,6 +10,7 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.harness-harness-icon",
 			"reports.component.projects-sessions-hub-home-hub-home-reminder-detail",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -69,6 +70,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.harness-harness-icon",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-reminder-detail",
 			"via": "import",
 			"origin": "derived"
@@ -100,6 +106,11 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-reminder-short-title",
 			"via": "import",
 			"origin": "derived"
 		},

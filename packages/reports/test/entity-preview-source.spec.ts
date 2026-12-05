@@ -6,7 +6,6 @@ import { frameId } from './entityPreviewData';
 import { sourceText } from './entitySourceFixture';
 import { createHash } from 'node:crypto';
 import type { Page } from '@playwright/test';
-
 const kinds = [
 	['Models', 'models', 'Order', 'app.model.order', 'src/models/orders/Order.types.ts'],
 	['Helpers', 'functions', 'filterOrders', ids.filter, 'src/helpers/orders/filterOrders.ts'],
@@ -130,7 +129,6 @@ for (const [viewport, size] of Object.entries(viewports)) {
 		});
 	}
 }
-
 test('source file selection and closing retain the detail Source tab', async ({ page }) => {
 	await open(page, { category: 'services', entity: ids.store, tab: 'source' }, 'source');
 	const address = await where(page);

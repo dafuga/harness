@@ -39,6 +39,7 @@ export async function captured(
 export async function coldStartNative(page: Page, info: TestInfo, surface: 'mac' | 'iphone') {
 	let release = () => {};
 	const boot = new Promise<void>((resolve) => (release = resolve));
+	const home = page.getByRole('heading', { name: 'Home', exact: true });
 	await page.route('**/*', async (route) => {
 		if (route.request().resourceType() === 'script') await boot;
 		await route.fallback();
@@ -47,14 +48,12 @@ export async function coldStartNative(page: Page, info: TestInfo, surface: 'mac'
 		await page.goto('/', { waitUntil: 'commit' });
 		const status = page.getByRole('status').filter({ hasText: 'Loading Harness…' });
 		await expect(status).toBeVisible();
-		await expect(page.getByRole('heading', { name: 'Home board' })).toHaveCount(0);
+		await expect(home).toHaveCount(0);
 		await captured(page, info, `${surface}-cold-loading`);
 	} finally {
 		release();
 	}
-	await expect(page.getByRole('heading', { name: 'Home board' })).toHaveCount(1, {
-		timeout: 30_000
-	});
+	await expect(home).toBeVisible({ timeout: 30_000 });
 	await expect(page.locator('.startup-before-mount')).toBeHidden();
 	await captured(page, info, `${surface}-cold-board`);
 }

@@ -16,7 +16,6 @@
 	const fit = $derived(board && width && height ? fullScale(board, { width, height }) : 1);
 	const scale = $derived(Math.min(maxScale, fit * zoom));
 	const theme = globalThis.document?.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-
 	function fitScreen() {
 		zoom = 1;
 		viewport.scrollTo(0, 0);

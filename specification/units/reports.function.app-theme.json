@@ -9,8 +9,8 @@
 	"status": "active",
 	"owns": {
 		"source": [
-			"packages/reports/src/utils/shared-primitives/appTheme.ts",
-			"packages/reports/src/utils/shared-primitives/appTheme.types.ts"
+			"packages/reports/src/utils/shared-primitives/readAppTheme.ts",
+			"packages/reports/src/utils/shared-primitives/readAppTheme.types.ts"
 		],
 		"symbols": [
 			"appThemeKey",
@@ -164,11 +164,11 @@
 	"dependencies": [],
 	"runtime": {
 		"kind": "module",
-		"entry": "packages/reports/src/utils/shared-primitives/appTheme.ts",
+		"entry": "packages/reports/src/utils/shared-primitives/readAppTheme.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "packages/reports/src/utils/shared-primitives/appTheme.ts"
+				"entry": "packages/reports/src/utils/shared-primitives/readAppTheme.ts"
 			}
 		]
 	},

@@ -4,8 +4,8 @@
 	"uid": "u_mbc4eqnvtp",
 	"kind": "component",
 	"title": "HubHomeOutgoingDraftEditor",
-	"responsibility": "Owns the HubHomeOutgoingDraftEditor Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Provides a modal form dialog for editing an outgoing draft's recipients, Cc, subject, and message body with validation and save error feedback.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -29,28 +29,32 @@
 		"symbols": ["HubHomeOutgoingDraftEditor", "HubHomeOutgoingDraftEditor.footer"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeOutgoingDraftEditor.draft",
 				"type": "HomeOutgoingDraft",
-				"required": true
+				"required": true,
+				"description": "Outgoing draft record whose message fields initialize the editor form."
 			},
 			{
 				"name": "HubHomeOutgoingDraftEditor.save",
 				"type": "HomeOutgoingActions['edit']",
-				"required": true
+				"required": true,
+				"description": "Async callback to persist updated recipient, subject, and body fields for the draft id and revision."
 			},
 			{
 				"name": "HubHomeOutgoingDraftEditor.close",
 				"type": "(record: HomeOutgoingDraft) => void",
-				"required": true
+				"required": true,
+				"description": "Callback invoked with the draft record when the modal closes or cancels."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeOutgoingDraftEditor",
-				"type": "markup"
+				"type": "markup",
+				"description": "Modal dialog containing the draft context header, recipient and message inputs, validation errors, and Cancel/Save footer buttons."
 			}
 		],
 		"errors": [],

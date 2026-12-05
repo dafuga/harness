@@ -21,6 +21,11 @@ export function usesNativePopup(id: string, variant: string) {
 	return nativePopups[id]?.includes(variant) ?? false;
 }
 
+/** Geometry assertions need the same capture in regular checks and evidence runs. */
+export function requiresCaptureForGeometry(id: string, interaction: string) {
+	return id === 'reports.component.explorer-catalog-items' && interaction === 'configs-open';
+}
+
 export function previewCaptureNote(id: string, variant: string) {
 	return id === 'reports.component.evidence-grid' && ['image-open', 'audio-open'].includes(variant)
 		? 'Rendered dialog bounds without preview-only canvas. Synthetic representative inputs; real backend and native-device behavior are not reproduced.'

@@ -172,10 +172,10 @@ html[data-environment='capacitor'] .hp-reply-drawer-sheet {
 }
 @media (max-width: 719px) {
 	html[data-environment='capacitor'] {
-		--hs-tabbar-height: calc(74px + env(safe-area-inset-bottom, 0px));
+		--hs-tabbar-height: calc(var(--hx-layout-remote-tabbar) + env(safe-area-inset-bottom, 0px));
 	}
 	html[data-environment='capacitor'] .hs-tabbar {
-		z-index: 45;
+		z-index: var(--hx-layer-remote-tabbar);
 		padding: var(--hx-space-10) var(--hx-space-8)
 			calc(var(--hx-space-16) + env(safe-area-inset-bottom, 0px));
 	}

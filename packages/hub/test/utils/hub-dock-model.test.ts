@@ -86,7 +86,9 @@ describe('agents dock model', () => {
 		expect(dockPillText(model)).toBeNull();
 		expect(dockSummary(model)).toBe('No questions · 0 working');
 	});
+});
 
+describe('agents dock labels and visibility', () => {
 	test('says what a working agent does', () => {
 		const watching = agent('cos', { subAgents: { sessions: 7, tasks: [] } });
 		expect(dockActivity(watching)).toBe('Watching 7 sessions');

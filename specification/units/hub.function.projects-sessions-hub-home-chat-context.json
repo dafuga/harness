@@ -31,7 +31,8 @@
 			{
 				"name": "provideHomeCosChat.outgoingSource",
 				"type": "() => HomeOutgoingSource | undefined",
-				"required": false
+				"required": false,
+				"description": "Optional getter returning the outgoing draft gateway watched while the Chief of Staff chat is open."
 			}
 		],
 		"outputs": [
@@ -80,7 +81,8 @@
 					{
 						"name": "provideHomeCosChat.outgoingSource",
 						"type": "() => HomeOutgoingSource | undefined",
-						"required": false
+						"required": false,
+						"description": "Optional getter returning the outgoing draft gateway watched while the Chief of Staff chat is open."
 					}
 				],
 				"outputs": [

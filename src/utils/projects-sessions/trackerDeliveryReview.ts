@@ -17,6 +17,8 @@ export function deliveryReviewKind(question: string | null | undefined): 'design
 	return found[1] === 'design' ? 'design' : 'plan';
 }
 
+export const trackerDeliveryReview = deliveryReviewKind;
+
 /** Linked canvases always point to an immutable source revision. */
 export function pinnedDesignSource(url: string | undefined) {
 	const match =

@@ -170,7 +170,7 @@
 	outline-offset: var(--hx-space-2);
 }
 .hh-home .hh-reminder-icon:disabled {
-	opacity: 0.5;
+	opacity: var(--hx-opacity-half);
 	cursor: default;
 }
 /* The result shows first; the row then slides away when the Tracker drops it. */

@@ -44,18 +44,8 @@ export async function shot(page: Page, name: string) {
 	await page.screenshot({ path: `${directory}/${name}.png`, animations: 'disabled' });
 }
 
-export async function chatWithSpec(
-	page: Page,
-	size: keyof typeof sizes,
-	review?: 'design' | 'plan',
-	freezeTime = true,
-	attachedDesign = design
-) {
-	await page.setViewportSize(sizes[size]);
-	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-	const fixture = await hubHomeFixture(page, 'default', { freezeTime });
-	const [chief] = fixture.snapshot.agents;
-	const ask = {
+function reviewAsk(review?: 'design' | 'plan') {
+	return {
 		question: review
 			? `Review the ${review} (abcdef123456)?`
 			: 'Approve the service spec and start the build?',
@@ -74,6 +64,20 @@ export async function chatWithSpec(
 					{ label: 'Ask for changes', effect: 'The session revises it and asks again.' }
 				]
 	};
+}
+
+export async function chatWithSpec(
+	page: Page,
+	size: keyof typeof sizes,
+	review?: 'design' | 'plan',
+	freezeTime = true,
+	attachedDesign = design
+) {
+	await page.setViewportSize(sizes[size]);
+	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+	const fixture = await hubHomeFixture(page, 'default', { freezeTime });
+	const [chief] = fixture.snapshot.agents;
+	const ask = reviewAsk(review);
 	const notes = {
 		...chief,
 		...ask,

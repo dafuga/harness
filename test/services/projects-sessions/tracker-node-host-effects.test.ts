@@ -145,13 +145,16 @@ function hostFixture(root: string) {
 	writeFileSync(driver, `#!${process.execPath}\n${fixtureDriver}`, { mode: 0o700 });
 	writeFileSync(trace, '', { mode: 0o600 });
 	writeFileSync(join(root, 'secret'), 'fixture-sync-secret-for-host-effects', { mode: 0o600 });
-	const config = {
+	const base = {
 		version: 1,
 		node: 'daniel-primary-mbp',
 		role: 'hub',
 		apiPort: 49281,
 		syncPort: 49282,
-		database: join(root, 'journal.sqlite'),
+		database: join(root, 'journal.sqlite')
+	};
+	const config = {
+		...base,
 		legacyFenceFile: join(root, 'fence.json'),
 		syncSecretFile: join(root, 'secret'),
 		notifications: {
@@ -171,14 +174,8 @@ function hostFixture(root: string) {
 		}
 	};
 	const load = (hostEffects: object, fenceEffects = false, nodeSyncSecretFiles?: object) => {
-		const { version, node, role, database, apiPort, syncPort } = config;
 		writePrivateFixture(config.legacyFenceFile, {
-			version,
-			node,
-			role,
-			database,
-			apiPort,
-			syncPort,
+			...base,
 			checkpoint: 'fixture-fence',
 			legacyAutostart: 'disabled',
 			...(fenceEffects && { hostEffects: true })

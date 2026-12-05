@@ -17,12 +17,12 @@ export { homeClock } from './hub-home-fixture-quota';
 
 const fixtures = createContext({ window: {} });
 runInContext("Object.defineProperty(globalThis, 'HH', { get: () => window.HH })", fixtures);
-for (const name of ['data', 'data-work', 'data-busy', 'data-quota']) {
-	const file = resolve(
-		import.meta.dirname,
-		'../../../../specification/designs/hub-home/mockup',
-		name + '.js'
-	);
+for (const file of [
+	resolve(import.meta.dirname, '../../../../specification/designs/hub-home/mockup/data.js'),
+	resolve(import.meta.dirname, '../../../../specification/designs/hub-home/mockup/data-work.js'),
+	resolve(import.meta.dirname, '../../../../specification/designs/hub-home/mockup/data-busy.js'),
+	resolve(import.meta.dirname, '../../../../specification/designs/hub-home/mockup/data-quota.js')
+]) {
 	runInContext(readFileSync(file, 'utf8'), fixtures, { filename: file, timeout: 1000 });
 }
 

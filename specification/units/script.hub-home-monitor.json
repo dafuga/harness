@@ -1,23 +1,15 @@
 {
 	"schemaVersion": 1,
 	"id": "script.hub-home-monitor",
+	"uid": "u_g5hbodhwzs",
 	"kind": "script",
 	"title": "hub-home-monitor",
 	"responsibility": "Reads production Hub Home in the signed-in automation browser and records a Chief of Staff alert if linked reads fail persistently.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"scripts/hub-home-monitor.ts",
-			"scripts/hub-home-monitor.types.ts"
-		],
-		"symbols": [
-			"readHubHome",
-			"observeHome",
-			"HomeCheck",
-			"MonitorState",
-			"Notify"
-		]
+		"source": ["scripts/hub-home-monitor.ts", "scripts/hub-home-monitor.types.ts"],
+		"symbols": ["readHubHome", "observeHome", "HomeCheck", "MonitorState", "Notify"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -55,7 +47,7 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "ExpectedCliError",
 				"type": "thrown"
 			}
 		],
@@ -110,6 +102,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "script.needs-you-canary-cdp-connection",
 			"via": "import",

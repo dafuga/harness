@@ -13,12 +13,11 @@ import { evidenceRequested } from '../../../../src/utils/reports-media/record-ca
 import {
 	buildShellFixture,
 	captureShell,
-	openShellPage,
 	removeShellFixture,
-	shellOrigin
+	serveShellFixture
 } from './support/shellFixture';
 
-/** The compact trigger stays right of navigation, independently of revision controls. */
+/** The labelled trigger stays right of navigation, independently of revision controls. */
 const scoped = `${shellMount}/branch/feature%2Fshell%231`;
 const widths = [1440, 1379, 1300, 1251, 1024, 920, 834, 768, 685, 390];
 const bar = (page: Page) => page.getByRole('banner');
@@ -30,25 +29,35 @@ const field = (page: Page) =>
 		.getByRole('combobox', { name: 'Search entities', exact: true });
 const found = (page: Page) => page.getByRole('listbox', { name: 'Entities found', exact: true });
 let home = '';
+let shell: Awaited<ReturnType<typeof serveShellFixture>>;
 
-test.beforeAll(() => {
+test.beforeAll(async () => {
 	test.setTimeout(180_000);
 	home = buildShellFixture(['navbar']);
+	shell = await serveShellFixture(home, 'navbar');
 });
-test.afterAll(() => removeShellFixture(home));
+test.afterAll(async () => {
+	await shell?.close();
+	removeShellFixture(home);
+});
 
 async function opened(page: Page, width: number): Promise<void> {
 	await page.setViewportSize({ width, height: 1000 });
-	await openShellPage(page, home, 'navbar');
+	await page.goto(shell.origin);
 	await expect(trigger(page)).toBeVisible();
 	await page.evaluate(() => document.fonts.ready.then(() => undefined));
 	const destinations = bar(page).getByRole('navigation', { name: 'Harness categories' });
 	await expect(destinations.locator('a, button')).toHaveText(shellCategories);
 }
 async function fits(page: Page, width: number): Promise<void> {
-	const search = await box(trigger(page));
-	expect(search.width).toBeGreaterThanOrEqual(40);
-	expect(search.width).toBeLessThanOrEqual(48);
+	const button = trigger(page);
+	const label = button.getByText('Search entities', { exact: true });
+	await expect(label).toBeVisible();
+	const search = await box(button);
+	const text = await box(label);
+	expect(search.height).toBeGreaterThanOrEqual(40);
+	expect(text.x).toBeGreaterThanOrEqual(search.x);
+	expect(text.x + text.width).toBeLessThanOrEqual(search.x + search.width);
 	expect(search.x + search.width).toBeGreaterThan(width - 60);
 	expect(search.x + search.width).toBeLessThanOrEqual(width);
 	if (width < 1420) {
@@ -97,8 +106,6 @@ for (const width of widths) {
 		page
 	}) => {
 		const refunds = `${scoped}/services/app.service.order-refunds`;
-		// The other tab is answered with an empty page: only its address is asked of it.
-		await page.context().route(`${shellOrigin}/**`, (route) => route.fulfill({ body: '' }));
 		await opened(page, width);
 		await trigger(page).click();
 		await field(page).fill('refunds');
@@ -107,8 +114,7 @@ for (const width of widths) {
 			page.context().waitForEvent('page'),
 			link.click({ modifiers: ['ControlOrMeta'] })
 		]);
-		await tab.waitForLoadState();
-		expect(new URL(tab.url()).pathname).toBe(refunds);
+		await expect(tab).toHaveURL(`${shell.origin}${refunds}`);
 		await tab.close();
 		await expect(page.getByRole('status', { name: 'Address' })).not.toHaveText(refunds);
 		// Asked again, as one would after looking at the other tab.

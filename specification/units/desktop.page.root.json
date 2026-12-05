@@ -13,7 +13,6 @@
 			"desktop.component.project-gate",
 			"desktop.component.projects-sessions-desktop-home",
 			"desktop.component.remote-connection",
-			"desktop.component.remote-phone-panel",
 			"desktop.component.workspace-shell",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-details",
@@ -71,11 +70,6 @@
 		},
 		{
 			"unit": "desktop.component.remote-connection",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "desktop.component.remote-phone-panel",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -28,12 +28,9 @@ export function homeQuotaUsage(
 		reports,
 		coverage: [...nodes].map((node) => {
 			const usage = newest.get(node)?.usage;
-			const state = !usage?.sources.length
-				? 'unavailable'
-				: now - usage.at > freshness
-					? 'stale'
-					: 'recent';
-			return { node, state, sources: usage?.sources ?? [] };
+			const sources = usage?.sources ?? [];
+			if (!usage || !sources.length) return { node, state: 'unavailable', sources };
+			return { node, state: now - usage.at > freshness ? 'stale' : 'recent', sources };
 		}),
 		hour: mergeWindow(recent.map(({ usage }) => usage.hour)),
 		day: mergeWindow(recent.map(({ usage }) => usage.day))

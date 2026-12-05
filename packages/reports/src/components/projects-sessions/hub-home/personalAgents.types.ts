@@ -1,3 +1,4 @@
+// @harness-uid u_4qthdd5kq7
 /**
  * Types for the Personal agents surfaces: the agent cards, the new-agent dialog, the agent detail
  * page, and the dialogs for giving an agent a tool or a channel.

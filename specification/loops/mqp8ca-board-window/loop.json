@@ -4,9 +4,7 @@
 	"createdAt": "2026-11-29T17:33:57.814Z",
 	"updatedAt": "2026-11-29T17:46:54.459Z",
 	"template": "feature",
-	"templateLineage": [
-		"feature"
-	],
+	"templateLineage": ["feature"],
 	"enforceOrder": false,
 	"steps": [
 		{

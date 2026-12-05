@@ -72,7 +72,9 @@ test('ignores AWS examples, presigned URLs, unpaired IDs, bad GitHub checksums, 
 	const badGithub = 'ghs_' + 'A'.repeat(36);
 	const shortStripe = `sk_live_${'A'.repeat(20)} whsec_${'A'.repeat(24)}`;
 	const lowercaseOpenAi = 'sk-proj-unit-test-fixture-value-here';
-	const text = [exampleAws, presigned, unpaired, badGithub, shortStripe, lowercaseOpenAi].join('\n');
+	const text = [exampleAws, presigned, unpaired, badGithub, shortStripe, lowercaseOpenAi].join(
+		'\n'
+	);
 	expect(trackerTranscriptMatches(Buffer.from(text), 0)).toEqual([]);
 
 	const pairedAsia = `ASIA${'G'.repeat(16)} ${secretKey} ${session}`;
@@ -188,15 +190,9 @@ async function proveFirstExposure(scanner: TranscriptScanner) {
 		sessions: [],
 		recovery: []
 	});
-	writeFileSync(
-		scanner.log,
-		JSON.stringify({ type: 'session_meta', instructions: 'x'.repeat(180_000) }) +
-			'\n' +
-			JSON.stringify({
-				prompt: `Read your brief at /fixture/brief.md and do that work. Your tracker item is ${itemId}.`
-			}) +
-			'\n'
-	);
+	const meta = JSON.stringify({ type: 'session_meta', instructions: 'x'.repeat(180_000) });
+	const brief = `Read your brief at /fixture/brief.md and do that work. Your tracker item is ${itemId}.`;
+	writeFileSync(scanner.log, `${meta}\n${JSON.stringify({ prompt: brief })}\n`);
 	await scanner.tick();
 	appendFileSync(scanner.log, JSON.stringify({ type: 'tool_output', text: secret }) + '\n');
 	scanner.restart();

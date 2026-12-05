@@ -1,0 +1,493 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.module.projects-sessions-personal-mock-store",
+	"uid": "u_5lhnerjg42",
+	"kind": "module",
+	"title": "personalMockStore",
+	"responsibility": "Owns the personalMockStore library module.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/lib/projects-sessions/personalMockStore.ts",
+			"packages/hub/src/lib/projects-sessions/personalMockStore.types.ts"
+		],
+		"symbols": [
+			"PersonalMockStore",
+			"PersonalMockStore.constructor",
+			"PersonalMockStore.snapshot",
+			"PersonalMockStore.listDrafts",
+			"PersonalMockStore.deliveries",
+			"PersonalMockStore.setScope",
+			"PersonalMockStore.createAgent",
+			"PersonalMockStore.addTool",
+			"PersonalMockStore.addChannel",
+			"PersonalMockStore.removeChannel",
+			"PersonalMockStore.sendAgentChatMessage",
+			"PersonalMockStore.editDraft",
+			"PersonalMockStore.sendDraft",
+			"PersonalMockStore.discardDraft",
+			"PersonalScope",
+			"PersonalAgentScope",
+			"DraftStatus",
+			"ReplyColumn",
+			"PersonalAgent",
+			"DraftHistoryEntry",
+			"PersonalReceipt",
+			"PersonalDraft",
+			"PersonalReplyTask",
+			"PersonalReminder",
+			"PersonalCalendarItem",
+			"PersonalChessGame",
+			"PersonalDelivery",
+			"PersonalStoreState",
+			"PersonalMockSnapshot",
+			"PersonalToolReadPort",
+			"PersonalSendPort",
+			"PersonalMockStoreOptions",
+			"PersonalMockStoreError"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "PersonalMockStore.constructor.options",
+				"type": "PersonalMockStoreOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "PersonalMockStore.setScope.scope",
+				"type": "PersonalScope",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.createAgent.input",
+				"type": "{ name: string; scope: PersonalAgentScope }",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.addTool.agentId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.addTool.tool",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.addChannel.agentId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.addChannel.channel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.removeChannel.agentId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.removeChannel.channel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.sendAgentChatMessage.agentId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.sendAgentChatMessage.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.editDraft.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.editDraft.revision",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.editDraft.body",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.sendDraft.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.sendDraft.revision",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.discardDraft.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "PersonalMockStore.discardDraft.revision",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "PersonalMockStore.snapshot",
+				"type": "PersonalMockSnapshot"
+			},
+			{
+				"name": "PersonalMockStore.listDrafts",
+				"type": "PersonalDraft[]"
+			},
+			{
+				"name": "PersonalMockStore.deliveries",
+				"type": "PersonalDelivery[]"
+			},
+			{
+				"name": "PersonalMockStore.setScope",
+				"type": "PersonalScope"
+			},
+			{
+				"name": "PersonalMockStore.createAgent",
+				"type": "PersonalAgent"
+			},
+			{
+				"name": "PersonalMockStore.addTool",
+				"type": "PersonalAgent"
+			},
+			{
+				"name": "PersonalMockStore.addChannel",
+				"type": "PersonalAgent"
+			},
+			{
+				"name": "PersonalMockStore.removeChannel",
+				"type": "PersonalAgent"
+			},
+			{
+				"name": "PersonalMockStore.sendAgentChatMessage",
+				"type": "PersonalDraft"
+			},
+			{
+				"name": "PersonalMockStore.editDraft",
+				"type": "PersonalDraft"
+			},
+			{
+				"name": "PersonalMockStore.sendDraft",
+				"type": "PersonalDraft"
+			},
+			{
+				"name": "PersonalMockStore.discardDraft",
+				"type": "PersonalDraft"
+			}
+		],
+		"errors": [
+			{
+				"name": "PersonalMockStoreError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "PersonalMockStore.snapshot",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PersonalMockStore.snapshot",
+						"type": "PersonalMockSnapshot"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PersonalMockStore.listDrafts",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PersonalMockStore.listDrafts",
+						"type": "PersonalDraft[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PersonalMockStore.deliveries",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PersonalMockStore.deliveries",
+						"type": "PersonalDelivery[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PersonalMockStore.setScope",
+				"inputs": [
+					{
+						"name": "PersonalMockStore.setScope.scope",
+						"type": "PersonalScope",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PersonalMockStore.setScope",
+						"type": "PersonalScope"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PersonalMockStore.createAgent",
+				"inputs": [
+					{
+						"name": "PersonalMockStore.createAgent.input",
+						"type": "{ name: string; scope: PersonalAgentScope }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PersonalMockStore.createAgent",
+						"type": "PersonalAgent"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PersonalMockStore.addTool",
+				"inputs": [
+					{
+						"name": "PersonalMockStore.addTool.agentId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PersonalMockStore.addTool.tool",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PersonalMockStore.addTool",
+						"type": "PersonalAgent"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PersonalMockStore.addChannel",
+				"inputs": [
+					{
+						"name": "PersonalMockStore.addChannel.agentId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PersonalMockStore.addChannel.channel",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PersonalMockStore.addChannel",
+						"type": "PersonalAgent"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PersonalMockStore.removeChannel",
+				"inputs": [
+					{
+						"name": "PersonalMockStore.removeChannel.agentId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PersonalMockStore.removeChannel.channel",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PersonalMockStore.removeChannel",
+						"type": "PersonalAgent"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PersonalMockStore.sendAgentChatMessage",
+				"inputs": [
+					{
+						"name": "PersonalMockStore.sendAgentChatMessage.agentId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PersonalMockStore.sendAgentChatMessage.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PersonalMockStore.sendAgentChatMessage",
+						"type": "PersonalDraft"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PersonalMockStore.editDraft",
+				"inputs": [
+					{
+						"name": "PersonalMockStore.editDraft.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PersonalMockStore.editDraft.revision",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "PersonalMockStore.editDraft.body",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PersonalMockStore.editDraft",
+						"type": "PersonalDraft"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PersonalMockStore.sendDraft",
+				"inputs": [
+					{
+						"name": "PersonalMockStore.sendDraft.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PersonalMockStore.sendDraft.revision",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PersonalMockStore.sendDraft",
+						"type": "PersonalDraft"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PersonalMockStore.discardDraft",
+				"inputs": [
+					{
+						"name": "PersonalMockStore.discardDraft.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "PersonalMockStore.discardDraft.revision",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PersonalMockStore.discardDraft",
+						"type": "PersonalDraft"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "PersonalMockStore.constructor",
+				"inputs": [
+					{
+						"name": "PersonalMockStore.constructor.options",
+						"type": "PersonalMockStoreOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "PersonalMockStore.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.module.projects-sessions-personal-mock-fixtures",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.projects-sessions-personal-mock-store-error",
+			"via": "reexport",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/lib/projects-sessions/personalMockStore.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/lib/projects-sessions/personalMockStore.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

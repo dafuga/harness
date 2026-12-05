@@ -3,6 +3,7 @@ import { cancelQueuedDispatchRuns } from '../../../repositories/projects-session
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
 import type { TrackerItemFields } from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
+import { notifyBlockedWaitersOnDone } from './notifyBlockedWaitersOnDone';
 import { recordCosFlag } from './recordCosFlag';
 import { writeChiefReview } from './trackerChiefReview';
 import { readActor } from './trackerLocalActor';
@@ -78,6 +79,14 @@ function applyItemWrite(
 	if (!cosOnly && plan.fields)
 		store.appendLocal({ itemId: plan.itemId, fields: plan.fields, actor }, persist);
 	recordCosFlag(store, { itemId: plan.itemId, action, question: body.question }, context.now);
+	if (action === 'done') {
+		const doneItem = items.getStored(plan.itemId);
+		notifyBlockedWaitersOnDone(
+			store,
+			{ itemId: plan.itemId, action, title: doneItem.title },
+			context.now
+		);
+	}
 	return itemWriteResponse(items, plan, action === 'add' ? 201 : 200, cosOnly);
 }
 

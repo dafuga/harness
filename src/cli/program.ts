@@ -52,6 +52,7 @@ export function buildProgram(): Command {
 	registerCodexCommand(program);
 	new ProviderSignInCommand().register(program);
 	new HarborInspectionCommand().register(program);
+	new BuildCommand().registerPlan(program);
 	new BuildCommand().register(program);
 	registerBenchmarkCommand(program);
 	registerResourcesCommand(program);

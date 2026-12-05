@@ -1,0 +1,85 @@
+Lists index page: Haiku would implement 4 visible parts and reuse 4 existing parts and 2 parts proposed in the detail plan. Estimated build: about $0.63 before overhead and retries.
+Render the scoped Lists index and its empty or deleted states, with controls to open or create a list.
+
+Will build
+Part             | Kind          | What changes                          | Used by          | Image
+-----------------+---------------+---------------------------------------+------------------+-----------
+Lists index page | page part     | Show the scoped list summary above    | Target page      | [View][P1]
+                 |               | the card grid.                        |                  |
+List grid        | page-specific | Lay out the visible cards in reading  | Lists index page | [View][P6]
+                 |               | order for this scope.                 |                  |
+Lists summary    | page-specific | Show list, Home and remaining-item    | Lists index page | [View][P7]
+                 |               | counts beside New list.               |                  |
+List card        | shared        | Open one list from its title,         | List grid        | [View][P5]
+                 |               | progress, tags and recent activity.   |                  |
+
+Reused components
+Part            | Kind             | Used by       | Image
+----------------+------------------+---------------+------------
+Card frame      | shared           | List card     | [View][P2]
+Status chip     | shared           | List card     | [View][P3]
+Area tag        | shared           | List card     | [View][P4]
+New list button | shared           | Lists summary | [View][P8]
+Progress bar    | shared / planned | List card     | [View][P9]
+Section heading | shared / planned | List card     | [View][P10]
+
+Shared components
+Part            | Status           | Used by       | Image
+----------------+------------------+---------------+------------
+Card frame      | existing / reuse | List card     | [View][P2]
+Status chip     | existing / reuse | List card     | [View][P3]
+Area tag        | existing / reuse | List card     | [View][P4]
+List card       | existing / adapt | List grid     | [View][P5]
+New list button | existing / reuse | Lists summary | [View][P8]
+Progress bar    | planned reuse    | List card     | [View][P9]
+Section heading | planned reuse    | List card     | [View][P10]
+
+The shared parts marked “planned reuse” depend on the detail plan being implemented.
+
+Pictures: specification/evidence/build-plans/lists-index
+Every picture is a crop of ListsDesktop.html.
+[P1]: https://github.com/dafuga/harness/blob/4ef9184833ead6c1328ef0426089f5fd9ad7091a/specification/evidence/build-plans/lists-index/lists-index.png
+[P2]: https://github.com/dafuga/harness/blob/4ef9184833ead6c1328ef0426089f5fd9ad7091a/specification/evidence/build-plans/lists-index/card-frame.png
+[P3]: https://github.com/dafuga/harness/blob/4ef9184833ead6c1328ef0426089f5fd9ad7091a/specification/evidence/build-plans/lists-index/status-chip.png
+[P4]: https://github.com/dafuga/harness/blob/4ef9184833ead6c1328ef0426089f5fd9ad7091a/specification/evidence/build-plans/lists-index/area-tag.png
+[P5]: https://github.com/dafuga/harness/blob/4ef9184833ead6c1328ef0426089f5fd9ad7091a/specification/evidence/build-plans/lists-index/list-card.png
+[P6]: https://github.com/dafuga/harness/blob/4ef9184833ead6c1328ef0426089f5fd9ad7091a/specification/evidence/build-plans/lists-index/grid.png
+[P7]: https://github.com/dafuga/harness/blob/4ef9184833ead6c1328ef0426089f5fd9ad7091a/specification/evidence/build-plans/lists-index/summary.png
+[P8]: https://github.com/dafuga/harness/blob/4ef9184833ead6c1328ef0426089f5fd9ad7091a/specification/evidence/build-plans/lists-index/new-list.png
+[P9]: https://github.com/dafuga/harness/blob/4ef9184833ead6c1328ef0426089f5fd9ad7091a/specification/evidence/build-plans/lists-index/progress.png
+[P10]: https://github.com/dafuga/harness/blob/4ef9184833ead6c1328ef0426089f5fd9ad7091a/specification/evidence/build-plans/lists-index/section-heading.png
+
+Daniel, approve this scope or name a change. After approval, Sonnet prepares the contracts and Haiku implements the agreed changes.
+
+Non-visual modules
+Module                 | What it does                                  | Used by                                     | Status
+-----------------------+-----------------------------------------------+---------------------------------------------+-------
+Calendar helpers       | Matches a list to a scope and formats due     | Lists index page, Lists data                | reuse
+                       | dates in Lisbon time.                         |                                             |
+Lists data             | Calculates list counts, completion, due       | Lists index page, List card                 | reuse
+                       | labels and recent activity.                   |                                             |
+Scope types            | Defines the Work, Personal and Both choices.  | Lists index page, List card, Lists data     | reuse
+Calendar types         | Defines the dates, areas and reminder entries | Calendar helpers, Lists data                | reuse
+                       | used by the date helpers.                     |                                             |
+Lists client           | Loads the current list snapshot, caches       | Lists section                               | reuse
+                       | offline reads and sends edits.                |                                             |
+Lists client types     | Defines the snapshot, connection state and    | Lists client                                | reuse
+                       | mutation callbacks.                           |                                             |
+List actions           | Turns create, update and undo requests into   | Lists client                                | reuse
+                       | list mutations.                               |                                             |
+Lists API              | Reads the signed-in owner’s snapshot and      | Lists client                                | reuse
+                       | sends writes to the selected store.           |                                             |
+Saved lists store      | Reads and saves versioned snapshots in R2 on  | Lists API                                   | reuse
+                       | the live path.                                |                                             |
+Mock lists store       | Serves the same snapshot and actions in mock  | Lists API                                   | reuse
+                       | mode.                                         |                                             |
+Lists store types      | Defines the read and write interface shared   | Lists API, Saved lists store, Mock lists    | reuse
+                       | by both stores.                               | store                                       |
+Lists storage errors   | Reports conflicting revisions, rejected       | Lists API, Saved lists store, Mock lists    | reuse
+                       | changes and storage failures.                 | store                                       |
+List changes           | Applies list creation, edits, tracking and    | Saved lists store, Mock lists store         | reuse
+                       | undo to a snapshot.                           |                                             |
+List item changes      | Updates items and calculates the next list    | List changes                                | reuse
+                       | snapshot.                                     |                                             |
+List permission errors | Describes rejected list edits when the actor  | List changes, List item changes             | reuse
+                       | lacks permission.                             |                                             |

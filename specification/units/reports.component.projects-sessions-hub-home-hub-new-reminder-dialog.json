@@ -1,0 +1,133 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-new-reminder-dialog",
+	"uid": "u_v7cjp2ngw4",
+	"kind": "component",
+	"title": "HubNewReminderDialog",
+	"responsibility": "Provides a modal form dialog for creating a new reminder with title, Work/Personal area selection when scoped to both, date, and optional time.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.modal",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-form",
+			"reports.component.shared-primitives-atoms-html-input",
+			"reports.component.shared-primitives-atoms-html-label",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubNewReminderDialog.svelte"
+		],
+		"symbols": ["HubNewReminderDialog"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubNewReminderDialog.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Active hub scope; scopes other than 'both' fix the reminder area, while 'both' requires picking Work or Personal."
+			},
+			{
+				"name": "HubNewReminderDialog.date",
+				"type": "string",
+				"required": true,
+				"description": "Initial YYYY-MM-DD date string prefilled for the new reminder."
+			},
+			{
+				"name": "HubNewReminderDialog.onSubmit",
+				"type": "(input: NewReminderInput) => Promise<void>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional async callback invoked with the validated reminder payload upon submission. Defaults to undefined."
+			},
+			{
+				"name": "HubNewReminderDialog.onClose",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback invoked to close the dialog on cancel or successful submission."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubNewReminderDialog",
+				"type": "markup",
+				"description": "Modal dialog form with reminder title input, area picker or label, date and time fields, error alert, and action buttons."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.modal",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-form",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-calendar-model",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubNewReminderDialog.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubNewReminderDialog.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

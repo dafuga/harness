@@ -59,7 +59,15 @@ test(
 				inventory: { baseCommit: base, operation: 'create' }
 			});
 			const recorded = JSON.parse((await run('continue', 'testitem')).stdout);
-			expect(recorded.status).toBe('awaiting-design');
+			expect(recorded).toMatchObject({
+				status: 'design-routed',
+				designRoute: {
+					item: 'designchild',
+					model: 'selected-by-launcher',
+					effort: 'high',
+					cli: 'claude'
+				}
+			});
 			expect(JSON.parse(await readFile(join(bin, 'tracker.json'), 'utf8')).notes_log).toHaveLength(
 				1
 			);
@@ -93,6 +101,10 @@ const store = path.join(__dirname,'tracker.json');
 const state = fs.existsSync(store) ? JSON.parse(fs.readFileSync(store)) : {notes_log:[]};
 const [action, ,note] = process.argv.slice(2);
 if (action === 'show') console.log(JSON.stringify({ id:'testitem', title:'A single list', ...state }));
+else if (action === 'list') console.log('[]');
+else if (action === 'add') console.log(JSON.stringify({id:'designchild',parent:'testitem',project:'harness',title:process.argv[3]}));
+else if (action === 'unlaunch' && process.argv[3] === 'designchild' && note === '--never') process.exit(0);
+else if (action === 'pick' && process.argv[3] === 'designchild') console.log(JSON.stringify({item_id:'designchild',task_type:'design',model:'selected-by-launcher',effort:'high',cli:'claude'}));
 else if (action === 'note') {
 	state.notes_log.push({text:note}); fs.writeFileSync(store,JSON.stringify(state));
 	if (state.notes_log.length===1) process.exit(1);
@@ -109,15 +121,7 @@ test(
 		withTempRepo(async ({ root, git }) => {
 			const registry = join(root, 'specification/units');
 			await mkdir(registry, { recursive: true });
-			const template = JSON.parse(
-				await readFile(
-					new URL(
-						'../specification/units/reports.component.explorer-ui-explorer-kit-card.json',
-						import.meta.url
-					),
-					'utf8'
-				)
-			);
+			const template = await cardManifest();
 			for (const id of ['reports.component.first', 'reports.component.second']) {
 				const manifest = { ...template, id, title: 'Shared card' };
 				await writeFile(join(registry, id + '.json'), JSON.stringify(manifest));
@@ -143,3 +147,15 @@ test(
 		}),
 	30_000
 );
+
+async function cardManifest() {
+	return JSON.parse(
+		await readFile(
+			new URL(
+				'../specification/units/reports.component.explorer-ui-explorer-kit-card.json',
+				import.meta.url
+			),
+			'utf8'
+		)
+	);
+}

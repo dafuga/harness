@@ -1,6 +1,8 @@
+// @harness-uid u_g5hbodhwzs
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { ExpectedCliError } from '../src/core/errors';
 import { cdpConnection } from './needs-you-canary/cdpConnection';
 import type { HomeCheck, MonitorState, Notify } from './hub-home-monitor.types';
 
@@ -79,7 +81,8 @@ async function notify(item: string, condition: Exclude<HomeCheck, 'current'>, si
 	});
 	const timer = setTimeout(() => process.kill(), trackerTimeoutMs);
 	try {
-		if ((await process.exited) !== 0) throw new Error('Chief of Staff alert was not recorded');
+		if ((await process.exited) !== 0)
+			throw new ExpectedCliError('Chief of Staff alert was not recorded');
 	} finally {
 		clearTimeout(timer);
 	}

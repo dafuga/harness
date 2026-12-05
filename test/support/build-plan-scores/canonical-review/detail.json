@@ -1,0 +1,153 @@
+{
+  "referenceHash": "8c94a1a3c89bac663bbc92c491508d937ac1504516a60fa023257143ee9ea22e",
+  "generatedHash": "09e5a16239528f394896a512126533061701a8dafb90e60be75d1ed5905af4af",
+  "parts": [
+    {
+      "reference": "List detail page",
+      "generated": "HubListDetailPage",
+      "reason": "The complete selected list; the rendered root includes app chrome."
+    },
+    {
+      "reference": "List item row",
+      "generated": "Open item row",
+      "reason": "The reusable titled item has a checkbox and provenance. Completed and highlighted variants are separately proposed."
+    },
+    {
+      "reference": "Progress section",
+      "generated": "Progress card",
+      "reason": "Groups completed and remaining counts with the meter."
+    },
+    {
+      "reference": "Tracking section",
+      "generated": "Tracking card",
+      "reason": "Groups the Home switch, due time and reminder."
+    },
+    {
+      "reference": "Agents that can add",
+      "generated": "Agents that can add card",
+      "reason": "Groups agents, membership controls and permission guidance."
+    },
+    {
+      "reference": "Settings row",
+      "generated": "Tracking setting row",
+      "reason": "Puts the setting label and explanation beside its value."
+    },
+    {
+      "reference": "Add agent button",
+      "generated": "Add an agent button",
+      "reason": "Opens agent selection from the outlined control."
+    },
+    {
+      "reference": "Agent chip",
+      "generated": "Removable agent chip",
+      "reason": "Shows an agent next to a remove affordance."
+    },
+    {
+      "reference": "Setting toggle",
+      "generated": "Show on Home toggle",
+      "reason": "The binary control changes Home visibility."
+    },
+    {
+      "reference": "Add item input",
+      "generated": "Add item text field",
+      "reason": "Accepts the item label, with submission modeled separately."
+    },
+    {
+      "reference": "Section heading",
+      "generated": "To do section heading",
+      "reason": "Labels the open items section; the generated row has narrower use than the reference heading."
+    },
+    {
+      "reference": "Card frame",
+      "generated": "Progress card frame",
+      "reason": "Frames a right-column panel; only the progress caller is declared in the generated plan."
+    }
+  ],
+  "needs": [
+    {
+      "reference": "List identity and scope",
+      "generated": "List identity and breadcrumb",
+      "reason": "Names the opened list."
+    },
+    {
+      "reference": "List identity and scope",
+      "generated": "List summary line",
+      "reason": "States the scope and list metadata."
+    },
+    {
+      "reference": "Completion and progress",
+      "generated": "List summary line",
+      "reason": "Includes total and remaining items."
+    },
+    {
+      "reference": "Item text and order",
+      "generated": "Items with completion state",
+      "reason": "Carries the visible item titles."
+    },
+    {
+      "reference": "Item text and order",
+      "generated": "Item ordering and reordering",
+      "reason": "Retains the draggable sequence."
+    },
+    {
+      "reference": "Completion and progress",
+      "generated": "Items with completion state",
+      "reason": "Separates outstanding and completed entries."
+    },
+    {
+      "reference": "Completion and progress",
+      "generated": "Done group management",
+      "reason": "Shows completed entries and their count."
+    },
+    {
+      "reference": "Completion and progress",
+      "generated": "Progress",
+      "reason": "Gives completed, total and remaining values."
+    },
+    {
+      "reference": "Recent item activity",
+      "generated": "Item provenance and recency",
+      "reason": "Names the actor and time."
+    },
+    {
+      "reference": "Recent item activity",
+      "generated": "New marker",
+      "reason": "Identifies newly added items."
+    },
+    {
+      "reference": "Recent item activity",
+      "generated": "Progress",
+      "reason": "Shows who last changed the list and when."
+    },
+    {
+      "reference": "Home visibility",
+      "generated": "Show on Home setting",
+      "reason": "Records whether Home displays the list."
+    },
+    {
+      "reference": "Due date and reminder",
+      "generated": "Due date",
+      "reason": "Identifies the due time."
+    },
+    {
+      "reference": "Due date and reminder",
+      "generated": "Reminder",
+      "reason": "Identifies the separate reminder time."
+    },
+    {
+      "reference": "Home visibility",
+      "generated": "Tracking summary entry on mobile",
+      "reason": "The compact status includes Home visibility."
+    },
+    {
+      "reference": "Due date and reminder",
+      "generated": "Tracking summary entry on mobile",
+      "reason": "The compact status includes the list date."
+    },
+    {
+      "reference": "Allowed agents and permissions",
+      "generated": "Agents that can add",
+      "reason": "Covers membership, permitted actions and owner controls."
+    }
+  ]
+}

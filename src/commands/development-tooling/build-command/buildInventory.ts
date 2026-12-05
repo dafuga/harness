@@ -18,7 +18,13 @@ function matchesName(unit: ComponentManifest, name: string) {
 }
 
 function matchingUnit(units: ComponentManifest[], kind: BuildKind, name: string) {
-	const eligible = units.filter((unit) => unit.kind === kind);
+	const eligible = units.filter(
+		(unit) =>
+			unit.kind === kind ||
+			(kind === 'page' &&
+				unit.kind === 'component' &&
+				unit.owns.source.some((path) => /(?:Page|Screen)\.svelte$/.test(path)))
+	);
 	const exact = eligible.find((unit) => unit.id === name);
 	if (exact) return exact;
 	const matches = eligible.filter((unit) => matchesName(unit, name));

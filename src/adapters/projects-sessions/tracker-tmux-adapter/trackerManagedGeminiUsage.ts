@@ -1,3 +1,4 @@
+// @harness-uid u_t4qzkuyudv
 import { constants, type Stats } from 'node:fs';
 import { open, readdir } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';

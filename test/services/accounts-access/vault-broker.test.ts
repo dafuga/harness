@@ -74,7 +74,10 @@ test('approval windows, denial, cancellation and the wrong caller', () => {
 	expect(() => run.broker.status(run.ticket, 777)).toThrow('Request not found.');
 	expect(() =>
 		run.broker.status(
-			{ ...run.ticket, receipt: run.ticket.receipt.replace(/^./u, 'A') },
+			{
+				...run.ticket,
+				receipt: run.ticket.receipt.replace(/^./u, (first) => (first === 'A' ? 'B' : 'A'))
+			},
 			sessionUid
 		)
 	).toThrow('Request not found.');

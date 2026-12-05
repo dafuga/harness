@@ -6,29 +6,13 @@ import type { HomeLiveOverview } from './homeLive.types';
 import type { FleetQuotaUsageEntry } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsage.types';
 
 import type { TrackerAttachment } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
-import type { HubMessageStatus } from '../../../../../../src/utils/projects-sessions/hubSessionMessages.types';
-import type { HomeChatInput, HomeChatReceipt } from './homeChat.types';
+import type { HomeChatInput, HomeChatReceipt, HomeMessage } from './homeChat.types';
 
 export type * from './homeChat.types';
 
 export type HomeAgentState = 'needs-you' | 'working' | 'idle' | 'offline';
 export type HomePlanState = 'draft' | 'in-review' | 'approved' | 'in-progress' | 'done';
 export type HomeSection = 'agents' | 'quota' | 'plans' | 'scheduled' | 'projects' | 'wip';
-
-export interface HomeMessage {
-	id: string;
-	text: string;
-	at: string;
-	from: 'agent' | 'you';
-	/** A Hub message's Tracker id; its receipt and replies are keyed to it. */
-	messageId?: string;
-	/** Where a Hub message got to: stored, typed into the session, answered, or refused. */
-	status?: HubMessageStatus;
-	/** Why a refused message was not delivered. */
-	reason?: string;
-	/** The Hub message a session's reply answers. */
-	replyTo?: string;
-}
 
 /** One task an agent has a live run on right now. */
 export interface HomeAgentTask {

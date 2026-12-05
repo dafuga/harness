@@ -74,7 +74,7 @@ export class TrackerDispatchQueue {
 		const allowed =
 			permission?.decision === 'denied'
 				? !this.transferHeldDue(id, intent)
-				: await this.permitIntent(id, intent, signal);
+				: intent.source === 'manual' || (await this.automaticPermission(id, intent, signal));
 		if (!allowed) return false;
 		signal.throwIfAborted();
 		return this.release(
@@ -104,17 +104,12 @@ export class TrackerDispatchQueue {
 			this.waits.set(id, { token: intent.token, reason: moved ?? hold });
 			return false;
 		}
-		const refused = !(await takeFleetSlot(this.refusedSlots, { id, intent }, this.options, signal));
-		if (refused)
-			this.waits.set(id, {
-				token: intent.token,
-				reason: 'automatic launch waiting for a fleet slot'
-			});
-		return !refused;
-	}
-
-	private permitIntent(id: string, intent: TrackerLaunchIntent, signal: AbortSignal) {
-		return intent.source === 'manual' || this.automaticPermission(id, intent, signal);
+		if (await takeFleetSlot(this.refusedSlots, { id, intent }, this.options, signal)) return true;
+		this.waits.set(id, {
+			token: intent.token,
+			reason: 'automatic launch waiting for a fleet slot'
+		});
+		return false;
 	}
 
 	private transferHeldDue(id: string, intent: TrackerLaunchIntent) {

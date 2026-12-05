@@ -9,6 +9,7 @@ import { desktopFixtureCommits as commits } from './desktopFixtureCommits';
 import { stamp } from './shared';
 import { desktopData, desktopProject as project } from './desktopFixtureData';
 import { deploymentBridge } from './deployments';
+export type { DesktopData, DesktopCase } from './desktopData.svelte.types';
 export const providers = [
 	{
 		id: 'codex',
@@ -47,7 +48,9 @@ const hosted = {
 };
 export function createDesktopData(id: string) {
 	const workspace = createWorkspaceStore();
-	const entity = desktopData.entities.find((e) => e.id === ids.page)! as unknown as EntityDetail;
+	const entity = {
+		...desktopData.entities.find((e) => e.id === ids.page)!
+	} as unknown as EntityDetail;
 	const bridge = desktopBridge(entity);
 	configureWorkspace(workspace, entity, bridge, id);
 	const visualEntity = desktopData.entities.find(
@@ -64,7 +67,6 @@ export function createDesktopData(id: string) {
 	const audioResult = desktopData.results[`${ids.search}|current|${commits.tip}`];
 	return {
 		workspace,
-		// What the workspace reads; a Desktop route reads it as its synthetic `window.harness`.
 		bridge,
 		ready: Promise.all([whenReady(evidence), whenReady(visualEvidence), whenReady(audioEvidence)]),
 		visualEntity,
@@ -159,7 +161,11 @@ function configureWorkspace(
 		source: 'local'
 	};
 	workspace.category = id === 'desktop.component.entity-view' ? entity.category : 'components';
-	workspace.entity = id === 'desktop.component.entity-view' ? entity : null;
+	if (id === 'desktop.component.entity-view') {
+		entity.verification = 'verified';
+		entity.verificationNote = 'The recorded checks passed for this revision.';
+		workspace.entity = entity;
+	}
 }
 
 function previewEntities(id: string): EntityDetail[] {
@@ -211,5 +217,3 @@ export async function whenReady(store: ReturnType<typeof createEntityEvidenceSto
 	}
 	throw new Error('The preview evidence did not become ready.');
 }
-
-export type { DesktopData, DesktopCase } from './desktopData.svelte.types';

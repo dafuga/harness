@@ -1,29 +1,20 @@
-import type { Call, Phone } from './ui-remote-phone.spec.types';
-import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { expect, test } from '../../../../test/support/browserTest';
 import { captured, remoteEvidence } from './remote-evidence';
 import { openHomeProjects } from './support/homeProjects';
 import { alpha, deviceName, hostName, remotePhoneFixture } from './ui-remote-phone-fixture';
-const made = async (page: Page, op: string) =>
-	(await page.evaluate(() => (window as unknown as { __calls: Call[] }).__calls)).filter(
-		(call) => call.op === op
-	);
-/** What the native plugin would announce by itself: approval, loss of the host, revocation. */
-const announce = (page: Page, state: string) =>
-	page.evaluate((value) => (window as unknown as Phone).__remotePhone.set(value), state);
-const computer = (page: Page) => page.getByRole('region', { name: 'Computer connection' });
-const projects = (page: Page) => page.getByRole('button', { name: /^Open (?:Alpha|Beta|Gamma)$/ });
-const message = (page: Page) => page.getByRole('textbox', { name: 'Message', exact: true });
-const fits = (page: Page) =>
-	page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-const home = (page: Page) => page.getByRole('heading', { name: 'Home', exact: true });
-async function openConnection(page: Page) {
-	const account = page.getByRole('button', { name: 'Account', exact: true });
-	if ((await account.getAttribute('aria-expanded')) !== 'true') await account.click();
-	await page.getByRole('button', { name: 'Connection', exact: true }).click();
-	return page.getByRole('dialog', { name: 'Connection', exact: true });
-}
-test.use({ viewport: { width: 390, height: 844 } });
+import {
+	made,
+	expectComputerChoices,
+	announce,
+	computer,
+	projects,
+	message,
+	fits,
+	home,
+	openConnection
+} from './ui-remote-phone-dialog';
 
+test.use({ viewport: { width: 390, height: 844 } });
 test('the iPhone loads straight from a reconnect into the Home board', async ({
 	page
 }, testInfo) => {
@@ -47,12 +38,7 @@ test('the iPhone loads straight from a reconnect into the Home board', async ({
 	await page.reload();
 	await announce(page, 'unpaired');
 	await expect(home(page)).toHaveCount(0);
-	const panel = computer(page);
-	await expect(panel.getByRole('button', { name: `Connect to ${hostName}` })).toBeVisible();
-	await expect(panel.getByRole('button', { name: 'Connect to Studio Mac' })).toBeVisible();
-	await expect(panel.getByRole('textbox')).toHaveCount(0);
-	await expect(panel.getByRole('button', { name: /Scan|QR code/ })).toHaveCount(0);
-	expect(await fits(page)).toBe(true);
+	await expectComputerChoices(page);
 });
 
 test('a signed-in iPhone connects directly and shows the selected Mac’s projects', async ({
@@ -101,11 +87,9 @@ test('a signed-in iPhone connects directly and shows the selected Mac’s projec
 		(await openConnection(page)).getByRole('heading', { name: 'Connected to Studio Mac' })
 	).toBeVisible();
 });
-
 for (const width of [320, 390]) {
 	test.describe(`connected at ${width}px`, () => {
 		test.use({ viewport: { width, height: 844 } });
-
 		test('the board comes first; the details sit in one Connection dialog', async ({
 			page
 		}, testInfo) => {
@@ -145,7 +129,6 @@ for (const width of [320, 390]) {
 		});
 	});
 }
-
 test('a paired phone shows the same workspace through the native adapter', async ({
 	page
 }, testInfo) => {

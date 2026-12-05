@@ -116,12 +116,13 @@ export function seedRetainedRuns(db: DatabaseSync, now: number) {
 export function managedTrackerItemRequest(
 	runtime: TrackerNativeRuntimeService,
 	itemId: string,
-	action: string
+	action: string,
+	force = false
 ) {
 	return runtime.items.handle(
 		new Request(`http://tracker-fixture.invalid/items/${itemId}/${action}`, {
 			method: 'POST',
-			body: '{}'
+			body: force ? '{"force":true}' : '{}'
 		})
 	);
 }

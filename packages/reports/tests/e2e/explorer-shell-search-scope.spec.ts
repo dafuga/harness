@@ -1,13 +1,8 @@
 import { expect, test, type Page, type TestInfo } from '../../../../test/support/browserTest';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { sha, shellBranch, shellMount } from './support/shellData';
-import {
-	buildShellFixture,
-	openShellPage,
-	removeShellFixture,
-	shellOrigin
-} from './support/shellFixture';
+import { sha, shellBranch, shellHref, shellMount } from './support/shellData';
+import { buildShellFixture, removeShellFixture, serveShellFixture } from './support/shellFixture';
 
 /**
  * The search of the explorer bar while its host changes the revision under it: a host that still
@@ -24,16 +19,21 @@ const options = (page: Page) => found(page).getByRole('option');
 const long =
 	'Reconciliation schedule for overnight settlement batches across every regional ledger and currency';
 let home = '';
+let shell: Awaited<ReturnType<typeof serveShellFixture>>;
 
-test.beforeAll(() => {
+test.beforeAll(async () => {
 	test.setTimeout(180_000);
 	home = buildShellFixture(['navbar']);
+	shell = await serveShellFixture(home, 'navbar');
 });
-test.afterAll(() => removeShellFixture(home));
+test.afterAll(async () => {
+	await shell?.close();
+	removeShellFixture(home);
+});
 
 async function opened(page: Page, info: TestInfo, name: string, hooks: object) {
 	await page.addInitScript((given) => Object.assign(globalThis, given), hooks);
-	await openShellPage(page, home, 'navbar');
+	await page.goto(shell.origin);
 	await expect(page.getByText('Harness', { exact: true }).first()).toBeVisible();
 	await remember(page, info, `ready-${name}`);
 	await page.getByRole('button', { name: 'Search entities', exact: true }).click();
@@ -51,19 +51,20 @@ test('while the host still holds the tip, a selected commit offers none of its r
 	page
 }, info) => {
 	await page.setViewportSize({ width: 1440, height: 1000 });
-	await opened(page, info, 'shell-search-commit-change', { __searchLag: 900 });
+	await opened(page, info, 'shell-search-commit-change', { __holdSearch: true });
 	await field(page).fill('order');
 	await expect(options(page)).toHaveCount(6);
 	await page.evaluate(
-		(to) => {
-			history.pushState(to, '', '');
+		(url) => {
+			history.pushState(null, '', url);
 			dispatchEvent(new PopStateEvent('popstate'));
 		},
-		{ branch: shellBranch, commit: sha(3), category: 'functions' }
+		shellHref({ branch: shellBranch, commit: sha(3), category: 'functions' })
 	);
 	await expect(options(page)).toHaveCount(0);
 	await expect(page.getByText('Loading entities…').first()).toBeVisible();
 	await remember(page, info, 'shell-search-commit-loading');
+	await page.evaluate(() => dispatchEvent(new Event('fixture:search-ready')));
 	await expect(options(page)).toHaveText([
 		/Page.*Orders/,
 		/Component.*Order list/,
@@ -82,18 +83,14 @@ test('a result opened with a modifier is its own address in another tab', async 
 	await page.setViewportSize({ width: 1440, height: 1000 });
 	await opened(page, info, 'shell-search-new-tab', {});
 	await field(page).fill('limits');
-	// The other tab is answered by the context: the fixture's own route belongs to this page.
-	await page
-		.context()
-		.route(`${shellOrigin}/**`, (route) => route.fulfill({ body: 'Another tab' }));
 	const link = options(page).first().getByRole('link');
 	await expect(link).toHaveAttribute('href', `${scoped}/configs/app.config.order-limits`);
 	const [tab] = await Promise.all([
 		page.context().waitForEvent('page'),
 		link.click({ modifiers: ['ControlOrMeta'] })
 	]);
-	await tab.waitForLoadState('domcontentloaded');
-	expect(new URL(tab.url()).pathname).toBe(`${scoped}/configs/app.config.order-limits`);
+	await expect(tab).toHaveURL(`${shell.origin}${scoped}/configs/app.config.order-limits`);
+	await tab.close();
 	await expect(page.getByRole('status', { name: 'Address' })).toHaveText(`${scoped}/pages`);
 });
 

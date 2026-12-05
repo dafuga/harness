@@ -37,7 +37,13 @@ function queue(admit: (id: string) => string | null, runner: Partial<TrackerDisp
 		policy,
 		runner: { start, observe: async () => undefined, ...runner }
 	});
-	return { repo, scheduler, start, log: vi.spyOn(console, 'error').mockImplementation(() => {}) };
+	return {
+		repo,
+		dispatcher,
+		scheduler,
+		start,
+		log: vi.spyOn(console, 'error').mockImplementation(() => {})
+	};
 }
 
 test('a launch that throws is named, logged once, and does not block the launch behind it', async () => {
@@ -75,10 +81,10 @@ test('a run the host cannot observe leaves the rest of the tick working', async 
 
 test('a launch that hangs the tick is tried after the others on the next tick', async () => {
 	let hang = true;
-	const { scheduler, start, log } = queue(() => null);
-	const launched = start.getMockImplementation()!;
-	start.mockImplementation((...input) =>
-		hang && input[0].run.item_id === bad ? new Promise(() => {}) : launched(...input)
+	const { dispatcher, scheduler, start, log } = queue(() => null);
+	const record = dispatcher.record.bind(dispatcher);
+	vi.spyOn(dispatcher, 'record').mockImplementation((...input) =>
+		hang && input[0] === bad ? new Promise(() => {}) : record(...input)
 	);
 	vi.useFakeTimers();
 	const hung = scheduler.tick(signal).catch((error: Error) => error.message);

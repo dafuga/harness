@@ -1,0 +1,167 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-calendar-page",
+	"uid": "u_m5oqh7ud2r",
+	"kind": "component",
+	"title": "HubCalendarPage",
+	"responsibility": "Renders the Hub calendar view with desktop month grid or list mode, selected-day and upcoming sidebars, phone week view, and reminder creation dialog.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-calendar-item-row",
+			"reports.component.projects-sessions-hub-home-hub-calendar-phone",
+			"reports.component.projects-sessions-hub-home-hub-new-reminder-dialog",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-h3",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubCalendarPage.svelte"],
+		"symbols": ["HubCalendarPage"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubCalendarPage.entries",
+				"type": "readonly HubCalendarEntry[]",
+				"required": true,
+				"description": "Calendar entries and reminders rendered across the month grid, day lists, and week strip."
+			},
+			{
+				"name": "HubCalendarPage.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Active hub scope filtering displayed items and area badges."
+			},
+			{
+				"name": "HubCalendarPage.now",
+				"type": "number",
+				"required": true,
+				"description": "Current timestamp in epoch milliseconds used to highlight today and due items."
+			},
+			{
+				"name": "HubCalendarPage.onCreateReminder",
+				"type": "(input: NewReminderInput) => Promise<void>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional async handler passed to HubNewReminderDialog when creating a reminder. Defaults to undefined."
+			},
+			{
+				"name": "HubCalendarPage.onCompleteReminder",
+				"type": "(id: string) => Promise<void>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional async handler invoked with a reminder ID when marking an item done. Defaults to undefined."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubCalendarPage",
+				"type": "markup",
+				"description": "Responsive calendar page markup switching between desktop month/list views, phone week view, and the new reminder dialog."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-calendar-item-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-calendar-phone",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-new-reminder-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h3",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-calendar-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-personal-calendar",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubCalendarPage.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubCalendarPage.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

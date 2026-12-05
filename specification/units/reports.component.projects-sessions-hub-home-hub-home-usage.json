@@ -89,6 +89,11 @@
 			"unit": "reports.function.projects-sessions-hub-home-hub-usage-rows",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-quota-usage",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

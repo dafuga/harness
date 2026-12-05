@@ -1,0 +1,115 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-calendar-item-row",
+	"uid": "u_s2ybdnq4kc",
+	"kind": "component",
+	"title": "HubCalendarItemRow",
+	"responsibility": "Renders a single calendar reminder or event row with optional area badge, context, time chip, and Done action.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubCalendarItemRow.svelte"
+		],
+		"symbols": ["HubCalendarItemRow"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubCalendarItemRow.item",
+				"type": "HubCalendarItem",
+				"required": true,
+				"description": "Calendar item view model containing id, title, area, context, timeLabel, and dueNow."
+			},
+			{
+				"name": "HubCalendarItemRow.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Active hub scope; displays the Work/Personal area tag only when set to 'both'."
+			},
+			{
+				"name": "HubCalendarItemRow.onComplete",
+				"type": "(id: string) => Promise<void>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional async callback invoked with item.id when clicking Done; hides the button when omitted. Defaults to undefined."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubCalendarItemRow",
+				"type": "markup",
+				"description": "List item markup displaying title, conditional area tag, context, time chip, and optional Done button."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-calendar-model",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubCalendarItemRow.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubCalendarItemRow.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

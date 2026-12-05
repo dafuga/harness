@@ -4,8 +4,8 @@
 	"uid": "u_z72s4ol4di",
 	"kind": "component",
 	"title": "HubDockChat",
-	"responsibility": "Owns the HubDockChat Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the agent conversation thread, open ask cards, answer confirmations, and message composer inside the Hub dock.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -16,7 +16,8 @@
 			"reports.component.shared-primitives-atoms-html-li",
 			"reports.component.shared-primitives-atoms-html-ol",
 			"reports.component.shared-primitives-atoms-html-p",
-			"reports.component.shared-primitives-atoms-html-span"
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-linkified-text"
 		]
 	},
 	"owns": {
@@ -24,38 +25,44 @@
 		"symbols": ["HubDockChat"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubDockChat.agent",
 				"type": "HomeAgent",
-				"required": true
+				"required": true,
+				"description": "Hub home agent whose recent messages and active item determine the thread and composer availability."
 			},
 			{
 				"name": "HubDockChat.asks",
 				"type": "HomeOpenAsk[]",
-				"required": true
+				"required": true,
+				"description": "Open ask prompts filtered by agent.id and kept visible until dismissed."
 			},
 			{
 				"name": "HubDockChat.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current timestamp in epoch milliseconds used to compute wait durations on open questions."
 			},
 			{
 				"name": "HubDockChat.send",
 				"type": "SendHomeChat",
-				"required": true
+				"required": true,
+				"description": "Async function used by ask cards and the composer to send chat messages or answers."
 			},
 			{
 				"name": "HubDockChat.receipt",
 				"type": "(id: string) => Promise<HomeChatReceipt>",
-				"required": true
+				"required": true,
+				"description": "Async lookup function returning delivery receipts for sent messages or ask responses."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubDockChat",
-				"type": "markup"
+				"type": "markup",
+				"description": "Dock chat markup showing up to six recent messages plus pending local sends, open ask cards, confirmations, and composer."
 			}
 		],
 		"errors": [],
@@ -110,7 +117,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.shared-primitives-linkified-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-dock-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
 			"via": "import",
 			"origin": "derived"
 		}

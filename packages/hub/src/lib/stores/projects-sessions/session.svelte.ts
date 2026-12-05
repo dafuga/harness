@@ -1,5 +1,5 @@
 // @harness-uid u_yz656jlmvp
-import { homeSnapshotCache } from '../../../../../reports/src/utils/projects-sessions/homeSnapshotCache';
+import { homeSnapshotCache } from '$reports/utils/projects-sessions/homeSnapshotCache';
 import type { BrowserAuth } from '../../../utils/accounts-access/browserAuth';
 import type { AuthStatus } from '../../../models/accounts-access/HubAuth.types';
 

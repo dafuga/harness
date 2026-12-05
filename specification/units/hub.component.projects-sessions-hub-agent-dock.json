@@ -4,24 +4,28 @@
 	"uid": "u_pxioyctqnc",
 	"kind": "component",
 	"title": "HubAgentDock",
-	"responsibility": "Owns the HubAgentDock Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Connects the Hub Home data source and spec document provider to render the floating HubDock agent bar when a snapshot is available.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
-		"uses": ["reports.component.shared-primitives-atoms-html-div"]
+		"uses": [
+			"reports.component.projects-sessions-hub-home-hub-dock",
+			"reports.component.shared-primitives-atoms-html-div"
+		]
 	},
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/HubAgentDock.svelte"],
 		"symbols": ["HubAgentDock"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [
 			{
 				"name": "HubAgentDock",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup for the HubDock bar and backdrop spacer when a Hub Home snapshot is loaded."
 			}
 		],
 		"errors": [],
@@ -32,6 +36,16 @@
 	"dependencies": [
 		{
 			"unit": "hub.function.projects-sessions-hub-home-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-spec-document",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-dock",
 			"via": "import",
 			"origin": "derived"
 		},

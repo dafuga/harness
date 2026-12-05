@@ -47,6 +47,7 @@
 			"trackerItemValueOr",
 			"trackerTextFields",
 			"readTrackerWorkstream",
+			"trackerWorkstream",
 			"normalizeTrackerWorkstream",
 			"normalizeTrackerWorkstreamEvidence",
 			"urgentWorkstreamAlertKind",
@@ -220,22 +221,26 @@
 			{
 				"name": "readTrackerWorkstream.value",
 				"type": "TrackerItemValue",
-				"required": true
+				"required": true,
+				"description": "Raw JSON string or object representing a Tracker item's workstream definition."
 			},
 			{
 				"name": "normalizeTrackerWorkstream.value",
 				"type": "TrackerItemValue",
-				"required": true
+				"required": true,
+				"description": "Raw JSON string, object, or empty/null clear value for a Tracker item's workstream."
 			},
 			{
 				"name": "normalizeTrackerWorkstreamEvidence.value",
 				"type": "TrackerItemValue",
-				"required": true
+				"required": true,
+				"description": "Evidence text (1-300 characters) recording progress on an urgent workstream."
 			},
 			{
 				"name": "describeUrgentWorkstream.report",
 				"type": "TrackerUrgentWorkstream",
-				"required": true
+				"required": true,
+				"description": "Computed urgent workstream status snapshot containing next step, blockers, evidence, and holds."
 			}
 		],
 		"outputs": [
@@ -626,7 +631,8 @@
 					{
 						"name": "readTrackerWorkstream.value",
 						"type": "TrackerItemValue",
-						"required": true
+						"required": true,
+						"description": "Raw JSON string or object representing a Tracker item's workstream definition."
 					}
 				],
 				"outputs": [
@@ -644,7 +650,8 @@
 					{
 						"name": "normalizeTrackerWorkstream.value",
 						"type": "TrackerItemValue",
-						"required": true
+						"required": true,
+						"description": "Raw JSON string, object, or empty/null clear value for a Tracker item's workstream."
 					}
 				],
 				"outputs": [
@@ -662,7 +669,8 @@
 					{
 						"name": "normalizeTrackerWorkstreamEvidence.value",
 						"type": "TrackerItemValue",
-						"required": true
+						"required": true,
+						"description": "Evidence text (1-300 characters) recording progress on an urgent workstream."
 					}
 				],
 				"outputs": [
@@ -680,7 +688,8 @@
 					{
 						"name": "describeUrgentWorkstream.report",
 						"type": "TrackerUrgentWorkstream",
-						"required": true
+						"required": true,
+						"description": "Computed urgent workstream status snapshot containing next step, blockers, evidence, and holds."
 					}
 				],
 				"outputs": [

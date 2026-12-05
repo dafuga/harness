@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<!-- @harness-uid u_3suyvea6t3 -->
 <script lang="ts">
 	import '../../../lib/styles/hub-home/personal-send-chess.css';
 	import { isLightSquare, parseFen, pieceGlyph, pieceLabel } from './hubChessFen';

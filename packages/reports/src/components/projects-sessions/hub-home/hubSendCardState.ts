@@ -1,3 +1,4 @@
+// @harness-uid u_2xqt2fompp
 // Pure state machine for the editable Send card (PR 632 batch F).
 import type {
 	HomeOutgoingDraft,
@@ -158,8 +159,8 @@ async function saveAndSend(
 	version: HomeOutgoingVersion
 ): Promise<SendCommitResult> {
 	if (hasUnsavedText(draft, local)) {
+		if (!actions.edit) return 'not-saved';
 		try {
-			if (!actions.edit) throw new Error('Editing is not available');
 			await actions.edit(version, fieldsFor(draft, local.text ?? draft.message.body));
 		} catch {
 			return 'not-saved';

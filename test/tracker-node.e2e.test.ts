@@ -161,10 +161,8 @@ async function verifyCompetingOwners(
 		});
 		expect((await finishedTrackerProcess(second, serveTrackerArgs(second))).code).toBe(1);
 	}
-	expect(await fixtureTrackerJson(hub, ['status'])).toMatchObject({
-		node: 'fenced-hub',
-		role: 'hub'
-	});
+	const status = await fixtureTrackerJson(hub, ['status']);
+	expect(status).toMatchObject({ node: 'fenced-hub', role: 'hub' });
 	return id;
 }
 

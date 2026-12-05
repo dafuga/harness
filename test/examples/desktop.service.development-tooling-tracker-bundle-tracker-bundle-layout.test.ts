@@ -15,7 +15,7 @@ test('Lays out every Tracker path under the home directory', () => {
 	expect(layout).toEqual({
 		releases: '/Users/me/.local/state/tracker/harness-releases',
 		record: '/Users/me/.local/state/tracker/tracker-bundle.json',
-		lock: '/Users/me/.local/state/tracker/tracker-bundle.lock',
+		lock: '/Users/me/.local/state/tracker/native-install/mac.lock',
 		launcher: '/Users/me/.local/libexec/harness/harness',
 		entry: '/Users/me/.local/bin/tracker',
 		agent: '/Users/me/Library/LaunchAgents/local.harness.tracker.plist',

@@ -1,4 +1,13 @@
 // @harness-uid u_bl6xl2h4a3
+import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
+import type { TrackerModelSelectionOptions } from '../../../utils/agents-providers/pickTrackerModel.types';
+import { trackerProviderHold } from './trackerProviderHolds';
+import {
+	antigravityClaudePool,
+	trackerAntigravityRemaining,
+	trackerAntigravitySonnetAvailable,
+	trackerQuotaRemaining
+} from './trackerQuotaReading';
 import { z } from 'zod';
 import { activePreferenceEnd } from '../../../utils/agents-providers/preferredClaudeRoute';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
@@ -84,4 +93,95 @@ export function observeTrackerProviderPreference(
 	const next = incoming.data.provider_preference;
 	if (next.set_at <= (readTrackerProviderPreference(store)?.set_at ?? -1)) return;
 	writeTrackerProviderPreference(store, next);
+}
+
+export function trackerAllowanceOrder(
+	store: TrackerPersistenceService,
+	at: number,
+	native: boolean
+) {
+	return {
+		partner:
+			native &&
+			trackerAntigravitySonnetAvailable(store, at) &&
+			!trackerProviderHold(store, antigravityClaudePool, at),
+		codex: !trackerProviderHold(store, 'codex', at),
+		claude: !trackerProviderHold(store, 'claude', at),
+		gemini:
+			native &&
+			!trackerProviderHold(store, 'gemini', at) &&
+			(trackerAntigravityRemaining(store, 'gemini', at) ?? 0) > 0
+	};
+}
+
+function hostGeminiUnavailable(
+	store: TrackerPersistenceService,
+	{
+		local,
+		configured,
+		now,
+		platform
+	}: { local: boolean; configured: boolean; now: number; platform: typeof process.platform }
+) {
+	if (!local) return false;
+	return (
+		!configured ||
+		Boolean(trackerProviderHold(store, 'gemini', now)) ||
+		(platform === 'darwin' && trackerQuotaRemaining('gemini', now) === null)
+	);
+}
+
+function claudeFallbackAvailable(store: TrackerPersistenceService, at: number) {
+	return !!trackerProviderHold(store, 'codex', at) && !trackerProviderHold(store, 'claude', at);
+}
+
+/** Due work can transfer before claim. Only the receiving host knows its CLI and usage. */
+function localGeminiPlacement(
+	store: TrackerPersistenceService,
+	defaultGemini: 'neon' | undefined,
+	{ now, platform }: { now: number; platform: typeof process.platform }
+): TrackerModelSelectionOptions['geminiPlacement'] {
+	if (trackerProviderHold(store, 'gemini', now)) return undefined;
+	if (defaultGemini) {
+		// Only the Mac app publishes a reading. Elsewhere the launch preflight and quota hold decide.
+		const unread = platform === 'darwin' && trackerQuotaRemaining('gemini', now) === null;
+		return unread ? undefined : 'neon';
+	}
+	const low = (provider: 'claude' | 'codex') =>
+		Boolean(trackerProviderHold(store, provider, now)) ||
+		(trackerQuotaRemaining(provider, now) ?? 100) < 25;
+	return low('claude') && low('codex') ? 'overflow' : 'simple';
+}
+
+export function hostGeminiOptions(
+	store: TrackerPersistenceService,
+	{
+		configured,
+		local,
+		defaultGemini,
+		routing,
+		at,
+		platform
+	}: {
+		configured: boolean;
+		local: boolean;
+		defaultGemini?: 'neon';
+		routing: TrackerLadderConfig['autolaunch'];
+		at: number;
+		platform: typeof process.platform;
+	}
+) {
+	const geminiPlacement =
+		configured && local
+			? localGeminiPlacement(store, defaultGemini, { now: at, platform })
+			: undefined;
+	return {
+		cfg: {
+			autolaunch: { ...routing, gemini: { ...routing?.gemini, enabled: Boolean(geminiPlacement) } }
+		},
+		geminiPlacement,
+		geminiClaudeFallback:
+			local && !geminiPlacement && Boolean(defaultGemini) && claudeFallbackAvailable(store, at),
+		geminiPreferredFallback: hostGeminiUnavailable(store, { local, configured, now: at, platform })
+	};
 }

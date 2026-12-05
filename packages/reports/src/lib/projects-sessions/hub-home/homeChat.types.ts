@@ -1,4 +1,6 @@
 // @harness-uid u_72zuy2swaz
+import type { HubMessageStatus } from '../../../../../../src/utils/projects-sessions/hubSessionMessages.types';
+
 /** What Home sends to the linked computer, and the receipt that comes back. */
 export interface HomeChatInput {
 	id: string;
@@ -30,4 +32,19 @@ export interface HomeChatReceipt {
 	status: HomeChatStatus;
 	/** The Tracker id of a stored Hub message. */
 	messageId?: string;
+}
+
+export interface HomeMessage {
+	id: string;
+	text: string;
+	at: string;
+	from: 'agent' | 'you';
+	/** A Hub message's Tracker id; its receipt and replies are keyed to it. */
+	messageId?: string;
+	/** Where a Hub message got to: stored, typed into the session, answered, or refused. */
+	status?: HubMessageStatus;
+	/** Why a refused message was not delivered. */
+	reason?: string;
+	/** The Hub message a session's reply answers. */
+	replyTo?: string;
 }

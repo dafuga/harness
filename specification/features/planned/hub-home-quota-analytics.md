@@ -1,3 +1,8 @@
+---
+status: planned
+shippedIn: null
+---
+
 # Hub Home quota analytics
 
 Tracker item c0nxdqvtqw.

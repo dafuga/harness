@@ -22,6 +22,10 @@ const draft = {
 };
 
 function fixture() {
+	vi.useFakeTimers({ now: now() });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
 	const database = new DatabaseSync(':memory:');
 	onTestFinished(() => database.close());
 	const fleet = new TrackerSyncAuthService('synthetic-fleet-key');

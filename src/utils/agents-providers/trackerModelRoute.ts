@@ -16,9 +16,17 @@ import { solEfforts } from './parseTrackerModelSpec';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
 import type { ClaudeRoute, SelectionContext } from './pickTrackerModel.types';
 import { preferredClaudeRoute, preferredGeminiRoute } from './preferredClaudeRoute';
-import { configuredTaskRoute, fixedTaskRoute } from './fixedTaskRoute';
+import {
+	claudeTaskRoute,
+	configuredTaskRoute,
+	fixedTaskRoute,
+	parseUnpinned
+} from './fixedTaskRoute';
 import { trackerTaskType } from './trackerTaskType';
 import { geminiOverflowRungs } from './trackerEscalation';
+
+export const subscriptionRouteReason = 'Subscription allowance order';
+export const fixedModuleRouteReason = 'Module job: Haiku medium';
 
 export function geminiTaskHold(item: TrackerModelItem, repository?: string): string | null {
 	const buildFlexity = [item.project, item.agent, item.title, repository].some((name) =>
@@ -77,14 +85,52 @@ export function trackerModelRoute(
 	context: SelectionContext
 ): ClaudeRoute {
 	const restricted = context.restrictions.length > 0;
+	const type = trackerTaskType(item);
+	const allowance = allowanceRoute(item, ladder, type, context.allowanceOrder);
+	if (allowance) return allowance;
 	const preferredRoute = preferredProviderRoute(item, ladder, restricted, context);
 	if (preferredRoute) return preferredRoute;
-	const type = trackerTaskType(item);
 	const chosen =
 		configuredTaskRoute(ladder, type, { cfg: context.cfg, claudeOnly: context.claude }) ??
 		fixedTaskRoute(item, ladder, type, context.table);
 	if (chosen && (!context.codexExhausted || chosen.steps[0]?.cli !== 'codex')) return chosen;
 	return fallbackModelRoute(item, ladder, { type, restricted, context });
+}
+
+function allowanceRoute(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	type: TrackerTaskType,
+	order: SelectionContext['allowanceOrder']
+) {
+	if (!order) return undefined;
+	if (type === 'module-job')
+		return { steps: [{ ...ladder[0], effort: 'medium' }], why: fixedModuleRouteReason };
+	if (
+		(type === 'simple' || type === 'default' || type === 'hard') &&
+		trackerTaskRoute(item) === 'default'
+	)
+		return subscriptionRoute(item, ladder, type, order);
+	return undefined;
+}
+
+function subscriptionRoute(
+	item: TrackerModelItem,
+	ladder: TrackerModelRung[],
+	type: 'simple' | 'default' | 'hard',
+	{ partner, codex, claude, gemini }: NonNullable<SelectionContext['allowanceOrder']>
+): ClaudeRoute {
+	const effort = { simple: 'low', default: 'medium', hard: 'high' }[type];
+	const steps = [
+		...(partner ? [parseUnpinned(`antigravity-claude-sonnet-5-5:${effort}`, ladder)] : []),
+		...(codex ? codexRoute(item, [ladder[3]], type).steps : []),
+		...(claude ? claudeTaskRoute(type, ladder, false).steps : []),
+		...(gemini ? [parseUnpinned('gemini-4-neon:medium', ladder)] : [])
+	];
+	return {
+		steps: steps.length ? steps : [parseUnpinned('gemini-4-neon:medium', ladder)],
+		why: subscriptionRouteReason
+	};
 }
 
 function preferredProviderRoute(

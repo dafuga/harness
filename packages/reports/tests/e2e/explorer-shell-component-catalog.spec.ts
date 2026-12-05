@@ -24,10 +24,12 @@ let home = '';
 test.beforeAll(async () => {
 	test.setTimeout(180_000);
 	assertCatalogRegistry();
-	home = buildShellFixture(['catalog']);
+	home = process.env.HARNESS_CATALOG_FIXTURE ?? buildShellFixture(['catalog']);
 	catalogFixtureMedia(home);
 });
-test.afterAll(() => removeShellFixture(home));
+test.afterAll(() => {
+	if (!process.env.HARNESS_CATALOG_FIXTURE) removeShellFixture(home);
+});
 test('every active visual component has its own required capture state', () => {
 	assertCatalogRegistry();
 	assertCatalogFixtureMedia(home);

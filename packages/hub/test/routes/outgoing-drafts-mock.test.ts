@@ -1,3 +1,4 @@
+import type { Platform } from './outgoing-drafts-mock.test.types';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { personalDraftId } from '../../src/lib/projects-sessions/personalMockFixtures';
 import { GET, POST } from '../../src/routes/(projects-sessions)/api/outgoing-drafts/+server';
@@ -13,8 +14,6 @@ vi.mock('../../src/routes/api/tracker-overview/trackerOverviewPolicy', () => ({
 				: null
 	})
 }));
-
-type Platform = { env: Record<string, string> };
 
 function call(
 	method: 'GET' | 'POST',

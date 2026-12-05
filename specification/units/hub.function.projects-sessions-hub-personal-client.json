@@ -1,0 +1,92 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.projects-sessions-hub-personal-client",
+	"uid": "u_i33qhtw7n7",
+	"kind": "function",
+	"title": "hubPersonalClient",
+	"responsibility": "Creates a reactive client store for the personal workspace endpoint, managing scope persistence and workspace actions.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts"],
+		"symbols": ["createHubPersonalClient"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "createHubPersonalClient.userId",
+				"type": "string",
+				"required": false,
+				"default": "owner",
+				"description": "Account identifier used to key locally stored scope preferences. Defaults to 'owner'."
+			}
+		],
+		"outputs": [
+			{
+				"name": "createHubPersonalClient",
+				"type": "unknown",
+				"description": "Reactive personal workspace client with snapshot and scope getters, load(), and workspace actions."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "createHubPersonalClient",
+				"inputs": [
+					{
+						"name": "createHubPersonalClient.userId",
+						"type": "string",
+						"required": false,
+						"default": "owner",
+						"description": "Account identifier used to key locally stored scope preferences. Defaults to 'owner'."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createHubPersonalClient",
+						"type": "unknown",
+						"description": "Reactive personal workspace client with snapshot and scope getters, load(), and workspace actions."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.endpoint.api-hub-personal",
+			"via": "http",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

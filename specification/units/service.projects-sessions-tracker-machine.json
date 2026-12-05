@@ -42,6 +42,11 @@
 				"required": true
 			},
 			{
+				"name": "TrackerMachineService.sampleLocal.signal",
+				"type": "AbortSignal",
+				"required": false
+			},
+			{
 				"name": "TrackerMachineService.ingest.samples",
 				"type": "readonly TrackerFleetReport[]",
 				"required": true
@@ -116,7 +121,13 @@
 		"operations": [
 			{
 				"name": "TrackerMachineService.sampleLocal",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "TrackerMachineService.sampleLocal.signal",
+						"type": "AbortSignal",
+						"required": false
+					}
+				],
 				"outputs": [
 					{
 						"name": "TrackerMachineService.sampleLocal",

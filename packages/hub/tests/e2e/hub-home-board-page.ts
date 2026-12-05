@@ -7,6 +7,7 @@ import {
 } from '../../../reports/src/lib/projects-sessions/hub-home/homeTrackerProjection';
 import { boardClock, boardSample, extraQuestions } from './hub-home-board-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
+import { column } from './hub-home-click-through';
 import { openTasks } from './hub-workspace-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
@@ -93,3 +94,14 @@ export async function noSidewaysScroll(page: Page, width: number) {
 		width
 	);
 }
+
+export const columns = [
+	['Needs you', 1],
+	['To do', 7],
+	['In progress', 2],
+	['Waiting', 1],
+	['Done', 1]
+] as const;
+
+export const titles = (page: Page, name: (typeof columns)[number][0]) =>
+	column(page, name).locator('.hb-open');

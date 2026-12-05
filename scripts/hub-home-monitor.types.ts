@@ -1,3 +1,4 @@
+// @harness-uid u_g5hbodhwzs
 export type HomeCheck = 'current' | 'stale' | 'unverified';
 
 export interface MonitorState {

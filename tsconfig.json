@@ -10,6 +10,7 @@
 		"resolveJsonModule": true,
 		"types": ["bun-types", "node"],
 		"paths": {
+			"$desktop/*": ["./packages/desktop/src/*"],
 			"$reports/*": ["./packages/reports/src/*"],
 			"$shared/*": ["./packages/reports/src/components/*"]
 		}

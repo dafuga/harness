@@ -32,12 +32,16 @@ test('a Home read that finishes after the signed-in account changes is dropped',
 	home.stop();
 });
 
-test('the shared Mac Home and dock refuse an answer after the cached question changes', async () => {
+function stubHomeStorage() {
 	const stored = new Map<string, string>();
 	vi.stubGlobal('localStorage', {
 		getItem: (key: string) => stored.get(key),
 		setItem: (key: string, value: string) => stored.set(key, value)
 	});
+}
+
+test('the shared Mac Home and dock refuse an answer after the cached question changes', async () => {
+	stubHomeStorage();
 	const input: HomeChatInput = {
 		id: 'reply',
 		kind: 'answer',

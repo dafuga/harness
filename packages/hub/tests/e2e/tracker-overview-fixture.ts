@@ -19,7 +19,6 @@ export type {
 	OverviewMode,
 	Viewport
 } from './tracker-overview-fixture.types';
-
 /** A second, signed-in account that the tracker does not name as owner. Synthetic. */
 export const grace = {
 	id: 'google:grace',
@@ -27,7 +26,6 @@ export const grace = {
 	name: 'Grace Example',
 	emailVerified: true
 };
-
 const at = '2026-11-20T10:00:00.000Z';
 
 function item(

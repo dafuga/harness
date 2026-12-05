@@ -1,3 +1,4 @@
+// @harness-uid u_z5mke6ekqv
 // Types for the inline chess board (PR 632 batch F).
 export type ChessColor = 'white' | 'black';
 export type ChessPieceType = 'king' | 'queen' | 'rook' | 'bishop' | 'knight' | 'pawn';

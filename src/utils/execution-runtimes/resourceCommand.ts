@@ -1,6 +1,7 @@
 // @harness-uid u_6hqybwhp3m
 import { spawn } from 'node:child_process';
-import { getPriority } from 'node:os';
+import { readFileSync } from 'node:fs';
+import { getPriority, homedir, hostname } from 'node:os';
 import { join } from 'node:path';
 import type { ResourceContext } from '../../core/execution-runtimes/resourceTypes';
 import { runIsolated } from '../reports-media/run-isolated/runIsolated';
@@ -56,7 +57,19 @@ function launchArguments(args: string[], priority?: string): string[] {
 	if (process.platform !== 'darwin' || priority !== 'agent-test') return args;
 	// nice takes an increment. Nested check scripts already inherit their parent's niceness.
 	const increment = Math.max(0, 10 - getPriority());
-	return ['/usr/bin/nice', '-n', String(increment), '/usr/sbin/taskpolicy', '-b', ...args];
+	const policy = isDedicatedMacRunner() ? [] : ['/usr/sbin/taskpolicy', '-b'];
+	return ['/usr/bin/nice', '-n', String(increment), ...policy, ...args];
+}
+
+function isDedicatedMacRunner(): boolean {
+	try {
+		const tracker = JSON.parse(
+			readFileSync(join(homedir(), '.config', 'harness', 'tracker.json'), 'utf8')
+		);
+		return tracker.node === 'harbor-mbp-2';
+	} catch {
+		return /^harbor-mbp-2(?:\.|$)/i.test(hostname());
+	}
 }
 
 function validateTimeout(timeout: number): void {

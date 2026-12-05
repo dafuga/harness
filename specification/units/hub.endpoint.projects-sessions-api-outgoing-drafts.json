@@ -16,12 +16,14 @@
 		"symbols": ["GET", "POST", "outgoingGateway", "forwardOutgoingDraft", "serveOutgoingDrafts"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "outgoingGateway.input",
 				"type": "unknown",
-				"required": true
+				"required": true,
+				"description": "Raw gateway configuration value parsed and validated by the outgoing gateway schema.",
+				"unknownReason": "Raw unparsed gateway configuration JSON string or non-string environment binding validated at runtime."
 			},
 			{
 				"name": "forwardOutgoingDraft.method",
@@ -111,7 +113,9 @@
 					{
 						"name": "outgoingGateway.input",
 						"type": "unknown",
-						"required": true
+						"required": true,
+						"description": "Raw gateway configuration value parsed and validated by the outgoing gateway schema.",
+						"unknownReason": "Raw unparsed gateway configuration JSON string or non-string environment binding validated at runtime."
 					}
 				],
 				"outputs": [

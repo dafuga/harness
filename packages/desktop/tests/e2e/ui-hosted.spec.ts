@@ -29,7 +29,6 @@ const message = (page: Page) => page.getByRole('textbox', { name: 'Message', exa
 const entity = (project: string, branch: string, rest = '') =>
 	`/projects/${project}/harness/branch/${branch}/pages/page%3Aactivity${rest}`;
 const saved = '2026-10-12T08:00:00.000Z';
-
 async function expectSignedInHome(page: Page) {
 	await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
 	await captureSignedInHome(page);

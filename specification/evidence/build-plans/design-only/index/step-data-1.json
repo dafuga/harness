@@ -1,0 +1,108 @@
+{
+	"inputs": {
+		"prompt": "Step 1. What data and behavior does the design of HubListsPage imply?\nUse plain names from the design. Describe only what the pictures support. Exclude global navigation, hidden dialogs and other screens. The implementation will be considered separately.\nDescribe each need, why it is visible or necessary, and which visible part needs it. Stay at the product level. The pictures show the page in its approved sizes.",
+		"images": [
+			"60964314ede083d6d7687614354ea5a34a1dbe60da395192363bb68af1c4f491",
+			"4d07f49f028a2ec46c6b7a02ed2b9706248d3b58021617b8bbebe3e89c5a1622",
+			"5e63beb94195f01cf34a970b182ec9cf5f70bf69a3e0d12263a802b7b814287b"
+		]
+	},
+	"measurement": {
+		"stage": "data",
+		"attempt": 1,
+		"model": "claude-sonnet-5-5",
+		"effort": "medium",
+		"costUsd": 0.023808,
+		"minutes": 0.29214705005,
+		"usage": {
+			"input_tokens": 1979,
+			"output_tokens": 1985,
+			"cache_creation_input_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation": {
+				"ephemeral_5m_input_tokens": 0,
+				"ephemeral_1h_input_tokens": 0
+			}
+		}
+	},
+	"output": {
+		"data": [
+			{
+				"name": "Lists",
+				"description": "A collection of user-owned checklists. Each list has a title and is shown as a card. The page needs the full set of lists so the user can scan them, open one, and see how many exist. Lists appear in a mixed order (due or active ones first, finished ones later), implying an ordering such as by urgency or recent activity.",
+				"usedBy": ["List card grid/stack", "Page summary line", "Lists page title"]
+			},
+			{
+				"name": "List title",
+				"description": "The name of each list, e.g. Groceries, Atlas release checklist, Cedar cleanup. It is needed so the user can recognize and distinguish lists.",
+				"usedBy": ["List card heading"]
+			},
+			{
+				"name": "Progress (done count and total)",
+				"description": "For each list, how many items are done out of the total (e.g. 7 of 9 done, 2 of 14 done, All 9 done). It shows how far along a list is at a glance. The count text and the filled bar must stay consistent, and the total includes all items on the list.",
+				"usedBy": ["List card progress bar", "List card 'N of M done' label"]
+			},
+			{
+				"name": "Completion state",
+				"description": "Whether a list is fully done. A completed list shows 'All N done' and a distinct 'All done' badge with a full bar. This lets the user tell finished lists from in-progress ones.",
+				"usedBy": ["'All done' badge", "Full progress bar", "Cedar cleanup card"]
+			},
+			{
+				"name": "List date/urgency status",
+				"description": "An optional due or timing badge on some lists: a fixed date (Sat 5 Dec, Fri 8 Jan), a time today (Today 18:00), or 'Due now'. Not every list has one, so lists may have no deadline. It tells the user what is time-sensitive. Its wording is relative to today (Today, Due now), so it must be computed from the current date and time. Urgent states look different from plain dates.",
+				"usedBy": ["Date/urgency badge on list cards"]
+			},
+			{
+				"name": "List category (Work or Personal)",
+				"description": "Each list belongs to Work or Personal and is labelled with a tag. The Work, Personal and Both filter depends on this. Every list needs exactly one category.",
+				"usedBy": ["Work/Personal tag on card", "Work / Personal / Both filter"]
+			},
+			{
+				"name": "Home-visibility flag ('On Home')",
+				"description": "Whether a list is pinned or shown on the Home screen. Some lists carry the 'On Home' tag and others don't. The summary counts how many are on Home. The user needs to know which lists surface on Home. The pictures don't show whether the user can change it here.",
+				"usedBy": ["'On Home' tag on card", "Summary line '4 on Home'"]
+			},
+			{
+				"name": "Latest activity note",
+				"description": "A short line about the most recent change to a list, with who or what made it and when: 'Atlas ticked 2 today', 'Changed today 09:12', 'Chores added 1', 'Changed Sun 29 Nov', 'Finished Mon 30 Nov', 'Birch added 3 this week', '2 new from Family' (with a dot marker). It tells the user what has changed since they last looked. Wording depends on the recency of the change. Some changes come from other people or agents and are marked as new or unread.",
+				"usedBy": ["Activity line on list card", "New-activity dot"]
+			},
+			{
+				"name": "Scope filter (Work / Personal / Both)",
+				"description": "A three-way selector that limits the lists shown. The current choice is highlighted. Work and Personal show only lists in that category, and Both shows all. The selection is kept while the user is on the page, and the default seems to be Both (or the last used choice). The summary counts and the list change with the choice.",
+				"usedBy": ["Work/Personal/Both segmented control", "List card grid/stack", "Summary line"]
+			},
+			{
+				"name": "Summary counts",
+				"description": "A line stating how many lists are shown, how many of them are on Home, and how many items are left: '9 lists · 4 on Home · 55 items left' (Both), '4 lists · 2 on Home · 15 items left' (Work). Items left is the total of not-done items over the lists in the current filter. Counts must follow the filter. They help the user judge workload.",
+				"usedBy": ["Summary line under the title"]
+			},
+			{
+				"name": "New list action",
+				"description": "A way to start creating a new list. The page needs a clear entry point to the list creation flow. The creation form itself is outside this step.",
+				"usedBy": ["'New list' button"]
+			},
+			{
+				"name": "Open list navigation",
+				"description": "Each card is tappable and opens the detail view for that list, shown by the chevron. The page needs to know which list was chosen so it can go to it.",
+				"usedBy": ["List card", "Chevron on card"]
+			},
+			{
+				"name": "Attention indicators (status chips)",
+				"description": "Page-level chips showing counts that need attention: an alert ('Laptop overloaded'), '4 need you', and '3 reminders due'. They are shown at the top of the page, apart from the lists, and are the same on all sizes (collapsed to icons with counts on mobile). They need live counts of items needing the user and due reminders, and a short system alert. The pictures don't show what happens when they are tapped.",
+				"usedBy": ["Top-right status chips", "Mobile header icons with count badges"]
+			},
+			{
+				"name": "Loading, empty and filtered-empty states",
+				"description": "Not shown in the pictures. A filter such as Work could leave no lists. The pictures don't support specific wording, so it is only noted that the page must cope with changing results.",
+				"usedBy": ["List card grid/stack"]
+			},
+			{
+				"name": "Responsive layout",
+				"description": "The same lists are shown at three sizes: three columns on wide desktop, a narrower grid with fewer columns on tablet, and a single column on mobile. Information is the same, but on mobile the card tags and chips are more compact and the page-level chips become icons. The filter and the New list button stay available on every size, and the mobile summary sits with the filter and button.",
+				"usedBy": ["List card grid/stack", "Status chips", "Filter and New list controls"]
+			}
+		]
+	},
+	"validation": "passed"
+}

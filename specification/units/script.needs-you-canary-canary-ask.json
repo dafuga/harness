@@ -9,7 +9,14 @@
 	"status": "active",
 	"owns": {
 		"source": ["scripts/needs-you-canary/canaryAsk.ts"],
-		"symbols": ["surfaceNames", "surfaceAnswerers", "canaryAsk", "addArgs", "flagArgs"]
+		"symbols": [
+			"surfaceNames",
+			"homeAnswerer",
+			"surfaceAnswerers",
+			"canaryAsk",
+			"addArgs",
+			"flagArgs"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -39,6 +46,10 @@
 			{
 				"name": "surfaceNames",
 				"type": "Record<CanarySurface, string>"
+			},
+			{
+				"name": "homeAnswerer",
+				"type": "unknown"
 			},
 			{
 				"name": "surfaceAnswerers",

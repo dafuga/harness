@@ -14,6 +14,7 @@
 			"packages/reports/src/components/projects-sessions/hub-home/hubHomeTime.ts"
 		],
 		"symbols": [
+			"relativeWhen",
 			"sections",
 			"agentLabels",
 			"agentGroups",
@@ -42,7 +43,6 @@
 			"initials",
 			"overviewTone",
 			"summaryLine",
-			"relativeWhen",
 			"workEta",
 			"lowSummary",
 			"quotaSummary",
@@ -61,7 +61,8 @@
 			"runMoment",
 			"when",
 			"quotaReset",
-			"resetClock"
+			"resetClock",
+			"relativeWhen"
 		]
 	},
 	"contract": {
@@ -226,18 +227,6 @@
 				"description": "Number of upcoming scheduled runs."
 			},
 			{
-				"name": "relativeWhen.time",
-				"type": "string",
-				"required": true,
-				"description": "ISO timestamp for the presentation label, or null when the reset time is unavailable."
-			},
-			{
-				"name": "relativeWhen.now",
-				"type": "number",
-				"required": true,
-				"description": "Current time in milliseconds since the Unix epoch."
-			},
-			{
 				"name": "workEta.item",
 				"type": "OverviewItem",
 				"required": true,
@@ -372,6 +361,18 @@
 			},
 			{
 				"name": "resetClock.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in milliseconds since the Unix epoch."
+			},
+			{
+				"name": "relativeWhen.time",
+				"type": "string",
+				"required": true,
+				"description": "ISO timestamp for the presentation label, or null when the reset time is unavailable."
+			},
+			{
+				"name": "relativeWhen.now",
 				"type": "number",
 				"required": true,
 				"description": "Current time in milliseconds since the Unix epoch."
@@ -914,32 +915,6 @@
 				"errorStatus": "unknown"
 			},
 			{
-				"name": "relativeWhen",
-				"inputs": [
-					{
-						"name": "relativeWhen.time",
-						"type": "string",
-						"required": true,
-						"description": "ISO timestamp for the presentation label, or null when the reset time is unavailable."
-					},
-					{
-						"name": "relativeWhen.now",
-						"type": "number",
-						"required": true,
-						"description": "Current time in milliseconds since the Unix epoch."
-					}
-				],
-				"outputs": [
-					{
-						"name": "relativeWhen",
-						"type": "unknown",
-						"description": "Relative age for recent records or their calendar date."
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
 				"name": "workEta",
 				"inputs": [
 					{
@@ -1274,6 +1249,32 @@
 					{
 						"name": "resetClock",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "relativeWhen",
+				"inputs": [
+					{
+						"name": "relativeWhen.time",
+						"type": "string",
+						"required": true,
+						"description": "ISO timestamp for the presentation label, or null when the reset time is unavailable."
+					},
+					{
+						"name": "relativeWhen.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in milliseconds since the Unix epoch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "relativeWhen",
+						"type": "unknown",
+						"description": "Relative age for recent records or their calendar date."
 					}
 				],
 				"errors": [],

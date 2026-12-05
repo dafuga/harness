@@ -21,6 +21,7 @@
 			"WatchdogPaneService",
 			"WatchdogPaneService.startupPrompt",
 			"WatchdogPaneService.idlePrompt",
+			"WatchdogPaneService.deliveryPrompt",
 			"WatchdogPaneService.isManual",
 			"WatchdogPaneService.manualItem",
 			"WatchdogPaneService.isStopped",
@@ -34,8 +35,9 @@
 			"WatchdogRun",
 			"WatchdogScan",
 			"codexStartupMenus",
-			"paneBackgroundWork",
-			"WatchdogPaneService.deliveryPrompt"
+			"geminiPromptPlaceholder",
+			"geminiPaneComposer",
+			"paneBackgroundWork"
 		]
 	},
 	"contract": {
@@ -53,6 +55,11 @@
 			},
 			{
 				"name": "WatchdogPaneService.idlePrompt.pane",
+				"type": "WatchdogPane",
+				"required": true
+			},
+			{
+				"name": "WatchdogPaneService.deliveryPrompt.pane",
 				"type": "WatchdogPane",
 				"required": true
 			},
@@ -102,12 +109,27 @@
 				"required": true
 			},
 			{
-				"name": "paneBackgroundWork.pane",
+				"name": "geminiPromptPlaceholder.line",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "geminiPaneComposer.pane",
 				"type": "WatchdogPane",
 				"required": true
 			},
 			{
-				"name": "WatchdogPaneService.deliveryPrompt.pane",
+				"name": "geminiPaneComposer.controls",
+				"type": "RegExp",
+				"required": true
+			},
+			{
+				"name": "geminiPaneComposer.busy",
+				"type": "RegExp",
+				"required": true
+			},
+			{
+				"name": "paneBackgroundWork.pane",
 				"type": "WatchdogPane",
 				"required": true
 			}
@@ -203,6 +225,25 @@
 						"name": "WatchdogPaneService.idlePrompt",
 						"type": "WatchdogCli | null",
 						"description": "Provider of the empty composer at the captured cursor, or null when a nudge could interfere."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "WatchdogPaneService.deliveryPrompt",
+				"inputs": [
+					{
+						"name": "WatchdogPaneService.deliveryPrompt.pane",
+						"type": "WatchdogPane",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "WatchdogPaneService.deliveryPrompt",
+						"type": "WatchdogCli | 'gemini' | null",
+						"description": "Provider of the empty composer eligible for Hub delivery, or null when the pane is busy or unsafe."
 					}
 				],
 				"errors": [],
@@ -310,6 +351,52 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "geminiPromptPlaceholder",
+				"inputs": [
+					{
+						"name": "geminiPromptPlaceholder.line",
+						"type": "string | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiPromptPlaceholder",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "geminiPaneComposer",
+				"inputs": [
+					{
+						"name": "geminiPaneComposer.pane",
+						"type": "WatchdogPane",
+						"required": true
+					},
+					{
+						"name": "geminiPaneComposer.controls",
+						"type": "RegExp",
+						"required": true
+					},
+					{
+						"name": "geminiPaneComposer.busy",
+						"type": "RegExp",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiPaneComposer",
+						"type": "'gemini' | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "paneBackgroundWork",
 				"inputs": [
 					{
@@ -326,25 +413,6 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
-			},
-			{
-				"name": "WatchdogPaneService.deliveryPrompt",
-				"inputs": [
-					{
-						"name": "WatchdogPaneService.deliveryPrompt.pane",
-						"type": "WatchdogPane",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "WatchdogPaneService.deliveryPrompt",
-						"type": "WatchdogCli | 'gemini' | null",
-						"description": "Provider of the empty composer eligible for Hub delivery, or null when the pane is busy or unsafe."
-					}
-				],
-				"errors": [],
-				"errorStatus": "none-found"
 			}
 		],
 		"initialization": []
@@ -366,9 +434,7 @@
 			}
 		]
 	},
-	"scenarios": [
-		"tracker-watchdog-parity"
-	],
+	"scenarios": ["tracker-watchdog-parity"],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",

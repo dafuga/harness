@@ -7,7 +7,7 @@
 		applyAppTheme,
 		readAppTheme,
 		saveAppTheme
-	} from '../../utils/shared-primitives/appTheme';
+	} from '../../utils/shared-primitives/readAppTheme';
 	/** The theme of this device. It applies at once, to every page of the app. */
 	let light = $state(false);
 	let saved = $state(true);

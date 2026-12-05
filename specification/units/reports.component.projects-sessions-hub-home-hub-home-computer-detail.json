@@ -24,12 +24,14 @@
 	},
 	"owns": {
 		"source": [
-			"packages/reports/src/components/projects-sessions/hub-home/HubHomeComputerDetail.svelte"
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeComputerDetail.svelte",
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeComputerDetail.types.ts"
 		],
 		"symbols": [
 			"HubHomeComputerDetail",
 			"HubHomeComputerDetail.label",
-			"HubHomeComputerDetail.children"
+			"HubHomeComputerDetail.children",
+			"ResourceReading"
 		]
 	},
 	"contract": {

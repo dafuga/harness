@@ -18,6 +18,20 @@ async function shot(page: Page, name: string, fullPage = true) {
 	await page.screenshot({ path: `${dir}/${name}.png`, animations: 'disabled', fullPage });
 }
 
+function applyDraftAction(store: PersonalMockStore, body: Record<string, unknown>) {
+	switch (body.action) {
+		case 'draft-edit':
+			store.editDraft(String(body.id), Number(body.revision), String(body.body));
+			break;
+		case 'draft-send':
+			store.sendDraft(String(body.id), Number(body.revision));
+			break;
+		case 'draft-discard':
+			store.discardDraft(String(body.id), Number(body.revision));
+			break;
+	}
+}
+
 async function mountPersonalMock(page: Page) {
 	const store = new PersonalMockStore();
 	await page.route('**/api/hub-personal', async (route) => {
@@ -45,15 +59,8 @@ async function mountPersonalMock(page: Page) {
 			case 'chat-message':
 				store.sendAgentChatMessage(String(body.agentId), String(body.text));
 				break;
-			case 'draft-edit':
-				store.editDraft(String(body.id), Number(body.revision), String(body.body));
-				break;
-			case 'draft-send':
-				store.sendDraft(String(body.id), Number(body.revision));
-				break;
-			case 'draft-discard':
-				store.discardDraft(String(body.id), Number(body.revision));
-				break;
+			default:
+				applyDraftAction(store, body);
 		}
 		return route.fulfill({ json: store.snapshot() });
 	});

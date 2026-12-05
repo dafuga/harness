@@ -130,13 +130,8 @@ async function proveHandoff(sampled: boolean) {
 		});
 		const nudge = vi.fn(async () => true);
 		const close = vi.fn(
-			async ({
-				stillComplete,
-				attempt: token
-			}: {
-				stillComplete: () => boolean;
-				attempt?: string;
-			}) => token === attempt && stillComplete()
+			async (arg: { stillComplete: () => boolean; attempt?: string }) =>
+				arg.attempt === attempt && arg.stillComplete()
 		);
 		const driver = { ...trackerWatchdogPort({ transcriptRoots: [] }, host), nudge, close };
 		await trackerContextHandoffs(store, driver, scan(now), signal);

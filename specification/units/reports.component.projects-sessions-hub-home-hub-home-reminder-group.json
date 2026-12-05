@@ -4,8 +4,8 @@
 	"uid": "u_nns2urq6tm",
 	"kind": "component",
 	"title": "HubHomeReminderGroup",
-	"responsibility": "Owns the HubHomeReminderGroup Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a labelled reminder group column showing its item count and either a scrollable list of reminders or an empty-state message.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -26,33 +26,38 @@
 		"symbols": ["HubHomeReminderGroup"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeReminderGroup.group",
 				"type": "ReminderGroup<HomeReminder>",
-				"required": true
+				"required": true,
+				"description": "Reminder group descriptor containing the group id, label, empty message, and reminder items."
 			},
 			{
 				"name": "HubHomeReminderGroup.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current timestamp in epoch milliseconds passed to each reminder item."
 			},
 			{
 				"name": "HubHomeReminderGroup.send",
 				"type": "SendHomeChat",
-				"required": true
+				"required": true,
+				"description": "Callback to send a reminder action or chat message."
 			},
 			{
 				"name": "HubHomeReminderGroup.receipt",
 				"type": "(id: string) => Promise<HomeChatReceipt>",
-				"required": true
+				"required": true,
+				"description": "Async callback to check the delivery receipt for a sent message by ID."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeReminderGroup",
-				"type": "markup"
+				"type": "markup",
+				"description": "Section column with group heading, count badge, and scrollable reminder list or empty-state paragraph."
 			}
 		],
 		"errors": [],

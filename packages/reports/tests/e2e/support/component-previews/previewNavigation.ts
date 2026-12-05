@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type {} from '../shell/catalogEntry.types';
 import { recordCapture } from '../../../../../../src/utils/reports-media/record-capture/recordCapture';
 import { previewState } from './catalogUnits';
 

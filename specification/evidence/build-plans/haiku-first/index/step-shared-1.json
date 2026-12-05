@@ -1,0 +1,154 @@
+{
+	"inputs": {
+		"prompt": "Step 3. Identify shared components visible inside the page sections of HubListsPage.\nUse plain names from the design. Describe only what the pictures support. Exclude global navigation, hidden dialogs and other screens. The implementation will be considered separately.\nGive a tight rectangle around the complete visible part, using left, top, right and bottom from 0 to 1000 within its indicated image.\nFirst compare the supplied component-library designs by name AND picture. Use the exact library name for a visual and behavioral match, or leave library empty. Set decision to reuse for the same design, adapt for a changed library design (describe the change), or new for a distinct component with empty library. Shared component names must be distinct from the main section names.\nImages in order: page and section crops [\"HubListsPage\",\"Page header\",\"Attention chips\",\"Summary line\",\"New list button\",\"Card grid\"] followed by the component-library pictures [\"List card\",\"List items\",\"Agent-kept rows\",\"Refresh states and the live card on the Lists page\",\"Live list on Home, on Scheduled and as a session card\"].\nFor each component use one representative section crop. Set cropOf to that section name and measure the box relative to its crop. List visible owners in usedBy. Include distinct visible actions, rows, frames, labels and groups where appropriate.\nDesign-implied behavior: [{\"name\":\"List title\",\"description\":\"Each list has a name. The name is the heading of its card, and the cards are the main unit the page presents. Visible on every card.\",\"usedBy\":[\"List card heading\"]},{\"name\":\"List category\",\"description\":\"Each list belongs to either Work or Personal. The page groups lists by this category through the Work / Personal / Both switch, and each card repeats the category as a tag.\",\"usedBy\":[\"Work / Personal / Both segmented control\",\"Category tag on each card\"]},{\"name\":\"Home placement\",\"description\":\"Each list is either placed on Home or not. Cards on Home show an 'On Home' tag, and cards not on Home (for example Birch beta feedback in the Work view) do not. The page counts how many lists are on Home.\",\"usedBy\":[\"'On Home' tag on each card\",\"On-Home count in the summary line\"]},{\"name\":\"Item progress\",\"description\":\"Each list has a total number of items and a number of completed items. Cards show this as a progress bar and an 'x of y done' label, so people can see how far each list has got.\",\"usedBy\":[\"Progress bar on each card\",\"'x of y done' label on each card\"]},{\"name\":\"Summary totals for the current view\",\"description\":\"The page shows aggregate figures for whichever category is selected: number of lists, number of lists on Home, and number of items still left across those lists. The figures change when the category switch changes.\",\"usedBy\":[\"Summary line under the page header\"]},{\"name\":\"Optional deadline\",\"description\":\"A list may carry a deadline, shown as a badge in the card header with a date or time (for example 'Today 18:00', 'Sat 5 Dec') or a state such as 'Due now'. Lists without a deadline show no badge, so the deadline is optional.\",\"usedBy\":[\"Deadline badge in each card header\"]},{\"name\":\"Completion state\",\"description\":\"When every item in a list is done, the list is shown as finished: the card header shows an 'All done' badge, the progress label says all items are done, and the footer records when it was finished.\",\"usedBy\":[\"'All done' badge on the card header\",\"Progress label on the card\",\"Finished-date note in the card footer\"]},{\"name\":\"Latest activity note\",\"description\":\"Each list carries a short record of its most recent change: who made it and what they did with a count and time window (for example 'Atlas ticked 2 today', 'Birch added 3 this week', '7 new items from family'), or simply when it last changed ('Changed today 09:12'). The actor can be a family member or a named agent.\",\"usedBy\":[\"Footer line on each card\"]},{\"name\":\"Attention counts and device alert in the page header\",\"description\":\"The page header shows what needs the person's attention right now: a count of items that need them ('4 need you'), a count of reminders due ('3 reminders due'), and a device status alert ('Laptop overheated'). These are visible on the wide layout and are what the header chips summarise.\",\"usedBy\":[\"Status chips in the page header (wide layout)\"]},{\"name\":\"Category switch behaviour\",\"description\":\"The Work / Personal / Both switch filters the cards shown. 'Both' is selected by default. Changing the selection changes which cards appear and recalculates the summary line.\",\"usedBy\":[\"Work / Personal / Both segmented control\",\"Card grid\",\"Summary line\"]},{\"name\":\"Create a new list\",\"description\":\"A 'New list' action lets the person add a list from this page. It is visible at the top right of the wide layout and below the summary on the narrow layout.\",\"usedBy\":[\"'New list' button in the page header (wide layout)\",\"'New list' button below the summary (narrow layout)\"]},{\"name\":\"Open a list\",\"description\":\"Each list can be opened from its card, shown by the chevron at the card's right edge. Opening a list needs each list to have a unique identity the page can navigate to.\",\"usedBy\":[\"Chevron on each list card\"]},{\"name\":\"Scrollable, responsive card collection\",\"description\":\"Cards appear in a multi-column grid on the wide layout and a single column on the narrow layout. The narrow layout shows only some of the lists (5 of 9 in the mock-up), so the collection must scroll to reach the rest.\",\"usedBy\":[\"Card grid on the wide layout\",\"Single-column card list on the narrow layout\"]}]\nPage sections: [{\"name\":\"Page header\",\"description\":\"Top-left of the main area: the 'Lists' page title with the Work / Personal / Both segmented category switch beside it.\"},{\"name\":\"Attention chips\",\"description\":\"Row of three status chips at the top right of the main area: 'Laptop overheated' (device alert), '4 need you' (items needing the person) and '3 reminders due'.\"},{\"name\":\"Summary line\",\"description\":\"Single line of text under the page header giving totals for the selected category, e.g. '9 lists · 4 on Home · 55 items left'.\"},{\"name\":\"New list button\",\"description\":\"'New list' action at the right end of the summary row.\"},{\"name\":\"Card grid\",\"description\":\"Three-column grid of list cards (nine in this view). Each card shows a list title, a deadline or 'All done' badge in its header, a category tag and optional 'On Home' tag, a progress bar with an 'x of y done' label, a footer activity or finished-date note, and a chevron at its right edge.\"}]",
+		"images": [
+			"713f58601a197fc73abcb147bb15e245c10268e5a74a0f6fccb7480a7d481f95",
+			"3c0bf93e128f7f0a445db1a539d4499b786ba40d7cdf0a7027a894a7e5d68491",
+			"148f5dfddd55cc00ec97ecef427a86965ce7d214f2d48ffeb0745b3a97245514",
+			"b24ce96a0ea2a3ec52adbffc9af8e7837c796adde67c07d1f17f5026726dec67",
+			"45ca25afe17bbbec8b93b7125f5aa819711ef5c0f81607ab368e9bb301928059",
+			"976015127480629e91fe6d48b67c4d85260895d70b1beff5ba387bcf0ca9427b",
+			"9a2c07c83dca879a96175beaeb0236b7b8e45921e76d5d1e412d709a25fd6e6f",
+			"2dc004343b5ec15dea2a5a6a09a7362bdd7894e9fdcf72be7493cc3d9af7cca2",
+			"acae8fc0dc4834fff57d79fdf656d0311ec7d3add19f687e06deb8cc6ad01f0d",
+			"207fbd7124f0be24bf54941f2182526489da3817a0b618c64798a1ddf5b5a015",
+			"66a720822229225cbece1200e2ae6baaa31f30d90818145290a0086407715d00"
+		]
+	},
+	"measurement": {
+		"stage": "shared",
+		"attempt": 1,
+		"routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+		"model": "claude-haiku-5-5",
+		"effort": "high",
+		"costUsd": 0.0053885,
+		"minutes": 0.7598897879166666,
+		"usage": {
+			"input_tokens": 3915,
+			"output_tokens": 9994,
+			"cache_creation_input_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation": {
+				"ephemeral_5m_input_tokens": 0,
+				"ephemeral_1h_input_tokens": 0
+			}
+		}
+	},
+	"output": {
+		"components": [
+			{
+				"name": "Segmented control",
+				"description": "Three-option segmented switch (Work / Personal / Both) with a briefcase icon on Work, a person icon on Personal, and Both selected by default. It sits beside the 'Lists' title.",
+				"box": {
+					"left": 212,
+					"top": 120,
+					"right": 950,
+					"bottom": 880
+				},
+				"cropOf": "Page header",
+				"usedBy": ["Page header"],
+				"decision": "new",
+				"library": ""
+			},
+			{
+				"name": "Status chip",
+				"description": "Rounded pill chip with a leading icon or dot and a label. Three instances: 'Laptop overheated' (device alert, monitor icon), '4 need you' (red dot) and '3 reminders due' (bell icon). Shown with a different tint for each state.",
+				"box": {
+					"left": 365,
+					"top": 130,
+					"right": 590,
+					"bottom": 840
+				},
+				"cropOf": "Attention chips",
+				"usedBy": ["Attention chips"],
+				"decision": "new",
+				"library": ""
+			},
+			{
+				"name": "Add action button",
+				"description": "Outlined button with a plus icon and a bold 'New list' label, used as the page's create action.",
+				"box": {
+					"left": 230,
+					"top": 190,
+					"right": 870,
+					"bottom": 820
+				},
+				"cropOf": "New list button",
+				"usedBy": ["New list button"],
+				"decision": "new",
+				"library": ""
+			},
+			{
+				"name": "List card",
+				"description": "Card showing one list: title as heading, deadline or 'All done' badge in the header, category and On Home tags, progress bar with 'x of y done' label, footer activity line, and a chevron at the right edge. Repeated in a grid.",
+				"box": {
+					"left": 5,
+					"top": 80,
+					"right": 262,
+					"bottom": 940
+				},
+				"cropOf": "Card grid",
+				"usedBy": ["Card grid"],
+				"decision": "reuse",
+				"library": "List card"
+			},
+			{
+				"name": "Tag",
+				"description": "Small rounded label inside a card that repeats the list category (Work or Personal) and, on lists placed on Home, an 'On Home' tag.",
+				"box": {
+					"left": 40,
+					"top": 330,
+					"right": 150,
+					"bottom": 400
+				},
+				"cropOf": "Card grid",
+				"usedBy": ["List card"],
+				"decision": "new",
+				"library": ""
+			},
+			{
+				"name": "Status badge",
+				"description": "Small badge in the card header showing a deadline (e.g. 'Today 18:00', 'Sat 5 Dec', 'Due now') or 'All done' when every item is finished. Absent when a list has no deadline.",
+				"box": {
+					"left": 160,
+					"top": 150,
+					"right": 250,
+					"bottom": 220
+				},
+				"cropOf": "Card grid",
+				"usedBy": ["List card"],
+				"decision": "new",
+				"library": ""
+			},
+			{
+				"name": "Progress meter",
+				"description": "Thin horizontal progress bar with an 'x of y done' label beneath it, showing completed items against the total for a list.",
+				"box": {
+					"left": 40,
+					"top": 420,
+					"right": 215,
+					"bottom": 470
+				},
+				"cropOf": "Card grid",
+				"usedBy": ["List card"],
+				"decision": "new",
+				"library": ""
+			},
+			{
+				"name": "Chevron button",
+				"description": "Right-chevron icon at the right edge of a card, indicating the card opens its list.",
+				"box": {
+					"left": 222,
+					"top": 450,
+					"right": 256,
+					"bottom": 510
+				},
+				"cropOf": "Card grid",
+				"usedBy": ["List card"],
+				"decision": "new",
+				"library": ""
+			}
+		]
+	},
+	"validation": "passed"
+}

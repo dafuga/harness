@@ -44,6 +44,8 @@
 			"dueStartKey",
 			"commitDecision",
 			"retireLegacyRun",
+			"trackerLaunchOverlap",
+			"liveLaunchRun",
 			"TrackerDispatchCommitTarget",
 			"TrackerDispatchCommitRequest",
 			"humanRedoCandidates",
@@ -76,7 +78,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerDispatchRepository.constructor.store",
@@ -152,6 +154,46 @@
 			},
 			{
 				"name": "retireLegacyRun.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.database",
+				"type": "TrackerPersistenceService[\"database\"]",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.node",
+				"type": "TrackerPersistenceService[\"node\"]",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchOverlap.startToken",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "liveLaunchRun.run",
+				"type": "TrackerListedRun",
+				"required": true
+			},
+			{
+				"name": "liveLaunchRun.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "liveLaunchRun.now",
 				"type": "number",
 				"required": true
 			},
@@ -451,6 +493,14 @@
 			},
 			{
 				"name": "retireLegacyRun",
+				"type": "unknown"
+			},
+			{
+				"name": "trackerLaunchOverlap",
+				"type": "unknown"
+			},
+			{
+				"name": "liveLaunchRun",
 				"type": "unknown"
 			},
 			{
@@ -786,6 +836,72 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerLaunchOverlap",
+				"inputs": [
+					{
+						"name": "trackerLaunchOverlap.database",
+						"type": "TrackerPersistenceService[\"database\"]",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.node",
+						"type": "TrackerPersistenceService[\"node\"]",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchOverlap.startToken",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerLaunchOverlap",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "liveLaunchRun",
+				"inputs": [
+					{
+						"name": "liveLaunchRun.run",
+						"type": "TrackerListedRun",
+						"required": true
+					},
+					{
+						"name": "liveLaunchRun.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "liveLaunchRun.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "liveLaunchRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "humanRedoCandidates",
@@ -1353,6 +1469,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-run-read",
 			"via": "import",
 			"origin": "derived"
 		},

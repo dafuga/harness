@@ -64,10 +64,10 @@ describe('where a piece of work really is', () => {
 		expect(homeWorkNow(item({}))).toBeNull();
 		expect(homeWorkNow(item({ notes_log: [{ at, text: 'watchdog missing: no run' }] }))).toBeNull();
 	});
+});
 
-	test('the default planning stage is not shown; a stage someone set is', () => {
-		expect(stageLabel('idea')).toBeNull();
-		expect(stageLabel(null)).toBeNull();
-		expect(stageLabel('design')).toMatch(/^Stage: /);
-	});
+test('the default planning stage is not shown; a stage someone set is', () => {
+	expect(stageLabel('idea')).toBeNull();
+	expect(stageLabel(null)).toBeNull();
+	expect(stageLabel('design')).toMatch(/^Stage: /);
 });

@@ -116,7 +116,8 @@ export class TrackerItemReadRepository {
 			.all(new Date(nowMs).toISOString()) as TrackerItemRow[];
 		const digest = buildTrackerDigest(rows, nowMs, timeZone, {
 			runs: new TrackerRunReadRepository(this.database, ''),
-			projects: readTrackerProjectStatuses(this.database, activeItems, nowMs)
+			projects: readTrackerProjectStatuses(this.database, activeItems, nowMs),
+			doneIds: readDoneItemIds(this.database)
 		});
 		const urgent_workstreams = readUrgentTrackerWorkstreams(this.database, nowMs);
 		return urgent_workstreams ? { ...digest, urgent_workstreams } : digest;
@@ -162,6 +163,14 @@ export class TrackerItemReadRepository {
 			'SELECT hlc, node, text FROM item_notes WHERE item_id = ? ORDER BY hlc'
 		);
 	}
+}
+
+function readDoneItemIds(database: SqliteDatabase): string[] {
+	return (
+		database.prepare("SELECT id FROM items WHERE deleted = 0 AND status = 'done'").all() as {
+			id: string;
+		}[]
+	).map((row) => row.id);
 }
 
 function addStatusFilter(filters: TrackerItemListFilters, where: string[], values: string[]) {
