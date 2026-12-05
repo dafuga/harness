@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { onTestFinished, vi } from 'vitest';
 import { loadTrackerNodeConfig } from '../../src/services/projects-sessions/tracker-node-service/trackerNodeConfig';
 import { trackerNodeApi } from '../../src/services/projects-sessions/tracker-node-service/trackerNodeListeners';
 import { trackerNodeRuntime } from '../../src/services/projects-sessions/tracker-node-service/trackerNodeRuntime';
@@ -12,6 +13,9 @@ export const quotaClock = Date.parse('2026-11-25T12:00:00Z');
 
 /** A launcher with a synthetic host driver and a tmux whose pane text the test controls. */
 export function quotaHost(root: string, launch: { codexPausedUntil?: string } = {}) {
+	// Provider quota is read from the home folder; this computer's own cache must not steer a fixture.
+	vi.stubEnv('HOME', join(root, 'home'));
+	onTestFinished(() => void vi.unstubAllEnvs());
 	const database = new DatabaseSync(':memory:');
 	const clock = { now: quotaClock };
 	const config = writeConfig(root, launch);
