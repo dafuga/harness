@@ -1,0 +1,94 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-new-list-button",
+	"uid": "u_uv5hxyxdrw",
+	"kind": "component",
+	"title": "NewListButton",
+	"responsibility": "Renders the New list link with caller-supplied text and destination.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-a",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/NewListButton.svelte"],
+		"symbols": ["NewListButton", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "NewListButton.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible label and accessible name for the link."
+			},
+			{
+				"name": "NewListButton.href",
+				"type": "string",
+				"required": true,
+				"description": "Destination opened when the link is activated."
+			}
+		],
+		"outputs": [
+			{
+				"name": "NewListButton",
+				"type": "markup",
+				"description": "A link with its supplied label and a decorative plus icon."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "A New list link pointing to /lists/new."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/NewListButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/NewListButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
