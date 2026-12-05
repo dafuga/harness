@@ -76,6 +76,8 @@ export function formatTrackerHostBrief(
 		risks.length > 0 &&
 			`Handle with care: ${risks.join(', ')}. Double-check changes, keep credentials out of output and obtain Daniel’s approval before anything irreversible.`,
 		launch,
+		[item.project, item.agent].some((name) => /^buildflexity(?:-app)?$/i.test(name ?? '')) &&
+			"BuildFlexity issue updates: follow `gh-issue-iteration-loop` in Codex or `bf-reporter-thread-updates` in Claude. Keep the reporter's original Slack thread updated through the QA bot and ask for a ✅ when the reporter needs to approve.",
 		item.adapter_instructions && `## Source instructions\n\n${item.adapter_instructions}`,
 		item.notes && `## Task\n\n${item.notes.slice(0, 32000)}`,
 		...trackerBriefNotes(item, recovery),

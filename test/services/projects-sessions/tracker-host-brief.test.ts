@@ -39,6 +39,7 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 	expect(harness).toContain('bun run check --item abcdef');
 	expect(harness).toContain('host queue with `--release` for the combined release');
 	expect(harness).not.toContain('BuildFlexity issue handling');
+	expect(harness).not.toContain('bf-reporter-thread-updates');
 	for (const recovery of [false, true]) {
 		const buildFlexity = formatTrackerHostBrief(
 			{ ...item, project: 'buildflexity', agent: 'fixture' },
@@ -51,6 +52,12 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 		expect(buildFlexity).toContain('closing references');
 		expect(buildFlexity).toContain('live on staging');
 		expect(buildFlexity).toContain('needs testing on staging');
+	}
+	for (const scope of [{ agent: 'buildflexity' }, { project: 'BuildFlexity-app' }]) {
+		const buildflexity = formatTrackerHostBrief({ ...item, ...scope }, 'Finish.');
+		expect(buildflexity).toContain('gh-issue-iteration-loop');
+		expect(buildflexity).toContain('bf-reporter-thread-updates');
+		expect(buildflexity).toContain("reporter's original Slack thread");
 	}
 });
 
