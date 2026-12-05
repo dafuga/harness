@@ -2,7 +2,7 @@
 	"name": "part-imported-css",
 	"goal": "A part render loads every stylesheet the component imports, in import order, as the app does (#901)",
 	"createdAt": "2026-12-05T10:28:21.574Z",
-	"updatedAt": "2026-12-05T11:47:21.823Z",
+	"updatedAt": "2026-12-05T12:02:00.599Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -55,7 +55,9 @@
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T12:02:00.599Z",
+			"evidence": "PR #965 at 0405a17595: build-command tests 918/919 (only build-runtime.e2e fails, same on base 7c74da189e); eslint/prettier/tsc clean; audit = base. Real tester: VaultRequestsPage and PrivateBrowsersPage Sidebar FAIL->PASS, sheets inspected."
 		}
 	],
 	"evaluators": [
