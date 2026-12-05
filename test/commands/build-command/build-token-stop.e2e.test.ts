@@ -67,10 +67,12 @@ test('a build whose design draws a colour no theme token is near pays no worker,
 			vi.stubEnv('HARNESS_BUILD_MOCK_RUNNER', mock);
 			const paid: string[] = [];
 			const trackerCalls: string[][] = [];
-			const call = async (args: string[]) => (
-				trackerCalls.push(args),
-				JSON.stringify({ id: 'f1x' })
-			);
+			const call = async (args: string[]) => {
+				trackerCalls.push(args);
+				return args[0] === 'check'
+					? JSON.stringify({ open: [], ignored: [] })
+					: JSON.stringify({ id: 'f1x' });
+			};
 			const ports: TaskBuildPorts = {
 				...taskBuildPorts(workspace.root, 'fixture'),
 				feature: async () => undefined,
