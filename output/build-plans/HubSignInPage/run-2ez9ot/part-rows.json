@@ -35,7 +35,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 15,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0.1,
+							"lineHeight": 20
 						}
 					}
 				},
@@ -55,7 +57,9 @@
 						"style": {
 							"colour": "rgb(86,96,106)",
 							"fontSize": 13,
-							"fontWeight": 400
+							"fontWeight": 400,
+							"letterSpacing": 0,
+							"lineHeight": 20
 						}
 					}
 				}
@@ -323,6 +327,11 @@
 						77,
 						72
 					],
+					"colour": "rgb(13,26,38)",
+					"size": {
+						"width": 72,
+						"height": 72
+					},
 					"by": "Sign in with Google Use the same Google accou..."
 				},
 				{
@@ -567,6 +576,11 @@
 						51,
 						20
 					],
+					"colour": "rgb(12,102,69)",
+					"size": {
+						"width": 20,
+						"height": 20
+					},
 					"by": "Sign in with Google"
 				}
 			],
@@ -582,7 +596,24 @@
 					"rows": [
 						"e18",
 						"e19"
-					]
+					],
+					"style": {
+						"width": 440,
+						"height": 357,
+						"background": "rgb(242,245,250)",
+						"border": {
+							"width": 1,
+							"line": "solid",
+							"colour": "rgb(210,214,220)"
+						},
+						"radius": 12,
+						"padding": [
+							56,
+							48,
+							48,
+							48
+						]
+					}
 				}
 			],
 			"colours": [
@@ -605,6 +636,26 @@
 					"use": "text",
 					"colour": "rgb(86,96,106)",
 					"token": "--hx-color-text-muted"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
+				},
+				{
+					"use": "background",
+					"colour": "rgb(242,245,250)",
+					"token": "--hx-color-surface"
+				},
+				{
+					"use": "border",
+					"colour": "rgb(210,214,220)",
+					"token": "--hx-color-border"
 				}
 			],
 			"region": {
@@ -627,6 +678,14 @@
 							"y": 449,
 							"width": 146,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 20
+							}
 						}
 					},
 					{
@@ -638,6 +697,14 @@
 							"y": 499,
 							"width": 290,
 							"height": 37
+						},
+						"look": {
+							"style": {
+								"fontSize": 14,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 20.3
+							}
 						}
 					},
 					{
@@ -1498,7 +1565,19 @@
 						77,
 						72
 					],
+					"colour": "rgb(13,26,38)",
+					"size": {
+						"width": 72,
+						"height": 72
+					},
 					"by": "Sign in with Google Use the same Google accou..."
+				}
+			],
+			"colours": [
+				{
+					"use": "icon",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
 				}
 			],
 			"picture": "main-0.png",
@@ -1550,7 +1629,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 15,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0.1,
+							"lineHeight": 20
 						}
 					}
 				}
@@ -1797,7 +1878,12 @@
 						21,
 						51,
 						20
-					]
+					],
+					"colour": "rgb(12,102,69)",
+					"size": {
+						"width": 20,
+						"height": 20
+					}
 				}
 			],
 			"style": {
@@ -1833,6 +1919,11 @@
 					"use": "text",
 					"colour": "rgb(13,26,38)",
 					"token": "--hx-color-text"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
 				}
 			],
 			"picture": "main-1.png",
@@ -1849,6 +1940,14 @@
 							"y": 449,
 							"width": 146,
 							"height": 18
+						},
+						"look": {
+							"style": {
+								"fontSize": 16,
+								"fontWeight": 600,
+								"letterSpacing": 0,
+								"lineHeight": 20
+							}
 						}
 					},
 					{
@@ -1896,7 +1995,9 @@
 				"id": "e19",
 				"colour": "rgb(86,96,106)",
 				"fontSize": 13,
-				"fontWeight": 400
+				"fontWeight": 400,
+				"letterSpacing": 0,
+				"lineHeight": 20
 			},
 			"colours": [
 				{
@@ -1919,6 +2020,14 @@
 							"y": 499,
 							"width": 290,
 							"height": 37
+						},
+						"look": {
+							"style": {
+								"fontSize": 14,
+								"fontWeight": 400,
+								"letterSpacing": 0,
+								"lineHeight": 20.3
+							}
 						}
 					}
 				],
@@ -2197,7 +2306,19 @@
 						77,
 						72
 					],
+					"colour": "rgb(13,26,38)",
+					"size": {
+						"width": 72,
+						"height": 72
+					},
 					"by": "Sign in with Google Use the same Google accou..."
+				}
+			],
+			"colours": [
+				{
+					"use": "icon",
+					"colour": "rgb(13,26,38)",
+					"token": "--hx-color-text"
 				}
 			],
 			"picture": "shared-0.png"
@@ -2243,7 +2364,9 @@
 							],
 							"colour": "rgb(13,26,38)",
 							"fontSize": 15,
-							"fontWeight": 600
+							"fontWeight": 600,
+							"letterSpacing": 0.1,
+							"lineHeight": 20
 						}
 					}
 				}
@@ -2490,7 +2613,12 @@
 						21,
 						51,
 						20
-					]
+					],
+					"colour": "rgb(12,102,69)",
+					"size": {
+						"width": 20,
+						"height": 20
+					}
 				}
 			],
 			"style": {
@@ -2526,6 +2654,11 @@
 					"use": "text",
 					"colour": "rgb(13,26,38)",
 					"token": "--hx-color-text"
+				},
+				{
+					"use": "icon",
+					"colour": "rgb(12,102,69)",
+					"token": "--hx-color-success-ink"
 				}
 			],
 			"picture": "shared-1.png"
