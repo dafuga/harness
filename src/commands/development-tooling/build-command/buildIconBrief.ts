@@ -6,11 +6,13 @@ import { borderWords, radiusWords } from './part-tester/partStyleWords';
 
 const clip = (value: string) => (value.length > 48 ? value.slice(0, 45) + '...' : value);
 
+/** The entry of a part's colours that names this colour for this use. */
+const entryOf = (colours: ColourToken[], use: ColourUse, colour: string) =>
+	colours.find((entry) => entry.use === use && (entry.replacement ?? entry.colour) === colour);
+
 /** A colour as a worker writes it: the theme token the part's colours name for it, else itself. */
 function written(colours: ColourToken[], use: ColourUse, colour: string) {
-	const named = colours.find(
-		(entry) => entry.use === use && (entry.replacement ?? entry.colour) === colour
-	);
+	const named = entryOf(colours, use, colour);
 	return named?.token ? `var(${named.token}) = ${hex(colour)}` : colour;
 }
 
@@ -29,13 +31,21 @@ function tileWords(
 	return `on a tile${named ? ` (${id})` : ''} of ${drawn.filter(Boolean).join(', ')}`;
 }
 
+/** The colour of an icon, and each other colour of its shapes the theme has a token for. */
+function colourWords({ colour, others = [] }: PartIcon, colours: ColourToken[]) {
+	const named = others.filter((other) => entryOf(colours, 'icon', other)?.token);
+	const rest = named.map((other) => written(colours, 'icon', other)).join(' and ');
+	const main = colour && `colour ${written(colours, 'icon', colour)}`;
+	return main && rest ? `${main}, other shapes in ${rest}` : main;
+}
+
 /** What is told of one icon: its markup, then its size, its colour and its tile when the contract has them. */
 function iconWords(icon: PartIcon, colours: ColourToken[], named = true) {
-	const { mark, size, colour, tile } = icon;
+	const { mark, size, tile } = icon;
 	const said = [
 		mark,
 		size && `${size.width}x${size.height}px`,
-		colour && `colour ${written(colours, 'icon', colour)}`,
+		colourWords(icon, colours),
 		tile && tileWords(tile, colours, named)
 	];
 	return said.filter(Boolean).join('; ');

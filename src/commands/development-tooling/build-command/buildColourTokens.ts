@@ -1,9 +1,9 @@
 // @harness-uid u_kw7hf3onif
-import { applyColourFacts } from './buildColourFacts';
+import { applyColourFacts, drawn, iconColours, valued } from './buildColourFacts';
+import type { Drawn } from './buildColourFacts.types';
 import type { BuildRows, PartRows } from './buildPartRows.types';
 import type { Rgb } from './part-tester/partPicture.types';
-import type { ColourToken, ColourUse, StyleFacts } from './part-tester/partStyle.types';
-import { borderSides } from './part-tester/partStyleWords';
+import type { ColourToken, ColourUse } from './part-tester/partStyle.types';
 import { rgbGap } from './part-tester/pictureColour';
 
 /** What a token's name says it paints: a fill, a line, or text. */
@@ -13,9 +13,6 @@ const drawnAs: Partial<Record<ColourUse, ColourRole>> = {
 	...{ icon: 'text', placeholder: 'text', ring: 'border' }
 };
 const roleOf = (use: ColourUse): ColourRole => drawnAs[use] ?? (use as ColourRole);
-/** One colour a style draws: its use, its value, and for a see-through ring its share in percent. */
-type Drawn = [use: ColourUse, colour: string, share?: number];
-
 /** The words in a token's name that say what it paints: a fill, a line, or text. */
 const roles: Record<ColourRole, RegExp> = {
 	background: /background|surface|soft|tint|fill|chip|selected|option/,
@@ -70,25 +67,6 @@ function pick(names: string[], use: ColourRole): string | undefined {
 	})[0];
 }
 
-/** Every colour a style draws, with what it is used for. */
-function drawn(style: StyleFacts = {}): Drawn[] {
-	const edges = Object.values(borderSides(style.border)).map((edge) => edge.colour);
-	const { placeholder, ring } = style;
-	return [
-		...(style.background ? [['background', style.background] as Drawn] : []),
-		...edges.map((colour): Drawn => ['border', colour]),
-		...(style.colour ? [['text', style.colour] as Drawn] : []),
-		...(placeholder ? [['placeholder', placeholder] as Drawn] : []),
-		// A see-through ring is named by the solid colour it is mixed from, as the design writes it.
-		...(ring
-			? [['ring', ring.solid ?? ring.colour, ...(ring.solid ? [ring.share] : [])] as Drawn]
-			: [])
-	];
-}
-
-const valued = (map: Record<string, string>, colour: string) =>
-	Object.keys(map).filter((name) => map[name] === colour);
-
 /** Exact matches retain priority; approximation is reserved for nearby shared tokens of the same role. */
 function named(
 	[use, colour, share]: Drawn,
@@ -126,13 +104,6 @@ function named(
 	};
 }
 
-/** The colour each icon of a part is drawn in, and the colours of the tile painted around it. */
-const iconColours = (part: PartRows): Drawn[] =>
-	(part.icons ?? []).flatMap((icon) => [
-		...(icon.colour ? [['icon', icon.colour] as Drawn] : []),
-		...drawn(icon.tile)
-	]);
-
 /**
  * Pure: every colour one part draws, once for each use: its own box, its rows, its painted
  * fills, its icons and their tiles, the boxes and bands around its rows, and its marks.
@@ -147,7 +118,7 @@ export function partColours(
 		...drawn(part.style),
 		...part.rows.flatMap((row) => drawn(row.look?.style)),
 		...(part.paints ?? []).flatMap((paint) => drawn({ background: paint.colour })),
-		...iconColours(part),
+		...iconColours(part, theme, design),
 		// The boxes around and behind its rows, and the characters it draws as text.
 		...[...(part.surfaces ?? []), ...(part.bands ?? [])].flatMap((box) => drawn(box.style)),
 		...(part.marks ?? []).flatMap((mark) => drawn(mark.style))

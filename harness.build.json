@@ -8,6 +8,12 @@
 	},
 	"judging": {
 		"host": "dcnuc3",
+		"ssh": {
+			"config": "~/chief-of-staff/ssh/nuc.conf",
+			"user": "harness",
+			"checkout": "/home/harness/projects/harness",
+			"folder": "/home/harness/.cache/harness/judge-host"
+		},
 		"requiredFonts": [
 			{
 				"family": "Inter",
@@ -15,6 +21,16 @@
 				"source": "https://github.com/rsms/inter/releases/tag/v4.1",
 				"files": "Inter-4.1.zip extras/ttf/Inter-*.ttf",
 				"install": "~/.local/share/fonts/inter-4.1, then fc-cache"
+			}
+		]
+	},
+	"app": {
+		"package": "packages/hub",
+		"modules": ["packages/hub/src", "packages/shared/src"],
+		"pageHeaders": [
+			{
+				"artboard": "designs/vault-requests-page/Desktop.html",
+				"element": "header.bar"
 			}
 		]
 	}
