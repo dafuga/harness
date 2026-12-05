@@ -28,14 +28,14 @@ const resumeFailed =
 
 /** When this computer's session saved the hand-off note that is waiting to be resumed. */
 export function handoffNoteAt(
-	{ store, items }: TrackerResumeHost,
-	{ id, requested }: TrackerHandoffTarget
+	host: TrackerResumeHost,
+	target: TrackerHandoffTarget
 ): number | undefined {
-	const note = items
-		.getStored(id)
+	const note = host.items
+		.getStored(target.id)
 		.notes_log.filter(
 			({ at, text, node }) =>
-				node === store.node && Date.parse(at) >= requested && isContextCheckpoint(text)
+				node === host.store.node && Date.parse(at) >= target.requested && isContextCheckpoint(text)
 		)
 		.at(-1);
 	return note && Date.parse(note.at);
@@ -50,8 +50,8 @@ export function readyToClear(host: TrackerResumeHost, target: TrackerHandoffTarg
 	);
 }
 
-export function resumesInPlace({ requested, cli, reason }: TrackerHandoffTarget): boolean {
-	return Boolean(requested) && cli === 'claude' && reason === 'context';
+export function resumesInPlace(target: TrackerHandoffTarget): boolean {
+	return Boolean(target.requested) && target.cli === 'claude' && target.reason === 'context';
 }
 
 /** Type `/clear` into the handed-off pane; a later scan types the resume prompt. */
