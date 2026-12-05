@@ -1,0 +1,207 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "HubTrackerOverviewPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full page crop shows the sidebar, heading, tabs, all ten project cards, and the New project button, with nothing cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "88b313ceee52033b5478ad2ab9c544f2059a1cba810496db9489e84664666cde",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "84564d550faa29c45415e0d39e90c7ee5eb25efcce3abfb5acd1da0fdbb71fd2"
+    },
+    {
+      "name": "Projects page header",
+      "image": "main-0.png",
+      "elementIds": [
+        "e52"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the Projects heading and the New project button with its plus icon, with no neighbouring content included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "194b3e00db21c9756bcd802be95e9ab9137b040239655277b4e2167636901496",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project tabs",
+      "image": "main-1.png",
+      "elementIds": [
+        "e58"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Enlarged crop shows the full segmented control with the All and Active tabs and its border, with no other parts included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1cca2802175e558cd4008267c0fb5ec86210118bfdad42932ad307cf693c5fea",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project card grid",
+      "image": "main-2.png",
+      "elementIds": [
+        "e61"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows all ten cards in two rows of five, with avatars, names, and Active indicators on the correct cards, and card bottoms visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "6a1475ad332d74d0be0f94d69b9da26c3dc2294294499aa4aa08685ab651ec80",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e53"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Enlarged crop shows the complete Projects heading text with no other elements beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "5c013946e73ff8caef41909251031e75f58960f498b0ea0366ab2a5d0abd8a95",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "New project button",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e54"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The whole yellow button is shown with its rounded edges, the plus icon, and the full New project label, with only a small margin.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a155d73a126ce4827b36caf9ad2e0a75c13bfd0fef71352debca8a480091a1e2",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Tab switcher",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e58"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full tab control is visible with both the All and Active tabs and their labels, with its rounded border intact.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1cca2802175e558cd4008267c0fb5ec86210118bfdad42932ad307cf693c5fea",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Project list",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e62",
+        "e68"
+      ],
+      "separate": true,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "Both project cards are visible, Harness and Fluora, each with its icon, name and Active status. Nothing beside the list is shown.",
+      "model": "claude-haiku-5-5",
+      "sha256": "f37bdeb93f59582dd6244b383a5e3b6334c1df08c25f41dc5387b3d994b19d33",
+      "priorFailures": [
+        "unrelated: Project list has the same picture as Project card: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Project card",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e62"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The complete card is shown with its avatar H, the Harness name, and the Active badge, with all four rounded corners visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "021f780c5f9a1d69f726529f7232c6e5331b74e520d0662eb36843c0e514931f",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e62"
+      ],
+      "separate": false,
+      "verdict": "fixed",
+      "problem": "none",
+      "reason": "The crop shows one complete rounded card frame around the H icon, the Harness title and the Active status, with no other part included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "021f780c5f9a1d69f726529f7232c6e5331b74e520d0662eb36843c0e514931f",
+      "priorFailures": [
+        "unrelated: Card frame has the same picture as Project list: each part must picture its own element."
+      ],
+      "retries": []
+    },
+    {
+      "name": "Letter avatar",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e63"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full rounded square tile with its single capital H centred inside, with only a small margin around the edges.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0d3a7de4d5455ce227240ddfc076ecd096af68355edf28f34ee6d3b978dcc44a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status badge",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e66"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole badge: the round 8x8 mark followed by the text Active, with no part cut off and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8cd00f4e8f13ac0aed363a8f272ad8dbb9ef760c379f0330407825112a1d2a2b",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 13,
+  "layout": 1,
+  "main": 4,
+  "shared": 8,
+  "behaviors": 6,
+  "chargedAttempts": 13
+}

@@ -1,0 +1,1163 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubTrackerOverviewPage",
+    "designRevision": "7bce5a6cbe590d7b1acdc07bb788615372e5341c",
+    "approvalItem": "7w7j783617",
+    "imageFolder": "output/build-plans/HubTrackerOverviewPage/run-nSqcdi",
+    "pictures": [
+      {
+        "name": "HubTrackerOverviewPage",
+        "file": "artboard-0.png",
+        "sha256": "88b313ceee52033b5478ad2ab9c544f2059a1cba810496db9489e84664666cde",
+        "width": 1440,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "84564d550faa29c45415e0d39e90c7ee5eb25efcce3abfb5acd1da0fdbb71fd2",
+        "width": 1440,
+        "height": 600,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Projects page header",
+        "file": "main-0.png",
+        "sha256": "194b3e00db21c9756bcd802be95e9ab9137b040239655277b4e2167636901496",
+        "width": 1220,
+        "height": 76,
+        "x": 220,
+        "y": 0
+      },
+      {
+        "name": "Project tabs",
+        "file": "main-1.png",
+        "sha256": "1cca2802175e558cd4008267c0fb5ec86210118bfdad42932ad307cf693c5fea",
+        "width": 134,
+        "height": 46,
+        "x": 248,
+        "y": 72
+      },
+      {
+        "name": "Project card grid",
+        "file": "main-2.png",
+        "sha256": "6a1475ad332d74d0be0f94d69b9da26c3dc2294294499aa4aa08685ab651ec80",
+        "width": 1220,
+        "height": 477,
+        "x": 220,
+        "y": 114
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "5c013946e73ff8caef41909251031e75f58960f498b0ea0366ab2a5d0abd8a95",
+        "width": 108,
+        "height": 34,
+        "x": 248,
+        "y": 19
+      },
+      {
+        "name": "New project button",
+        "file": "shared-1.png",
+        "sha256": "a155d73a126ce4827b36caf9ad2e0a75c13bfd0fef71352debca8a480091a1e2",
+        "width": 159,
+        "height": 46,
+        "x": 1253,
+        "y": 13
+      },
+      {
+        "name": "Tab switcher",
+        "file": "shared-2.png",
+        "sha256": "1cca2802175e558cd4008267c0fb5ec86210118bfdad42932ad307cf693c5fea",
+        "width": 134,
+        "height": 46,
+        "x": 248,
+        "y": 72
+      },
+      {
+        "name": "Project list",
+        "file": "shared-3.png",
+        "sha256": "f37bdeb93f59582dd6244b383a5e3b6334c1df08c25f41dc5387b3d994b19d33",
+        "width": 461,
+        "height": 227,
+        "x": 248,
+        "y": 130
+      },
+      {
+        "name": "Project card",
+        "file": "shared-4.png",
+        "sha256": "021f780c5f9a1d69f726529f7232c6e5331b74e520d0662eb36843c0e514931f",
+        "width": 227,
+        "height": 227,
+        "x": 248,
+        "y": 130
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-5.png",
+        "sha256": "021f780c5f9a1d69f726529f7232c6e5331b74e520d0662eb36843c0e514931f",
+        "width": 227,
+        "height": 227,
+        "x": 248,
+        "y": 130
+      },
+      {
+        "name": "Letter avatar",
+        "file": "shared-6.png",
+        "sha256": "0d3a7de4d5455ce227240ddfc076ecd096af68355edf28f34ee6d3b978dcc44a",
+        "width": 44,
+        "height": 44,
+        "x": 265,
+        "y": 147
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-7.png",
+        "sha256": "8cd00f4e8f13ac0aed363a8f272ad8dbb9ef760c379f0330407825112a1d2a2b",
+        "width": 193,
+        "height": 22,
+        "x": 265,
+        "y": 221
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0025479,
+          "minutes": 0.3098217363,
+          "usage": {
+            "input_tokens": 7024,
+            "output_tokens": 3691,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0013218,
+          "minutes": 0.16472008028333335,
+          "usage": {
+            "input_tokens": 3843,
+            "output_tokens": 1875,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0036424,
+          "minutes": 0.49631602873333336,
+          "usage": {
+            "input_tokens": 4229,
+            "output_tokens": 6439,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0013761,
+          "minutes": 0.25631209968333324,
+          "usage": {
+            "input_tokens": 3931,
+            "output_tokens": 1966,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010308000000000001,
+          "minutes": 0.18867315413333322,
+          "usage": {
+            "input_tokens": 3968,
+            "output_tokens": 1268,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 3,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.010568,
+          "minutes": 0.050259538083333125,
+          "usage": {
+            "input_tokens": 3959,
+            "output_tokens": 265,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 4,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.014546,
+          "minutes": 0.11751150870000007,
+          "usage": {
+            "input_tokens": 3968,
+            "output_tokens": 661,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.000481,
+          "minutes": 0.059860141333333255,
+          "usage": {
+            "input_tokens": 2440,
+            "output_tokens": 474,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0009366000000000001,
+          "minutes": 0.0974609831666666,
+          "usage": {
+            "input_tokens": 4576,
+            "output_tokens": 958,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008208,
+          "minutes": 0.12197497895000003,
+          "usage": {
+            "input_tokens": 2943,
+            "output_tokens": 1053,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011071,
+          "minutes": 0.14121780053333327,
+          "usage": {
+            "input_tokens": 3421,
+            "output_tokens": 1530,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0015853,
+          "minutes": 0.27916593885000013,
+          "usage": {
+            "input_tokens": 3458,
+            "output_tokens": 2479,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005118,
+          "minutes": 0.25428513873333336,
+          "usage": {
+            "input_tokens": 2418,
+            "output_tokens": 540,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 2.5375791274833333,
+      "costUsd": 0.040475599999999994,
+      "artboard": "designs/hub-tracker-overview-page/Desktop.html",
+      "artboardBlob": "b6e6ff2b195465142b30e52878758b0a7a918860"
+    },
+    "main": [
+      {
+        "name": "HubTrackerOverviewPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Projects page header",
+        "description": "Top bar of the page containing the \"Projects\" heading and the \"New project\" button with its plus icon.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Project tabs",
+        "description": "Segmented tab control with \"All\" and \"Active\" tabs that filters the projects shown below.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Project card grid",
+        "description": "Grid of ten project cards. Each card shows a single-letter avatar, the project name, and an Active status indicator with a dot on the projects that are active. Cards without a status show only the avatar and name.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Heading element showing the visible text Projects at the top of the page's header area.",
+        "usedBy": [
+          "Projects page header"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "New project button",
+        "description": "Button labeled New project, with a 16x16 icon and the text New project inside a 152x40 control.",
+        "usedBy": [
+          "Projects page header"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Tab switcher",
+        "description": "Tab control with a tab list holding two tabs, All and Active, each showing its text label.",
+        "usedBy": [
+          "Project tabs"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Project list",
+        "description": "Repeated list container that holds the project cards, one card per project.",
+        "usedBy": [
+          "Project card grid"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Project card",
+        "description": "Repeated row item in the project list: a box showing a letter avatar, the project name, and a status badge on the cards that have one.",
+        "usedBy": [
+          "Project list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Box enclosing the content of a project card.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Letter avatar",
+        "description": "Square 40x40 tile holding a single capital letter that identifies the project.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Small label with an 8x8 mark and the visible text Active, shown on project cards with active status.",
+        "usedBy": [
+          "Project card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Projects list API client",
+        "description": "Calls the signed-in browser's project endpoints to read the user's projects and submit new ones.",
+        "usedBy": [
+          "Projects list store",
+          "Create-project action"
+        ],
+        "repoPath": "packages/hub/src/utils/projects-sessions/browserProjects.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Projects list store",
+        "description": "Holds the signed-in user's project list with loading and error state, and refreshes it after a project is created.",
+        "usedBy": [
+          "Projects page controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Project tab filter",
+        "description": "Tracks the selected All or Active tab and derives the visible project list from the store's projects.",
+        "usedBy": [
+          "Projects page controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Project card view helper",
+        "description": "Pure helper that derives each project's single-letter avatar and its Active state from a project record.",
+        "usedBy": [
+          "Projects page controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Create-project action",
+        "description": "Mutation action behind the New project button: submits a new project through the API and triggers a store refresh.",
+        "usedBy": [
+          "Projects page controller"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Projects page controller",
+        "description": "Owns the tracker-overview route page: wires the projects store, tab filter, card view helper, and create action into the page content.",
+        "usedBy": [
+          "/tracker-overview route page"
+        ],
+        "repoPath": "packages/hub/src/routes/tracker-overview/overviewClient.ts",
+        "status": "changes"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubTrackerOverviewPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 600
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 600
+        },
+        "artboard": "designs/hub-tracker-overview-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 600
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubTrackerOverviewPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Full page crop shows the sidebar, heading, tabs, all ten project cards, and the New project button, with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "88b313ceee52033b5478ad2ab9c544f2059a1cba810496db9489e84664666cde",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "84564d550faa29c45415e0d39e90c7ee5eb25efcce3abfb5acd1da0fdbb71fd2"
+      },
+      {
+        "name": "Projects page header",
+        "image": "main-0.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the Projects heading and the New project button with its plus icon, with no neighbouring content included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "194b3e00db21c9756bcd802be95e9ab9137b040239655277b4e2167636901496",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project tabs",
+        "image": "main-1.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Enlarged crop shows the full segmented control with the All and Active tabs and its border, with no other parts included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1cca2802175e558cd4008267c0fb5ec86210118bfdad42932ad307cf693c5fea",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project card grid",
+        "image": "main-2.png",
+        "elementIds": [
+          "e61"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows all ten cards in two rows of five, with avatars, names, and Active indicators on the correct cards, and card bottoms visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "6a1475ad332d74d0be0f94d69b9da26c3dc2294294499aa4aa08685ab651ec80",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e53"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Enlarged crop shows the complete Projects heading text with no other elements beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5c013946e73ff8caef41909251031e75f58960f498b0ea0366ab2a5d0abd8a95",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "New project button",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole yellow button is shown with its rounded edges, the plus icon, and the full New project label, with only a small margin.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a155d73a126ce4827b36caf9ad2e0a75c13bfd0fef71352debca8a480091a1e2",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Tab switcher",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full tab control is visible with both the All and Active tabs and their labels, with its rounded border intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1cca2802175e558cd4008267c0fb5ec86210118bfdad42932ad307cf693c5fea",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Project list",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e62",
+          "e68"
+        ],
+        "separate": true,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "Both project cards are visible, Harness and Fluora, each with its icon, name and Active status. Nothing beside the list is shown.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f37bdeb93f59582dd6244b383a5e3b6334c1df08c25f41dc5387b3d994b19d33",
+        "priorFailures": [
+          "unrelated: Project list has the same picture as Project card: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Project card",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e62"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The complete card is shown with its avatar H, the Harness name, and the Active badge, with all four rounded corners visible.",
+        "model": "claude-haiku-5-5",
+        "sha256": "021f780c5f9a1d69f726529f7232c6e5331b74e520d0662eb36843c0e514931f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e62"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows one complete rounded card frame around the H icon, the Harness title and the Active status, with no other part included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "021f780c5f9a1d69f726529f7232c6e5331b74e520d0662eb36843c0e514931f",
+        "priorFailures": [
+          "unrelated: Card frame has the same picture as Project list: each part must picture its own element."
+        ],
+        "retries": []
+      },
+      {
+        "name": "Letter avatar",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e63"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full rounded square tile with its single capital H centred inside, with only a small margin around the edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "0d3a7de4d5455ce227240ddfc076ecd096af68355edf28f34ee6d3b978dcc44a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e66"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole badge: the round 8x8 mark followed by the text Active, with no part cut off and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8cd00f4e8f13ac0aed363a8f272ad8dbb9ef760c379f0330407825112a1d2a2b",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 13,
+    "layout": 1,
+    "main": 4,
+    "shared": 8,
+    "behaviors": 6,
+    "chargedAttempts": 13
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubTrackerOverviewPage.json",
+    "artboards": [
+      {
+        "name": "Projects overview: desktop",
+        "path": "designs/hub-tracker-overview-page/Desktop.html",
+        "blob": "b6e6ff2b195465142b30e52878758b0a7a918860"
+      },
+      {
+        "name": "Projects: phone",
+        "path": "designs/hub-tracker-overview-page/Phone.html",
+        "blob": "9413de00983f7c126a0f3989882a3ef2b2920b90"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Projects list API client",
+          "description": "Calls the signed-in browser's project endpoints to read the user's projects and submit new ones.",
+          "usedBy": [
+            "Projects list store",
+            "Create-project action"
+          ],
+          "repoPath": "packages/hub/src/utils/projects-sessions/browserProjects.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Projects list store",
+          "description": "Holds the signed-in user's project list with loading and error state, and refreshes it after a project is created.",
+          "usedBy": [
+            "Projects page controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Project tab filter",
+          "description": "Tracks the selected All or Active tab and derives the visible project list from the store's projects.",
+          "usedBy": [
+            "Projects page controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Project card view helper",
+          "description": "Pure helper that derives each project's single-letter avatar and its Active state from a project record.",
+          "usedBy": [
+            "Projects page controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Create-project action",
+          "description": "Mutation action behind the New project button: submits a new project through the API and triggers a store refresh.",
+          "usedBy": [
+            "Projects page controller"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Projects page controller",
+          "description": "Owns the tracker-overview route page: wires the projects store, tab filter, card view helper, and create action into the page content.",
+          "usedBy": [
+            "/tracker-overview route page"
+          ],
+          "repoPath": "packages/hub/src/routes/tracker-overview/overviewClient.ts",
+          "status": "changes"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Projects page header",
+          "description": "Top bar of the page containing the \"Projects\" heading and the \"New project\" button with its plus icon."
+        },
+        {
+          "name": "Project tabs",
+          "description": "Segmented tab control with \"All\" and \"Active\" tabs that filters the projects shown below."
+        },
+        {
+          "name": "Project card grid",
+          "description": "Grid of ten project cards. Each card shows a single-letter avatar, the project name, and an Active status indicator with a dot on the projects that are active. Cards without a status show only the avatar and name."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Heading element showing the visible text Projects at the top of the page's header area.",
+          "usedBy": [
+            "Projects page header"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "New project button",
+          "description": "Button labeled New project, with a 16x16 icon and the text New project inside a 152x40 control.",
+          "usedBy": [
+            "Projects page header"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Tab switcher",
+          "description": "Tab control with a tab list holding two tabs, All and Active, each showing its text label.",
+          "usedBy": [
+            "Project tabs"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Project list",
+          "description": "Repeated list container that holds the project cards, one card per project.",
+          "usedBy": [
+            "Project card grid"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Project card",
+          "description": "Repeated row item in the project list: a box showing a letter avatar, the project name, and a status badge on the cards that have one.",
+          "usedBy": [
+            "Project list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Box enclosing the content of a project card.",
+          "usedBy": [
+            "Project card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Letter avatar",
+          "description": "Square 40x40 tile holding a single capital letter that identifies the project.",
+          "usedBy": [
+            "Project card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Small label with an 8x8 mark and the visible text Active, shown on project cards with active status.",
+          "usedBy": [
+            "Project card"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubTrackerOverviewPage",
+      "file": "artboard-0.png",
+      "sha256": "88b313ceee52033b5478ad2ab9c544f2059a1cba810496db9489e84664666cde",
+      "width": 1440,
+      "height": 600,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "84564d550faa29c45415e0d39e90c7ee5eb25efcce3abfb5acd1da0fdbb71fd2",
+      "width": 1440,
+      "height": 600,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Projects page header",
+      "file": "main-0.png",
+      "sha256": "194b3e00db21c9756bcd802be95e9ab9137b040239655277b4e2167636901496",
+      "width": 1220,
+      "height": 76,
+      "x": 220,
+      "y": 0
+    },
+    {
+      "name": "Project tabs",
+      "file": "main-1.png",
+      "sha256": "1cca2802175e558cd4008267c0fb5ec86210118bfdad42932ad307cf693c5fea",
+      "width": 134,
+      "height": 46,
+      "x": 248,
+      "y": 72
+    },
+    {
+      "name": "Project card grid",
+      "file": "main-2.png",
+      "sha256": "6a1475ad332d74d0be0f94d69b9da26c3dc2294294499aa4aa08685ab651ec80",
+      "width": 1220,
+      "height": 477,
+      "x": 220,
+      "y": 114
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "5c013946e73ff8caef41909251031e75f58960f498b0ea0366ab2a5d0abd8a95",
+      "width": 108,
+      "height": 34,
+      "x": 248,
+      "y": 19
+    },
+    {
+      "name": "New project button",
+      "file": "shared-1.png",
+      "sha256": "a155d73a126ce4827b36caf9ad2e0a75c13bfd0fef71352debca8a480091a1e2",
+      "width": 159,
+      "height": 46,
+      "x": 1253,
+      "y": 13
+    },
+    {
+      "name": "Tab switcher",
+      "file": "shared-2.png",
+      "sha256": "1cca2802175e558cd4008267c0fb5ec86210118bfdad42932ad307cf693c5fea",
+      "width": 134,
+      "height": 46,
+      "x": 248,
+      "y": 72
+    },
+    {
+      "name": "Project list",
+      "file": "shared-3.png",
+      "sha256": "f37bdeb93f59582dd6244b383a5e3b6334c1df08c25f41dc5387b3d994b19d33",
+      "width": 461,
+      "height": 227,
+      "x": 248,
+      "y": 130
+    },
+    {
+      "name": "Project card",
+      "file": "shared-4.png",
+      "sha256": "021f780c5f9a1d69f726529f7232c6e5331b74e520d0662eb36843c0e514931f",
+      "width": 227,
+      "height": 227,
+      "x": 248,
+      "y": 130
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-5.png",
+      "sha256": "021f780c5f9a1d69f726529f7232c6e5331b74e520d0662eb36843c0e514931f",
+      "width": 227,
+      "height": 227,
+      "x": 248,
+      "y": 130
+    },
+    {
+      "name": "Letter avatar",
+      "file": "shared-6.png",
+      "sha256": "0d3a7de4d5455ce227240ddfc076ecd096af68355edf28f34ee6d3b978dcc44a",
+      "width": 44,
+      "height": 44,
+      "x": 265,
+      "y": 147
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-7.png",
+      "sha256": "8cd00f4e8f13ac0aed363a8f272ad8dbb9ef760c379f0330407825112a1d2a2b",
+      "width": 193,
+      "height": 22,
+      "x": 265,
+      "y": 221
+    }
+  ]
+}
