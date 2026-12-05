@@ -94,7 +94,7 @@ test('attemptLeaseRenewal aborts when renewal still fails at or after lease expi
 	expect(logs).toHaveLength(1);
 });
 
-test('checkGit includes stderr detail when git push fails', () => {
+test('checkGit reports sanitized exit status when git push fails', () => {
 	const folder = createTempDirectorySync('harness-check-git-err-');
 	try {
 		const repo = join(folder, 'repo');
@@ -102,7 +102,7 @@ test('checkGit includes stderr detail when git push fails', () => {
 		execFileSync('git', ['-C', repo, 'init', '-q']);
 		expect(() =>
 			checkGit(repo, ['push', join(folder, 'missing-remote'), 'HEAD:refs/test'])
-		).toThrow(/git push exited \d+: .+/);
+		).toThrow(/^git push exited \d+\.$/);
 	} finally {
 		rmSync(folder, { recursive: true, force: true });
 	}
