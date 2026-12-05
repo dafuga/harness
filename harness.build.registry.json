@@ -28,6 +28,21 @@
 			"at": "2026-12-05T08:28:09.728Z"
 		},
 		{
+			"component": "BrokerStatusRow",
+			"target": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte"
+			],
+			"owner": "VaultRequestsPage",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "74a78367503b08a4c1cbe04af48a7fb86d108c6c",
+			"at": "2026-12-05T08:28:29.889Z",
+			"aliases": [
+				"BrokerRow"
+			]
+		},
+		{
 			"component": "CardFrame",
 			"target": "packages/hub/src/components/shared-primitives/CardFrame.svelte",
 			"files": [
