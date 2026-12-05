@@ -8,6 +8,7 @@ import { ModuleTaskService } from '../../../services/agents-providers/ModuleTask
 import { ModuleTaskWorkerService } from '../../../services/agents-providers/ModuleTaskWorkerService';
 import { loadUnits } from '../../../workflows/development-tooling/load-units/loadUnits';
 import { changeVerdict, testsNaming } from './buildChangeLookup';
+import { adoptEffects } from './buildAdoptEffects';
 import { handOffPart } from './buildFailureHandoff';
 import type { HandoffInput } from './buildFailureHandoff.types';
 import { judgeExistingFile } from './buildExistingJudge';
@@ -59,6 +60,7 @@ export function taskBuildPorts(root: string, tracker: string): TaskBuildPorts {
 		add: async (input) => void (await service.add(input)),
 		retry: async (task) => void (await service.retry(task)),
 		handoff: async (input) => handOff(root, service, input),
+		kept: adoptEffects(root),
 		work: async (worker, module, files, checkRounds) => {
 			const options = { allowTaskChecks: true, checkRounds };
 			const workers = new ModuleTaskWorkerService(root, mockTaskRunner(files), tracker, options);
