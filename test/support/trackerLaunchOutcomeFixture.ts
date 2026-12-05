@@ -96,6 +96,12 @@ export async function verifyHostLaunchOutcomes(
 			expect.soft(outcome.cancel).toBe(`tracker unlaunch ${id}`);
 			expect.soft(outcome.error).toContain(reason);
 		}
+		runtime.store.appendLocal({ itemId: 'plan123456', fields: { auto: null } });
+		const plan = database.prepare("SELECT auto FROM items WHERE id = 'plan123456'");
+		const launch = await launchReply(runtime, 'plan123456', '');
+		expect.soft(launch.status).toBe(409);
+		expect.soft((await launch.json()).error).toContain('Change it to a task');
+		expect.soft(plan.get()).toEqual({ auto: null });
 	} finally {
 		database.prepare("DELETE FROM runs WHERE item_id = 'existing12'").run();
 		for (const itemId of ['noroute123', 'existing12', 'recurring1', 'plan123456']) {
@@ -130,9 +136,9 @@ function seedUnlaunchableItems(runtime: TrackerNativeRuntimeService, database: D
 		)
 		.run(runtime.now(), runtime.now());
 }
-function launchReply(runtime: TrackerNativeRuntimeService, id: string) {
+function launchReply(runtime: TrackerNativeRuntimeService, id: string, query = '?outcome=run') {
 	return trackerNodeApi(
-		new Request(`http://tracker-fixture.invalid/items/${id}/launch?outcome=run`, {
+		new Request(`http://tracker-fixture.invalid/items/${id}/launch${query}`, {
 			method: 'POST',
 			body: '{}'
 		}),
