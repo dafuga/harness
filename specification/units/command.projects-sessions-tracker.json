@@ -11,6 +11,8 @@
 		"source": [
 			"src/commands/projects-sessions/TrackerCommand.ts",
 			"src/commands/projects-sessions/tracker-command/fetchNativeTracker.ts",
+			"src/commands/projects-sessions/tracker-command/formatNativeTrackerAdapterReply.ts",
+			"src/commands/projects-sessions/tracker-command/formatNativeTrackerAdapterReply.types.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerAlert.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerHistory.ts",
 			"src/commands/projects-sessions/tracker-command/formatNativeTrackerInspection.ts",
@@ -50,11 +52,12 @@
 			"TrackerCommand.register",
 			"TrackerCommand.run",
 			"fetchNativeTracker",
+			"formatNativeTrackerAdapterReply",
+			"PolledAdapter",
 			"formatNativeTrackerAlert",
 			"formatNativeTrackerHistory",
 			"nativeJsonCommands",
 			"formatNativeTrackerInspection",
-			"formatNativeTrackerAdapterReply",
 			"renderNativeTrackerLaunch",
 			"formatNativeTrackerItem",
 			"nativeItemSuffix",
@@ -158,6 +161,11 @@
 				"required": true
 			},
 			{
+				"name": "formatNativeTrackerAdapterReply.reply",
+				"type": "NativeTrackerAdapterReply",
+				"required": true
+			},
+			{
 				"name": "formatNativeTrackerAlert.receipt",
 				"type": "NativeTrackerAlertReceipt",
 				"required": true
@@ -175,11 +183,6 @@
 			{
 				"name": "formatNativeTrackerInspection.data",
 				"type": "NativeTrackerInspection",
-				"required": true
-			},
-			{
-				"name": "formatNativeTrackerAdapterReply.reply",
-				"type": "NativeTrackerAdapterReply",
 				"required": true
 			},
 			{
@@ -628,6 +631,10 @@
 				"type": "unknown"
 			},
 			{
+				"name": "formatNativeTrackerAdapterReply",
+				"type": "string"
+			},
+			{
 				"name": "formatNativeTrackerAlert",
 				"type": "string"
 			},
@@ -642,10 +649,6 @@
 			{
 				"name": "formatNativeTrackerInspection",
 				"type": "unknown"
-			},
-			{
-				"name": "formatNativeTrackerAdapterReply",
-				"type": "string"
 			},
 			{
 				"name": "renderNativeTrackerLaunch",
@@ -929,6 +932,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "formatNativeTrackerAdapterReply",
+				"inputs": [
+					{
+						"name": "formatNativeTrackerAdapterReply.reply",
+						"type": "NativeTrackerAdapterReply",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatNativeTrackerAdapterReply",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "formatNativeTrackerAlert",
 				"inputs": [
 					{
@@ -982,24 +1003,6 @@
 					{
 						"name": "formatNativeTrackerInspection",
 						"type": "unknown"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "formatNativeTrackerAdapterReply",
-				"inputs": [
-					{
-						"name": "formatNativeTrackerAdapterReply.reply",
-						"type": "NativeTrackerAdapterReply",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "formatNativeTrackerAdapterReply",
-						"type": "string"
 					}
 				],
 				"errors": [],
