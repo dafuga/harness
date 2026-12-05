@@ -79,10 +79,12 @@ export async function pageLooks(page: Page, given?: string) {
 	await page.evaluate(given ?? (await partSightScript()));
 	const { looks, tokens } = await page.evaluate((global) => {
 		const sight = (globalThis as unknown as Record<string, DesignReader>)[global];
-		const styles = sight.designStyles();
-		const looks = sight
-			.designLooks()
-			.map((look, at) => (styles[at] ? { ...look, style: styles[at] } : look));
+		const [styles, fields] = [sight.designStyles(), sight.designFields()];
+		const looks = sight.designLooks().map((look, at) => ({
+			...look,
+			...(styles[at] ? { style: styles[at] } : {}),
+			...(fields[at] ? { field: fields[at] } : {})
+		}));
 		return { looks, tokens: sight.themeTokens() };
 	}, partSightGlobal);
 	const byId = new Map(looks.map((look, index) => [`e${index + 1}`, look]));

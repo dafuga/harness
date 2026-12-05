@@ -7,7 +7,7 @@ import type { PartRows } from './buildPartRows.types';
 import { markedFor, reuseBrief, scaffoldBrief, sourcesRule } from './buildScaffoldBrief';
 import { shellBrief } from './buildShellBrief';
 import { slotBrief } from './buildSlotBrief';
-import { showsNoText } from './part-tester/partOwnText';
+import { fieldRows, fieldTextRule, showsNoText } from './part-tester/partOwnText';
 import { declaredProps } from './partProps';
 import type { BuildPart, PlanPart, PublishedPlan, TaskBuild } from './buildTask.types';
 
@@ -44,7 +44,7 @@ function rowsBrief(plan: PublishedPlan, part: BuildPart, rows: PartRows, filed: 
 	const file = `The contract rows and the look and phone facts the build fixed for this ${part.kind} before you started: ${partFactsPath(plan.folder, part.name)}\nRead that whole file before you write anything: the shared tester judges every row and fact in it. ${cropRule}`;
 	return [
 		filed ? file : list,
-		...(showsNoText(rows) ? [noTextRule] : []),
+		...(showsNoText(rows) ? [fieldRows(rows).length ? fieldTextRule : noTextRule] : []),
 		"After your turn the build's shared tester renders this part in a real browser and judges every row. A text row must be visible to a person: laid out with a real size, not clipped away (overflow, clip-path, the 1px visually-hidden pattern), not display:none or visibility:hidden, not transparent. A control row must be reachable by its role and accessible name. Your own test must pass too, but only the shared tester lets the part pass; the rows and the tester cannot be changed.",
 		example,
 		...(filed ? [] : facts)

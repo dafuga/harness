@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-select-field-button",
+	"uid": "u_zmxpbp7tey",
+	"kind": "component",
+	"title": "SelectFieldButton",
+	"responsibility": "Renders a full-width select-style button showing a label and a chevron, used as the trigger for choosing a value.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/SelectFieldButton.svelte"],
+		"symbols": ["SelectFieldButton", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "SelectFieldButton.label",
+				"type": "string",
+				"required": true,
+				"description": "Text shown in the button, truncated with an ellipsis when too long."
+			},
+			{
+				"name": "SelectFieldButton.onclick",
+				"type": "(event: MouseEvent) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Click handler called with the mouse event when the button is pressed. Defaults to undefined, meaning the click does nothing."
+			}
+		],
+		"outputs": [
+			{
+				"name": "SelectFieldButton",
+				"type": "markup",
+				"description": "Markup for a button holding the label and a down chevron icon."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Sample props object used by catalog previews and tests; not rendered output."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/SelectFieldButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

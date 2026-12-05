@@ -1,0 +1,50 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-page-header-detail-styles",
+	"uid": "u_aw5ke3crow",
+	"kind": "component",
+	"title": "PageHeaderDetailStyles",
+	"responsibility": "Holds the global CSS for the computer-detail and new-project-dialog variants of PageHeader, kept in its own component so the PageHeader stylesheet stays small; renders no markup of its own.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": []
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/PageHeaderDetailStyles.svelte"],
+		"symbols": ["PageHeaderDetailStyles"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "PageHeaderDetailStyles",
+				"type": "markup",
+				"description": "Renders no visible markup; mounting it injects the global stylesheet scoped to the page-header component."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PageHeaderDetailStyles.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PageHeaderDetailStyles.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

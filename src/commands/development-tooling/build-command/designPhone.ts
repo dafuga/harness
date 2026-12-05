@@ -8,7 +8,7 @@ import type {
 } from './buildPartRows.types';
 import type { PlanPart } from './buildTask.types';
 import type { PhoneDesign } from './designPhone.types';
-import { pageShares, phoneOwners, sectionShare } from './designPhoneShares';
+import { pageShares, phoneOwners, phoneShows, sectionShare } from './designPhoneShares';
 import { inspectPlanBoard } from './designPlanArtboard';
 import { readPageDesign } from './pageDesignManifest';
 import type { DesignSeen, DesignSight } from './part-tester/designSight.types';
@@ -68,27 +68,33 @@ export async function readPhoneDesign(root: string, name: string): Promise<Phone
 /**
  * Pure: the rows of a phone artboard. Each text and each control is one row, the first time it
  * is shown: a repeated value could stand in for another. A control takes the id of the text
- * drawn inside it, so one element is never judged as two.
+ * drawn inside it, so one element is never judged as two; that label is a row apart from the
+ * same words drawn loose, such as a title that names the button below it.
  */
 export function phoneRows(sight: DesignSight): ContractRow[] {
 	const rows: ContractRow[] = [];
 	const held = new Map<string, ContractRow>();
-	const add = ({ role, text, edges }: DesignSeen, id: string) => {
-		const key = `${role ?? ''}|${fold(text)}`;
-		const first = held.get(key);
-		// A badge drawn twice is one row shown twice: the build shows it as often.
-		if (first && !role) first.times = (first.times ?? 1) + 1;
-		if (first) return;
-		const kind = role ? { kind: 'control' as const, role } : { kind: 'text' as const };
-		rows.push({ id, ...kind, value: tidy(text), box: boxOf(edges) });
-		held.set(key, rows.at(-1)!);
-	};
-	sight.texts.forEach((seen, index) => add(seen, `p${index + 1}`));
 	const inside = (text: DesignBox, { edges: [left, top, right, bottom] }: DesignSeen) =>
 		text.x >= left - 2 &&
 		text.y >= top - 2 &&
 		text.x + text.width <= right + 2 &&
 		text.y + text.height <= bottom + 2;
+	const label = ({ text, edges }: DesignSeen) =>
+		sight.controls.some((own) => fold(own.text) === fold(text) && inside(boxOf(edges), own));
+	const add = (seen: DesignSeen, id: string) => {
+		const { role, text, edges, style } = seen;
+		const key = `${role ?? (label(seen) ? '=' : '')}|${fold(text)}`;
+		const first = held.get(key);
+		// A badge drawn twice is one row shown twice: the build shows it as often.
+		if (first && !role) first.times = (first.times ?? 1) + 1;
+		if (first) return;
+		const kind = role ? { kind: 'control' as const, role } : { kind: 'text' as const };
+		// A text holds how the phone artboard sets it: its own size, weight, tracking and lines.
+		const look = style && !role ? { look: { style } } : {};
+		rows.push({ id, ...kind, value: tidy(text), box: boxOf(edges), ...look });
+		held.set(key, rows.at(-1)!);
+	};
+	sight.texts.forEach((seen, index) => add(seen, `p${index + 1}`));
 	sight.controls.forEach((seen, index) => {
 		const drawn = rows.find(
 			(row) => row.kind === 'text' && fold(row.value) === fold(seen.text) && inside(row.box, seen)
@@ -98,13 +104,10 @@ export function phoneRows(sight: DesignSight): ContractRow[] {
 	return rows;
 }
 
-/** Pure: one page's phone facts; a desktop element is absent when no phone row holds its words. */
+/** Pure: one page's phone facts; a desktop element is absent when the phone rows do not hold its words. */
 export function phoneFacts(part: PartRows, phone: Exclude<PhoneDesign, { reason: string }>) {
 	const rows = phoneRows(phone.sight);
-	const shown = rows.map((row) => fold(row.value)).join('\n');
-	const kept = new Set(
-		part.rows.filter((row) => shown.includes(fold(row.value))).map((row) => row.id)
-	);
+	const kept = new Set(part.rows.filter((row) => phoneShows(rows, row)).map((row) => row.id));
 	const absent = [...new Set(part.rows.map((row) => row.id))].filter((id) => !kept.has(id));
 	const icons = (phone.sight.icons ?? []).flatMap(({ edges, points, mark, by }, index) =>
 		points ? [{ id: `pi${index + 1}`, box: boxOf(edges), points, mark, by }] : []

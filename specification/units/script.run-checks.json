@@ -96,6 +96,7 @@
 			"backgroundArguments",
 			"checkEnvironment",
 			"checkTypeConfig",
+			"typeCheckArguments",
 			"unitTestCommand",
 			"isRootUnitCheck",
 			"unitWorkerArguments",
@@ -566,6 +567,16 @@
 			{
 				"name": "checkTypeConfig.files",
 				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "typeCheckArguments.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "typeCheckArguments.config",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -1794,6 +1805,29 @@
 					{
 						"name": "checkTypeConfig",
 						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "typeCheckArguments",
+				"inputs": [
+					{
+						"name": "typeCheckArguments.cwd",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "typeCheckArguments.config",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "typeCheckArguments",
+						"type": "string[]"
 					}
 				],
 				"errors": [],

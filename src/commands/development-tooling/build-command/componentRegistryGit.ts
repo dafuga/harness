@@ -9,8 +9,9 @@ import type {
 	RegistryPort,
 	RegistryRow
 } from './componentRegistry.types';
-import { publishComponent, registryIdentity } from './componentRegistryPublish';
+import { publishComponent } from './componentRegistryPublish';
 import { refRows, viewRegistry } from './componentRegistryRead';
+import { registryIdentity } from './componentRegistryTip';
 
 /** What git says when a compare-and-swap push finds the ref is not what the writer saw. */
 const lost = /stale info|rejected|cannot lock|failed to (lock|update)|already exists/i;
@@ -65,6 +66,8 @@ class GitRegistry implements RegistryPort {
 		const done = config.publish
 			? await publishComponent(git, config, { entry, source: commit })
 			: undefined;
+		// An import the shared branch would lack: nothing is pushed and the component is not flipped.
+		if (done?.reason) throw new ExpectedCliError(done.reason);
 		if (done?.published && done.commit) {
 			await git.attempt(['push', '--quiet', config.remote, `:${this.ref(claim.target)}`]);
 			return { published: true, branch: config.branch, commit: done.commit, tries: done.tries };
@@ -80,6 +83,17 @@ class GitRegistry implements RegistryPort {
 		const evidence = claim.evidence ? { evidence: claim.evidence } : {};
 		const entry = { ...(await this.entry(claim)), status: 'FAIL' as const, ...evidence };
 		if (held.free) await this.write(entry, held.oid);
+	};
+
+	release = async (seen: RegistryRow) => {
+		if (seen.from !== 'ref' || !seen.oid) return false;
+		const ref = this.ref(seen.target);
+		const push = ['push', '--quiet', `--force-with-lease=${ref}:${seen.oid}`];
+		const pushed = await this.git.exec([...push, this.config.remote, `:${ref}`]);
+		if (pushed.code === 0) return true;
+		const refused = pushed.stderr.toString().trim();
+		if (lost.test(refused) || /does not exist|unable to delete/i.test(refused)) return false;
+		throw new ExpectedCliError(`The shared-component list refused ${ref}: ${refused}`);
 	};
 
 	private at = () => new Date(this.now()).toISOString();

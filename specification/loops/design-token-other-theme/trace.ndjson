@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-05T03:06:07.349Z","name":"design-token-other-theme","goal":"The build judge names a colour the design draws in an app token's dark value by that token, judged on its light value; values neither theme has still stop the build (va7nyj)","template":"bug-fix","templateLineage":["bug-fix"]}

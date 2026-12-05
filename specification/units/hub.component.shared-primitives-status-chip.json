@@ -1,0 +1,68 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-status-chip",
+	"uid": "u_hstelifajg",
+	"kind": "component",
+	"title": "StatusChip",
+	"responsibility": "Renders a small rounded status chip showing a short text in the informational colors.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": ["reports.component.shared-primitives-atoms-html-span"]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/StatusChip.svelte"],
+		"symbols": ["StatusChip", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "StatusChip.text",
+				"type": "string",
+				"required": true,
+				"description": "Short status text shown inside the chip."
+			}
+		],
+		"outputs": [
+			{
+				"name": "StatusChip",
+				"type": "markup",
+				"description": "Markup for the inline chip span containing the text."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Sample props object used by catalog previews and tests; not rendered output."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/StatusChip.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

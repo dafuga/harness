@@ -30,6 +30,11 @@ function measureRendered() {
 	const flows = (el: Element) =>
 		globalThis.getComputedStyle(el).overflowY === 'visible' &&
 		Array.from(el.children).every((c) => globalThis.getComputedStyle(c).display === 'inline');
+	// A name is the first attribute that gives one, as an assistive tool reads it: never two joined.
+	const attribute = (el: Element, key: string) => (el.getAttribute(key) ?? '').slice(0, 160);
+	const named = (el: Element) =>
+		['aria-label', 'title', 'placeholder', 'alt'].map((key) => attribute(el, key)).find(Boolean) ??
+		'';
 	const items = all.map((el) => ({
 		docIndex: bodyIndex.get(el) ?? -1,
 		shown:
@@ -38,11 +43,8 @@ function measureRendered() {
 		parent: index.get(el.parentElement!) ?? -1,
 		tag: el.tagName.toLowerCase(),
 		role: el.getAttribute('role') ?? '',
-		label: ['aria-label', 'title', 'placeholder', 'alt']
-			.map((k) => el.getAttribute(k))
-			.filter(Boolean)
-			.join(' ')
-			.slice(0, 160),
+		label: named(el),
+		placeholder: attribute(el, 'placeholder'),
 		mixed: el.children.length > 0,
 		painted: painted(el),
 		wordless: !(el.textContent ?? '').trim(),
@@ -165,7 +167,9 @@ export async function renderedCropBoxes(page: Page) {
 		let up = item.parent;
 		while (up >= 0 && !ids.has(up)) up = items[up].parent;
 		const text = clean(loose.map((l) => l.text).join(' '));
-		const row = { id, parent: ids.get(up) ?? '-', tag, role, label, text, painted: cut.painted };
+		const held = clean(item.placeholder);
+		const named = { tag, role, label, ...(held ? { placeholder: held } : {}) };
+		const row = { id, parent: ids.get(up) ?? '-', ...named, text, painted: cut.painted };
 		add({ ...row, trimmed: short.has(cut.box) }, rect);
 		// Text sharing its element with child elements can be selected without them.
 		const runs = loose
@@ -177,11 +181,14 @@ export async function renderedCropBoxes(page: Page) {
 	}
 	return rows;
 }
+/** A field's name as the plan reads it: with its placeholder, when that is another text. */
+const labelled = ({ label, placeholder }: Elements[number]) =>
+	placeholder && placeholder !== label ? `${label} (placeholder: ${placeholder})` : label;
 export function elementText(elements: Elements) {
 	return [
 		'id|parent|tag|role|accessible label|visible text|rough size',
 		...elements.map((e) =>
-			[e.id, e.parent, e.tag, e.role, e.label, e.text, e.size]
+			[e.id, e.parent, e.tag, e.role, labelled(e), e.text, e.size]
 				.map((s) => s.replaceAll('|', '/'))
 				.join('|')
 		)

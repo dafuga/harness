@@ -1,0 +1,202 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-page-header-example-actions",
+	"uid": "u_5abwafs7gu",
+	"kind": "component",
+	"title": "ExampleActions",
+	"responsibility": "Provides example action snippets used as caller-supplied header controls in PageHeader examples and previews.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-close-icon-button",
+			"hub.component.shared-primitives-page-header-actions",
+			"hub.component.shared-primitives-schedule-button"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/hub/src/components/shared-primitives/PageHeader.examples/ExampleActions.svelte"
+		],
+		"symbols": [
+			"ExampleActions",
+			"exampleActions",
+			"inviteActions",
+			"addLoginActions",
+			"reviewActions",
+			"planDetailActions",
+			"computerDetailActions",
+			"newProjectActions",
+			"viewerActions",
+			"vaultImportActions",
+			"ExampleActions.exampleActions",
+			"ExampleActions.inviteActions",
+			"ExampleActions.addLoginActions",
+			"ExampleActions.reviewActions",
+			"ExampleActions.planDetailActions",
+			"ExampleActions.computerDetailActions",
+			"ExampleActions.newProjectActions",
+			"ExampleActions.viewerActions",
+			"ExampleActions.vaultImportActions"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "ExampleActions",
+				"type": "markup",
+				"description": "Renders nothing itself; exposes the named action snippets for reuse by example fixtures."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "ExampleActions.exampleActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "ExampleActions.exampleActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ExampleActions.inviteActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "ExampleActions.inviteActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ExampleActions.addLoginActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "ExampleActions.addLoginActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ExampleActions.reviewActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "ExampleActions.reviewActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ExampleActions.planDetailActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "ExampleActions.planDetailActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ExampleActions.computerDetailActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "ExampleActions.computerDetailActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ExampleActions.newProjectActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "ExampleActions.newProjectActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ExampleActions.viewerActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "ExampleActions.viewerActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ExampleActions.vaultImportActions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "ExampleActions.vaultImportActions",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-close-icon-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-page-header-actions",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-schedule-button",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PageHeader.examples/ExampleActions.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PageHeader.examples/ExampleActions.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -3,8 +3,10 @@ import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { checkEnvironment } from './buildCheckEnvironment';
 import type { ExistingVerdict } from './buildLayout.types';
 import { partJudgeArgv, partStem } from './buildTaskInput';
+import { ownRowNotes } from './part-tester/partOwnRows';
 import { partReportSummary } from './part-tester/partReport';
 import type { PartReport } from './part-tester/partTester.types';
 import type { BuildPart, TaskBuild } from './buildTask.types';
@@ -22,7 +24,8 @@ const differences = (report: PartReport) =>
 /**
  * Judge an existing component as it is: the shared tester runs in the build's own tree, with
  * the arguments a part task's check has but without a test of the part's own, for no worker
- * wrote one. A pass gives the tester's one line; a fail every measured difference.
+ * wrote one. A pass gives the tester's one line; a fail every measured difference. A component
+ * reused as it is from the shared list also says what it was judged on and what was left.
  */
 export async function judgeExistingFile(
 	root: string,
@@ -33,7 +36,8 @@ export async function judgeExistingFile(
 	const judge = build.judge;
 	if (!judge) return { passed: false, detail: 'the build fixed no judge' };
 	const [program, ...argv] = partJudgeArgv(build, part, judge);
-	const given = { PATH: env.PATH, HOME: env.HOME, TMPDIR: env.TMPDIR };
+	// A fail of visual rows goes to the eye reviewer, which signs in by the user name.
+	const given = checkEnvironment(env);
 	const ran = await run(program, argv, { cwd: root, env: given, timeout: 300_000 }).then(
 		() => true,
 		() => false
@@ -43,5 +47,7 @@ export async function judgeExistingFile(
 	if (text === undefined) return { passed: false, detail: 'the shared tester left no verdict' };
 	const report = JSON.parse(text) as PartReport;
 	const passed = ran && report.verdict === 'pass';
-	return { passed, detail: passed ? partReportSummary(report) : differences(report) };
+	const said = passed ? partReportSummary(report) : differences(report);
+	// A reused component: what it was judged on, and the rows left to the part that composes it.
+	return { passed, detail: [said, ...ownRowNotes(report)].join(' | ') };
 }

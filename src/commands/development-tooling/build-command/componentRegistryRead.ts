@@ -3,7 +3,7 @@ import { posix } from 'node:path';
 import type { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { mergeRegistry, parseRegistryFile, registryEntry } from './componentRegistry';
 import type { RegistryConfig, RegistryRow } from './componentRegistry.types';
-import { sharedTip } from './componentRegistryPublish';
+import { sharedTip } from './componentRegistryTip';
 
 const parsed = (text: string): unknown => {
 	try {

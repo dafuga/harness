@@ -11,97 +11,83 @@
 			{ label: 'More' }
 		]
 	};
+
+	export const examples = {
+		PrivateBrowsersPage: {
+			variant: 'private-browsers',
+			items: [
+				{ label: 'Home' },
+				{ label: 'Tasks' },
+				{ label: 'Reminders' },
+				{ label: 'Agents' },
+				{ label: 'More', active: true }
+			]
+		}
+	};
 </script>
 
 <script lang="ts">
 	let {
-		items
+		items,
+		variant
 	}: {
 		items: { label: string; count?: string; tone?: 'error' | 'primary'; active?: boolean }[];
+		variant?: 'default' | 'private-browsers';
 	} = $props();
+	const designed = $derived(variant === 'private-browsers');
 </script>
 
-<!-- Tab icons are fixed design markup, chosen by tab position. -->
+<!-- Tab icons are fixed design markup, chosen by tab position and by the page's variant. -->
 {#snippet tabIcon(index: number)}
-	{#if index === 0}
-		<hx-svg
-			class="phone-tab-bar-icon"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			aria-hidden="true"
-			><hx-svg-path d="M3.5 11L12 4l8.5 7" /><hx-svg-path
-				d="M6 9.8V20h4.5v-5.5h3V20H18V9.8"
-			/></hx-svg
-		>
-	{:else if index === 1}
-		<hx-svg
-			class="phone-tab-bar-icon"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			aria-hidden="true"
-			><hx-svg-rect x="3.5" y="4" width="4" height="16" rx="1" /><hx-svg-rect
-				x="10"
-				y="4"
-				width="4"
-				height="10"
-				rx="1"
-			/><hx-svg-rect x="16.5" y="4" width="4" height="13" rx="1" /></hx-svg
-		>
-	{:else if index === 2}
-		<hx-svg
-			class="phone-tab-bar-icon"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			aria-hidden="true"
-			><hx-svg-path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><hx-svg-path
-				d="M10 20.5a2 2 0 0 0 4 0"
-			/></hx-svg
-		>
-	{:else if index === 3}
-		<hx-svg
-			class="phone-tab-bar-icon"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			aria-hidden="true"
-			><hx-svg-rect x="4.5" y="8" width="15" height="11" rx="2.5" /><hx-svg-path
-				d="M12 8V4.5M2.5 12v3M21.5 12v3"
-			/><hx-svg-circle cx="12" cy="3.5" r="1" fill="currentColor" stroke="none" /><hx-svg-circle
-				cx="9"
-				cy="13"
-				r="1.3"
-				fill="currentColor"
-				stroke="none"
-			/><hx-svg-circle cx="15" cy="13" r="1.3" fill="currentColor" stroke="none" /></hx-svg
-		>
-	{:else}
-		<hx-svg class="phone-tab-bar-icon" viewBox="0 0 24 24" aria-hidden="true"
-			><hx-svg-circle cx="5" cy="12" r="1.8" fill="currentColor" /><hx-svg-circle
-				cx="12"
-				cy="12"
-				r="1.8"
-				fill="currentColor"
-			/><hx-svg-circle cx="19" cy="12" r="1.8" fill="currentColor" /></hx-svg
-		>
-	{/if}
+	<hx-svg
+		class="phone-tab-bar-icon"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+	>
+		{#if index >= 4}
+			<hx-svg-circle cx="5" cy="12" r={designed ? 2 : 1.8} fill="currentColor" stroke="none" />
+			<hx-svg-circle cx="12" cy="12" r={designed ? 2 : 1.8} fill="currentColor" stroke="none" />
+			<hx-svg-circle cx="19" cy="12" r={designed ? 2 : 1.8} fill="currentColor" stroke="none" />
+		{:else if designed && index === 0}
+			<hx-svg-path d="M3 11l9-7 9 7v9H3z" />
+		{:else if designed && index === 1}
+			<hx-svg-rect x="4" y="4" width="16" height="16" rx="2" />
+			<hx-svg-path d="M8 12l3 3 5-6" />
+		{:else if designed && index === 2}
+			<hx-svg-path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z" />
+		{:else if designed}
+			<hx-svg-rect x="4" y="8" width="16" height="12" rx="3" />
+			<hx-svg-path d="M12 4v4" />
+		{:else if index === 0}
+			<hx-svg-path d="M3.5 11L12 4l8.5 7" />
+			<hx-svg-path d="M6 9.8V20h4.5v-5.5h3V20H18V9.8" />
+		{:else if index === 1}
+			<hx-svg-rect x="3.5" y="4" width="4" height="16" rx="1" />
+			<hx-svg-rect x="10" y="4" width="4" height="10" rx="1" />
+			<hx-svg-rect x="16.5" y="4" width="4" height="13" rx="1" />
+		{:else if index === 2}
+			<hx-svg-path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
+			<hx-svg-path d="M10 20.5a2 2 0 0 0 4 0" />
+		{:else}
+			<hx-svg-rect x="4.5" y="8" width="15" height="11" rx="2.5" />
+			<hx-svg-path d="M12 8V4.5M2.5 12v3M21.5 12v3" />
+			<hx-svg-circle cx="12" cy="3.5" r="1" fill="currentColor" stroke="none" />
+			<hx-svg-circle cx="9" cy="13" r="1.3" fill="currentColor" stroke="none" />
+			<hx-svg-circle cx="15" cy="13" r="1.3" fill="currentColor" stroke="none" />
+		{/if}
+	</hx-svg>
 {/snippet}
 
-<hx-nav class="phone-tab-bar-bar" aria-label="Primary" data-harness-component="phone-tab-bar">
+<hx-nav
+	class={designed ? 'phone-tab-bar-bar phone-tab-bar-bar-pb' : 'phone-tab-bar-bar'}
+	aria-label="Primary"
+	data-harness-component="phone-tab-bar"
+>
 	{#each items as item, index (index)}
 		<hx-div
 			class={item.active ? 'phone-tab-bar-tab phone-tab-bar-tab-current' : 'phone-tab-bar-tab'}
@@ -178,8 +164,8 @@
 	.phone-tab-bar-icon {
 		flex: none;
 		display: block;
-		width: 20px;
-		height: 20px;
+		width: var(--phone-tab-bar-icon-size, 20px);
+		height: var(--phone-tab-bar-icon-size, 20px);
 	}
 
 	.phone-tab-bar-label {
@@ -214,5 +200,19 @@
 	.phone-tab-bar-count-primary {
 		background: var(--hx-color-primary-fill);
 		color: var(--hx-color-text);
+	}
+
+	.phone-tab-bar-bar-pb {
+		padding: 8px 0 10px;
+		height: 63px;
+		--phone-tab-bar-icon-size: 22px;
+	}
+
+	.phone-tab-bar-bar-pb .phone-tab-bar-ink-muted {
+		color: var(--hx-color-text-muted);
+	}
+
+	.phone-tab-bar-bar-pb .phone-tab-bar-label {
+		font-size: 10px;
 	}
 </style>

@@ -1,0 +1,76 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-page-title-heading",
+	"uid": "u_mzxuehtz6r",
+	"kind": "component",
+	"title": "PageTitleHeading",
+	"responsibility": "Renders a fixed-size, single-line page title as an h1 inside a titled section wrapper.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-h1",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/PageTitleHeading.svelte"],
+		"symbols": ["PageTitleHeading", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PageTitleHeading.label",
+				"type": "string",
+				"required": true,
+				"description": "Text shown as the page title heading."
+			}
+		],
+		"outputs": [
+			{
+				"name": "PageTitleHeading",
+				"type": "markup",
+				"description": "Markup for a section containing the h1 page title."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Sample props object used by catalog previews and tests; not rendered output."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h1",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -84,6 +84,12 @@ export function fakeRegistry(rows: RegistryRow[], lost: string[] = []) {
 		failed: async (claim) => {
 			calls.push(`failed ${claim.component} ${claim.evidence}`);
 			put(owner, claim, { status: 'FAIL', from: 'ref' });
+		},
+		release: async (seen) => {
+			calls.push(`release ${seen.component} ${owner}`);
+			const held = rows.findIndex((row) => row.target === seen.target && row.from === 'ref');
+			if (held >= 0) rows.splice(held, 1);
+			return held >= 0;
 		}
 	});
 	return { as, calls, rows };

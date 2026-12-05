@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
-import type { EyeAnswer } from './partEyeReview.types';
+import type { EyeAnswer, EyePair } from './partEyeReview.types';
+import { EyeAnswerError } from './EyeAnswerError';
 import type { RowFailure } from './partTester.types';
 
 /** The answer a reviewer is asked for; `realRows` numbers the failed rows from 1. */
@@ -33,6 +34,13 @@ const rowRules = [
 	`Answer verdict "real" when at least one row is real, and list those rows by number in realRows. Answer verdict "too-strict" with an empty realRows when no row is real. ${reasonRule}`
 ];
 
+/**
+ * What is added for a layout with a slot. The slot's inside is a stand-in in both pictures, the
+ * plan's in one and the tester's in the other, so both are shown with it covered.
+ */
+const slotRule = (slot: string) =>
+	`In both pictures the same area is covered by one plain grey rectangle. It covers the ${slot.replace(/-/g, ' ')} slot: the place a page fills with its own content, which is no part of this part and held only a stand-in in each picture. The rectangle is not judged: neither it, nor its exact edges, nor anything under it is ever a reason for "real". Judge only what lies outside it.`;
+
 /** Pure: failed tier-1 rows as numbered lines: check, screen size, row, expected and seen. */
 export const eyeRowLines = (rows: RowFailure[]): string[] =>
 	rows.map(
@@ -42,13 +50,21 @@ export const eyeRowLines = (rows: RowFailure[]): string[] =>
 
 /**
  * Pure: the reviewer's instruction. By default it is blind: the two definitions and how to
- * look, with no tier-1 row. Given rows, they follow numbered, as claims to check.
+ * look, with no tier-1 row. Given rows, they follow numbered, as claims to check. Given a slot,
+ * it says that the covered area is one and is not judged; without one it says nothing of it.
  */
-export const eyePrompt = (rows?: RowFailure[]): string =>
-	(rows
-		? [...rules, ...rowRules, 'Failed rows:', ...eyeRowLines(rows)]
-		: [...rules, blindRule]
-	).join('\n');
+export function eyePrompt(rows?: RowFailure[], slot?: string): string {
+	const told = slot ? [...rules, slotRule(slot)] : rules;
+	const asked = rows ? [...rowRules, 'Failed rows:', ...eyeRowLines(rows)] : [blindRule];
+	return [...told, ...asked].join('\n');
+}
+
+/**
+ * Pure: the instruction for one picture pair, as the model is given it and as the kept answer
+ * is keyed by it: with the rows only for a reviewer that reads them, and the pair's slot.
+ */
+export const eyePairPrompt = (pair: Pick<EyePair, 'rows' | 'slot'>, rows?: boolean) =>
+	eyePrompt(rows ? pair.rows : undefined, pair.slot);
 
 const longest = 400;
 
@@ -61,13 +77,14 @@ const longest = 400;
  */
 export function readEyeAnswer(data: unknown, shown?: number): EyeAnswer {
 	const said = eyeAnswerSchema.safeParse(data);
-	if (!said.success) throw new Error('the answer is not a verdict, a reason and row numbers');
+	if (!said.success)
+		throw new EyeAnswerError('the answer is not a verdict, a reason and row numbers');
 	const { verdict, realRows } = said.data;
 	if (verdict === 'too-strict' && realRows.length)
-		throw new Error('the answer calls the part too strict and names real rows at once');
+		throw new EyeAnswerError('the answer calls the part too strict and names real rows at once');
 	const named = [...new Set(realRows)].sort((one, other) => one - other);
 	const beyond = named.find((row) => row > (shown ?? Infinity));
-	if (beyond) throw new Error(`the answer names row ${beyond} of ${shown} failed rows`);
+	if (beyond) throw new EyeAnswerError(`the answer names row ${beyond} of ${shown} failed rows`);
 	const every = Array.from({ length: shown ?? 0 }, (_, index) => index + 1);
 	const held = named.length && shown !== undefined ? named : every;
 	const reason = said.data.reason.replace(/\s+/g, ' ').slice(0, longest);

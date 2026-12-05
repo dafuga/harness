@@ -10,10 +10,9 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('DenyButton shows the label it is given as its button text', () => {
-	const deny = render(DenyButton, { props: { label: 'Deny' } });
-	expect(visibleText(deny.body)).toBe('Deny');
-
-	const decline = render(DenyButton, { props: { label: 'Decline' } });
-	expect(visibleText(decline.body)).toBe('Decline');
+test('DenyButton shows the label it is given', () => {
+	const first = render(DenyButton, { props: { label: 'Deny' } });
+	const second = render(DenyButton, { props: { label: 'Decline' } });
+	expect(visibleText(first.body)).toBe('Deny');
+	expect(visibleText(second.body)).toBe('Decline');
 });

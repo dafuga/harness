@@ -1,10 +1,11 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-deny-button",
+	"uid": "u_6zdubev5ki",
 	"kind": "component",
 	"title": "DenyButton",
-	"responsibility": "Owns the DenyButton Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a neutral outlined Deny button with a caller-supplied label, used beside approval actions in dialogs.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -15,28 +16,25 @@
 		"symbols": ["DenyButton", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "DenyButton.label",
 				"type": "string",
-				"required": true
-			},
-			{
-				"name": "DenyButton.onclick",
-				"type": "() => void",
-				"required": false,
-				"default": "undefined (omitted)"
+				"required": true,
+				"description": "Visible button text."
 			}
 		],
 		"outputs": [
 			{
 				"name": "DenyButton",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of a button element with the label; it carries no click handler of its own."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example props fixture with the label Deny."
 			}
 		],
 		"errors": [],

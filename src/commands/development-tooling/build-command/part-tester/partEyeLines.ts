@@ -8,11 +8,22 @@ const words = { real: 'REAL', 'too-strict': 'TOO STRICT' } as const;
 export const eyeVerdictWord = ({ verdict, mock }: Pick<EyeReview, 'verdict' | 'mock'>) =>
 	`${mock ? 'MOCK ' : ''}${words[verdict]}`;
 
-/** Pure: who decided: the model and its effort, a kept answer said so, or the fake. */
-export const eyeByWords = ({ model, effort, mock, cached, rows }: Omit<EyeBy, 'key'>) =>
+/**
+ * Pure: who decided: the model and its effort, a covered slot, phone pictures and a kept answer
+ * said so, or the fake.
+ */
+export const eyeByWords = ({
+	model,
+	effort,
+	mock,
+	cached,
+	rows,
+	slot,
+	phone
+}: Omit<EyeBy, 'key'>) =>
 	mock
 		? 'fake reviewer, no model called'
-		: `${model} ${effort}${rows ? ', shown the rows' : ''}${cached ? ', kept answer' : ''}`;
+		: `${model} ${effort}${rows ? ', shown the rows' : ''}${slot ? `, ${slot} slot covered` : ''}${phone ? ', phone pictures' : ''}${cached ? ', kept answer' : ''}`;
 
 /** Pure: the one line of an eye review: verdict, who decided and the reason to act on. */
 export const eyeReviewLine = (review: EyeReview) =>
