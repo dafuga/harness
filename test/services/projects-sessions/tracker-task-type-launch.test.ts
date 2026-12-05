@@ -82,7 +82,7 @@ test('each launch records its task type and chosen rung', () =>
 		await host.api('POST', '/autolaunch/prefer', prefer);
 		for (const [title, type, rung, effort] of [
 			['Coordinate the synthetic push', 'coordinator', 'opus', 'high'],
-			['Design mockups for the synthetic view', 'design', 'fable', 'high'],
+			['Design mockups for the synthetic view', 'design', 'opus', 'high'],
 			['Add the synthetic export view', 'default', 'sonnet', 'medium']
 		]) {
 			const id = await create(host, title);

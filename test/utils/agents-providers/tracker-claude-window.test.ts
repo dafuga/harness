@@ -16,7 +16,7 @@ test('routes work by task type to the cheapest Claude rung until the Codex reset
 		['Fix a race condition in the queue', 'claude-sonnet-5-5', 'high'],
 		['Open the dashboard in Chrome and review its layout', 'claude-sonnet-5-5', 'high'],
 		['Record a QA video of the checkout flow', 'claude-sonnet-5-5', 'high'],
-		['Design a dashboard mockup', 'claude-fable-5-2', 'high'],
+		['Design a dashboard mockup', 'claude-opus-5-5', 'high'],
 		['Review screenshots', 'claude-sonnet-5-5', 'medium'],
 		['Update the README', 'claude-haiku-5-5', 'high'],
 		['Add tests for the parser', 'claude-haiku-5-5', 'high'],

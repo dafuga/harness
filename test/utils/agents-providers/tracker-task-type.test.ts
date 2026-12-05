@@ -74,7 +74,7 @@ test('a passing mention never selects the coordinator or design route', () => {
 test('coordinator, design and deploy keep their routes with and without the preference', () => {
 	for (const options of [on, off]) {
 		expect(chosen('Coordinate the release push', options)).toBe('coordinator claude-opus-5-5:high');
-		expect(chosen('Design mockups for the Hub', options)).toBe('design claude-fable-5-2:high');
+		expect(chosen('Design mockups for the Hub', options)).toBe('design claude-opus-5-5:high');
 		expect(chosen('Deploy to preprod', options)).toBe('deploy claude-sonnet-5-5:high');
 		expect(chosen('Deploy BuildFlexity to production', options)).toBe(
 			'deploy claude-opus-5-5:high'

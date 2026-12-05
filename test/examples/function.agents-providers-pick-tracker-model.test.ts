@@ -78,9 +78,13 @@ test('Uses the model-status table and the design default', () => {
 	const coordinator = fixedTaskRoute({}, ladder, 'coordinator', table);
 	expect(coordinator?.why).toBe('coordinator: Sonnet low');
 	const design = fixedTaskRoute({}, ladder, 'design');
-	expect(design?.steps[0].model).toBe('claude-fable-5-2');
+	expect(design?.steps[0].model).toBe('claude-opus-5-5');
 	expect(design?.steps[0].effort).toBe('high');
-	expect(design?.why).toBe('design: Fable high');
+	expect(design?.why).toBe('design: Opus high');
+	// Fable runs only when named on the item, even where model-status.md names it for design.
+	expect(fixedTaskRoute({}, ladder, 'design', { design: 'fable:high' })?.why).toBe(
+		'design: Opus high'
+	);
 	recordExampleCases(meta('uses-the-model-status-table-and-design-default'), [
 		{
 			name: 'coordinator route follows model-status table',
@@ -88,7 +92,7 @@ test('Uses the model-status table and the design default', () => {
 			output: coordinator
 		},
 		{
-			name: 'design route defaults to Fable high',
+			name: 'design route defaults to Opus high',
 			input: { item: {}, ladder, type: 'design' },
 			output: design
 		}
