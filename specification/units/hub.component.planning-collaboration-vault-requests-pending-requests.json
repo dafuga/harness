@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-vault-requests-pending-requests",
+	"uid": "u_drwrnkuldw",
 	"kind": "component",
 	"title": "VaultRequestsPendingRequests",
 	"responsibility": "Owns the VaultRequestsPendingRequests Svelte component.",

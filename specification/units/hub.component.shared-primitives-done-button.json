@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-done-button",
+	"uid": "u_xceyrzhzsl",
 	"kind": "component",
 	"title": "DoneButton",
 	"responsibility": "Owns the DoneButton Svelte component.",

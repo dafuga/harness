@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-command-panel-button",
+	"uid": "u_bxnwsmmzzc",
 	"kind": "component",
 	"title": "CommandPanelButton",
 	"responsibility": "Owns the CommandPanelButton Svelte component.",

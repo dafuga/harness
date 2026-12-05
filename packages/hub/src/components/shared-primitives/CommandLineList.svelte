@@ -1,5 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_ietvupln4p -->
 <script module lang="ts">
 	export const example = {
 		lines: ['git', 'push', 'origin', 'design/j8xn9q-missing-screens']

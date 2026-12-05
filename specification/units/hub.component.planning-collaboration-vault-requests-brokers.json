@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-vault-requests-brokers",
+	"uid": "u_jecmggvfrm",
 	"kind": "component",
 	"title": "VaultRequestsBrokers",
 	"responsibility": "Owns the VaultRequestsBrokers Svelte component.",

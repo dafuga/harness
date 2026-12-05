@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-detail-list-row",
+	"uid": "u_vaakb4ydgu",
 	"kind": "component",
 	"title": "DetailListRow",
 	"responsibility": "Owns the DetailListRow Svelte component.",
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-label-value-pair",
 			"reports.component.shared-primitives-atoms-html-div",

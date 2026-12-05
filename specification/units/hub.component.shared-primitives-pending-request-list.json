@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-pending-request-list",
+	"uid": "u_4m333yp3x2",
 	"kind": "component",
 	"title": "PendingRequestList",
 	"responsibility": "Owns the PendingRequestList Svelte component.",
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-pending-request-row",
 			"reports.component.shared-primitives-atoms-html-li",

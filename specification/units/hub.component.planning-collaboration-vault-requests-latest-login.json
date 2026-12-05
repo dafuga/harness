@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-vault-requests-latest-login",
+	"uid": "u_bjcl5ly7jv",
 	"kind": "component",
 	"title": "VaultRequestsLatestLogin",
 	"responsibility": "Owns the VaultRequestsLatestLogin Svelte component.",

@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_bjcl5ly7jv -->
 <script module lang="ts">
 	export const example = {
 		heading: 'Latest login · Atlas-Mac',

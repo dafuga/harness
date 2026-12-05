@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-vault-request-review-dialog-required-verification-code",
+	"uid": "u_ffjyoerxo6",
 	"kind": "component",
 	"title": "VaultRequestReviewDialogRequiredVerificationCode",
 	"responsibility": "Owns the VaultRequestReviewDialogRequiredVerificationCode Svelte component.",
@@ -9,30 +10,41 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-section-heading",
+			"hub.component.shared-primitives-verification-code-input",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span"
 		]
 	},
 	"owns": {
 		"source": [
 			"packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogRequiredVerificationCode.svelte"
 		],
-		"symbols": ["VaultRequestReviewDialogRequiredVerificationCode"]
+		"symbols": ["VaultRequestReviewDialogRequiredVerificationCode", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "VaultRequestReviewDialogRequiredVerificationCode.label",
+				"name": "VaultRequestReviewDialogRequiredVerificationCode.heading",
 				"type": "string",
-				"required": false,
-				"default": "VaultRequestReviewDialogRequiredVerificationCode"
+				"required": true
+			},
+			{
+				"name": "VaultRequestReviewDialogRequiredVerificationCode.inputLabel",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "VaultRequestReviewDialogRequiredVerificationCode",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,12 +54,27 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-section-heading",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-verification-code-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
 			"via": "import",
 			"origin": "derived"
 		}

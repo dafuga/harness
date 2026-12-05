@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-pending-request-row",
+	"uid": "u_ksf4bu5kes",
 	"kind": "component",
 	"title": "PendingRequestRow",
 	"responsibility": "Owns the PendingRequestRow Svelte component.",

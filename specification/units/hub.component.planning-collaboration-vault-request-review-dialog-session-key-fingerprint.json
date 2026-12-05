@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-vault-request-review-dialog-session-key-fingerprint",
+	"uid": "u_fmn52uzujk",
 	"kind": "component",
 	"title": "VaultRequestReviewDialogSessionKeyFingerprint",
 	"responsibility": "Owns the VaultRequestReviewDialogSessionKeyFingerprint Svelte component.",
@@ -9,7 +10,8 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
+			"hub.component.shared-primitives-section-heading",
+			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-section"
 		]
 	},
@@ -17,22 +19,30 @@
 		"source": [
 			"packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogSessionKeyFingerprint.svelte"
 		],
-		"symbols": ["VaultRequestReviewDialogSessionKeyFingerprint"]
+		"symbols": ["VaultRequestReviewDialogSessionKeyFingerprint", "example"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
 			{
-				"name": "VaultRequestReviewDialogSessionKeyFingerprint.label",
+				"name": "VaultRequestReviewDialogSessionKeyFingerprint.heading",
 				"type": "string",
-				"required": false,
-				"default": "VaultRequestReviewDialogSessionKeyFingerprint"
+				"required": true
+			},
+			{
+				"name": "VaultRequestReviewDialogSessionKeyFingerprint.fingerprint",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "VaultRequestReviewDialogSessionKeyFingerprint",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,7 +52,12 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-section-heading",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},

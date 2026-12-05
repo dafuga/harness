@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-verification-code-input",
+	"uid": "u_26uv7jvokh",
 	"kind": "component",
 	"title": "VerificationCodeInput",
 	"responsibility": "Owns the VerificationCodeInput Svelte component.",

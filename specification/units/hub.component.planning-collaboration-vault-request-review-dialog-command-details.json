@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-vault-request-review-dialog-command-details",
+	"uid": "u_pgouyooutu",
 	"kind": "component",
 	"title": "VaultRequestReviewDialogCommandDetails",
 	"responsibility": "Owns the VaultRequestReviewDialogCommandDetails Svelte component.",
@@ -9,15 +10,21 @@
 	"composition": {
 		"level": "organism",
 		"uses": [
-			"reports.component.shared-primitives-atoms-html-h2",
-			"reports.component.shared-primitives-atoms-html-section"
+			"hub.component.shared-primitives-command-line-list",
+			"hub.component.shared-primitives-label-value-pair",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
 		]
 	},
 	"owns": {
 		"source": [
 			"packages/hub/src/components/planning-collaboration/VaultRequestReviewDialogCommandDetails.svelte"
 		],
-		"symbols": ["VaultRequestReviewDialogCommandDetails"]
+		"symbols": ["VaultRequestReviewDialogCommandDetails", "example"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -25,14 +32,53 @@
 			{
 				"name": "VaultRequestReviewDialogCommandDetails.label",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "VaultRequestReviewDialogCommandDetails.lines",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "VaultRequestReviewDialogCommandDetails.directoryLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "VaultRequestReviewDialogCommandDetails.directory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "VaultRequestReviewDialogCommandDetails.uidLabel",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "VaultRequestReviewDialogCommandDetails.uid",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "VaultRequestReviewDialogCommandDetails.expanded",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "VaultRequestReviewDialogCommandDetails.ontoggle",
+				"type": "() => void",
 				"required": false,
-				"default": "VaultRequestReviewDialogCommandDetails"
+				"default": "undefined (omitted)"
 			}
 		],
 		"outputs": [
 			{
 				"name": "VaultRequestReviewDialogCommandDetails",
 				"type": "markup"
+			},
+			{
+				"name": "example",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -42,12 +88,42 @@
 	},
 	"dependencies": [
 		{
-			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"unit": "hub.component.shared-primitives-command-line-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.component.shared-primitives-label-value-pair",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
 			"via": "import",
 			"origin": "derived"
 		}

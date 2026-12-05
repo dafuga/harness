@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-refresh-icon-button",
+	"uid": "u_45y4knljsp",
 	"kind": "component",
 	"title": "RefreshIconButton",
 	"responsibility": "Owns the RefreshIconButton Svelte component.",

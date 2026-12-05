@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-command-line-list",
+	"uid": "u_ietvupln4p",
 	"kind": "component",
 	"title": "CommandLineList",
 	"responsibility": "Owns the CommandLineList Svelte component.",

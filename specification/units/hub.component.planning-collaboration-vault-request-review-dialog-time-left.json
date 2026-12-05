@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.planning-collaboration-vault-request-review-dialog-time-left",
+	"uid": "u_2chy7r7uoh",
 	"kind": "component",
 	"title": "VaultRequestReviewDialogTimeLeft",
 	"responsibility": "Owns the VaultRequestReviewDialogTimeLeft Svelte component.",
