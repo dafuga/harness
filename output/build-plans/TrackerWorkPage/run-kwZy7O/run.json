@@ -1,0 +1,2015 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "TrackerWorkPage",
+    "designRevision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+    "approvalItem": "ma4y6stfw8",
+    "imageFolder": "output/build-plans/TrackerWorkPage/run-kwZy7O",
+    "pictures": [
+      {
+        "name": "TrackerWorkPage",
+        "file": "artboard-0.png",
+        "sha256": "dbc880447e1f3a20347ebb1438f38a844ad5324cea1f61c25c0c6fa266b04fa0",
+        "width": 1440,
+        "height": 1000,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "896887e8e86de2696fbe5415159baf57781317bd2b261f369a49a88b0c0b5952",
+        "width": 1440,
+        "height": 1000,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Plans section",
+        "file": "main-0.png",
+        "sha256": "f4df99df3c814c53e319bdf37799b9cb5aa2283775496128514d88d781312d63",
+        "width": 1152,
+        "height": 382,
+        "x": 260,
+        "y": 99
+      },
+      {
+        "name": "Plan status filter buttons",
+        "file": "main-1.png",
+        "sha256": "f3d7fa855151be40635c1d25076e37773ce2ffbe9e38a08d32626fd992bd79cc",
+        "width": 1110,
+        "height": 39,
+        "x": 281,
+        "y": 153
+      },
+      {
+        "name": "Plan cards",
+        "file": "main-2.png",
+        "sha256": "bbcb758625ebd20d226f7412441b4db248b330507422c4f69004dad8a4b0c5fa",
+        "width": 1110,
+        "height": 263,
+        "x": 281,
+        "y": 197
+      },
+      {
+        "name": "Scheduled section",
+        "file": "main-3.png",
+        "sha256": "16823aa13bc2352ec33c57c204a4537a159a71ec2c65d8787501e9a654f7de96",
+        "width": 1152,
+        "height": 181,
+        "x": 260,
+        "y": 492
+      },
+      {
+        "name": "Work in progress section",
+        "file": "main-4.png",
+        "sha256": "9adf12e6396058aa173df4d0e3f076a1490ddd2c40a5ffb7c617a8b6e22de68c",
+        "width": 1152,
+        "height": 251,
+        "x": 260,
+        "y": 684
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "b49d2b8c24e22af66c8ac1d58bfdcbfca56640a3033e68d8058784dc7eae0c94",
+        "width": 50,
+        "height": 30,
+        "x": 281,
+        "y": 118
+      },
+      {
+        "name": "Day group heading",
+        "file": "shared-1.png",
+        "sha256": "4155f2fe849963dbed5c7781dde6f39697ca745937f757731b44539fd418ecdf",
+        "width": 365,
+        "height": 26,
+        "x": 281,
+        "y": 546
+      },
+      {
+        "name": "Filter pill button",
+        "file": "shared-2.png",
+        "sha256": "cdbc4fcdcda05dfadef2de6e0779084fdd217c018b2aa89e50ef2eb9a724578f",
+        "width": 71,
+        "height": 39,
+        "x": 281,
+        "y": 153
+      },
+      {
+        "name": "Count badge",
+        "file": "shared-3.png",
+        "sha256": "be5a21d4783896983f9abee59ba3c0394ffb007586d51d19614c453b802cd1c0",
+        "width": 21,
+        "height": 27,
+        "x": 318,
+        "y": 159
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-4.png",
+        "sha256": "36a7dce2593210ae2f0ea973a0d5e45ba7ccda4d46663f836151b7b744f759dd",
+        "width": 551,
+        "height": 263,
+        "x": 281,
+        "y": 197
+      },
+      {
+        "name": "Plan summary card",
+        "file": "shared-5.png",
+        "sha256": "36a7dce2593210ae2f0ea973a0d5e45ba7ccda4d46663f836151b7b744f759dd",
+        "width": 551,
+        "height": 263,
+        "x": 281,
+        "y": 197
+      },
+      {
+        "name": "Plan title button",
+        "file": "shared-6.png",
+        "sha256": "621459a30f2ceb959b9657287a2d1833129ab840af703c8122e75fbe24f9f535",
+        "width": 161,
+        "height": 28,
+        "x": 298,
+        "y": 214
+      },
+      {
+        "name": "Status badge",
+        "file": "shared-7.png",
+        "sha256": "21a3708713ed0a6184f647687a5f86d8ce9254b17dfb01d3b38584d0dcf0a403",
+        "width": 147,
+        "height": 31,
+        "x": 668,
+        "y": 214
+      },
+      {
+        "name": "Meta tag chip",
+        "file": "shared-8.png",
+        "sha256": "ccbb1562720949618776e67d1bb2b89e939b5baefcb621c8465601a8efa4d188",
+        "width": 91,
+        "height": 31,
+        "x": 298,
+        "y": 248
+      },
+      {
+        "name": "Step progress bar",
+        "file": "shared-9.png",
+        "sha256": "683ffaf004916a3b18a044a37b27f0a9046a5a6cf18fc7ec090a6affa5c81381",
+        "width": 473,
+        "height": 15,
+        "x": 298,
+        "y": 287
+      },
+      {
+        "name": "Show steps button",
+        "file": "shared-10.png",
+        "sha256": "f367bc32c1d06b14a42832ddc67f2f85032981669fcf6453646ad365bd4417a6",
+        "width": 128,
+        "height": 37,
+        "x": 298,
+        "y": 406
+      },
+      {
+        "name": "Plan step list",
+        "file": "shared-11.png",
+        "sha256": "3f0800c9ed149a4aa041be43d844f5742b5b719b165569f2454922446c2cb83a",
+        "width": 517,
+        "height": 93,
+        "x": 298,
+        "y": 310
+      },
+      {
+        "name": "Plan step row",
+        "file": "shared-12.png",
+        "sha256": "96afcb07513fa7c050f8c235aaaf83014b3c1cbd6c31c59bdc669bd1271b82b1",
+        "width": 517,
+        "height": 20,
+        "x": 298,
+        "y": 327
+      },
+      {
+        "name": "Schedule item list",
+        "file": "shared-13.png",
+        "sha256": "872a461be942fde3c37d36653d1466701741a2aa78e61b8943bdb26edb924d89",
+        "width": 307,
+        "height": 55,
+        "x": 296,
+        "y": 584
+      },
+      {
+        "name": "Schedule item button",
+        "file": "shared-14.png",
+        "sha256": "7e04a0c6a15639385da5bf96873007ec9aaec74aa358d9011777f40243296f71",
+        "width": 365,
+        "height": 81,
+        "x": 281,
+        "y": 571
+      },
+      {
+        "name": "Work item list",
+        "file": "shared-15.png",
+        "sha256": "8f021c99871d129609b8eb1ceb50842501cf8fa7de03429775e475c61ef102fd",
+        "width": 1110,
+        "height": 151,
+        "x": 281,
+        "y": 763
+      },
+      {
+        "name": "Work item row",
+        "file": "shared-16.png",
+        "sha256": "d278706c45213376853ea676847783e560fc2a77eec7a9c9756e3deff8b27c5f",
+        "width": 1110,
+        "height": 76,
+        "x": 281,
+        "y": 763
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.003308,
+          "minutes": 0.8624552965166666,
+          "usage": {
+            "input_tokens": 11510,
+            "output_tokens": 4314,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0020505000000000002,
+          "minutes": 1.8053211979166666,
+          "usage": {
+            "input_tokens": 8125,
+            "output_tokens": 2476,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0066781,
+          "minutes": 1.2581093534833334,
+          "usage": {
+            "input_tokens": 8716,
+            "output_tokens": 11613,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0034217,
+          "minutes": 1.0520393701500002,
+          "usage": {
+            "input_tokens": 7547,
+            "output_tokens": 5334,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007236,
+          "minutes": 1.1284869333333336,
+          "usage": {
+            "input_tokens": 3416,
+            "output_tokens": 764,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001248,
+          "minutes": 1.276107614583333,
+          "usage": {
+            "input_tokens": 5285,
+            "output_tokens": 1439,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-10",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007539000000000001,
+          "minutes": 1.3751766076333336,
+          "usage": {
+            "input_tokens": 3639,
+            "output_tokens": 780,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-15",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0012941,
+          "minutes": 1.5704463180499995,
+          "usage": {
+            "input_tokens": 3086,
+            "output_tokens": 1971,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-20",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.000715,
+          "minutes": 0.6139834249999995,
+          "usage": {
+            "input_tokens": 3110,
+            "output_tokens": 808,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0015796999999999999,
+          "minutes": 0.3809098680666667,
+          "usage": {
+            "input_tokens": 5487,
+            "output_tokens": 2062,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005179,
+          "minutes": 0.2883322347166667,
+          "usage": {
+            "input_tokens": 2464,
+            "output_tokens": 543,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.015,
+          "minutes": 0.33574692848333315,
+          "usage": {
+            "input_tokens": 5555,
+            "output_tokens": 389,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-2-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.006782,
+          "minutes": 0.15674885140000067,
+          "usage": {
+            "input_tokens": 2406,
+            "output_tokens": 197,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.038571999999999995,
+          "minutes": 0.3127202819333334,
+          "usage": {
+            "input_tokens": 5593,
+            "output_tokens": 810,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-3",
+          "attempt": 2,
+          "try": 2,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.031299999999999994,
+          "minutes": 0.20674894235000052,
+          "usage": {
+            "input_tokens": 5630,
+            "output_tokens": 439,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-3-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.015428,
+          "minutes": 0.1959241416666676,
+          "usage": {
+            "input_tokens": 2402,
+            "output_tokens": 291,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-4",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.001423,
+          "minutes": 0.1955930027833325,
+          "usage": {
+            "input_tokens": 5640,
+            "output_tokens": 1718,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-4-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0006346,
+          "minutes": 0.13129660973333326,
+          "usage": {
+            "input_tokens": 2351,
+            "output_tokens": 799,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0017837,
+          "minutes": 0.22148143124999867,
+          "usage": {
+            "input_tokens": 5727,
+            "output_tokens": 2422,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-5-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0004684,
+          "minutes": 0.0632927166666661,
+          "usage": {
+            "input_tokens": 2464,
+            "output_tokens": 444,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-6",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.013859999999999999,
+          "minutes": 0.0649946916666658,
+          "usage": {
+            "input_tokens": 5800,
+            "output_tokens": 226,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-6-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.006862,
+          "minutes": 0.061079402083333116,
+          "usage": {
+            "input_tokens": 2406,
+            "output_tokens": 205,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-7",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.031532000000000004,
+          "minutes": 0.09833569999999987,
+          "usage": {
+            "input_tokens": 5838,
+            "output_tokens": 409,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-7-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.014447999999999999,
+          "minutes": 0.06301210903333461,
+          "usage": {
+            "input_tokens": 2402,
+            "output_tokens": 242,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-8",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0021739,
+          "minutes": 0.2767247055666657,
+          "usage": {
+            "input_tokens": 5879,
+            "output_tokens": 3172,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-8-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.00047900000000000004,
+          "minutes": 0.38591104583333363,
+          "usage": {
+            "input_tokens": 2330,
+            "output_tokens": 492,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 14.380978779899998,
+      "costUsd": 0.20303710000000005,
+      "artboard": "designs/tracker-work-page/Desktop.html",
+      "artboardBlob": "2bd8fe946dffc27128bff01ee1dfc462fb18e35e"
+    },
+    "main": [
+      {
+        "name": "TrackerWorkPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Plans section",
+        "description": "Main Plans area under the page header. Contains the Plans heading and the status filter bar above the plan card list. Spans the full content width (about 1144px) and sits above the Scheduled section.",
+        "usedBy": [
+          "TrackerWorkPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Plan status filter buttons",
+        "description": "Row of six pill-style toggle buttons that filter plans by status: All (2), Draft (0), Waiting for approval (1), Approved (1), In progress (0), and Done (0). Each button shows its label and a count badge. Reusable control.",
+        "usedBy": [
+          "TrackerWorkPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Plan cards",
+        "description": "Two repeated plan article cards side by side in a row. Each card shows a plan title link-button, a status badge, a Harness or BuildFlexity tag, an updated or start time, a progress bar with an x/y steps count, and a step list. The Hub Plans page build card has a Show 6 steps disclosure button. The Vault import flow card lists its three steps.",
+        "usedBy": [
+          "TrackerWorkPage"
+        ],
+        "image": "main-2.png"
+      },
+      {
+        "name": "Scheduled section",
+        "description": "Scheduled area below the Plans section, headed Scheduled. Shows day groups as repeated columns: Today (Morning brief weekdays at 07:30 and Nightly release check at 02:00 for Tomorrow) and Mon 7 Dec (Weekly backup verify at 08:00). Each run entry is a clickable block showing time, name, machine tag, and a Repeats indicator.",
+        "usedBy": [
+          "TrackerWorkPage"
+        ],
+        "image": "main-3.png"
+      },
+      {
+        "name": "Work in progress section",
+        "description": "Section headed Work in progress with a count of 2 and the subtitle Soonest to finish first. Lists two in-progress items as rows: Harness UI Work - drawing missing screens (Harness, dcnuc3, Opus, 42 min remaining) and Lists build - part 3 of 7 (Harness, dcnuc3, 18 min remaining).",
+        "usedBy": [
+          "TrackerWorkPage"
+        ],
+        "image": "main-4.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Level-2 heading that titles a page section. Visible in the primary as the text \"Plans\", \"Scheduled\", and \"Work in progress\".",
+        "usedBy": [
+          "Plans section",
+          "Scheduled section",
+          "Work in progress section"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Day group heading",
+        "description": "Level-3 heading that labels a day group of scheduled items. Visible in the primary as \"Today\", \"Tomorrow\", and \"Mon 7 Dec\".",
+        "usedBy": [
+          "Scheduled section"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Filter pill button",
+        "description": "Pill-shaped button that filters plans by status. Shows a status label and a trailing count. Visible in the primary as All, Draft, Waiting for approval, Approved, In progress, and Done.",
+        "usedBy": [
+          "Plan status filter buttons"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Count badge",
+        "description": "Small numeric badge showing a count. Visible in the primary beside the Work in progress heading (2) and inside each filter pill button (2, 0, 1, 1, 0, 0).",
+        "usedBy": [
+          "Filter pill button",
+          "Work in progress section"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Bordered or filled box that wraps a block of content. In the primary it appears as the article box around each plan's content.",
+        "usedBy": [
+          "Plan summary card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Plan summary card",
+        "description": "Card built from the card frame that summarizes one plan. Shows a title button, a status badge, meta tags with updated and start text, a step progress bar, a plan step list, and a show steps button. Visible in the primary for \"Hub Plans page build\" and \"Vault import flow\".",
+        "usedBy": [
+          "Plan cards"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      },
+      {
+        "name": "Plan title button",
+        "description": "Text button inside a plan card's heading that shows the plan name. Visible in the primary as \"Hub Plans page build\" and \"Vault import flow\".",
+        "usedBy": [
+          "Plan summary card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-6.png"
+      },
+      {
+        "name": "Status badge",
+        "description": "Badge that shows a plan's approval state as text. Visible in the primary as \"Waiting for approval\" and \"Approved\".",
+        "usedBy": [
+          "Plan summary card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-7.png"
+      },
+      {
+        "name": "Meta tag chip",
+        "description": "Small tag with a leading icon and a text value. Used for project, device, model, repeat, start time, and duration values. Visible in the primary as Harness, BuildFlexity, starts 22:00, dcnuc3, daniel-primary-mbp, Repeats, Opus, and 42 min or 18 min.",
+        "usedBy": [
+          "Plan summary card",
+          "Schedule item button",
+          "Work item row"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-8.png"
+      },
+      {
+        "name": "Step progress bar",
+        "description": "Progress meter made of a track and a fill. Reports how many plan steps are done, shown in the primary as 0 of 6 steps done and 0 of 3 steps done. The count text beside it is separate.",
+        "usedBy": [
+          "Plan summary card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-9.png"
+      },
+      {
+        "name": "Show steps button",
+        "description": "Button with an icon and a text label that reveals a plan's full step list. Visible in the primary as \"Show 6 steps\".",
+        "usedBy": [
+          "Plan summary card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-10.png"
+      },
+      {
+        "name": "Plan step list",
+        "description": "Unordered list of a plan's step texts shown inside a plan card.",
+        "usedBy": [
+          "Plan summary card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-11.png"
+      },
+      {
+        "name": "Plan step row",
+        "description": "One repeated step entry in the plan step list. Shows the step text with a decorative icon. Visible in the primary as \"Plan list with status filters\", \"Plan detail side panel\", \"Approve and start buttons\", \"Choose the Vault export file\", \"Map fields to login records\", and \"Show the duplicate check result\".",
+        "usedBy": [
+          "Plan step list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-12.png"
+      },
+      {
+        "name": "Schedule item list",
+        "description": "Group of scheduled items that sit under one day group heading.",
+        "usedBy": [
+          "Scheduled section"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-13.png"
+      },
+      {
+        "name": "Schedule item button",
+        "description": "Button-style row for one scheduled run. Shows a time, a label, and meta tags for the device and repeat setting. Visible in the primary as \"Morning brief weekdays\", \"Nightly release check\", and \"Weekly backup verify\".",
+        "usedBy": [
+          "Schedule item list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-14.png"
+      },
+      {
+        "name": "Work item list",
+        "description": "Container that holds the work in progress rows.",
+        "usedBy": [
+          "Work in progress section"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-15.png"
+      },
+      {
+        "name": "Work item row",
+        "description": "One repeated work in progress entry. Shows a title, meta tags for project, device, and model, and a duration tag. Visible in the primary as \"Harness UI Work - drawing missing screens\" and \"Lists build - part 3 of 7\".",
+        "usedBy": [
+          "Work item list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-16.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Plans and schedule data store / API",
+        "description": "Loads plans, scheduled runs and work-in-progress items for the signed-in workspace and exposes them reactively.",
+        "usedBy": [
+          "Plans section",
+          "Scheduled section",
+          "Work in progress section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Plan status filter controller",
+        "description": "Holds the selected plan status, derives the count for each status, and returns the plans that match the filter.",
+        "usedBy": [
+          "Plan status filter buttons",
+          "Plans section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Plan progress and step disclosure helper",
+        "description": "Computes completed-step counts and progress fraction for each plan, and tracks which plans have their step list expanded.",
+        "usedBy": [
+          "Plan cards"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Scheduled day-grouping helper",
+        "description": "Groups scheduled runs under their day labels and orders each group by start time.",
+        "usedBy": [
+          "Scheduled section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Work-in-progress ordering helper",
+        "description": "Orders in-progress items so the ones closest to finishing appear first.",
+        "usedBy": [
+          "Work in progress section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Time and duration formatting helper",
+        "description": "Formats update timestamps, start times, scheduled times and remaining durations for display.",
+        "usedBy": [
+          "Plan cards",
+          "Scheduled section",
+          "Work in progress section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "TrackerWorkPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 232,
+          "height": 1000
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "artboard": "designs/tracker-work-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 232,
+          "y": 0,
+          "width": 1208,
+          "height": 1000
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "TrackerWorkPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full page is shown, with sidebar, header, Plans, Scheduled and Work in progress, and nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "dbc880447e1f3a20347ebb1438f38a844ad5324cea1f61c25c0c6fa266b04fa0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "896887e8e86de2696fbe5415159baf57781317bd2b261f369a49a88b0c0b5952"
+      },
+      {
+        "name": "Plans section",
+        "image": "main-0.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the Plans heading, the status filter bar and both plan cards inside the section border, with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f4df99df3c814c53e319bdf37799b9cb5aa2283775496128514d88d781312d63",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Plan status filter buttons",
+        "image": "main-1.png",
+        "elementIds": [
+          "e61"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "All six pill buttons, from All 2 to Done 0, are fully visible with their count badges and no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f3d7fa855151be40635c1d25076e37773ce2ffbe9e38a08d32626fd992bd79cc",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Plan cards",
+        "image": "main-2.png",
+        "elementIds": [
+          "e74"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Both plan cards are fully shown with titles, status badges, tags, progress bars, step lists and the Show 6 steps button, and no heading or filter bar is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bbcb758625ebd20d226f7412441b4db248b330507422c4f69004dad8a4b0c5fa",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Scheduled section",
+        "image": "main-3.png",
+        "elementIds": [
+          "e130"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The Scheduled heading and all three day columns (Today, Tomorrow, Mon 7 Dec) with their run entries are fully visible inside the section.",
+        "model": "claude-haiku-5-5",
+        "sha256": "16823aa13bc2352ec33c57c204a4537a159a71ec2c65d8787501e9a654f7de96",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Work in progress section",
+        "image": "main-4.png",
+        "elementIds": [
+          "e188"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole card: heading, count 2, subtitle, both in-progress rows with their meta and durations, and the card edges with margin.",
+        "model": "claude-haiku-5-5",
+        "sha256": "9adf12e6396058aa173df4d0e3f076a1490ddd2c40a5ffb7c617a8b6e22de68c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e60"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows only the complete word \"Plans\" with no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "b49d2b8c24e22af66c8ac1d58bfdcbfca56640a3033e68d8058784dc7eae0c94",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Day group heading",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e135"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows only the complete \"Today\" heading, with no extra content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "4155f2fe849963dbed5c7781dde6f39697ca745937f757731b44539fd418ecdf",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Filter pill button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e62"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The whole pill is visible, with its rounded outline, the All label and its trailing count 2, which belong to the pill.",
+        "model": "claude-haiku-5-5",
+        "sha256": "cdbc4fcdcda05dfadef2de6e0779084fdd217c018b2aa89e50ef2eb9a724578f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Count badge",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e63"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The numeral 2 is fully visible, with a small amount of the badge's own beige fill around it and nothing else.",
+        "model": "claude-haiku-5-5",
+        "sha256": "be5a21d4783896983f9abee59ba3c0394ffb007586d51d19614c453b802cd1c0",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e75"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole bordered card with its edges, title, badge, meta row, progress bar, step list, and button, all inside the frame.",
+        "model": "claude-haiku-5-5",
+        "sha256": "36a7dce2593210ae2f0ea973a0d5e45ba7ccda4d46663f836151b7b744f759dd",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Plan summary card",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e75"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete card, including the title button, status badge, meta tags, progress bar, plan step list, and Show 6 steps button.",
+        "model": "claude-haiku-5-5",
+        "sha256": "36a7dce2593210ae2f0ea973a0d5e45ba7ccda4d46663f836151b7b744f759dd",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Plan title button",
+        "image": "shared-6.png",
+        "elementIds": [
+          "e78"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop holds the full text 'Hub Plans page build' with margin on all sides and nothing else beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "621459a30f2ceb959b9657287a2d1833129ab840af703c8122e75fbe24f9f535",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Status badge",
+        "image": "shared-7.png",
+        "elementIds": [
+          "e79"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete pill-shaped badge with its border and the full text 'Waiting for approval'.",
+        "model": "claude-haiku-5-5",
+        "sha256": "21a3708713ed0a6184f647687a5f86d8ce9254b17dfb01d3b38584d0dcf0a403",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Meta tag chip",
+        "image": "shared-8.png",
+        "elementIds": [
+          "e81"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the full 'Harness' chip with its folder icon, text, and rounded border, with no other content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ccbb1562720949618776e67d1bb2b89e939b5baefcb621c8465601a8efa4d188",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Step progress bar",
+        "image": "shared-9.png",
+        "elementIds": [
+          "e86",
+          "e87"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the meter's track as a thin rounded gray bar. The count text is not included, which is correct.",
+        "model": "claude-haiku-5-5",
+        "sha256": "683ffaf004916a3b18a044a37b27f0a9046a5a6cf18fc7ec090a6affa5c81381",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Show steps button",
+        "image": "shared-10.png",
+        "elementIds": [
+          "e99"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole button with its chevron icon and the full label 'Show 6 steps', with rounded edges on all sides and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f367bc32c1d06b14a42832ddc67f2f85032981669fcf6453646ad365bd4417a6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Plan step list",
+        "image": "shared-11.png",
+        "elementIds": [
+          "e89"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows a representative set of three step items with the list's top divider. The list is not marked as a section, so a partial set of items is acceptable, and nothing unrelated appears.",
+        "model": "claude-haiku-5-5",
+        "sha256": "3f0800c9ed149a4aa041be43d844f5742b5b719b165569f2454922446c2cb83a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Plan step row",
+        "image": "shared-12.png",
+        "elementIds": [
+          "e90"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one intact step entry, 'Plan list with status filters', with its radio-style icon and no cut-off edges.",
+        "model": "claude-haiku-5-5",
+        "sha256": "96afcb07513fa7c050f8c235aaaf83014b3c1cbd6c31c59bdc669bd1271b82b1",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Schedule item list",
+        "image": "shared-13.png",
+        "elementIds": [
+          "e137"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows one intact scheduled item: the 07:30 time, the 'Morning brief weekdays' title, the device line with its icon, and the 'Repeats' chip. Nothing is cut off, and each element belongs to that item, so a single representative instance suffices.",
+        "model": "claude-haiku-5-5",
+        "sha256": "872a461be942fde3c37d36653d1466701741a2aa78e61b8943bdb26edb924d89",
+        "priorFailures": [
+          "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+          "extra: The crop shows the whole item card, but it also includes the \"Today\" day group heading above it. That heading is a neighbouring heading, not part of the item list, so the crop holds more than the named part.",
+          "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+          "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+          "extra: The crop shows three day groups side by side: Today, Tomorrow, and Mon 7 Dec, each with its heading and item. The Tomorrow and Mon 7 Dec headings and their items belong to neighbouring groups, not to the single Today list the description names.",
+          "extra: The crop is whole: the card with its 07:30 item, Repeats chip, and chevron is complete. It also shows the h3 'Today' day group heading, which is a neighbouring heading and not part of the list.",
+          "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+          "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item."
+        ],
+        "retries": [
+          {
+            "attempt": 1,
+            "reason": "Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+            "model": "claude-opus-5-5"
+          },
+          {
+            "attempt": 2,
+            "reason": "Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+            "model": "claude-opus-5-5"
+          }
+        ]
+      },
+      {
+        "name": "Schedule item button",
+        "image": "shared-14.png",
+        "elementIds": [
+          "e136"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the full card: time 07:30, the label, the device tag, the Repeats chip, and the chevron, with its border on all sides and only a small margin.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7e04a0c6a15639385da5bf96873007ec9aaec74aa358d9011777f40243296f71",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Work item list",
+        "image": "shared-15.png",
+        "elementIds": [
+          "e195"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the container with both rows, Harness UI Work - drawing missing screens and Lists build - part 3 of 7, with their tags, durations, and icons. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "8f021c99871d129609b8eb1ceb50842501cf8fa7de03429775e475c61ef102fd",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Work item row",
+        "image": "shared-16.png",
+        "elementIds": [
+          "e196"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete row: spinner icon, title, Harness tag, dcnuc3 device, Opus model, and the 42 min duration. Nothing extra is included.",
+        "model": "claude-haiku-5-5",
+        "sha256": "d278706c45213376853ea676847783e560fc2a77eec7a9c9756e3deff8b27c5f",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 24,
+    "layout": 1,
+    "main": 6,
+    "shared": 17,
+    "behaviors": 6,
+    "chargedAttempts": 26
+  },
+  "inputs": {
+    "manifest": "designs/pages/TrackerWorkPage.json",
+    "artboards": [
+      {
+        "name": "Tracker work: desktop",
+        "path": "designs/tracker-work-page/Desktop.html",
+        "blob": "2bd8fe946dffc27128bff01ee1dfc462fb18e35e"
+      },
+      {
+        "name": "Tracker work: phone",
+        "path": "designs/tracker-work-page/Phone.html",
+        "blob": "0fc4e0642629ea89d5702bfb529d968fc53d2aae"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Plans and schedule data store / API",
+          "description": "Loads plans, scheduled runs and work-in-progress items for the signed-in workspace and exposes them reactively.",
+          "usedBy": [
+            "Plans section",
+            "Scheduled section",
+            "Work in progress section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Plan status filter controller",
+          "description": "Holds the selected plan status, derives the count for each status, and returns the plans that match the filter.",
+          "usedBy": [
+            "Plan status filter buttons",
+            "Plans section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Plan progress and step disclosure helper",
+          "description": "Computes completed-step counts and progress fraction for each plan, and tracks which plans have their step list expanded.",
+          "usedBy": [
+            "Plan cards"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Scheduled day-grouping helper",
+          "description": "Groups scheduled runs under their day labels and orders each group by start time.",
+          "usedBy": [
+            "Scheduled section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Work-in-progress ordering helper",
+          "description": "Orders in-progress items so the ones closest to finishing appear first.",
+          "usedBy": [
+            "Work in progress section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Time and duration formatting helper",
+          "description": "Formats update timestamps, start times, scheduled times and remaining durations for display.",
+          "usedBy": [
+            "Plan cards",
+            "Scheduled section",
+            "Work in progress section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Plans section",
+          "description": "Main Plans area under the page header. Contains the Plans heading and the status filter bar above the plan card list. Spans the full content width (about 1144px) and sits above the Scheduled section."
+        },
+        {
+          "name": "Plan status filter buttons",
+          "description": "Row of six pill-style toggle buttons that filter plans by status: All (2), Draft (0), Waiting for approval (1), Approved (1), In progress (0), and Done (0). Each button shows its label and a count badge. Reusable control."
+        },
+        {
+          "name": "Plan cards",
+          "description": "Two repeated plan article cards side by side in a row. Each card shows a plan title link-button, a status badge, a Harness or BuildFlexity tag, an updated or start time, a progress bar with an x/y steps count, and a step list. The Hub Plans page build card has a Show 6 steps disclosure button. The Vault import flow card lists its three steps."
+        },
+        {
+          "name": "Scheduled section",
+          "description": "Scheduled area below the Plans section, headed Scheduled. Shows day groups as repeated columns: Today (Morning brief weekdays at 07:30 and Nightly release check at 02:00 for Tomorrow) and Mon 7 Dec (Weekly backup verify at 08:00). Each run entry is a clickable block showing time, name, machine tag, and a Repeats indicator."
+        },
+        {
+          "name": "Work in progress section",
+          "description": "Section headed Work in progress with a count of 2 and the subtitle Soonest to finish first. Lists two in-progress items as rows: Harness UI Work - drawing missing screens (Harness, dcnuc3, Opus, 42 min remaining) and Lists build - part 3 of 7 (Harness, dcnuc3, 18 min remaining)."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Level-2 heading that titles a page section. Visible in the primary as the text \"Plans\", \"Scheduled\", and \"Work in progress\".",
+          "usedBy": [
+            "Plans section",
+            "Scheduled section",
+            "Work in progress section"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Day group heading",
+          "description": "Level-3 heading that labels a day group of scheduled items. Visible in the primary as \"Today\", \"Tomorrow\", and \"Mon 7 Dec\".",
+          "usedBy": [
+            "Scheduled section"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter pill button",
+          "description": "Pill-shaped button that filters plans by status. Shows a status label and a trailing count. Visible in the primary as All, Draft, Waiting for approval, Approved, In progress, and Done.",
+          "usedBy": [
+            "Plan status filter buttons"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Count badge",
+          "description": "Small numeric badge showing a count. Visible in the primary beside the Work in progress heading (2) and inside each filter pill button (2, 0, 1, 1, 0, 0).",
+          "usedBy": [
+            "Filter pill button",
+            "Work in progress section"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Bordered or filled box that wraps a block of content. In the primary it appears as the article box around each plan's content.",
+          "usedBy": [
+            "Plan summary card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Plan summary card",
+          "description": "Card built from the card frame that summarizes one plan. Shows a title button, a status badge, meta tags with updated and start text, a step progress bar, a plan step list, and a show steps button. Visible in the primary for \"Hub Plans page build\" and \"Vault import flow\".",
+          "usedBy": [
+            "Plan cards"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Plan title button",
+          "description": "Text button inside a plan card's heading that shows the plan name. Visible in the primary as \"Hub Plans page build\" and \"Vault import flow\".",
+          "usedBy": [
+            "Plan summary card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Status badge",
+          "description": "Badge that shows a plan's approval state as text. Visible in the primary as \"Waiting for approval\" and \"Approved\".",
+          "usedBy": [
+            "Plan summary card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Meta tag chip",
+          "description": "Small tag with a leading icon and a text value. Used for project, device, model, repeat, start time, and duration values. Visible in the primary as Harness, BuildFlexity, starts 22:00, dcnuc3, daniel-primary-mbp, Repeats, Opus, and 42 min or 18 min.",
+          "usedBy": [
+            "Plan summary card",
+            "Schedule item button",
+            "Work item row"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Step progress bar",
+          "description": "Progress meter made of a track and a fill. Reports how many plan steps are done, shown in the primary as 0 of 6 steps done and 0 of 3 steps done. The count text beside it is separate.",
+          "usedBy": [
+            "Plan summary card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Show steps button",
+          "description": "Button with an icon and a text label that reveals a plan's full step list. Visible in the primary as \"Show 6 steps\".",
+          "usedBy": [
+            "Plan summary card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Plan step list",
+          "description": "Unordered list of a plan's step texts shown inside a plan card.",
+          "usedBy": [
+            "Plan summary card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Plan step row",
+          "description": "One repeated step entry in the plan step list. Shows the step text with a decorative icon. Visible in the primary as \"Plan list with status filters\", \"Plan detail side panel\", \"Approve and start buttons\", \"Choose the Vault export file\", \"Map fields to login records\", and \"Show the duplicate check result\".",
+          "usedBy": [
+            "Plan step list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Schedule item list",
+          "description": "Group of scheduled items that sit under one day group heading.",
+          "usedBy": [
+            "Scheduled section"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Schedule item button",
+          "description": "Button-style row for one scheduled run. Shows a time, a label, and meta tags for the device and repeat setting. Visible in the primary as \"Morning brief weekdays\", \"Nightly release check\", and \"Weekly backup verify\".",
+          "usedBy": [
+            "Schedule item list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Work item list",
+          "description": "Container that holds the work in progress rows.",
+          "usedBy": [
+            "Work in progress section"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Work item row",
+          "description": "One repeated work in progress entry. Shows a title, meta tags for project, device, and model, and a duration tag. Visible in the primary as \"Harness UI Work - drawing missing screens\" and \"Lists build - part 3 of 7\".",
+          "usedBy": [
+            "Work item list"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "TrackerWorkPage",
+      "file": "artboard-0.png",
+      "sha256": "dbc880447e1f3a20347ebb1438f38a844ad5324cea1f61c25c0c6fa266b04fa0",
+      "width": 1440,
+      "height": 1000,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "896887e8e86de2696fbe5415159baf57781317bd2b261f369a49a88b0c0b5952",
+      "width": 1440,
+      "height": 1000,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Plans section",
+      "file": "main-0.png",
+      "sha256": "f4df99df3c814c53e319bdf37799b9cb5aa2283775496128514d88d781312d63",
+      "width": 1152,
+      "height": 382,
+      "x": 260,
+      "y": 99
+    },
+    {
+      "name": "Plan status filter buttons",
+      "file": "main-1.png",
+      "sha256": "f3d7fa855151be40635c1d25076e37773ce2ffbe9e38a08d32626fd992bd79cc",
+      "width": 1110,
+      "height": 39,
+      "x": 281,
+      "y": 153
+    },
+    {
+      "name": "Plan cards",
+      "file": "main-2.png",
+      "sha256": "bbcb758625ebd20d226f7412441b4db248b330507422c4f69004dad8a4b0c5fa",
+      "width": 1110,
+      "height": 263,
+      "x": 281,
+      "y": 197
+    },
+    {
+      "name": "Scheduled section",
+      "file": "main-3.png",
+      "sha256": "16823aa13bc2352ec33c57c204a4537a159a71ec2c65d8787501e9a654f7de96",
+      "width": 1152,
+      "height": 181,
+      "x": 260,
+      "y": 492
+    },
+    {
+      "name": "Work in progress section",
+      "file": "main-4.png",
+      "sha256": "9adf12e6396058aa173df4d0e3f076a1490ddd2c40a5ffb7c617a8b6e22de68c",
+      "width": 1152,
+      "height": 251,
+      "x": 260,
+      "y": 684
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "b49d2b8c24e22af66c8ac1d58bfdcbfca56640a3033e68d8058784dc7eae0c94",
+      "width": 50,
+      "height": 30,
+      "x": 281,
+      "y": 118
+    },
+    {
+      "name": "Day group heading",
+      "file": "shared-1.png",
+      "sha256": "4155f2fe849963dbed5c7781dde6f39697ca745937f757731b44539fd418ecdf",
+      "width": 365,
+      "height": 26,
+      "x": 281,
+      "y": 546
+    },
+    {
+      "name": "Filter pill button",
+      "file": "shared-2.png",
+      "sha256": "cdbc4fcdcda05dfadef2de6e0779084fdd217c018b2aa89e50ef2eb9a724578f",
+      "width": 71,
+      "height": 39,
+      "x": 281,
+      "y": 153
+    },
+    {
+      "name": "Count badge",
+      "file": "shared-3.png",
+      "sha256": "be5a21d4783896983f9abee59ba3c0394ffb007586d51d19614c453b802cd1c0",
+      "width": 21,
+      "height": 27,
+      "x": 318,
+      "y": 159
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-4.png",
+      "sha256": "36a7dce2593210ae2f0ea973a0d5e45ba7ccda4d46663f836151b7b744f759dd",
+      "width": 551,
+      "height": 263,
+      "x": 281,
+      "y": 197
+    },
+    {
+      "name": "Plan summary card",
+      "file": "shared-5.png",
+      "sha256": "36a7dce2593210ae2f0ea973a0d5e45ba7ccda4d46663f836151b7b744f759dd",
+      "width": 551,
+      "height": 263,
+      "x": 281,
+      "y": 197
+    },
+    {
+      "name": "Plan title button",
+      "file": "shared-6.png",
+      "sha256": "621459a30f2ceb959b9657287a2d1833129ab840af703c8122e75fbe24f9f535",
+      "width": 161,
+      "height": 28,
+      "x": 298,
+      "y": 214
+    },
+    {
+      "name": "Status badge",
+      "file": "shared-7.png",
+      "sha256": "21a3708713ed0a6184f647687a5f86d8ce9254b17dfb01d3b38584d0dcf0a403",
+      "width": 147,
+      "height": 31,
+      "x": 668,
+      "y": 214
+    },
+    {
+      "name": "Meta tag chip",
+      "file": "shared-8.png",
+      "sha256": "ccbb1562720949618776e67d1bb2b89e939b5baefcb621c8465601a8efa4d188",
+      "width": 91,
+      "height": 31,
+      "x": 298,
+      "y": 248
+    },
+    {
+      "name": "Step progress bar",
+      "file": "shared-9.png",
+      "sha256": "683ffaf004916a3b18a044a37b27f0a9046a5a6cf18fc7ec090a6affa5c81381",
+      "width": 473,
+      "height": 15,
+      "x": 298,
+      "y": 287
+    },
+    {
+      "name": "Show steps button",
+      "file": "shared-10.png",
+      "sha256": "f367bc32c1d06b14a42832ddc67f2f85032981669fcf6453646ad365bd4417a6",
+      "width": 128,
+      "height": 37,
+      "x": 298,
+      "y": 406
+    },
+    {
+      "name": "Plan step list",
+      "file": "shared-11.png",
+      "sha256": "3f0800c9ed149a4aa041be43d844f5742b5b719b165569f2454922446c2cb83a",
+      "width": 517,
+      "height": 93,
+      "x": 298,
+      "y": 310
+    },
+    {
+      "name": "Plan step row",
+      "file": "shared-12.png",
+      "sha256": "96afcb07513fa7c050f8c235aaaf83014b3c1cbd6c31c59bdc669bd1271b82b1",
+      "width": 517,
+      "height": 20,
+      "x": 298,
+      "y": 327
+    },
+    {
+      "name": "Schedule item list",
+      "file": "shared-13.png",
+      "sha256": "872a461be942fde3c37d36653d1466701741a2aa78e61b8943bdb26edb924d89",
+      "width": 307,
+      "height": 55,
+      "x": 296,
+      "y": 584
+    },
+    {
+      "name": "Schedule item button",
+      "file": "shared-14.png",
+      "sha256": "7e04a0c6a15639385da5bf96873007ec9aaec74aa358d9011777f40243296f71",
+      "width": 365,
+      "height": 81,
+      "x": 281,
+      "y": 571
+    },
+    {
+      "name": "Work item list",
+      "file": "shared-15.png",
+      "sha256": "8f021c99871d129609b8eb1ceb50842501cf8fa7de03429775e475c61ef102fd",
+      "width": 1110,
+      "height": 151,
+      "x": 281,
+      "y": 763
+    },
+    {
+      "name": "Work item row",
+      "file": "shared-16.png",
+      "sha256": "d278706c45213376853ea676847783e560fc2a77eec7a9c9756e3deff8b27c5f",
+      "width": 1110,
+      "height": 76,
+      "x": 281,
+      "y": 763
+    }
+  ]
+}

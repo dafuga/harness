@@ -1,0 +1,133 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Dialog frame (DialogFrame, dialog-frame), Page header (PageHeader, page-header). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for TrackerInboxDetailDialog\nid|parent|tag|role|accessible label|visible text|rough size\ne39|-|section|dialog|||920x816\ne40|e39|header||||920x104\ne41|e40|h1|||Weekly report export format|864x32\ne42|e40|div||||864x24\ne43|e42|span|||Harness reports|96x24\ne44|e42|span|||·|8x24\ne45|e42|span|||8f3c21a|56x16\ne46|e42|span|||·|8x24\ne47|e42|span|||Blocked|64x24\ne48|e39|div||||920x712\ne49|e48|section||||864x200\ne50|e49|div|||Needs you|824x16\nt12|e50|text|||Needs you|80x16\ne51|e50|svg||||16x16\ne54|e49|p|||Which export format should the weekly report use?|824x24\ne55|e49|div|group|Choose an answer||824x96\ne56|e55|button||||200x96\ne57|e56|span|||Keep CSV only|168x48\nt18|e57|text|||Keep CSV only|104x16\ne58|e57|span|||Recommended|104x24\ne59|e56|span|||Exports one file per week.|168x16\ne60|e55|button||||200x96\ne61|e60|span|||Add a PDF copy|168x24\ne62|e60|span|||Builds a PDF next to each CSV.|168x40\ne63|e55|button||||200x96\ne64|e63|span|||Pause the export|168x24\ne65|e63|span|||Stops weekly exports until you restart them.|168x40\ne66|e55|button||||200x96\ne67|e66|span|||Other…|168x24\ne68|e66|span|||Write a different answer.|168x16\ne69|e48|section||Confirm a write||864x440\ne70|e69|div||||824x40\ne71|e70|button|||Add note|112x40\nt33|e71|text|||Add note|112x40\ne72|e71|svg||||16x16\ne74|e70|button|||Flag for follow-up|168x40\nt36|e74|text|||Flag for follow-up|168x40\ne75|e74|svg||||16x16\ne77|e70|button|||Review again|136x40\nt39|e77|text|||Review again|136x40\ne78|e77|svg||||16x16\ne80|e69|label|||Your text|824x144\nt42|e80|text|||Your text|56x16\ne81|e80|textarea||||824x96\ne82|e80|span|||0 / 512|40x16\ne83|e69|div||||824x40\ne84|e83|button|||Review before sending|176x40\ne85|e69|div||||824x144\ne86|e85|p|||Send this note to ?|824x24\nt49|e86|text|||Send this note to|120x16\nt50|e86|text|||?|8x16\ne87|e86|strong|||Weekly report export format|200x16\ne88|e85|blockquote|||Use the CSV export for finance.|824x40\ne89|e85|div||||824x40\ne90|e89|button|||Confirm and send|168x40\nt55|e90|text|||Confirm and send|168x40\ne91|e90|svg||||16x16\ne93|e89|button|||Edit|56x40\ne94|e89|button|||Cancel|80x40\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Tracker inbox item detail: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|main||||392x1200\\ne2|e1|div||||40x8\\ne3|e1|header||||360x56\\ne4|e3|h1|||Weekly report export format|360x32\\ne5|e3|div||||360x24\\ne6|e5|span|||Harness reports|96x16\\ne7|e5|span|||·|8x16\\ne8|e5|span|||8f3c21a|48x16\\ne9|e5|span|||·|8x16\\ne10|e5|span|||Blocked|64x24\\ne11|e1|section||||360x392\\ne12|e11|h2|||Needs you|328x24\\ne13|e11|p|||Which export format should the weekly report use?|328x40\\ne14|e11|div||||328x280\\ne15|e14|button||||328x64\\ne16|e15|span||||296x24\\ne17|e16|svg||||16x16\\ne19|e16|span|||Keep CSV only|160x24\\ne20|e16|span|||Recommended|104x24\\ne21|e15|span|||Exports one file per week.|296x16\\ne22|e14|button||||328x64\\ne23|e22|span||||296x24\\ne24|e23|svg||||16x16\\ne26|e23|span|||Add a PDF copy|272x24\\ne27|e22|span|||Builds a PDF next to each CSV.|296x16\\ne28|e14|button||||328x64\\ne29|e28|span||||296x24\\ne30|e29|svg||||16x16\\ne32|e29|span|||Pause the export|272x24\\ne33|e28|span|||Stops weekly exports until you restart them.|296x16\\ne34|e14|button||||328x64\\ne35|e34|span||||296x24\\ne36|e35|svg||||16x16\\ne38|e35|span|||Other…|272x24\\ne39|e34|span|||Write a different answer.|296x16\\ne40|e1|section||||360x520\\ne41|e40|div||||328x48\\ne42|e41|button|||Add note|160x48\\ne43|e41|button|||Flag for follow-up|160x48\\ne44|e40|button|||Review again|328x48\\ne45|e40|div||||328x128\\ne46|e45|label|||Your text|328x16\\ne47|e45|textarea||||328x104\\ne48|e40|button|||Review before sending|328x48\\ne49|e40|p|||Send this note to ?|328x24\\nt45|e49|text|||Send this note to|112x16\\nt46|e49|text|||?|8x16\\ne50|e49|strong|||Weekly report export format|200x16\\ne51|e40|blockquote|||Use the CSV export for finance.|328x40\\ne52|e40|button|||Confirm and send|328x48\\ne53|e40|div||||328x48\\ne54|e53|button|||Edit|160x48\\ne55|e53|button|||Cancel|160x48\"}]\nPage sections [\"TrackerInboxDetailDialog\",\"Sidebar\",\"Dialog frame\",\"Page header\",\"Needs-you question\",\"Answer options group\",\"Note composer\",\"Note actions\",\"Review before sending step\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.006530299999999999,
+    "minutes": 1.9478941263833331,
+    "usage": {
+      "input_tokens": 4068,
+      "output_tokens": 12247,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Card frame",
+        "description": "Boxed container that groups related content. It appears as the 864x200 block around the needs-you question and as the 824x144 block around the send preview.",
+        "usedBy": [
+          "Question card",
+          "Send preview card"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Question card",
+        "description": "Specific card built from the card frame. It is an 864x200 box holding the 'Needs you' heading and the question 'Which export format should the weekly report use?'.",
+        "usedBy": [
+          "Needs-you question"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Send preview card",
+        "description": "Specific card built from the card frame. It is an 824x144 box showing 'Send this note to' with the bold target name, followed by the quoted text 'Use the CSV export for finance.'",
+        "usedBy": [
+          "Review before sending step"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Section heading",
+        "description": "Heading row with the text 'Needs you' and a 16x16 icon beside it, 824x16 wide.",
+        "usedBy": [
+          "Needs-you question"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Choice list",
+        "description": "Group of answer choices labeled 'Choose an answer', 824x96, holding four choice rows.",
+        "usedBy": [
+          "Answer options group"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Choice row",
+        "description": "Repeated answer button, 200x96 each. Each shows a title and a description: Keep CSV only, Add a PDF copy, Pause the export, and Other…. The first choice also shows a Recommended tag.",
+        "usedBy": [
+          "Choice list"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Recommended tag",
+        "description": "Small 104x24 tag reading 'Recommended', shown inside the 'Keep CSV only' choice.",
+        "usedBy": [
+          "Choice row"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Status badge",
+        "description": "Small 64x24 badge reading 'Blocked', shown in the dialog header metadata beside the source label and the 8f3c21a reference.",
+        "usedBy": [
+          "TrackerInboxDetailDialog"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Note text input",
+        "description": "Labeled multi-line text area with the label 'Your text', an 824x96 empty field, and a separate '0 / 512' character count beside it.",
+        "usedBy": [
+          "Note composer"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Icon text button",
+        "description": "40px-tall button with a 16x16 icon followed by a text label. It is used for Add note (112 wide), Flag for follow-up (168), Review again (136), and Confirm and send (168).",
+        "usedBy": [
+          "Note actions",
+          "Review before sending step"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Text button",
+        "description": "40px-tall button with text only, no icon. It is used for Review before sending (176 wide), Edit (56), and Cancel (80).",
+        "usedBy": [
+          "Note composer",
+          "Review before sending step"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

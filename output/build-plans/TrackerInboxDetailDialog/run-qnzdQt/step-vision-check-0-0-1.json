@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"TrackerInboxDetailDialog\",\"description\":\"The entire primary page\",\"contains\":[\"h1: Weekly report export format\",\"span: Harness reports\",\"span: ·\",\"span: 8f3c21a\",\"span: Blocked\",\"div: Needs you\",\"svg\",\"p: Which export format should the weekly report use\",\"span: Keep CSV only\",\"span: Recommended\",\"span: Exports one file per week.\",\"span: Add a PDF copy\",\"span: Builds a PDF next to each CSV.\",\"span: Pause the export\"],\"holdsWhole\":[]},{\"name\":\"Needs-you question\",\"description\":\"Top section of the dialog body. Shows the \\\"Needs you\\\" label with its icon and the question prompt asking which export format the weekly report should use.\",\"contains\":[\"div: Needs you\",\"svg\",\"p: Which export format should the weekly report use\",\"span: Keep CSV only\",\"span: Recommended\",\"span: Exports one file per week.\",\"span: Add a PDF copy\",\"span: Builds a PDF next to each CSV.\",\"span: Pause the export\",\"span: Stops weekly exports until you restart them.\",\"span: Other…\",\"span: Write a different answer.\"],\"holdsWhole\":[\"section\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Answer options group\",\"description\":\"Labeled choice group (\\\"Choose an answer\\\") with four repeated answer option buttons stacked vertically: Keep CSV only (marked Recommended), Add a PDF copy, Pause the export, and Other…, each with a short description line.\",\"contains\":[\"span: Keep CSV only\",\"span: Recommended\",\"span: Exports one file per week.\",\"span: Add a PDF copy\",\"span: Builds a PDF next to each CSV.\",\"span: Pause the export\",\"span: Stops weekly exports until you restart them.\",\"span: Other…\",\"span: Write a different answer.\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Note composer\",\"description\":\"Note entry area with a \\\"Your text\\\" label, a multi-line text field for the draft note, and a live character counter showing the count against the 512 limit.\",\"contains\":[\"label: Your text\",\"textarea\",\"span: 0 / 512\"],\"holdsWhole\":[\"label\"],\"section\":true},{\"name\":\"Note actions\",\"description\":\"Row of three note action buttons (Add note, Flag for follow-up, Review again), each with an icon, followed by a full-width \\\"Review before sending\\\" button that opens the review step.\",\"contains\":[\"button: Add note\",\"svg\",\"button: Flag for follow-up\",\"button: Review again\",\"button: Review before sending\"],\"holdsWhole\":[\"div\",\"button\"],\"section\":true,\"likeLeftOut\":1}]",
+    "images": [
+      "d51174e0d96a20eb0602c0c5050def5013eb626e3b3d4793be00d882136e62b4",
+      "a5b101f8cd4d5dd676aff55fbefd28414d8e943e105be0a2a9529ad493d8225e",
+      "e0aa08b10155e3e076aabf56a22c3c844f4f46d03ee8cf29d6d8b60a5a5c7685",
+      "8b5562139d951bad6d1892b815ac111c8d46e8ff12e38b73e6bb1388b262c2ac",
+      "096e8fea76a429234b05acb9e8537d18d0b3ad08bc5592e726560d700b5d4295"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0018261,
+    "minutes": 1.142869231933334,
+    "usage": {
+      "input_tokens": 4536,
+      "output_tokens": 2745,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "TrackerInboxDetailDialog",
+        "problem": "none",
+        "reason": "The full-page crop shows the sidebar and the complete dialog with header, Needs you card, note area, and confirm row. Nothing of the primary page is cut off."
+      },
+      {
+        "name": "Needs-you question",
+        "problem": "none",
+        "reason": "The crop shows the whole Needs you card: the icon and label, the question, and all four option cards with their descriptions, with a small margin around the edges."
+      },
+      {
+        "name": "Answer options group",
+        "problem": "none",
+        "reason": "The crop shows all four stacked answer option cards, with Keep CSV only marked Recommended, and nothing beside them. The \"Choose an answer\" label named in the description is not visible in the image."
+      },
+      {
+        "name": "Note composer",
+        "problem": "none",
+        "reason": "The crop shows the Your text label, the empty multi-line text field, and the 0 / 512 counter, with nothing extra."
+      },
+      {
+        "name": "Note actions",
+        "problem": "none",
+        "reason": "The crop shows the three icon buttons (Add note, Flag for follow-up, Review again) and the Review before sending button, with a plain gap between the two pieces and no neighbouring content."
+      }
+    ]
+  },
+  "validation": "passed"
+}

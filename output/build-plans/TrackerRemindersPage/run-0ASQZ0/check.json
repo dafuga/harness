@@ -1,0 +1,245 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "TrackerRemindersPage",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Full-page view shows the sidebar with all nav items and Settings, the Overdue and Today columns, and the Upcoming card. Nothing of the page is cut off or extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2a1233ed770af0a220031d6833849c94928e0ac69bdf69042eafabc2708c7bb6",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e2"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e2.",
+      "sha256": "563190d0568300f8fb36a36f5d62b96a8291e5828ef021b350f1068112237d07"
+    },
+    {
+      "name": "Phone tab bar",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e129"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected phone-tab-bar layout component (PhoneTabBar) at e129.",
+      "sha256": "22dfed3cd1db04b04ef3c006ddaccd6fe53de3d2e5fbf73cb128c069769ee495"
+    },
+    {
+      "name": "Overdue section",
+      "image": "main-0.png",
+      "elementIds": [
+        "e54"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the Overdue heading, the Harbour Mobile group, both reminders with their due-state text and deadline chip, and their Done and Snooze buttons. No neighbouring content appears.",
+      "model": "claude-haiku-5-5",
+      "sha256": "a84c3eda74fc6e7979e5b6c06f0dab7dd6f749c8c1e2e595be2f454e49336546",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Today section",
+      "image": "main-1.png",
+      "elementIds": [
+        "e91"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the Today heading, the Northwind Billing group, and all three reminders, including the standalone dentist check-up. Nothing beside the section is included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "483f0faecfb737372f3bd5d3ee6f5d3c013347e9141e10980db256d9fe5b185a",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Upcoming section",
+      "image": "main-2.png",
+      "elementIds": [
+        "e142"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Crop shows the Upcoming heading, the Payroll Export group, and both reminders with their times, chips, and Done and Snooze buttons. The section is complete.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3cb70c0a48c29131ced72db749e77627d26ab72597c49db7c94b85dd8da73c11",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Reminder row",
+      "image": "main-3.png",
+      "elementIds": [
+        "e60"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Single intact instance shows the title button with chevron, the overdue-by line, and the Done and Snooze buttons aligned right. The other six instances belong to the sections they sit in, so none are left out as unlisted section items.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0e923f33f1937f0e27ea5c71fed23182d013c641df2fc8cb3e50e428e2c97842",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Done and snooze buttons",
+      "image": "main-4.png",
+      "elementIds": [
+        "e67"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Both the Done button with check icon and the Snooze button with clock icon are fully visible, with no other content included.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ded05421d64e82bdc05a06c571eb2e1c075232947a7b16e114b941ba035d5d77",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e55"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows only the heading text Overdue, complete and without neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "2a1e7352205434644f0fa335134ae25e76c891c866ba1624d5cb63cc1a03b2e0",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Group heading",
+      "image": "shared-1.png",
+      "elementIds": [
+        "t40"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full group heading text Harbour Mobile and no decorative icon or other content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d8b3a9915bd0e35d80a721a158d75079b57eb125005c889cb8c4106e22ca56fe",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Reminder list",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e56"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the list with its Harbour Mobile heading, its divider, and the single reminder row with title, overdue text, Done and Snooze, all within the list's bounds.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c6399d8f7c1ed7ac70ef06fb51930786137281d5887c75e3aced14e5072fd689",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Reminder item",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e60"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows one complete reminder row with its title button, overdue text, Done and Snooze buttons, and no heading.",
+      "model": "claude-haiku-5-5",
+      "sha256": "0e923f33f1937f0e27ea5c71fed23182d013c641df2fc8cb3e50e428e2c97842",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Task title button",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e62"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the full label 'Renew Apple developer certificate' with its trailing chevron icon, and nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c56901e2d3a3ddfa110df827235958b7a289154e405ad10a43faff155a7b70a2",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Due time button",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e118"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the whole pill-shaped button 'Today, 09:00' with its edges visible on all sides and no icon, as described.",
+      "model": "claude-haiku-5-5",
+      "sha256": "33fae88d6f3282624111cd7cd75be3f0f9fec7c54d67ebf72effcf110eecb5ac",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Done button",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e68"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete bordered button with the check icon and the 'Done' label, with no clipping.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c965648c9146fac32bf284eef7b0574d565cdbccc40d0b1209750d469e3d726e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Snooze button",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e71"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows the complete bordered button with the clock icon and the 'Snooze' label, with no clipping.",
+      "model": "claude-haiku-5-5",
+      "sha256": "960630e708b970224970d30cf9e5a7a1b35649b338f39c2343d5a7bc01356fa6",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 16,
+  "layout": 2,
+  "main": 6,
+  "shared": 8,
+  "behaviors": 7,
+  "chargedAttempts": 7
+}

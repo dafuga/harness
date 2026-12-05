@@ -1,0 +1,35 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Schedule item list",
+      "image": "shared-13.png",
+      "elementIds": [
+        "e136"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "unrelated",
+      "reason": "Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+      "model": "claude-opus-5-5",
+      "sha256": "7e04a0c6a15639385da5bf96873007ec9aaec74aa358d9011777f40243296f71",
+      "priorFailures": [
+        "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+        "extra: The crop shows the whole item card, but it also includes the \"Today\" day group heading above it. That heading is a neighbouring heading, not part of the item list, so the crop holds more than the named part.",
+        "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+        "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+        "extra: The crop shows three day groups side by side: Today, Tomorrow, and Mon 7 Dec, each with its heading and item. The Tomorrow and Mon 7 Dec headings and their items belong to neighbouring groups, not to the single Today list the description names.",
+        "extra: The crop is whole: the card with its 07:30 item, Repeats chip, and chevron is complete. It also shows the h3 'Today' day group heading, which is a neighbouring heading and not part of the list.",
+        "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+        "unrelated: Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item."
+      ],
+      "retries": [
+        {
+          "attempt": 1,
+          "reason": "Schedule item list has the same picture as Schedule item button: pick a container showing multiple items instead of a single item.",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    }
+  ]
+}

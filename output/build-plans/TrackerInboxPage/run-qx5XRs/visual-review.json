@@ -1,0 +1,283 @@
+[
+  {
+    "name": "TrackerInboxPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Full page is visible with sidebar nav, title, Live pill, sync caption, filter bar, and the blocked-task card. Nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2c90224a97a507f8fdcab3288a024a052600cd5102ec3b4e657c4fa3cf0d2332",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "cb1a1e67b77956bc93b309d5af762720246c18d1b6954368d73d9e13ae9ee2b0"
+  },
+  {
+    "name": "Inbox title row",
+    "image": "main-0.png",
+    "elementIds": [
+      "e45"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete 'Needs you' heading and the Live pill with its dot, with no clipping or extra content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "83266c3792a61ebc0dadb6176499c1cac53d0bef2faad9bbc1898988b0264a87",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sync status line",
+    "image": "main-1.png",
+    "elementIds": [
+      "e49"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the full 'Synced 3 min ago' caption and nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6073dd7fc0ff8a5596d4a47b7dd2b9fad869ca3861b93b14ef4cf37b30c5be65",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Filter bar",
+    "image": "main-2.png",
+    "elementIds": [
+      "e51"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "All three toggle buttons are whole, each with its label and count badge (3, 2, 14). No neighbouring elements are included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c654e28e7b18d4d43d693e6973c371e41e19d0e8ce98d167ea0ccdb41975888a",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Search field",
+    "image": "main-3.png",
+    "elementIds": [
+      "e58"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full input with its border, leading search icon, and placeholder 'Search by ID or title' is visible, with only small margin around it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "00e3a6042cbcd684673d1fca4044537824187994309246cd864e6edce0741b14",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Blocked group heading",
+    "image": "main-4.png",
+    "elementIds": [
+      "e64"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the heading 'Blocked - needs you' and the '3 need you' count label, with the section background around them; nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a7599879a043bf98714fbe62bc1bae72ac2ea6f7064f24aeb945e2c79c197db3",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Blocked asks list",
+    "image": "main-5.png",
+    "elementIds": [
+      "e67"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows all three ask rows (Field Notes, Add offline cache, Ledger App) with their tags, waiting labels, answer buttons and trailing chevrons, with no missing rows.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e2ce672eb71aee4ac6eba5b9c7bfb3e2d95eb0664641a125aaae85ca2569621d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Status badge",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e85"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows a single complete 'Blocked' badge with its border and fill, and no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9ef798a12acef2aba9a05baec5c7091af5642e0c7ce3f1760c9a89c158a45243",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e65"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows the complete 'Blocked - needs you' heading text with nothing beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "10fe9132b9b803f81bdf872fc8b6f8fe46eaf5f3b43696162de1cce5959ea4e6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Filter button",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e52"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Shows one complete 'Needs you' filter button with its count '3' inside its border; no other filter buttons appear.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1ef7806ea3d0b85a4248126d73a4959c0160f035b856c38cdedd1f12d3a98afc",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Count badge",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e53"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole yellow badge with its numeric span \"3\" and a small margin, with nothing cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1d397b621f49ec8c5fe515be404d4061ec722271a268088ea3981385b49b5efe",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Search input",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e62"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full input field with the search icon and the placeholder \"Search by ID or title\", with no clipping.",
+    "model": "claude-haiku-5-5",
+    "sha256": "00e3a6042cbcd684673d1fca4044537824187994309246cd864e6edce0741b14",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Ask list",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e67"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows all three stacked ask rows (Field Notes, the Blocked card, Ledger App) with their buttons and chevrons, and nothing is cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "e2ce672eb71aee4ac6eba5b9c7bfb3e2d95eb0664641a125aaae85ca2569621d",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Ask row",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e68"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one complete row: the Field Notes heading, waiting 3h, the question, both option buttons, and the chevron.",
+    "model": "claude-haiku-5-5",
+    "sha256": "69f7f4cb31aadbaa300a54e1728b1492abbf5819dcccc6a2d507953771e055bd",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e69"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the ask card's heading, waiting 3h clock label, and question inside the filled box. It has no buttons or chevron, which lie outside the card frame's contents, so nothing extra is shown.",
+    "model": "claude-haiku-5-5",
+    "sha256": "2f0a586832f557fddbd1d234ff86181ab7971d4eb88124d75c26adf7494be914",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Ask card",
+    "image": "shared-8.png",
+    "elementIds": [
+      "e83"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the Blocked badge, the h3 title and the meta line with Field Notes, FN-214 and Shaping. Nothing of the card is cut off and no neighbouring content appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1614ac18f65e0fc983a1cadf247da48b7204cc34a9fff2a88a3a27b5361ba9bb",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Meta tag",
+    "image": "shared-9.png",
+    "elementIds": [
+      "e88"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the whole Field Notes tag text with clear margin on every side. No neighbouring badge, title or count appears.",
+    "model": "claude-haiku-5-5",
+    "sha256": "4c118f84485473eb6a4c9f20b726ea396bda7fcf4ec69b98c0068fa9c30570b7",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Ask option button",
+    "image": "shared-10.png",
+    "elementIds": [
+      "e78"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "Crop shows the complete Keep archived button with its rounded border on all sides and the label centred. No other button or label is included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "50883ce83a99a737d66f044d7237145233ec43c9425d218b3a0aaf1d1e4d07a5",
+    "priorFailures": [],
+    "retries": []
+  }
+]

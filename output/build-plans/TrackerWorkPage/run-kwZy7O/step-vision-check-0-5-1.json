@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 5 shows its crop at 5 times its design size, each design pixel drawn as a block of 5 by 5 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Work in progress section\",\"description\":\"Section headed Work in progress with a count of 2 and the subtitle Soonest to finish first. Lists two in-progress items as rows: Harness UI Work - drawing missing screens (Harness, dcnuc3, Opus, 42 min remaining) and Lists build - part 3 of 7 (Harness, dcnuc3, 18 min remaining).\",\"contains\":[\"h2: Work in progress\",\"span: 2\",\"div: Soonest to finish first\",\"svg\",\"span: Harness UI Work - drawing missing screens\",\"span: Harness\",\"span: dcnuc3\",\"span: Opus\",\"span: 42 min\",\"span: Lists build - part 3 of 7\",\"span: 18 min\"],\"holdsWhole\":[\"section\"],\"section\":true},{\"name\":\"Section heading\",\"description\":\"Level-2 heading that titles a page section. Visible in the primary as the text \\\"Plans\\\", \\\"Scheduled\\\", and \\\"Work in progress\\\".\",\"contains\":[\"h2: Plans\"],\"holdsWhole\":[\"h2\"],\"enlarged\":5},{\"name\":\"Day group heading\",\"description\":\"Level-3 heading that labels a day group of scheduled items. Visible in the primary as \\\"Today\\\", \\\"Tomorrow\\\", and \\\"Mon 7 Dec\\\".\",\"contains\":[\"h3: Today\"],\"holdsWhole\":[\"h3\"],\"enlarged\":2},{\"name\":\"Filter pill button\",\"description\":\"Pill-shaped button that filters plans by status. Shows a status label and a trailing count. Visible in the primary as All, Draft, Waiting for approval, Approved, In progress, and Done.\",\"contains\":[\"button: All\",\"span: 2\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Count badge\",\"description\":\"Small numeric badge showing a count. Visible in the primary beside the Work in progress heading (2) and inside each filter pill button (2, 0, 1, 1, 0, 0).\",\"contains\":[\"span: 2\"],\"holdsWhole\":[\"span\"],\"enlarged\":7}]",
+    "images": [
+      "489b48ead098fd98222bd034e7ab7d120dadaf33ba4013c73c04c443bfc9c5f1",
+      "1672be392d319b8e173d3b88880c2abb6a0bbf9e5b3c3544437a3c5f74cf4996",
+      "7a4e11e16663cc9f799b741c272bcf0ff207dd3b6a33fa86ebb91bee4f95ceba",
+      "29c8b336c3846aad8aa2d14b156cbc917790559eb17ab21d0c203bfcc3c8c068",
+      "177fdf3538d9968cd10954360f86da9ecb98dfd0861a988435d849def55af8a8"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007236,
+    "minutes": 1.1284869333333336,
+    "usage": {
+      "input_tokens": 3416,
+      "output_tokens": 764,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Work in progress section",
+        "problem": "none",
+        "reason": "The crop shows the whole card: heading, count 2, subtitle, both in-progress rows with their meta and durations, and the card edges with margin."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The crop shows only the complete word \"Plans\" with no neighbouring content."
+      },
+      {
+        "name": "Day group heading",
+        "problem": "none",
+        "reason": "The crop shows only the complete \"Today\" heading, with no extra content beside it."
+      },
+      {
+        "name": "Filter pill button",
+        "problem": "none",
+        "reason": "The whole pill is visible, with its rounded outline, the All label and its trailing count 2, which belong to the pill."
+      },
+      {
+        "name": "Count badge",
+        "problem": "none",
+        "reason": "The numeral 2 is fully visible, with a small amount of the badge's own beige fill around it and nothing else."
+      }
+    ]
+  },
+  "validation": "passed"
+}

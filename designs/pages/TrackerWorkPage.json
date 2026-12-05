@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "TrackerWorkPage",
+  "decision": "approved",
+  "approvalItem": "ma4y6stfw8",
+  "revision": "90d43239d6c25a9f377fc6daf8986a9d8fe3582e",
+  "artboards": [
+    {
+      "name": "Tracker work: desktop",
+      "path": "designs/tracker-work-page/Desktop.html",
+      "blob": "2bd8fe946dffc27128bff01ee1dfc462fb18e35e"
+    },
+    {
+      "name": "Tracker work: phone",
+      "path": "designs/tracker-work-page/Phone.html",
+      "blob": "0fc4e0642629ea89d5702bfb529d968fc53d2aae"
+    }
+  ],
+  "library": []
+}

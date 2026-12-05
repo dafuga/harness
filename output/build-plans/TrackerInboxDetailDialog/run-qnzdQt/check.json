@@ -1,0 +1,305 @@
+{
+  "passed": true,
+  "visual": [
+    {
+      "name": "TrackerInboxDetailDialog",
+      "image": "artboard-0.png",
+      "elementIds": [],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The full-page crop shows the sidebar and the complete dialog with header, Needs you card, note area, and confirm row. Nothing of the primary page is cut off.",
+      "model": "claude-haiku-5-5",
+      "sha256": "62de4f0dbb6d40b2608e495b3880be02b6a30dc1fa5f81d72e66bb2fe49b6d27",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Sidebar",
+      "image": "layout-0.png",
+      "elementIds": [
+        "e1"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected sidebar layout component (Sidebar) at e1.",
+      "sha256": "2da113dee66acb034a27ad27f26b8f08cf1575c47cd0b1cc545f8e3a5f0b6174"
+    },
+    {
+      "name": "Dialog frame",
+      "image": "layout-1.png",
+      "elementIds": [
+        "e39"
+      ],
+      "separate": false,
+      "backdrop": true,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected dialog-frame layout component (DialogFrame) at e39.",
+      "sha256": "516d7b848eac1548bc3b597223d5c0f929be6f8aabfd9bc8335865d74c606adc"
+    },
+    {
+      "name": "Page header",
+      "image": "layout-2.png",
+      "elementIds": [
+        "e40"
+      ],
+      "separate": false,
+      "backdrop": false,
+      "verdict": "OK",
+      "model": "layout-landmark",
+      "reason": "Detected page-header layout component (PageHeader) at e40.",
+      "sha256": "5b3714894faa3624f81b128d1ad968f65bea3197720546df1a19950ba02d8e8c"
+    },
+    {
+      "name": "Needs-you question",
+      "image": "main-0.png",
+      "elementIds": [
+        "e49"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole Needs you card: the icon and label, the question, and all four option cards with their descriptions, with a small margin around the edges.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8b39a55c168463b1286669d3933336c690c01aff04495da0680297331b68c98c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Answer options group",
+      "image": "main-1.png",
+      "elementIds": [
+        "e55"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows all four stacked answer option cards, with Keep CSV only marked Recommended, and nothing beside them. The \"Choose an answer\" label named in the description is not visible in the image.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3da4099787e4102f8a6c886f816fb28ff27fdef8ef8e057448e777625226bfae",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Note composer",
+      "image": "main-2.png",
+      "elementIds": [
+        "e80"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the Your text label, the empty multi-line text field, and the 0 / 512 counter, with nothing extra.",
+      "model": "claude-haiku-5-5",
+      "sha256": "862a15bf9763a28cf35160739e7760649fe632eda2a15d3dbdc28496ce4128a0",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Note actions",
+      "image": "main-3.png",
+      "elementIds": [
+        "e70",
+        "e84"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the three icon buttons (Add note, Flag for follow-up, Review again) and the Review before sending button, with a plain gap between the two pieces and no neighbouring content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "48533eed6e9f55be5b76aeff2466b497f19ed6353e70fe720a1638cf3e7ddfcb",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Review before sending step",
+      "image": "main-4.png",
+      "elementIds": [
+        "e85"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the full confirmation panel: the 'Send this note to Weekly report export format?' line, the quoted note, and the Confirm and send, Edit, and Cancel buttons. Nothing beside it is named by the description, so the likeLeftOut item is not missing.",
+      "model": "claude-haiku-5-5",
+      "sha256": "bbc082fa5bfdbbf08a66da3cd6daeb0a6c140b40ec72aaecb3ef63b8ea45e949",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Card frame",
+      "image": "shared-0.png",
+      "elementIds": [
+        "e49"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows one complete needs-you card with its border, the 'Needs you' heading, the question, and the four option cards. It contains no send-preview content, and a representative instance suffices.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8b39a55c168463b1286669d3933336c690c01aff04495da0680297331b68c98c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Question card",
+      "image": "shared-1.png",
+      "elementIds": [
+        "e49"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole 864x200 card: the 'Needs you' heading, the question, and its option cards, which belong to the card. Nothing extra is visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "8b39a55c168463b1286669d3933336c690c01aff04495da0680297331b68c98c",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Send preview card",
+      "image": "shared-2.png",
+      "elementIds": [
+        "e85"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete send preview: the bold target name in the question line, the quoted text, and the Confirm and send, Edit, and Cancel buttons. Nothing outside the card is visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "bbc082fa5bfdbbf08a66da3cd6daeb0a6c140b40ec72aaecb3ef63b8ea45e949",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Section heading",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e50"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the 'NEEDS YOU' label with its circle icon at the left edge, complete and unclipped. No other content is visible.",
+      "model": "claude-haiku-5-5",
+      "sha256": "bc7ca100224336cc77d083ba1c2602dcb995560f200c652a5ffbbf5fbd57b759",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Choice list",
+      "image": "shared-4.png",
+      "elementIds": [
+        "e55"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows all four choice cards with their titles and descriptions, and the group's edges are intact. The 'Choose an answer' label is not in the crop, but it is not part of the group's visible content, so nothing is missing.",
+      "model": "claude-haiku-5-5",
+      "sha256": "3da4099787e4102f8a6c886f816fb28ff27fdef8ef8e057448e777625226bfae",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Choice row",
+      "image": "shared-5.png",
+      "elementIds": [
+        "e60"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the complete 'Add a PDF copy' card with its title and description, and all four card edges are visible. It is not the first card, so no Recommended tag is expected.",
+      "model": "claude-haiku-5-5",
+      "sha256": "ee47ccb27667c14b25ee438216ece4326cb31ad5ee9712cb95cacb589d90e2d4",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Recommended tag",
+      "image": "shared-6.png",
+      "elementIds": [
+        "e58"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole 'Recommended' pill with its background and text, with no extra content beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "cf5a101967a37b07e7c4e6eef5bfbd487970f44743c49cfc884d7c401cb17f12",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Status badge",
+      "image": "shared-7.png",
+      "elementIds": [
+        "e47"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the whole 'Blocked' pill with its background and text, and nothing beside it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "c8264705a63e43709971cfb1f61c30e96fe852c6eca2aba026341afd9082251e",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Note text input",
+      "image": "shared-8.png",
+      "elementIds": [
+        "t42",
+        "e81"
+      ],
+      "separate": true,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "The crop shows the 'Your text' label and the full empty textarea with all borders visible. The '0 / 512' count is not in the crop, which is correct because the count is beside the part and not part of it.",
+      "model": "claude-haiku-5-5",
+      "sha256": "1df8990f63db982be33fad888eac55fa1c548d58290031a98cee3ad9f439df05",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Icon text button",
+      "image": "shared-9.png",
+      "elementIds": [
+        "e71"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one complete 40px button with a pencil icon followed by the 'Add note' label, with its rounded border fully visible on all sides. The crop holds nothing beyond the button.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d55b3394783cb565f3fbbbb11189287d481e587bf2a16dbfd1358b182842eed3",
+      "priorFailures": [],
+      "retries": []
+    },
+    {
+      "name": "Text button",
+      "image": "shared-10.png",
+      "elementIds": [
+        "e93"
+      ],
+      "separate": false,
+      "verdict": "OK",
+      "problem": "none",
+      "reason": "Shows one complete text-only button labelled 'Edit' with its rounded border fully visible on all sides and no icon. The crop holds nothing beyond the button.",
+      "model": "claude-haiku-5-5",
+      "sha256": "28543aa5ce5a768143348fe1a819c08ef91896e8c36721fbf502c829058aef71",
+      "priorFailures": [],
+      "retries": []
+    }
+  ],
+  "pictures": 20,
+  "layout": 3,
+  "main": 6,
+  "shared": 11,
+  "behaviors": 8,
+  "chargedAttempts": 8
+}

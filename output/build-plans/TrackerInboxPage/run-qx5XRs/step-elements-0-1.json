@@ -1,0 +1,133 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Inbox title row\",\"description\":\"Page title 'Needs you' with a Live indicator (small dot and 'Live' label) showing the live connection status. Sits at the top of the page content.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Sync status line\",\"description\":\"Caption under the title reading 'Synced 3 min ago', showing when the inbox was last synced.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Filter bar\",\"description\":\"Labeled filter group with three toggle buttons: 'Needs you' (count 3), 'Reminders' (count 2), and 'All items' (count 14). Each button shows its label and a count badge.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Search field\",\"description\":\"Search input with a leading search icon, placeholder and accessible label 'Search items by ID or title'.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Blocked group heading\",\"description\":\"Section heading 'Blocked - needs you' with a '3 need you' count label beside it.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Blocked asks list\",\"description\":\"Repeated list of three blocked ask rows. Each row is a clickable link with an ask title (for example 'Field Notes', 'Add offline cache to the survey form', 'Ledger App'), a waiting-time label with icon where applicable ('waiting 3h', 'waiting 1d'), a 'Blocked' tag on the second row, and a question or metadata line (project, ID and status tags such as 'FN-214' and 'Shaping'). Two rows also show a pair of inline answer option buttons: 'Keep archived' / 'Drop archived' and 'Round to whole units' / 'Keep two decimals'. Each row ends with a trailing icon.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Status badge\",\"description\":\"Small label span showing a state word. In the title row it reads \\\"Live\\\" with an 8x8 dot beside it; on an ask card it reads \\\"Blocked\\\".\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"Heading text (h2) that titles a group of content, shown as \\\"Blocked - needs you\\\" at about 160x24.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Filter button\",\"description\":\"Button in the filter group showing a label and a count. Three instances are visible: \\\"Needs you\\\", \\\"Reminders\\\" and \\\"All items\\\", each about 120-136px wide and 40px tall.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Count badge\",\"description\":\"Small numeric span (24x24) placed inside a filter button, showing the item count: 3, 2 and 14.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Search input\",\"description\":\"Text input about 320x40 with the placeholder \\\"Search by ID or title\\\" and an accessible label \\\"Search items by ID or title\\\".\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Ask list\",\"description\":\"Vertical list (ul, about 1136x272) that stacks the blocked ask items.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Ask row\",\"description\":\"Repeated list item (li) in the ask list. Each row holds one blocked ask card and, on some rows, a pair of option buttons. Three rows are visible, about 80-112px tall.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Bordered or filled box that wraps grouped content. It is the base container used by the ask card.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Ask card\",\"description\":\"Card built from the card frame. It is a link region holding a status badge, an ask title (h3), a question line and meta tags such as \\\"Field Notes\\\", \\\"FN-214\\\" and \\\"Shaping\\\".\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Meta tag\",\"description\":\"Short inline tag span (about 56-88px wide, 16px tall) showing an ask's project, ID or stage, such as \\\"Field Notes\\\", \\\"FN-214\\\" or \\\"Shaping\\\".\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Ask option button\",\"description\":\"Button in an ask row that offers one answer to the ask, about 200x40. Visible labels include \\\"Keep archived\\\", \\\"Drop archived\\\", \\\"Round to whole units\\\" and \\\"Keep two decimals\\\".\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||232x640\ne3|e2|div|||Harness Hub|200x32\nt3|e3|text|||Harness Hub|96x16\ne4|e3|span||||16x16\ne5|e2|nav||Main||200x336\ne6|e5|ul||||200x312\ne7|e6|li|||Home|200x40\nt8|e7|text|||Home|40x16\ne8|e7|svg||||16x16\ne10|e6|li|||Tasks|200x40\nt11|e10|text|||Tasks|200x40\ne11|e10|svg||||16x16\ne14|e6|li|||Reminders|200x40\nt14|e14|text|||Reminders|72x16\ne15|e14|svg||||16x16\ne18|e6|li|||Lists|200x40\nt17|e18|text|||Lists|32x16\ne19|e18|svg||||16x16\ne21|e6|li|||Agents|200x40\nt20|e21|text|||Agents|48x16\ne22|e21|svg||||16x16\ne25|e6|li|||Projects|200x40\nt23|e25|text|||Projects|56x16\ne26|e25|svg||||16x16\ne28|e6|li|||Scheduled|200x40\nt26|e28|text|||Scheduled|72x16\ne29|e28|svg||||16x16\ne32|e6|li|||Plans|200x40\nt29|e32|text|||Plans|40x16\ne33|e32|svg||||16x16\ne36|e2|div||||200x40\ne37|e36|div|||Settings|200x40\nt33|e37|text|||Settings|56x16\ne38|e37|svg||||16x16\ne43|e1|main||||1208x640\ne44|e43|header||||1136x56\ne45|e44|div||||1136x32\ne46|e45|h1|||Needs you|136x32\ne47|e45|span|||Live|64x32\nt40|e47|text|||Live|64x32\ne48|e47|span||||8x8\ne49|e44|p|||Synced 3 min ago|1136x16\ne50|e43|div||||1136x40\ne51|e50|div|group|Filters||400x40\ne52|e51|button|||Needs you|136x40\nt46|e52|text|||Needs you|72x16\ne53|e52|span|||3|24x24\ne54|e51|button|||Reminders|128x40\nt49|e54|text|||Reminders|72x16\ne55|e54|span|||2|24x24\ne56|e51|button|||All items|120x40\nt52|e56|text|||All items|56x16\ne57|e56|span|||14|24x24\ne58|e50|div||||320x40\ne59|e58|svg||||16x16\ne62|e58|input||Search items by ID or title Search by ID or title||320x40\ne63|e43|section||||1136x328\ne64|e63|div||||1136x56\ne65|e64|h2|||Blocked - needs you|160x24\ne66|e64|span|||3 need you|88x24\ne67|e63|ul||||1136x272\ne68|e67|li||||1136x80\ne69|e68|div|link|||632x48\ne70|e69|div||||632x24\ne71|e70|h3|||Field Notes|80x24\ne72|e70|span|||waiting 3h|80x16\nt67|e72|text|||waiting 3h|56x16\ne73|e72|svg||||16x16\ne76|e69|p|||Should exports keep archived projects?|632x24\ne77|e68|div||||400x40\ne78|e77|button|||Keep archived|200x40\ne79|e77|button|||Drop archived|200x40\ne80|e68|svg||||16x16\ne82|e67|li||||1136x112\ne83|e82|div|link|||1056x72\ne84|e83|div||||1056x24\ne85|e84|span|||Blocked|72x24\ne86|e83|h3|||Add offline cache to the survey form|1056x24\ne87|e83|p||||1056x16\ne88|e87|span|||Field Notes|64x16\ne89|e87|span|||FN-214|56x16\ne90|e87|span|||Shaping|56x16\ne91|e82|svg||||16x16\ne93|e67|li||||1136x80\ne94|e93|div|link|||632x48\ne95|e94|div||||632x24\ne96|e95|h3|||Ledger App|80x24\ne97|e95|span|||waiting 1d|80x16\nt89|e97|text|||waiting 1d|56x16\ne98|e97|svg||||16x16\ne101|e94|p|||Which currency rounds the monthly total?|632x24\ne102|e93|div||||400x40\ne103|e102|button|||Round to whole units|200x40\ne104|e102|button|||Keep two decimals|200x40\ne105|e93|svg||||16x16",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0025818,
+    "minutes": 1.5851121312499996,
+    "usage": {
+      "input_tokens": 4903,
+      "output_tokens": 4183,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Inbox title row",
+        "ids": [
+          "e45"
+        ]
+      },
+      {
+        "name": "Sync status line",
+        "ids": [
+          "e49"
+        ]
+      },
+      {
+        "name": "Filter bar",
+        "ids": [
+          "e51"
+        ]
+      },
+      {
+        "name": "Search field",
+        "ids": [
+          "e58"
+        ]
+      },
+      {
+        "name": "Blocked group heading",
+        "ids": [
+          "e64"
+        ]
+      },
+      {
+        "name": "Blocked asks list",
+        "ids": [
+          "e67"
+        ]
+      },
+      {
+        "name": "Status badge",
+        "ids": [
+          "e85"
+        ]
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e65"
+        ]
+      },
+      {
+        "name": "Filter button",
+        "ids": [
+          "e52"
+        ]
+      },
+      {
+        "name": "Count badge",
+        "ids": [
+          "e53"
+        ]
+      },
+      {
+        "name": "Search input",
+        "ids": [
+          "e62"
+        ]
+      },
+      {
+        "name": "Ask list",
+        "ids": [
+          "e67"
+        ]
+      },
+      {
+        "name": "Ask row",
+        "ids": [
+          "e68"
+        ]
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e69"
+        ]
+      },
+      {
+        "name": "Ask card",
+        "ids": [
+          "e83"
+        ]
+      },
+      {
+        "name": "Meta tag",
+        "ids": [
+          "e88"
+        ]
+      },
+      {
+        "name": "Ask option button",
+        "ids": [
+          "e78"
+        ]
+      }
+    ]
+  },
+  "validation": "passed"
+}

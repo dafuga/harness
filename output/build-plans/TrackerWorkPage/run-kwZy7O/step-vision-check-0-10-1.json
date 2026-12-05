@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Card frame\",\"description\":\"Bordered or filled box that wraps a block of content. In the primary it appears as the article box around each plan's content.\",\"contains\":[\"button: Hub Plans page build\",\"span: Waiting for approval\",\"span: Harness\",\"svg\",\"span: updated 3 Dec, 09:14\",\"b: 0/6\",\"li: Plan list with status filters\",\"li: Plan detail side panel\",\"li: Approve and start buttons\",\"button: Show 6 steps\"],\"holdsWhole\":[\"article\"]},{\"name\":\"Plan summary card\",\"description\":\"Card built from the card frame that summarizes one plan. Shows a title button, a status badge, meta tags with updated and start text, a step progress bar, a plan step list, and a show steps button. Visible in the primary for \\\"Hub Plans page build\\\" and \\\"Vault import flow\\\".\",\"contains\":[\"button: Hub Plans page build\",\"span: Waiting for approval\",\"span: Harness\",\"svg\",\"span: updated 3 Dec, 09:14\",\"b: 0/6\",\"li: Plan list with status filters\",\"li: Plan detail side panel\",\"li: Approve and start buttons\",\"button: Show 6 steps\"],\"holdsWhole\":[\"article\"]},{\"name\":\"Plan title button\",\"description\":\"Text button inside a plan card's heading that shows the plan name. Visible in the primary as \\\"Hub Plans page build\\\" and \\\"Vault import flow\\\".\",\"contains\":[\"button: Hub Plans page build\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Status badge\",\"description\":\"Badge that shows a plan's approval state as text. Visible in the primary as \\\"Waiting for approval\\\" and \\\"Approved\\\".\",\"contains\":[\"span: Waiting for approval\"],\"holdsWhole\":[\"span\"],\"enlarged\":5},{\"name\":\"Meta tag chip\",\"description\":\"Small tag with a leading icon and a text value. Used for project, device, model, repeat, start time, and duration values. Visible in the primary as Harness, BuildFlexity, starts 22:00, dcnuc3, daniel-primary-mbp, Repeats, Opus, and 42 min or 18 min.\",\"contains\":[\"span: Harness\",\"svg\"],\"holdsWhole\":[\"span\"],\"enlarged\":5}]",
+    "images": [
+      "16b9ad093f464eae4f9e75b09b52cd10d14a5c6177160c4a475daa4087aa57c2",
+      "16b9ad093f464eae4f9e75b09b52cd10d14a5c6177160c4a475daa4087aa57c2",
+      "b0a19278ee54aea84016061ebc2d27e960ed01d060e866b8e0229d313efa7c94",
+      "fa747e782215cd5fb38dc5a1db88ad8988f901f227d48e41098c543a0fbe2740",
+      "053c17e6d105095e24b5fe20803c677accdef3dc89f3823c37d3850c10abd564"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-10",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007539000000000001,
+    "minutes": 1.3751766076333336,
+    "usage": {
+      "input_tokens": 3639,
+      "output_tokens": 780,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows the whole bordered card with its edges, title, badge, meta row, progress bar, step list, and button, all inside the frame."
+      },
+      {
+        "name": "Plan summary card",
+        "problem": "none",
+        "reason": "The crop shows the complete card, including the title button, status badge, meta tags, progress bar, plan step list, and Show 6 steps button."
+      },
+      {
+        "name": "Plan title button",
+        "problem": "none",
+        "reason": "The enlarged crop holds the full text 'Hub Plans page build' with margin on all sides and nothing else beside it."
+      },
+      {
+        "name": "Status badge",
+        "problem": "none",
+        "reason": "The enlarged crop shows the complete pill-shaped badge with its border and the full text 'Waiting for approval'."
+      },
+      {
+        "name": "Meta tag chip",
+        "problem": "none",
+        "reason": "The enlarged crop shows the full 'Harness' chip with its folder icon, text, and rounded border, with no other content."
+      }
+    ]
+  },
+  "validation": "passed"
+}

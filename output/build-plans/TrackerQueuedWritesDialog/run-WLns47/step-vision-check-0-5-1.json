@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Confirm discard button\",\"description\":\"Destructive action button in the discard confirmation panel that confirms discarding the selected write.\",\"contains\":[\"button: Confirm discard\"],\"holdsWhole\":[\"button\"],\"section\":true,\"enlarged\":3},{\"name\":\"Keep it button\",\"description\":\"Secondary button in the discard confirmation panel that cancels the discard and keeps the write.\",\"contains\":[\"button: Keep it\"],\"holdsWhole\":[\"button\"],\"section\":true,\"enlarged\":3},{\"name\":\"Card frame\",\"description\":\"Box that wraps and groups content apart from the surrounding panel. In the approved design it is the 384x120 container that holds the discard prompt sentence and the two action buttons.\",\"contains\":[\"p: Discard it? It will not reach the Tracker.\",\"button: Confirm discard\",\"button: Keep it\"],\"holdsWhole\":[\"div\"],\"enlarged\":2},{\"name\":\"Discard prompt card\",\"description\":\"The 384x120 card inside the discard confirmation panel. It shows the sentence 'Discard it? It will not reach the Tracker.' above a group of two action buttons, Confirm discard and Keep it.\",\"contains\":[\"p: Discard it? It will not reach the Tracker.\",\"button: Confirm discard\",\"button: Keep it\"],\"holdsWhole\":[\"div\"],\"enlarged\":2},{\"name\":\"Section heading\",\"description\":\"Heading text 'Your writes' at 664x24 that titles the queued writes list.\",\"contains\":[\"h2: Your writes\"],\"holdsWhole\":[\"h2\"]}]",
+    "images": [
+      "2f2ef6918a3af887eb724c472c01c11287d7ef36c7a3b8c52247db1f0c48ba7b",
+      "257196e64d41b172caf0eb6f4a7d9a3f45bd215408925a8ef2e1bad514849608",
+      "741412388beef2400f33ee5723105b9ae942847778835d945457df2d060992de",
+      "741412388beef2400f33ee5723105b9ae942847778835d945457df2d060992de",
+      "226f3e66df3c49b800858d51b4bdf82d73c2fe9ec74d4da4ea0dd00e900c78c0"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0007074000000000001,
+    "minutes": 1.2913393125000003,
+    "usage": {
+      "input_tokens": 3344,
+      "output_tokens": 746,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Confirm discard button",
+        "problem": "none",
+        "reason": "The crop shows the whole pink 'Confirm discard' button with its rounded edges and only a small margin, and no other part."
+      },
+      {
+        "name": "Keep it button",
+        "problem": "none",
+        "reason": "The crop shows the whole outlined 'Keep it' button, including its top and bottom borders, with no neighbouring content."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows the whole rounded card, including the discard sentence and both buttons, with its border intact on all sides."
+      },
+      {
+        "name": "Discard prompt card",
+        "problem": "none",
+        "reason": "The crop shows the whole 384x120 card with its border, the sentence 'Discard it? It will not reach the Tracker.', and both buttons."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The crop shows the full 'Your writes' heading text on its beige strip, with no other content beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

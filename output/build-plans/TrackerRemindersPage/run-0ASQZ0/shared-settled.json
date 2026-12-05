@@ -1,0 +1,85 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Heading element (h2) that titles a page section. Visible as the text Overdue, Today, and Upcoming, each about 528x24.",
+      "usedBy": [
+        "Overdue section",
+        "Today section",
+        "Upcoming section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Group heading",
+      "description": "Heading element (h3) that names a group of reminders by its source. Visible as the text Harbour Mobile, Northwind Billing, and Payroll Export, each about 528x16. The small 8x8 icon beside the text is decorative and not part of the component.",
+      "usedBy": [
+        "Overdue section",
+        "Today section",
+        "Upcoming section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Reminder list",
+      "description": "Container that holds reminder items for one group, with an optional group heading above them. The Overdue section has one list with a heading (Harbour Mobile) and one without. The Today and Upcoming sections each have a list with a heading.",
+      "usedBy": [
+        "Overdue section",
+        "Today section",
+        "Upcoming section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Reminder item",
+      "description": "Repeated reminder row, about 528x72. Holds a task title button, the due or repeat text, and the Done and Snooze buttons. Appears once in Overdue (two rows), three times in Today, and twice in Upcoming, with the status-page entry showing plain text instead of a title button.",
+      "usedBy": [
+        "Overdue section",
+        "Today section",
+        "Upcoming section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Task title button",
+      "description": "Button whose label is the reminder's task title, such as Renew Apple developer certificate or Pay council tax instalment. It has a 16x16 icon beside the text. About 208 to 296px wide and 24px tall.",
+      "usedBy": [
+        "Reminder item"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Due time button",
+      "description": "Button whose label is a due time, shown as Today, 09:00. It has no icon and is about 104x24.",
+      "usedBy": [
+        "Reminder item"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Done button",
+      "description": "Button labeled Done with a 16x16 icon, about 80x32. Its accessible label is Done followed by the reminder title.",
+      "usedBy": [
+        "Done and snooze buttons"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Snooze button",
+      "description": "Button labeled Snooze with a 16x16 icon, about 96x32. Its accessible label is Snooze followed by the reminder title.",
+      "usedBy": [
+        "Done and snooze buttons"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

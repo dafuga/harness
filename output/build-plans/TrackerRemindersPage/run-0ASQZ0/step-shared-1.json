@@ -1,0 +1,111 @@
+{
+  "inputs": {
+    "prompt": "Step 3. Enumerate the shared components within these sections: the reusable building blocks a design system would hold, not page layout. Walk each section from top to bottom and list each kind once. Check for each of these and list the ones that are visible: a dialog surface, when the first inventory row is a dialog, meaning the whole dialog cut from that row; a card frame, meaning the bordered or filled box around content, listed on its own as well as any specific card built from it; a section heading; each list, including a settings list of label and control rows, and separately its repeated row; a label and value pair; chips, tags and status badges; a progress bar or a meter, described as its track and fill alone, since a count or caption beside it is separate text; text inputs; toggles; tables; and each distinct button, such as an add button or an icon-only action. Leave out layout wrappers, rows inside a card, plain text lines and decorative icons. Give every component a name that differs from each section name and from the other components. Describe what each part is and visibly shows; do not guess its layout direction or amounts. Then compare the design library. Use reuse or adapt with the exact library name only when that sheet is this same component, not merely a sheet that contains it; otherwise new and an empty library. For usedBy use exact names of sections or component rows.\nUse plain names. The inventory describes the rendered approved design. Shared layout components are already planned separately: Sidebar (Sidebar, sidebar), Phone tab bar (PhoneTabBar, phone-tab-bar). Do NOT list any of these layout components (sidebar, app shell, page/dialog header, dialog/sheet frame, or phone tab bar) as a main page section or as a shared component; top-bar elements are ordinary page content and should be planned normally. Only list page-specific content sections and reusable UI controls. Ignore hidden dialogs and other screens. Do not speculate about implementation.\nApproved primary design for TrackerRemindersPage\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x680\ne2|e1|aside||||232x680\ne3|e2|div||||200x40\ne4|e3|svg||||24x24\ne6|e3|span|||Harness Hub|96x24\ne7|e2|ul||||200x320\ne8|e7|li||||200x40\ne9|e8|svg||||16x16\ne11|e8|span|||Home|40x24\ne12|e7|li||||200x40\ne13|e12|svg||||16x16\ne16|e12|span|||Tasks|40x24\ne17|e7|li||||200x40\ne18|e17|svg||||16x16\ne21|e17|span|||Reminders|200x40\ne22|e7|li||||200x40\ne23|e22|svg||||16x16\ne25|e22|span|||Lists|32x24\ne26|e7|li||||200x40\ne27|e26|svg||||16x16\ne30|e26|span|||Agents|48x24\ne31|e7|li||||200x40\ne32|e31|svg||||16x16\ne34|e31|span|||Projects|56x24\ne35|e7|li||||200x40\ne36|e35|svg||||16x16\ne39|e35|span|||Scheduled|72x24\ne40|e7|li||||200x40\ne41|e40|svg||||16x16\ne44|e40|span|||Plans|32x24\ne45|e2|ul||||200x40\ne46|e45|li||||200x40\ne47|e46|svg||||16x16\ne51|e46|span|||Settings|56x24\ne52|e1|main||||1208x680\ne53|e52|div||||1152x464\ne54|e53|section||||568x224\ne55|e54|h2|||Overdue|528x24\ne56|e54|div||||528x88\ne57|e56|h3|||Harbour Mobile|528x16\nt40|e57|text|||Harbour Mobile|96x16\ne58|e57|svg||||8x8\ne60|e56|div||||528x72\ne61|e60|div||||328x48\ne62|e61|button|||Renew Apple developer certificate|272x24\nt45|e62|text|||Renew Apple developer certificate|248x16\ne63|e62|svg||||16x16\ne65|e61|div||||328x24\ne66|e65|span|||Overdue by 2 days|120x24\ne67|e60|div||||184x32\ne68|e67|button||Done: Renew Apple developer certificate|Done|80x32\nt51|e68|text|||Done|80x32\ne69|e68|svg||||16x16\ne71|e67|button||Snooze: Renew Apple developer certificate|Snooze|96x32\nt54|e71|text|||Snooze|96x32\ne72|e71|svg||||16x16\ne75|e54|div||||528x72\ne76|e75|div||||328x48\ne77|e76|button|||Pay council tax instalment|208x24\nt59|e77|text|||Pay council tax instalment|184x16\ne78|e77|svg||||16x16\ne80|e76|div||||328x24\ne81|e80|span|||Overdue by 3 days|120x24\ne82|e80|span|||Deadline 30 Nov|112x24\ne83|e75|div||||184x32\ne84|e83|button||Done: Pay council tax instalment|Done|80x32\nt66|e84|text|||Done|80x32\ne85|e84|svg||||16x16\ne87|e83|button||Snooze: Pay council tax instalment|Snooze|96x32\nt69|e87|text|||Snooze|96x32\ne88|e87|svg||||16x16\ne91|e53|section||||568x296\ne92|e91|h2|||Today|528x24\ne93|e91|div||||528x160\ne94|e93|h3|||Northwind Billing|528x16\nt75|e94|text|||Northwind Billing|112x16\ne95|e94|svg||||8x8\ne97|e93|div||||528x72\ne98|e97|div||||328x48\ne99|e98|button|||Send October usage report to finance|296x24\nt80|e99|text|||Send October usage report to finance|272x16\ne100|e99|svg||||16x16\ne102|e98|div||||328x24\ne103|e102|span|||Today, 17:30|80x24\ne104|e102|span|||Repeats monthly|120x24\ne105|e97|div||||184x32\ne106|e105|button||Done: Send October usage report to finance|Done|80x32\nt87|e106|text|||Done|80x32\ne107|e106|svg||||16x16\ne109|e105|button||Snooze: Send October usage report to finance|Snooze|96x32\nt90|e109|text|||Snooze|96x32\ne110|e109|svg||||16x16\ne113|e93|div||||528x72\ne114|e113|div||||328x48\ne115|e114|div|||Check status page at|328x24\nt95|e115|text|||Check status page at|152x16\ne116|e115|span|||status.northwind.dev|152x16\ne117|e114|div||||328x24\ne118|e117|button|||Today, 09:00|104x24\ne119|e113|div||||184x32\ne120|e119|button||Done: Check status page at status.northwind.dev|Done|80x32\nt101|e120|text|||Done|80x32\ne121|e120|svg||||16x16\ne123|e119|button||Snooze: Check status page at status.northwind.dev|Snooze|96x32\nt104|e123|text|||Snooze|96x32\ne124|e123|svg||||16x16\ne127|e91|div||||528x72\ne128|e127|div||||328x48\ne129|e128|button|||Book dentist check-up|184x24\nt109|e129|text|||Book dentist check-up|160x16\ne130|e129|svg||||16x16\ne132|e128|div||||328x24\ne133|e132|span|||Today, 12:00|80x24\ne134|e127|div||||184x32\ne135|e134|button||Done: Book dentist check-up|Done|80x32\nt115|e135|text|||Done|80x32\ne136|e135|svg||||16x16\ne138|e134|button||Snooze: Book dentist check-up|Snooze|96x32\nt118|e138|text|||Snooze|96x32\ne139|e138|svg||||16x16\ne142|e53|section||||568x224\ne143|e142|h2|||Upcoming|528x24\ne144|e142|div||||528x88\ne145|e144|h3|||Payroll Export|528x16\nt124|e145|text|||Payroll Export|88x16\ne146|e145|svg||||8x8\ne148|e144|div||||528x72\ne149|e148|div||||328x48\ne150|e149|button|||Review reconciliation sheet|216x24\nt129|e150|text|||Review reconciliation sheet|200x16\ne151|e150|svg||||16x16\ne153|e149|div||||328x24\ne154|e153|span|||Tomorrow, 10:00|104x24\ne155|e153|span|||Deadline 5 Dec|104x24\ne156|e148|div||||184x32\ne157|e156|button||Done: Review reconciliation sheet|Done|80x32\nt136|e157|text|||Done|80x32\ne158|e157|svg||||16x16\ne160|e156|button||Snooze: Review reconciliation sheet|Snooze|96x32\nt139|e160|text|||Snooze|96x32\ne161|e160|svg||||16x16\ne164|e142|div||||528x72\ne165|e164|div||||328x48\ne166|e165|button|||Renew domain for harbourapp.io|256x24\nt144|e166|text|||Renew domain for harbourapp.io|232x16\ne167|e166|svg||||16x16\ne169|e165|div||||328x24\ne170|e169|span|||Mon 7 Dec, 09:00|112x24\ne171|e169|span|||Repeats yearly|104x24\ne172|e164|div||||184x32\ne173|e172|button||Done: Renew domain for harbourapp.io|Done|80x32\nt151|e173|text|||Done|80x32\ne174|e173|svg||||16x16\ne176|e172|button||Snooze: Renew domain for harbourapp.io|Snooze|96x32\nt154|e176|text|||Snooze|96x32\ne177|e176|svg||||16x16\nAlternate approved designs (include only parts visible on the primary): [{\"name\":\"Reminders: phone\",\"elements\":\"id|parent|tag|role|accessible label|visible text|rough size\\ne1|-|div||||392x1424\\ne2|e1|main||||392x1344\\ne3|e2|section||||360x352\\ne4|e3|h2|||Overdue|352x24\\ne5|e3|div||||360x328\\ne6|e5|div||||360x176\\ne7|e6|h3|||Harbour Mobile|360x32\\ne8|e6|div||||360x144\\ne9|e8|button||||328x48\\ne10|e9|span|||Renew Apple developer certificate|304x24\\ne11|e9|svg||||16x16\\ne13|e8|div||||328x32\\ne14|e13|span|||Overdue by 2 days|144x32\\ne15|e8|div||||328x48\\ne16|e15|button||Done: Renew Apple developer certificate|Done|160x48\\nt15|e16|text|||Done|160x48\\ne17|e16|svg||||16x16\\ne19|e15|button||Snooze: Renew Apple developer certificate|Snooze|160x48\\nt18|e19|text|||Snooze|160x48\\ne20|e19|svg||||16x16\\ne23|e5|div||||360x152\\ne24|e23|div||||360x152\\ne25|e24|button||||328x48\\ne26|e25|span|||Pay council tax instalment|304x24\\ne27|e25|svg||||16x16\\ne29|e24|div||||328x32\\ne30|e29|span|||Overdue by 3 days|144x32\\ne31|e29|span|||Deadline 30 Nov|128x32\\ne32|e24|div||||328x48\\ne33|e32|button||Done: Pay council tax instalment|Done|160x48\\nt30|e33|text|||Done|160x48\\ne34|e33|svg||||16x16\\ne36|e32|button||Snooze: Pay council tax instalment|Snooze|160x48\\nt33|e36|text|||Snooze|160x48\\ne37|e36|svg||||16x16\\ne40|e2|section||||360x520\\ne41|e40|h2|||Today|352x24\\ne42|e40|div||||360x488\\ne43|e42|div||||360x336\\ne44|e43|h3|||Northwind Billing|360x32\\ne45|e43|div||||360x144\\ne46|e45|button||||328x48\\ne47|e46|span|||Send October usage report to finance|304x24\\ne48|e46|svg||||16x16\\ne50|e45|div||||328x32\\ne51|e50|span|||Today, 17:30|104x32\\ne52|e50|span|||Repeats monthly|128x32\\ne53|e45|div||||328x48\\ne54|e53|button||Done: Send October usage report to finance|Done|160x48\\nt49|e54|text|||Done|160x48\\ne55|e54|svg||||16x16\\ne57|e53|button||Snooze: Send October usage report to finance|Snooze|160x48\\nt52|e57|text|||Snooze|160x48\\ne58|e57|svg||||16x16\\ne61|e43|div||||360x168\\ne62|e61|p||||328x48\\ne63|e62|span|||Check status page at|328x24\\nt57|e63|text|||Check status page at|168x16\\ne64|e63|span|||status.northwind.dev|160x16\\ne65|e61|div||||328x48\\ne66|e65|button|||Today, 09:00|112x48\\ne67|e61|div||||328x48\\ne68|e67|button||Done: Check status page at status.northwind.dev|Done|160x48\\nt63|e68|text|||Done|160x48\\ne69|e68|svg||||16x16\\ne71|e67|button||Snooze: Check status page at status.northwind.dev|Snooze|160x48\\nt66|e71|text|||Snooze|160x48\\ne72|e71|svg||||16x16\\ne75|e42|div||||360x152\\ne76|e75|div||||360x152\\ne77|e76|button||||328x48\\ne78|e77|span|||Book dentist check-up|304x24\\ne79|e77|svg||||16x16\\ne81|e76|div||||328x32\\ne82|e81|span|||Today, 12:00|104x32\\ne83|e76|div||||328x48\\ne84|e83|button||Done: Book dentist check-up|Done|160x48\\nt77|e84|text|||Done|160x48\\ne85|e84|svg||||16x16\\ne87|e83|button||Snooze: Book dentist check-up|Snooze|160x48\\nt80|e87|text|||Snooze|160x48\\ne88|e87|svg||||16x16\\ne91|e2|section||||360x352\\ne92|e91|h2|||Upcoming|352x24\\ne93|e91|div||||360x328\\ne94|e93|div||||360x176\\ne95|e94|h3|||Payroll Export|360x32\\ne96|e94|div||||360x144\\ne97|e96|button||||328x48\\ne98|e97|span|||Review reconciliation sheet|304x24\\ne99|e97|svg||||16x16\\ne101|e96|div||||328x32\\ne102|e101|span|||Tomorrow, 10:00|128x32\\ne103|e101|span|||Deadline 5 Dec|120x32\\ne104|e96|div||||328x48\\ne105|e104|button||Done: Review reconciliation sheet|Done|160x48\\nt96|e105|text|||Done|160x48\\ne106|e105|svg||||16x16\\ne108|e104|button||Snooze: Review reconciliation sheet|Snooze|160x48\\nt99|e108|text|||Snooze|160x48\\ne109|e108|svg||||16x16\\ne112|e93|div||||360x152\\ne113|e112|div||||360x152\\ne114|e113|button||||328x48\\ne115|e114|span|||Renew domain for harbourapp.io|304x24\\ne116|e114|svg||||16x16\\ne118|e113|div||||328x32\\ne119|e118|span|||Mon 7 Dec, 09:00|136x32\\ne120|e118|span|||Repeats yearly|120x32\\ne121|e113|div||||328x48\\ne122|e121|button||Done: Renew domain for harbourapp.io|Done|160x48\\nt111|e122|text|||Done|160x48\\ne123|e122|svg||||16x16\\ne125|e121|button||Snooze: Renew domain for harbourapp.io|Snooze|160x48\\nt114|e125|text|||Snooze|160x48\\ne126|e125|svg||||16x16\\ne129|e1|nav||||392x80\\ne130|e129|div||||72x56\\ne131|e130|svg||||24x24\\ne133|e130|span|||Home|32x16\\ne134|e129|div||||80x56\\ne135|e134|svg||||24x24\\ne138|e134|span|||Tasks|32x16\\ne139|e129|div||||80x56\\ne140|e139|svg||||24x24\\ne143|e139|span|||Reminders|64x16\\ne144|e129|div||||80x56\\ne145|e144|svg||||24x24\\ne148|e144|span|||Agents|40x16\\ne149|e129|div||||72x56\\ne150|e149|svg||||24x24\\ne154|e149|span|||More|32x16\"}]\nPage sections [\"TrackerRemindersPage\",\"Sidebar\",\"Phone tab bar\",\"Overdue section\",\"Today section\",\"Upcoming section\",\"Reminder row\",\"Done and snooze buttons\"]\nDesign library []",
+    "images": []
+  },
+  "measurement": {
+    "stage": "shared",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0060272,
+    "minutes": 2.781512445833333,
+    "usage": {
+      "input_tokens": 7277,
+      "output_tokens": 10599,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "components": [
+      {
+        "name": "Section heading",
+        "description": "Heading element (h2) that titles a page section. Visible as the text Overdue, Today, and Upcoming, each about 528x24.",
+        "usedBy": [
+          "Overdue section",
+          "Today section",
+          "Upcoming section"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Group heading",
+        "description": "Heading element (h3) that names a group of reminders by its source. Visible as the text Harbour Mobile, Northwind Billing, and Payroll Export, each about 528x16. The small 8x8 icon beside the text is decorative and not part of the component.",
+        "usedBy": [
+          "Overdue section",
+          "Today section",
+          "Upcoming section"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Reminder list",
+        "description": "Container that holds reminder items for one group, with an optional group heading above them. The Overdue section has one list with a heading (Harbour Mobile) and one without. The Today and Upcoming sections each have a list with a heading.",
+        "usedBy": [
+          "Overdue section",
+          "Today section",
+          "Upcoming section"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Reminder item",
+        "description": "Repeated reminder row, about 528x72. Holds a task title button, the due or repeat text, and the Done and Snooze buttons. Appears once in Overdue (two rows), three times in Today, and twice in Upcoming, with the status-page entry showing plain text instead of a title button.",
+        "usedBy": [
+          "Overdue section",
+          "Today section",
+          "Upcoming section"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Task title button",
+        "description": "Button whose label is the reminder's task title, such as Renew Apple developer certificate or Pay council tax instalment. It has a 16x16 icon beside the text. About 208 to 296px wide and 24px tall.",
+        "usedBy": [
+          "Reminder item"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Due time button",
+        "description": "Button whose label is a due time, shown as Today, 09:00. It has no icon and is about 104x24.",
+        "usedBy": [
+          "Reminder item"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Done button",
+        "description": "Button labeled Done with a 16x16 icon, about 80x32. Its accessible label is Done followed by the reminder title.",
+        "usedBy": [
+          "Done and snooze buttons"
+        ],
+        "decision": "new",
+        "library": ""
+      },
+      {
+        "name": "Snooze button",
+        "description": "Button labeled Snooze with a 16x16 icon, about 96x32. Its accessible label is Snooze followed by the reminder title.",
+        "usedBy": [
+          "Done and snooze buttons"
+        ],
+        "decision": "new",
+        "library": ""
+      }
+    ]
+  },
+  "validation": "passed"
+}

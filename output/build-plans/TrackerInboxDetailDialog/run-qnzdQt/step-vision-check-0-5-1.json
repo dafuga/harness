@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nRows: [{\"name\":\"Review before sending step\",\"description\":\"Confirmation panel that states the recipient and note subject (\\\"Send this note to ?\\\" with the weekly report export format), shows the quoted note text, and offers Confirm and send (with icon), Edit, and Cancel buttons.\",\"contains\":[\"p: Send this note to ?\",\"strong: Weekly report export format\",\"blockquote: Use the CSV export for finance.\",\"button: Confirm and send\",\"svg\",\"button: Edit\",\"button: Cancel\"],\"holdsWhole\":[\"div\"],\"section\":true,\"likeLeftOut\":1},{\"name\":\"Card frame\",\"description\":\"Boxed container that groups related content. It appears as the 864x200 block around the needs-you question and as the 824x144 block around the send preview.\",\"contains\":[\"div: Needs you\",\"svg\",\"p: Which export format should the weekly report use\",\"span: Keep CSV only\",\"span: Recommended\",\"span: Exports one file per week.\",\"span: Add a PDF copy\",\"span: Builds a PDF next to each CSV.\",\"span: Pause the export\",\"span: Stops weekly exports until you restart them.\",\"span: Other…\",\"span: Write a different answer.\"],\"holdsWhole\":[\"section\"]},{\"name\":\"Question card\",\"description\":\"Specific card built from the card frame. It is an 864x200 box holding the 'Needs you' heading and the question 'Which export format should the weekly report use?'.\",\"contains\":[\"div: Needs you\",\"svg\",\"p: Which export format should the weekly report use\",\"span: Keep CSV only\",\"span: Recommended\",\"span: Exports one file per week.\",\"span: Add a PDF copy\",\"span: Builds a PDF next to each CSV.\",\"span: Pause the export\",\"span: Stops weekly exports until you restart them.\",\"span: Other…\",\"span: Write a different answer.\"],\"holdsWhole\":[\"section\"]},{\"name\":\"Send preview card\",\"description\":\"Specific card built from the card frame. It is an 824x144 box showing 'Send this note to' with the bold target name, followed by the quoted text 'Use the CSV export for finance.'\",\"contains\":[\"p: Send this note to ?\",\"strong: Weekly report export format\",\"blockquote: Use the CSV export for finance.\",\"button: Confirm and send\",\"svg\",\"button: Edit\",\"button: Cancel\"],\"holdsWhole\":[\"div\"]},{\"name\":\"Section heading\",\"description\":\"Heading row with the text 'Needs you' and a 16x16 icon beside it, 824x16 wide.\",\"contains\":[\"div: Needs you\",\"svg\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "7c934063e14add554d949980a31d3c0ada9e8224774f116accf22e63b00b30fc",
+      "a5b101f8cd4d5dd676aff55fbefd28414d8e943e105be0a2a9529ad493d8225e",
+      "a5b101f8cd4d5dd676aff55fbefd28414d8e943e105be0a2a9529ad493d8225e",
+      "7c934063e14add554d949980a31d3c0ada9e8224774f116accf22e63b00b30fc",
+      "31c6348aa5af654fdbed2dcff369e3cf20b0b8a218f579e0cddd622215878114"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0016216,
+    "minutes": 1.0431561541666665,
+    "usage": {
+      "input_tokens": 3756,
+      "output_tokens": 2492,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Review before sending step",
+        "problem": "none",
+        "reason": "The crop shows the full confirmation panel: the 'Send this note to Weekly report export format?' line, the quoted note, and the Confirm and send, Edit, and Cancel buttons. Nothing beside it is named by the description, so the likeLeftOut item is not missing."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows one complete needs-you card with its border, the 'Needs you' heading, the question, and the four option cards. It contains no send-preview content, and a representative instance suffices."
+      },
+      {
+        "name": "Question card",
+        "problem": "none",
+        "reason": "The crop shows the whole 864x200 card: the 'Needs you' heading, the question, and its option cards, which belong to the card. Nothing extra is visible."
+      },
+      {
+        "name": "Send preview card",
+        "problem": "none",
+        "reason": "The crop shows the complete send preview: the bold target name in the question line, the quoted text, and the Confirm and send, Edit, and Cancel buttons. Nothing outside the card is visible."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The crop shows the 'NEEDS YOU' label with its circle icon at the left edge, complete and unclipped. No other content is visible."
+      }
+    ]
+  },
+  "validation": "passed"
+}
