@@ -5,9 +5,9 @@ import type {
 } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import { isTrackerResumeNote } from '../../../utils/projects-sessions/isTrackerResumeNote';
 
-const recentCount = 10;
-const recentChars = 6_000;
-const noteChars = 1_200;
+const recentCount = 8;
+const recentChars = 3_000;
+const noteChars = 800;
 const handoffChars = 4_000;
 /** Tracker's own bookkeeping, which carries nothing a new session acts on. */
 const routineNote = /^(?:watchdog context:|Closed finished run session |auto-launch requested )/;

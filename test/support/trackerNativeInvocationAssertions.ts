@@ -92,6 +92,12 @@ export function verifyNativeInvocations(
 			'gpt-6.2-sol',
 			'-c',
 			'model_reasoning_effort="high"',
+			'-c',
+			'tool_output_token_limit=2000',
+			'-c',
+			'model_auto_compact_token_limit=110000',
+			'--disable',
+			'memories',
 			expect.stringContaining('def123abc4')
 		]
 	});
