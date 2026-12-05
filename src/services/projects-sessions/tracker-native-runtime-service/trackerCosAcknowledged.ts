@@ -33,7 +33,7 @@ const clearingNote =
  */
 export function trackerAlertAcknowledged(
 	store: TrackerPersistenceService,
-	now = Date.now()
+	now: number = Date.now()
 ): (alert: TrackerWatchdogAlert) => boolean {
 	const disposition = trackerAlertDisposition(store, now);
 	return (alert) => Boolean(disposition(alert));

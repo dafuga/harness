@@ -119,15 +119,18 @@ function sentIds(store: TrackerPersistenceService) {
 	return new Set<string>(JSON.parse(store.getMeta('watchdog_cos_sent') ?? '[]'));
 }
 
+const runInterventionKinds = new Set(['run-stall', 'answer-delivery', 'pane-delivery']);
+const isDeliveryOrOutage = (kind: string, reason: string) =>
+	chiefReviewEmergency(kind, reason) || isOutageAlert(kind) || runInterventionKinds.has(kind);
+
 function alertRank(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
 	if (kind === urgentQueueAlertKind) return 0;
 	// A held ask reaches Daniel only through Chief of Staff, so only outages queue ahead of it.
 	if (kind === 'chief-review') return 2;
-	if (chiefReviewEmergency(kind, reason)) return 1;
+	if (isDeliveryOrOutage(kind, reason)) return 1;
 	if (isCosQuestion(alert) && trackerCosInboxKinds.has(kind)) return 3;
 	if (trackerCosInboxKinds.has(kind)) return 4;
-	if (isOutageAlert(kind)) return 1;
 	// Held Tracker plumbing is for Chief of Staff alone: after messages, ahead of health checks.
 	if (isChiefReviewAlert(kind)) return 5;
 	return kind === launchWithoutRunKind ? 6 : 7;

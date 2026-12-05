@@ -26,6 +26,7 @@ export async function submitClaudeTrackerDraft(
 		capture: () => Promise<TrackerTmuxPane | undefined>;
 		submit: (draft: TrackerTmuxPane) => Promise<boolean>;
 		working: (pane: TrackerTmuxPane['pane']) => boolean;
+		confirmed?: (pane: TrackerTmuxPane['pane']) => boolean;
 		gemini?: boolean;
 	},
 	signal: AbortSignal
@@ -37,8 +38,17 @@ export async function submitClaudeTrackerDraft(
 		await delay(pollMs, undefined, { signal });
 		const current = await effects.capture();
 		if (!current) return false;
-		const composer = boxedComposer(current.pane, message, effects.gemini === true);
-		if (enters && accepted(composer, () => effects.working(current.pane))) return true;
+		const composer = claudeDraft(current.pane, message, {
+			gemini: effects.gemini === true,
+			allowCollapsed: !effects.confirmed
+		});
+		if (
+			enters &&
+			(effects.confirmed
+				? effects.confirmed(current.pane)
+				: accepted(composer, () => effects.working(current.pane)))
+		)
+			return true;
 		if (composer !== 'ours' || !enterDue(enters, enteredAt)) continue;
 		// A pane that changed since this capture refuses the key; the next poll looks again.
 		if (!(await effects.submit(current))) continue;
@@ -58,27 +68,35 @@ function enterDue(enters: number, enteredAt: number): boolean {
 }
 
 /** Find the lines between the two rules around the cursor. */
-function composerBox(lines: readonly string[], y: number, prompt: string) {
+export function claudeComposerBox(lines: readonly string[], y: number, prompt = '❯') {
 	let top = Math.min(y, lines.length - 1);
 	while (top > 0 && !(lines[top].startsWith(prompt) && rule.test(lines[top - 1]))) top--;
 	const bottom = lines.findIndex((line, index) => index > top && rule.test(line));
 	return top > 0 && bottom > y ? { top, bottom } : null;
 }
 
-function boxedComposer(
+export function claudeDraft(
 	pane: TrackerTmuxPane['pane'],
 	message: string,
-	gemini: boolean
+	options: { gemini?: boolean; allowCollapsed?: boolean } = {}
 ): ClaudeComposer {
-	const { screen, y } = pane;
-	const lines = screen?.replace(control, '').split('\n') ?? [];
-	const box = composerBox(lines, y, gemini ? '>' : '❯');
+	const { gemini = false, allowCollapsed = true } = options;
+	const lines = pane.screen?.replace(control, '').split('\n') ?? [];
+	const box = claudeComposerBox(lines, pane.y, gemini ? '>' : '❯');
 	if (!box) return 'unknown';
 	const { top, bottom } = box;
-	if (emptyComposer(pane, box, lines[top], gemini)) return 'empty';
+	if (emptyComposer(pane, box, lines[top], { gemini, allowCollapsed })) return 'empty';
 	const draft = unspaced(lines.slice(top, bottom).join('').slice(1));
-	const expected = unspaced(message);
-	return (gemini ? draft === expected : holdsOnly(draft, expected)) ? 'ours' : 'other';
+	return matchesClaudeDraft(draft, unspaced(message), gemini, allowCollapsed) ? 'ours' : 'other';
+}
+
+function matchesClaudeDraft(
+	draft: string,
+	expected: string,
+	gemini: boolean,
+	allowCollapsed: boolean
+) {
+	return !gemini && allowCollapsed ? holdsOnly(draft, expected) : draft === expected;
 }
 
 /** An empty box keeps the cursor at its start, even while it shows a suggestion. */
@@ -86,11 +104,12 @@ function emptyComposer(
 	{ x, y }: TrackerTmuxPane['pane'],
 	{ top, bottom }: { top: number; bottom: number },
 	firstLine: string,
-	gemini: boolean
+	{ gemini, allowCollapsed }: { gemini: boolean; allowCollapsed: boolean }
 ) {
-	return (
-		x === 2 && y === top && bottom === top + 1 && (!gemini || geminiPromptPlaceholder(firstLine))
-	);
+	if (x !== 2 || y !== top || bottom !== top + 1) return false;
+	const prompt = firstLine.slice(1).trim();
+	if (gemini) return !prompt || geminiPromptPlaceholder(firstLine);
+	return allowCollapsed || !prompt || /^Press up to edit (?:your )?queued messages?$/i.test(prompt);
 }
 
 /** The box shows the whole message, or pastes with any typed remainder taken from it in order. */
