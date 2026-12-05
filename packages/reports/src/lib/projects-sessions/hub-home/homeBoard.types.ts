@@ -1,6 +1,7 @@
 // @harness-uid u_ycw5btyp23
 import type { IncludedTrackerItem } from '../project-overview/projectOverviewTracker.types';
 import type { HomeWorkRow } from './homeLive.types';
+import type { HubArea } from './hubScope.types';
 
 export type HomeBoardColumn = 'todo' | 'progress' | 'blocked' | 'done';
 
@@ -20,6 +21,7 @@ export interface HomeBoardPr {
 export interface HomeBoardCard {
 	column: HomeBoardColumn;
 	project: string;
+	area?: HubArea;
 	row: HomeWorkRow;
 	priority?: 'urgent' | 'normal' | 'low';
 	/** The item's due time, which is the ETA of running work. */
@@ -32,7 +34,7 @@ export interface HomeBoardCard {
 export type HomeBoardRanked = Pick<HomeBoardCard, 'priority' | 'row'> & { column: string };
 
 /** Every item of one project by column, counted before the card limit. */
-export type HomeBoardCount = { project: string } & Record<HomeBoardColumn, number>;
+export type HomeBoardCount = { project: string; area?: HubArea } & Record<HomeBoardColumn, number>;
 
 export interface HomeBoard {
 	cards: HomeBoardCard[];

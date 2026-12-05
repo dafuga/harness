@@ -42,6 +42,16 @@
 	const selectedPair = $derived(
 		replyPairs.find((pair) => pair.task.id === selectedReplyId) ?? null
 	);
+	const hasLivePersonalBoard = $derived.by(() => {
+		const live = view.computers?.snapshot?.liveOverview;
+		if (!live) return view.openAsks.some((ask) => ask.area === 'personal');
+		const cards = live.board?.cards ?? [];
+		return (
+			cards.some((card) => (card.area ?? 'work') === 'personal') ||
+			live.projects.some((project) => project.area === 'personal' && project.rows.length > 0) ||
+			view.openAsks.some((ask) => ask.area === 'personal')
+		);
+	});
 </script>
 
 <hx-div class="hp-section" data-harness-component="personal-board-view">
@@ -85,8 +95,8 @@
 		</hx-section>
 	{/if}
 
-	{#if scope !== 'personal'}
-		<HubHomeBoard {view} {open} {send} {receipt} />
+	{#if scope !== 'personal' || hasLivePersonalBoard}
+		<HubHomeBoard {view} {scope} {open} {send} {receipt} />
 	{:else if !visibleReplies.length}
 		<hx-p class="hp-section-meta">No personal tasks open right now.</hx-p>
 	{/if}

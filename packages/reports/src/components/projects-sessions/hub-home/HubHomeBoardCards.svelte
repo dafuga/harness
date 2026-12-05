@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_hyu4ymw66r -->
 <script lang="ts">
+	import type { HubScope } from '../../../lib/projects-sessions/hub-home/hubScope.types';
 	import HubHomeBoardCard from './HubHomeBoardCard.svelte';
 	import { boardCardOffsets, boardCardWindow } from './boardCardWindow';
 	import type { BoardViewCard } from './hubHomeBoardView.types';
@@ -10,12 +11,14 @@
 		cards,
 		label,
 		now,
-		show
+		show,
+		scope
 	}: {
 		cards: BoardViewCard[];
 		label: string;
 		now: number;
 		show: (key: string, trigger: HTMLElement) => void;
+		scope?: HubScope;
 	} = $props();
 	const windowed = $derived(cards.length > 24);
 	let viewport = $state.raw({ top: 0, height: 550, visible: true });
@@ -113,6 +116,7 @@
 			{card}
 			{now}
 			{show}
+			{scope}
 			position={windowed ? { index: range.start + index + 1, total: cards.length } : undefined}
 		/>
 	{/each}

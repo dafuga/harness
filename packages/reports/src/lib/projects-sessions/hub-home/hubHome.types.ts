@@ -3,6 +3,7 @@ import type { HomeOutgoingSource } from '$reports/components/projects-sessions/h
 import type { OverviewSnapshot, ProjectState } from '../project-overview/projectOverview.types';
 import type * as Planning from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
 import type { HomeLiveOverview } from './homeLive.types';
+import type { HubArea } from './hubScope.types';
 import type { FleetQuotaUsageEntry } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsage.types';
 
 import type { TrackerAttachment } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
@@ -37,6 +38,7 @@ export type HomeAskConfirm = 'deploy' | 'money' | 'secret';
 export interface HomeAgent {
 	id: string;
 	name: string;
+	area?: HubArea;
 	state: HomeAgentState;
 	/** Live Tracker runs on computers that are not offline. An agent is working when this is above zero. */
 	sessions: number;
@@ -66,6 +68,7 @@ export interface HomeOpenAsk {
 	/** The Tracker project that asked; the same value as that agent's id. */
 	agentId: string;
 	agentName: string;
+	area?: HubArea;
 	title: string;
 	question: string;
 	options: HomeAskOption[];
@@ -190,20 +193,20 @@ export interface OwnerHomeSnapshot {
 	providers: HomeProviderReadings;
 	/** Usage summaries carried by the linked computer, newest per Tracker host. */
 	quotaUsage?: FleetQuotaUsageEntry[];
-	/**
-	 * Every project, session and run. Only a linked computer's answer over the encrypted
-	 * connection carries it. Display rows can be cached locally for this account.
-	 */
+	/** Every project, session and run carried by a linked computer over the encrypted connection. */
 	liveOverview?: HomeLiveOverview;
 }
 
-/** The active local Mac or approved connection used by the installed apps. */
+export interface HomePersonalSource {
+	read(): Promise<unknown>;
+	write(input: Record<string, unknown>): Promise<unknown>;
+}
 export interface TrackerHomeSource {
 	outgoing?: HomeOutgoingSource;
+	personal?: HomePersonalSource;
 	read(): Promise<OwnerHomeSnapshot>;
 	send(message: HomeChatInput): Promise<HomeChatReceipt>;
 }
-
 export type OpenHomeSection = (section: HomeSection, itemId?: string) => void;
 export type SendHomeChat = TrackerHomeSource['send'];
 

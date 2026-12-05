@@ -6,6 +6,7 @@ import type {
 } from '../project-overview/projectOverviewTracker.types';
 import type { HomeAgent, HomeAgentTask, HomeMessage } from './hubHome.types';
 import { homeAskFields } from './homeAskOptions';
+import { homeItemArea } from './homeItemArea';
 import { homeText, openQuestion } from './homeTrackerText';
 import { noSubAgents } from './homeDirectAgents';
 import { cosChatItem, homeThreadLimit, homeThreadMessages, liveRunId } from './homeTrackerThread';
@@ -72,6 +73,7 @@ function homeAgent(card: OverviewCard, sources: TrackerSources): HomeAgent {
 	return {
 		id: card.agent,
 		name: card.agent,
+		area: homeItemArea(card.agent),
 		state: agentState(card, isOffline(sources, machine)),
 		sessions: card.liveSessions,
 		tasks: liveTasks(card, sources),

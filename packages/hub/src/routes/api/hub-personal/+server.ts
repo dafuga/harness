@@ -1,4 +1,5 @@
 // @harness-uid u_3gjukogf6c
+import type {} from '../../../app.d.ts';
 import { env } from '$env/dynamic/private';
 import type { RequestHandler } from './$types';
 import { hubEnvConfig } from '../../../configs/development-tooling/hubEnvConfig';
@@ -12,6 +13,7 @@ const handler: RequestHandler = ({ request, platform, url }) => {
 		ownerId: config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID,
 		sessions: overviewSessions(config),
 		store: personalStoreFor(privateEnv, url.hostname),
+		bucket: config.CACHE,
 		allowLiveFallback: true
 	});
 };

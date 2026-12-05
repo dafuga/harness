@@ -27,6 +27,12 @@
 				"type": "(scope: HubScope) => Promise<void>",
 				"required": true,
 				"description": "Persists the selected scope through the workspace actions supplied by the caller."
+			},
+			{
+				"name": "hubPersonalWorkspaceNavigation.chatRoutes",
+				"type": "() => Omit<AgentChatRoutes, 'stored'>",
+				"required": false,
+				"description": "Optional accessor supplying live agent ids and Chief of Staff / dock / section chat openers so live agents route to real chat."
 			}
 		],
 		"outputs": [
@@ -53,6 +59,12 @@
 						"type": "(scope: HubScope) => Promise<void>",
 						"required": true,
 						"description": "Persists the selected scope through the workspace actions supplied by the caller."
+					},
+					{
+						"name": "hubPersonalWorkspaceNavigation.chatRoutes",
+						"type": "() => Omit<AgentChatRoutes, 'stored'>",
+						"required": false,
+						"description": "Optional accessor supplying live agent ids and Chief of Staff / dock / section chat openers so live agents route to real chat."
 					}
 				],
 				"outputs": [
@@ -71,6 +83,11 @@
 	"dependencies": [
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-pages-shell-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-chat-route",
 			"via": "import",
 			"origin": "derived"
 		},

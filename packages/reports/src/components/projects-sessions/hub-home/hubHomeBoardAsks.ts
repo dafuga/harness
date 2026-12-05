@@ -9,6 +9,7 @@ function askCard(ask: HomeOpenAsk): HomeBoardCard {
 	return {
 		column: 'blocked',
 		project: ask.agentName,
+		...(ask.area && { area: ask.area }),
 		row: {
 			key: `ask:${ask.itemId}`,
 			itemId: ask.itemId,

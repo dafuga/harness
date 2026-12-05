@@ -1,5 +1,6 @@
 // @harness-uid u_ycw5bcrd23
 import { isWithin, WEEK_MS } from '../project-overview/projectOverviewItems';
+import { homeItemArea } from './homeItemArea';
 import { homeText } from './homeTrackerText';
 import { automatedNote } from './homeWorkNow';
 import type * as Board from './homeBoard.types';
@@ -63,6 +64,7 @@ function boardCard({ item, row }: HomeBoardWork): HomeBoardCard {
 	return {
 		column: homeBoardColumn(row),
 		project: homeText(item.project || item.agent, 200) ?? 'No project',
+		area: homeItemArea(item.agent),
 		row,
 		priority: priorities.find((priority) => priority === item.priority) ?? 'normal',
 		due: item.due ? new Date(item.due).toISOString() : null,
@@ -91,14 +93,17 @@ export function buildHomeBoard(works: HomeBoardWork[], now: number): HomeBoard {
 		.sort(compareHomeBoardCards);
 	const counts = new Map<string, HomeBoardCount>();
 	for (const card of all) {
-		const count = counts.get(card.project) ?? {
+		const area = card.area ?? 'work';
+		const key = `${area}:${card.project}`;
+		const count = counts.get(key) ?? {
 			project: card.project,
+			area,
 			todo: 0,
 			progress: 0,
 			blocked: 0,
 			done: 0
 		};
-		counts.set(card.project, count);
+		counts.set(key, count);
 		count[card.column] += 1;
 	}
 	return { cards: all.slice(0, homeBoardCardLimit), counts: [...counts.values()] };

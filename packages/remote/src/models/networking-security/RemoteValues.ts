@@ -72,6 +72,7 @@ export const localMethods = [
 	'disconnectHosted',
 	'projectOverview',
 	'outgoingDrafts',
+	'homePersonal',
 	'homeAskDesign',
 	'trackerInboxRead',
 	'trackerInboxWrite'
@@ -119,6 +120,7 @@ export const mutationMethods: readonly RemoteMethod[] = [
 	'homeChat',
 	'trackerInboxWrite',
 	'outgoingDrafts',
+	'homePersonal',
 	...commentMethods,
 	...agentMethods,
 	'gameCreate',

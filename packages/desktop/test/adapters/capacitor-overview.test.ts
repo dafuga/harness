@@ -49,6 +49,29 @@ test('the phone sends owner draft operations through its own Hub account', async
 	expect(f.plugin.request).not.toHaveBeenCalled();
 });
 
+test('the phone syncs personal workspace scope and agents through its own Hub account', async () => {
+	const snap = { mock: false, scope: 'personal', agents: [] };
+	const account = accountOf(
+		vi
+			.fn()
+			.mockResolvedValueOnce(replyOf(200, { mock: false, scope: 'both', agents: [] }))
+			.mockResolvedValueOnce(replyOf(200, snap))
+	);
+	const f = native(online);
+	const env = new CapacitorEnvironmentAdapter({
+		plugin: f.plugin as unknown as RemoteNativePlugin,
+		account
+	}).connect();
+	const personal = env.trackerHome!.personal!;
+	await expect(personal.read()).resolves.toMatchObject({ mock: false, scope: 'both' });
+	const body = { action: 'set-scope', scope: 'personal' };
+	await expect(personal.write(body)).resolves.toEqual(snap);
+	expect(account.request.mock.calls).toEqual([
+		[{ method: 'GET', path: '/api/hub-personal' }],
+		[{ method: 'POST', path: '/api/hub-personal', body }]
+	]);
+});
+
 test('the overview waits for the account without waiting for computer status', async () => {
 	const f = native(online);
 	const account = accountOf();

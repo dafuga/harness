@@ -1,6 +1,7 @@
 // @harness-uid u_nz6sw6sbnv
 import { trackerStructuredAsk } from '../../../../../../src/utils/projects-sessions/trackerStructuredAsk';
 import type { TrackerItemRecord } from '../project-overview/projectOverviewTracker.types';
+import { homeItemArea } from './homeItemArea';
 import { homeText } from './homeTrackerText';
 import type { HomeAgent, HomeOpenAsk } from './hubHome.types';
 
@@ -27,6 +28,7 @@ export function buildHomeOpenAsks(items: TrackerItemRecord[]): HomeOpenAsk[] {
 				itemId: item.id,
 				agentId: agent,
 				agentName: agent,
+				area: homeItemArea(item.agent),
 				title: homeText(item.title, 500) ?? 'Untitled task',
 				question: homeText(item.question, 2000) ?? '',
 				options: item.options ?? [],
@@ -50,6 +52,7 @@ export function askChatAgents(agents: HomeAgent[], asks: HomeOpenAsk[]): HomeAge
 	return [...missing.values()].map((ask) => ({
 		id: ask.agentId,
 		name: ask.agentName,
+		...(ask.area && { area: ask.area }),
 		state: 'needs-you',
 		sessions: 0,
 		tasks: [],
@@ -77,6 +80,7 @@ export function agentOpenAsks(agents: HomeAgent[]): HomeOpenAsk[] {
 				itemId,
 				agentId: agent.id,
 				agentName: agent.name,
+				...(agent.area && { area: agent.area }),
 				title: agent.task,
 				question,
 				options,

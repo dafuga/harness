@@ -46,6 +46,7 @@ function localOperations(bridge: LocalOperationsOptions['bridge'], options: Loca
 		hubOverview: auth && (() => auth.overview()),
 		homeAskDesign: auth && (({ id }) => auth.homeAskDesign(id)),
 		outgoingDrafts: auth && ((input) => auth.outgoingDrafts(input)),
+		homePersonal: auth && ((input) => auth.homePersonal(input)),
 		home,
 		homeChat
 	});
@@ -55,6 +56,7 @@ function authorizeLocal(method: RemoteMethod, options: LocalClientOptions) {
 	const requiresAccount =
 		options.accountRequired ||
 		method === 'outgoingDrafts' ||
+		method === 'homePersonal' ||
 		method === 'homeAskDesign' ||
 		homeMethods.some((name) => name === method);
 	if (requiresAccount && !options.shared.auth?.admitted && !accountMethods.has(method))

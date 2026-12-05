@@ -27,31 +27,20 @@ function post(body: unknown) {
 		body: JSON.stringify(body)
 	});
 }
-
 const get = () => new Request('https://hub.test/api/hub-personal');
-
-afterEach(() => {
-	vi.restoreAllMocks();
-});
+afterEach(() => vi.restoreAllMocks());
 
 describe('servePersonal access', () => {
-	test('returns 401 for GET and POST when signed out', async () => {
+	test('returns 401 signed out and 403 for non-owner or wrong resource without leaking', async () => {
 		const deps = depsWith(null);
 		expect((await servePersonal(get(), deps)).status).toBe(401);
 		expect(
 			(await servePersonal(post({ action: 'set-scope', scope: 'personal' }), deps)).status
 		).toBe(401);
-	});
-
-	test('returns 403 for a non-owner actor and leaks no personal items', async () => {
-		const response = await servePersonal(get(), depsWith(sessionFor('someone-else')));
-		expect(response.status).toBe(403);
-		expect(await response.text()).not.toContain('Dad');
-	});
-
-	test('returns 403 when the session is not for the projects resource', async () => {
-		const response = await servePersonal(get(), depsWith(sessionFor(ownerId, 'other')));
-		expect(response.status).toBe(403);
+		const other = await servePersonal(get(), depsWith(sessionFor('someone-else')));
+		expect(other.status).toBe(403);
+		expect(await other.text()).not.toContain('Dad');
+		expect((await servePersonal(get(), depsWith(sessionFor(ownerId, 'other')))).status).toBe(403);
 	});
 });
 
@@ -104,54 +93,40 @@ describe('servePersonal scope and state in mock mode', () => {
 describe('servePersonal drafts and agents in mock mode', () => {
 	test('chat-message creates a draft Send card and draft-edit, draft-send and draft-discard use the revision', async () => {
 		const deps = depsWith(sessionFor(ownerId));
-		const chat = await servePersonal(
-			post({ action: 'chat-message', agentId: 'dad', text: 'Nf3' }),
-			deps
-		);
-		expect(chat.status).toBe(200);
-		const edit = await servePersonal(
-			post({ action: 'draft-edit', id: camille, revision: 1, body: 'Edited' }),
-			deps
-		);
-		expect(edit.status).toBe(200);
-		const stale = await servePersonal(
-			post({ action: 'draft-send', id: camille, revision: 1 }),
-			deps
-		);
-		expect(stale.status).toBe(409);
-		const sent = await servePersonal(
-			post({ action: 'draft-send', id: camille, revision: 2 }),
-			deps
-		);
-		expect(sent.status).toBe(200);
-		const discard = await servePersonal(
-			post({ action: 'draft-discard', id: garage, revision: 1 }),
-			deps
-		);
-		expect(discard.status).toBe(200);
+		const call = (body: unknown) => servePersonal(post(body), deps);
+		expect((await call({ action: 'chat-message', agentId: 'dad', text: 'Nf3' })).status).toBe(200);
+		expect(
+			(await call({ action: 'draft-edit', id: camille, revision: 1, body: 'Edited' })).status
+		).toBe(200);
+		expect((await call({ action: 'draft-send', id: camille, revision: 1 })).status).toBe(409);
+		expect((await call({ action: 'draft-send', id: camille, revision: 2 })).status).toBe(200);
+		expect((await call({ action: 'draft-discard', id: garage, revision: 1 })).status).toBe(200);
 	});
 });
 
 describe('servePersonal guards in mock mode', () => {
-	test('unknown ids return 404 and malformed bodies return 400', async () => {
+	test('unknown ids return 404, malformed bodies return 400, and disabled mode returns 503', async () => {
 		const deps = depsWith(sessionFor(ownerId));
-		const unknown = await servePersonal(
-			post({ action: 'draft-send', id: '00000000-0000-4000-8000-000000000099', revision: 1 }),
-			deps
-		);
-		expect(unknown.status).toBe(404);
-		const malformed = await servePersonal(
-			new Request('https://hub.test/api/hub-personal', { method: 'POST', body: '{' }),
-			deps
-		);
-		expect(malformed.status).toBe(400);
-		const extra = await servePersonal(post({ action: 'set-scope', scope: 'both', extra: 1 }), deps);
-		expect(extra.status).toBe(400);
-	});
-
-	test('returns 503 when mock mode is not enabled', async () => {
-		const response = await servePersonal(get(), depsWith(sessionFor(ownerId), null));
-		expect(response.status).toBe(503);
+		expect(
+			(
+				await servePersonal(
+					post({ action: 'draft-send', id: '00000000-0000-4000-8000-000000000099', revision: 1 }),
+					deps
+				)
+			).status
+		).toBe(404);
+		expect(
+			(
+				await servePersonal(
+					new Request('https://hub.test/api/hub-personal', { method: 'POST', body: '{' }),
+					deps
+				)
+			).status
+		).toBe(400);
+		expect(
+			(await servePersonal(post({ action: 'set-scope', scope: 'both', extra: 1 }), deps)).status
+		).toBe(400);
+		expect((await servePersonal(get(), depsWith(sessionFor(ownerId), null))).status).toBe(503);
 	});
 
 	test('serves every action with zero fetch calls', async () => {
@@ -165,12 +140,9 @@ describe('servePersonal guards in mock mode', () => {
 });
 
 describe('personalStoreFor', () => {
-	test('is null unless HARNESS_PERSONAL_MOCK=1 on a local host', () => {
+	test('enforces HARNESS_PERSONAL_MOCK=1 on local hosts only and never throws in production', () => {
 		expect(personalStoreFor({}, '127.0.0.1')).toBeNull();
 		expect(personalStoreFor({ HARNESS_PERSONAL_MOCK: '1' }, '127.0.0.1')).not.toBeNull();
-	});
-
-	test('is null for a production environment or a non-local host, without throwing', () => {
 		expect(
 			personalStoreFor({ HARNESS_PERSONAL_MOCK: '1', NODE_ENV: 'production' }, '127.0.0.1')
 		).toBeNull();
@@ -178,5 +150,61 @@ describe('personalStoreFor', () => {
 			personalStoreFor({ HARNESS_PERSONAL_MOCK: '1', HARNESS_HUB_ENV: 'production' }, '127.0.0.1')
 		).toBeNull();
 		expect(personalStoreFor({ HARNESS_PERSONAL_MOCK: '1' }, 'hub.example.com')).toBeNull();
+	});
+});
+
+describe('servePersonal live persistent store (mock off)', () => {
+	test('persists scope, agents, tools and channels across requests in the owner bucket', async () => {
+		const objects = new Map<string, string>();
+		const bucket = {
+			get: async (k: string) => (objects.has(k) ? { text: async () => objects.get(k)! } : null),
+			put: async (k: string, v: string) => void objects.set(k, v)
+		};
+		const deps = Object.assign(depsWith(sessionFor(ownerId), null), { bucket });
+		expect(await (await servePersonal(get(), deps)).json()).toMatchObject({
+			mock: false,
+			scope: 'both',
+			agents: []
+		});
+		const scoped = await servePersonal(post({ action: 'set-scope', scope: 'personal' }), deps);
+		expect(scoped.status).toBe(200);
+		expect(await scoped.json()).toMatchObject({ mock: false, scope: 'personal' });
+		const created = await servePersonal(
+			post({
+				action: 'create-agent',
+				name: 'Dad',
+				scope: 'personal',
+				instructions: 'Follow chess games.',
+				follows: ['Dad'],
+				tools: ['imessage']
+			}),
+			deps
+		);
+		expect(created.status).toBe(200);
+		const dadId =
+			((await created.json()) as { agents: { id: string; name: string }[] }).agents.find(
+				(a) => a.name === 'Dad'
+			)?.id ?? '';
+		expect(dadId).not.toBe('');
+		await servePersonal(post({ action: 'add-tool', agentId: dadId, tool: 'calendar' }), deps);
+		await servePersonal(
+			post({ action: 'add-channel', agentId: dadId, channel: 'Family chess' }),
+			deps
+		);
+		expect(await (await servePersonal(get(), deps)).json()).toMatchObject({
+			mock: false,
+			scope: 'personal',
+			agents: [
+				{
+					id: dadId,
+					name: 'Dad',
+					scope: 'personal',
+					instructions: 'Follow chess games.',
+					follows: ['Dad'],
+					tools: ['imessage', 'calendar'],
+					channels: ['Family chess']
+				}
+			]
+		});
 	});
 });

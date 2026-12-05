@@ -4,6 +4,8 @@
 <!-- @harness-uid u_mlqcgyt3o4 -->
 <script lang="ts">
 	import { filterByScope } from '$reports/lib/projects-sessions/hub-home/hubScope';
+	import { hubDockRequest } from './hubDockRequest.svelte';
+	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
 	import HubHomeQuota from './HubHomeQuota.svelte';
@@ -39,10 +41,14 @@
 		vaultError = ''
 	}: PersonalWorkspaceProps = $props();
 
-	const { state, changeScope, navigate, openAgentDetail } = hubPersonalWorkspaceNavigation(
-		() => personal?.scope,
-		(next) => actions.setScope(next)
-	);
+	const cosChat = homeCosChat();
+	const liveIds = $derived(new Set((view.agents ?? []).map((agent) => agent.id)));
+	const { state, changeScope, navigate, openAgentDetail, openChat } =
+		hubPersonalWorkspaceNavigation(
+			() => personal?.scope,
+			(next) => actions.setScope(next),
+			() => ({ liveIds, chief: cosChat?.open, dock: hubDockRequest, open })
+		);
 	const activePage = $derived(state.chosenPage ?? initialPage);
 	const scope = $derived(state.scope);
 	const alerts = $derived(buildGlobalAlerts(view, personal));
@@ -131,7 +137,7 @@
 			{open}
 			{send}
 			{receipt}
-			onOpenChat={(id) => (state.chatAgentId = id)}
+			onOpenChat={openChat}
 			{actions}
 		/>
 	{:else if activePage === 'reminders'}
@@ -146,7 +152,7 @@
 			{agents}
 			{scope}
 			{selectedDetail}
-			onOpenChat={(id) => (state.chatAgentId = id)}
+			onOpenChat={openChat}
 			onSelectDetail={(id) => (state.detailAgentId = id)}
 			onClearDetail={() => (state.detailAgentId = null)}
 			{actions}
@@ -169,7 +175,7 @@
 	{/if}
 </HubPagesShell>
 
-{#if !view.native && view.agents && (activePage !== 'tasks' || scope === 'personal')}
+{#if view.agents && (activePage !== 'tasks' || scope === 'personal')}
 	<HubHomeAgentsSection agents={view.agents} {view} {open} {send} {receipt} cards={false} />
 {/if}
 
@@ -185,7 +191,7 @@
 				onDiscard={(version) => actions.discardDraft(version.id, version.revision)}
 				onOpenChat={(agentId) => {
 					state.homeReplyId = null;
-					state.chatAgentId = agentId;
+					openChat(agentId);
 				}}
 				onClose={() => (state.homeReplyId = null)}
 			/>
@@ -199,7 +205,7 @@
 		drafts={chatDrafts}
 		chess={personal?.chess ?? null}
 		messages={chatMessages}
-		onSendMessage={(agentId, text) => actions.sendChat(agentId, text)}
+		onSendMessage={actions.sendChat}
 		onOpenDetail={openAgentDetail}
 		onClose={() => (state.chatAgentId = null)}
 		draftActions={{

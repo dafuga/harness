@@ -13,6 +13,7 @@ export interface LocalOperationsOptions {
 	/** Present only when a Hub is configured: the overview then comes from the Hub, never the local tracker. */
 	hubOverview?: () => Promise<OverviewSnapshot>;
 	outgoingDrafts?: (input: Fields) => Promise<unknown>;
+	homePersonal?: (input: Fields) => Promise<unknown>;
 	home?: DesktopBridge['homeSnapshot'];
 	homeAskDesign?: DesktopBridge['homeAskDesign'];
 	homeChat?: (input: unknown) => ReturnType<NonNullable<DesktopBridge['homeChat']>>;

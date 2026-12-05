@@ -64,7 +64,7 @@
 			},
 			{
 				"name": "PersonalMockStore.createAgent.input",
-				"type": "{ name: string; scope: PersonalAgentScope }",
+				"type": "CreateLiveAgentInput",
 				"required": true
 			},
 			{
@@ -260,7 +260,7 @@
 				"inputs": [
 					{
 						"name": "PersonalMockStore.createAgent.input",
-						"type": "{ name: string; scope: PersonalAgentScope }",
+						"type": "CreateLiveAgentInput",
 						"required": true
 					}
 				],
@@ -463,6 +463,11 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "hub.module.projects-sessions-hub-personal-store",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "hub.module.projects-sessions-personal-mock-fixtures",
 			"via": "import",

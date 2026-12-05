@@ -81,11 +81,11 @@ export async function checkPhoneAgentsTabChat(page: Page, info: TestInfo) {
 		.getByRole('button', { name: /^Open chat with / })
 		.first()
 		.click();
-	const chat = page.getByRole('complementary', { name: / chat$/ });
+	const chat = page.getByRole('dialog', { name: 'Chief of Staff' });
 	await expect(chat).toBeVisible();
 	await captureBoardState(page, info, 'agents-tab-chat');
 	await expectClearOfPhoneStatusBar(chat.getByRole('heading', { level: 2 }));
-	await expectClearOfPhoneStatusBar(chat.getByRole('button', { name: /^Close / }));
+	await expectClearOfPhoneStatusBar(chat.getByRole('button', { name: /^Close/ }));
 }
 
 export async function checkPhoneTaskDetail(page: Page, info: TestInfo) {

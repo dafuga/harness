@@ -1,6 +1,10 @@
 // @harness-uid u_qw7hofbasq
 import type { Snippet } from 'svelte';
-import type { HomeChatReceipt } from '../../../lib/projects-sessions/hub-home/hubHome.types';
+import type {
+	HomeChatReceipt,
+	HomePersonalSource
+} from '../../../lib/projects-sessions/hub-home/hubHome.types';
+export type { HomePersonalSource };
 import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
 import type { HubPageId } from './hubPagesShell.types';
 import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
@@ -100,11 +104,11 @@ export interface PersonalWorkspaceSnapshot {
 
 export interface PersonalWorkspaceActions {
 	setScope: (scope: HubScope) => Promise<void>;
-	createAgent: (input: CreatePersonalAgentInput) => Promise<void>;
-	addTool: (agentId: string, input: AddAgentToolInput) => Promise<void>;
-	addChannel: (agentId: string, input: AddAgentChannelInput) => Promise<void>;
-	removeChannel: (agentId: string, channelId: string) => Promise<void>;
-	sendChat: (agentId: string, text: string) => Promise<void>;
+	createAgent?: (input: CreatePersonalAgentInput) => Promise<void>;
+	addTool?: (agentId: string, input: AddAgentToolInput) => Promise<void>;
+	addChannel?: (agentId: string, input: AddAgentChannelInput) => Promise<void>;
+	removeChannel?: (agentId: string, channelId: string) => Promise<void>;
+	sendChat?: (agentId: string, text: string) => Promise<void>;
 	editDraft: (id: string, revision: number, body: string) => Promise<void>;
 	sendDraft: (id: string, revision: number) => Promise<void>;
 	discardDraft: (id: string, revision: number) => Promise<void>;

@@ -58,7 +58,7 @@ export class LocalOperationsService {
 			input: Fields = { ...request.input };
 		delete input.epoch;
 		if (method === 'projectOverview') return overview(input, this.options.hubOverview);
-		if (method === 'outgoingDrafts' || method === 'homeAskDesign')
+		if (method === 'outgoingDrafts' || method === 'homePersonal' || method === 'homeAskDesign')
 			return this.accountRead(method, input);
 		if (homeMethods.some((name) => name === method)) return this.home(method, input);
 		if (method === 'trackerInboxRead') return this.tracker.read(input);
@@ -66,11 +66,19 @@ export class LocalOperationsService {
 		if (Object.hasOwn(controls, method)) return this.control(controls[method], input);
 		return this.bridge(method, input);
 	}
-	private async accountRead(method: 'outgoingDrafts' | 'homeAskDesign', input: Fields) {
+	private async accountRead(
+		method: 'outgoingDrafts' | 'homePersonal' | 'homeAskDesign',
+		input: Fields
+	) {
 		if (method === 'outgoingDrafts') {
 			if (!this.options.outgoingDrafts)
 				throw new DesktopOperationUnavailableError('Outgoing drafts are unavailable.');
 			return this.options.outgoingDrafts(input);
+		}
+		if (method === 'homePersonal') {
+			if (!this.options.homePersonal)
+				throw new DesktopOperationUnavailableError('Personal workspace sync is unavailable.');
+			return this.options.homePersonal(input);
 		}
 		if (typeof input.id !== 'string' || Object.keys(input).length !== 1) return null;
 		return (await this.options.homeAskDesign?.({ id: input.id })) ?? null;

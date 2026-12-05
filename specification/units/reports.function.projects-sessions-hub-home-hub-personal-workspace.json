@@ -21,6 +21,7 @@
 			"buildDashboardTiles",
 			"mergedCalendarEntries",
 			"buildReplyPairs",
+			"HomePersonalSource",
 			"PersonalWorkspaceAgent",
 			"PersonalWorkspaceDraftHistory",
 			"PersonalWorkspaceDraft",
@@ -256,7 +257,7 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-personal-agents-projection",
-			"via": "reexport",
+			"via": "import",
 			"origin": "derived"
 		},
 		{

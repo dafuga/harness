@@ -101,7 +101,7 @@ export class CapacitorEnvironmentAdapter {
 		const bridge = new CapacitorProjectsService({ cloud, mac }).connect();
 		return {
 			...local,
-			trackerHome: { ...local.trackerHome, outgoing: account.outgoing },
+			trackerHome: { ...local.trackerHome, outgoing: account.outgoing, personal: account.personal },
 			bridge,
 			account: true
 		};

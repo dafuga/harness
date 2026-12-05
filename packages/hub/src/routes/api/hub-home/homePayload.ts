@@ -30,6 +30,7 @@ const time = z.string().datetime();
 const short = text(200);
 const title = text(500);
 const unsigned = z.number().int().min(0).max(100000);
+const area = z.enum(['work', 'personal']).optional();
 
 const task = z.object({ itemId: id, title, machine: short.nullable() });
 const message = z.object({
@@ -59,6 +60,7 @@ const options = z
 const agent = z.object({
 	id,
 	name: short,
+	area,
 	state: z.enum(['needs-you', 'working', 'idle', 'offline']),
 	// Older Mac apps omit these; zero sessions and no tasks is what they meant.
 	sessions: unsigned.default(0),
@@ -88,6 +90,7 @@ const openAsk = z.object({
 	itemId: id,
 	agentId: id,
 	agentName: short,
+	area,
 	title,
 	question: text(2000),
 	options: z

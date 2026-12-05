@@ -9,6 +9,7 @@ export interface PersonalAgent {
 	name: string;
 	kind: 'person' | 'agent';
 	scope: PersonalAgentScope;
+	instructions?: string;
 	follows: string[];
 	tools: string[];
 	channels: string[];

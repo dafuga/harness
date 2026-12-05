@@ -9,7 +9,17 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/desktop/src/utils/projects-sessions/nativePersonalActions.ts"],
-		"symbols": ["readVaultPendingCount", "openNativeVault", "nativePersonalActions"]
+		"symbols": [
+			"readStoredScope",
+			"writeStoredScope",
+			"HomeOutgoingSource",
+			"HomePersonalSource",
+			"PersonalWorkspaceActions",
+			"PersonalWorkspaceSnapshot",
+			"readVaultPendingCount",
+			"openNativeVault",
+			"nativePersonalActions"
+		]
 	},
 	"contract": {
 		"origin": "declared",

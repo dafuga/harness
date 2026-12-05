@@ -19,17 +19,11 @@ async function shot(page: Page, name: string, fullPage = true) {
 }
 
 function applyDraftAction(store: PersonalMockStore, body: Record<string, unknown>) {
-	switch (body.action) {
-		case 'draft-edit':
-			store.editDraft(String(body.id), Number(body.revision), String(body.body));
-			break;
-		case 'draft-send':
-			store.sendDraft(String(body.id), Number(body.revision));
-			break;
-		case 'draft-discard':
-			store.discardDraft(String(body.id), Number(body.revision));
-			break;
-	}
+	const id = String(body.id);
+	const rev = Number(body.revision);
+	if (body.action === 'draft-edit') store.editDraft(id, rev, String(body.body));
+	else if (body.action === 'draft-send') store.sendDraft(id, rev);
+	else if (body.action === 'draft-discard') store.discardDraft(id, rev);
 }
 
 async function mountPersonalMock(page: Page) {
@@ -40,28 +34,17 @@ async function mountPersonalMock(page: Page) {
 			return route.fulfill({ json: store.snapshot() });
 		}
 		const body = req.postDataJSON() as Record<string, unknown>;
-		switch (body.action) {
-			case 'set-scope':
-				store.setScope(body.scope as 'work' | 'personal' | 'both');
-				break;
-			case 'create-agent':
-				store.createAgent(String(body.name), body.scope as 'work' | 'personal');
-				break;
-			case 'add-tool':
-				store.addTool(String(body.agentId), String(body.tool));
-				break;
-			case 'add-channel':
-				store.addChannel(String(body.agentId), String(body.channel));
-				break;
-			case 'remove-channel':
-				store.removeChannel(String(body.agentId), String(body.channel));
-				break;
-			case 'chat-message':
-				store.sendAgentChatMessage(String(body.agentId), String(body.text));
-				break;
-			default:
-				applyDraftAction(store, body);
-		}
+		if (body.action === 'set-scope') store.setScope(body.scope as 'work' | 'personal' | 'both');
+		else if (body.action === 'create-agent')
+			store.createAgent({ name: String(body.name), scope: body.scope as 'work' | 'personal' });
+		else if (body.action === 'add-tool') store.addTool(String(body.agentId), String(body.tool));
+		else if (body.action === 'add-channel')
+			store.addChannel(String(body.agentId), String(body.channel));
+		else if (body.action === 'remove-channel')
+			store.removeChannel(String(body.agentId), String(body.channel));
+		else if (body.action === 'chat-message')
+			store.sendAgentChatMessage(String(body.agentId), String(body.text));
+		else applyDraftAction(store, body);
 		return route.fulfill({ json: store.snapshot() });
 	});
 	return store;
@@ -157,4 +140,67 @@ for (const size of ['desktop', 'phone'] as const) {
 			await shot(page, `agent-detail-${size}-${scheme}`);
 		});
 	}
+}
+
+for (const size of ['desktop', 'phone'] as const) {
+	test(`live (mock off) persists scope & agents, routes Chief of Staff to real chat (${size})`, async ({
+		page
+	}) => {
+		const liveState: { scope: string; agents: Array<Record<string, unknown>> } = {
+			scope: 'both',
+			agents: []
+		};
+		await page.setViewportSize(SIZES[size]);
+		await chooseTheme(page, 'light');
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await hubHomeFixture(page, 'default');
+		await page.route('**/api/hub-personal', async (route) => {
+			if (route.request().method() === 'POST') {
+				const body = route.request().postDataJSON() as Record<string, unknown>;
+				if (body.action === 'set-scope') liveState.scope = String(body.scope);
+				if (body.action === 'create-agent') {
+					liveState.agents.push({
+						id: `agent-${liveState.agents.length + 1}`,
+						name: String(body.name),
+						kind: 'person',
+						scope: body.scope,
+						instructions: body.instructions,
+						follows: body.follows ?? [],
+						tools: body.tools ?? [],
+						channels: []
+					});
+				}
+			}
+			return route.fulfill({
+				json: {
+					mock: false,
+					scope: liveState.scope,
+					agents: liveState.agents,
+					drafts: [],
+					replyTasks: [],
+					reminders: [],
+					calendarItems: [],
+					chess: null
+				}
+			});
+		});
+		await page.goto('/');
+		await expect(page.getByText('MOCK', { exact: true })).toHaveCount(0);
+		const scopeGroup = page.getByRole('group', { name: 'Show work, personal or both' });
+		await scopeGroup.getByRole('button', { name: 'Personal' }).click();
+		expect(liveState.scope).toBe('personal');
+		await scopeGroup.getByRole('button', { name: 'Both' }).click();
+		const nav = size === 'phone' ? page.locator('.hs-tabbar') : page.locator('.hs-sidebar');
+		await nav.getByRole('button', { name: /^Agents/ }).click();
+		await page.getByRole('button', { name: 'Add agent' }).click();
+		const dialog = page.getByRole('dialog', { name: 'New agent' });
+		await dialog.getByLabel('Name').fill('Dad');
+		await dialog.getByRole('button', { name: 'Create agent' }).click();
+		await expect(page.getByRole('button', { name: 'Open chat with Dad' })).toBeVisible();
+		await assertNoOverflow(page);
+		await shot(page, `live-agents-${size}-light`);
+		await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
+		await expect(page.getByRole('dialog', { name: 'Chief of Staff' })).toBeVisible();
+		await shot(page, `live-chief-chat-${size}-light`, false);
+	});
 }

@@ -42,6 +42,13 @@
 				"description": "Home snapshot, controller state and clock used to present the current board."
 			},
 			{
+				"name": "HubHomeBoard.scope",
+				"type": "HubScope",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Active Work/Personal/Both filter applied to board columns, counts, and area tags."
+			},
+			{
 				"name": "HubHomeBoard.open",
 				"type": "OpenHomeSection",
 				"required": true,
@@ -185,6 +192,11 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
 			"via": "import",
 			"origin": "derived"
 		}

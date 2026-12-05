@@ -11,10 +11,10 @@
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 	import {
-		nativePersonalActions,
 		openNativeVault,
 		readVaultPendingCount
 	} from '../../utils/projects-sessions/nativePersonalActions';
+	import { nativePersonalClient } from '../../utils/projects-sessions/nativePersonalClient.svelte';
 	import {
 		homeCosChat,
 		provideHomeCosChat
@@ -66,7 +66,8 @@
 			() => workspace.bridge?.homeOutgoing
 		);
 	if (!shared) setContext(hubSpecDocumentKey, source.loadDocument);
-	const personalActions = nativePersonalActions(
+	const nativePersonal = nativePersonalClient(
+		() => workspace.bridge?.homePersonal,
 		() => workspace.bridge?.homeOutgoing,
 		() => void source.sync()
 	);
@@ -89,7 +90,6 @@
 		workspace.remote.phone?.openVault &&
 		void readVaultPendingCount().then((n) => (vaultPending = n));
 	const openVault = async () => {
-		vaultIssue = '';
 		vaultIssue = await openNativeVault(workspace.remote.phone?.openVault);
 		refreshVault();
 	};
@@ -107,9 +107,10 @@
 	onMount(() => {
 		const leave = source.showSchemePage();
 		const stop = shared ? (void source.sync(), undefined) : source.start();
-		refreshVault();
-		window.addEventListener('focus', refreshVault);
-		return () => (window.removeEventListener('focus', refreshVault), leave(), stop?.());
+		const onFocus = () => (refreshVault(), void nativePersonal.load());
+		onFocus();
+		window.addEventListener('focus', onFocus);
+		return () => (window.removeEventListener('focus', onFocus), leave(), stop?.());
 	});
 </script>
 
@@ -135,7 +136,8 @@
 			{:else}
 				<HubPersonalWorkspace
 					{view}
-					actions={personalActions}
+					personal={nativePersonal.snapshot}
+					actions={nativePersonal.actions}
 					{open}
 					send={source.send}
 					receipt={source.receipt}
