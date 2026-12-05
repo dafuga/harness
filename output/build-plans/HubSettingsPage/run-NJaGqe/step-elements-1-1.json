@@ -1,0 +1,38 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Select field\",\"description\":\"Dropdown control sized 216x40 with a 16x16 icon in its wrapper. The approved design shows no visible text inside the select.\",\"priorIds\":[\"e15\"],\"failed\":[\"clipped: The crop shows the left edge and the '3 designs' text, but the right end of the select and its 16x16 chevron icon are cut off at the crop edge.\"]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||224x640\ne3|e1|div||||1224x640\ne4|e3|header||||1224x96\ne5|e4|a|||Back to project|112x16\nt5|e5|text|||Back to project|96x16\ne6|e5|svg||||16x16\ne8|e4|h1|||Settings|1144x24\ne9|e3|main||||1224x208\ne10|e9|section||||720x160\ne11|e10|h2|||Agents|680x24\ne12|e10|div||||680x56\ne13|e12|label|||Design options|104x24\ne14|e12|div||||240x40\ne15|e14|select||||216x40\ne17|e14|svg||||16x16\ne19|e10|p|||How many designs a Plan of a page, shell or component asks for. Kept on this device.|680x24",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-1",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.00047430000000000004,
+    "minutes": 2.4921434277833323,
+    "usage": {
+      "input_tokens": 2223,
+      "output_tokens": 504,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Select field",
+        "ids": [
+          "e14"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}

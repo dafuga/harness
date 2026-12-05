@@ -1,0 +1,1168 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubExplorerPage",
+    "designRevision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+    "approvalItem": "f2h7vez1g3",
+    "imageFolder": "output/build-plans/HubExplorerPage/run-Lpm1PB",
+    "pictures": [
+      {
+        "name": "HubExplorerPage",
+        "file": "artboard-0.png",
+        "sha256": "f80089315674c639362c8824bcb20e5a8d98761ca6ee6341661704b5cc3e2a30",
+        "width": 1440,
+        "height": 760,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "dd08cb345981369961a973999392b4b214a179331b3494ce2991a8aa181fd485",
+        "width": 1440,
+        "height": 760,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Top bar",
+        "file": "main-0.png",
+        "sha256": "f7d080ed5308c0f452da8b6e946e4fad40e7e5be61b08bb9dfaa9bd775ad5a84",
+        "width": 1220,
+        "height": 77,
+        "x": 220,
+        "y": 0
+      },
+      {
+        "name": "Recent activity",
+        "file": "main-1.png",
+        "sha256": "1d68d452d67bcd77bfc956d9f5d6821b42033208d8dc9016093a99ae412b35b1",
+        "width": 1172,
+        "height": 83,
+        "x": 244,
+        "y": 93
+      },
+      {
+        "name": "Pages list",
+        "file": "main-2.png",
+        "sha256": "243c66d2d25b413102a34fc0ad71e0f75a6dc4a6cec47f3c78d0628421d68b2c",
+        "width": 1172,
+        "height": 512,
+        "x": 244,
+        "y": 183
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "a5093adb069d625559bd550eb8de76d2f38abc854a3c2e650a2e71ba3092f3b6",
+        "width": 1130,
+        "height": 51,
+        "x": 265,
+        "y": 200
+      },
+      {
+        "name": "Search input",
+        "file": "shared-1.png",
+        "sha256": "391574482058d18ca7e4f7e8bcd2e3d75f0edc4c63ae403f058c8b9ea5e7b4c1",
+        "width": 269,
+        "height": 44,
+        "x": 988,
+        "y": 14
+      },
+      {
+        "name": "Filter icon button",
+        "file": "shared-2.png",
+        "sha256": "ba20f94434d3cdb05fc51366eac6703bbb38469cd6d647b6d3cbed6dccc24bca",
+        "width": 45,
+        "height": 44,
+        "x": 1258,
+        "y": 14
+      },
+      {
+        "name": "Refresh button",
+        "file": "shared-3.png",
+        "sha256": "bb9a96d8b2fcb4f6569f50827eee4cf659463015a1d5f338b8492c6f1cdaf237",
+        "width": 112,
+        "height": 44,
+        "x": 1304,
+        "y": 14
+      },
+      {
+        "name": "Entry list",
+        "file": "shared-4.png",
+        "sha256": "72d5557d204e046369ff1ac06b5ca6b27c2de83e65e44f7a3ac557f298a0a6ec",
+        "width": 1162,
+        "height": 431,
+        "x": 249,
+        "y": 259
+      },
+      {
+        "name": "Entry row",
+        "file": "shared-5.png",
+        "sha256": "511ecfab3a74189e525a32b982f6a6802ed39f8f50336f26e031da7a2d6eac6c",
+        "width": 1162,
+        "height": 70,
+        "x": 249,
+        "y": 259
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0025510000000000003,
+          "minutes": 0.29402106250000004,
+          "usage": {
+            "input_tokens": 7650,
+            "output_tokens": 3572,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0015456,
+          "minutes": 0.17951506318333335,
+          "usage": {
+            "input_tokens": 4496,
+            "output_tokens": 2192,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0038472000000000003,
+          "minutes": 0.5166731555666667,
+          "usage": {
+            "input_tokens": 4872,
+            "output_tokens": 6720,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0026071,
+          "minutes": 0.3364033514000001,
+          "usage": {
+            "input_tokens": 4366,
+            "output_tokens": 4341,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008451000000000001,
+          "minutes": 0.09826761528333323,
+          "usage": {
+            "input_tokens": 3801,
+            "output_tokens": 930,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010481,
+          "minutes": 0.1074943694499998,
+          "usage": {
+            "input_tokens": 4881,
+            "output_tokens": 1120,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-1",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008451999999999999,
+          "minutes": 0.10896700901666652,
+          "usage": {
+            "input_tokens": 3497,
+            "output_tokens": 991,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-1-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007999999999999999,
+          "minutes": 0.12312136943333317,
+          "usage": {
+            "input_tokens": 2310,
+            "output_tokens": 1138,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-2",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.007798,
+          "minutes": 0.034195672916666565,
+          "usage": {
+            "input_tokens": 3549,
+            "output_tokens": 70,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-2-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.0057,
+          "minutes": 0.04121516735000017,
+          "usage": {
+            "input_tokens": 2325,
+            "output_tokens": 105,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-3",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.020048,
+          "minutes": 0.07252484514999984,
+          "usage": {
+            "input_tokens": 3567,
+            "output_tokens": 289,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-3-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-opus-5-5",
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "costUsd": 0.012644,
+          "minutes": 0.05654666804999991,
+          "usage": {
+            "input_tokens": 2321,
+            "output_tokens": 168,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-4",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0007063,
+          "minutes": 0.08000379443333344,
+          "usage": {
+            "input_tokens": 3588,
+            "output_tokens": 695,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-4-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0003158,
+          "minutes": 0.04135091181666648,
+          "usage": {
+            "input_tokens": 2323,
+            "output_tokens": 167,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008978,
+          "minutes": 0.11562219026666669,
+          "usage": {
+            "input_tokens": 3613,
+            "output_tokens": 1073,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-5-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0003173,
+          "minutes": 0.048429925699999876,
+          "usage": {
+            "input_tokens": 2323,
+            "output_tokens": 170,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-6",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.012084000000000001,
+          "minutes": 0.09469010486666667,
+          "usage": {
+            "input_tokens": 3637,
+            "output_tokens": 481,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-6-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-sonnet-5-5",
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "costUsd": 0.008124,
+          "minutes": 0.06981627223333343,
+          "usage": {
+            "input_tokens": 2312,
+            "output_tokens": 350,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 2.418858548616666,
+      "costUsd": 0.0827245,
+      "artboard": "designs/hub-explorer-page/Desktop.html",
+      "artboardBlob": "5504399a3a829585b5efbdbf4e5f86fd0a5ee774"
+    },
+    "main": [
+      {
+        "name": "HubExplorerPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Top bar",
+        "description": "Header row across the top of the content area (1224x72). Contains the 'Harness explorer' page title (h1), a 'Search pages' text input, a 'Filter pages' icon button, and a Refresh button with an icon and the 'Refresh' label.",
+        "usedBy": [
+          "HubExplorerPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Recent activity",
+        "description": "Full-width section (1168x72) with a single row showing the latest repository commit. Includes a 40x40 icon tile, the commit message 'f7dc7c2 chore: record resumable live build inventories', the author line 'by Harness Pilot', and the timestamp '3 Dec 23:12' on the right.",
+        "usedBy": [
+          "HubExplorerPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Pages list",
+        "description": "Panel (1168x504) headed by the 'Pages' title and the '7 pages' count. Below the header is a stack of seven repeated page rows (each 1160x64). Each row has a 32x32 icon tile, the page title (Home, Tracker overview, Needs you, Plans, Vault requests, Settings, Explorer), its route path (for example /home or /vault/requests), and a last-updated timestamp on the right.",
+        "usedBy": [
+          "HubExplorerPage"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Heading text that titles a block. The Pages list version shows an h2 reading \"Pages\" with a smaller caption line beneath it reading \"7 pages\". The Top bar version shows an h1 reading \"Harness explorer\" with no caption.",
+        "usedBy": [
+          "Top bar",
+          "Pages list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Search input",
+        "description": "Text input field showing the placeholder \"Search pages\" with a search icon at its leading side. The icon is decorative and is not part of the component.",
+        "usedBy": [
+          "Top bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Filter icon button",
+        "description": "Icon-only button, 40x40, with an accessible label of \"Filter pages\". It shows a single 16x16 icon and no visible text.",
+        "usedBy": [
+          "Top bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Refresh button",
+        "description": "Labeled button, 104x40, showing a 16x16 icon followed by the visible text \"Refresh\".",
+        "usedBy": [
+          "Top bar"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      },
+      {
+        "name": "Entry list",
+        "description": "Container that holds the repeated entry rows of a page list. In the Pages list it holds 7 entries.",
+        "usedBy": [
+          "Pages list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-4.png"
+      },
+      {
+        "name": "Entry row",
+        "description": "Repeated row, about 64px tall, with a square icon tile containing a 16x16 icon, a primary text line, a secondary text line, and a timestamp text on the right. In the Pages list the lines read the page title and its path, for example \"Home\" and \"/home\", with a timestamp such as \"3 Dec 22:40\". In Recent activity the lines read a commit message and \"by Harness Pilot\", with a timestamp such as \"3 Dec 23:12\".",
+        "usedBy": [
+          "Recent activity",
+          "Pages list"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-5.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Explorer pages API client",
+        "description": "Fetches the signed-in account's page catalog (page titles, routes, icon keys, last-updated times) and the latest repository commit summary, and re-fetches both when the explorer refreshes.",
+        "usedBy": [
+          "Pages list section",
+          "Recent activity section",
+          "Refresh action"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Explorer state store",
+        "description": "Holds the loaded pages, latest commit, loading and error state, current search text, and filter selection for the Harness explorer page.",
+        "usedBy": [
+          "Header search and filter controls",
+          "Pages list section",
+          "Recent activity section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Page search and filter helper",
+        "description": "Pure helper that matches pages against the search text and filter selection and orders them by most recent update.",
+        "usedBy": [
+          "Pages list section"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Timestamp and commit formatting helper",
+        "description": "Pure helper that formats update times for rows, shortens commit hashes, and trims commit messages for display in the page rows and the recent activity row.",
+        "usedBy": [
+          "Pages list rows",
+          "Recent activity row"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Refresh action",
+        "description": "Re-requests the page catalog and latest commit through the API client, sets the loading state, and keeps the previous data visible if the request fails.",
+        "usedBy": [
+          "Refresh button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubExplorerPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 760
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 760
+        },
+        "artboard": "designs/hub-explorer-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 760
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubExplorerPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The full page is visible: sidebar, top bar, recent activity row, and the Pages panel with all seven rows, with nothing cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f80089315674c639362c8824bcb20e5a8d98761ca6ee6341661704b5cc3e2a30",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "dd08cb345981369961a973999392b4b214a179331b3494ce2991a8aa181fd485"
+      },
+      {
+        "name": "Top bar",
+        "image": "main-0.png",
+        "elementIds": [
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole header row: the 'Harness explorer' title, search input, filter icon button, and Refresh button, with no other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "f7d080ed5308c0f452da8b6e946e4fad40e7e5be61b08bb9dfaa9bd775ad5a84",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Recent activity",
+        "image": "main-1.png",
+        "elementIds": [
+          "e69"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The single activity row is complete, with the icon tile, commit message, 'by Harness Pilot' author line, and '3 Dec 23:12' timestamp, and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "1d68d452d67bcd77bfc956d9f5d6821b42033208d8dc9016093a99ae412b35b1",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Pages list",
+        "image": "main-2.png",
+        "elementIds": [
+          "e79"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The panel shows the 'Pages' header, the '7 pages' count, and all seven page rows with icons, titles, route paths, and timestamps, with the panel border intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "243c66d2d25b413102a34fc0ad71e0f75a6dc4a6cec47f3c78d0628421d68b2c",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e81",
+          "e82"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the h2 'Pages' with the smaller '7 pages' caption beneath it, which the description names as part of the Pages list heading, and nothing else.",
+        "model": "claude-haiku-5-5",
+        "sha256": "a5093adb069d625559bd550eb8de76d2f38abc854a3c2e650a2e71ba3092f3b6",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Search input",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e53"
+        ],
+        "separate": false,
+        "verdict": "fixed",
+        "problem": "none",
+        "reason": "The crop shows the whole rounded input field with its border. The decorative icon sits inside the field's bounds, so it is not a separate extra part. No neighbouring content is shown.",
+        "model": "claude-sonnet-5-5",
+        "sha256": "391574482058d18ca7e4f7e8bcd2e3d75f0edc4c63ae403f058c8b9ea5e7b4c1",
+        "priorFailures": [
+          "empty: Crop blank, near-uniform or too small to identify.",
+          "extra: The crop shows the input box with a search icon at its leading side. The description says that icon is decorative and not part of the component, so it is extra. The placeholder text \"Search pages\" is not visible, though it is part of the input.",
+          "empty: Crop blank, near-uniform or too small to identify.",
+          "empty: Crop blank, near-uniform or too small to identify.",
+          "empty: Crop blank, near-uniform or too small to identify.",
+          "empty: Crop blank, near-uniform or too small to identify."
+        ],
+        "retries": [
+          {
+            "attempt": 1,
+            "reason": "Crop blank, near-uniform or too small to identify.",
+            "model": "claude-opus-5-5"
+          }
+        ]
+      },
+      {
+        "name": "Filter icon button",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e58"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole rounded button with its border and the single funnel icon, with no other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "ba20f94434d3cdb05fc51366eac6703bbb38469cd6d647b6d3cbed6dccc24bca",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Refresh button",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e61"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole labeled button: the refresh icon followed by the visible text \"Refresh\", with its border intact.",
+        "model": "claude-haiku-5-5",
+        "sha256": "bb9a96d8b2fcb4f6569f50827eee4cf659463015a1d5f338b8492c6f1cdaf237",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Entry list",
+        "image": "shared-4.png",
+        "elementIds": [
+          "e83",
+          "e91",
+          "e99",
+          "e107",
+          "e115",
+          "e123",
+          "e131"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows all seven entries (Home through Explorer) with their rows and dividers, and no heading or other neighbouring part.",
+        "model": "claude-haiku-5-5",
+        "sha256": "72d5557d204e046369ff1ac06b5ca6b27c2de83e65e44f7a3ac557f298a0a6ec",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Entry row",
+        "image": "shared-5.png",
+        "elementIds": [
+          "e83"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows one complete row with the icon tile, \"Home\", \"/home\", and the timestamp \"3 Dec 22:40\", and nothing from neighbouring rows.",
+        "model": "claude-haiku-5-5",
+        "sha256": "511ecfab3a74189e525a32b982f6a6802ed39f8f50336f26e031da7a2d6eac6c",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 11,
+    "layout": 1,
+    "main": 4,
+    "shared": 6,
+    "behaviors": 5,
+    "chargedAttempts": 18
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubExplorerPage.json",
+    "artboards": [
+      {
+        "name": "Harness explorer: desktop",
+        "path": "designs/hub-explorer-page/Desktop.html",
+        "blob": "5504399a3a829585b5efbdbf4e5f86fd0a5ee774"
+      },
+      {
+        "name": "Harness explorer: phone",
+        "path": "designs/hub-explorer-page/Phone.html",
+        "blob": "1c9cb90c014f6a774d791d40f556fb1b84a527c0"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Explorer pages API client",
+          "description": "Fetches the signed-in account's page catalog (page titles, routes, icon keys, last-updated times) and the latest repository commit summary, and re-fetches both when the explorer refreshes.",
+          "usedBy": [
+            "Pages list section",
+            "Recent activity section",
+            "Refresh action"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Explorer state store",
+          "description": "Holds the loaded pages, latest commit, loading and error state, current search text, and filter selection for the Harness explorer page.",
+          "usedBy": [
+            "Header search and filter controls",
+            "Pages list section",
+            "Recent activity section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Page search and filter helper",
+          "description": "Pure helper that matches pages against the search text and filter selection and orders them by most recent update.",
+          "usedBy": [
+            "Pages list section"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Timestamp and commit formatting helper",
+          "description": "Pure helper that formats update times for rows, shortens commit hashes, and trims commit messages for display in the page rows and the recent activity row.",
+          "usedBy": [
+            "Pages list rows",
+            "Recent activity row"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Refresh action",
+          "description": "Re-requests the page catalog and latest commit through the API client, sets the loading state, and keeps the previous data visible if the request fails.",
+          "usedBy": [
+            "Refresh button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Top bar",
+          "description": "Header row across the top of the content area (1224x72). Contains the 'Harness explorer' page title (h1), a 'Search pages' text input, a 'Filter pages' icon button, and a Refresh button with an icon and the 'Refresh' label."
+        },
+        {
+          "name": "Recent activity",
+          "description": "Full-width section (1168x72) with a single row showing the latest repository commit. Includes a 40x40 icon tile, the commit message 'f7dc7c2 chore: record resumable live build inventories', the author line 'by Harness Pilot', and the timestamp '3 Dec 23:12' on the right."
+        },
+        {
+          "name": "Pages list",
+          "description": "Panel (1168x504) headed by the 'Pages' title and the '7 pages' count. Below the header is a stack of seven repeated page rows (each 1160x64). Each row has a 32x32 icon tile, the page title (Home, Tracker overview, Needs you, Plans, Vault requests, Settings, Explorer), its route path (for example /home or /vault/requests), and a last-updated timestamp on the right."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Heading text that titles a block. The Pages list version shows an h2 reading \"Pages\" with a smaller caption line beneath it reading \"7 pages\". The Top bar version shows an h1 reading \"Harness explorer\" with no caption.",
+          "usedBy": [
+            "Top bar",
+            "Pages list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Search input",
+          "description": "Text input field showing the placeholder \"Search pages\" with a search icon at its leading side. The icon is decorative and is not part of the component.",
+          "usedBy": [
+            "Top bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Filter icon button",
+          "description": "Icon-only button, 40x40, with an accessible label of \"Filter pages\". It shows a single 16x16 icon and no visible text.",
+          "usedBy": [
+            "Top bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Refresh button",
+          "description": "Labeled button, 104x40, showing a 16x16 icon followed by the visible text \"Refresh\".",
+          "usedBy": [
+            "Top bar"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Entry list",
+          "description": "Container that holds the repeated entry rows of a page list. In the Pages list it holds 7 entries.",
+          "usedBy": [
+            "Pages list"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Entry row",
+          "description": "Repeated row, about 64px tall, with a square icon tile containing a 16x16 icon, a primary text line, a secondary text line, and a timestamp text on the right. In the Pages list the lines read the page title and its path, for example \"Home\" and \"/home\", with a timestamp such as \"3 Dec 22:40\". In Recent activity the lines read a commit message and \"by Harness Pilot\", with a timestamp such as \"3 Dec 23:12\".",
+          "usedBy": [
+            "Recent activity",
+            "Pages list"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubExplorerPage",
+      "file": "artboard-0.png",
+      "sha256": "f80089315674c639362c8824bcb20e5a8d98761ca6ee6341661704b5cc3e2a30",
+      "width": 1440,
+      "height": 760,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "dd08cb345981369961a973999392b4b214a179331b3494ce2991a8aa181fd485",
+      "width": 1440,
+      "height": 760,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Top bar",
+      "file": "main-0.png",
+      "sha256": "f7d080ed5308c0f452da8b6e946e4fad40e7e5be61b08bb9dfaa9bd775ad5a84",
+      "width": 1220,
+      "height": 77,
+      "x": 220,
+      "y": 0
+    },
+    {
+      "name": "Recent activity",
+      "file": "main-1.png",
+      "sha256": "1d68d452d67bcd77bfc956d9f5d6821b42033208d8dc9016093a99ae412b35b1",
+      "width": 1172,
+      "height": 83,
+      "x": 244,
+      "y": 93
+    },
+    {
+      "name": "Pages list",
+      "file": "main-2.png",
+      "sha256": "243c66d2d25b413102a34fc0ad71e0f75a6dc4a6cec47f3c78d0628421d68b2c",
+      "width": 1172,
+      "height": 512,
+      "x": 244,
+      "y": 183
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "a5093adb069d625559bd550eb8de76d2f38abc854a3c2e650a2e71ba3092f3b6",
+      "width": 1130,
+      "height": 51,
+      "x": 265,
+      "y": 200
+    },
+    {
+      "name": "Search input",
+      "file": "shared-1.png",
+      "sha256": "391574482058d18ca7e4f7e8bcd2e3d75f0edc4c63ae403f058c8b9ea5e7b4c1",
+      "width": 269,
+      "height": 44,
+      "x": 988,
+      "y": 14
+    },
+    {
+      "name": "Filter icon button",
+      "file": "shared-2.png",
+      "sha256": "ba20f94434d3cdb05fc51366eac6703bbb38469cd6d647b6d3cbed6dccc24bca",
+      "width": 45,
+      "height": 44,
+      "x": 1258,
+      "y": 14
+    },
+    {
+      "name": "Refresh button",
+      "file": "shared-3.png",
+      "sha256": "bb9a96d8b2fcb4f6569f50827eee4cf659463015a1d5f338b8492c6f1cdaf237",
+      "width": 112,
+      "height": 44,
+      "x": 1304,
+      "y": 14
+    },
+    {
+      "name": "Entry list",
+      "file": "shared-4.png",
+      "sha256": "72d5557d204e046369ff1ac06b5ca6b27c2de83e65e44f7a3ac557f298a0a6ec",
+      "width": 1162,
+      "height": 431,
+      "x": 249,
+      "y": 259
+    },
+    {
+      "name": "Entry row",
+      "file": "shared-5.png",
+      "sha256": "511ecfab3a74189e525a32b982f6a6802ed39f8f50336f26e031da7a2d6eac6c",
+      "width": 1162,
+      "height": 70,
+      "x": 249,
+      "y": 259
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+[
+  {
+    "name": "HubExplorerPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The full page is visible: sidebar, top bar, recent activity row, and the Pages panel with all seven rows, with nothing cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f80089315674c639362c8824bcb20e5a8d98761ca6ee6341661704b5cc3e2a30",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Sidebar",
+    "image": "layout-0.png",
+    "elementIds": [
+      "e2"
+    ],
+    "separate": false,
+    "backdrop": true,
+    "verdict": "OK",
+    "model": "layout-landmark",
+    "reason": "Detected sidebar layout component (Sidebar) at e2.",
+    "sha256": "dd08cb345981369961a973999392b4b214a179331b3494ce2991a8aa181fd485"
+  },
+  {
+    "name": "Top bar",
+    "image": "main-0.png",
+    "elementIds": [
+      "e50"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole header row: the 'Harness explorer' title, search input, filter icon button, and Refresh button, with no other content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "f7d080ed5308c0f452da8b6e946e4fad40e7e5be61b08bb9dfaa9bd775ad5a84",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Recent activity",
+    "image": "main-1.png",
+    "elementIds": [
+      "e69"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The single activity row is complete, with the icon tile, commit message, 'by Harness Pilot' author line, and '3 Dec 23:12' timestamp, and no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "1d68d452d67bcd77bfc956d9f5d6821b42033208d8dc9016093a99ae412b35b1",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Pages list",
+    "image": "main-2.png",
+    "elementIds": [
+      "e79"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The panel shows the 'Pages' header, the '7 pages' count, and all seven page rows with icons, titles, route paths, and timestamps, with the panel border intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "243c66d2d25b413102a34fc0ad71e0f75a6dc4a6cec47f3c78d0628421d68b2c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e81",
+      "e82"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the h2 'Pages' with the smaller '7 pages' caption beneath it, which the description names as part of the Pages list heading, and nothing else.",
+    "model": "claude-haiku-5-5",
+    "sha256": "a5093adb069d625559bd550eb8de76d2f38abc854a3c2e650a2e71ba3092f3b6",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Search input",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e53"
+    ],
+    "separate": false,
+    "verdict": "fixed",
+    "problem": "none",
+    "reason": "The crop shows the whole rounded input field with its border. The decorative icon sits inside the field's bounds, so it is not a separate extra part. No neighbouring content is shown.",
+    "model": "claude-sonnet-5-5",
+    "sha256": "391574482058d18ca7e4f7e8bcd2e3d75f0edc4c63ae403f058c8b9ea5e7b4c1",
+    "priorFailures": [
+      "empty: Crop blank, near-uniform or too small to identify.",
+      "extra: The crop shows the input box with a search icon at its leading side. The description says that icon is decorative and not part of the component, so it is extra. The placeholder text \"Search pages\" is not visible, though it is part of the input.",
+      "empty: Crop blank, near-uniform or too small to identify.",
+      "empty: Crop blank, near-uniform or too small to identify.",
+      "empty: Crop blank, near-uniform or too small to identify.",
+      "empty: Crop blank, near-uniform or too small to identify."
+    ],
+    "retries": [
+      {
+        "attempt": 1,
+        "reason": "Crop blank, near-uniform or too small to identify.",
+        "model": "claude-opus-5-5"
+      }
+    ]
+  },
+  {
+    "name": "Filter icon button",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e58"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole rounded button with its border and the single funnel icon, with no other content beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "ba20f94434d3cdb05fc51366eac6703bbb38469cd6d647b6d3cbed6dccc24bca",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Refresh button",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e61"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole labeled button: the refresh icon followed by the visible text \"Refresh\", with its border intact.",
+    "model": "claude-haiku-5-5",
+    "sha256": "bb9a96d8b2fcb4f6569f50827eee4cf659463015a1d5f338b8492c6f1cdaf237",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Entry list",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e83",
+      "e91",
+      "e99",
+      "e107",
+      "e115",
+      "e123",
+      "e131"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows all seven entries (Home through Explorer) with their rows and dividers, and no heading or other neighbouring part.",
+    "model": "claude-haiku-5-5",
+    "sha256": "72d5557d204e046369ff1ac06b5ca6b27c2de83e65e44f7a3ac557f298a0a6ec",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Entry row",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e83"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one complete row with the icon tile, \"Home\", \"/home\", and the timestamp \"3 Dec 22:40\", and nothing from neighbouring rows.",
+    "model": "claude-haiku-5-5",
+    "sha256": "511ecfab3a74189e525a32b982f6a6802ed39f8f50336f26e031da7a2d6eac6c",
+    "priorFailures": [],
+    "retries": []
+  }
+]

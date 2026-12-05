@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 4 shows its crop at 4 times its design size, each design pixel drawn as a block of 4 by 4 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Section heading\",\"description\":\"Text heading that names a region. In the primary design it appears as the 'X feed' title (72x32) in the feed header and as the 'Following' heading (1096x40) above the post list.\",\"contains\":[\"h1: X feed\"],\"holdsWhole\":[\"h1\"],\"enlarged\":4},{\"name\":\"Tab button\",\"description\":\"Text button in the feed tab group, 80 to 96 px wide and 32 px tall. Each shows one label: Following, For You, Mentions, Bookmarks, or List posts.\",\"contains\":[\"button: Following\"],\"holdsWhole\":[\"button\"],\"enlarged\":4},{\"name\":\"Post list\",\"description\":\"List container that holds the repeated post entries under the Following heading. The primary design shows three entries inside a 1096x480 region.\",\"contains\":[\"span: Maya Chen\",\"span: (@mayachen_dev)\",\"svg\",\"p: Shipped the first pass of the sync queue today. \",\"span: Owen Reyes\",\"span: (@owenreyes)\",\"p: Harness agents can now pause and wait for a huma\",\"span: Priya Nair\",\"span: (@priyanair)\",\"p: Reminder: the Fluora design review moved to Thur\"],\"holdsWhole\":[\"article\",\"article\",\"article\"]},{\"name\":\"Post list row\",\"description\":\"One repeated entry in the post list, one per post. Each shows an author link (name, handle, check icon) and the post text. Each entry is 1096x80 in the primary design.\",\"contains\":[\"span: Maya Chen\",\"span: (@mayachen_dev)\",\"svg\",\"p: Shipped the first pass of the sync queue today. \"],\"holdsWhole\":[\"article\"]},{\"name\":\"Card frame\",\"description\":\"Box that wraps the content of one post. The inventory gives its size (1096x80) and the content it contains, but not its border or fill styling.\",\"contains\":[\"span: Maya Chen\",\"span: (@mayachen_dev)\",\"svg\",\"p: Shipped the first pass of the sync queue today. \"],\"holdsWhole\":[\"article\"]}]",
+    "images": [
+      "a89afb8426d9bc0d193b06f735ea236e1a00dfb707f6871c1d4805a0cd481bb0",
+      "cd4273498fb385dedde367cd929ff4aaf838968e657155c31d9bf2b3f3dea0e5",
+      "4c1cbb35e9cdfb1240ce661d28cff0a6988b6cf825a7e05b931edd94d0ed72c8",
+      "9335bc54804723903f2a15350d6a5beb1603487c57f05cf30f7fee5669bfef39",
+      "9335bc54804723903f2a15350d6a5beb1603487c57f05cf30f7fee5669bfef39"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.001062,
+    "minutes": 0.5822094291666666,
+    "usage": {
+      "input_tokens": 3645,
+      "output_tokens": 1395,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "The crop shows the complete 'X feed' heading text with a small margin and no other content."
+      },
+      {
+        "name": "Tab button",
+        "problem": "none",
+        "reason": "The crop shows the whole Following button with its fill and its single label, nothing cut off."
+      },
+      {
+        "name": "Post list",
+        "problem": "none",
+        "reason": "The crop shows all three entries (Maya Chen, Owen Reyes, Priya Nair) with their dividers and full text, with no entry cut off."
+      },
+      {
+        "name": "Post list row",
+        "problem": "none",
+        "reason": "The crop shows one complete entry: the author link with name, handle and check icon, plus the full post text and its divider."
+      },
+      {
+        "name": "Card frame",
+        "problem": "none",
+        "reason": "The crop shows one complete post entry with its fill and bottom border, including the author link and post text."
+      }
+    ]
+  },
+  "validation": "passed"
+}

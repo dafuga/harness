@@ -1,0 +1,60 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Text heading that names a region. In the primary design it appears as the 'X feed' title (72x32) in the feed header and as the 'Following' heading (1096x40) above the post list.",
+      "usedBy": [
+        "Feed header",
+        "Feed post list section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Tab button",
+      "description": "Text button in the feed tab group, 80 to 96 px wide and 32 px tall. Each shows one label: Following, For You, Mentions, Bookmarks, or List posts.",
+      "usedBy": [
+        "Feed tab bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Post list",
+      "description": "List container that holds the repeated post entries under the Following heading. The primary design shows three entries inside a 1096x480 region.",
+      "usedBy": [
+        "Feed post list section"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Post list row",
+      "description": "One repeated entry in the post list, one per post. Each shows an author link (name, handle, check icon) and the post text. Each entry is 1096x80 in the primary design.",
+      "usedBy": [
+        "Post list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Box that wraps the content of one post. The inventory gives its size (1096x80) and the content it contains, but not its border or fill styling.",
+      "usedBy": [
+        "Post summary card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Post summary card",
+      "description": "Post card built from the card frame. It holds the author link (name, handle, check icon) and the post body text, and appears once per post.",
+      "usedBy": [
+        "Post list row"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

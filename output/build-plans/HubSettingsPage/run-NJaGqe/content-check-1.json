@@ -1,0 +1,23 @@
+{
+  "passed": false,
+  "failures": [
+    {
+      "name": "Select field",
+      "image": "shared-3.png",
+      "elementIds": [
+        "e14"
+      ],
+      "separate": false,
+      "verdict": "rejected",
+      "problem": "extra",
+      "reason": "The crop shows the select with its border and chevron, but also the visible text \"3 designs\" inside it. The description says the approved select has no visible text, so this text is extra content.",
+      "model": "claude-haiku-5-5",
+      "sha256": "d8fdb30805eae70624d3e46f75a2e60b0f302fd6ebad1b37ec54bfd892e05f05",
+      "priorFailures": [
+        "clipped: The crop shows the left edge and the '3 designs' text, but the right end of the select and its 16x16 chevron icon are cut off at the crop edge.",
+        "extra: The crop shows the select with its border and chevron, but also the visible text \"3 designs\" inside it. The description says the approved select has no visible text, so this text is extra content."
+      ],
+      "retries": []
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"Search input\",\"description\":\"Text input field showing the placeholder \\\"Search pages\\\" with a search icon at its leading side. The icon is decorative and is not part of the component.\",\"contains\":[\"input\"],\"holdsWhole\":[\"input\"],\"enlarged\":3},{\"name\":\"Filter icon button\",\"description\":\"Icon-only button, 40x40, with an accessible label of \\\"Filter pages\\\". It shows a single 16x16 icon and no visible text.\",\"contains\":[\"svg\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"Refresh button\",\"description\":\"Labeled button, 104x40, showing a 16x16 icon followed by the visible text \\\"Refresh\\\".\",\"contains\":[\"svg\",\"span: Refresh\"],\"holdsWhole\":[\"button\"],\"enlarged\":3},{\"name\":\"Entry list\",\"description\":\"Container that holds the repeated entry rows of a page list. In the Pages list it holds 7 entries.\",\"contains\":[\"svg\",\"span: Home\",\"span: /home\",\"span: 3 Dec 22:40\",\"span: Tracker overview\",\"span: /tracker\",\"span: 3 Dec 21:03\",\"span: Needs you\",\"span: /needs-you\",\"span: 2 Dec 18:15\",\"span: Plans\",\"span: /plans\",\"span: 2 Dec 09:48\",\"span: Vault requests\"],\"holdsWhole\":[\"div\",\"div\",\"div\",\"div\",\"div\",\"div\",\"div\"]},{\"name\":\"Entry row\",\"description\":\"Repeated row, about 64px tall, with a square icon tile containing a 16x16 icon, a primary text line, a secondary text line, and a timestamp text on the right. In the Pages list the lines read the page title and its path, for example \\\"Home\\\" and \\\"/home\\\", with a timestamp such as \\\"3 Dec 22:40\\\". In Recent activity the lines read a commit message and \\\"by Harness Pilot\\\", with a timestamp such as \\\"3 Dec 23:12\\\".\",\"contains\":[\"svg\",\"span: Home\",\"span: /home\",\"span: 3 Dec 22:40\"],\"holdsWhole\":[\"div\"]}]",
+    "images": [
+      "9662a7645b05c4aa9bdc059ce8c4e09c25cab4c8efde68b69dbe8ff6f545efb6",
+      "0b48eca790983de4e74cc7e3bf3fcf7899be71e0409a5673e74b516316094b8a",
+      "04987abadf4c41e17c791d8ed46fdf25292910b697383a9d245bd9679f06f4dd",
+      "30962c3331527e041dfd4830c528e408b921bd6106813810bdb9e84fd134529c",
+      "e0ed591ac1c08c8bc3bd9cc3a6c284f1ef4b943d3e4aa4f0a7de9a0b06078e95"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-5",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008451000000000001,
+    "minutes": 0.09826761528333323,
+    "usage": {
+      "input_tokens": 3801,
+      "output_tokens": 930,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Search input",
+        "problem": "empty",
+        "reason": "The crop is a uniform light blue field with no input, placeholder, or border visible."
+      },
+      {
+        "name": "Filter icon button",
+        "problem": "none",
+        "reason": "The crop shows the whole rounded button with its border and the single funnel icon, with no other content beside it."
+      },
+      {
+        "name": "Refresh button",
+        "problem": "none",
+        "reason": "The crop shows the whole labeled button: the refresh icon followed by the visible text \"Refresh\", with its border intact."
+      },
+      {
+        "name": "Entry list",
+        "problem": "none",
+        "reason": "The crop shows all seven entries (Home through Explorer) with their rows and dividers, and no heading or other neighbouring part."
+      },
+      {
+        "name": "Entry row",
+        "problem": "none",
+        "reason": "The crop shows one complete row with the icon tile, \"Home\", \"/home\", and the timestamp \"3 Dec 22:40\", and nothing from neighbouring rows."
+      }
+    ]
+  },
+  "validation": "passed"
+}

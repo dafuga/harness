@@ -1,0 +1,291 @@
+[
+  {
+    "id": "e1",
+    "parent": "-",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1440x640",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 640
+    }
+  },
+  {
+    "id": "e2",
+    "parent": "e1",
+    "tag": "aside",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "224x640",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 220,
+      "height": 640
+    }
+  },
+  {
+    "id": "e3",
+    "parent": "e1",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1224x640",
+    "rect": {
+      "x": 220,
+      "y": 0,
+      "width": 1220,
+      "height": 640
+    }
+  },
+  {
+    "id": "e4",
+    "parent": "e3",
+    "tag": "header",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "1224x96",
+    "rect": {
+      "x": 220,
+      "y": 0,
+      "width": 1220,
+      "height": 98
+    }
+  },
+  {
+    "id": "e5",
+    "parent": "e4",
+    "tag": "a",
+    "role": "",
+    "label": "",
+    "text": "Back to project",
+    "painted": false,
+    "trimmed": false,
+    "size": "112x16",
+    "rect": {
+      "x": 260,
+      "y": 20,
+      "width": 112,
+      "height": 17
+    }
+  },
+  {
+    "parent": "e5",
+    "tag": "text",
+    "role": "",
+    "label": "",
+    "painted": false,
+    "text": "Back to project",
+    "trimmed": false,
+    "id": "t5",
+    "size": "96x16",
+    "rect": {
+      "x": 280,
+      "y": 20,
+      "width": 92,
+      "height": 16
+    }
+  },
+  {
+    "id": "e6",
+    "parent": "e5",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 260,
+      "y": 21,
+      "width": 14,
+      "height": 15
+    }
+  },
+  {
+    "id": "e8",
+    "parent": "e4",
+    "tag": "h1",
+    "role": "",
+    "label": "",
+    "text": "Settings",
+    "painted": false,
+    "trimmed": false,
+    "size": "1144x24",
+    "rect": {
+      "x": 260,
+      "y": 50,
+      "width": 1140,
+      "height": 27
+    }
+  },
+  {
+    "id": "e9",
+    "parent": "e3",
+    "tag": "main",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "1224x208",
+    "rect": {
+      "x": 220,
+      "y": 97,
+      "width": 1220,
+      "height": 205
+    }
+  },
+  {
+    "id": "e10",
+    "parent": "e9",
+    "tag": "section",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "720x160",
+    "rect": {
+      "x": 260,
+      "y": 121,
+      "width": 720,
+      "height": 157
+    }
+  },
+  {
+    "id": "e11",
+    "parent": "e10",
+    "tag": "h2",
+    "role": "",
+    "label": "",
+    "text": "Agents",
+    "painted": false,
+    "trimmed": false,
+    "size": "680x24",
+    "rect": {
+      "x": 281,
+      "y": 140,
+      "width": 678,
+      "height": 20
+    }
+  },
+  {
+    "id": "e12",
+    "parent": "e10",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "680x56",
+    "rect": {
+      "x": 281,
+      "y": 173,
+      "width": 678,
+      "height": 54
+    }
+  },
+  {
+    "id": "e13",
+    "parent": "e12",
+    "tag": "label",
+    "role": "",
+    "label": "",
+    "text": "Design options",
+    "painted": false,
+    "trimmed": false,
+    "size": "104x24",
+    "rect": {
+      "x": 281,
+      "y": 198,
+      "width": 101,
+      "height": 20
+    }
+  },
+  {
+    "id": "e14",
+    "parent": "e12",
+    "tag": "div",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": true,
+    "trimmed": false,
+    "size": "240x40",
+    "rect": {
+      "x": 719,
+      "y": 188,
+      "width": 240,
+      "height": 39
+    }
+  },
+  {
+    "id": "e15",
+    "parent": "e14",
+    "tag": "select",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "216x40",
+    "rect": {
+      "x": 720,
+      "y": 189,
+      "width": 212,
+      "height": 37
+    }
+  },
+  {
+    "id": "e17",
+    "parent": "e14",
+    "tag": "svg",
+    "role": "",
+    "label": "",
+    "text": "",
+    "painted": false,
+    "trimmed": false,
+    "size": "16x16",
+    "rect": {
+      "x": 932,
+      "y": 200,
+      "width": 14,
+      "height": 15
+    }
+  },
+  {
+    "id": "e19",
+    "parent": "e10",
+    "tag": "p",
+    "role": "",
+    "label": "",
+    "text": "How many designs a Plan of a page, shell or component asks for. Kept on this device.",
+    "painted": false,
+    "trimmed": false,
+    "size": "680x24",
+    "rect": {
+      "x": 281,
+      "y": 238,
+      "width": 678,
+      "height": 21
+    }
+  }
+]

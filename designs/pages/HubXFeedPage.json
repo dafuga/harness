@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubXFeedPage",
+  "decision": "approved",
+  "approvalItem": "zbb6nrtrja",
+  "revision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+  "artboards": [
+    {
+      "name": "X feed: desktop",
+      "path": "designs/hub-xfeed-page/Desktop.html",
+      "blob": "a00d66c57bd908e0e8fbb8348ade7be8415be308"
+    },
+    {
+      "name": "X feed: phone",
+      "path": "designs/hub-xfeed-page/Phone.html",
+      "blob": "a5000390eea75a12b2954dbc977a9dbbca2b3766"
+    }
+  ],
+  "library": []
+}

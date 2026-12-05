@@ -1,0 +1,41 @@
+{
+  "components": [
+    {
+      "name": "Section heading",
+      "description": "Top-level heading element reading \"Join a shared project\" at the top of the main content area, rough size 1224x56 in the primary design and 360x32 in the phone design.",
+      "usedBy": [
+        "HubJoinProjectPage"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Box around the invitation content, rough size 520x216 in the primary design, sitting inside the 1224x264 section. It groups the signed-in note, the invitation code field and the join button. The phone design shows the same grouping at 360x248.",
+      "usedBy": [
+        "Invitation card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Text input",
+      "description": "Single-line input element for the invitation code, rough size 480x40 in the primary design and 328x48 in the phone design. It sits under the visible \"Invitation code\" label.",
+      "usedBy": [
+        "Invitation code field"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Action button",
+      "description": "Button labelled \"Join project\", rough size 120x40 in the primary design and 328x48 in the phone design. It is the only button in the invitation content.",
+      "usedBy": [
+        "Join project button"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

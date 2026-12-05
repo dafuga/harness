@@ -1,0 +1,62 @@
+{
+  "inputs": {
+    "prompt": "Inspect each crop independently. One image per row, in order. A crop may be put together from separate pieces of the design, with a plain gap where other content was left out: judge the pieces shown, the gap is no fault. Decide whether the image shows the entire named part and nothing beside it. A crop may hold up to 4 pixels of the free space around its part: that margin is no fault. A heading or label reading the part's own name belongs to the part and is never extra. Each row lists under contains the visible text, icons and fields the command found inside that crop, cut short when long; use it only to notice content that does not belong to the named part. Each row lists under holdsWhole the design elements its crop was cut around: the crop holds all the design shows of each, and nothing of them lies outside it. Under clippedByDesign it may list content inside the crop that the design itself cuts short at the edge of its own card, frame, column or artboard. Text, a row or a card that looks cut off inside the crop, or fewer rows than a count announces, is how the design draws it: no crop fault and never a reason to answer clipped. Answer one problem per row. empty: blank or nearly uniform. clipped: some of the named part is cut off or missing; a meter must contain its visible track, and a card or section its body. A meter or progress bar is its track and fill: it is complete without the count or caption beside it, however its description is worded, and extra when the crop also shows them. unrelated: it shows something else. extra: it also shows another part that is not a piece of the named one, such as a neighbouring heading, title, tab, button, label, chip, count, icon, caption or footer. A title beside a chip cannot stand for the chip, and a heading crop holds only that heading. none: otherwise. A section, card, row, list or frame includes its own contents. Accept the design as drawn: a count, chip or badge shown as a bare number or plain text is complete alone. An intact representative instance suffices, except in a row marked section. A section is a region of the page itself and shows every item its description names. Its row counts under likeLeftOut the elements beside its crop that are drawn like the one it shows and belong to no other section: when the description names them as part of the section, answer clipped. Rendered small icons may be valid when the actual shape is clear. Judge only what the image shows: never reject for content the page may hold beyond the design, for amounts, or for a layout word in the description, since a list may be drawn as a grid. State what is visible.\nSmall crops are sent magnified so they can be read, and their row says by how much: a row with enlarged 3 shows its crop at 3 times its design size, each design pixel drawn as a block of 3 by 3 pixels. Judge what the picture holds as the part at its design size: blocky edges are no fault, and a small part that is whole is not clipped or empty.\nRows: [{\"name\":\"HubJoinProjectPage\",\"description\":\"The entire primary page\",\"contains\":[\"span: Harness Hub\",\"svg\",\"span: Home\",\"span: Tasks\",\"span: Reminders\",\"span: Agents\",\"span: Projects\",\"span: Scheduled\",\"span: Plans\",\"span: Settings\",\"h1: Join a shared project\",\"p: Signed in as ada@example.invalid. The invitation\",\"label: Invitation code\",\"input\"],\"holdsWhole\":[]},{\"name\":\"Invitation card\",\"description\":\"Main page content section (e49/e50) that holds the join-by-invitation flow. It contains a signed-in notice showing ada@example.invalid and the rule that the invitation works once for the Google account it was made for, followed by the invitation code field and the join action. Sized about 520x216 on desktop, and it reflows to a full-width card on the phone design.\",\"contains\":[\"p: Signed in as ada@example.invalid. The invitation\",\"label: Invitation code\",\"input\",\"button: Join project\"],\"holdsWhole\":[\"section\",\"div\"],\"section\":true},{\"name\":\"Invitation code field\",\"description\":\"Reusable form control (e52) with a visible 'Invitation code' label above a single text input (e53/e54). Takes the pasted or typed invitation code that is submitted by the join button. Sized about 480x64.\",\"contains\":[\"label: Invitation code\",\"input\"],\"holdsWhole\":[\"div\"],\"section\":true},{\"name\":\"Join project button\",\"description\":\"Reusable primary action button (e56, inside e55) labeled 'Join project'. Submits the entered invitation code. Sized about 120x40 on desktop and full width (328x48) on the phone design.\",\"contains\":[\"button: Join project\"],\"holdsWhole\":[\"button\"],\"section\":true,\"enlarged\":3},{\"name\":\"Section heading\",\"description\":\"Top-level heading element reading \\\"Join a shared project\\\" at the top of the main content area, rough size 1224x56 in the primary design and 360x32 in the phone design.\",\"contains\":[\"h1: Join a shared project\"],\"holdsWhole\":[\"h1\"]}]",
+    "images": [
+      "34dbceb947bdb8f53ffe577cfc7609c399ff9511ba4e54f547d27dd775893230",
+      "d562dd1fba56fe69493dcd711797b3ad64be456f2fb780f5d7aeedae90e553c2",
+      "4f9c7c8c6a4faea67785abdab6420fdec7294d6300e8b4c30419cdff2f9d49d1",
+      "16a68730d33cfcd456bdc3dfa44bb85d8943b9694857216f3b56d8df38484389",
+      "61bd753dd5f1f8274adfa75a2e27e00b32c3c2347aad161dda9a9f404c67c493"
+    ]
+  },
+  "measurement": {
+    "stage": "vision-check-0-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0008233,
+    "minutes": 0.8679337138833333,
+    "usage": {
+      "input_tokens": 4323,
+      "output_tokens": 782,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "HubJoinProjectPage",
+        "problem": "none",
+        "reason": "Crop shows the full page: sidebar with nav and Settings, the heading bar, and the invitation card. Nothing is cut off."
+      },
+      {
+        "name": "Invitation card",
+        "problem": "none",
+        "reason": "Crop shows the whole card with its border, signed-in notice, Invitation code label and input, and the Join project button."
+      },
+      {
+        "name": "Invitation code field",
+        "problem": "none",
+        "reason": "Crop shows the 'Invitation code' label above the full text input with its border, and nothing beside it."
+      },
+      {
+        "name": "Join project button",
+        "problem": "none",
+        "reason": "Crop shows the complete enlarged 'Join project' button with its rounded fill and label, and no neighbouring content."
+      },
+      {
+        "name": "Section heading",
+        "problem": "none",
+        "reason": "Crop shows the full 'Join a shared project' heading in the top bar, with no other content beside it."
+      }
+    ]
+  },
+  "validation": "passed"
+}

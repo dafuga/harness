@@ -1,0 +1,793 @@
+{
+  "result": {
+    "mode": "plan",
+    "workflow": [
+      {
+        "step": 0,
+        "operation": "Load approved design",
+        "executor": "code"
+      },
+      {
+        "step": 1,
+        "operation": "Infer non-visual needs",
+        "executor": "model"
+      },
+      {
+        "step": 2,
+        "operation": "Identify page sections",
+        "executor": "model"
+      },
+      {
+        "step": 3,
+        "operation": "Compare shared designs",
+        "executor": "model"
+      },
+      {
+        "step": 4,
+        "operation": "Select design elements and crop their exact union",
+        "executor": "text model and code"
+      },
+      {
+        "step": 5,
+        "operation": "Render tables",
+        "executor": "code"
+      },
+      {
+        "step": 6,
+        "operation": "Check picture content and final tables",
+        "executor": "code and vision model"
+      }
+    ],
+    "basis": "approved design",
+    "name": "HubJoinProjectPage",
+    "designRevision": "12a70f3cbd13b171e9e52e0e805960e94408c6a4",
+    "approvalItem": "4dk7q1qp63",
+    "imageFolder": "output/build-plans/HubJoinProjectPage/run-kXlCqN",
+    "pictures": [
+      {
+        "name": "HubJoinProjectPage",
+        "file": "artboard-0.png",
+        "sha256": "74a21fdc61d8e5e338472e3c46c006d9629d3644394fdd19a388496be29e4ffd",
+        "width": 1440,
+        "height": 640,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Sidebar",
+        "file": "layout-0.png",
+        "sha256": "01ad6cf536da09158c1f6f9ee1b4eef89c80037f4efb6a08cf9acddb0ab8c291",
+        "width": 1440,
+        "height": 640,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "name": "Invitation card",
+        "file": "main-0.png",
+        "sha256": "fc110240161ad397ed8db202c9d0918763737ee050085aa4439eb872f67b6f8a",
+        "width": 1220,
+        "height": 271,
+        "x": 220,
+        "y": 56
+      },
+      {
+        "name": "Invitation code field",
+        "file": "main-1.png",
+        "sha256": "241bf255fce1847ddd8e1851e8d44aecb7bcedca9e90d31278249c94051b2c4f",
+        "width": 486,
+        "height": 73,
+        "x": 261,
+        "y": 155
+      },
+      {
+        "name": "Join project button",
+        "file": "main-2.png",
+        "sha256": "e12b653e0b1ca250e59daa0f108923f13d84690813bdb59958b43d9134a19e21",
+        "width": 124,
+        "height": 47,
+        "x": 261,
+        "y": 235
+      },
+      {
+        "name": "Section heading",
+        "file": "shared-0.png",
+        "sha256": "26d1df7b65a269ebf2467edb75efe80c04baaa4bb39c9ab63c045dec2a990377",
+        "width": 1220,
+        "height": 60,
+        "x": 220,
+        "y": 0
+      },
+      {
+        "name": "Card frame",
+        "file": "shared-1.png",
+        "sha256": "7f6afdc20fa4198f83464a3df5ae51b1cad1a737a6c8c9ea7dd2db6f45c257d5",
+        "width": 528,
+        "height": 227,
+        "x": 240,
+        "y": 76
+      },
+      {
+        "name": "Text input",
+        "file": "shared-2.png",
+        "sha256": "5ea15eb7ad3643b087414f8978d324ebad34fdfd4d61db2002ff4fb79d867e44",
+        "width": 486,
+        "height": 49,
+        "x": 261,
+        "y": 179
+      },
+      {
+        "name": "Action button",
+        "file": "shared-3.png",
+        "sha256": "e12b653e0b1ca250e59daa0f108923f13d84690813bdb59958b43d9134a19e21",
+        "width": 124,
+        "height": 47,
+        "x": 261,
+        "y": 235
+      }
+    ],
+    "generation": {
+      "steps": [
+        {
+          "stage": "data",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0027125,
+          "minutes": 1.3009072451333334,
+          "usage": {
+            "input_tokens": 5645,
+            "output_tokens": 4296,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "main",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0010011,
+          "minutes": 1.400964025,
+          "usage": {
+            "input_tokens": 2431,
+            "output_tokens": 1516,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "shared",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0024717,
+          "minutes": 1.5526775590166668,
+          "usage": {
+            "input_tokens": 2857,
+            "output_tokens": 4372,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "elements-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0011843000000000001,
+          "minutes": 0.9384502361166669,
+          "usage": {
+            "input_tokens": 3158,
+            "output_tokens": 1737,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-5",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0005409,
+          "minutes": 0.7718080083333334,
+          "usage": {
+            "input_tokens": 2764,
+            "output_tokens": 529,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        },
+        {
+          "stage": "vision-check-0-0",
+          "attempt": 1,
+          "try": 1,
+          "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "effort": "high",
+          "costUsd": 0.0008233,
+          "minutes": 0.8679337138833333,
+          "usage": {
+            "input_tokens": 4323,
+            "output_tokens": 782,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            }
+          }
+        }
+      ],
+      "minutes": 6.832740787483334,
+      "costUsd": 0.0087338,
+      "artboard": "designs/hub-join-project-page/Desktop.html",
+      "artboardBlob": "839a30cde9c8624f4d93733afe9141c3941e1f9a"
+    },
+    "main": [
+      {
+        "name": "HubJoinProjectPage",
+        "description": "The complete approved page.",
+        "usedBy": [],
+        "image": "artboard-0.png"
+      },
+      {
+        "name": "Invitation card",
+        "description": "Main page content section (e49/e50) that holds the join-by-invitation flow. It contains a signed-in notice showing ada@example.invalid and the rule that the invitation works once for the Google account it was made for, followed by the invitation code field and the join action. Sized about 520x216 on desktop, and it reflows to a full-width card on the phone design.",
+        "usedBy": [
+          "HubJoinProjectPage"
+        ],
+        "image": "main-0.png"
+      },
+      {
+        "name": "Invitation code field",
+        "description": "Reusable form control (e52) with a visible 'Invitation code' label above a single text input (e53/e54). Takes the pasted or typed invitation code that is submitted by the join button. Sized about 480x64.",
+        "usedBy": [
+          "HubJoinProjectPage"
+        ],
+        "image": "main-1.png"
+      },
+      {
+        "name": "Join project button",
+        "description": "Reusable primary action button (e56, inside e55) labeled 'Join project'. Submits the entered invitation code. Sized about 120x40 on desktop and full width (328x48) on the phone design.",
+        "usedBy": [
+          "HubJoinProjectPage"
+        ],
+        "image": "main-2.png"
+      }
+    ],
+    "shared": [
+      {
+        "name": "Section heading",
+        "description": "Top-level heading element reading \"Join a shared project\" at the top of the main content area, rough size 1224x56 in the primary design and 360x32 in the phone design.",
+        "usedBy": [
+          "HubJoinProjectPage"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-0.png"
+      },
+      {
+        "name": "Card frame",
+        "description": "Box around the invitation content, rough size 520x216 in the primary design, sitting inside the 1224x264 section. It groups the signed-in note, the invitation code field and the join button. The phone design shows the same grouping at 360x248.",
+        "usedBy": [
+          "Invitation card"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-1.png"
+      },
+      {
+        "name": "Text input",
+        "description": "Single-line input element for the invitation code, rough size 480x40 in the primary design and 328x48 in the phone design. It sits under the visible \"Invitation code\" label.",
+        "usedBy": [
+          "Invitation code field"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-2.png"
+      },
+      {
+        "name": "Action button",
+        "description": "Button labelled \"Join project\", rough size 120x40 in the primary design and 328x48 in the phone design. It is the only button in the invitation content.",
+        "usedBy": [
+          "Join project button"
+        ],
+        "decision": "new",
+        "designMatch": null,
+        "image": "shared-3.png"
+      }
+    ],
+    "data": [
+      {
+        "name": "Browser invitation API",
+        "description": "Sends an invitation code to the signed-in browser's project invitation endpoint and returns the joined project or a failure.",
+        "usedBy": [
+          "Join-by-code action"
+        ],
+        "repoPath": "packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts",
+        "status": "exists"
+      },
+      {
+        "name": "Join-by-code action",
+        "description": "Submits the normalized invitation code once, blocks repeat submits while a join is pending, and reports the joined project or the failure.",
+        "usedBy": [
+          "Join project button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Invitation code form state",
+        "description": "Holds the entered invitation code and whether it is ready to submit.",
+        "usedBy": [
+          "Invitation code input",
+          "Join project button"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Invitation code normalizer",
+        "description": "Trims surrounding whitespace from the entered invitation code before it is checked or sent.",
+        "usedBy": [
+          "Invitation code form state"
+        ],
+        "repoPath": "NEW",
+        "status": "new"
+      },
+      {
+        "name": "Signed-in account read",
+        "description": "Supplies the browser session's signed-in account identity shown in the notice above the invitation code field.",
+        "usedBy": [
+          "Signed-in notice"
+        ],
+        "repoPath": "packages/hub/src/routes/+layout.ts",
+        "status": "exists"
+      }
+    ],
+    "layout": [
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "kind": "layout",
+        "name": "Sidebar",
+        "description": "Shared sidebar navigation shell with a page-content slot.",
+        "usedBy": [
+          "HubJoinProjectPage"
+        ],
+        "decision": "reuse",
+        "designMatch": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "elementId": "e2",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 220,
+          "height": 640
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 640
+        },
+        "artboard": "designs/hub-join-project-page/Desktop.html",
+        "artboardIndex": 0,
+        "slot": {
+          "name": "page-content",
+          "x": 220,
+          "y": 0,
+          "width": 1220,
+          "height": 640
+        },
+        "backdrop": false,
+        "image": "layout-0.png"
+      }
+    ]
+  },
+  "check": {
+    "passed": true,
+    "visual": [
+      {
+        "name": "HubJoinProjectPage",
+        "image": "artboard-0.png",
+        "elementIds": [],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full page: sidebar with nav and Settings, the heading bar, and the invitation card. Nothing is cut off.",
+        "model": "claude-haiku-5-5",
+        "sha256": "74a21fdc61d8e5e338472e3c46c006d9629d3644394fdd19a388496be29e4ffd",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Sidebar",
+        "image": "layout-0.png",
+        "elementIds": [
+          "e2"
+        ],
+        "separate": false,
+        "backdrop": true,
+        "verdict": "OK",
+        "model": "layout-landmark",
+        "reason": "Detected sidebar layout component (Sidebar) at e2.",
+        "sha256": "01ad6cf536da09158c1f6f9ee1b4eef89c80037f4efb6a08cf9acddb0ab8c291"
+      },
+      {
+        "name": "Invitation card",
+        "image": "main-0.png",
+        "elementIds": [
+          "e49",
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the whole card with its border, signed-in notice, Invitation code label and input, and the Join project button.",
+        "model": "claude-haiku-5-5",
+        "sha256": "fc110240161ad397ed8db202c9d0918763737ee050085aa4439eb872f67b6f8a",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Invitation code field",
+        "image": "main-1.png",
+        "elementIds": [
+          "e52"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the 'Invitation code' label above the full text input with its border, and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "241bf255fce1847ddd8e1851e8d44aecb7bcedca9e90d31278249c94051b2c4f",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Join project button",
+        "image": "main-2.png",
+        "elementIds": [
+          "e56"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the complete enlarged 'Join project' button with its rounded fill and label, and no neighbouring content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e12b653e0b1ca250e59daa0f108923f13d84690813bdb59958b43d9134a19e21",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Section heading",
+        "image": "shared-0.png",
+        "elementIds": [
+          "e48"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "Crop shows the full 'Join a shared project' heading in the top bar, with no other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "26d1df7b65a269ebf2467edb75efe80c04baaa4bb39c9ab63c045dec2a990377",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Card frame",
+        "image": "shared-1.png",
+        "elementIds": [
+          "e50"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the whole card border with the signed-in note, the Invitation code label, the input and the Join project button, with no outside content.",
+        "model": "claude-haiku-5-5",
+        "sha256": "7f6afdc20fa4198f83464a3df5ae51b1cad1a737a6c8c9ea7dd2db6f45c257d5",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Text input",
+        "image": "shared-2.png",
+        "elementIds": [
+          "e54"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The crop shows the complete single-line input box with its rounded border and no label or other content beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "5ea15eb7ad3643b087414f8978d324ebad34fdfd4d61db2002ff4fb79d867e44",
+        "priorFailures": [],
+        "retries": []
+      },
+      {
+        "name": "Action button",
+        "image": "shared-3.png",
+        "elementIds": [
+          "e56"
+        ],
+        "separate": false,
+        "verdict": "OK",
+        "problem": "none",
+        "reason": "The enlarged crop shows the whole Join project button with its rounded edges and label, and nothing beside it.",
+        "model": "claude-haiku-5-5",
+        "sha256": "e12b653e0b1ca250e59daa0f108923f13d84690813bdb59958b43d9134a19e21",
+        "priorFailures": [],
+        "retries": []
+      }
+    ],
+    "pictures": 9,
+    "layout": 1,
+    "main": 4,
+    "shared": 4,
+    "behaviors": 5,
+    "chargedAttempts": 6
+  },
+  "inputs": {
+    "manifest": "designs/pages/HubJoinProjectPage.json",
+    "artboards": [
+      {
+        "name": "Join a shared project: desktop",
+        "path": "designs/hub-join-project-page/Desktop.html",
+        "blob": "839a30cde9c8624f4d93733afe9141c3941e1f9a"
+      },
+      {
+        "name": "Join a shared project: phone",
+        "path": "designs/hub-join-project-page/Phone.html",
+        "blob": "7b97aa752dacc08014f4a8ce9f60927d3c936e16"
+      }
+    ],
+    "library": [],
+    "existingLayouts": [
+      {
+        "id": "DialogFrame",
+        "layoutRole": "dialog-frame",
+        "match": "packages/hub/src/components/shared-primitives/DialogFrame.svelte",
+        "source": "packages/hub/src/components/shared-primitives/DialogFrame.svelte"
+      },
+      {
+        "id": "PageHeader",
+        "layoutRole": "page-header",
+        "match": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PageHeader.svelte"
+      },
+      {
+        "id": "PhoneTabBar",
+        "layoutRole": "phone-tab-bar",
+        "match": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte"
+      },
+      {
+        "id": "Sidebar",
+        "layoutRole": "sidebar",
+        "match": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+        "source": "packages/hub/src/components/shared-primitives/Sidebar.svelte"
+      }
+    ]
+  },
+  "proposal": {
+    "data": {
+      "data": [
+        {
+          "name": "Browser invitation API",
+          "description": "Sends an invitation code to the signed-in browser's project invitation endpoint and returns the joined project or a failure.",
+          "usedBy": [
+            "Join-by-code action"
+          ],
+          "repoPath": "packages/hub/src/components/projects-sessions/invitation-form/browserProjects.ts",
+          "status": "exists"
+        },
+        {
+          "name": "Join-by-code action",
+          "description": "Submits the normalized invitation code once, blocks repeat submits while a join is pending, and reports the joined project or the failure.",
+          "usedBy": [
+            "Join project button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Invitation code form state",
+          "description": "Holds the entered invitation code and whether it is ready to submit.",
+          "usedBy": [
+            "Invitation code input",
+            "Join project button"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Invitation code normalizer",
+          "description": "Trims surrounding whitespace from the entered invitation code before it is checked or sent.",
+          "usedBy": [
+            "Invitation code form state"
+          ],
+          "repoPath": "NEW",
+          "status": "new"
+        },
+        {
+          "name": "Signed-in account read",
+          "description": "Supplies the browser session's signed-in account identity shown in the notice above the invitation code field.",
+          "usedBy": [
+            "Signed-in notice"
+          ],
+          "repoPath": "packages/hub/src/routes/+layout.ts",
+          "status": "exists"
+        }
+      ]
+    },
+    "main": {
+      "sections": [
+        {
+          "name": "Invitation card",
+          "description": "Main page content section (e49/e50) that holds the join-by-invitation flow. It contains a signed-in notice showing ada@example.invalid and the rule that the invitation works once for the Google account it was made for, followed by the invitation code field and the join action. Sized about 520x216 on desktop, and it reflows to a full-width card on the phone design."
+        },
+        {
+          "name": "Invitation code field",
+          "description": "Reusable form control (e52) with a visible 'Invitation code' label above a single text input (e53/e54). Takes the pasted or typed invitation code that is submitted by the join button. Sized about 480x64."
+        },
+        {
+          "name": "Join project button",
+          "description": "Reusable primary action button (e56, inside e55) labeled 'Join project'. Submits the entered invitation code. Sized about 120x40 on desktop and full width (328x48) on the phone design."
+        }
+      ]
+    },
+    "shared": {
+      "components": [
+        {
+          "name": "Section heading",
+          "description": "Top-level heading element reading \"Join a shared project\" at the top of the main content area, rough size 1224x56 in the primary design and 360x32 in the phone design.",
+          "usedBy": [
+            "HubJoinProjectPage"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Card frame",
+          "description": "Box around the invitation content, rough size 520x216 in the primary design, sitting inside the 1224x264 section. It groups the signed-in note, the invitation code field and the join button. The phone design shows the same grouping at 360x248.",
+          "usedBy": [
+            "Invitation card"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Text input",
+          "description": "Single-line input element for the invitation code, rough size 480x40 in the primary design and 328x48 in the phone design. It sits under the visible \"Invitation code\" label.",
+          "usedBy": [
+            "Invitation code field"
+          ],
+          "decision": "new",
+          "library": ""
+        },
+        {
+          "name": "Action button",
+          "description": "Button labelled \"Join project\", rough size 120x40 in the primary design and 328x48 in the phone design. It is the only button in the invitation content.",
+          "usedBy": [
+            "Join project button"
+          ],
+          "decision": "new",
+          "library": ""
+        }
+      ]
+    }
+  },
+  "crops": [
+    {
+      "name": "HubJoinProjectPage",
+      "file": "artboard-0.png",
+      "sha256": "74a21fdc61d8e5e338472e3c46c006d9629d3644394fdd19a388496be29e4ffd",
+      "width": 1440,
+      "height": 640,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Sidebar",
+      "file": "layout-0.png",
+      "sha256": "01ad6cf536da09158c1f6f9ee1b4eef89c80037f4efb6a08cf9acddb0ab8c291",
+      "width": 1440,
+      "height": 640,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "Invitation card",
+      "file": "main-0.png",
+      "sha256": "fc110240161ad397ed8db202c9d0918763737ee050085aa4439eb872f67b6f8a",
+      "width": 1220,
+      "height": 271,
+      "x": 220,
+      "y": 56
+    },
+    {
+      "name": "Invitation code field",
+      "file": "main-1.png",
+      "sha256": "241bf255fce1847ddd8e1851e8d44aecb7bcedca9e90d31278249c94051b2c4f",
+      "width": 486,
+      "height": 73,
+      "x": 261,
+      "y": 155
+    },
+    {
+      "name": "Join project button",
+      "file": "main-2.png",
+      "sha256": "e12b653e0b1ca250e59daa0f108923f13d84690813bdb59958b43d9134a19e21",
+      "width": 124,
+      "height": 47,
+      "x": 261,
+      "y": 235
+    },
+    {
+      "name": "Section heading",
+      "file": "shared-0.png",
+      "sha256": "26d1df7b65a269ebf2467edb75efe80c04baaa4bb39c9ab63c045dec2a990377",
+      "width": 1220,
+      "height": 60,
+      "x": 220,
+      "y": 0
+    },
+    {
+      "name": "Card frame",
+      "file": "shared-1.png",
+      "sha256": "7f6afdc20fa4198f83464a3df5ae51b1cad1a737a6c8c9ea7dd2db6f45c257d5",
+      "width": 528,
+      "height": 227,
+      "x": 240,
+      "y": 76
+    },
+    {
+      "name": "Text input",
+      "file": "shared-2.png",
+      "sha256": "5ea15eb7ad3643b087414f8978d324ebad34fdfd4d61db2002ff4fb79d867e44",
+      "width": 486,
+      "height": 49,
+      "x": 261,
+      "y": 179
+    },
+    {
+      "name": "Action button",
+      "file": "shared-3.png",
+      "sha256": "e12b653e0b1ca250e59daa0f108923f13d84690813bdb59958b43d9134a19e21",
+      "width": 124,
+      "height": 47,
+      "x": 261,
+      "y": 235
+    }
+  ]
+}

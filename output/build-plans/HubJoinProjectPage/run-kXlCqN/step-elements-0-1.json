@@ -1,0 +1,81 @@
+{
+  "inputs": {
+    "prompt": "Select rendered elements for every named part in order. Return only IDs from the primary artboard. Select the smallest element or group that shows the whole named part and nothing beside it. For a single component select its complete enclosing element. A row whose tag is text is loose text lying directly inside its parent beside other elements, such as a title sharing its heading with a breadcrumb link: select that row when the part is that text alone. For a heading or title select the heading element itself, never the strip that also holds tabs, buttons or other controls. For a count, chip, badge or tag select only the element holding that value, even when the design draws it as plain text or a bare number; leave out its neighbouring heading, label and icons. For a meter select its track and fill, not the captions or counts around it. For a group, select all members or its first and last boundaries: the exact union of their rectangles will be captured. When the pieces of a part lie apart and one rectangle around them would also hold content that is not part of it, set separate to true and list every piece: each is then cut on its own and what lies between is left out. For a repeated part select one complete representative instance, unless its row is marked section: list the elements of that one instance only, never every place the part is drawn. Separate pieces are pieces of that one instance. A part marked section is a region of the page itself: select every item its description names, or the one element that holds them all. Use its visible accessible label, text and parentage. A clickable transparent overlay alone does not identify a visible control. Each part lists its prior IDs and why they failed. The union must not slice through the text or icon of another element: take their common parent, or leave that element out whole. After an extra failure select fewer or smaller elements inside the prior selection, or the same pieces with separate set to true when the extra content lay between them. The first column is the ID. Never give coordinates.\nParts: [{\"name\":\"Invitation card\",\"description\":\"Main page content section (e49/e50) that holds the join-by-invitation flow. It contains a signed-in notice showing ada@example.invalid and the rule that the invitation works once for the Google account it was made for, followed by the invitation code field and the join action. Sized about 520x216 on desktop, and it reflows to a full-width card on the phone design.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Invitation code field\",\"description\":\"Reusable form control (e52) with a visible 'Invitation code' label above a single text input (e53/e54). Takes the pasted or typed invitation code that is submitted by the join button. Sized about 480x64.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Join project button\",\"description\":\"Reusable primary action button (e56, inside e55) labeled 'Join project'. Submits the entered invitation code. Sized about 120x40 on desktop and full width (328x48) on the phone design.\",\"section\":true,\"priorIds\":[],\"failed\":[]},{\"name\":\"Section heading\",\"description\":\"Top-level heading element reading \\\"Join a shared project\\\" at the top of the main content area, rough size 1224x56 in the primary design and 360x32 in the phone design.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Card frame\",\"description\":\"Box around the invitation content, rough size 520x216 in the primary design, sitting inside the 1224x264 section. It groups the signed-in note, the invitation code field and the join button. The phone design shows the same grouping at 360x248.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Text input\",\"description\":\"Single-line input element for the invitation code, rough size 480x40 in the primary design and 328x48 in the phone design. It sits under the visible \\\"Invitation code\\\" label.\",\"priorIds\":[],\"failed\":[]},{\"name\":\"Action button\",\"description\":\"Button labelled \\\"Join project\\\", rough size 120x40 in the primary design and 328x48 in the phone design. It is the only button in the invitation content.\",\"priorIds\":[],\"failed\":[]}]\nid|parent|tag|role|accessible label|visible text|rough size\ne1|-|div||||1440x640\ne2|e1|aside||||224x640\ne3|e2|div||||192x48\ne4|e3|span||||8x8\ne5|e3|span|||Harness Hub|88x24\ne6|e2|ul||||192x240\ne7|e6|li||||192x32\ne8|e7|svg||||16x16\ne10|e7|span|||Home|40x16\ne11|e6|li||||192x32\ne12|e11|svg||||16x16\ne14|e11|span|||Tasks|32x16\ne15|e6|li||||192x32\ne16|e15|svg||||16x16\ne19|e15|span|||Reminders|64x16\ne20|e6|li||||192x32\ne21|e20|svg||||16x16\ne24|e20|span|||Agents|40x16\ne25|e6|li||||192x32\ne26|e25|svg||||16x16\ne28|e25|span|||Projects|192x32\ne29|e6|li||||192x32\ne30|e29|svg||||16x16\ne33|e29|span|||Scheduled|64x16\ne34|e6|li||||192x32\ne35|e34|svg||||16x16\ne38|e34|span|||Plans|32x16\ne39|e2|div||||192x32\ne40|e39|div||||192x32\ne41|e40|svg||||16x16\ne45|e40|span|||Settings|48x16\ne46|e1|main||||1224x640\ne47|e46|header||||1224x56\ne48|e47|h1|||Join a shared project|1224x56\ne49|e46|section||||1224x264\ne50|e49|div||||520x216\ne51|e50|p|||Signed in as ada@example.invalid. The invitation works once, for the Google account it was made for.|480x40\ne52|e50|div||||480x64\ne53|e52|label|||Invitation code|480x16\ne54|e52|input||||480x40\ne55|e50|div||||480x40\ne56|e55|button|||Join project|120x40",
+    "images": []
+  },
+  "measurement": {
+    "stage": "elements-0",
+    "attempt": 1,
+    "try": 1,
+    "routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+    "model": "claude-haiku-5-5",
+    "effort": "high",
+    "costUsd": 0.0011843000000000001,
+    "minutes": 0.9384502361166669,
+    "usage": {
+      "input_tokens": 3158,
+      "output_tokens": 1737,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "name": "Invitation card",
+        "ids": [
+          "e49",
+          "e50"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Invitation code field",
+        "ids": [
+          "e52"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Join project button",
+        "ids": [
+          "e56"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Section heading",
+        "ids": [
+          "e48"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Card frame",
+        "ids": [
+          "e50"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Text input",
+        "ids": [
+          "e54"
+        ],
+        "separate": false
+      },
+      {
+        "name": "Action button",
+        "ids": [
+          "e56"
+        ],
+        "separate": false
+      }
+    ]
+  },
+  "validation": "passed"
+}
