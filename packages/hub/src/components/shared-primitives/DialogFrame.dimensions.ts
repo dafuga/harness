@@ -1,12 +1,5 @@
 import type { DialogFrameVariant } from './DialogFrame.types';
-
-/** The outer box of one frame variant; the frame reads it through its size custom properties. */
-export type FrameBox = {
-	width: string;
-	height: string;
-	border?: string;
-	radius?: string;
-};
+import type { FrameBox, HeaderVariant } from './DialogFrame.dimensions.types';
 
 /** The approved one-pixel token border for frames drawn in full. */
 const lineBorder = 'var(--hx-border-thin) solid var(--hx-color-surface-card-line)';
@@ -58,23 +51,6 @@ export const frameBoxes: Partial<Record<DialogFrameVariant, FrameBox>> = {
 	hubViewSpecDialog: { width: '1120px', height: '691px', border: lineBorder, radius: '12px' },
 	hubWorkDialog: { width: '680px', height: '720px', border: lineBorder, radius: '14px' }
 };
-
-/** The PageHeader variant that draws each frame's header. */
-export type HeaderVariant =
-	| 'panel'
-	| 'docked'
-	| 'agents-dialog'
-	| 'dialog'
-	| 'notification-settings'
-	| 'takeover'
-	| 'vault-approval'
-	| 'plans-page'
-	| 'plan-detail'
-	| 'plans-dialog'
-	| 'computer-detail'
-	| 'new-project-dialog'
-	| 'view-spec-dialog'
-	| 'work-dialog';
 
 const headerVariants: Record<DialogFrameVariant, HeaderVariant> = {
 	'notification-settings': 'notification-settings',
