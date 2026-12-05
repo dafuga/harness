@@ -3,7 +3,7 @@ import { basename, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { partTesterCheck } from '../../../src/commands/development-tooling/build-command/part-tester/partTesterCheck';
 import type { PartReport } from '../../../src/commands/development-tooling/build-command/part-tester/partTester.types';
-import { planProofBadge, proofBadge, proofStem } from './partPictureFixture';
+import { planProofBadge, proofBadge, proofRow, proofStem, proofTab } from './partPictureFixture';
 import { fixtureCheckArgv, partTesterWorkspace, realPlanFolder } from './partTesterFixture';
 
 let workspace: Awaited<ReturnType<typeof partTesterWorkspace>>;
@@ -120,5 +120,39 @@ describe("a built part whose frame or size is not its design crop's", () => {
 		expect(await partTesterCheck(argv, workspace.root)).toBe(0);
 		const tried = JSON.parse(readFileSync(join(out, 'no-crop.json'), 'utf8')) as PartReport;
 		expect(tried.picture).toBeUndefined();
+	}, 180_000);
+});
+
+/** A container fixture judged against its own design crop, with the props given. */
+async function container(part: string[], stem: string, props: object = {}) {
+	const exit = await partTesterCheck(fixtureCheckArgv(out, part, stem, props), workspace.root);
+	const report = JSON.parse(readFileSync(join(out, `${stem}.json`), 'utf8')) as PartReport;
+	return { exit, failures: report.failures, picture: report.picture };
+}
+
+describe('a container part against its design crop, with what it is passed at the design size', () => {
+	test('a container the design draws another part in is pictured with that place filled', async () => {
+		// Run 6y3r76: Form field list was pictured with its Area selector slot empty, too short.
+		const tab = await container(proofTab, 'proof-tab');
+		expect(tab).toMatchObject({ exit: 0, failures: [] });
+		expect(tab.picture?.seen).toMatchObject({ width: 52, height: 38 });
+		const tall = await container(proofTab, 'proof-tab-tall', { tall: true });
+		expect(tall.exit).toBe(1);
+		expect(tall.failures[0]).toMatchObject({ check: 'picture', seen: '52x54 px' });
+	}, 180_000);
+
+	test('a frame cropped at the whole of the part built on it is pictured at that size', async () => {
+		// Run 6y3r76: Labeled form row was pictured 422x9, with nothing in `children`, not 422x62.
+		const row = await container(proofRow, 'proof-row');
+		expect(row).toMatchObject({ exit: 0, failures: [] });
+		expect(row.picture?.seen).toMatchObject({ width: 28, height: 22 });
+		// A frame's own padding and border lie inside that box: what it is passed is the rest.
+		const padded = await container(proofRow, 'proof-row-padded', { padded: true });
+		expect(padded).toMatchObject({ exit: 0, failures: [] });
+		expect(padded.picture?.seen).toMatchObject({ width: 28, height: 22 });
+		// A shrink-wrapped inline-flex frame with horizontal padding must not collapse to its padding.
+		const inline = await container(proofRow, 'proof-row-inline', { inline: true });
+		expect(inline).toMatchObject({ exit: 0, failures: [] });
+		expect(inline.picture?.seen).toMatchObject({ width: 28, height: 22 });
 	}, 180_000);
 });

@@ -1,0 +1,144 @@
+{
+	"schemaVersion": 1,
+	"revision": "7971f72c5d93e6112599fbfc447173ed97321a61",
+	"bugClass": {
+		"id": "slot-brief-omits-layout-inputs",
+		"title": "Slot summary omits geometry and spacing inputs",
+		"cause": "A derived slot brief or fill representation is built without including slot box dimensions and inter-slot gap, so downstream placement or rendering logic receives incomplete layout inputs and produces an incorrect picture.",
+		"criteria": "Classify another site when a derived slot summary, brief, fill, or equivalent representation used to render or test layout omits slot width/height/size, bounding-box dimensions, or gap/spacing data needed by downstream consumers. Either omitted geometry or omitted gap is sufficient when it causes the downstream representation to be incomplete.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "buildSlotBrief",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "slotBrief",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "slotLine",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "slotFill",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "buildSlot",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "slotWidth",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "slotHeight",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "slotSize",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "boundingBox",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "gapSize",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "columnGap",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "rowGap",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "gap",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "buildSlotBrief",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "buildSlot",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "slotFill",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"slot",
+			"brief",
+			"line",
+			"fill",
+			"box",
+			"size",
+			"gap",
+			"layout",
+			"picture",
+			"svelte",
+			"render"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "src/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -2
+			}
+		]
+	}
+}

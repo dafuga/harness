@@ -32,6 +32,9 @@ body { background: #f2f5fa; }
 /** The fixture parts built for that artboard: plan part, file and kind. */
 export const proofBadge = ['Proof badge', 'shared-primitives/ProofBadge.svelte', 'component'];
 export const proofPage = ['Proof page', 'shared-primitives/ProofPage.svelte', 'page'];
+/** A container the design draws the badge in, and a frame cropped at the badge's whole box. */
+export const proofTab = ['Proof tab', 'shared-primitives/ProofTab.svelte', 'component'];
+export const proofRow = ['Proof row', 'shared-primitives/ProofRow.svelte', 'component'];
 
 /** The stem the badge's crop, report and pictures share. */
 export const proofStem = 'proof-badge';
@@ -57,25 +60,41 @@ export async function planProofBadge(root: string) {
 		await board.setViewportSize(proofView);
 		const elements = await renderedCropBoxes(board);
 		const find = (text: string) => elements.find((element) => element.text === text)!;
-		const { x, y, width, height } = find('6').rect;
-		const clip = { x: x - room, y: y - room, width: width + 2 * room, height: height + 2 * room };
+		const around = ({ x, y, width, height }: { [side: string]: number }) => ({
+			x: x - room,
+			y: y - room,
+			width: width + 2 * room,
+			height: height + 2 * room
+		});
 		const dialog = elements.find((element) => element.tag === 'section')!;
+		const tab = elements.find((element) => element.id === find('6').parent)!;
 		const texts = [find('Scheduled tasks'), find('6 upcoming')];
-		const pictures = [await board.screenshot(), await board.screenshot({ clip })];
-		return { badge: find('6'), dialog, texts, pictures };
+		const clips = [find('6').rect, tab.rect].map((rect) => ({ clip: around(rect) }));
+		const pictures = [
+			await board.screenshot(),
+			...(await Promise.all(clips.map((clip) => board.screenshot(clip))))
+		];
+		return { badge: find('6'), tab, dialog, texts, pictures };
 	});
 	const plan = join(root, realPlanFolder);
-	const box = seen.badge.rect;
+	const [box, tabBox] = [seen.badge.rect, seen.tab.rect];
 	const cut = { file: `${proofStem}.png`, x: box.x - room, y: box.y - room };
+	const tabCut = { file: 'proof-tab.png', x: tabBox.x - room, y: tabBox.y - room };
 	writeFileSync(join(plan, 'artboard-0.png'), seen.pictures[0]);
 	writeFileSync(join(plan, cut.file), seen.pictures[1]);
-	const crops = [{ file: 'artboard-0.png', x: 0, y: 0 }, cut];
+	writeFileSync(join(plan, tabCut.file), seen.pictures[2]);
+	const crops = [{ file: 'artboard-0.png', x: 0, y: 0 }, cut, tabCut];
 	writeFileSync(join(plan, 'run.json'), JSON.stringify({ crops }));
 	const text = ({ id, text: value, rect }: (typeof seen.texts)[number]) =>
 		({ id, kind: 'text', value, box: rect }) as const;
 	const badge = { part: proofBadge[0], box, rows: [text(seen.badge)] };
 	const page = { part: proofPage[0], rows: seen.texts.map(text), region: seen.dialog.rect };
-	const parts = [badge, { ...page, picture: 'artboard-0.png' }];
+	// The containers, as the plan fixes them: no rows of their own, and a slot for the badge.
+	const slot = { part: proofBadge[0], prop: 'proofBadge', box };
+	const tab = { part: proofTab[0], box: tabBox, rows: [], slots: [slot], picture: tabCut.file };
+	const frame = { part: proofBadge[0], prop: 'children', frame: true, box };
+	const row = { part: proofRow[0], box, rows: [], slots: [frame], picture: cut.file };
+	const parts = [badge, { ...page, picture: 'artboard-0.png' }, tab, row];
 	writeFileSync(
 		join(plan, 'part-rows.json'),
 		JSON.stringify({ parts, page: [], viewport: proofView, read: readProof })

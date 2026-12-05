@@ -1,0 +1,67 @@
+{
+	"name": "container-slot-pieces",
+	"goal": "A part cropped at other parts' whole crops leaves each one a slot and is not asked for their rows",
+	"createdAt": "2026-12-05T14:43:06.711Z",
+	"updatedAt": "2026-12-05T15:39:07.907Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T14:44:03.553Z",
+			"evidence": "Run x06160fms0 (#902 proof): Form field list cropped at e243 e246 e251, each the whole crop of a field part the page composes. partSlots took only the middle piece (designTree.between includes the host's own middle piece) as slot areaSelector, while buildPartRows kept its texts (Area, Work, Personal) as list rows. Haiku drew them and the slot: 422x312 vs 422x244. Expected: all three pieces are slots; their texts are not list rows."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T14:44:50.626Z",
+			"evidence": "build-part-rows.test.ts slot cases use the real HubListDetailPage plan, where every slot lies strictly between the host's pieces; no case crops a host at another part's whole crop. Strengthened with that variant (heading + add field as pieces) and a brief assertion."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-05T14:46:25.399Z",
+			"evidence": "loop record red at 5c834e4ef7: expected [ 'Add item entry' ] to deeply equal [ 'Add item entry', 'To do heading' ]"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-05T15:10:19.049Z",
+			"evidence": "b682e65108: partSlots opens a multi-piece host's own pieces too (never all of them); buildPartRows drops rows under slot parts; buildSlotBrief places slots against other slots"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T15:10:54.398Z",
+			"evidence": "loop record green passed at b682e65108 on the unchanged build-part-rows.test.ts; red re-recorded this session at 5c834e4ef7 (same command and assertion)"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-05T15:39:07.907Z",
+			"evidence": "siblings-b1531190-4793-4208-8c77-1fec7eb6465e.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

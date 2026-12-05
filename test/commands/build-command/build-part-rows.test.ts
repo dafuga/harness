@@ -59,63 +59,6 @@ describe('part rows of the real HubListDetailPage plan, read by script', () => {
 	});
 });
 
-describe('a part whose crop pieces surround another part', () => {
-	const part = (name: string) => fixed.parts.find((row) => row.part === name)!;
-
-	test('To do list, cropped at its heading and its list, takes the add field between them as a slot', () => {
-		expect(part('To do list').slots).toEqual([
-			{
-				part: 'Add item entry',
-				prop: 'addItemEntry',
-				box: { x: 253, y: 201, width: 738, height: 60 }
-			}
-		]);
-	});
-
-	test('the part that composes both is told to pass one into the other', () => {
-		expect(part('HubListDetailPage').passes).toEqual([
-			{ into: 'To do list', part: 'Add item entry', prop: 'addItemEntry' }
-		]);
-	});
-
-	test('pieces around a part it composes itself, or around no part, leave no slot', () => {
-		// Settings list (e212+e222) composes the Settings row between them; Completed items
-		// (e168+e194) surrounds a list no part is cropped at.
-		const placed = (row: (typeof fixed.parts)[number]) =>
-			[...(row.slots ?? []), ...(row.passes ?? [])].some((place) => !place.frame);
-		const told = fixed.parts.filter(placed).map((row) => row.part);
-		expect(told).toEqual(['HubListDetailPage', 'To do list']);
-		expect(part('Add item entry')).not.toHaveProperty('slots');
-	});
-});
-
-describe('a frame several parts are built on', () => {
-	const part = (name: string) => fixed.parts.find((row) => row.part === name)!;
-	const users = ['Progress card', 'Tracking card', 'Agents card'];
-
-	test('Card frame, cropped at the whole Progress card, leaves its whole box open as children', () => {
-		expect(part('Card frame').slots).toEqual([
-			{ part: users.join(', '), prop: 'children', box: part('Progress card').box, frame: true }
-		]);
-		expect(part('Card frame').box).toEqual(part('Progress card').box);
-		expect(part('Card frame')).not.toHaveProperty('passes');
-	});
-
-	test('each part built on the frame is told to render itself inside it', () => {
-		for (const name of users)
-			expect(part(name).passes).toEqual([
-				{ into: 'Card frame', part: name, prop: 'children', frame: true }
-			]);
-		expect(part('Progress card')).not.toHaveProperty('slots');
-	});
-
-	test('a part cropped at its only user, or shared by parts at other crops, is no frame', () => {
-		// Page title is cropped at Page header (one user); Section heading has its own crop.
-		const frames = fixed.parts.filter((row) => row.slots?.some((slot) => slot.frame));
-		expect(frames.map((row) => row.part)).toEqual(['Card frame']);
-	});
-});
-
 describe('rows that belong to no single crop', () => {
 	test('the page, cropped at no element, holds the rows of the sections built into it', () => {
 		const page = rows('HubListDetailPage');

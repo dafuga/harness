@@ -62,7 +62,7 @@ function citedIds(usedBy: string[]) {
  * and named controls of the design tree under its crop's root element(s). A part without a root
  * (the page) holds the rows of the parts that name it in "used by". A data row is attached to the
  * rows it cites by element id; one that cites no part's element stays a page row. A part the
- * design draws between another part's crop pieces becomes that part's slot. A frame is asked for
+ * design draws at or between another part's crop pieces becomes that part's slot. A frame is asked for
  * no row: its crop shows the content of a part built on it, which it takes as `children`. A
  * shared layout part with a content slot is asked for no row the design draws in that slot.
  */
@@ -96,7 +96,10 @@ export function buildPartRows(input: PartRowsInput): BuildRows {
 		frameFields(frames, boxes, name, slotFields(places, boxes, name));
 	const parts = plan.map((part) => {
 		const own = rooted.get(part.name) ?? composed(plan, rooted, part.name);
-		const rows = frames.has(part.name) ? [] : own;
+		// What another part draws in a slot of this one is that part's, also at a crop piece.
+		const slotted = places.filter((place) => place.host === part.name);
+		const left = new Set(slotted.flatMap((place) => roots.get(place.part) ?? []));
+		const rows = frames.has(part.name) ? [] : own.filter((row) => !tree.inside(left, row.id));
 		const read: PartRows = {
 			part: part.name,
 			box: boxes.get(part.name),

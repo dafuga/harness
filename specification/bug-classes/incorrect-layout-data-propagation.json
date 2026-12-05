@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"revision": "6b1bcade1e3a2bb6a2f27ff3ef45696c2929d6f9",
+	"bugClass": {
+		"id": "incorrect-layout-data-propagation",
+		"title": "Incorrect bounds, defaults, and sizing in layout rendering",
+		"cause": "Layout rendering can fail when code uses containment in the wrong direction, treats an explicit undefined value as an instruction to overwrite an existing fill, selects an element by coordinate order instead of comparing its full bounds, or applies full-width sizing that collapses inline-flex placeholders.",
+		"criteria": "Classify another site when its layout or rendering code independently exhibits any of these mechanisms: tests whether an expected child contains a candidate where the reverse relationship is needed; copies optional fields so undefined overwrites an existing fill; chooses a lower or upper layout element by one coordinate rather than comparing maximum extent; or gives an inline-flex placeholder width:100% so its frame collapses. Each mechanism is sufficient on its own.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "within(",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "partMarks",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "??",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "undefined",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "maxY",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "bottom",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "width: 100%",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "inline-flex",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "within",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "Object.assign",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "max",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 2
+			}
+		],
+		"contextTerms": ["layout", "fill", "slot", "placeholder", "bounds", "inline-flex"],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -1
+			}
+		]
+	}
+}

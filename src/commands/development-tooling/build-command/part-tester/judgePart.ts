@@ -11,6 +11,7 @@ import { copyFailures, layoutMarks } from './partLayoutUse';
 import { judgePhone } from './partPhone';
 import { judgePicture, proofShot, readDesignProof } from './partPicture';
 import { shellFailures, shellHtml, shellOf } from './partShell';
+import { slotFillHtml } from './partSlotFill';
 import { slotLook } from './partSlots';
 import { styleFailures } from './partStyleChecks';
 import { surfaceFailures } from './partSurface';
@@ -85,7 +86,8 @@ export async function judgePart(given: PartJudgeInput, tools: PartTools): Promis
 		else {
 			const proof = await readDesignProof(input, report, size(desktop));
 			const layouts = await layoutMarks(input.layouts, tools.renderer);
-			const html = shellHtml(shellOf(input), part.html, tools.renderer.snippet);
+			const filled = slotFillHtml(wanted.slots, part.html, tools.renderer.snippet);
+			const html = shellHtml(shellOf(input), filled, tools.renderer.snippet);
 			const draw = { html, proof, desktop, layouts };
 			const look = (rows = wanted) => looker({ ...input, rows }, tools, draw, report);
 			await judgeRenders(input, report, example, look);
