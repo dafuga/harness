@@ -10,7 +10,12 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('FilterOptionButton shows its design', () => {
-	const { body } = render(FilterOptionButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('FilterOptionButton shows the All label and its count', () => {
+	const { body } = render(FilterOptionButton, { props: { label: 'All', count: 6 } });
+	expect(visibleText(body)).toBe('All 6');
+});
+
+test('FilterOptionButton shows a different label and count it is given', () => {
+	const { body } = render(FilterOptionButton, { props: { label: 'Paused', count: 1 } });
+	expect(visibleText(body)).toBe('Paused 1');
 });

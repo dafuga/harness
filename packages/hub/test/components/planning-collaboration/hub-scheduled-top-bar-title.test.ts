@@ -10,7 +10,14 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('HubScheduledTopBarTitle shows its design', () => {
-	const { body } = render(HubScheduledTopBarTitle, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('HubScheduledTopBarTitle shows the title and summary it is given', () => {
+	const design = render(HubScheduledTopBarTitle, {
+		props: { title: 'Scheduled tasks', summary: '6 upcoming · 5 routines' }
+	});
+	expect(visibleText(design.body)).toBe('Scheduled tasks 6 upcoming · 5 routines');
+
+	const other = render(HubScheduledTopBarTitle, {
+		props: { title: 'Planned work', summary: '2 upcoming · 1 routine' }
+	});
+	expect(visibleText(other.body)).toBe('Planned work 2 upcoming · 1 routine');
 });

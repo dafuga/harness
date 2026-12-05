@@ -11,6 +11,7 @@ const visibleText = (body: string) =>
 		.trim();
 
 test('IconOnlyCloseButton shows its design', () => {
-	const { body } = render(IconOnlyCloseButton, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+	const first = render(IconOnlyCloseButton, { props: { label: 'Close' } });
+	const second = render(IconOnlyCloseButton, { props: { label: 'Dismiss panel' } });
+	expect([visibleText(first.body), visibleText(second.body)]).toEqual(['', '']);
 });

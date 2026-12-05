@@ -10,7 +10,32 @@ const visibleText = (body: string) =>
 		.replace(/\s+/g, ' ')
 		.trim();
 
-test('ScheduleTaskCard shows its design', () => {
-	const { body } = render(ScheduleTaskCard, { props: {} as never });
-	expect(visibleText(body)).toBe('Scaffold: replace this with the visible text of the design.');
+test('ScheduleTaskCard shows the nightly backup row of the design', () => {
+	const { body } = render(ScheduleTaskCard, {
+		props: {
+			time: '23:00',
+			title: 'Nightly tracker backup',
+			subtitle: 'Tracker keeper · the box',
+			frequency: 'Daily',
+			status: null,
+			href: '#scheduled-task'
+		}
+	});
+	expect(visibleText(body)).toBe('23:00 Nightly tracker backup Tracker keeper · the box Daily');
+});
+
+test('ScheduleTaskCard shows a status badge in place of the frequency chip', () => {
+	const { body } = render(ScheduleTaskCard, {
+		props: {
+			time: '07:30',
+			title: 'Weekly dependency review',
+			subtitle: 'Review bot · the repo',
+			frequency: 'Weekly',
+			status: { text: 'waiting for review', tone: 'warning' },
+			href: '#review-task'
+		}
+	});
+	expect(visibleText(body)).toBe(
+		'07:30 Weekly dependency review Review bot · the repo waiting for review'
+	);
 });
