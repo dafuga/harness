@@ -3895,7 +3895,8 @@
         "module": "hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text",
         "registered": "4d5d932fab0a3d38a745f94482638b62c88d588e",
         "scaffold": "atomic",
-        "checkpoint": "14c7286baec32a8b81fcb83ceede905931aea8a1"
+        "checkpoint": "14c7286baec32a8b81fcb83ceede905931aea8a1",
+        "landed": "4b00e4355564fa851d148b493ea01d517df1aac9"
       },
       {
         "name": "HubSignInPage",
