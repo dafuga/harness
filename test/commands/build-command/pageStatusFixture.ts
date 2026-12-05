@@ -3,7 +3,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { newTaskBuild } from '../../../src/commands/development-tooling/build-command/buildTaskOrder';
-import type { BuildPart } from '../../../src/commands/development-tooling/build-command/buildTask.types';
+import type {
+	BuildCause,
+	BuildPart
+} from '../../../src/commands/development-tooling/build-command/buildTask.types';
 import {
 	planMarksDigest,
 	planReviewQuestion
@@ -11,6 +14,12 @@ import {
 import { publishedBuildPlan } from '../../../src/commands/development-tooling/build-command/publishedBuildPlan';
 import { createTempDirectory } from '../../support/temporary';
 import { seedPlan } from './planApprovalFixture';
+import type { Built, Outcome, StatusRepo } from './pageStatusFixture.types';
+
+export type { Outcome, StatusRepo } from './pageStatusFixture.types';
+
+/** The coder row's cause of a failed tester row, by how a part ends. */
+const causes: Partial<Record<Outcome, BuildCause>> = { fail: 'code', infra: 'infra' };
 
 /** `tracker show <id>` answers with `bin/<id>.json`; anything else fails. */
 const tracker = `#!/usr/bin/env node
@@ -40,8 +49,6 @@ export async function statusRepo() {
 	return { root, origin, git, write };
 }
 
-export type StatusRepo = Awaited<ReturnType<typeof statusRepo>>;
-
 /** A published plan for `page`; `answer` posts its review and Daniel's answer to it. */
 export async function plannedPage(repo: StatusRepo, page: string, answer?: string) {
 	const commit = await seedPlan(repo.root, repo.git, page);
@@ -61,28 +68,19 @@ export async function plannedPage(repo: StatusRepo, page: string, answer?: strin
 	return plan;
 }
 
-type Plan = Awaited<ReturnType<typeof plannedPage>>;
-export type Outcome = 'pass' | 'reused' | 'fail' | 'infra' | 'none';
-
-function settle(part: BuildPart, outcome: Outcome, landed?: string) {
+function settle(part: BuildPart, outcome: Outcome, landed?: string): BuildPart {
 	const row = { actor: 'fixture', detail: outcome, minutes: 1, costUsd: 0 };
 	if (outcome === 'reused') return { ...part, reused: true, stages: [] };
 	if (outcome === 'none') return { ...part, stages: [] };
 	const result = outcome === 'pass' ? ('pass' as const) : ('fail' as const);
-	const cause = outcome === 'fail' ? 'code' : outcome === 'infra' ? 'infra' : undefined;
+	const cause = causes[outcome];
 	const code = { ...row, stage: 'code' as const, result: 'pass' as const, turns: 1 };
 	const tester = { ...row, stage: 'tester' as const, result, ...(cause ? { cause } : {}) };
 	return { ...part, ...(landed ? { landed } : {}), stages: [code, tester] };
 }
 
 /** The receipt of one build of `plan`: each named part ends as asked, the others not started. */
-export function receipt(
-	repo: StatusRepo,
-	item: string,
-	plan: Plan,
-	outcomes: Record<string, Outcome>,
-	landed?: string
-) {
+export function receipt(repo: StatusRepo, item: string, { plan, outcomes, landed }: Built) {
 	const coder = { codeModel: 'claude-haiku-5-5', intelligence: 'medium' as const };
 	const build = newTaskBuild(item, plan, target(plan.name), { ...coder, exists: () => false });
 	build.parts = build.parts.map((part) =>

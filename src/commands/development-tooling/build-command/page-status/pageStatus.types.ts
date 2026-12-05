@@ -1,6 +1,9 @@
 // @harness-uid u_kw7hf3onif
 import type { BuildPart } from '../buildTask.types';
 
+/** How a receipt left one part. */
+export type PartResult = 'pass' | 'reused' | 'fail' | 'unbuilt';
+
 export interface PartCounts {
 	total: number;
 	/** A tester pass of a part its build wrote. */
@@ -42,8 +45,8 @@ export interface PageRow {
 	reason?: string;
 	/** Counts against the current plan; absent for a page without one. */
 	parts?: PartCounts;
-	/** Receipts of this page that followed another plan run, which count for nothing. */
-	olderPlanReceipts: number;
+	/** Receipts of this page that followed a plan run other than the current one: not counted. */
+	otherPlanReceipts: number;
 }
 
 export interface SkippedBranch {
@@ -51,7 +54,19 @@ export interface SkippedBranch {
 	reason: string;
 }
 
+/** What reading origin's build branches found. */
+export interface OriginReceipts {
+	branches: number;
+	main: string | null;
+	/** Receipts read, of every kind. */
+	count: number;
+	pages: PageReceipt[];
+	skipped: SkippedBranch[];
+}
+
 export interface PageStatus {
+	/** The commit whose designs and plans the pages are read from. */
+	checkout: string;
 	origin: { branches: number; receipts: number; main: string | null };
 	measure: {
 		assembled: number;
