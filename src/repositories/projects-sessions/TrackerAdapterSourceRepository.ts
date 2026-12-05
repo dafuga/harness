@@ -62,7 +62,8 @@ export class TrackerAdapterSourceRepository {
 	runner(): string | undefined {
 		if (!this.isInitialized()) return undefined;
 		const row = this.database.prepare('SELECT node FROM adapter_runner WHERE slot = 1').get() as
-			{ node: string } | undefined;
+			| { node: string }
+			| undefined;
 		return row?.node;
 	}
 
