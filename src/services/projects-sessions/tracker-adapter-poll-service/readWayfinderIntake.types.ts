@@ -1,0 +1,30 @@
+// @harness-uid u_wlip653voz
+export interface TrackerWayfinderTicket {
+	id: number;
+	number: number;
+	title: string;
+	state: 'open' | 'closed';
+	body?: string;
+	labels: { name: string }[];
+	assignees: { login: string }[];
+	html_url: string;
+	updated_at: string;
+	closed_at?: string;
+	/** GitHub counts only blockers that are still open in `blocked_by`. */
+	issue_dependencies_summary?: { blocked_by: number };
+}
+
+export interface TrackerWayfinderMap {
+	number: number;
+	title: string;
+	body?: string;
+	html_url: string;
+	tickets: TrackerWayfinderTicket[];
+}
+
+export interface TrackerWayfinderPlan {
+	/** `launch` is agent work, `chief` needs a human in the loop, `held` waits for the map. */
+	route: 'launch' | 'chief' | 'held';
+	reason?: string;
+	model?: string;
+}

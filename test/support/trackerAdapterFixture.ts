@@ -37,6 +37,7 @@ export function adapterFixture(options: TrackerAdapterFixtureOptions = {}) {
 		issues: [adapterIssue()],
 		timeline: [],
 		comments: [],
+		maps: [],
 		failRead: false,
 		started: false,
 		failWrite: false
@@ -50,6 +51,7 @@ export function adapterFixture(options: TrackerAdapterFixtureOptions = {}) {
 	const readComments = vi.fn(async function* () {
 		yield* feed.comments;
 	});
+	const readFrontier = vi.fn(async () => feed.maps);
 	const markTracked = vi.fn(async () => {
 		if (feed.failWrite) throw new Error('synthetic provider body');
 	});
@@ -61,7 +63,7 @@ export function adapterFixture(options: TrackerAdapterFixtureOptions = {}) {
 		now: () => feed.now,
 		adapter: {
 			lease: options.lease ?? { owner: node, tryAcquire: () => () => {} },
-			provider: { readIssues, readIssue, readTimeline, readComments, markTracked },
+			provider: { readIssues, readIssue, readTimeline, readComments, readFrontier, markTracked },
 			redactText: options.redactText ?? ((text) => text),
 			intakePolicy: options.intakePolicy,
 			now: () => feed.now,
@@ -81,6 +83,7 @@ export function adapterFixture(options: TrackerAdapterFixtureOptions = {}) {
 		readTimeline,
 		readIssue,
 		readComments,
+		readFrontier,
 		markTracked
 	};
 }

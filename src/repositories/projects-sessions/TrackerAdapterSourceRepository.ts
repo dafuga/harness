@@ -62,8 +62,7 @@ export class TrackerAdapterSourceRepository {
 	runner(): string | undefined {
 		if (!this.isInitialized()) return undefined;
 		const row = this.database.prepare('SELECT node FROM adapter_runner WHERE slot = 1').get() as
-			| { node: string }
-			| undefined;
+			{ node: string } | undefined;
 		return row?.node;
 	}
 
@@ -101,8 +100,8 @@ export class TrackerAdapterSourceRepository {
 		if (!row) return undefined;
 		const config = readSourceConfig(row.config);
 		if (
-			config.type !== 'github' ||
-			id !== `github:${config.target}` ||
+			!['github', 'wayfinder'].includes(config.type) ||
+			id !== `${config.type}:${config.target}` ||
 			!/^[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/.test(config.target) ||
 			/\/(?:\.|\.\.)$/.test(config.target)
 		)

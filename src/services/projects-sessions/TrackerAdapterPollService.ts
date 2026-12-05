@@ -13,10 +13,8 @@ import type {
 } from './TrackerAdapterPollService.types';
 import type { TrackerPersistenceService } from './TrackerPersistenceService';
 import type { TrackerAdapterOwner } from './tracker-adapter-poll-service/manageTrackerAdapterSource.types';
-import {
-	readTrackerComments,
-	readTrackerIssues
-} from './tracker-adapter-poll-service/readTrackerIntake';
+import { readTrackerComments } from './tracker-adapter-poll-service/readTrackerIntake';
+import { trackerIssueReader } from './tracker-adapter-poll-service/readWayfinderIntake';
 import { unlinkedRepository } from './tracker-adapter-poll-service/manageTrackerAdapterSource';
 import {
 	assertTrackerPollActive,
@@ -77,7 +75,7 @@ export class TrackerAdapterPollService {
 	): Promise<{ actions: TrackerAdapterAction[]; events: number }> {
 		const context = this.intakeContext(source);
 		const repository = unlinkedRepository(this.repository);
-		return readTrackerIssues({ ...context, repository }, source, query, true);
+		return trackerIssueReader(source)({ ...context, repository }, source, query, true);
 	}
 
 	async tick(signal: AbortSignal): Promise<void> {
@@ -158,7 +156,9 @@ export class TrackerAdapterPollService {
 			repository: this.repository,
 			store: this.store,
 			dependencies: this.dependencies,
-			policy: this.dependencies.intakePolicy?.(source)
+			policy: this.dependencies.intakePolicy?.(source),
+			wayfinderEnrolled:
+				this.sources.isInitialized() && Boolean(this.sources.source(`wayfinder:${source.target}`))
 		};
 	}
 }
@@ -173,8 +173,11 @@ async function pollIntake(
 		throw new TypeError('Only one backfill mode is allowed');
 	const issues = options.commentsOnly
 		? { actions: [], events: 0 }
-		: await readTrackerIssues(context, source, query, options.dryRun);
-	const comments = await readTrackerComments(context, source, query, options);
+		: await trackerIssueReader(source)(context, source, query, options.dryRun);
+	const comments =
+		source.type === 'wayfinder'
+			? { actions: [], events: 0 }
+			: await readTrackerComments(context, source, query, options);
 	assertTrackerPollActive(query.signal);
 	return {
 		status: 'polled' as const,

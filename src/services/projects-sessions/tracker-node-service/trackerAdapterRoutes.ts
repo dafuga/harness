@@ -14,7 +14,7 @@ import { trackerAdapterSourceInput } from '../tracker-adapter-poll-service/track
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import { readItemBody } from '../tracker-local-api-service/trackerLocalItemMutation';
 
-const sourcePattern = /^github:[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/;
+const sourcePattern = /^(?:github|wayfinder):[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/;
 const elsewhere = 'Run adapters on the designated Tracker runner';
 /** GitHub reads can outlast the listener's idle timeout. */
 export const trackerSlowAdapterPath: RegExp = /\/adapters\/(?:run|add)$/;

@@ -27,7 +27,9 @@ export const nativeTrackerAdapterUsage =
 	'adapter list|run <source> [--backfill|--backfill-comments] [--dry-run]|pause|resume|remove <source>|' +
 	'add github --repo OWNER/REPO --agent NAME [--project P] [--owner O] [--kind K] [--every CRON] ' +
 	'[--tz ZONE] [--model M] [--computer C] [--include-labels L,L] [--exclude-labels L,L] ' +
-	'[--auto-launch never|unlabeled] [--dry-run [--after ISO] [--backfill]]';
+	'[--auto-launch never|unlabeled] [--dry-run [--after ISO] [--backfill]]|' +
+	'add wayfinder --repo OWNER/REPO --agent NAME [--project P] [--owner O] [--computer C] ' +
+	'[--model M] [--auto-launch never|frontier] [--dry-run]';
 
 const allowedOptions: Record<string, readonly string[]> = {
 	add: [...sourceOptions, 'repo', 'target', 'after', 'dry-run', 'backfill'],
