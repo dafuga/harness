@@ -937,6 +937,7 @@
 			"manageLiveBuild",
 			"buildBranch",
 			"readLiveReceipt",
+			"publishingReceipt",
 			"writeLiveReceipt",
 			"BuildInventory",
 			"LiveReceipt",
@@ -5715,6 +5716,16 @@
 				"type": "string",
 				"required": true,
 				"description": "Full tracker item ID used to identify the portable build branch."
+			},
+			{
+				"name": "publishingReceipt.item",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "publishingReceipt.run",
+				"type": "() => Promise<T>",
+				"required": true
 			},
 			{
 				"name": "writeLiveReceipt.receipt",
@@ -18898,6 +18909,29 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "publishingReceipt",
+				"inputs": [
+					{
+						"name": "publishingReceipt.item",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "publishingReceipt.run",
+						"type": "() => Promise<T>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishingReceipt",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "writeLiveReceipt",

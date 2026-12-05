@@ -4,7 +4,7 @@ import { routeBuildDesign } from './buildDesignRoute';
 import { buildInventory } from './buildInventory';
 import { buildRequest } from './buildStages';
 import { resolveBuildItem, trackerBuildCall } from './buildTracker';
-import { buildBranch, readLiveReceipt, writeLiveReceipt } from './liveReceipt';
+import { buildBranch, publishingReceipt, readLiveReceipt, writeLiveReceipt } from './liveReceipt';
 import {
 	continueTaskBuild,
 	positiveOption,
@@ -36,7 +36,7 @@ export async function startLiveBuild(kind: BuildKind, name: string, options: Bui
 	const taskBuild = await prepareTaskBuild(receipt, options);
 	if (taskBuild) receipt.taskBuild = taskBuild;
 	const commit = await writeLiveReceipt(receipt);
-	return recordInventory(receipt, commit, options);
+	return publishingReceipt(item.id, () => recordInventory(receipt, commit, options));
 }
 
 async function recordInventory(receipt: LiveReceipt, commit: string, options: BuildOptions = {}) {
@@ -72,13 +72,14 @@ export async function manageLiveBuild(
 			'Unknown build item. Use its full ID and fetch its build branch on a new checkout.'
 		);
 	const { receipt, commit } = current;
-	if (action === 'status' || receipt.status === 'cancelled') return receipt;
-	if (action === 'cancel') {
+	if (action === 'status') return receipt;
+	return publishingReceipt(item, async () => {
+		if (receipt.status === 'cancelled') return receipt;
+		if (action !== 'cancel') return resumeLiveBuild(receipt, commit, options);
 		receipt.status = 'cancelled';
 		await writeLiveReceipt(receipt, commit);
 		return receipt;
-	}
-	return resumeLiveBuild(receipt, commit, options);
+	});
 }
 
 function resumeLiveBuild(
