@@ -1,14 +1,12 @@
 // @harness-uid u_kw7hf3onif
 import type { DesignProblem } from './designSelfCheck.types';
 
-/** Left-edge vertical navigation container measured in the browser. */
 export interface SidebarBox {
 	top: number;
 	bottom: number;
 	height: number;
 }
 
-/** One list card with its declared total, rendered row titles, and "Show N more" count. */
 export interface CardSnapshot {
 	title: string;
 	declaredTotal?: number;
@@ -16,30 +14,54 @@ export interface CardSnapshot {
 	moreCount?: number;
 }
 
-/** One status/attention pill chip outside list cards and navigation. */
 export interface StatusChipSnapshot {
 	text: string;
 	inTopBar: boolean;
 }
 
-/** One compact top-bar status icon with an optional numeric count badge. */
 export interface IconBadgeSnapshot {
 	count?: number;
 	label: string;
 }
 
-/** Measured layout, notes, lists, and status indicators of one rendered artboard. */
+export interface SearchBoxSnapshot {
+	inCard: boolean;
+	top: number;
+}
+
+export interface StatusBlockSnapshot {
+	text: string;
+	top: number;
+	bottom: number;
+}
+
+export interface ListGeometrySnapshot {
+	itemCount: number;
+	columns: number;
+	avgWidth: number;
+	avgHeight: number;
+	hasActionButtons: boolean;
+}
+
 export interface BoardSnapshot {
 	artboard: string;
 	width: number;
 	height: number;
-	heading?: string;
-	actions: string[];
 	notes: string[];
 	sidebar?: SidebarBox;
 	cards: CardSnapshot[];
+	heading?: string;
+	actions: string[];
 	statusChips: StatusChipSnapshot[];
 	topIconBadges: IconBadgeSnapshot[];
+	brand?: string;
+	navItems: string[];
+	topNavItems: string[];
+	tabItems: string[];
+	searchBoxes: SearchBoxSnapshot[];
+	statusBlocks: StatusBlockSnapshot[];
+	lists: ListGeometrySnapshot[];
+	bodyText: string;
 }
 
 export type DefectCheck = (snapshots: BoardSnapshot[]) => DesignProblem[];
