@@ -1,8 +1,9 @@
 // @harness-uid u_r7qgepnoax
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
-import { execFile } from 'node:child_process';
+import { execFile, type ExecFileException } from 'node:child_process';
 import { promisify } from 'node:util';
 import { z } from 'zod';
+import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
 const exec = promisify(execFile);
 const oid = z.string().regex(/^[a-f0-9]{40}$/);
 const pull = z.object({
@@ -164,10 +165,36 @@ function landingRunner(cwd: string, signal: AbortSignal) {
 				env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GH_PROMPT_DISABLED: '1' }
 			});
 			return result.stdout.trim();
-		} catch {
-			throw new ExpectedCliError(`Landing command failed: ${bin} ${args[0]}`);
+		} catch (error) {
+			const label = (bin === 'bun' ? args.slice(0, 2) : args.slice(0, 1)).join(' ');
+			throw new ExpectedCliError(`Landing command failed: ${bin} ${label}${failureDetail(error)}`);
 		}
 	};
+}
+
+function failureDetail(error: unknown): string {
+	if (!(error instanceof Error)) return '';
+	const { code, signal, stdout, stderr } = error as ExecFileException;
+	const detail =
+		failedReceiptDetail(stdout) ??
+		stderr?.replace(/^\$ .*\n|^error: script "check" exited.*$/gm, '').trim();
+	const diagnostic = sanitizeTrackerText(detail ?? '')
+		.replace(/\s+/g, ' ')
+		.slice(0, 800);
+	const status = code ?? signal;
+	const location = status == null ? '' : ` (${status})`;
+	return diagnostic ? `${location}: ${diagnostic}` : location;
+}
+
+function failedReceiptDetail(output: string | undefined): string | undefined {
+	try {
+		const { status, detail } = z
+			.object({ status: z.enum(['failed', 'blocked', 'cancelled']), detail: z.string().optional() })
+			.parse(JSON.parse(output ?? ''));
+		return detail ? `${status}: ${detail}` : status;
+	} catch {
+		return undefined;
+	}
 }
 
 function verifyReceipt(output: string, head: string, base: string, expectedTree: string) {
