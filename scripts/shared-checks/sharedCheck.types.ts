@@ -52,6 +52,7 @@ export interface CheckResult {
 	mode?: CheckPlan['mode'];
 	base?: string;
 	testedCommit?: string;
+	workerPid?: number;
 	workerRssBytes?: number;
 	tree?: string;
 	batch: string[];
