@@ -4166,7 +4166,12 @@
             }
           ]
         },
-        "checkpoint": "bd26dfa6c81e9ab78e98cd226dec0b589ee5c1d0"
+        "checkpoint": "bd26dfa6c81e9ab78e98cd226dec0b589ee5c1d0",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/6ze785j6sn/layout-1",
+          "doctor": "sbk6zejn71",
+          "rows": 4
+        }
       },
       {
         "name": "SectionHeading",
