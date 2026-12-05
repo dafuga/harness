@@ -54,7 +54,9 @@ function auditSveltePath(file: AuditFile) {
 		];
 	}
 
-	if (file.relativePath.startsWith('src/components/') && !/^[A-Z][A-Za-z0-9]*$/.test(name)) {
+	// `<Part>.<Name>.svelte` is a split component's companion file.
+	const pascalName = /^[A-Z][A-Za-z0-9]*(?:\.[A-Z][A-Za-z0-9]*)?$/;
+	if (file.relativePath.startsWith('src/components/') && !pascalName.test(name)) {
 		return [
 			{
 				path: file.relativePath,

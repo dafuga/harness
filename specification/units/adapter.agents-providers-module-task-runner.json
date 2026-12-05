@@ -29,6 +29,7 @@
 			"src/adapters/agents-providers/module-task-runner-adapter/geminiTaskCommand.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/managedTaskSessions.types.ts",
+			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/pictureInputTokens.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/providerDestination.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/providerUsageStream.ts",
 			"src/adapters/agents-providers/module-task-runner-adapter/provider-request-gate/providerUsageStream.types.ts",
@@ -65,12 +66,14 @@
 			"CollectTaskOptions",
 			"collectTaskProcess",
 			"CollectTaskOptions",
+			"TaskSettlement",
 			"geminiTaskCommand",
 			"completeGeminiTask",
 			"managedTaskSessions",
 			"LaunchGeneration",
 			"CompleteGeneration",
 			"GenerationResult",
+			"inputTokens",
 			"providerDestination",
 			"guardedProviderCommand",
 			"relayHeaders",
@@ -100,6 +103,7 @@
 			"TaskChild",
 			"TaskOutputOverflowError",
 			"processMonitor",
+			"stopTaskTree",
 			"killGroup",
 			"trackerHandoff",
 			"recordTrackerNote",
@@ -169,23 +173,27 @@
 			{
 				"name": "collectTaskProcess.child",
 				"type": "TaskChild",
-				"required": true
+				"required": true,
+				"description": "Spawned worker CLI process whose output is collected."
 			},
 			{
 				"name": "collectTaskProcess.input",
 				"type": "TaskRunInput",
-				"required": true
+				"required": true,
+				"description": "The task run: prompt, selection, limits and abort signal."
 			},
 			{
 				"name": "collectTaskProcess.meter",
 				"type": "ProviderSessionAdapter",
-				"required": true
+				"required": true,
+				"description": "Provider session adapter that reads usage from the CLI's events."
 			},
 			{
 				"name": "collectTaskProcess.options",
 				"type": "CollectTaskOptions",
 				"required": false,
-				"default": {}
+				"default": {},
+				"description": "Request gate and the grace periods after exit and after a Claude result event. Defaults to none, with a 5 second result grace."
 			},
 			{
 				"name": "geminiTaskCommand.selection",
@@ -221,6 +229,19 @@
 				"name": "managedTaskSessions.complete",
 				"type": "CompleteGeneration",
 				"required": true
+			},
+			{
+				"name": "inputTokens.value",
+				"type": "unknown",
+				"required": true,
+				"description": "Request body to estimate.",
+				"unknownReason": "Any JSON-serializable provider request; it is walked for inline pictures and otherwise counted as text."
+			},
+			{
+				"name": "inputTokens.count",
+				"type": "CountInputTokens",
+				"required": true,
+				"description": "Counts the tokens of a text."
 			},
 			{
 				"name": "providerDestination.request",
@@ -431,6 +452,12 @@
 				"name": "processMonitor.gate",
 				"type": "ProviderRequestGate",
 				"required": false
+			},
+			{
+				"name": "stopTaskTree.child",
+				"type": "TaskChild",
+				"required": true,
+				"description": "Worker process to stop."
 			},
 			{
 				"name": "killGroup.child",
@@ -828,33 +855,49 @@
 					{
 						"name": "collectTaskProcess.child",
 						"type": "TaskChild",
-						"required": true
+						"required": true,
+						"description": "Spawned worker CLI process whose output is collected."
 					},
 					{
 						"name": "collectTaskProcess.input",
 						"type": "TaskRunInput",
-						"required": true
+						"required": true,
+						"description": "The task run: prompt, selection, limits and abort signal."
 					},
 					{
 						"name": "collectTaskProcess.meter",
 						"type": "ProviderSessionAdapter",
-						"required": true
+						"required": true,
+						"description": "Provider session adapter that reads usage from the CLI's events."
 					},
 					{
 						"name": "collectTaskProcess.options",
 						"type": "CollectTaskOptions",
 						"required": false,
-						"default": {}
+						"default": {},
+						"description": "Request gate and the grace periods after exit and after a Claude result event. Defaults to none, with a 5 second result grace."
 					}
 				],
 				"outputs": [
 					{
 						"name": "collectTaskProcess",
-						"type": "Promise<TaskProcessResult>"
+						"type": "Promise<TaskProcessResult>",
+						"description": "Resolves with the process's exit, output and stop reason; a Claude session still open past the grace after its result is ended with its background commands."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "TaskOutputOverflowError",
+						"type": "thrown",
+						"description": "The CLI's stdout passed its bound; the process group is killed first."
+					},
+					{
+						"name": "Launch failure",
+						"type": "propagated",
+						"description": "The error event of a child that could not be started, such as a missing executable."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "geminiTaskCommand",
@@ -929,6 +972,39 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "inputTokens",
+				"inputs": [
+					{
+						"name": "inputTokens.value",
+						"type": "unknown",
+						"required": true,
+						"description": "Request body to estimate.",
+						"unknownReason": "Any JSON-serializable provider request; it is walked for inline pictures and otherwise counted as text."
+					},
+					{
+						"name": "inputTokens.count",
+						"type": "CountInputTokens",
+						"required": true,
+						"description": "Counts the tokens of a text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "inputTokens",
+						"type": "number",
+						"description": "Estimated input tokens: the text's count plus one token per 28-pixel patch and a flat overhead for each readable inline picture."
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown",
+						"description": "The value cannot be serialized as JSON, for example a cycle or a BigInt."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "providerDestination",
@@ -1412,6 +1488,26 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "stopTaskTree",
+				"inputs": [
+					{
+						"name": "stopTaskTree.child",
+						"type": "TaskChild",
+						"required": true,
+						"description": "Worker process to stop."
+					}
+				],
+				"outputs": [
+					{
+						"name": "stopTaskTree",
+						"type": "Promise<void>",
+						"description": "Resolves after the child's process group and the commands it started outside that group were killed."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "killGroup",
 				"inputs": [
 					{
@@ -1579,6 +1675,16 @@
 		},
 		{
 			"unit": "adapter.git",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-build-mock-switch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.process-descendants",
 			"via": "import",
 			"origin": "derived"
 		},

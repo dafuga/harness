@@ -190,6 +190,14 @@
 				"examples": [""]
 			},
 			{
+				"name": "BoundedCommandFailure.constructor.code",
+				"type": "string",
+				"required": false,
+				"default": "undefined",
+				"description": "Errno code of the launch or runtime error that lost the child, kept on the failure as code; omitted when the command itself failed, timed out, was aborted or overflowed.",
+				"examples": ["EBADF"]
+			},
+			{
 				"name": "commandLabel.command",
 				"type": "string",
 				"required": true,
@@ -255,7 +263,7 @@
 			{
 				"name": "BoundedCommandFailure",
 				"type": "thrown",
-				"description": "checked rejects for a nonzero exit code; run and checked also reject with this type for asynchronous launch errors, deadline expiry, abort during execution, or combined output overflow. The failure carries the bounded captured stdout and stderr."
+				"description": "checked rejects for a nonzero exit code; run and checked also reject with this type for asynchronous launch errors, a runtime error on a started child (its process group is killed at once), deadline expiry, abort during execution, or combined output overflow. The failure carries the bounded captured stdout and stderr, and the errno code of a launch or runtime error when it names one."
 			},
 			{
 				"name": "AbortSignal.reason",
@@ -588,6 +596,14 @@
 						"required": true,
 						"description": "Captured stderr text attached to the failure; the adapter bounds collected output before constructing its command failures.",
 						"examples": [""]
+					},
+					{
+						"name": "BoundedCommandFailure.constructor.code",
+						"type": "string",
+						"required": false,
+						"default": "undefined",
+						"description": "Errno code of the launch or runtime error that lost the child, kept on the failure as code; omitted when the command itself failed, timed out, was aborted or overflowed.",
+						"examples": ["EBADF"]
 					}
 				],
 				"outputs": [
