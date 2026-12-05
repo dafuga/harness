@@ -6,3 +6,9 @@ export interface PlanDecision {
 	answeredBy: string;
 	rule: 'daniel' | 'pilot';
 }
+
+/**
+ * Reads one `tracker show` record. It may return any JSON shape, or a promise of one; the
+ * plan resolver validates it and treats anything else as unapproved.
+ */
+export type PlanTrackerReader = (id: string) => unknown;

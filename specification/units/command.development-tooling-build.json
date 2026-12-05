@@ -112,6 +112,7 @@
 			"src/commands/development-tooling/build-command/buildTaskWaves.ts",
 			"src/commands/development-tooling/build-command/buildThemeTokens.ts",
 			"src/commands/development-tooling/build-command/buildTracker.ts",
+			"src/commands/development-tooling/build-command/buildTracker.types.ts",
 			"src/commands/development-tooling/build-command/buildTypeBrief.ts",
 			"src/commands/development-tooling/build-command/buildWireBrief.ts",
 			"src/commands/development-tooling/build-command/change-check/changeCheckEntry.ts",
@@ -293,6 +294,8 @@
 			"src/commands/development-tooling/build-command/partPictureFault.ts",
 			"src/commands/development-tooling/build-command/partPictureFault.types.ts",
 			"src/commands/development-tooling/build-command/partProps.ts",
+			"src/commands/development-tooling/build-command/planApprovalGate.ts",
+			"src/commands/development-tooling/build-command/planApprovalGate.types.ts",
 			"src/commands/development-tooling/build-command/planCallDeadline.ts",
 			"src/commands/development-tooling/build-command/planCallDeadline.types.ts",
 			"src/commands/development-tooling/build-command/planChange.ts",
@@ -301,6 +304,12 @@
 			"src/commands/development-tooling/build-command/planChangeFit.ts",
 			"src/commands/development-tooling/build-command/planChangeRows.ts",
 			"src/commands/development-tooling/build-command/planReplay.ts",
+			"src/commands/development-tooling/build-command/planReviewPost.ts",
+			"src/commands/development-tooling/build-command/planReviewPost.types.ts",
+			"src/commands/development-tooling/build-command/planReviewRecord.ts",
+			"src/commands/development-tooling/build-command/planReviewTable.ts",
+			"src/commands/development-tooling/build-command/planReviewTable.types.ts",
+			"src/commands/development-tooling/build-command/planReviewThumbnail.ts",
 			"src/commands/development-tooling/build-command/previewBuild.ts",
 			"src/commands/development-tooling/build-command/publishedBuildPlan.ts",
 			"src/commands/development-tooling/build-command/repeatedInstance.ts",
@@ -658,6 +667,8 @@
 			"withThemeColours",
 			"trackerBuildCall",
 			"resolveBuildItem",
+			"resolveTitledItem",
+			"TrackerCall",
 			"typeAsked",
 			"typeFails",
 			"typeRule",
@@ -1358,6 +1369,8 @@
 			"PartPicture",
 			"PictureFinding",
 			"declaredProps",
+			"checkPlanApproval",
+			"GatedPlan",
 			"planAdmissionWaitMs",
 			"planCallLimits",
 			"withCallDeadline",
@@ -1394,6 +1407,20 @@
 			"newPlanRun",
 			"planReplies",
 			"replayReply",
+			"postPlanReview",
+			"PostedPlan",
+			"PlanReviewOptions",
+			"planReviewPath",
+			"planReviewQuestion",
+			"readPlanReview",
+			"writePlanReview",
+			"planMarksDigest",
+			"planPublication",
+			"planReviewTable",
+			"ReviewPart",
+			"ReviewablePlan",
+			"PlanReviewTable",
+			"planReviewThumbnail",
 			"previewBuild",
 			"publishedBuildPlan",
 			"likeSiblings",
@@ -3653,6 +3680,16 @@
 				"required": false,
 				"default": null,
 				"description": "Existing tracker item ID. If omitted, match an open build request or create one."
+			},
+			{
+				"name": "resolveTitledItem.title",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveTitledItem.call",
+				"type": "TrackerCall",
+				"required": false
 			},
 			{
 				"name": "wireBrief.crop",
@@ -9013,6 +9050,21 @@
 				"description": "Source of a built Svelte part, or undefined when its file is not on the build branch."
 			},
 			{
+				"name": "checkPlanApproval.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkPlanApproval.plan",
+				"type": "GatedPlan",
+				"required": true
+			},
+			{
+				"name": "checkPlanApproval.readTrackerItem",
+				"type": "PlanTrackerReader",
+				"required": false
+			},
+			{
 				"name": "planCallLimits.env",
 				"type": "Record<string, string | undefined>",
 				"required": false
@@ -9131,6 +9183,108 @@
 				"name": "replayReply.attempt",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "postPlanReview.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "postPlanReview.plan",
+				"type": "PostedPlan",
+				"required": true
+			},
+			{
+				"name": "postPlanReview.options",
+				"type": "PlanReviewOptions",
+				"required": true
+			},
+			{
+				"name": "planReviewPath.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planReviewQuestion.commit",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planReviewQuestion.marks",
+				"type": "string | null",
+				"required": true
+			},
+			{
+				"name": "readPlanReview.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readPlanReview.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "writePlanReview.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "writePlanReview.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "writePlanReview.record",
+				"type": "z.infer<typeof review>",
+				"required": true
+			},
+			{
+				"name": "planMarksDigest.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planMarksDigest.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planPublication.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planPublication.folder",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planReviewTable.plan",
+				"type": "ReviewablePlan",
+				"required": true
+			},
+			{
+				"name": "planReviewTable.marks",
+				"type": "PlanMarks",
+				"required": false
+			},
+			{
+				"name": "planReviewThumbnail.png",
+				"type": "Buffer",
+				"required": true
+			},
+			{
+				"name": "planReviewThumbnail.width",
+				"type": "number",
+				"required": false,
+				"default": 240
+			},
+			{
+				"name": "planReviewThumbnail.height",
+				"type": "number",
+				"required": false,
+				"default": 160
 			},
 			{
 				"name": "previewBuild.kind",
@@ -14396,6 +14550,34 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "resolveTitledItem",
+				"inputs": [
+					{
+						"name": "resolveTitledItem.title",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resolveTitledItem.call",
+						"type": "TrackerCall",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveTitledItem",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "wireBrief",
@@ -26100,6 +26282,39 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "checkPlanApproval",
+				"inputs": [
+					{
+						"name": "checkPlanApproval.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "checkPlanApproval.plan",
+						"type": "GatedPlan",
+						"required": true
+					},
+					{
+						"name": "checkPlanApproval.readTrackerItem",
+						"type": "PlanTrackerReader",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkPlanApproval",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "planCallLimits",
 				"inputs": [
 					{
@@ -26362,6 +26577,230 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "postPlanReview",
+				"inputs": [
+					{
+						"name": "postPlanReview.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "postPlanReview.plan",
+						"type": "PostedPlan",
+						"required": true
+					},
+					{
+						"name": "postPlanReview.options",
+						"type": "PlanReviewOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "postPlanReview",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planReviewPath",
+				"inputs": [
+					{
+						"name": "planReviewPath.folder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planReviewPath",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planReviewQuestion",
+				"inputs": [
+					{
+						"name": "planReviewQuestion.commit",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planReviewQuestion.marks",
+						"type": "string | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planReviewQuestion",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readPlanReview",
+				"inputs": [
+					{
+						"name": "readPlanReview.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readPlanReview.folder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readPlanReview",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "writePlanReview",
+				"inputs": [
+					{
+						"name": "writePlanReview.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "writePlanReview.folder",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "writePlanReview.record",
+						"type": "z.infer<typeof review>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "writePlanReview",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planMarksDigest",
+				"inputs": [
+					{
+						"name": "planMarksDigest.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planMarksDigest.folder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planMarksDigest",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planPublication",
+				"inputs": [
+					{
+						"name": "planPublication.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planPublication.folder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planPublication",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planReviewTable",
+				"inputs": [
+					{
+						"name": "planReviewTable.plan",
+						"type": "ReviewablePlan",
+						"required": true
+					},
+					{
+						"name": "planReviewTable.marks",
+						"type": "PlanMarks",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "planReviewTable",
+						"type": "PlanReviewTable"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planReviewThumbnail",
+				"inputs": [
+					{
+						"name": "planReviewThumbnail.png",
+						"type": "Buffer",
+						"required": true
+					},
+					{
+						"name": "planReviewThumbnail.width",
+						"type": "number",
+						"required": false,
+						"default": 240
+					},
+					{
+						"name": "planReviewThumbnail.height",
+						"type": "number",
+						"required": false,
+						"default": 160
+					}
+				],
+				"outputs": [
+					{
+						"name": "planReviewThumbnail",
+						"type": "Buffer"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
@@ -26827,6 +27266,11 @@
 		},
 		{
 			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-attachment-limits",
 			"via": "import",
 			"origin": "derived"
 		},

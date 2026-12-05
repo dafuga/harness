@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import { ExpectedCliError } from '../../../core/errors';
 import { resolveTrackerPlanDecision } from '../build-design-input/resolveTrackerPlanDecision';
+import type { PlanTrackerReader } from '../build-design-input/resolveTrackerPlanDecision.types';
 import { trackerBuildCall } from './buildTracker';
 import type { GatedPlan } from './planApprovalGate.types';
 import { planMarksDigest, planReviewQuestion, readPlanReview } from './planReviewRecord';
@@ -18,7 +19,7 @@ const readTracker = async (id: string) =>
 export async function checkPlanApproval(
 	root: string,
 	plan: GatedPlan,
-	readTrackerItem: (id: string) => unknown = readTracker
+	readTrackerItem: PlanTrackerReader = readTracker
 ) {
 	const review = await readPlanReview(root, plan.folder);
 	const again = `Run harness plan page ${plan.name}`;

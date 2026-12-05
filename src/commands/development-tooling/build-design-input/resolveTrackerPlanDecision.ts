@@ -1,7 +1,7 @@
 // @harness-uid u_5o4fw4qyxo
 import { z } from 'zod';
 import { deliveryReviewKind } from '../../../utils/projects-sessions/trackerDeliveryReview';
-import type { PlanDecision } from './resolveTrackerPlanDecision.types';
+import type { PlanDecision, PlanTrackerReader } from './resolveTrackerPlanDecision.types';
 
 const trackerRecord = z.object({
 	id: z.string(),
@@ -34,7 +34,7 @@ export async function resolveTrackerPlanDecision(
 	item: string,
 	question: string,
 	page: string,
-	readTrackerItem: (id: string) => unknown
+	readTrackerItem: PlanTrackerReader
 ): Promise<PlanDecision | null> {
 	if (deliveryReviewKind(question) !== 'plan') return null;
 	const parsed = trackerRecord.safeParse(await readTrackerItem(item));
