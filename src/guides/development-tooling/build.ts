@@ -27,7 +27,8 @@ export const buildGuide: Guide = {
 		'Offline runs use fixture actors and local receipts. Their reported cost is zero. Only feature runs and runs with --video include a video fixture.',
 		'Use --mock or HARNESS_BUILD_MOCK=1 in an isolated environment. Production destinations are refused.',
 		'Never edit a plan or shared-components.json by hand to bind a part: add the existing component to the list with its alias and mark the plan again.',
-		'Rehearse the eye review for free: HARNESS_BUILD_MOCK_EYE=real or too-strict, or eye-review --mock, swaps in a fake reviewer, prints MOCK and calls no model.'
+		'Rehearse the eye review for free: HARNESS_BUILD_MOCK_EYE=real or too-strict, or eye-review --mock, swaps in a fake reviewer, prints MOCK and calls no model.',
+		'A design question a batch would stop on (a colour or variant the shared lists lack, reuse or new, a part with both turns spent, a write with no backend, design against tester) is decided by harness info build-rules, not by asking.'
 	],
 	antiPatterns: ['Treating fixture tester or video results as evidence from a real build.'],
 	exampleCommands: [

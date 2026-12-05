@@ -215,5 +215,5 @@ export function missingTokenBlock(
 	}
 	if (!missing.size) return undefined;
 	const count = `${missing.size} colour${missing.size === 1 ? '' : 's'}`;
-	return `The design of ${page} draws ${count} no token of the app's light theme has: ${[...missing.values()].join(', ')}. A worker may not write a literal colour, so no part can match them and no part work was started. Give theme tokens these values, or draw the design in theme values, then build again.`;
+	return `The design of ${page} draws ${count} no token of the app's light theme has: ${[...missing.values()].join(', ')}. A worker may not write a literal colour, so no part can match them and no part work was started. Give theme tokens these values, or draw the design in theme values, then build again. A colour the approved design draws gets a named token, never the nearest one: send each hex with its part and use to the colours list owner (harness info build-rules, Colours).`;
 }

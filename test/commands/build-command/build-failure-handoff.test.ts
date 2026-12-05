@@ -2,7 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { handOffPart } from '../../../src/commands/development-tooling/build-command/buildFailureHandoff';
+import {
+	handOffPart,
+	handoffRule
+} from '../../../src/commands/development-tooling/build-command/buildFailureHandoff';
 import { createTempDirectory } from '../../support/temporary';
 import { buildPlanFixture, receiptFixture } from './buildTaskFixture';
 
@@ -78,6 +81,7 @@ describe('handing a failed part to the failure doctor', () => {
 		expect(calls[0][2]).toContain('zv81my49pj Pill');
 		expect(calls[0][2]).toContain(sent.evidence);
 		expect(calls[0][2]).toContain('label clipped 183x14');
+		expect(calls[0][2]).toMatch(/ \| harness info build-rules \(never coded, .*: Spent 8\)$/);
 		expect(calls[0]).toContain('--peer');
 	});
 
@@ -104,5 +108,15 @@ describe('handing a failed part to the failure doctor', () => {
 		const env = { HARNESS_BUILD_EVIDENCE_DIR: join(root, 'evidence') };
 		await handOffPart(request, { env, call });
 		expect(calls).toEqual(['alert', 'note']);
+	});
+});
+
+describe('the build rule a hand-off names', () => {
+	test('reuse for a component that differs, never coded at 0 turns, else turns spent', () => {
+		expect(handoffRule(0, 'differs')).toContain('Reuse and Variants');
+		expect(handoffRule(1, 'differs')).toContain('Reuse and Variants');
+		expect(handoffRule(0, 'contract')).toContain('Spent 8');
+		expect(handoffRule(2, 'code')).toContain('Spent 2');
+		expect(handoffRule(2)).toContain('Spent 2');
 	});
 });
