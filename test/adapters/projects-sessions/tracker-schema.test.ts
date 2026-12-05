@@ -30,7 +30,8 @@ test('initialize creates compatible tables and keeps the database identity on re
 		'meta',
 		'ops',
 		'reminders',
-		'sqlite_sequence'
+		'sqlite_sequence',
+		'tracker_item_map_progress'
 	]);
 	expect(schema.initialize()).toEqual({ createdAt: 2600, dbId: 'fixture-db-id' });
 });

@@ -1,0 +1,88 @@
+{
+	"schemaVersion": 1,
+	"id": "repository.projects-sessions-tracker-item-read-repository-public-tracker-callback",
+	"uid": "u_nk722jqeam",
+	"kind": "repository",
+	"title": "publicTrackerCallback",
+	"responsibility": "Names a stored item callback as a webhook host or command for public reads without exposing its URL or command.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/repositories/projects-sessions/tracker-item-read-repository/publicTrackerCallback.ts"
+		],
+		"symbols": ["publicTrackerCallback"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "publicTrackerCallback.raw",
+				"type": "string | null",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "publicTrackerCallback",
+				"type": "TrackerItem['callback']"
+			}
+		],
+		"errors": [
+			{
+				"name": "TrackerItemReadError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "publicTrackerCallback",
+				"inputs": [
+					{
+						"name": "publicTrackerCallback.raw",
+						"type": "string | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "publicTrackerCallback",
+						"type": "TrackerItem['callback']"
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerItemReadError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/repositories/projects-sessions/tracker-item-read-repository/publicTrackerCallback.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/repositories/projects-sessions/tracker-item-read-repository/publicTrackerCallback.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

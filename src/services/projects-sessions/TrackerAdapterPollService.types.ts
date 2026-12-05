@@ -2,6 +2,7 @@
 import type { TrackerItemPriority } from '../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import type { TrackerAdapterRepository } from '../../repositories/projects-sessions/TrackerAdapterRepository';
 import type { TrackerPersistenceService } from './TrackerPersistenceService';
+import type { TrackerMapTicketReader } from './TrackerMapProgressService.types';
 import type {
 	GithubIssueIntakeEvent,
 	GithubIssueIntakeIssue
@@ -58,6 +59,8 @@ export interface TrackerGithubAdapterProvider {
 		source: Readonly<TrackerAdapterSource>,
 		query: TrackerAdapterReadQuery
 	): AsyncIterable<TrackerGithubComment>;
+	/** All sub-issues of one Wayfinder map issue, for tracker items linked to it. */
+	readMapTickets?: TrackerMapTicketReader;
 	/** Idempotently add the tracked label. Resolve only after remote acknowledgement. */
 	markTracked?(
 		source: Readonly<TrackerAdapterSource>,

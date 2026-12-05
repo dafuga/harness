@@ -2086,6 +2086,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.projects-sessions-tracker-command-format-native-tracker-links",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.projects-sessions-tracker-command-format-native-tracker-machines",
 			"via": "import",
 			"origin": "derived"
@@ -2207,6 +2212,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-map-progress",
 			"via": "import",
 			"origin": "derived"
 		},

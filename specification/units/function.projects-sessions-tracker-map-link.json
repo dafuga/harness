@@ -1,0 +1,77 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-tracker-map-link",
+	"uid": "u_s4ssvkbqel",
+	"kind": "function",
+	"title": "trackerMapLink",
+	"responsibility": "Parses a GitHub issue URL into the owner, repository, number and canonical URL of a Wayfinder map; other text gives null.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/utils/projects-sessions/trackerMapLink.ts",
+			"src/utils/projects-sessions/trackerMapLink.types.ts"
+		],
+		"symbols": ["trackerMapLink", "TrackerMapLink"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerMapLink.text",
+				"type": "string",
+				"required": true,
+				"description": "Text to read as https://github.com/<owner>/<repo>/issues/<number>; surrounding space and one trailing slash are allowed."
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerMapLink",
+				"type": "TrackerMapLink | null",
+				"description": "Owner, repository, issue number and canonical URL of the map issue, or null for any other text such as a pull request URL."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "trackerMapLink",
+				"inputs": [
+					{
+						"name": "trackerMapLink.text",
+						"type": "string",
+						"required": true,
+						"description": "Text to read as https://github.com/<owner>/<repo>/issues/<number>; surrounding space and one trailing slash are allowed."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMapLink",
+						"type": "TrackerMapLink | null",
+						"description": "Owner, repository, issue number and canonical URL of the map issue, or null for any other text such as a pull request URL."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/trackerMapLink.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/trackerMapLink.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

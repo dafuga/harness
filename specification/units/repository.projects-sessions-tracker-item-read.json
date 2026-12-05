@@ -1238,6 +1238,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "repository.projects-sessions-tracker-item-read-repository-public-tracker-callback",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.projects-sessions-tracker-item-read-repository-split-tracker-asks",
 			"via": "import",
 			"origin": "derived"
@@ -1249,6 +1254,16 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-item-read-repository-summarize-tracker-projects",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-item-read-repository-tracker-map-fields",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-map-progress",
 			"via": "import",
 			"origin": "derived"
 		},

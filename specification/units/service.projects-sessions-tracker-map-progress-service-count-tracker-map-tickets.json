@@ -1,0 +1,145 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-map-progress-service-count-tracker-map-tickets",
+	"uid": "u_jjlhcttqos",
+	"kind": "service",
+	"title": "countTrackerMapTickets",
+	"responsibility": "Counts a map's done, total, working and blocked tickets, and finds ticket numbers claimed by open tracker items.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-map-progress-service/countTrackerMapTickets.ts"
+		],
+		"symbols": ["countTrackerMapTickets", "trackerClaimedTickets"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "countTrackerMapTickets.tickets",
+				"type": "readonly TrackerGithubMapTicket[]",
+				"required": true
+			},
+			{
+				"name": "countTrackerMapTickets.claimed",
+				"type": "ReadonlySet<number>",
+				"required": true
+			},
+			{
+				"name": "countTrackerMapTickets.checkedAt",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerClaimedTickets.rows",
+				"type": "readonly TrackerMapClaimRow[]",
+				"required": true
+			},
+			{
+				"name": "trackerClaimedTickets.link",
+				"type": "TrackerMapLink",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "countTrackerMapTickets",
+				"type": "TrackerMapCounts"
+			},
+			{
+				"name": "trackerClaimedTickets",
+				"type": "Set<number>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "countTrackerMapTickets",
+				"inputs": [
+					{
+						"name": "countTrackerMapTickets.tickets",
+						"type": "readonly TrackerGithubMapTicket[]",
+						"required": true
+					},
+					{
+						"name": "countTrackerMapTickets.claimed",
+						"type": "ReadonlySet<number>",
+						"required": true
+					},
+					{
+						"name": "countTrackerMapTickets.checkedAt",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "countTrackerMapTickets",
+						"type": "TrackerMapCounts"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerClaimedTickets",
+				"inputs": [
+					{
+						"name": "trackerClaimedTickets.rows",
+						"type": "readonly TrackerMapClaimRow[]",
+						"required": true
+					},
+					{
+						"name": "trackerClaimedTickets.link",
+						"type": "TrackerMapLink",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerClaimedTickets",
+						"type": "Set<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-map-link",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-map-progress",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-map-progress",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-map-progress-service/countTrackerMapTickets.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-map-progress-service/countTrackerMapTickets.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
