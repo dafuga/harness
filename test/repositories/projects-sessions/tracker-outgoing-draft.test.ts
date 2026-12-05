@@ -41,6 +41,8 @@ test('stores the creating actor, selected sender and conversation with the draft
 	expect(reopen().find(draft.id)).toEqual(created);
 	expect(repo.list('cos')).toEqual([created]);
 	expect(repo.list('different-conversation')).toEqual([]);
+	expect(repo.findByPrefix('draft-', 'agent-1')).toEqual([created]);
+	expect(repo.findByPrefix('draft-', 'other-agent')).toEqual([]);
 });
 
 test('reserves only the displayed revision and keeps the receipt after competing commands', () => {
