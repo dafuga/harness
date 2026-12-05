@@ -1,9 +1,419 @@
 {
+  "schemaVersion": 1,
+  "mode": "live",
+  "item": "7s87393pep",
   "kind": "page",
   "name": "HubSignInPage",
   "goal": "Build and assemble the approved Sign In page from its published plan, with the brand mark drawn as the approved artwork. Presentation only; preserve Google Identity sign-in and route behaviour.",
-  "item": "7s87393pep",
   "budgetUsd": 1,
+  "costUsd": 0.10381426000000002,
+  "inventoryMinutes": 0.024907820133333335,
+  "status": "build-blocked",
+  "taskBuild": {
+    "plan": "output/build-plans/HubSignInPage/run-2ez9ot",
+    "target": "packages/hub/src/routes/+page.svelte",
+    "codeModel": "claude-haiku-5-5",
+    "intelligence": "medium",
+    "eyeModel": "claude-sonnet-5-5:high",
+    "feature": "build-7s87393pep",
+    "worker": "build-7s87393pep",
+    "featureAdded": true,
+    "base": "a6881b2dd91757fe6d008afe8164e20d0fa55382",
+    "changeOut": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/build-change/7s87393pep",
+    "concurrency": 2,
+    "reserveUsd": 0.25,
+    "judge": {
+      "rows": "output/build-plans/HubSignInPage/run-2ez9ot/part-rows.json",
+      "hash": "1398380d10ff689af4a46fedf2668510521da504682d70bfd424ec85af257f71",
+      "out": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/part-tester/HubSignInPage/run-2ez9ot"
+    },
+    "reuse": {
+      "file": "output/build-plans/HubSignInPage/run-2ez9ot/reuse.md",
+      "units": [
+        {
+          "name": "Card",
+          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
+          "kit": true,
+          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
+          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
+        },
+        {
+          "name": "Pill",
+          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
+          "kit": true,
+          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
+          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
+        },
+        {
+          "name": "Notice",
+          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
+          "kit": true,
+          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
+          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
+        },
+        {
+          "name": "EmptyState",
+          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
+          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
+          "kit": true,
+          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
+          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
+        },
+        {
+          "name": "DataTable",
+          "import": "$shared/shared-primitives/DataTable.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
+          "kit": true,
+          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
+          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
+        },
+        {
+          "name": "DetailList",
+          "import": "$shared/shared-primitives/DetailList.svelte",
+          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
+          "kit": true,
+          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
+          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
+        },
+        {
+          "name": "CodeLine",
+          "import": "$shared/shared-primitives/CodeLine.svelte",
+          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
+          "kit": true,
+          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
+          "props": "{ text, mode = 'clip', action, className = '' }"
+        },
+        {
+          "name": "Select",
+          "import": "$shared/Select.svelte",
+          "source": "packages/reports/src/components/Select.svelte",
+          "kit": true,
+          "purpose": "Provides a labeled native selection control with shared report styling.",
+          "props": "{ value = $bindable(''), ...props }"
+        },
+        {
+          "name": "SegmentedChoice",
+          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
+          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
+          "kit": true,
+          "purpose": "Offers a labeled group of string-valued choices.",
+          "props": "{ value = $bindable(''), options, label }"
+        },
+        {
+          "name": "Status",
+          "import": "$shared/shared-primitives/status/Status.svelte",
+          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
+          "kit": true,
+          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
+          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
+        },
+        {
+          "name": "ComparePanes",
+          "import": "$shared/shared-primitives/ComparePanes.svelte",
+          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
+          "kit": true,
+          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
+          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
+        },
+        {
+          "name": "Modal",
+          "import": "$shared/Modal.svelte",
+          "source": "packages/reports/src/components/Modal.svelte",
+          "kit": true,
+          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "BrandMark",
+          "import": "$shared/BrandMark.svelte",
+          "source": "packages/reports/src/components/BrandMark.svelte",
+          "kit": true,
+          "purpose": "Draws the modular Harness H using the surrounding text color.",
+          "props": "props: ComponentProps<typeof CategoryImplementation>"
+        },
+        {
+          "name": "AddDesignButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+          "kit": false,
+          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
+          "props": "{ label, onclick, disabled = false }"
+        },
+        {
+          "name": "AddReminderButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AddReminderButton.svelte",
+          "kit": false,
+          "purpose": "Owns the AddReminderButton Svelte component.",
+          "props": "{ label }"
+        },
+        {
+          "name": "AnswerTextarea",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
+          "kit": false,
+          "purpose": "Owns the AnswerTextarea Svelte component.",
+          "props": "{ placeholder, label }"
+        },
+        {
+          "name": "AreaOptionButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
+          "kit": false,
+          "purpose": "Owns the AreaOptionButton Svelte component.",
+          "props": "{ label, onclick }"
+        },
+        {
+          "name": "BrokerStatusBadge",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusBadge Svelte component.",
+          "props": "{ text }"
+        },
+        {
+          "name": "BrokerStatusList",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusList Svelte component.",
+          "props": "{ rows }"
+        },
+        {
+          "name": "BrokerStatusRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
+          "kit": false,
+          "purpose": "Owns the BrokerStatusRow Svelte component.",
+          "props": "{ name, status }"
+        },
+        {
+          "name": "CancelButton",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CancelButton.svelte",
+          "kit": false,
+          "purpose": "Owns the CancelButton Svelte component.",
+          "props": "{ label }"
+        },
+        {
+          "name": "CanvasListRow",
+          "import": "",
+          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
+          "kit": false,
+          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
+          "props": "{ item, onSelect }"
+        }
+      ]
+    },
+    "sheet": {
+      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/part-tester/HubSignInPage/run-2ez9ot/sheet.png"
+    },
+    "parts": [
+      {
+        "name": "Brand mark",
+        "kind": "component",
+        "component": "BrandMark",
+        "description": "A 72x72 image with the accessible label Harness, shown as the logo on the sign-in page.",
+        "image": "shared-0.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/BrandMark.svelte",
+        "test": "packages/hub/test/components/shared-primitives/brand-mark.test.ts",
+        "task": "build-7s87393pep-brand-mark",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.shared-primitives-brand-mark",
+        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+        "scaffold": "atomic",
+        "checkpoint": "fa861fa6a0c94e3d50b8cda67a3fba4b2c3a43c2",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/7s87393pep/shared-0",
+          "doctor": "sbk6zejn71",
+          "rows": 3
+        },
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-7s87393pep-brand-mark for hub.component.shared-primitives-brand-mark at 84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+            "minutes": 0.03829984861666665,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker failed: Declared task check failed after 2 rounds.",
+            "minutes": 6.9923513625,
+            "costUsd": 0.06378016000000002,
+            "turns": 2,
+            "cause": "code"
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 1398380d10ff689af4a46fedf2668510521da504682d70bfd424ec85af257f71: shared-0.png expected rgb(243,195,59) (orange) over 7% of the part, as in the design crop; seen that colour over 0% of the built part; the built part is mostly rgb(13,26,38) (dark blue) (+2 more); eye review REAL: The center square of the grid is bright yellow in the design but dark brown/olive in the built part, so change its fill to the bright yellow.",
+            "minutes": 7.986666654081394e-8,
+            "costUsd": 0,
+            "cause": "contract"
+          }
+        ],
+        "registry": {
+          "mark": "new-shared",
+          "component": "BrandMark",
+          "target": "packages/hub/src/components/shared-primitives/BrandMark.svelte",
+          "owner": "HubSignInPage",
+          "state": "build"
+        }
+      },
+      {
+        "name": "Social sign-in button",
+        "kind": "component",
+        "component": "SocialSignInButton",
+        "description": "A 344x48 button labeled Sign in with Google. It contains a 24x24 icon and the label text.",
+        "image": "shared-1.png",
+        "decision": "new",
+        "target": "packages/hub/src/components/shared-primitives/SocialSignInButton.svelte",
+        "test": "packages/hub/test/components/shared-primitives/social-sign-in-button.test.ts",
+        "task": "build-7s87393pep-social-sign-in-button",
+        "uses": [],
+        "reused": true,
+        "stages": [],
+        "registry": {
+          "mark": "new-shared",
+          "component": "SocialSignInButton",
+          "target": "packages/hub/src/components/shared-primitives/SocialSignInButton.svelte",
+          "owner": "HubSignInPage"
+        }
+      },
+      {
+        "name": "Harness logo",
+        "kind": "section",
+        "component": "HubSignInHarnessLogo",
+        "description": "The Harness brand mark at the top of the sign-in card, 72x72, followed by a thin spacer above the sign-in button.",
+        "image": "main-0.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubSignInHarnessLogo.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-sign-in-harness-logo.test.ts",
+        "task": "build-7s87393pep-hub-sign-in-harness-logo",
+        "uses": [
+          "Brand mark"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-sign-in-harness-logo",
+        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+        "scaffold": "atomic",
+        "stages": []
+      },
+      {
+        "name": "Google sign-in button",
+        "kind": "section",
+        "component": "HubSignInGoogleSignInButton",
+        "description": "The primary full-width button, 344x48, with the Google icon and the label \"Sign in with Google\". It starts the popup sign-in flow.",
+        "image": "main-1.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubSignInGoogleSignInButton.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-sign-in-google-sign-in-button.test.ts",
+        "task": "build-7s87393pep-hub-sign-in-google-sign-in-button",
+        "uses": [
+          "Social sign-in button"
+        ],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-sign-in-google-sign-in-button",
+        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+        "scaffold": "atomic",
+        "checkpoint": "4f0c227d5a04fcd3643e1df98e5fd586b3b8783d",
+        "landed": "158f2a409b3c6bd8cfac882897d0a393e6cbcd29",
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-7s87393pep-hub-sign-in-google-sign-in-button for hub.component.planning-collaboration-hub-sign-in-google-sign-in-button at 84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+            "minutes": 0.03758889444999998,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "pass",
+            "detail": "worker committed 4f0c227d5a04fcd3643e1df98e5fd586b3b8783d",
+            "minutes": 1.8960249979166666,
+            "costUsd": 0.0400341,
+            "turns": 2
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "pass",
+            "detail": "judge 1398380d10ff689af4a46fedf2668510521da504682d70bfd424ec85af257f71: 1 rows seen",
+            "minutes": 7.70833333566164e-8,
+            "costUsd": 0
+          }
+        ]
+      },
+      {
+        "name": "Sign-in helper text",
+        "kind": "section",
+        "component": "HubSignInSignInHelperText",
+        "description": "A short line below the button reading \"Use the same Google account on your phone and computer.\"",
+        "image": "main-2.png",
+        "target": "packages/hub/src/components/planning-collaboration/HubSignInSignInHelperText.svelte",
+        "test": "packages/hub/test/components/planning-collaboration/hub-sign-in-sign-in-helper-text.test.ts",
+        "task": "build-7s87393pep-hub-sign-in-sign-in-helper-text",
+        "uses": [],
+        "reused": false,
+        "module": "hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text",
+        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/7s87393pep/main-2",
+          "doctor": "sbk6zejn71",
+          "rows": 2
+        },
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "result": "pass",
+            "detail": "task build-7s87393pep-hub-sign-in-sign-in-helper-text for hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text at 84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+            "minutes": 0.03527413125000003,
+            "costUsd": 0
+          },
+          {
+            "stage": "code",
+            "actor": "claude-haiku-5-5",
+            "result": "fail",
+            "detail": "worker idle: no result",
+            "minutes": 0.016788318049999848,
+            "costUsd": 0,
+            "turns": 0,
+            "cause": "code"
+          }
+        ]
+      },
+      {
+        "name": "HubSignInPage",
+        "kind": "page",
+        "component": "HubSignInPage",
+        "description": "The complete approved page.",
+        "image": "artboard-0.png",
+        "target": "packages/hub/src/routes/+page.svelte",
+        "test": "packages/hub/test/routes/hub-sign-in-page.test.ts",
+        "task": "build-7s87393pep-hub-sign-in-page",
+        "uses": [
+          "Harness logo",
+          "Google sign-in button",
+          "Sign-in helper text"
+        ],
+        "reused": false,
+        "module": "hub.page.root",
+        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
+        "stages": []
+      }
+    ]
+  },
   "stages": [
     "inventory",
     "design",
@@ -3775,415 +4185,5 @@
         "hash": "ae0ada981eea7e00bcb0c5f0e6ad4c20b549601d"
       }
     ]
-  },
-  "schemaVersion": 1,
-  "mode": "live",
-  "status": "build-blocked",
-  "costUsd": 0.10381426000000002,
-  "inventoryMinutes": 0.024907820133333335,
-  "taskBuild": {
-    "plan": "output/build-plans/HubSignInPage/run-2ez9ot",
-    "target": "packages/hub/src/routes/+page.svelte",
-    "codeModel": "claude-haiku-5-5",
-    "intelligence": "medium",
-    "eyeModel": "claude-sonnet-5-5:high",
-    "concurrency": 2,
-    "base": "a6881b2dd91757fe6d008afe8164e20d0fa55382",
-    "changeOut": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/build-change/7s87393pep",
-    "feature": "build-7s87393pep",
-    "worker": "build-7s87393pep",
-    "parts": [
-      {
-        "name": "Brand mark",
-        "kind": "component",
-        "component": "BrandMark",
-        "description": "A 72x72 image with the accessible label Harness, shown as the logo on the sign-in page.",
-        "image": "shared-0.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/BrandMark.svelte",
-        "test": "packages/hub/test/components/shared-primitives/brand-mark.test.ts",
-        "task": "build-7s87393pep-brand-mark",
-        "uses": [],
-        "reused": false,
-        "registry": {
-          "mark": "new-shared",
-          "component": "BrandMark",
-          "target": "packages/hub/src/components/shared-primitives/BrandMark.svelte",
-          "owner": "HubSignInPage",
-          "state": "build"
-        },
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-7s87393pep-brand-mark for hub.component.shared-primitives-brand-mark at 84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.03829984861666665
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker failed: Declared task check failed after 2 rounds.",
-            "costUsd": 0.06378016000000002,
-            "turns": 2,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 6.9923513625
-          },
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "result": "fail",
-            "detail": "judge 1398380d10ff689af4a46fedf2668510521da504682d70bfd424ec85af257f71: shared-0.png expected rgb(243,195,59) (orange) over 7% of the part, as in the design crop; seen that colour over 0% of the built part; the built part is mostly rgb(13,26,38) (dark blue) (+2 more); eye review REAL: The center square of the grid is bright yellow in the design but dark brown/olive in the built part, so change its fill to the bright yellow.",
-            "costUsd": 0,
-            "cause": "contract",
-            "minutes": 7.986666654081394e-8
-          }
-        ],
-        "module": "hub.component.shared-primitives-brand-mark",
-        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
-        "scaffold": "atomic",
-        "checkpoint": "fa861fa6a0c94e3d50b8cda67a3fba4b2c3a43c2",
-        "handoff": {
-          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/7s87393pep/shared-0",
-          "doctor": "sbk6zejn71",
-          "rows": 3
-        }
-      },
-      {
-        "name": "Social sign-in button",
-        "kind": "component",
-        "component": "SocialSignInButton",
-        "description": "A 344x48 button labeled Sign in with Google. It contains a 24x24 icon and the label text.",
-        "image": "shared-1.png",
-        "decision": "new",
-        "target": "packages/hub/src/components/shared-primitives/SocialSignInButton.svelte",
-        "test": "packages/hub/test/components/shared-primitives/social-sign-in-button.test.ts",
-        "task": "build-7s87393pep-social-sign-in-button",
-        "uses": [],
-        "reused": true,
-        "registry": {
-          "mark": "new-shared",
-          "component": "SocialSignInButton",
-          "target": "packages/hub/src/components/shared-primitives/SocialSignInButton.svelte",
-          "owner": "HubSignInPage"
-        },
-        "stages": []
-      },
-      {
-        "name": "Harness logo",
-        "kind": "section",
-        "component": "HubSignInHarnessLogo",
-        "description": "The Harness brand mark at the top of the sign-in card, 72x72, followed by a thin spacer above the sign-in button.",
-        "image": "main-0.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubSignInHarnessLogo.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-sign-in-harness-logo.test.ts",
-        "task": "build-7s87393pep-hub-sign-in-harness-logo",
-        "uses": [
-          "Brand mark"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.component.planning-collaboration-hub-sign-in-harness-logo",
-        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
-        "scaffold": "atomic"
-      },
-      {
-        "name": "Google sign-in button",
-        "kind": "section",
-        "component": "HubSignInGoogleSignInButton",
-        "description": "The primary full-width button, 344x48, with the Google icon and the label \"Sign in with Google\". It starts the popup sign-in flow.",
-        "image": "main-1.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubSignInGoogleSignInButton.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-sign-in-google-sign-in-button.test.ts",
-        "task": "build-7s87393pep-hub-sign-in-google-sign-in-button",
-        "uses": [
-          "Social sign-in button"
-        ],
-        "reused": false,
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-7s87393pep-hub-sign-in-google-sign-in-button for hub.component.planning-collaboration-hub-sign-in-google-sign-in-button at 84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.03758889444999998
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker committed 4f0c227d5a04fcd3643e1df98e5fd586b3b8783d",
-            "costUsd": 0.0400341,
-            "turns": 2,
-            "result": "pass",
-            "minutes": 1.8960249979166666
-          },
-          {
-            "stage": "tester",
-            "actor": "harness part tester",
-            "detail": "judge 1398380d10ff689af4a46fedf2668510521da504682d70bfd424ec85af257f71: 1 rows seen",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 7.70833333566164e-8
-          }
-        ],
-        "module": "hub.component.planning-collaboration-hub-sign-in-google-sign-in-button",
-        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
-        "scaffold": "atomic",
-        "checkpoint": "4f0c227d5a04fcd3643e1df98e5fd586b3b8783d",
-        "landed": "158f2a409b3c6bd8cfac882897d0a393e6cbcd29"
-      },
-      {
-        "name": "Sign-in helper text",
-        "kind": "section",
-        "component": "HubSignInSignInHelperText",
-        "description": "A short line below the button reading \"Use the same Google account on your phone and computer.\"",
-        "image": "main-2.png",
-        "target": "packages/hub/src/components/planning-collaboration/HubSignInSignInHelperText.svelte",
-        "test": "packages/hub/test/components/planning-collaboration/hub-sign-in-sign-in-helper-text.test.ts",
-        "task": "build-7s87393pep-hub-sign-in-sign-in-helper-text",
-        "uses": [],
-        "reused": false,
-        "stages": [
-          {
-            "stage": "contracts",
-            "actor": "harness task add",
-            "detail": "task build-7s87393pep-hub-sign-in-sign-in-helper-text for hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text at 84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
-            "costUsd": 0,
-            "result": "pass",
-            "minutes": 0.03527413125000003
-          },
-          {
-            "stage": "code",
-            "actor": "claude-haiku-5-5",
-            "detail": "worker idle: no result",
-            "costUsd": 0,
-            "turns": 0,
-            "result": "fail",
-            "cause": "code",
-            "minutes": 0.016788318049999848
-          }
-        ],
-        "module": "hub.component.planning-collaboration-hub-sign-in-sign-in-helper-text",
-        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
-        "handoff": {
-          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/7s87393pep/main-2",
-          "doctor": "sbk6zejn71",
-          "rows": 2
-        }
-      },
-      {
-        "name": "HubSignInPage",
-        "kind": "page",
-        "component": "HubSignInPage",
-        "description": "The complete approved page.",
-        "image": "artboard-0.png",
-        "target": "packages/hub/src/routes/+page.svelte",
-        "test": "packages/hub/test/routes/hub-sign-in-page.test.ts",
-        "task": "build-7s87393pep-hub-sign-in-page",
-        "uses": [
-          "Harness logo",
-          "Google sign-in button",
-          "Sign-in helper text"
-        ],
-        "reused": false,
-        "stages": [],
-        "module": "hub.page.root",
-        "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b"
-      }
-    ],
-    "reserveUsd": 0.25,
-    "featureAdded": true,
-    "judge": {
-      "rows": "output/build-plans/HubSignInPage/run-2ez9ot/part-rows.json",
-      "hash": "1398380d10ff689af4a46fedf2668510521da504682d70bfd424ec85af257f71",
-      "out": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/part-tester/HubSignInPage/run-2ez9ot"
-    },
-    "reuse": {
-      "file": "output/build-plans/HubSignInPage/run-2ez9ot/reuse.md",
-      "units": [
-        {
-          "name": "Card",
-          "import": "$shared/explorer-ui/explorer-kit/Card.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte",
-          "kit": true,
-          "purpose": "Draws supplied content in an article, labelled section or list item with the shared card or module t …",
-          "props": "{ as = 'article', variant = 'card', tone = '', id, label, labelledby, component, children }"
-        },
-        {
-          "name": "Pill",
-          "import": "$shared/explorer-ui/explorer-kit/Pill.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
-          "kit": true,
-          "purpose": "Shows a short inline label, such as a state or a count, in the explorer pill style.",
-          "props": "{ as = 'span', variant = 'explorer', tone = '', state, role, label, title, children }"
-        },
-        {
-          "name": "Notice",
-          "import": "$shared/explorer-ui/explorer-kit/Notice.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
-          "kit": true,
-          "purpose": "Shows a side note that qualifies what a screen shows, such as a reading that may be incomplete.",
-          "props": "{ as = 'p', className = 'ex-notice', role = 'note', id, label, component, children }"
-        },
-        {
-          "name": "EmptyState",
-          "import": "$shared/explorer-ui/explorer-kit/EmptyState.svelte",
-          "source": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte",
-          "kit": true,
-          "purpose": "Says that a list or screen has nothing to show at this revision, and why.",
-          "props": "{ as = 'p', className = 'ex-empty', role = undefined, id, label, component, children }"
-        },
-        {
-          "name": "DataTable",
-          "import": "$shared/shared-primitives/DataTable.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DataTable.svelte",
-          "kit": true,
-          "purpose": "Frames caller-owned table rows in a labelled keyboard-scrollable region without loading or transform …",
-          "props": "{ label, header, children, empty, isEmpty = false, className = '', tableClass = '' }"
-        },
-        {
-          "name": "DetailList",
-          "import": "$shared/shared-primitives/DetailList.svelte",
-          "source": "packages/reports/src/components/shared-primitives/DetailList.svelte",
-          "kit": true,
-          "purpose": "Renders keyed semantic definition rows while callers provide labels, values and empty content.",
-          "props": "{ rows, rowKey, label, children, empty, className = '', grouped = true, termTitle, valueTitle, valueClass }"
-        },
-        {
-          "name": "CodeLine",
-          "import": "$shared/shared-primitives/CodeLine.svelte",
-          "source": "packages/reports/src/components/shared-primitives/CodeLine.svelte",
-          "kit": true,
-          "purpose": "Shows complete source text with explicit clipping or wrapping and an optional caller-owned inspectio …",
-          "props": "{ text, mode = 'clip', action, className = '' }"
-        },
-        {
-          "name": "Select",
-          "import": "$shared/Select.svelte",
-          "source": "packages/reports/src/components/Select.svelte",
-          "kit": true,
-          "purpose": "Provides a labeled native selection control with shared report styling.",
-          "props": "{ value = $bindable(''), ...props }"
-        },
-        {
-          "name": "SegmentedChoice",
-          "import": "$desktop/components/shared-primitives/SegmentedChoice.svelte",
-          "source": "packages/desktop/src/components/shared-primitives/SegmentedChoice.svelte",
-          "kit": true,
-          "purpose": "Offers a labeled group of string-valued choices.",
-          "props": "{ value = $bindable(''), options, label }"
-        },
-        {
-          "name": "Status",
-          "import": "$shared/shared-primitives/status/Status.svelte",
-          "source": "packages/reports/src/components/shared-primitives/status/Status.svelte",
-          "kit": true,
-          "purpose": "Renders verification verdicts, compact icons, translated badges and cancellable run status with one  …",
-          "props": "{ passed = false, variant = 'verdict', status = 'unknown', reason = '', active = false, cancel, children, labe …"
-        },
-        {
-          "name": "ComparePanes",
-          "import": "$shared/shared-primitives/ComparePanes.svelte",
-          "source": "packages/reports/src/components/shared-primitives/ComparePanes.svelte",
-          "kit": true,
-          "purpose": "Renders paired revision content with side-bound headings, roles, gaps and metadata slots.",
-          "props": "{ panes, visible = 'both', className = 'ex-panes', paneClass = 'ex-pane', framed = true, headings = true, cont …"
-        },
-        {
-          "name": "Modal",
-          "import": "$shared/Modal.svelte",
-          "source": "packages/reports/src/components/Modal.svelte",
-          "kit": true,
-          "purpose": "Displays titled evidence or text in a native modal dialog with optional footer content.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "BrandMark",
-          "import": "$shared/BrandMark.svelte",
-          "source": "packages/reports/src/components/BrandMark.svelte",
-          "kit": true,
-          "purpose": "Draws the modular Harness H using the surrounding text color.",
-          "props": "props: ComponentProps<typeof CategoryImplementation>"
-        },
-        {
-          "name": "AddDesignButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
-          "kit": false,
-          "purpose": "Renders the outlined New design button with a plus icon and a text label, used in the Designs page h …",
-          "props": "{ label, onclick, disabled = false }"
-        },
-        {
-          "name": "AddReminderButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AddReminderButton.svelte",
-          "kit": false,
-          "purpose": "Owns the AddReminderButton Svelte component.",
-          "props": "{ label }"
-        },
-        {
-          "name": "AnswerTextarea",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
-          "kit": false,
-          "purpose": "Owns the AnswerTextarea Svelte component.",
-          "props": "{ placeholder, label }"
-        },
-        {
-          "name": "AreaOptionButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/AreaOptionButton.svelte",
-          "kit": false,
-          "purpose": "Owns the AreaOptionButton Svelte component.",
-          "props": "{ label, onclick }"
-        },
-        {
-          "name": "BrokerStatusBadge",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusBadge Svelte component.",
-          "props": "{ text }"
-        },
-        {
-          "name": "BrokerStatusList",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusList.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusList Svelte component.",
-          "props": "{ rows }"
-        },
-        {
-          "name": "BrokerStatusRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/BrokerStatusRow.svelte",
-          "kit": false,
-          "purpose": "Owns the BrokerStatusRow Svelte component.",
-          "props": "{ name, status }"
-        },
-        {
-          "name": "CancelButton",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CancelButton.svelte",
-          "kit": false,
-          "purpose": "Owns the CancelButton Svelte component.",
-          "props": "{ label }"
-        },
-        {
-          "name": "CanvasListRow",
-          "import": "",
-          "source": "packages/hub/src/components/shared-primitives/CanvasListRow.svelte",
-          "kit": false,
-          "purpose": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular  …",
-          "props": "{ item, onSelect }"
-        }
-      ]
-    },
-    "sheet": {
-      "path": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/3b672a2ed68641e9fa32e0119bf4714770bf85c8434146e411df56bcaf9701f0/worktree/.cache/harness/part-tester/HubSignInPage/run-2ez9ot/sheet.png"
-    }
   }
 }
