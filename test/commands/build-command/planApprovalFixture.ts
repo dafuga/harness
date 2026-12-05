@@ -1,12 +1,19 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { postPlanReview } from '../../../src/commands/development-tooling/build-command/planReviewPost';
 import { publishedBuildPlan } from '../../../src/commands/development-tooling/build-command/publishedBuildPlan';
 import type { PlanMarks } from '../../../src/commands/development-tooling/build-command/componentRegistry.types';
-import { syntheticPng } from '../../support/syntheticPng';
+import { pngBytes } from '../../../src/commands/development-tooling/build-command/part-tester/pngBytes';
 
 export const revision = 'a'.repeat(40);
 export const reviewItem = 'pr7k2m9x4q';
+/** A real RGBA crop with a gradient, as a browser saves one, large enough to need a thumbnail. */
+export function cropPng(width: number, height: number) {
+	const data = new Uint8Array(width * height * 4);
+	for (let index = 0; index < width * height; index++)
+		data.set([(index % width) & 255, (index / width) & 255, 128, 255], index * 4);
+	return pngBytes({ width, height, data });
+}
 export const folder = (page: string) => `output/build-plans/${page}/run-test`;
 const part = (name: string, image: string, usedBy: string[]) => ({
 	name,
@@ -62,7 +69,7 @@ export async function seedPlan(root: string, git: (...args: string[]) => string,
 	await writeFile(join(root, 'designs/pages', page + '.json'), JSON.stringify(design));
 	await writeFile(join(root, run, 'run.json'), JSON.stringify({ result: planResult(page) }));
 	for (const [index, image] of ['artboard-0', 'main-0', 'shared-0', 'shared-1'].entries())
-		await writeFile(join(root, run, image + '.png'), syntheticPng(300 + index * 40, 120));
+		await writeFile(join(root, run, image + '.png'), cropPng(800 + index * 40, 300));
 	git('add', '.');
 	git('commit', '-qm', 'chore: publish plan');
 	const commit = git('rev-parse', 'HEAD');
@@ -78,7 +85,13 @@ export async function reviewedPlan(root: string, git: (...args: string[]) => str
 	await postPlanReview(root, plan, { call: fakeTracker(calls), marks: marks(page) });
 	git('add', '.');
 	git('commit', '-qm', 'chore: plan review');
-	return { commit, calls, plan: (await publishedBuildPlan(root, page))! };
+	const review = JSON.parse(await readFile(join(root, folder(page), 'review.json'), 'utf8'));
+	return {
+		commit,
+		calls,
+		question: review.question as string,
+		plan: (await publishedBuildPlan(root, page))!
+	};
 }
 
 export const answer = (question: string, answer = 'Approve', by = 'Daniel', resolved = true) => ({

@@ -3,6 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
+import { planReviewQuestion } from '../../../src/commands/development-tooling/build-command/planReviewRecord';
 import { runCommand } from '../../support/cli';
 import { syntheticPng } from '../../support/syntheticPng';
 import { createTempDirectory } from '../../support/temporary';
@@ -56,7 +57,7 @@ async function planRepo(answer = 'Approve') {
 /** The plan's review, pinned to the commit that holds the plan, and Daniel's answer to it. */
 function reviewPlan(folder: string, answer: string) {
 	const commit = git('rev-parse', 'HEAD');
-	const question = `Review the plan (${commit.slice(0, 12)})?`;
+	const question = planReviewQuestion(commit, null);
 	const review = { schemaVersion: 1, item: reviewItem, question, commit, marks: null };
 	writeFileSync(join(root, folder, 'review.json'), JSON.stringify(review));
 	const record = { id: reviewItem, project: 'harness', resolved: true, needs_daniel: false };

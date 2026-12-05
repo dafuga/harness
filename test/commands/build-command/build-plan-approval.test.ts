@@ -3,14 +3,15 @@ import { dirname, join } from 'node:path';
 import { Marked } from 'marked';
 import { describe, expect, test } from 'vitest';
 import { checkPlanApproval } from '../../../src/commands/development-tooling/build-command/planApprovalGate';
+import { planReviewQuestion } from '../../../src/commands/development-tooling/build-command/planReviewRecord';
 import { planReviewTable } from '../../../src/commands/development-tooling/build-command/planReviewTable';
 import { publishedBuildPlan } from '../../../src/commands/development-tooling/build-command/publishedBuildPlan';
 import { resolveTrackerPlanDecision } from '../../../src/commands/development-tooling/build-design-input/resolveTrackerPlanDecision';
 import { collectTrackerAttachments } from '../../../src/services/projects-sessions/tracker-ask-attachments/collectTrackerAttachments';
-import { syntheticPng } from '../../support/syntheticPng';
 import { withTempRepo } from '../../support/temporary';
 import {
 	answer,
+	cropPng,
 	folder,
 	marks,
 	pilot,
@@ -34,8 +35,7 @@ describe('the plan approval gate', () => {
 
 	test('build refuses an unapproved plan and passes on Daniel Approve', () =>
 		withTempRepo(async ({ root, git }) => {
-			const { commit, plan } = await reviewedPlan(root, git, 'HubListsPage');
-			const question = `Review the plan (${commit.slice(0, 12)})?`;
+			const { question, plan } = await reviewedPlan(root, git, 'HubListsPage');
 			const open = async () => answer(question, 'Approve', 'Daniel', false);
 			await expect(checkPlanApproval(root, plan, open)).rejects.toThrow(/not approved/);
 			const changes = async () => answer(question, 'Request changes');
@@ -47,25 +47,27 @@ describe('the plan approval gate', () => {
 					checkPlanApproval(root, plan, async () => answer(question, 'Approve', by))
 				).resolves.toBeUndefined();
 		}));
+});
 
+describe('the plan approval gate after review', () => {
 	test('build refuses a plan or its marks changed after approval', () =>
 		withTempRepo(async ({ root, git }) => {
-			const { commit, plan } = await reviewedPlan(root, git, 'HubListsPage');
-			const approved = async () => answer(`Review the plan (${commit.slice(0, 12)})?`);
+			const { question, plan } = await reviewedPlan(root, git, 'HubListsPage');
+			const approved = async () => answer(question);
 			await expect(checkPlanApproval(root, plan, approved)).resolves.toBeUndefined();
 			const marksFile = join(root, plan.folder, 'shared-components.json');
 			await writeFile(marksFile, JSON.stringify({ ...marks('HubListsPage'), marks: [] }));
 			await expect(checkPlanApproval(root, plan, approved)).rejects.toThrow(/marks changed/);
 			git('checkout', '--', plan.folder);
-			await writeFile(join(root, plan.folder, 'shared-0.png'), syntheticPng(10, 10));
+			await writeFile(join(root, plan.folder, 'shared-0.png'), cropPng(10, 10));
 			git('commit', '-qam', 'chore: redraw a crop');
 			await expect(checkPlanApproval(root, plan, approved)).rejects.toThrow(/changed since review/);
 		}));
 
 	test('build refuses a plan whose design changed', () =>
 		withTempRepo(async ({ root, git }) => {
-			const { commit, plan } = await reviewedPlan(root, git, 'HubListsPage');
-			const approved = async () => answer(`Review the plan (${commit.slice(0, 12)})?`);
+			const { question, plan } = await reviewedPlan(root, git, 'HubListsPage');
+			const approved = async () => answer(question);
 			const path = join(root, 'designs/pages/HubListsPage.json');
 			const design = JSON.parse(await readFile(path, 'utf8'));
 			await writeFile(path, JSON.stringify({ ...design, revision: 'b'.repeat(40) }));
@@ -75,8 +77,7 @@ describe('the plan approval gate', () => {
 	test('the pilot rule is accepted for Tasks and refused for another page', () =>
 		withTempRepo(async ({ root, git }) => {
 			for (const page of ['Tasks', 'HubListsPage']) {
-				const { commit, plan } = await reviewedPlan(root, git, page);
-				const question = `Review the plan (${commit.slice(0, 12)})?`;
+				const { question, plan } = await reviewedPlan(root, git, page);
 				const chief = async () => answer(question, pilot, 'Chief of Staff');
 				const checked = checkPlanApproval(root, plan, chief);
 				if (page === 'Tasks') await expect(checked).resolves.toBeUndefined();
@@ -133,13 +134,15 @@ describe('the plan review table', () => {
 
 	test('the posted review flags the pinned question with every crop inlined as an image', () =>
 		withTempRepo(async ({ root, git }) => {
-			const { commit, calls, plan } = await reviewedPlan(root, git, 'HubListsPage');
-			const question = `Review the plan (${commit.slice(0, 12)})?`;
+			const { commit, calls, question, plan } = await reviewedPlan(root, git, 'HubListsPage');
 			const flag = calls.find((args) => args[0] === 'flag')!;
 			expect(flag.slice(0, 3)).toEqual(['flag', reviewItem, question]);
 			const doc = flag[flag.indexOf('--doc') + 1];
 			const review = JSON.parse(await readFile(join(root, plan.folder, 'review.json'), 'utf8'));
 			expect(review).toMatchObject({ item: reviewItem, question, commit });
+			// The question is versioned by the published plan and its marks, as the tracker expects.
+			expect(question).toBe(planReviewQuestion(commit, review.marks));
+			expect(question).toMatch(/^Review the plan \([0-9a-f]{12}\)\?$/);
 			// What `tracker flag --doc` sends: the table and each thumbnail beside it, inlined.
 			const [attachment] = await collectTrackerAttachments({ doc: [doc] });
 			const images = attachment.images ?? {};
@@ -149,6 +152,8 @@ describe('the plan review table', () => {
 			for (const image of Object.values(images)) {
 				expect(image).toMatch(/^data:image\/png;base64,/);
 				expect(image.length).toBeLessThan(60_000);
+				// Shrunk to the review's thumbnail width from crops 800 pixels and more wide.
+				expect(Buffer.from(image.split(',')[1], 'base64').readUInt32BE(16)).toBe(240);
 			}
 			// The chat renderer shows an image only when its src is a key of the document's images.
 			const html = new Marked({ gfm: true }).parse(attachment.markdown ?? '', { async: false });
