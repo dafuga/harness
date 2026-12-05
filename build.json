@@ -3860,7 +3860,10 @@
           "component": "MilestoneChecklist",
           "target": "packages/hub/src/components/shared-primitives/MilestoneChecklist.svelte",
           "owner": "HubPlansPage",
-          "state": "build"
+          "state": "build",
+          "branch": "build/integration-4dec",
+          "commit": "10d5fe1f3f3b67c33cb6c7dc257d99dc8b390f19",
+          "published": true
         },
         "stages": [
           {
@@ -3892,7 +3895,8 @@
         "module": "hub.component.shared-primitives-milestone-checklist",
         "registered": "2f41130db03d392638a080aa795979d897459212",
         "scaffold": "atomic",
-        "checkpoint": "decb8e5f962662f0a936cc4b0cf63f6dcca5cfc1"
+        "checkpoint": "decb8e5f962662f0a936cc4b0cf63f6dcca5cfc1",
+        "landed": "a34157d44ade8ec199b3d132b6ddcb45fed623fe"
       },
       {
         "name": "Open plan button",
