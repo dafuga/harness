@@ -2,7 +2,7 @@
 	"name": "part-imported-css",
 	"goal": "A part render loads every stylesheet the component imports, in import order, as the app does (#901)",
 	"createdAt": "2026-12-05T10:28:21.574Z",
-	"updatedAt": "2026-12-05T10:37:12.354Z",
+	"updatedAt": "2026-12-05T11:40:42.383Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T11:40:05.510Z",
+			"evidence": "ff0ecb2771: renderPart walks the part module's SSR graph depth first and prepends every imported sheet, inlined via ?inline, in import order before the part's own styles."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T11:40:42.383Z",
+			"evidence": "Green recorded at ff0ecb2771: same unchanged part-tester-style.e2e command passes 4/4."
 		},
 		{
 			"id": "siblings",
