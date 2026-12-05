@@ -1,0 +1,143 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-function.projects-sessions-normalize-tracker-item-fields",
+	"title": "function.projects-sessions-normalize-tracker-item-fields examples",
+	"kind": "headless",
+	"units": ["function.projects-sessions-normalize-tracker-item-fields"],
+	"builds": [],
+	"states": [
+		{
+			"id": "returns-an-empty-object-for-empty-input-and-skips-omitted-fields",
+			"title": "Returns an empty object for empty input and skips omitted fields",
+			"coverage": "required"
+		},
+		{
+			"id": "trims-text-fields-and-clears-empty-ones",
+			"title": "Trims text fields and clears empty ones",
+			"coverage": "required"
+		},
+		{
+			"id": "stores-flag-fields-as-1-or-0",
+			"title": "Stores flag fields as 1 or 0",
+			"coverage": "required"
+		},
+		{
+			"id": "normalizes-kind-status-priority-and-title",
+			"title": "Normalizes kind, status, priority and title",
+			"coverage": "required"
+		},
+		{
+			"id": "resolves-due-days-in-the-clock-time-zone",
+			"title": "Resolves due days in the clock time zone",
+			"coverage": "required"
+		},
+		{
+			"id": "keeps-absolute-due-dates-and-clears-empty-ones",
+			"title": "Keeps absolute due dates and clears empty ones",
+			"coverage": "required"
+		},
+		{
+			"id": "converts-instants-callbacks-repos-and-recurrences",
+			"title": "Converts instants, callbacks, repos and recurrences",
+			"coverage": "required"
+		},
+		{
+			"id": "builds-launch-tokens-and-stores-results-and-ask-fields",
+			"title": "Builds launch tokens and stores results and ask fields",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-a-bad-kind-status-priority-or-title-with-status-400",
+			"title": "Rejects a bad kind, status, priority or title with status 400",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-bad-dates-callbacks-repos-recurrences-and-unknown-fields",
+			"title": "Rejects bad dates, callbacks, repos, recurrences and unknown fields",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-a-time-zone-cron-value-and-confirm-kind-it-does-not-know",
+			"title": "Rejects a time zone, cron value and confirm kind it does not know",
+			"coverage": "required"
+		},
+		{
+			"id": "throws-a-plain-error-for-an-unreadable-instant-or-a-missing-launch-nonce",
+			"title": "Throws a plain error for an unreadable instant or a missing launch nonce",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/function.projects-sessions-normalize-tracker-item-fields.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"returns-an-empty-object-for-empty-input-and-skips-omitted-fields",
+				"trims-text-fields-and-clears-empty-ones",
+				"stores-flag-fields-as-1-or-0",
+				"normalizes-kind-status-priority-and-title",
+				"resolves-due-days-in-the-clock-time-zone",
+				"keeps-absolute-due-dates-and-clears-empty-ones",
+				"converts-instants-callbacks-repos-and-recurrences",
+				"builds-launch-tokens-and-stores-results-and-ask-fields",
+				"rejects-a-bad-kind-status-priority-or-title-with-status-400",
+				"rejects-bad-dates-callbacks-repos-recurrences-and-unknown-fields",
+				"rejects-a-time-zone-cron-value-and-confirm-kind-it-does-not-know",
+				"throws-a-plain-error-for-an-unreadable-instant-or-a-missing-launch-nonce"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"returns-an-empty-object-for-empty-input-and-skips-omitted-fields",
+				"trims-text-fields-and-clears-empty-ones",
+				"stores-flag-fields-as-1-or-0",
+				"normalizes-kind-status-priority-and-title",
+				"resolves-due-days-in-the-clock-time-zone",
+				"keeps-absolute-due-dates-and-clears-empty-ones",
+				"converts-instants-callbacks-repos-and-recurrences",
+				"builds-launch-tokens-and-stores-results-and-ask-fields",
+				"rejects-a-bad-kind-status-priority-or-title-with-status-400",
+				"rejects-bad-dates-callbacks-repos-recurrences-and-unknown-fields",
+				"rejects-a-time-zone-cron-value-and-confirm-kind-it-does-not-know",
+				"throws-a-plain-error-for-an-unreadable-instant-or-a-missing-launch-nonce"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"returns-an-empty-object-for-empty-input-and-skips-omitted-fields",
+				"trims-text-fields-and-clears-empty-ones",
+				"stores-flag-fields-as-1-or-0",
+				"normalizes-kind-status-priority-and-title",
+				"resolves-due-days-in-the-clock-time-zone",
+				"keeps-absolute-due-dates-and-clears-empty-ones",
+				"converts-instants-callbacks-repos-and-recurrences",
+				"builds-launch-tokens-and-stores-results-and-ask-fields",
+				"rejects-a-bad-kind-status-priority-or-title-with-status-400",
+				"rejects-bad-dates-callbacks-repos-recurrences-and-unknown-fields",
+				"rejects-a-time-zone-cron-value-and-confirm-kind-it-does-not-know",
+				"throws-a-plain-error-for-an-unreadable-instant-or-a-missing-launch-nonce"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}
