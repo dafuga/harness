@@ -199,9 +199,14 @@ test('Rejects an invalid report ID or a missing manifest', async () => {
 		writeFiles(root, { 'src/index.ts': cleanIndex });
 		const invalid = await failureOf(() => runAudit(root, { report: '../escape' }));
 		const missing = await failureOf(() => runAudit(root, { report: 'missing-report' }));
+		const fileTarget = await failureOf(() => runAudit(join(root, 'src', 'index.ts'), {}));
 		expect(invalid?.message).toBe('Invalid report ID.');
 		expect(missing?.code).toBe('ENOENT');
 		expect(missing?.message).toContain('manifest.json');
+		expect(fileTarget).toMatchObject({
+			name: 'ExpectedCliError',
+			message: expect.stringContaining('Audit expects a project directory.')
+		});
 		const state = 'rejects-an-invalid-report-id-or-a-missing-manifest';
 		recordExampleCases({ ...recordMeta, state, file: `${state}.json` }, [
 			{ name: 'report ID with path characters', input: { report: '../escape' }, error: invalid },

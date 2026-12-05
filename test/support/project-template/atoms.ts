@@ -10,6 +10,21 @@ import { nativeAtoms } from '../../../src/templates/development-tooling/htmlElem
 import { atomicRuntimeSources } from '../../../src/templates/development-tooling/atomicRuntimeSources';
 import { projectFiles } from '../../../src/templates/projects-sessions/project';
 import { measureWorkload } from '../measureWorkload';
+import { runHarness } from '../cli';
+
+export async function assertRegisteredAtomRerun(project: string) {
+	const button = join(project, 'src/components/atoms/HtmlButton.svelte');
+	const canonical = await readFile(button, 'utf8');
+	const registered = `<!-- @harness-uid u_abcdefghij -->\n${canonical}`;
+	try {
+		await writeFile(button, registered);
+		await runHarness(['generate', 'elements'], project);
+		await runHarness(['generate', 'elements', '--force'], project);
+		expect(await readFile(button, 'utf8')).toBe(registered);
+	} finally {
+		await writeFile(button, canonical);
+	}
+}
 
 const native = `<script lang="ts">
  let value = $state('first'), checked = $state(false), group = $state(['one']);
