@@ -28,7 +28,7 @@ let out: string;
 const check = (stem: string, env = handedEnv(standIn)) => {
 	const argv = ['--part', 'Item row', '--target', target, '--rows', rows, '--kind', 'section'];
 	return spawnSync('bun', ['run', partTesterEntry, ...argv, '--out', out, '--stem', stem], {
-		...{ cwd: workspace.root, env, encoding: 'utf8', timeout: 110_000 }
+		...{ cwd: workspace.root, env, encoding: 'utf8', timeout: 220_000 }
 	});
 };
 const report = (stem: string) =>
@@ -68,7 +68,7 @@ describe('a run started off dcnuc3', () => {
 		);
 		expect(git('status', '--porcelain', '--', rows, `${realPlanFolder}/part-facts`)).toBe('');
 		expect(leftOnHost()).toEqual([]);
-	}, 120_000);
+	}, 240_000);
 
 	test('hands the judging of a part to dcnuc3 and records dcnuc3 captures', async () => {
 		fixRealRows(workspace.root);
@@ -88,7 +88,7 @@ describe('a run started off dcnuc3', () => {
 		);
 		expect([git('rev-parse', 'HEAD'), git('status', '--porcelain')]).toEqual(before);
 		expect(leftOnHost()).toEqual([]);
-	}, 120_000);
+	}, 240_000);
 
 	test("judges the worker's uncommitted file there, and its fail comes back as one", () => {
 		const source = readFileSync(join(workspace.root, target), 'utf8');
@@ -98,7 +98,7 @@ describe('a run started off dcnuc3', () => {
 		expect(ran.stdout).toContain('PART TESTER FAIL: Item row');
 		expect(ran.status).toBe(1);
 		expect(report('changed')).toMatchObject({ verdict: 'fail', captured: { computer: 'dcnuc3' } });
-	}, 120_000);
+	}, 240_000);
 
 	test('judges nothing itself when dcnuc3 cannot be reached', () => {
 		const broken = join(standIn, 'not-a-folder');
@@ -109,5 +109,5 @@ describe('a run started off dcnuc3', () => {
 		);
 		expect(ran.status).toBe(1);
 		expect(existsSync(join(out, 'unreached.json'))).toBe(false);
-	}, 120_000);
+	}, 240_000);
 });

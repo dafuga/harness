@@ -2,11 +2,9 @@
 	"name": "judge-on-dcnuc3",
 	"goal": "Part and page pictures are captured and judged only on dcnuc3; a run started elsewhere hands judging there and records dcnuc3 captures (harness#950)",
 	"createdAt": "2026-12-05T14:20:24.417Z",
-	"updatedAt": "2026-12-05T14:38:55.849Z",
+	"updatedAt": "2026-12-05T15:07:44.781Z",
 	"template": "feature",
-	"templateLineage": [
-		"feature"
-	],
+	"templateLineage": ["feature"],
 	"enforceOrder": false,
 	"steps": [
 		{
@@ -26,7 +24,9 @@
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T15:07:44.781Z",
+			"evidence": "judge-host.test.ts 9/9 and judge-host.e2e.test.ts 4/4 in mock mode (USD 0): a part check argv and fixBuildJudge run as another computer hand over to the dcnuc3 stand-in; unreachable host judges nothing. SvelteKit config fault reproduced in 86046683dd (1 fail) before fix a9259515d4. 11 related unit files 81/81; 14 related files incl. build-judge and part-tester e2e pass"
 		},
 		{
 			"id": "verify",
