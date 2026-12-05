@@ -3820,8 +3820,22 @@
           "commit": "bafa3407f8d009c6f10f61de2d72548a60726063",
           "state": "reuse"
         },
-        "stages": [],
-        "existing": {}
+        "stages": [
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "costUsd": 0,
+            "way": "script-wire",
+            "step": "script-wire",
+            "result": "fail",
+            "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/TextInput.svelte: slot:children [slot] expected: the part passed as `children` (Reminder title field, Date and time fields) is visible to a person; seen: not in the page | Reused as it is from the shared component list: the plan records no style of this part's own, so nothing of its own was judged here. | Left to the part that composes it and is judged in full with this page's content (Reminder title field, Date and time fields, HubNewReminderDialog): its size (422x62 in the design) and the picture against shared-0.png.",
+            "cause": "differs",
+            "minutes": 0.017920089583333295
+          }
+        ],
+        "existing": {},
+        "way": "script-wire",
+        "step": "script-wire"
       },
       {
         "name": "Area option button",
