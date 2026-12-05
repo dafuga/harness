@@ -15,6 +15,8 @@ export interface MarkablePart {
 	designMatch?: string | null;
 	backdrop?: boolean;
 	variant?: string | null;
+	decision?: string;
+	library?: string;
 }
 
 /** A plan as marking reads it: its page, its sections, its shared parts and its layout rows. */
@@ -32,8 +34,11 @@ const pascal = (name: string) =>
 		.join('');
 
 /** Pure: the component a shared part is built as: a layout part's id, or its name in one word. */
-export const sharedName = (part: MarkablePart) =>
-	part.kind === 'layout' ? (part.id ?? pascal(part.name)) : pascal(part.variant ?? part.name);
+export const sharedName = (part: MarkablePart) => {
+	if (part.kind === 'layout') return part.id ?? pascal(part.name);
+	const matched = part.decision && part.decision !== 'new' && part.library ? part.library : undefined;
+	return pascal(part.variant ?? matched ?? part.name);
+};
 
 /** The folder a package keeps its shared components and layout parts in. */
 const sharedFolder = (pkg: string) =>

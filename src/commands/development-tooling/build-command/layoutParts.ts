@@ -108,9 +108,9 @@ function isDialogHead(c: RawLandmark) {
 }
 
 function isMainPageHeader(c: RawLandmark) {
-	if (c.inDialog || !c.inMain || c.rect.y <= 40) return false;
-	const named = /\bpage-?head(?:er)?\b/i.test(c.cls);
-	return named && c.rect.height >= 36 && c.rect.height <= 140 && c.rect.width >= 480;
+	if (c.inDialog || !c.inMain) return false;
+	const ok = (c.tag === 'header' && c.rect.x >= 120) || (/\bpage-?head(?:er)?\b/i.test(c.cls) && c.rect.y > 40);
+	return ok && c.rect.height >= 36 && c.rect.height <= 140 && c.rect.width >= 480;
 }
 
 function isPhoneTabNavElement(c: RawLandmark, vw: number) {

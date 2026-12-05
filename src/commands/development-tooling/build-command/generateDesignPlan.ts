@@ -28,6 +28,7 @@ import { capture } from './designPlanCapture';
 import { preparePageLayouts } from './layoutCrops';
 import { formatLayouts } from './layoutCatalog';
 import { settlePlannedModules } from './moduleCatalog';
+import { listSharedPrimitives } from './sharedPrimitivesCatalog';
 import type { ExistingLayout, PlannedLayout } from './layoutParts.types';
 import type { RepoModuleCatalog } from './moduleCatalog.types';
 
@@ -47,6 +48,7 @@ async function planOnPage(
 		design,
 		boards
 	);
+	primary.existingPrimitives = await listSharedPrimitives(root);
 	const stages = await runDesignStages(input, run, boards, library);
 	await saveRenderedArtboard(run, design.artboards[0], primary);
 	const session = { input, run, attempts: stages.steps };

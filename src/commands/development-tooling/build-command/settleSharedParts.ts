@@ -2,8 +2,14 @@
 import type { SharedPart } from './settleSharedParts.types';
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 /** Gives the library field its exact sheet name, or marks the part new when no sheet is named. */
-function settleLibrary(part: SharedPart, library: string[], notes: string[]) {
-	const sheet = part.decision === 'new' ? '' : (library.find((l) => same(l, part.library)) ?? '');
+function settleLibrary(
+	part: SharedPart,
+	library: string[],
+	existing: string[],
+	notes: string[]
+) {
+	const known = [...library, ...existing];
+	const sheet = part.decision === 'new' ? '' : (known.find((l) => same(l, part.library)) ?? '');
 	const decision = sheet ? part.decision : 'new';
 	if (sheet !== part.library || decision !== part.decision)
 		notes.push(part.name + ': library set to ' + (sheet || 'none') + ', decision ' + decision);
@@ -14,7 +20,12 @@ function settleLibrary(part: SharedPart, library: string[], notes: string[]) {
  * a part named like a page section is renamed, repeated parts are merged, library fields are
  * made consistent and users are limited to listed names. Each change is reported in notes.
  */
-export function settleSharedParts(parts: SharedPart[], owners: string[], library: string[]) {
+export function settleSharedParts(
+	parts: SharedPart[],
+	owners: string[],
+	library: string[],
+	existing: string[] = []
+) {
 	const notes: string[] = [],
 		kept: SharedPart[] = [];
 	for (const proposed of parts) {
@@ -24,7 +35,7 @@ export function settleSharedParts(parts: SharedPart[], owners: string[], library
 		const twin = kept.find((k) => same(k.name, part.name));
 		if (twin) twin.usedBy = [...twin.usedBy, ...part.usedBy];
 		if (twin) notes.push(part.name + ': merged a repeated row');
-		else kept.push(settleLibrary(part, library, notes));
+		else kept.push(settleLibrary(part, library, existing, notes));
 	}
 	const names = [...owners, ...kept.map((k) => k.name)];
 	for (const part of kept) {

@@ -12,4 +12,5 @@ export type BoardDesign = {
 	elements: Elements;
 	layouts?: PlannedLayout[];
 	repoModules?: RepoModuleCatalog;
+	existingPrimitives?: string[];
 };

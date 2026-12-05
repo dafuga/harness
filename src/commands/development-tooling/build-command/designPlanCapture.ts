@@ -31,6 +31,7 @@ export async function capture(
 			viewport,
 			detectedLayouts,
 			layouts: [] as PlannedLayout[],
+			existingPrimitives: [] as string[],
 			elements: await renderedCropBoxes(page),
 			picture: await savePicture(
 				run,
