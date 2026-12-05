@@ -257,6 +257,7 @@
 			"src/commands/development-tooling/build-command/part-tester/partShell.types.ts",
 			"src/commands/development-tooling/build-command/part-tester/partSideways.ts",
 			"src/commands/development-tooling/build-command/part-tester/partSightScript.ts",
+			"src/commands/development-tooling/build-command/part-tester/partSlotFill.ts",
 			"src/commands/development-tooling/build-command/part-tester/partSlots.ts",
 			"src/commands/development-tooling/build-command/part-tester/partStyle.ts",
 			"src/commands/development-tooling/build-command/part-tester/partStyle.types.ts",
@@ -1184,6 +1185,10 @@
 			"sideways",
 			"partSightGlobal",
 			"partSightScript",
+			"slotFillMark",
+			"slotPlaceholder",
+			"slotFillHtml",
+			"slotMasks",
 			"slotMarker",
 			"slotFailures",
 			"slotLook",
@@ -7796,6 +7801,36 @@
 				"type": "Element",
 				"required": true,
 				"description": "Root element of the rendered part."
+			},
+			{
+				"name": "slotPlaceholder.slot",
+				"type": "PartSlot",
+				"required": true
+			},
+			{
+				"name": "slotFillHtml.slots",
+				"type": "PartSlot[] | undefined",
+				"required": true
+			},
+			{
+				"name": "slotFillHtml.html",
+				"type": "PartHtml",
+				"required": true
+			},
+			{
+				"name": "slotFillHtml.snippet",
+				"type": "PartRenderer['snippet']",
+				"required": true
+			},
+			{
+				"name": "slotMasks.slots",
+				"type": "PartSlot[] | undefined",
+				"required": true
+			},
+			{
+				"name": "slotMasks.box",
+				"type": "DesignBox | undefined",
+				"required": true
 			},
 			{
 				"name": "slotMarker.slot",
@@ -23347,6 +23382,75 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "slotPlaceholder",
+				"inputs": [
+					{
+						"name": "slotPlaceholder.slot",
+						"type": "PartSlot",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotPlaceholder",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "slotFillHtml",
+				"inputs": [
+					{
+						"name": "slotFillHtml.slots",
+						"type": "PartSlot[] | undefined",
+						"required": true
+					},
+					{
+						"name": "slotFillHtml.html",
+						"type": "PartHtml",
+						"required": true
+					},
+					{
+						"name": "slotFillHtml.snippet",
+						"type": "PartRenderer['snippet']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotFillHtml",
+						"type": "PartHtml"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "slotMasks",
+				"inputs": [
+					{
+						"name": "slotMasks.slots",
+						"type": "PartSlot[] | undefined",
+						"required": true
+					},
+					{
+						"name": "slotMasks.box",
+						"type": "DesignBox | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotMasks",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "slotMarker",
