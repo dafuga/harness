@@ -17,6 +17,7 @@ export function trackerMachineSummary(row: TrackerMachineRow) {
 		...(sample && {
 			cores: sample.cores,
 			...(status !== 'offline' && {
+				...(sample.concurrency && { concurrency: sample.concurrency }),
 				utilization: {
 					actual: trackerActualUtilization(sample),
 					target: trackerMachineTargets(row, sample)

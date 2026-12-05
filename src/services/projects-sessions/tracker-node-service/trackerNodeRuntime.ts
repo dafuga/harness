@@ -2,7 +2,7 @@
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { TrackerJobProcessAdapter } from '../../../adapters/projects-sessions/TrackerJobProcessAdapter';
-import { TrackerMachineSamplerAdapter } from '../../../adapters/projects-sessions/TrackerMachineSamplerAdapter';
+import { trackerNodeMachineSampler } from './trackerNodeMachineSampler';
 import {
 	canonicalNode,
 	trackerFleetNodes
@@ -53,7 +53,7 @@ export function trackerNodeRuntime(
 		manualLaunch: true,
 		ladderConfig,
 		automaticEnabled: trackerAutomaticSetting(config),
-		machineSampler: new TrackerMachineSamplerAdapter(config.node, configuredTmux(config)),
+		machineSampler: trackerNodeMachineSampler(config),
 		quotaUsage: localTrackerQuotaUsage,
 		syncResponder: configuredSyncResponder(config, secret),
 		outgoingProvider: configuredOutgoingProvider(config, {
@@ -73,14 +73,6 @@ export function trackerNodeRuntime(
 function trackerNodeRouting({ role, routing }: TrackerNodeConfig) {
 	const file = routing?.modelStatusFile ?? join(homedir(), 'coding', 'model-status.md');
 	return { ...routing, modelStatusFile: role === 'hub' ? file : undefined };
-}
-
-/** The sampler labels agent sessions with their tmux names when it knows the executable. */
-function configuredTmux(config: TrackerNodeConfig): string | undefined {
-	const effects = config.hostEffects;
-	if (effects?.mode !== 'active' || !effects.launch || !('managed' in effects.launch))
-		return undefined;
-	return effects.launch.managed.tmux;
 }
 
 /** Box job state and receipts live beside the journal that owns the job definitions. */

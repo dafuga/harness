@@ -49,20 +49,32 @@ export class ModuleTaskWorkerService {
 	) {
 		if (!/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(worker))
 			throw new ExpectedCliError('Worker must be a lowercase dotted or dashed identifier.');
+		signal.throwIfAborted();
 		const preference = this.options.preference ?? new TrackerProviderPreferenceAdapter();
 		const claudeOnlyUntil = await preference.claudeOnlyUntil();
-		const { claim, blocked } = await preflightClaim(this.root, this.repository, worker, {
+		const { claim, blocked, release } = await preflightClaim(this.root, this.repository, worker, {
 			modules,
 			allowTaskChecks: this.options.allowTaskChecks,
-			claudeOnly: claudeOnlyUntil !== undefined
+			claudeOnly: claudeOnlyUntil !== undefined,
+			tryAdmission:
+				this.options.tryAdmission &&
+				(() => {
+					signal.throwIfAborted();
+					return this.options.tryAdmission!();
+				})
 		});
 		if (!claim?.value)
 			return blocked.length
 				? { status: 'blocked' as const, problems: blocked }
 				: { status: 'idle' as const };
 		const quota = new QuotaFallback(this.root, preference, claudeOnlyUntil);
-		return this.execute(claim.value, claim.commit!, { signal, quota });
+		try {
+			return await this.execute(claim.value, claim.commit!, { signal, quota });
+		} finally {
+			release?.();
+		}
 	}
+
 	private async execute(task: ModuleTask, commit: string, { signal, quota }: TaskDispatch) {
 		const service = new ModuleTaskService(this.root);
 		const { selection, prompt } = service.prepare(task, commit, quota.claudeOnly);
@@ -74,11 +86,12 @@ export class ModuleTaskWorkerService {
 			const inputs = await taskFrameInputs(this.root, task, worktree, prompt);
 			const input = {
 				...selection,
+				hostAdmitted: Boolean(this.options.tryAdmission),
 				cwd: worktree,
 				...inputs,
 				signal,
 				platform: task.platform,
-				onRotation: this.handoff(task, worktree)
+				onRotation: reportWorkerRotation(this.tracker, task, worktree)
 			};
 			await this.runChecked(task, input, { result, quota });
 		} catch (error) {
@@ -103,21 +116,6 @@ export class ModuleTaskWorkerService {
 		await new ModuleTaskAnalyticsService().sync(this.root);
 		const status = result.error ? ('failed' as const) : ('review' as const);
 		return { status, task: task.id, result };
-	}
-	private handoff(task: ModuleTask, cwd: string): TaskRunInput['onRotation'] {
-		const tracker = this.tracker;
-		if (!tracker) return undefined;
-		return (checkpoint, session) =>
-			trackerHandoff(
-				cwd,
-				{
-					tracker,
-					checkpoint,
-					role: 'module worker',
-					evidence: `harness task show ${task.id}`
-				},
-				session
-			);
 	}
 	private async runChecked(task: ModuleTask, input: TaskRunInput, { result, quota }: CheckedTask) {
 		const completion = { runner: this.runner, signal: input.signal };
@@ -154,4 +152,22 @@ async function pruneTaskWorktree(root: string, worktree: string): Promise<void> 
 		.catch(() => undefined);
 }
 
+function reportWorkerRotation(
+	tracker: string | undefined,
+	task: ModuleTask,
+	cwd: string
+): TaskRunInput['onRotation'] {
+	if (!tracker) return undefined;
+	return (checkpoint, session) =>
+		trackerHandoff(
+			cwd,
+			{
+				tracker,
+				checkpoint,
+				role: 'module worker',
+				evidence: `harness task show ${task.id}`
+			},
+			session
+		);
+}
 export type { ModuleTaskWorkerOptions } from './module-task-worker-service/taskDispatch.types';

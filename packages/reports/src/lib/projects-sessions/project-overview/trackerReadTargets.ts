@@ -1,5 +1,6 @@
 // @harness-uid u_jbitb4ddsm
 import { z } from 'zod';
+export { hostConcurrencySchema } from '../../../../../../src/core/execution-runtimes/hostConcurrency';
 const TRACKER_ORIGIN = 'http://127.0.0.1:7701';
 export const TRACKER_TIMEOUT_MS = 1500;
 

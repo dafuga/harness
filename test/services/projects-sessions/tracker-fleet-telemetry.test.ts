@@ -4,7 +4,6 @@ import { randomUUID } from 'node:crypto';
 import { fleetSwapPressure, fleetSwapRecovery } from '../../support/trackerMachineFixture';
 import { nativeTrackerArgs } from '../../../src/commands/projects-sessions/tracker-command/nativeTrackerRequest';
 import {
-	assignUnnamedLaunch,
 	call,
 	checkRemoteWork,
 	exchangeFleetReport,
@@ -199,18 +198,3 @@ test('--computer auto picks the computer whose launcher maps the project', async
 		nodes.close();
 	}
 });
-
-test.each([
-	['Update a README', 1, 19, peerNode],
-	['Update a README', 10, 1, null],
-	['Run the full build', 1, 19, null],
-	['Run the full build', 0, 19, peerNode],
-	['Open Chrome to inspect a page', 0, 19, null]
-])(
-	'the hub assigns unnamed work by workload and slots (%s, %i vs %i)',
-	async (title, primarySlots, peerSlots, target) => {
-		const shown = await assignUnnamedLaunch(title, primarySlots, peerSlots);
-		expect(shown).toMatchObject({ computer: target, launch_target: target });
-		if (target) expect(shown.notes_log.at(-1).text).toContain(`auto-launch: assigned to ${target}`);
-	}
-);

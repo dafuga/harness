@@ -1,5 +1,6 @@
 // @harness-uid u_nves237tvx
 import type { TrackerInfoMessage } from '../../../../../../src/repositories/projects-sessions/tracker-item-read-repository/trackerForYou.types';
+import type { HostConcurrency } from '../../../../../../src/core/execution-runtimes/hostConcurrency';
 import type { HomeProviderPreference } from '../hub-home/hubHome.types';
 import type { TrackerMachineRunRef } from '../../../../../../src/utils/projects-sessions/trackerMachine.types';
 import type { HomeComputerResources } from '../hub-home/homeLive.types';
@@ -109,6 +110,7 @@ export type TrackerMachineRecord = {
 	reasons?: string[];
 	remoteRunRefs?: TrackerMachineRunRef[];
 	resources?: HomeComputerResources;
+	concurrency?: HostConcurrency;
 	utilization?: MachineUtilization;
 };
 

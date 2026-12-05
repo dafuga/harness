@@ -76,6 +76,11 @@ function expectComputerDetails(
 		modelProcessCount: 2,
 		testRunnerCount: 3,
 		reasons: ['5-min load 18 > 15 (1.5x 10 cores)', 'memory pressure is critical'],
+		concurrency: {
+			sessions: { current: 24, target: 24 },
+			checks: { current: 3, target: 0 },
+			reason: 'memory pressure is critical'
+		},
 		resources: {
 			ramAvailableMB: 12288,
 			ramTotalMB: 65536,

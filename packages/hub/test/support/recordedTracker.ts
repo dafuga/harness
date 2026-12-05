@@ -44,6 +44,11 @@ export function seedComputerWork(tracker: RecordedTracker) {
 			node: 'harbor-mbp-2',
 			status: 'overloaded',
 			reasons: ['5-min load 18 > 15 (1.5x 10 cores)', 'memory pressure is critical'],
+			concurrency: {
+				sessions: { current: 24, target: 24 },
+				checks: { current: 3, target: 0 },
+				reason: 'memory pressure is critical'
+			},
 			remote_runs: 2,
 			remote_run_refs: running.map(({ node, id }) => ({ node, id })),
 			cores: 10,

@@ -10,31 +10,23 @@
 	"owns": {
 		"source": [
 			"src/utils/projects-sessions/placeTrackerWork.ts",
-			"src/utils/projects-sessions/placeTrackerWork.types.ts"
+			"src/utils/projects-sessions/placeTrackerWork.types.ts",
+			"src/utils/projects-sessions/trackerObservedDemand.ts"
 		],
 		"symbols": [
-			"trackerWorkRamGB",
 			"trackerObservedDemand",
+			"trackerWorkRamGB",
 			"placeTrackerWork",
 			"trackerMachineTargets",
-			"TrackerWorkPreference"
+			"TrackerWorkPreference",
+			"trackerWorkRamGB",
+			"estimatedCores",
+			"trackerObservedDemand"
 		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
-			{
-				"name": "trackerObservedDemand.kind",
-				"type": "TrackerWorkKind",
-				"required": true,
-				"description": "Requested kind of work, used to select matching process groups and cold-start estimates."
-			},
-			{
-				"name": "trackerObservedDemand.history",
-				"type": "readonly TrackerResourceSample[]",
-				"required": true,
-				"description": "Resource samples containing CPU and memory peaks for recent process groups."
-			},
 			{
 				"name": "placeTrackerWork.rows",
 				"type": "readonly TrackerMachineRow[]",
@@ -59,6 +51,18 @@
 				"type": "TrackerResourceSample",
 				"required": true,
 				"description": "Latest sample with CPU and memory capacity for the computer."
+			},
+			{
+				"name": "trackerObservedDemand.kind",
+				"type": "TrackerWorkKind",
+				"required": true,
+				"description": "Requested kind of work, used to select matching process groups and cold-start estimates."
+			},
+			{
+				"name": "trackerObservedDemand.history",
+				"type": "readonly TrackerResourceSample[]",
+				"required": true,
+				"description": "Resource samples containing CPU and memory peaks for recent process groups."
 			}
 		],
 		"outputs": [
@@ -76,32 +80,6 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
-			{
-				"name": "trackerObservedDemand",
-				"inputs": [
-					{
-						"name": "trackerObservedDemand.kind",
-						"type": "TrackerWorkKind",
-						"required": true,
-						"description": "Requested kind of work, used to select matching process groups and cold-start estimates."
-					},
-					{
-						"name": "trackerObservedDemand.history",
-						"type": "readonly TrackerResourceSample[]",
-						"required": true,
-						"description": "Resource samples containing CPU and memory peaks for recent process groups."
-					}
-				],
-				"outputs": [
-					{
-						"name": "trackerObservedDemand",
-						"type": "TrackerWorkDemand",
-						"description": "Estimated cores and GiB from the upper quartile of distinct process-group peaks, or the cold-start estimate."
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
 			{
 				"name": "placeTrackerWork",
 				"inputs": [
@@ -150,6 +128,32 @@
 						"name": "trackerMachineTargets",
 						"type": "unknown",
 						"description": "Target percentages for CPU and RAM use on the computer."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerObservedDemand",
+				"inputs": [
+					{
+						"name": "trackerObservedDemand.kind",
+						"type": "TrackerWorkKind",
+						"required": true,
+						"description": "Requested kind of work, used to select matching process groups and cold-start estimates."
+					},
+					{
+						"name": "trackerObservedDemand.history",
+						"type": "readonly TrackerResourceSample[]",
+						"required": true,
+						"description": "Resource samples containing CPU and memory peaks for recent process groups."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerObservedDemand",
+						"type": "TrackerWorkDemand",
+						"description": "Estimated cores and GiB from the upper quartile of distinct process-group peaks, or the cold-start estimate."
 					}
 				],
 				"errors": [],
