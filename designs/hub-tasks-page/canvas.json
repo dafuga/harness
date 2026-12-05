@@ -7,6 +7,10 @@
 			"title": "Tasks Board desktop"
 		},
 		{
+			"file": "Tablet.html",
+			"title": "Tasks Board tablet"
+		},
+		{
 			"file": "Phone.html",
 			"title": "Tasks Board phone"
 		}
