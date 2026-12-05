@@ -121,7 +121,7 @@
 			{
 				"name": "HostedFailureValidator",
 				"type": "thrown",
-				"description": "A HostedFailureValidator that load() rejects with and read rethrows unchanged when its category is 'denied' or 'failed', or when it is 'offline' and no kept entry exists, including when no cache is configured; the class sets no name, so its .name is 'Error'. Before rethrowing a 'denied' failure, read purges the principal's cache at status 401 and this project's cache at any other status."
+				"description": "A HostedFailureValidator that load() rejects with and read rethrows unchanged when its category is 'denied' or 'failed', or when it is 'offline' and no kept entry exists, including when no cache is configured; the class sets no name, so its .name is 'Error', and its message is 'Hosted request failed or access was refused.'. Before rethrowing a 'denied' failure, read purges the principal's cache at status 401 and this project's cache at any other status."
 			},
 			{
 				"name": "HostedAuthorityChangedError",
@@ -243,7 +243,7 @@
 					{
 						"name": "HostedFailureValidator",
 						"type": "thrown",
-						"description": "A HostedFailureValidator that load() rejects with and read rethrows unchanged when its category is 'denied' or 'failed', or when it is 'offline' and no kept entry exists, including when no cache is configured; the class sets no name, so its .name is 'Error'. Before rethrowing a 'denied' failure, read purges the principal's cache at status 401 and this project's cache at any other status."
+						"description": "A HostedFailureValidator that load() rejects with and read rethrows unchanged when its category is 'denied' or 'failed', or when it is 'offline' and no kept entry exists, including when no cache is configured; the class sets no name, so its .name is 'Error', and its message is 'Hosted request failed or access was refused.'. Before rethrowing a 'denied' failure, read purges the principal's cache at status 401 and this project's cache at any other status."
 					},
 					{
 						"name": "HostedAuthorityChangedError",
