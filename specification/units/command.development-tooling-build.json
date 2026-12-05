@@ -354,6 +354,7 @@
 			"src/commands/development-tooling/build-command/planChangeFit.ts",
 			"src/commands/development-tooling/build-command/planChangeRows.ts",
 			"src/commands/development-tooling/build-command/planReplay.ts",
+			"src/commands/development-tooling/build-command/planReviewColours.ts",
 			"src/commands/development-tooling/build-command/planReviewPost.ts",
 			"src/commands/development-tooling/build-command/planReviewPost.types.ts",
 			"src/commands/development-tooling/build-command/planReviewRecord.ts",
@@ -1626,8 +1627,11 @@
 			"newPlanRun",
 			"planReplies",
 			"replayReply",
+			"newColourRoles",
+			"planNewColourRoles",
 			"postPlanReview",
 			"PostedPlan",
+			"PlanColourReader",
 			"PlanReviewOptions",
 			"planReviewPath",
 			"planReviewQuestion",
@@ -1638,6 +1642,8 @@
 			"planReviewTable",
 			"ReviewPart",
 			"ReviewablePlan",
+			"PlanColourRole",
+			"PlanColourRoles",
 			"PlanReviewTable",
 			"planReviewThumbnail",
 			"previewBuild",
@@ -4004,6 +4010,12 @@
 				"name": "resolveTitledItem.call",
 				"type": "TrackerCall",
 				"required": false
+			},
+			{
+				"name": "resolveTitledItem.options",
+				"type": "{ later?: boolean }",
+				"required": false,
+				"default": {}
 			},
 			{
 				"name": "wireBrief.crop",
@@ -10278,6 +10290,26 @@
 				"required": true
 			},
 			{
+				"name": "newColourRoles.parts",
+				"type": "{ part: string; colours?: (Pick<ColourToken, 'colour' | 'token' | 'design' | 'nearest'> & { use: string })[]; }[]",
+				"required": true
+			},
+			{
+				"name": "planNewColourRoles.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planNewColourRoles.plan",
+				"type": "PostedPlan",
+				"required": true
+			},
+			{
+				"name": "planNewColourRoles.target",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "postPlanReview.root",
 				"type": "string",
 				"required": true
@@ -10360,6 +10392,11 @@
 			{
 				"name": "planReviewTable.marks",
 				"type": "PlanMarks",
+				"required": false
+			},
+			{
+				"name": "planReviewTable.colourRoles",
+				"type": "PlanColourRoles",
 				"required": false
 			},
 			{
@@ -15873,6 +15910,12 @@
 						"name": "resolveTitledItem.call",
 						"type": "TrackerCall",
 						"required": false
+					},
+					{
+						"name": "resolveTitledItem.options",
+						"type": "{ later?: boolean }",
+						"required": false,
+						"default": {}
 					}
 				],
 				"outputs": [
@@ -29666,6 +29709,52 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "newColourRoles",
+				"inputs": [
+					{
+						"name": "newColourRoles.parts",
+						"type": "{ part: string; colours?: (Pick<ColourToken, 'colour' | 'token' | 'design' | 'nearest'> & { use: string })[]; }[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "newColourRoles",
+						"type": "PlanColourRole[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planNewColourRoles",
+				"inputs": [
+					{
+						"name": "planNewColourRoles.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planNewColourRoles.plan",
+						"type": "PostedPlan",
+						"required": true
+					},
+					{
+						"name": "planNewColourRoles.target",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "planNewColourRoles",
+						"type": "Promise<PlanColourRoles>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "postPlanReview",
 				"inputs": [
 					{
@@ -29847,6 +29936,11 @@
 					{
 						"name": "planReviewTable.marks",
 						"type": "PlanMarks",
+						"required": false
+					},
+					{
+						"name": "planReviewTable.colourRoles",
+						"type": "PlanColourRoles",
 						"required": false
 					}
 				],

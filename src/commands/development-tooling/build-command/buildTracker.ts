@@ -45,19 +45,37 @@ export async function resolveBuildItem(kind: string, name: string, from?: string
 	return resolveTitledItem(`Build ${kind}: ${name}`);
 }
 
+/** The Harness items among `rows` with exactly this title; `check` rows carry no project. */
+async function titledHarnessItems(
+	rows: z.infer<typeof itemShape>[],
+	title: string,
+	call: TrackerCall
+) {
+	const found: z.infer<typeof itemShape>[] = [];
+	for (const row of rows.filter((entry) => entry.title === title)) {
+		const shown = await trackerItem(['show', row.id], call);
+		if (!shown.project || shown.project === 'harness') found.push(shown);
+	}
+	return found;
+}
+
 /** The one open Harness item with this title, added when there is none. */
-export async function resolveTitledItem(title: string, call: TrackerCall = trackerBuildCall) {
+export async function resolveTitledItem(
+	title: string,
+	call: TrackerCall = trackerBuildCall,
+	options: { later?: boolean } = {}
+) {
 	const checked = z
 		.object({ open: z.array(itemShape), ignored: z.array(itemShape) })
 		.parse(JSON.parse(await call(['check', title, '--json'], trackerCheckAnswers)));
-	const same = (item: z.infer<typeof itemShape>) =>
-		item.title === title && item.project === 'harness';
-	if (checked.ignored.some(same))
+	if ((await titledHarnessItems(checked.ignored, title, call)).length)
 		throw new ExpectedCliError('A matching request was ignored on the tracker.');
-	const matches = checked.open.filter(same);
+	const matches = await titledHarnessItems(checked.open, title, call);
 	if (matches.length > 1)
 		throw new ExpectedCliError('Multiple open build requests match. Select one using --from.');
-	return matches.length
-		? trackerItem(['show', matches[0].id], call)
-		: trackerItem(['add', title, '--project', 'harness'], call);
+	if (matches.length) return matches[0];
+	const add = ['add', title, '--project', 'harness', '--force', ...(options.later ? ['--later'] : [])];
+	const created = await trackerItem(add, call);
+	if (options.later) await call(['unlaunch', created.id, '--never']);
+	return created;
 }

@@ -1,6 +1,13 @@
 // @harness-uid u_kw7hf3onif
+import { hex } from './buildColourTokens';
 import type { PlanMark, PlanMarks } from './componentRegistry.types';
-import type { PlanReviewTable, ReviewablePlan, ReviewPart } from './planReviewTable.types';
+import type {
+	PlanColourRole,
+	PlanColourRoles,
+	PlanReviewTable,
+	ReviewablePlan,
+	ReviewPart
+} from './planReviewTable.types';
 
 /** Shared parts first, the ones this page makes before the ones it reuses; then the page's own. */
 const order: Record<PlanMark['mark'] | 'unmarked', number> = {
@@ -26,11 +33,34 @@ function reuse(mark: PlanMark | undefined) {
 /** Pure: a crop's file name, which also keys its picture in the review document. */
 const crop = (part: ReviewPart) => (part.image ? part.image.split('/').at(-1)! : undefined);
 
+function colourRolesSection(colourRoles?: PlanColourRoles) {
+	if (!colourRoles) return [];
+	if ('error' in colourRoles) return ['', '## New colour roles', '', `Not read: ${cell(colourRoles.error)}`];
+	if (!colourRoles.roles.length) return ['', '## New colour roles', '', 'None.'];
+	const row = (role: PlanColourRole) => {
+		const near = role.nearest ? `${cell(role.nearest.token)} (${hex(role.nearest.colour)})` : '—';
+		const parts = role.parts.map(cell).join(', ') || '—';
+		return `| ${cell(role.use)} | ${hex(role.colour)} | ${cell(role.design ?? '—')} | ${near} | ${parts} |`;
+	};
+	return [
+		'',
+		'## New colour roles',
+		'',
+		'| Use | Colour | Design token | Nearest theme token | Parts |',
+		'| --- | --- | --- | --- | --- |',
+		...colourRoles.roles.map(row)
+	];
+}
+
 /**
  * Pure: the plan as Daniel reviews it: one row a part with its crop as an image, shared and new
  * parts first. An unmarked shared or layout part comes before the page's own sections.
  */
-export function planReviewTable(plan: ReviewablePlan, marks?: PlanMarks): PlanReviewTable {
+export function planReviewTable(
+	plan: ReviewablePlan,
+	marks?: PlanMarks,
+	colourRoles?: PlanColourRoles
+): PlanReviewTable {
 	const by = new Map((marks?.marks ?? []).map((row) => [row.part, row]));
 	const shared = [...(plan.layout ?? []), ...plan.shared];
 	const rows = [
@@ -54,7 +84,8 @@ export function planReviewTable(plan: ReviewablePlan, marks?: PlanMarks): PlanRe
 		'',
 		'| Part | Image | Reuse | Used by |',
 		'| --- | --- | --- | --- |',
-		...lines
+		...lines,
+		...colourRolesSection(colourRoles)
 	].join('\n');
 	const images = rows.flatMap(({ part }) => crop(part) ?? []);
 	return { markdown: markdown + '\n', images: [...new Set(images)] };

@@ -14,7 +14,14 @@ const trackerRecord = z.object({
 });
 
 /** The pilot pages, the only ones whose plan Chief of Staff may approve for Daniel. */
-const pilotPages = new Set(['Reminders', 'WorkDialog', 'Tasks']);
+const pilotPages = new Set([
+	'Reminders',
+	'WorkDialog',
+	'Tasks',
+	'HubRemindersPage',
+	'HubWorkDialog',
+	'HubTasksPage'
+]);
 const pilotAnswer = 'approved for Daniel (pilot rule)';
 
 function rule(record: z.infer<typeof trackerRecord>, page: string): PlanDecision['rule'] | null {

@@ -4,6 +4,7 @@ import { basename, join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { trackerAttachmentLimits as limits } from '../../../utils/projects-sessions/trackerAttachmentLimits';
 import { resolveTitledItem, trackerBuildCall } from './buildTracker';
+import { planNewColourRoles } from './planReviewColours';
 import {
 	planMarksDigest,
 	planPublication,
@@ -13,6 +14,7 @@ import {
 import { planReviewTable } from './planReviewTable';
 import { planReviewThumbnail } from './planReviewThumbnail';
 import type { PlanReviewOptions, PostedPlan } from './planReviewPost.types';
+import type { PlanColourRoles } from './planReviewTable.types';
 
 const choices = [
 	'--option',
@@ -32,11 +34,13 @@ export async function postPlanReview(root: string, plan: PostedPlan, options: Pl
 	const call = options.call ?? trackerBuildCall;
 	const commit = await planPublication(root, plan.folder);
 	if (!commit) throw new ExpectedCliError('The plan has no publication.json to pin its review to.');
-	const doc = await writeReviewDocument(root, plan, options);
-	const item = await resolveTitledItem(`Review plan: ${plan.name}`, call);
+	const readColours = options.readColourRoles ?? planNewColourRoles;
+	const colourRoles = await readColours(root, plan, options.target);
+	const doc = await writeReviewDocument(root, plan, options, colourRoles);
+	const item = await resolveTitledItem(`Review plan: ${plan.name}`, call, { later: true });
 	const marks = await planMarksDigest(root, plan.folder);
 	const question = planReviewQuestion(commit, marks);
-	await call(['flag', item.id, question, ...choices, '--doc', doc]);
+	await call(['flag', item.id, question, ...choices, '--force', '--doc', doc]);
 	await writePlanReview(root, plan.folder, {
 		schemaVersion: 1,
 		item: item.id,
@@ -48,8 +52,13 @@ export async function postPlanReview(root: string, plan: PostedPlan, options: Pl
 }
 
 /** The table and its thumbnails, side by side outside the plan run, as `--doc` reads them. */
-async function writeReviewDocument(root: string, plan: PostedPlan, options: PlanReviewOptions) {
-	const table = planReviewTable(plan, options.marks);
+async function writeReviewDocument(
+	root: string,
+	plan: PostedPlan,
+	options: PlanReviewOptions,
+	colourRoles?: PlanColourRoles
+) {
+	const table = planReviewTable(plan, options.marks, colourRoles);
 	const out = join(
 		root,
 		'.cache/harness/plan-review',
