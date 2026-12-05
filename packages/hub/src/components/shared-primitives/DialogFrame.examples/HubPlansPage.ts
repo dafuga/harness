@@ -1,3 +1,3 @@
-import { examples as headerExamples } from '../PageHeader.svelte';
+import { examples as headerExamples } from '../PageHeader.examples';
 
 export const HubPlansPage = { ...headerExamples.HubPlansPage, variant: 'hubPlansPage' as const };
