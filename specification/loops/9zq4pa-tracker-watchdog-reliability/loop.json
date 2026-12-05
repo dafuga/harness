@@ -1,0 +1,59 @@
+{
+	"name": "9zq4pa-tracker-watchdog-reliability",
+	"goal": "Fix remaining Tracker launcher, watchdog, pane delivery, HTTP fan-out, and add-time duplicate bugs (#1053)",
+	"createdAt": "2026-12-05T21:56:23.871Z",
+	"updatedAt": "2026-12-05T22:42:59.396Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T22:42:58.326Z",
+			"evidence": "Audited all 13 items in #1053: 4 already fixed on main (jsw2ak, npgnn4, tzam0t, bnpkhb); remaining non-overlapping bugs reproduced in p10gqj, 5jy1kd, hrgce0, thxahb, 2gh15j, zhr8pr, svzwf3, 0x210n, 2gr55h"
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T22:42:59.396Z",
+			"evidence": "Existing tests missed per-target HTTP fan-out isolation, closed digest targets, no-question blocked resolves, 40s per-run scheduler isolation & SQLite rollback guard, plan launch holds, stale alert revalidation & TTLs, busy pane delivery & retry cap, and semantic/14d completed duplicate blocking"
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
