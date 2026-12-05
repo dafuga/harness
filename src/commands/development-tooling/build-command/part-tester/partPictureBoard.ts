@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
+import { inTheme, isDarkFile } from '../designSizes';
 import { pictureFailures } from './partPictureChecks';
 import { keepPieces } from './partPicturePieces';
 import { maskSlot } from './partShell';
@@ -51,6 +52,13 @@ async function renderedHere({ pieces }: DesignProof, shot: string) {
 	return kept;
 }
 
+/** The plan's saved artboard behind a crop: a dark crop was cut from it shown in the dark theme. */
+async function themedRender({ crop, board }: DesignProof) {
+	const found = await planRender(dirname(crop), board);
+	const theme = isDarkFile(crop) ? 'dark' : 'light';
+	return found && { ...found, html: inTheme(found.html, theme) };
+}
+
 /**
  * Before a built part is compared: the saved crop against the same region of the plan's saved
  * artboard as this computer renders it now, in the browser that is already open. A crop cut on
@@ -65,7 +73,7 @@ export async function designDrift(
 	report: Pick<PartReport, 'screenshots'>
 ): Promise<DesignDrift | undefined> {
 	const { picture, place, crop } = proof;
-	const render = place && page?.board ? await planRender(dirname(crop), proof.board) : undefined;
+	const render = place && page?.board ? await themedRender(proof) : undefined;
 	if (!render || !place || !page?.board) return undefined;
 	const size = `${picture.width}x${picture.height}`;
 	const shot = proof.shot.replace(/\.built\.png$/, `.design-${size}.png`);

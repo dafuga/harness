@@ -7,11 +7,17 @@ import { onBoard } from './buildLayoutSlot';
 import type { PlanPart, PublishedPlan } from './buildTask.types';
 import { renderedCropBoxes } from './designCropCandidates';
 import { pageLooks } from './designLook';
+import { inTheme, themedFile, type ThemeName } from './designSizes';
 import { inspectPlanBoard } from './designPlanArtboard';
 import { readPageDesign } from './pageDesignManifest';
 
 /** One artboard of the approved design, rendered at the size the plan measured it at. */
-async function readBoard(root: string, name: string, part: PlanPart): Promise<LayoutBoard> {
+async function readBoard(
+	root: string,
+	name: string,
+	part: PlanPart,
+	theme: ThemeName
+): Promise<LayoutBoard> {
 	const index = part.artboardIndex!;
 	try {
 		const viewport: LayoutView | undefined = part.viewport;
@@ -21,12 +27,13 @@ async function readBoard(root: string, name: string, part: PlanPart): Promise<La
 		if (!board) throw new Error(`the approved design has no artboard ${index}`);
 		if (part.artboard && part.artboard !== board.path)
 			throw new Error(`artboard ${index} of the approved design is ${board.path}`);
-		const html = await design.tree.read(board.path);
+		const html = inTheme(await design.tree.read(board.path), theme);
 		return await inspectPlanBoard(root, html, async (page) => {
 			await page.setViewportSize(viewport);
 			const elements = await renderedCropBoxes(page);
 			const { looks } = await pageLooks(page);
-			return { index, file: `artboard-${index}.html`, html, viewport, elements, looks };
+			const file = themedFile(`artboard-${index}.html`, theme);
+			return { index, file, html, viewport, elements, looks };
 		});
 	} catch (error) {
 		const said = error instanceof Error ? error.message : String(error);
@@ -39,12 +46,16 @@ async function readBoard(root: string, name: string, part: PlanPart): Promise<La
  * each read by script at the size its row gives, no model called. Whatever stops a reading is a
  * reason: its parts are then left unread and the build stops before they are worked.
  */
-export async function readLayoutBoards(root: string, plan: PublishedPlan) {
+export async function readLayoutBoards(
+	root: string,
+	plan: PublishedPlan,
+	theme: ThemeName = 'light'
+) {
 	const parts = [...plan.main, ...plan.shared].filter(onBoard);
 	const boards: LayoutBoard[] = [];
 	for (const part of parts)
 		if (!boards.some((board) => board.index === part.artboardIndex))
-			boards.push(await readBoard(root, plan.name, part));
+			boards.push(await readBoard(root, plan.name, part, theme));
 	return boards;
 }
 

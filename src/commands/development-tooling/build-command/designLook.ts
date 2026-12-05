@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { inTheme } from './designSizes';
+import type { ShownDesign } from './designSizes.types';
 import { hostname } from 'node:os';
 import type { Page } from '@playwright/test';
 import type { DesignBox, DesignElement, MovedElement } from './buildPartRows.types';
@@ -122,13 +124,13 @@ export async function readDesignLooks(
 	root: string,
 	name: string,
 	plan: DesignElement[],
-	folder?: string
+	{ folder, theme = 'light' }: ShownDesign = {}
 ): Promise<DesignLooks> {
 	try {
 		const saved = await savedPlanRender(root, folder);
 		const approved = await approvedArtboard(root, name);
 		sameDesign(saved, approved.blob);
-		const html = saved?.html ?? (await approved.markup());
+		const html = inTheme(saved?.html ?? (await approved.markup()), theme);
 		const script = await partSightScript();
 		return await inspectPlanBoard(root, html, async (page) => {
 			if (saved) await page.setViewportSize(saved.viewport);
