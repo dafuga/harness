@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=834">
+<meta name="artboard-size" content="834x1194">
+<title>Reminders: tablet</title>
+<style>
+:root {
+	color-scheme: light;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-surface-raised: #e4e8ed;
+	--hx-color-surface-card: #fafcfe;
+	--hx-color-surface-card-line: #cfd6e0;
+	--hx-color-control: #ffffff;
+	--hx-color-border: #d2d6dc;
+	--hx-color-border-strong: #b2b8bf;
+	--hx-color-text: #0d1a26;
+	--hx-color-text-supporting: #3b4650;
+	--hx-color-text-muted: #56606a;
+	--hx-color-primary: #755200;
+	--hx-color-primary-fill: #f3c33b;
+	--hx-color-primary-ink: #6b4a00;
+	--hx-color-primary-soft: #f3c33b38;
+	--hx-color-on-accent: #ffffff;
+	--hx-color-warning: #8f4300;
+	--hx-color-warning-fill: #f3ad41;
+	--hx-color-warning-ink: #6e4c12;
+	--hx-color-warning-soft: #f3ad4124;
+	--hx-color-info: #1b5a99;
+	--hx-color-info-ink: #1b5a99;
+	--hx-color-info-soft: #73b7ff29;
+	--hx-color-error-fill: #d9373f;
+	--hx-color-on-error: #ffffff;
+	--hx-color-chip-grey: #e3e6eb;
+	--hx-color-chip-grey-text: #33414f;
+	--hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--hx-type-size-2xs: 0.6875rem;
+	--hx-type-size-xs: 0.75rem;
+	--hx-type-size-sm: 0.875rem;
+	--hx-type-size-md: 0.9375rem;
+	--hx-type-size-base: 1rem;
+	--hx-type-size-2xl: 1.5rem;
+	--hx-type-size-tab-label: 10px;
+	--hx-radius-compact: 6px;
+	--hx-radius-small: 8px;
+	--hx-radius: 10px;
+	--hx-radius-large: 12px;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-surface-raised: #14273a;
+	--hx-color-surface-card: #14273a;
+	--hx-color-surface-card-line: #2c4259;
+	--hx-color-control: #14273a;
+	--hx-color-border: #1f3144;
+	--hx-color-border-strong: #2c4259;
+	--hx-color-text: #f2f5fa;
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-primary: #f3c33b;
+	--hx-color-primary-fill: #f3c33b;
+	--hx-color-primary-ink: #f3c33b;
+	--hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
+	--hx-color-on-accent: #0d1a26;
+	--hx-color-warning: #f3ad41;
+	--hx-color-warning-fill: #f3ad41;
+	--hx-color-warning-ink: #f3ad41;
+	--hx-color-warning-soft: color-mix(in srgb, var(--hx-color-warning) 14%, transparent);
+	--hx-color-info: #73b7ff;
+	--hx-color-info-ink: #73b7ff;
+	--hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 14%, transparent);
+	--hx-color-error-fill: #f2545b;
+	--hx-color-on-error: #0d1a26;
+	--hx-color-chip-grey: #1f3144;
+	--hx-color-chip-grey-text: #cbd5e1;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+	margin: 0;
+	width: 834px;
+	height: 1194px;
+	overflow: hidden;
+	background: var(--hx-color-background);
+	color: var(--hx-color-text);
+	font-family: var(--hx-font-family-body);
+}
+
+button { font: inherit; color: inherit; }
+
+.artboard {
+	display: flex;
+	width: 834px;
+	height: 1194px;
+	overflow: hidden;
+}
+
+/* Rail */
+.rail {
+	flex: 0 0 84px;
+	width: 84px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 14px 0 18px;
+	background: var(--hx-color-surface);
+	border-right: 1px solid var(--hx-color-border);
+}
+
+.brand {
+	width: 44px;
+	height: 44px;
+	display: grid;
+	place-items: center;
+	margin-bottom: 10px;
+}
+
+.brand-mark {
+	width: 22px;
+	height: 22px;
+	fill: var(--hx-color-primary-fill);
+	stroke: none;
+}
+
+.nav {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: 100%;
+	padding: 0 8px;
+}
+
+.nav-item {
+	position: relative;
+	width: 68px;
+	min-height: 56px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	padding: 6px 0;
+	border: 0;
+	border-radius: var(--hx-radius);
+	background: none;
+	color: var(--hx-color-text-supporting);
+	font-size: var(--hx-type-size-tab-label);
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+.nav-item.on {
+	background: var(--hx-color-primary-soft);
+	color: var(--hx-color-text);
+	font-weight: 600;
+}
+
+.nav-item.on .ic { stroke: var(--hx-color-primary-ink); }
+
+.nav-foot {
+	margin-top: auto;
+	width: 100%;
+	padding: 0 8px;
+}
+
+.badge {
+	position: absolute;
+	top: 6px;
+	right: 12px;
+	min-width: 16px;
+	height: 16px;
+	padding: 0 4px;
+	border-radius: 999px;
+	display: grid;
+	place-items: center;
+	font-size: var(--hx-type-size-2xs);
+	font-weight: 600;
+	line-height: 1;
+}
+
+.b-err { background: var(--hx-color-error-fill); color: var(--hx-color-on-error); }
+.b-warn { background: var(--hx-color-warning-fill); color: var(--hx-color-on-accent); }
+
+.ic {
+	width: 22px;
+	height: 22px;
+	fill: none;
+	stroke: var(--hx-color-text-supporting);
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	flex: 0 0 auto;
+}
+
+/* Content */
+.content {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	padding: 24px 22px 20px;
+}
+
+h1 {
+	margin: 0 0 16px;
+	font-size: var(--hx-type-size-2xl);
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+/* Group 1: primary actions */
+.actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.summary {
+	margin: 0;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-sm);
+	line-height: 1.4;
+}
+
+.btn-primary {
+	min-height: 44px;
+	padding: 0 18px;
+	border: 0;
+	border-radius: var(--hx-radius);
+	background: var(--hx-color-primary-fill);
+	color: var(--hx-color-on-accent);
+	font-size: var(--hx-type-size-sm);
+	font-weight: 600;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+/* Group 2: main piece (one list, two sections) */
+.card {
+	margin-top: 16px;
+	min-width: 0;
+	background: var(--hx-color-surface-card);
+	border: 1px solid var(--hx-color-surface-card-line);
+	border-radius: var(--hx-radius-large);
+	overflow: hidden;
+}
+
+.group + .group { border-top: 1px solid var(--hx-color-border-strong); }
+
+.card-head {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 0 8px;
+	min-height: 48px;
+	padding: 14px 16px;
+	border-bottom: 1px solid var(--hx-color-border);
+}
+
+.card-head h2 {
+	margin: 0;
+	font-size: var(--hx-type-size-base);
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.count {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-sm);
+	line-height: 1.3;
+}
+
+.rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 64px;
+	padding: 12px 16px;
+}
+
+.row + .row { border-top: 1px solid var(--hx-color-border); }
+
+.main {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.name {
+	margin: 0;
+	font-size: var(--hx-type-size-md);
+	font-weight: 500;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+
+.sub {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+	margin: 6px 0 0;
+}
+
+.chip {
+	display: inline-flex;
+	align-items: center;
+	min-height: 22px;
+	padding: 2px 8px;
+	border-radius: var(--hx-radius-compact);
+	font-size: var(--hx-type-size-xs);
+	font-weight: 500;
+	line-height: 1.3;
+	white-space: nowrap;
+}
+
+.c-due { background: var(--hx-color-warning-soft); color: var(--hx-color-warning-ink); }
+.c-soon { background: var(--hx-color-info-soft); color: var(--hx-color-info-ink); }
+.c-date {
+	background: var(--hx-color-chip-grey);
+	color: var(--hx-color-chip-grey-text);
+	box-shadow: inset 0 0 0 1px var(--hx-color-border-strong);
+}
+
+.meta {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-xs);
+	line-height: 1.3;
+}
+
+.acts {
+	display: flex;
+	gap: 8px;
+	flex: 0 0 auto;
+}
+
+.ib {
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 1px solid var(--hx-color-border-strong);
+	border-radius: 50%;
+	background: var(--hx-color-control);
+	display: grid;
+	place-items: center;
+	cursor: pointer;
+}
+
+.ib svg {
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: var(--hx-color-text-supporting);
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* Group 3: quiet status */
+.quiet-group {
+	margin-top: auto;
+	padding-top: 16px;
+}
+
+.quiet {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 16px;
+	margin: 0;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-sm);
+	line-height: 1.4;
+}
+
+.pip {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 6px;
+	border-radius: 50%;
+}
+
+.p-warn { background: var(--hx-color-warning-fill); }
+.p-info { background: var(--hx-color-info); }
+
+.note {
+	margin: 12px 0 0;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-xs);
+	line-height: 1.5;
+}
+</style>
+</head>
+<body>
+<!-- @harness-view overview -->
+<div class="artboard">
+
+	<aside class="rail" aria-label="Hub">
+		<div class="brand">
+			<svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/></svg>
+		</div>
+		<nav class="nav" aria-label="Sections">
+			<button class="nav-item" type="button">
+				<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>
+				<span>Home</span>
+			</button>
+			<button class="nav-item" type="button">
+				<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9.5 5v14M14.5 5v14"/></svg>
+				<span>Tasks</span>
+				<span class="badge b-err">3</span>
+			</button>
+			<button class="nav-item on" type="button" aria-current="page">
+				<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+				<span>Reminders</span>
+				<span class="badge b-warn">2</span>
+			</button>
+			<button class="nav-item" type="button">
+				<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="10" rx="3"/><path d="M12 4v4M9.5 13h.01M14.5 13h.01"/></svg>
+				<span>Agents</span>
+			</button>
+			<button class="nav-item" type="button">
+				<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>
+				<span>Projects</span>
+			</button>
+			<button class="nav-item" type="button">
+				<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>
+				<span>Scheduled</span>
+			</button>
+			<button class="nav-item" type="button">
+				<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
+				<span>Plans</span>
+			</button>
+		</nav>
+		<div class="nav-foot">
+			<button class="nav-item" type="button">
+				<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+				<span>Settings</span>
+			</button>
+		</div>
+	</aside>
+
+	<main class="content">
+		<h1>Reminders</h1>
+
+		<div class="actions">
+			<p class="summary">11 in the next 14 days · 2 due now</p>
+			<button class="btn-primary" type="button">New reminder</button>
+		</div>
+
+		<section class="card" aria-label="Reminders">
+			<div class="group">
+				<header class="card-head">
+					<h2>Work</h2>
+					<span class="count">7 · 2 due now</span>
+				</header>
+				<ul class="rows">
+					<li class="row">
+						<div class="main">
+							<p class="name">Run the weekly approvals</p>
+							<p class="sub"><span class="chip c-due">Due now</span><span class="meta">Atlas · Weekly</span></p>
+						</div>
+						<div class="acts">
+							<button class="ib" type="button" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+							<button class="ib" type="button" aria-label="Snooze until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+						</div>
+					</li>
+					<li class="row">
+						<div class="main">
+							<p class="name">Check the Birch payment balance</p>
+							<p class="sub"><span class="chip c-due">Due now</span><span class="meta">Birch · Daily</span></p>
+						</div>
+						<div class="acts">
+							<button class="ib" type="button" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+							<button class="ib" type="button" aria-label="Snooze until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+						</div>
+					</li>
+					<li class="row">
+						<div class="main">
+							<p class="name">Renew the Cedar test build</p>
+							<p class="sub"><span class="chip c-soon">Today 18:00</span><span class="meta">Cedar</span></p>
+						</div>
+						<div class="acts">
+							<button class="ib" type="button" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+							<button class="ib" type="button" aria-label="Snooze until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+						</div>
+					</li>
+					<li class="row">
+						<div class="main">
+							<p class="name">Review the Delta store listing</p>
+							<p class="sub"><span class="chip c-soon">Tomorrow 09:00</span><span class="meta">Delta</span></p>
+						</div>
+						<div class="acts">
+							<button class="ib" type="button" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+							<button class="ib" type="button" aria-label="Snooze until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+						</div>
+					</li>
+					<li class="row">
+						<div class="main">
+							<p class="name">Send the Atlas invoice</p>
+							<p class="sub"><span class="chip c-date">Wed 2 Dec</span><span class="meta">Atlas · Monthly</span></p>
+						</div>
+						<div class="acts">
+							<button class="ib" type="button" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+							<button class="ib" type="button" aria-label="Snooze until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+						</div>
+					</li>
+					<li class="row">
+						<div class="main">
+							<p class="name">Rotate the Birch signing key</p>
+							<p class="sub"><span class="chip c-date">Fri 4 Dec</span><span class="meta">Birch · Due Mon 7 Dec</span></p>
+						</div>
+						<div class="acts">
+							<button class="ib" type="button" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+							<button class="ib" type="button" aria-label="Snooze until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+						</div>
+					</li>
+					<li class="row">
+						<div class="main">
+							<p class="name">Plan the Cedar January release</p>
+							<p class="sub"><span class="chip c-date">Mon 7 Dec</span><span class="meta">Cedar</span></p>
+						</div>
+						<div class="acts">
+							<button class="ib" type="button" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+							<button class="ib" type="button" aria-label="Snooze until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+						</div>
+					</li>
+				</ul>
+			</div>
+
+			<div class="group">
+				<header class="card-head">
+					<h2>Personal</h2>
+					<span class="count">4</span>
+				</header>
+				<ul class="rows">
+					<li class="row">
+						<div class="main">
+							<p class="name">Call the garage about the service</p>
+							<p class="sub"><span class="chip c-soon">Today 17:30</span><span class="meta">Car</span></p>
+						</div>
+						<div class="acts">
+							<button class="ib" type="button" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+							<button class="ib" type="button" aria-label="Snooze until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+						</div>
+					</li>
+					<li class="row">
+						<div class="main">
+							<p class="name">Pay the home insurance</p>
+							<p class="sub"><span class="chip c-date">Tomorrow</span><span class="meta">Due Thu 3 Dec</span></p>
+						</div>
+						<div class="acts">
+							<button class="ib" type="button" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+							<button class="ib" type="button" aria-label="Snooze until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+						</div>
+					</li>
+					<li class="row">
+						<div class="main">
+							<p class="name">Book the dentist</p>
+							<p class="sub"><span class="chip c-date">Wed 2 Dec</span><span class="meta">Health</span></p>
+						</div>
+						<div class="acts">
+							<button class="ib" type="button" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+							<button class="ib" type="button" aria-label="Snooze until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+						</div>
+					</li>
+					<li class="row">
+						<div class="main">
+							<p class="name">Order a birthday present</p>
+							<p class="sub"><span class="chip c-date">Mon 7 Dec</span><span class="meta">Family</span></p>
+						</div>
+						<div class="acts">
+							<button class="ib" type="button" aria-label="Done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+							<button class="ib" type="button" aria-label="Snooze until"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+						</div>
+					</li>
+				</ul>
+			</div>
+		</section>
+
+		<div class="quiet-group">
+			<p class="quiet"><span><span class="pip p-warn"></span>Laptop overloaded</span><span><span class="pip p-info"></span>1 login needed</span></p>
+			<p class="note">Due first, then by time. A title opens the detail dialog (full text, Done, Snooze until). New reminder opens the Chief of Staff chat with “Remind me to” ready. The list scrolls when it is longer than the page.</p>
+		</div>
+	</main>
+
+</div>
+</body>
+</html>

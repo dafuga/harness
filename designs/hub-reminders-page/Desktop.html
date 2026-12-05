@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="artboard-size" content="1440x960"><title>Reminders</title><style>
+:root{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-text-muted:#56606a;--hx-color-text-supporting:#3b4650;--hx-color-border:#d2d6dc;--hx-color-border-strong:#b2b8bf;--hx-color-primary:#755200;--hx-color-primary-fill:#f3c33b;--hx-color-warning-soft:#f3ad4140;--hx-color-error-fill:#d9373f;--hx-color-info-soft:#73b7ff29;--hx-color-chip-grey:#e3e6eb;--hx-color-selected:#0d1a2614;--hx-color-on-error:#fff;--hx-color-on-accent:#14120e}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-text-muted:#8fa1b8;--hx-color-text-supporting:#cbd5e1;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;--hx-color-primary-fill:#f3c33b;--hx-color-warning-soft:#f3ad4124;--hx-color-error-fill:#f2545b;--hx-color-info-soft:#73b7ff24;--hx-color-chip-grey:#1f3144;--hx-color-selected:#f2f5fa14;--hx-color-on-error:#0d1a26;--hx-color-on-accent:#0d1a26}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:960px;overflow:hidden;background:var(--hx-color-background);color:var(--hx-color-text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;display:flex}
+aside{width:220px;height:960px;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);padding:20px 12px;display:flex;flex-direction:column;flex:none}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px;height:44px;font-weight:600;font-size:13px;margin-bottom:12px}
+.brand i{width:16px;height:16px;border-radius:4px;background:var(--hx-color-primary-fill)}
+nav a{display:flex;align-items:center;gap:12px;height:44px;padding:0 10px;border-radius:6px;font-size:12px;margin-bottom:3px}
+nav a.on{background:var(--hx-color-selected)}
+nav a svg,.set svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;flex:none}
+.n{margin-left:auto;flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:11px;font-size:11px;line-height:1;font-weight:600;display:flex;align-items:center;justify-content:center}
+.n.red{background:var(--hx-color-error-fill);color:var(--hx-color-on-error)}.n.y{background:var(--hx-color-primary-fill);color:var(--hx-color-on-accent)}
+.set{margin-top:auto;display:flex;align-items:center;gap:12px;height:44px;padding:0 10px;font-size:12px}
+main{flex:1;height:960px;display:flex;flex-direction:column}
+header{height:63px;border-bottom:1px solid var(--hx-color-border);display:flex;align-items:center;padding:0 34px 0 24px}
+h1{font-size:17px;font-weight:600}
+.body{padding:0 34px 0 24px}
+.bar{display:flex;align-items:center;justify-content:space-between;height:90px}
+.bar p{font-size:11px;color:var(--hx-color-text-muted)}
+.btn{height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--hx-color-primary-fill);background:var(--hx-color-primary-fill);font-weight:600;font-size:12px;color:var(--hx-color-on-accent);display:flex;align-items:center}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:8px}
+.card h2{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:12px;font-weight:600;border-bottom:1px solid var(--hx-color-border)}
+.card h2 span{font-weight:400;color:var(--hx-color-text-muted);font-size:11px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:4px 14px;min-height:56px;border-bottom:1px solid var(--hx-color-border)}
+.row:last-child{border-bottom:0}
+.t{font-weight:600;font-size:12px;margin-bottom:5px}
+.m{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--hx-color-text-muted)}
+.tag{padding:3px 6px;border-radius:3px;font-size:10px;font-weight:500;color:var(--hx-color-text);background:var(--hx-color-chip-grey)}
+.tag.d{background:var(--hx-color-warning-soft)}.tag.b{background:var(--hx-color-info-soft)}
+.acts{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--hx-color-text-muted)}
+.acts em{font-style:normal;width:60px;text-align:right;margin-right:8px}
+.ic{width:44px;height:44px;display:grid;place-items:center}
+.ic span{width:30px;height:30px;border:1.5px solid var(--hx-color-border-strong);border-radius:50%;display:grid;place-items:center}
+.ic svg{width:16px;height:16px;stroke:var(--hx-color-text-supporting);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.note{margin-top:16px;font-size:11px;line-height:1.55;color:var(--hx-color-text-muted)}
+</style></head><body>
+<aside><div class="brand"><i></i>Harness Hub</div><nav>
+<a><svg viewBox="0 0 16 16"><path d="M2 7l6-5 6 5v7H2z"/></svg>Home</a>
+<a><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="1"/><path d="M6 2v12"/></svg>Tasks<span class="n red">3</span></a>
+<a class="on"><svg viewBox="0 0 16 16"><path d="M3 12h10l-1.500-2V7a3.500 3.500 0 00-7 0v3zM6.500 14h3"/></svg>Reminders<span class="n y">2</span></a>
+<a><svg viewBox="0 0 16 16"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 2v3"/></svg>Agents</a>
+<a><svg viewBox="0 0 16 16"><path d="M2 4h5l1 1.500h6V13H2z"/></svg>Projects</a>
+<a><svg viewBox="0 0 16 16"><rect x="2.500" y="3" width="11" height="10.500" rx="1"/><path d="M2.500 6.500h11M5.500 1.500v3M10.500 1.500v3"/></svg>Scheduled</a>
+<a><svg viewBox="0 0 16 16"><path d="M3.500 1.500h6l3 3v10h-9zM6 8h4M6 11h4"/></svg>Plans</a></nav>
+<div class="set"><svg viewBox="0 0 16 16"><path d="M2 5h12M2 11h12"/><circle cx="10" cy="5" r="1.500"/><circle cx="6" cy="11" r="1.500"/></svg>Settings</div></aside>
+<main><header><h1>Reminders</h1></header>
+<div class="body"><div class="bar"><p>11 in the next 14 days · 2 due now</p><div class="btn">New reminder</div></div>
+<section class="card"><h2>Upcoming <span>Due first, then by time</span></h2>
+<div class="row"><div><div class="t">Run the weekly approvals</div><div class="m"><span class="tag d">Due now</span>Atlas · Weekly</div></div><div class="acts"><em>Work</em><div class="ic"><span><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-7"/></svg></span></div><div class="ic"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.500"/><path d="M8 5v3l2 1.500"/></svg></span></div></div></div>
+<div class="row"><div><div class="t">Check the Birch payment balance</div><div class="m"><span class="tag d">Due now</span>Birch · Daily</div></div><div class="acts"><em>Work</em><div class="ic"><span><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-7"/></svg></span></div><div class="ic"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.500"/><path d="M8 5v3l2 1.500"/></svg></span></div></div></div>
+<div class="row"><div><div class="t">Call the garage about the service</div><div class="m"><span class="tag b">Today 17:30</span>Car</div></div><div class="acts"><em>Personal</em><div class="ic"><span><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-7"/></svg></span></div><div class="ic"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.500"/><path d="M8 5v3l2 1.500"/></svg></span></div></div></div>
+<div class="row"><div><div class="t">Renew the Cedar test build</div><div class="m"><span class="tag b">Today 18:00</span>Cedar</div></div><div class="acts"><em>Work</em><div class="ic"><span><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-7"/></svg></span></div><div class="ic"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.500"/><path d="M8 5v3l2 1.500"/></svg></span></div></div></div>
+<div class="row"><div><div class="t">Review the Delta store listing</div><div class="m"><span class="tag b">Tomorrow 09:00</span>Delta</div></div><div class="acts"><em>Work</em><div class="ic"><span><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-7"/></svg></span></div><div class="ic"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.500"/><path d="M8 5v3l2 1.500"/></svg></span></div></div></div>
+<div class="row"><div><div class="t">Pay the home insurance</div><div class="m"><span class="tag b">Tomorrow</span>Due Thu 3 Dec</div></div><div class="acts"><em>Personal</em><div class="ic"><span><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-7"/></svg></span></div><div class="ic"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.500"/><path d="M8 5v3l2 1.500"/></svg></span></div></div></div>
+<div class="row"><div><div class="t">Send the Atlas invoice</div><div class="m"><span class="tag">Wed 2 Dec</span>Atlas · Monthly</div></div><div class="acts"><em>Work</em><div class="ic"><span><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-7"/></svg></span></div><div class="ic"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.500"/><path d="M8 5v3l2 1.500"/></svg></span></div></div></div>
+<div class="row"><div><div class="t">Book the dentist</div><div class="m"><span class="tag">Wed 2 Dec</span>Health</div></div><div class="acts"><em>Personal</em><div class="ic"><span><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-7"/></svg></span></div><div class="ic"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.500"/><path d="M8 5v3l2 1.500"/></svg></span></div></div></div>
+<div class="row"><div><div class="t">Rotate the Birch signing key</div><div class="m"><span class="tag">Fri 4 Dec</span>Birch · Due Mon 7 Dec</div></div><div class="acts"><em>Work</em><div class="ic"><span><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-7"/></svg></span></div><div class="ic"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.500"/><path d="M8 5v3l2 1.500"/></svg></span></div></div></div>
+<div class="row"><div><div class="t">Plan the Cedar January release</div><div class="m"><span class="tag">Mon 7 Dec</span>Cedar</div></div><div class="acts"><em>Work</em><div class="ic"><span><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-7"/></svg></span></div><div class="ic"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.500"/><path d="M8 5v3l2 1.500"/></svg></span></div></div></div>
+<div class="row"><div><div class="t">Order a birthday present</div><div class="m"><span class="tag">Mon 7 Dec</span>Family</div></div><div class="acts"><em>Personal</em><div class="ic"><span><svg viewBox="0 0 16 16"><path d="M3.500 8.500l3 3 6-7"/></svg></span></div><div class="ic"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.500"/><path d="M8 5v3l2 1.500"/></svg></span></div></div></div>
+</section>
+<p class="note">Laptop overloaded · 3 need you · 1 login needed. A title opens the detail dialog (full text, Done, Snooze until). New reminder opens the Chief of Staff chat with "Remind me to" ready.</p>
+</div></main></body></html>
