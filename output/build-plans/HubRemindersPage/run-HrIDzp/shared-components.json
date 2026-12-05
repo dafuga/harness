@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "page": "HubRemindersPage",
+  "package": "packages/hub",
+  "marks": [
+    {
+      "part": "HubRemindersPage",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Reminders toolbar",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Work reminders section",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Personal reminders section",
+      "mark": "page-specific"
+    },
+    {
+      "part": "Sidebar",
+      "component": "Sidebar",
+      "target": "packages/hub/src/components/shared-primitives/Sidebar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "0bd09e4dced00fc7152c6d408f90b21d87172eaa"
+    },
+    {
+      "part": "Page header",
+      "component": "PageHeader",
+      "target": "packages/hub/src/components/shared-primitives/PageHeader.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "e3c543c8a25957e744b0f86d64839595eeb411db"
+    },
+    {
+      "part": "Phone tab bar",
+      "component": "PhoneTabBar",
+      "target": "packages/hub/src/components/shared-primitives/PhoneTabBar.svelte",
+      "owner": "bgpgkd",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "c718a229af6eb659bcae35087878f5a3a560d500"
+    },
+    {
+      "part": "PageTitleHeading",
+      "component": "PageTitleHeading",
+      "target": "packages/hub/src/components/shared-primitives/PageTitleHeading.svelte",
+      "owner": "HubDesignsPage",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "aa1ec77e39a3e9db9ed4ef80d32b958554b778fa"
+    },
+    {
+      "part": "StatusChip",
+      "component": "StatusChip",
+      "target": "packages/hub/src/components/shared-primitives/StatusChip.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "6944d85aaa5a90860430588cf0384b5c011be2ec"
+    },
+    {
+      "part": "NewReminderButton",
+      "component": "NewReminderButton",
+      "target": "packages/hub/src/components/shared-primitives/NewReminderButton.svelte",
+      "owner": "HubRemindersPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "SectionHeading",
+      "component": "SectionHeading",
+      "target": "packages/hub/src/components/shared-primitives/SectionHeading.svelte",
+      "owner": "xy6k6y",
+      "mark": "reuse-existing",
+      "branch": "build/integration-4dec",
+      "commit": "f0fb795e07a603c6af8fdaee259b001be856d98e"
+    },
+    {
+      "part": "ReminderList",
+      "component": "ReminderList",
+      "target": "packages/hub/src/components/shared-primitives/ReminderList.svelte",
+      "owner": "HubRemindersPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "ReminderRow",
+      "component": "ReminderRow",
+      "target": "packages/hub/src/components/shared-primitives/ReminderRow.svelte",
+      "owner": "HubRemindersPage",
+      "mark": "new-shared"
+    },
+    {
+      "part": "ReminderRowActionButton",
+      "component": "ReminderRowActionButton",
+      "target": "packages/hub/src/components/shared-primitives/ReminderRowActionButton.svelte",
+      "owner": "HubRemindersPage",
+      "mark": "new-shared"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "components": [
+    {
+      "name": "PageTitleHeading",
+      "description": "Top-bar heading that shows the page title 'Reminders'. Reused from the existing primitive, since it is a plain page title heading and the top bar is planned as ordinary page content.",
+      "usedBy": [
+        "HubRemindersPage"
+      ],
+      "decision": "reuse",
+      "library": "PageTitleHeading"
+    },
+    {
+      "name": "StatusChip",
+      "description": "Small status labels in the toolbar: 'Laptop overloaded' (with a leading icon), '3 need you' (with an 8px dot), '2 reminders due' (with an icon) and '1 login needed' (with an icon). Each row also shows a 'Due now' status label. Tablet and phone variants show the same statuses as compact header icon badges with counts, which are described here and not listed separately.",
+      "usedBy": [
+        "Reminders toolbar",
+        "ReminderRow"
+      ],
+      "decision": "reuse",
+      "library": "StatusChip"
+    },
+    {
+      "name": "NewReminderButton",
+      "description": "Primary create button labelled 'New reminder' at the right of the toolbar row, with a text label and no visible icon in the primary design. It is the same kind of add button as the existing New plan button, so it is adapted by changing the label to 'New reminder'.",
+      "usedBy": [
+        "Reminders toolbar"
+      ],
+      "decision": "adapt",
+      "library": "NewPlanButton"
+    },
+    {
+      "name": "SectionHeading",
+      "description": "Heading for each reminder group: a title ('Work' or 'Personal') followed by a trailing count text ('7 · 2 due now' for Work, '4' for Personal). Reused from the existing section heading primitive.",
+      "usedBy": [
+        "Work reminders section",
+        "Personal reminders section"
+      ],
+      "decision": "reuse",
+      "library": "SectionHeading"
+    },
+    {
+      "name": "ReminderList",
+      "description": "The list of reminder items inside a group, placed below the group's section heading. Its items are the repeated ReminderRow. The phone variant adds a 'Show N more' button under the list, which is a phone-only control and is not listed as its own row.",
+      "usedBy": [
+        "Work reminders section",
+        "Personal reminders section"
+      ],
+      "decision": "adapt",
+      "library": "ItemList"
+    },
+    {
+      "name": "ReminderRow",
+      "description": "Repeated row in a reminder list. It shows a reminder title (for example 'Run the weekly approvals'), a meta line with a source or category and a recurrence or owner (for example 'Atlas · Weekly', 'Cedar', 'Car'), a due label or date/time text (for example 'Due now', 'Today 18:00', 'Wed 2 Dec'), and two icon-only actions at its right edge. No existing row primitive is a reminder row; the listed row primitives cover other content such as canvas items, steps, exclusions and menu links.",
+      "usedBy": [
+        "ReminderList"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "ReminderRowActionButton",
+      "description": "Icon-only action at the right edge of each reminder row. The primary design shows two icon-only actions per row, each with a 16px icon in a 48px hit area. The phone variant labels them 'Mark done' and 'Snooze'. No existing icon-only action primitive is a general row action, so this is new.",
+      "usedBy": [
+        "ReminderRow"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

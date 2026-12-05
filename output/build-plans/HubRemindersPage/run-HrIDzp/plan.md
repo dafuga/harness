@@ -1,0 +1,37 @@
+Layout components
+| Part | ID | What it does | Used by | Decision | Existing match | Image |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sidebar | Sidebar | Shared sidebar navigation shell with a page-content slot. | HubRemindersPage | reuse | packages/hub/src/components/shared-primitives/Sidebar.svelte | [View](./layout-0.png) |
+| Page header | PageHeader | Shared header strip with title and actions. | HubRemindersPage | reuse | packages/hub/src/components/shared-primitives/PageHeader.svelte | [View](./layout-1.png) |
+| Phone tab bar | PhoneTabBar | Shared bottom navigation tab bar for phone screens. | HubRemindersPage | reuse | packages/hub/src/components/shared-primitives/PhoneTabBar.svelte | [View](./layout-2.png) |
+
+Main page components
+| Part | What it does | Used by | Image |
+| --- | --- | --- | --- |
+| Hub Reminders Page | The complete approved page. | — | [View](./artboard-0.png) |
+| Reminders toolbar | Top action row of the page. Shows the summary line "11 in the next 14 days · 2 due now" and a "New reminder" button that opens the create flow. On tablet and phone, this bar also carries the "Reminders" title and the status chips (Laptop overloaded, 3 need you, 2 reminders due, 1 login needed). Chips route to the related item. On phone, the chips are compact icon buttons with count badges. | HubRemindersPage | [View](./main-0.png) |
+| Work reminders section | Group card for work reminders. Its header shows the "Work" label and the count "7 · 2 due now". Each reminder row shows the title, a meta line with the group tag (for example, "Atlas · Weekly") and a due label (for example, "Due now", "Today 18:00", "Tomorrow 09:00"). Each row has two icon-only row controls: Mark done and Snooze. Desktop lists all 7 reminders. Tablet uses the same content in a narrower card. Phone shows the first 4 rows, with a "Show 3 more" button to reveal the rest. Phone rows use labeled "Mark done" and "Snooze" buttons. | HubRemindersPage | [View](./main-1.png) |
+| Personal reminders section | Group card for personal reminders. Its header shows the "Personal" label and a count of 4. Each reminder row shows the title, a meta line with the group tag (for example, "Car", "Health", "Family") and a due label (for example, "Today 17:30", "Due Thu 3 Dec", "Wed 2 Dec"). Each row has the same two row controls as the work group (Mark done and Snooze). Desktop lists all 4 reminders. Tablet uses the same content in a narrower card. Phone shows the first 2 rows, with a "Show 2 more" button to reveal the rest. | HubRemindersPage | [View](./main-2.png) |
+
+Shared components
+| Part | What it does | Used by | Decision | Design library match | Image |
+| --- | --- | --- | --- | --- | --- |
+| PageTitleHeading | Top-bar heading that shows the page title 'Reminders'. Reused from the existing primitive, since it is a plain page title heading and the top bar is planned as ordinary page content. | HubRemindersPage | reuse | PageTitleHeading | [View](./shared-0.png) |
+| StatusChip | Small status labels in the toolbar: 'Laptop overloaded' (with a leading icon), '3 need you' (with an 8px dot), '2 reminders due' (with an icon) and '1 login needed' (with an icon). Each row also shows a 'Due now' status label. Tablet and phone variants show the same statuses as compact header icon badges with counts, which are described here and not listed separately. | Reminders toolbar, ReminderRow | reuse | StatusChip | [View](./shared-1.png) |
+| NewReminderButton | Primary create button labelled 'New reminder' at the right of the toolbar row, with a text label and no visible icon in the primary design. It is the same kind of add button as the existing New plan button, so it is adapted by changing the label to 'New reminder'. | Reminders toolbar | adapt | NewPlanButton | [View](./shared-2.png) |
+| SectionHeading | Heading for each reminder group: a title ('Work' or 'Personal') followed by a trailing count text ('7 · 2 due now' for Work, '4' for Personal). Reused from the existing section heading primitive. | Work reminders section, Personal reminders section | reuse | SectionHeading | [View](./shared-3.png) |
+| ReminderList | The list of reminder items inside a group, placed below the group's section heading. Its items are the repeated ReminderRow. The phone variant adds a 'Show N more' button under the list, which is a phone-only control and is not listed as its own row. | Work reminders section, Personal reminders section | adapt | ItemList | [View](./shared-4.png) |
+| ReminderRow | Repeated row in a reminder list. It shows a reminder title (for example 'Run the weekly approvals'), a meta line with a source or category and a recurrence or owner (for example 'Atlas · Weekly', 'Cedar', 'Car'), a due label or date/time text (for example 'Due now', 'Today 18:00', 'Wed 2 Dec'), and two icon-only actions at its right edge. No existing row primitive is a reminder row; the listed row primitives cover other content such as canvas items, steps, exclusions and menu links. | ReminderList, Personal reminders section | new | — | [View](./shared-5.png) |
+| ReminderRowActionButton | Icon-only action at the right edge of each reminder row. The primary design shows two icon-only actions per row, each with a 16px icon in a 48px hit area. The phone variant labels them 'Mark done' and 'Snooze'. No existing icon-only action primitive is a general row action, so this is new. | ReminderRow | new | — | [View](./shared-6.png) |
+
+Non-visual modules
+| Module | What it does | Used by | Repo path | Status |
+| --- | --- | --- | --- | --- |
+| Reminders store | Holds the page's reactive reminders list, the Work and Personal groups, due-now and upcoming counts, and per-reminder pending state. | HubRemindersPage, Reminders header summary, Work reminders section, Personal reminders section | packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts | changes |
+| Reminders API endpoint | Serves the signed-in account's reminders and their counts to the page store, and receives the write requests sent by the action modules. | Reminders store | NEW | new |
+| Reminder grouping helpers | Pure helpers that split reminders into Work and Personal, sort them by due time, count due-now items, and format due labels and summary lines. | Reminders store, Reminders header summary, Work reminders section, Personal reminders section | NEW | new |
+| Complete reminder action | Mutation behind the per-row Mark done control: marks one reminder complete and removes it from its open group. | Work reminders section row controls, Personal reminders section row controls | NEW | new |
+| Snooze reminder action | Handler behind the per-row Snooze clock control: moves one reminder to a later due time and refreshes its row. | Work reminders section row controls, Personal reminders section row controls | NEW | new |
+| Create reminder action | Handler for the New reminder button: opens the create flow and saves the new reminder into the list. | Reminders page toolbar | NEW | new |
+| Group expansion controller | Tracks how many hidden rows each group has revealed when Show N more is pressed, for both the desktop and phone layouts. | Work reminders section, Personal reminders section | NEW | new |
+| Status chip navigation | Routes the header status chips that point at items needing the user, such as need you and login needed, to the needs-you list or the related session. | Reminders header status chips | packages/hub/src/components/projects-sessions/followNeedsLink.svelte.ts | exists |
