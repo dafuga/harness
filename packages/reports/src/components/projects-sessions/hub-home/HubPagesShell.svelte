@@ -26,6 +26,8 @@
 		onScopeChange,
 		onOpenVault,
 		vaultError = '',
+		header,
+		status,
 		children,
 		computers,
 		quota
@@ -39,6 +41,8 @@
 		onScopeChange: (next: HubScope) => void;
 		onOpenVault?: () => void;
 		vaultError?: string;
+		header?: Snippet;
+		status?: Snippet;
 		children?: Snippet;
 		computers?: Snippet;
 		quota?: Snippet;
@@ -63,6 +67,7 @@
 	const activeLabel = $derived(PAGES.find((page) => page.id === activePage)?.label ?? '');
 	const scoped = $derived(SCOPED_PAGES.includes(activePage));
 	const vaultPending = $derived(alerts.vaultPending ?? 0);
+	let main: HTMLDivElement;
 
 	// Badges and alerts always count both areas, so they do not change with the scope.
 	function badgeFor(id: HubPageId): number {
@@ -73,6 +78,7 @@
 
 	function navigate(page: HubPageId, event: Event): void {
 		(event.currentTarget as HTMLElement).closest('details')?.removeAttribute('open');
+		if (page !== activePage) main.scrollTo(0, 0);
 		onNavigate(page);
 	}
 
@@ -109,7 +115,8 @@
 		{#if onOpenVault}{@render vaultAction()}{/if}
 	</hx-nav>
 
-	<hx-div class="hs-main">
+	<hx-div bind:this={main} class="hs-main">
+		{@render header?.()}
 		<hx-header class="hs-topbar">
 			<hx-div class="hs-alerts" role="region" aria-label="Alerts">
 				{#if alerts.overloaded > 0}
@@ -131,6 +138,7 @@
 					>MOCK</hx-span
 				>
 			{/if}
+			{@render status?.()}
 		</hx-header>
 
 		<hx-div class="hs-page-head">
