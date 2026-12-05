@@ -3798,6 +3798,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/DialogFrame.svelte (the packages/hub/src/components/shared-primitives/DialogFrame.svelte layout): e190 [style] expected: border-left 1px solid rgb(201,196,172), as the design draws this part (e190); seen: border-left 1px solid rgb(207,214,224) | Reused as it is from the shared component list, so judged on its own rows only: the style of e190 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (HubOtherAnswerDialog): 1 content row (e192 text \"Other answer\"), the size that follows from it (520x960 in the design) and the picture against layout-1.png.",
             "cause": "differs",
             "minutes": 0.018875771533333318
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-1vsvq44zdy-dialog-frame for hub.component.shared-primitives-dialog-frame at b9efb5cf4cb7f6845a02bf8599f18d0d97843081",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03675408195000006
           }
         ],
         "action": "edit",
