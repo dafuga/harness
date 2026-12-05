@@ -15,7 +15,14 @@ const visibleText = (body: string) =>
 test('ApprovalCodeInput shows its placeholder and names its control from its props', () => {
 	const first = render(ApprovalCodeInput, { props: example });
 	const second = render(ApprovalCodeInput, {
-		props: { placeholder: 'Enter the approval code', ariaLabel: 'Approval code' }
+		props: {
+			placeholder: 'Enter the approval code',
+			ariaLabel: 'Approval code',
+			value: '000123',
+			numeric: true,
+			describedBy: 'code-help',
+			disabled: true
+		}
 	});
 	expect(visibleText(first.body)).toBe('');
 	expect(first.body).toContain(`placeholder="${example.placeholder}"`);
@@ -23,4 +30,9 @@ test('ApprovalCodeInput shows its placeholder and names its control from its pro
 	expect(visibleText(second.body)).toBe('');
 	expect(second.body).toContain('placeholder="Enter the approval code"');
 	expect(second.body).toContain('aria-label="Approval code"');
+	expect(second.body).toContain('value="000123"');
+	expect(second.body).toContain('inputmode="numeric"');
+	expect(second.body).toContain('maxlength="6"');
+	expect(second.body).toContain('aria-describedby="code-help"');
+	expect(second.body).toContain('disabled');
 });

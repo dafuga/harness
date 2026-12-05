@@ -125,16 +125,16 @@ Import one of these instead of drawing the same thing again. Shared kit first. A
 - HomePage: import HomePage from '../public-site/HomePage.svelte'; Compose the public Harness homepage, safe download readiness, and signed-in Projects navigation. Takes no props.
 - HomeSteps: import HomeSteps from '../public-site/HomeSteps.svelte'; Explain the normal Harness work loop in three steps on the public homepage. Takes no props.
 - CloseIconButton: import CloseIconButton from '../shared-primitives/CloseIconButton.svelte'; Renders a labelled Close icon button in outlined or plain styling and forwards clicks to its caller. Props: { label, variant = 'outlined', onclick }
+- ExclusionListRow: import ExclusionListRow from '../shared-primitives/ExclusionListRow.svelte'; Displays one item outside the scope of a Hub specification. Props: { text }
 - HubFrame: import HubFrame from '../shared-primitives/HubFrame.svelte'; Provides the shared-project page frame around supplied content. Props: { children, section = 'Shared projects' }
 - InviteAccept: import InviteAccept from '../shared-primitives/InviteAccept.svelte'; Accepts a project invitation using the signed-in account and the separately supplied code. Props: { projectId, invitationId }
 - MembersPanel: import MembersPanel from '../shared-primitives/MembersPanel.svelte'; Lists project members and exposes invitations to owners. Props: { projectId }
 - NativeApproval: import NativeApproval from '../shared-primitives/native-approval/NativeApproval.svelte'; Approves a sign-in request from a Harness device using a separately typed one-time code. Props: { handoffId }
 - PageHeader: import PageHeader from '../shared-primitives/PageHeader.svelte'; Renders a heading within its layout slot, with optional supporting text and caller-supplied controls … Props: { title, subtitle, actions, leading, variant = 'panel' }
 - PageHeaderToolbar: import PageHeaderToolbar from '../shared-primitives/PageHeaderToolbar.svelte'; Positions a page heading between optional leading and trailing controls, with a centered phone layou … Props: { title, leading, actions }
-- PhoneTabBar: import PhoneTabBar from '../shared-primitives/PhoneTabBar.svelte'; Owns the PhoneTabBar Svelte component. Props: { items }
+- PhoneTabBar: import PhoneTabBar from '../shared-primitives/PhoneTabBar.svelte'; Owns the PhoneTabBar Svelte component. Props: { items, variant }
 - ScheduleButton: import ScheduleButton from '../shared-primitives/ScheduleButton.svelte'; Renders the caller-labelled Schedule button with responsive styling and forwards clicks to its calle … Props: { label, onclick }
-- SignedInStatusBadge: import SignedInStatusBadge from '../shared-primitives/SignedInStatusBadge.svelte'; Owns the SignedInStatusBadge Svelte component. Props: { name, status }
-- SignOutButton: import SignOutButton from '../shared-primitives/SignOutButton.svelte'; Owns the SignOutButton Svelte component. Props: { label }
+- SectionHeading: import SectionHeading from '../shared-primitives/SectionHeading.svelte'; Owns the SectionHeading Svelte component. Props: { label, size }
 - EmailProofPanel: import EmailProofPanel from '../verification-evidence/EmailProofPanel.svelte'; Collects the emailed verification code needed to finish sign-in. Props: { proof }
 - DeviceListRow: import DeviceListRow from '$shared/accounts-access/DeviceListRow.svelte'; Displays a linked device name, status and caller-provided controls as one list row. Props: { name, status, children }
 - ProviderPicker: import ProviderPicker from '$shared/agents-providers/provider-picker/ProviderPicker.svelte'; Lets a user inspect a session and queue or cancel its provider, model and reasoning-effort change. Props: { label = 'Model picker' }
