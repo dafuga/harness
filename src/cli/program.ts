@@ -1,5 +1,6 @@
 // @harness-uid u_3tibsmkofv
 import { CredentialCommand } from '../commands/accounts-access/CredentialCommand';
+import { VaultCommand } from '../commands/accounts-access/VaultCommand';
 import { DeployCommand } from '../commands/execution-runtimes/DeployCommand';
 import { PermissionsCommand } from '../commands/networking-security/PermissionsCommand';
 import { QaSyncCommand } from '../commands/agents-providers/QaSyncCommand';
@@ -86,6 +87,7 @@ export function buildProgram(): Command {
 	new DesignCommand().register(program);
 	new QaSyncCommand().register(program);
 	new CredentialCommand().register(program);
+	new VaultCommand().register(program);
 	new ContainerBrowserCommand().register(program);
 	new XDigestCommand().register(program);
 	registerResponseCheckCommand(program);

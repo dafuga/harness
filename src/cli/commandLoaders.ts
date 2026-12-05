@@ -124,6 +124,10 @@ export const commandLoaders = {
 		const m = await import('./../commands/accounts-access/CredentialCommand');
 		new m.CredentialCommand().register(program);
 	},
+	vault: async (program: Command) => {
+		const m = await import('./../commands/accounts-access/VaultCommand');
+		new m.VaultCommand().register(program);
+	},
 	permissions: async (program: Command) => {
 		const m = await import('./../commands/networking-security/PermissionsCommand');
 		new m.PermissionsCommand().register(program);
