@@ -1,13 +1,4 @@
-import {
-	mkdirSync,
-	mkdtempSync,
-	readdirSync,
-	readFileSync,
-	rmSync,
-	statSync,
-	writeFileSync
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'vitest';
 import { expect } from '../verificationExpect';
@@ -18,13 +9,14 @@ import {
 	readCosState,
 	writeCosState
 } from '../../src/services/projects-sessions/tracker-cos-supervisor/cosSupervisorState';
+import { createTempDirectorySync } from '../support/temporary';
 
 const unitId = 'service.projects-sessions-tracker-cos-supervisor-cos-supervisor-state';
 const symbol = 'readCosState';
 
 /** Runs a check against a fresh temporary state directory, removed afterwards. */
 function withLocation(run: (location: { stateDirectory: string; session: string }) => void) {
-	const temp = mkdtempSync(join(tmpdir(), 'cos-state-example-'));
+	const temp = createTempDirectorySync('cos-state-example-');
 	try {
 		run({ stateDirectory: join(temp, 'state'), session: 'cos' });
 	} finally {

@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, expect, test } from 'vitest';
+import { createTempDirectorySync } from './support/temporary';
 
 const vault = 'packages/desktop/ios/App/App/Vault';
 const cases = 'test/support/credential-vault/recovery';
-const directory = mkdtempSync(join(tmpdir(), 'harness-vault-recovery-'));
+const directory = createTempDirectorySync('harness-vault-recovery-');
 
 afterAll(() => rmSync(directory, { recursive: true, force: true }));
 

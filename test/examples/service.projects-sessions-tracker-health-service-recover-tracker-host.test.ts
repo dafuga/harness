@@ -1,10 +1,10 @@
 import { test, vi, beforeEach, afterEach } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { recoverTrackerHost } from '../../src/services/projects-sessions/tracker-health-service/recoverTrackerHost';
+import { createTempDirectorySync } from '../support/temporary';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock('../../src/services/projects-sessions/tracker-health-service/trackerHealthApi', () => ({
@@ -37,7 +37,7 @@ afterEach(() => {
 
 /** A fresh state directory, optionally seeded with the state file (or raw damaged text). */
 function setup(seed?: unknown) {
-	const dir = mkdtempSync(join(tmpdir(), 'tracker-recover-'));
+	const dir = createTempDirectorySync('tracker-recover-');
 	directories.push(dir);
 	const stateFile = join(dir, 'tracker-recovery.json');
 	if (seed !== undefined)

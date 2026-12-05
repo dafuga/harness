@@ -1,5 +1,5 @@
 import { createPublicKey, verify } from 'node:crypto';
-import { chmodSync, mkdtempSync, rmSync, statSync } from 'node:fs';
+import { chmodSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { generateKeyPair, type CryptoKey } from 'jose';
 import { afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
@@ -13,6 +13,7 @@ import {
 	postPhone,
 	signInExecutor
 } from '../../support/credential-vault/signInExecutor';
+import { createTempDirectorySync } from '../../support/temporary';
 
 const origin = 'https://browser.example.test';
 const subject = 'google-subject-1';
@@ -33,7 +34,7 @@ beforeAll(async () => {
 	google = await generateKeyPair('RS256');
 });
 beforeEach(() => {
-	state = mkdtempSync('/tmp/pb-offer-');
+	state = createTempDirectorySync('pb-offer-', '/tmp');
 });
 afterEach(() => rmSync(state, { recursive: true, force: true }));
 

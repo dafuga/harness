@@ -1,11 +1,11 @@
 import { test } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { trackerBackupFileError } from '../../src/services/projects-sessions/tracker-backup-service/trackerBackupFileError';
 import type { TrackerBackupState } from '../../src/services/projects-sessions/tracker-backup-service/trackerBackupState.types';
+import { createTempDirectorySync } from '../support/temporary';
 
 const unitId = 'service.projects-sessions-tracker-backup-service-tracker-backup-state';
 const symbol = 'trackerBackupFileError';
@@ -27,7 +27,7 @@ function stateWith(changes: Partial<TrackerBackupState>): TrackerBackupState {
 }
 
 function withBackupFolder(files: Record<string, string>, check: (dir: string) => void) {
-	const dir = mkdtempSync(join(tmpdir(), 'tracker-backup-state-'));
+	const dir = createTempDirectorySync('tracker-backup-state-');
 	try {
 		for (const [name, content] of Object.entries(files)) {
 			writeFileSync(join(dir, name), content);

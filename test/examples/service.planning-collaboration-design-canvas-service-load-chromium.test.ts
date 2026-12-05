@@ -3,9 +3,9 @@ import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { loadChromium } from '../../src/services/planning-collaboration/design-canvas-service/loadChromium';
 import { DesignCanvasError } from '../../packages/reports/src/models/planning-collaboration/DesignCanvasError';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createTempDirectorySync } from '../support/temporary';
 
 const { createRequire, attempts } = vi.hoisted(() => ({
 	createRequire: vi.fn(),
@@ -17,7 +17,7 @@ vi.mock('node:module', () => ({ createRequire }));
 const dirs: string[] = [];
 
 function fakeModule(source: string): string {
-	const dir = mkdtempSync(join(tmpdir(), 'design-canvas-chromium-'));
+	const dir = createTempDirectorySync('design-canvas-chromium-');
 	dirs.push(dir);
 	const file = join(dir, 'p.mjs');
 	writeFileSync(file, source);

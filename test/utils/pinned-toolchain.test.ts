@@ -1,12 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { afterAll, expect, test, vi } from 'vitest';
 import { pinnedToolchain } from '../../scripts/build-kernel/pinnedToolchain';
 import { type ToolRun } from '../../src/utils/development-tooling/pinnedToolchain';
 import { recordCapture } from '../../src/utils/reports-media/record-capture/recordCapture';
+import { createTempDirectorySync } from '../support/temporary';
 
 /**
  * Which Rust tool an entry point of this project runs. It is the one of the toolchain that
@@ -90,7 +90,7 @@ test('without rustup nothing is run in its place, and the failure says what is m
 		/rustup was not found.*rust-toolchain\.toml/s
 	);
 	expect(calls).toHaveLength(1);
-	const home = mkdtempSync(`${tmpdir()}/harness-headless-rust-`);
+	const home = createTempDirectorySync('harness-headless-rust-');
 	try {
 		const cargoBin = `${home}/.cargo/bin`;
 		mkdirSync(cargoBin, { recursive: true });
@@ -166,7 +166,7 @@ test('compiler overrides are sanitized in the child only and rustup receives tha
 });
 
 test('a nested cwd finds its ancestor pin; missing and malformed pins fail before rustup', () => {
-	const folder = mkdtempSync(`${tmpdir()}/harness-pinned-rust-`);
+	const folder = createTempDirectorySync('harness-pinned-rust-');
 	const nested = `${folder}/nested`;
 	mkdirSync(nested);
 	const { run, calls } = rustup({ stdout: `${bin}/cargo` });

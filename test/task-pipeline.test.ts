@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createMockPipelineAdapters } from '../src/workflows/agents-providers/task-pipeline/mockPipelineAdapters';
@@ -10,11 +9,12 @@ import {
 } from '../src/workflows/agents-providers/task-pipeline/pipelineEngine';
 import { PipelineStore } from '../src/workflows/agents-providers/task-pipeline/pipelineStore';
 import { parsePipelinePlan } from '../src/workflows/agents-providers/task-pipeline/planLoader';
+import { createTempDirectorySync } from './support/temporary';
 
 const tempDirs: string[] = [];
 
 function createTempPlan(plan: Record<string, unknown>) {
-	const dir = mkdtempSync(join(tmpdir(), 'harness-pipeline-test-'));
+	const dir = createTempDirectorySync('harness-pipeline-test-');
 	tempDirs.push(dir);
 	const planPath = join(dir, 'contracts.json');
 	const dbPath = join(dir, 'pipeline.sqlite');

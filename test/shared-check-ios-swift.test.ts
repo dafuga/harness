@@ -1,10 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { checkPlan } from '../scripts/shared-checks/checkPlanning';
 import type { Change } from './shared-check-ios-swift.test.types';
+import { createTempDirectorySync } from './support/temporary';
 
 const swiftReaders = [
 	'packages/desktop/test/examples/desktop.adapter.ios-account.test.ts',
@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 function temporary(): string {
-	const folder = mkdtempSync(join(tmpdir(), 'harness-ios-swift-check-'));
+	const folder = createTempDirectorySync('harness-ios-swift-check-');
 	folders.push(folder);
 	return folder;
 }

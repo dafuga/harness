@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeEach, test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
@@ -9,6 +8,7 @@ import type {
 	CosObservation,
 	CosSupervisorOptions
 } from '../../src/services/projects-sessions/TrackerCosSupervisorService.types';
+import { createTempDirectorySync } from '../support/temporary';
 
 const mocks = vi.hoisted(() => ({
 	observe: vi.fn(),
@@ -35,7 +35,7 @@ const NOW = 10_000_000;
 const unitId = 'service.projects-sessions-tracker-cos-supervisor';
 const symbol = 'TrackerCosSupervisorService';
 const signal = new AbortController().signal;
-const stateDirectory = mkdtempSync(join(tmpdir(), 'cos-supervisor-'));
+const stateDirectory = createTempDirectorySync('cos-supervisor-');
 const stateFile = join(stateDirectory, 'cos.json');
 
 beforeEach(() => {

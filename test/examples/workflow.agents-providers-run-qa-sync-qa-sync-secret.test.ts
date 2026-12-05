@@ -1,11 +1,11 @@
 import { test } from 'vitest';
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { QaSyncError } from '../../src/core/agents-providers/QaSyncError';
 import { qaSyncSecret } from '../../src/workflows/agents-providers/run-qa-sync/qaSyncSecret';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
+import { createTempDirectorySync } from '../support/temporary';
 
 const unitId = 'workflow.agents-providers-run-qa-sync-qa-sync-secret';
 
@@ -51,7 +51,7 @@ test('Reads a trimmed token from the environment', async () => {
 });
 
 test('Reads a token from an owner-only file', async () => {
-	const directory = mkdtempSync(join(tmpdir(), 'qa-sync-secret-'));
+	const directory = createTempDirectorySync('qa-sync-secret-');
 	try {
 		const path = join(directory, 'token.txt');
 		writeFileSync(path, 'ghp-file-token\n');
@@ -71,7 +71,7 @@ test('Reads a token from an owner-only file', async () => {
 });
 
 test('Rejects a token file readable by others', async () => {
-	const directory = mkdtempSync(join(tmpdir(), 'qa-sync-secret-'));
+	const directory = createTempDirectorySync('qa-sync-secret-');
 	try {
 		const path = join(directory, 'token.txt');
 		writeFileSync(path, 'ghp-file-token\n');

@@ -2,9 +2,9 @@ import { test } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
 import { trackerQuotaRemaining } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerQuotaReading';
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createTempDirectorySync } from '../support/temporary';
 
 const now = 1000000;
 const file = 'claude.json';
@@ -16,7 +16,7 @@ type Case = { name: string; input: unknown } & (
 
 /** Runs one reading in a fresh private directory and removes it afterwards. */
 function readWith(content: string, mode = 0o600, padTo?: number): number | null {
-	const directory = mkdtempSync(join(tmpdir(), 'tracker-quota-'));
+	const directory = createTempDirectorySync('tracker-quota-');
 	try {
 		const body = padTo ? content.padEnd(padTo, ' ') : content;
 		const path = join(directory, file);
@@ -30,7 +30,7 @@ function readWith(content: string, mode = 0o600, padTo?: number): number | null 
 
 /** Runs a reading against a path prepared by the given setup function. */
 function readPrepared(setup: (directory: string) => void): number | null {
-	const directory = mkdtempSync(join(tmpdir(), 'tracker-quota-'));
+	const directory = createTempDirectorySync('tracker-quota-');
 	try {
 		setup(directory);
 		return trackerQuotaRemaining('claude', now, directory);

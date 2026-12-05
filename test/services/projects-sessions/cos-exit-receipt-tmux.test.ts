@@ -1,11 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rmSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CosExitReceiptService } from '../../../src/services/projects-sessions/CosExitReceiptService';
 import type { CosExitReceipt } from '../../../src/services/projects-sessions/CosExitReceiptService.types';
 import { createCosTmuxProbe } from '../../../src/services/projects-sessions/cos-exit-receipt-service/cosTmuxProbe';
+import { createTempDirectorySync } from '../../support/temporary';
 
 const tmuxBin = resolveTmux();
 const dirs: string[] = [];
@@ -20,7 +19,7 @@ function resolveTmux(): string | null {
 }
 
 function makeFixture() {
-	const dir = mkdtempSync(join(tmpdir(), 'cos-exit-e2e-'));
+	const dir = createTempDirectorySync('cos-exit-e2e-');
 	dirs.push(dir);
 	const socket = `cos-e2e-${process.pid}-${Date.now()}-${sockets.length}`;
 	sockets.push(socket);

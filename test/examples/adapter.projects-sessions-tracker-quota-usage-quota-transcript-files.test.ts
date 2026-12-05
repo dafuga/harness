@@ -1,21 +1,21 @@
 import { afterAll, test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
-import { mkdir, mkdtemp, rm, symlink, truncate, utimes, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, symlink, truncate, utimes, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import {
 	missingQuotaPath,
 	quotaTranscriptFiles,
 	readQuotaTranscript
 } from '../../src/adapters/projects-sessions/tracker-quota-usage/quotaTranscriptFiles';
+import { createTempDirectory } from '../support/temporary';
 
 const unitId = 'adapter.projects-sessions-tracker-quota-usage-quota-transcript-files';
 const symbol = 'quotaTranscriptFiles';
 const roots: string[] = [];
 
 async function tempRoot() {
-	const root = await mkdtemp(join(tmpdir(), 'quota-transcript-files-'));
+	const root = await createTempDirectory('quota-transcript-files-');
 	roots.push(root);
 	return root;
 }

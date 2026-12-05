@@ -1,11 +1,11 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, expect, test } from 'vitest';
+import { createTempDirectorySync } from './support/temporary';
 
 const core = 'packages/desktop/ios/App/App/Vault/Core';
-const directory = mkdtempSync(join(tmpdir(), 'harness-vault-decision-key-'));
+const directory = createTempDirectorySync('harness-vault-decision-key-');
 
 afterAll(() => rmSync(directory, { recursive: true, force: true }));
 

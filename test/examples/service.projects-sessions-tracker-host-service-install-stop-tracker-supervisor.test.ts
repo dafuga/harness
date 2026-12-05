@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, test, vi } from 'vitest';
 import { expect } from '../verificationExpect';
 import { recordExampleCases } from '../support/recordExampleCases';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { stopTrackerSupervisor } from '../../src/services/projects-sessions/tracker-host-service-install/stopTrackerSupervisor';
+import { createTempDirectorySync } from '../support/temporary';
 
 const lease = vi.hoisted(() => vi.fn());
 
@@ -19,7 +19,7 @@ let directories: string[] = [];
 
 /** Creates a temp database path and writes the supervisor pid file beside it when contents are given. */
 function makeDatabase(pidContents?: string) {
-	const dir = mkdtempSync(join(tmpdir(), 'stop-tracker-supervisor-'));
+	const dir = createTempDirectorySync('stop-tracker-supervisor-');
 	directories.push(dir);
 	const database = join(dir, 't.db');
 	if (pidContents !== undefined) {

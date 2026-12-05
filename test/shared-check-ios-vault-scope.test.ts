@@ -1,10 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { iosVaultSources } from '../scripts/check-ios-vault-types';
 import { checkPlan } from '../scripts/shared-checks/checkPlanning';
+import { createTempDirectorySync } from './support/temporary';
 
 const app = 'packages/desktop/ios/App/App';
 const folders: string[] = [];
@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 function repository() {
-	const repo = mkdtempSync(join(tmpdir(), 'harness-ios-vault-scope-'));
+	const repo = createTempDirectorySync('harness-ios-vault-scope-');
 	folders.push(repo);
 	const git = (...args: string[]) =>
 		execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
