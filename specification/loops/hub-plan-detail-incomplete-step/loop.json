@@ -2,7 +2,7 @@
 	"name": "hub-plan-detail-incomplete-step",
 	"goal": "Render completed checks and incomplete hollow circles in the approved Plan Detail step list.",
 	"createdAt": "2026-12-05T08:29:17.267Z",
-	"updatedAt": "2026-12-05T08:31:38.889Z",
+	"updatedAt": "2026-12-05T08:37:55.153Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T08:37:50.210Z",
+			"evidence": "StepRow accepts completion-tagged entries alongside its legacy string entries and preserves the default completed appearance."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-05T08:37:55.153Z",
+			"evidence": "The unchanged mixed-state standard test passed on 6a91b3f50, record 47289be6aade3."
 		},
 		{
 			"id": "siblings",
