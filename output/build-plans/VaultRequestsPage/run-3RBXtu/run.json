@@ -594,7 +594,29 @@
         "backdrop": false,
         "image": "layout-1.png"
       }
-    ]
+    ],
+    "change": {
+      "rows": [
+        {
+          "part": "Brokers",
+          "action": "keep",
+          "source": "packages/hub/src/components/planning-collaboration/VaultRequestsBrokers.svelte",
+          "reason": "Haiku-built section passed the approved crop in receipt fhgy4qbttx; verify its composition in the whole page."
+        },
+        {
+          "part": "Pending requests",
+          "action": "keep",
+          "source": "packages/hub/src/components/planning-collaboration/VaultRequestsPendingRequests.svelte",
+          "reason": "Haiku-built section passed the approved crop in receipt fhgy4qbttx; verify its composition in the whole page."
+        },
+        {
+          "part": "Latest login",
+          "action": "keep",
+          "source": "packages/hub/src/components/planning-collaboration/VaultRequestsLatestLogin.svelte",
+          "reason": "Haiku-built section passed the approved crop in receipt fhgy4qbttx; verify its composition in the whole page."
+        }
+      ]
+    }
   },
   "check": {
     "passed": true,
