@@ -1850,7 +1850,7 @@
 				"outputs": [
 					{
 						"name": "previewDueLaunch",
-						"type": "unknown"
+						"type": "|"
 					}
 				],
 				"errors": [],
