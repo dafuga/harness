@@ -3887,6 +3887,14 @@
             "detail": "existing component differs from the design: packages/hub/src/components/shared-primitives/PageHeader.svelte (the packages/hub/src/components/shared-primitives/PageHeader.svelte layout): e37 [style] expected: no background fill, padding 0px 25px 0px 25px, as the design draws this part (e37); seen: background rgb(242,245,250), padding 22px 24px 18px 24px | Reused as it is from the shared component list, so judged on its own rows only: the style of e37 (background, border, corners, padding and text; not its size). | Left to the part that composes it and is judged in full with this page's content (HubRemindersPage): 5 content rows (e38 text \"Reminders\", e40 text \"Laptop overloaded\", e44 text \"3 need you\", e46 text \"2 reminders due\", e49 text \"1 login needed\"), the size that follows from them (1220x64 in the design) and the picture against layout-1.png.",
             "cause": "differs",
             "minutes": 0.04919561713333339
+          },
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-7xrmt52eqv-page-header for hub.component.shared-primitives-page-header at 38252eb4a169e722570976d95cc7f5679f252ec5",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.0723214293833332
           }
         ],
         "action": "edit",
