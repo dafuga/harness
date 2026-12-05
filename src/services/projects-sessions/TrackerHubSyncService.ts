@@ -94,7 +94,8 @@ export class TrackerHubSyncService {
 
 	private fleetRoute({ method, pathAndQuery }: TrackerHubRequest, body: string, peer: string) {
 		const subPath = outgoingDraftSubPath(pathAndQuery, outgoingDraftSyncPath);
-		if (peer === 'dcnuc3' || !this.#options.outgoingDrafts || subPath === undefined) return undefined;
+		if (peer === 'dcnuc3' || !this.#options.outgoingDrafts || subPath === undefined)
+			return undefined;
 		return serveSyncedDraft(this.#options.outgoingDrafts, { method, subPath, body }, peer);
 	}
 }

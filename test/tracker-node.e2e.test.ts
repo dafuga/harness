@@ -2,13 +2,11 @@ import { proveTrackerLandingCli } from './support/trackerLandingCliFixture';
 import { proveTrackerTmuxRecovery, tmuxExecutable } from './support/trackerRecoveryFixture';
 import { chmodSync, existsSync, readFileSync, realpathSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import { once } from 'node:events';
-import { createServer } from 'node:net';
 import { expect, test } from 'vitest';
 import { measureWorkload } from './support/measureWorkload';
 import { proveForegroundSync } from './support/trackerNodeAssertions';
 import { notificationSink } from './support/trackerNotificationSink';
-import { readSupervisorSocket } from './support/trackerSupervisorSocket';
+import { proveSupervisorSocketTakeover } from './support/trackerSupervisorSocket';
 import {
 	fixtureConfig,
 	fixtureTrackerJson,
@@ -197,36 +195,11 @@ async function verifyCompetingOwners(
 	return id;
 }
 
-test('the candidate claims the standalone supervisor socket and refuses a listening predecessor', async () => {
-	await withTempDir('hnt-', async (temporary) => {
-		const root = realpathSync(temporary);
-		trackerFixtureFiles(root);
-		const [apiPort, syncPort] = await freeTrackerPorts(2);
-		const socket = join(root, 'legacy.sock');
-		const fixture = writeTrackerFixture(root, {
-			...fixtureConfig(root, 'socket-hub', apiPort),
-			role: 'hub',
-			syncPort,
-			legacySupervisorSocket: socket
-		});
-		const incumbent = createServer((connection) => connection.end('synthetic-predecessor\n'));
-		incumbent.listen(socket);
-		await once(incumbent, 'listening');
-		try {
-			expect((await finishedTrackerProcess(fixture, serveTrackerArgs(fixture))).code).toBe(1);
-			expect(await readSupervisorSocket(socket)).toBe('synthetic-predecessor');
-		} finally {
-			await new Promise<void>((resolve) => incumbent.close(() => resolve()));
-		}
-		const owner = await startTrackerFixture(fixture);
-		try {
-			expect(await readSupervisorSocket(socket)).toBe(String(owner.ready.pid));
-		} finally {
-			expect((await owner.stop()).code).toBe(0);
-		}
-		expect(existsSync(socket)).toBe(false);
-	});
-}, 20_000);
+test(
+	'the candidate claims the standalone supervisor socket and refuses a listening predecessor',
+	proveSupervisorSocketTakeover,
+	20_000
+);
 
 test.skipIf(process.platform !== 'darwin' || !tmuxExecutable)(
 	'relaunches a killed managed tmux session and flags after three failed recoveries',

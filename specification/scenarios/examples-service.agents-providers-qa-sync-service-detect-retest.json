@@ -3,9 +3,7 @@
 	"id": "examples-service.agents-providers-qa-sync-service-detect-retest",
 	"title": "service.agents-providers-qa-sync-service-detect-retest examples",
 	"kind": "headless",
-	"units": [
-		"service.agents-providers-qa-sync-service-detect-retest"
-	],
+	"units": ["service.agents-providers-qa-sync-service-detect-retest"],
 	"builds": [],
 	"states": [
 		{

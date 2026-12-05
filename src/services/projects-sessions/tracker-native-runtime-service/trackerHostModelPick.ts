@@ -60,8 +60,11 @@ export function trackerHostModelPolicy(
 	const { maxRetries, defaultEtaMinutes, stallMinutes, maxRunMinutes } = config;
 	const clock = { now: now ?? Date.now, platform };
 	const selection = hostSelection(store, config, ladderConfig?.autolaunch, clock);
-	const withEvidence = (item: TrackerDispatchItem, failing?: TrackerRetryAttempt, target?: string) =>
-		buildRetryEvidence(history, items, selection, { item, failing, target, routeFor });
+	const withEvidence = (
+		item: TrackerDispatchItem,
+		failing?: TrackerRetryAttempt,
+		target?: string
+	) => buildRetryEvidence(history, items, selection, { item, failing, target, routeFor });
 	return {
 		maxRetries,
 		defaultEtaMinutes,

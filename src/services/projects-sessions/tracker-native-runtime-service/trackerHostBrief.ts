@@ -8,6 +8,12 @@ import { TrackerRunReadRepository } from '../../../repositories/projects-session
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerHostTarget } from './trackerHostLaunch.types';
+import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
+import {
+	TrackerSessionRuleRepository,
+	trackerRecentRuleCount
+} from '../../../repositories/projects-sessions/TrackerSessionRuleRepository';
+import type { TrackerSessionRule } from '../../../repositories/projects-sessions/TrackerSessionRuleRepository.types';
 import { floorReasons, projectOf } from '../../../utils/agents-providers/classifyTrackerTask';
 import {
 	coordinatorRetiredReason,
@@ -31,7 +37,6 @@ export function formatTrackerHostBrief(
 	}: { recovery?: boolean; cpuBudget?: number; launch?: string; rules?: TrackerSessionRule[] } = {}
 ): string {
 	const id = item.id.slice(0, 6);
-	const risks = floorReasons(item);
 	const { soft, hard } = trackerContextLimits(item.context_limit);
 	return [
 		...standardBriefPreamble(item, rules, soft, hard),
@@ -39,16 +44,7 @@ export function formatTrackerHostBrief(
 		'',
 		`Tracker item ${id} (full ID ${item.id}).`,
 		'',
-		cpuBudget && trackerCpuBudgetRule(cpuBudget),
-		item.agent === 'harness' &&
-			`Submit commits with \`bun run check --item ${id}\` for affected checks. Use the same host queue with \`--release\` for the combined release and never start the full check directly.`,
-		risks.length > 0 &&
-			`Handle with care: ${risks.join(', ')}. Double-check changes, keep credentials out of output and obtain Daniel’s approval before anything irreversible.`,
-		launch,
-		isBuildFlexity(item) &&
-			"BuildFlexity issue updates: follow `gh-issue-iteration-loop` in Codex or `bf-reporter-thread-updates` in Claude. Keep the reporter's original Slack thread updated through the QA bot and ask for a ✅ when the reporter needs to approve.",
-		item.adapter_instructions && `## Source instructions\n\n${item.adapter_instructions}`,
-		item.notes && `## Task\n\n${item.notes.slice(0, 32000)}`,
+		...formatHostBriefContext(id, item, cpuBudget, launch),
 		...trackerBriefNotes(item, recovery),
 		recovery && trackerOpenQuestion(item),
 		trackerAnswerBrief(item),
@@ -62,6 +58,27 @@ export function formatTrackerHostBrief(
 	]
 		.filter((line) => line !== null && line !== undefined && line !== false)
 		.join('\n');
+}
+
+function formatHostBriefContext(
+	id: string,
+	item: TrackerItem,
+	cpuBudget: number | undefined,
+	launch: string | undefined
+) {
+	const risks = floorReasons(item);
+	return [
+		cpuBudget && trackerCpuBudgetRule(cpuBudget),
+		item.agent === 'harness' &&
+			`Submit commits with \`bun run check --item ${id}\` for affected checks. Use the same host queue with \`--release\` for the combined release and never start the full check directly.`,
+		risks.length > 0 &&
+			`Handle with care: ${risks.join(', ')}. Double-check changes, keep credentials out of output and obtain Daniel’s approval before anything irreversible.`,
+		launch,
+		isBuildFlexity(item) &&
+			"BuildFlexity issue updates: follow `gh-issue-iteration-loop` in Codex or `bf-reporter-thread-updates` in Claude. Keep the reporter's original Slack thread updated through the QA bot and ask for a ✅ when the reporter needs to approve.",
+		item.adapter_instructions && `## Source instructions\n\n${item.adapter_instructions}`,
+		item.notes && `## Task\n\n${item.notes.slice(0, 32000)}`
+	];
 }
 function trackerOpenQuestion(item: TrackerItem) {
 	if (!isTrackerAwaitingAnswer(item)) return undefined;

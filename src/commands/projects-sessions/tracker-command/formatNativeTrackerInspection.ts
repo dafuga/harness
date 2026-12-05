@@ -17,7 +17,6 @@ import type {
 	NativeTrackerBackupList,
 	NativeTrackerDraftResponse,
 	NativeTrackerInspection,
-	NativeTrackerItem,
 	NativeTrackerItemDetail
 } from './nativeTrackerCli.types';
 

@@ -3,9 +3,7 @@
 	"id": "examples-service.agents-providers-qa-sync-service-qa-comment-note",
 	"title": "service.agents-providers-qa-sync-service-qa-comment-note examples",
 	"kind": "headless",
-	"units": [
-		"service.agents-providers-qa-sync-service-qa-comment-note"
-	],
+	"units": ["service.agents-providers-qa-sync-service-qa-comment-note"],
 	"builds": [],
 	"states": [
 		{
