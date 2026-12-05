@@ -58,7 +58,11 @@ export function registryPlanFixture(name = me): PublishedPlan {
  * The list in memory, shared by every plan and build of a test: `rows` is what it holds, `lost`
  * the components another page's plan wins in the same moment. `as` gives one page's port to it.
  */
-export function fakeRegistry(rows: RegistryRow[], lost: string[] = []) {
+export function fakeRegistry(
+	rows: RegistryRow[],
+	lost: string[] = [],
+	ownerLive?: (owner: string) => boolean
+) {
 	const calls: string[] = [];
 	const put = (owner: string, claim: RegistryClaim, more: Partial<RegistryRow>) => {
 		const row = { ...registryRow(claim.component, owner, { target: claim.target }), ...more };
@@ -90,7 +94,8 @@ export function fakeRegistry(rows: RegistryRow[], lost: string[] = []) {
 			const held = rows.findIndex((row) => row.target === seen.target && row.from === 'ref');
 			if (held >= 0) rows.splice(held, 1);
 			return held >= 0;
-		}
+		},
+		...(ownerLive ? { ownerLive: async (page) => ownerLive(page) } : {})
 	});
 	return { as, calls, rows };
 }
@@ -115,10 +120,11 @@ export async function registryBuild(given: {
 	/** The failure hand-off of this build, in place of the fake one. */
 	handoff?: TaskBuildPorts['handoff'];
 	outcome?: (module: string) => Partial<WorkerOutcome>;
+	ownerLive?: (owner: string) => boolean;
 }) {
 	const page = given.page ?? me;
 	const fake = fakePorts(given.outcome ?? {});
-	const list = given.list ?? fakeRegistry(given.rows ?? [], given.lost);
+	const list = given.list ?? fakeRegistry(given.rows ?? [], given.lost, given.ownerLive);
 	const saved = registryPlanFixture(page);
 	const marks = await markSharedParts(list.as(page), saved, { page, package: hub });
 	const plan = given.unmarked ? saved : withPlanMarks(saved, marks);

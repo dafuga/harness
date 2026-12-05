@@ -118,6 +118,43 @@ describe('a part marked reuse-planned', () => {
 		});
 		expect(built.part('StatusChip').stages.at(-1)?.detail).toContain('expected: #1f2937');
 	});
+
+	test('is built here when its owner page has no live run, recorded as shared, and reused by both pages', async () => {
+		const list = fakeRegistry(rows(), [], () => false);
+		const built = await registryBuild({ list });
+		expect(built.result.status).toBe('built');
+		expect(built.modelCalls('StatusChip')).toHaveLength(1);
+		expect(built.part('StatusChip').registry).toMatchObject({
+			...{ mark: 'reuse-planned', state: 'build', owner: me, published: true },
+			...{ branch: 'build/integration-4dec', commit: 'ab12cd' }
+		});
+		expect(list.rows.find((row) => row.component === 'StatusChip')).toMatchObject({
+			status: 'EXISTING',
+			owner: me,
+			commit: 'ab12cd'
+		});
+		expect(list.calls).toContain('passed StatusChip f00d');
+		const home = await registryBuild({ list, page: 'HubHomePage' });
+		expect(home.result.status).toBe('built');
+		expect(home.modelCalls('StatusChip')).toEqual([]);
+		expect(home.part('StatusChip').registry).toMatchObject({
+			state: 'reuse',
+			owner: me,
+			commit: 'ab12cd'
+		});
+	});
+
+	test('still waits when its owner page has a live run', async () => {
+		const list = fakeRegistry(rows(), [], (owner) => owner === 'HubHomePage');
+		const built = await registryBuild({ list });
+		expect(built.part('StatusChip').registry).toMatchObject({
+			mark: 'reuse-planned',
+			state: 'wait',
+			owner: 'HubHomePage'
+		});
+		expect(built.modelCalls('StatusChip')).toEqual([]);
+		expect(built.result.status).toBe('build-blocked');
+	});
 });
 
 describe('a part marked new-shared', () => {
