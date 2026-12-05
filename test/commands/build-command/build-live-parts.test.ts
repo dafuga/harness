@@ -29,9 +29,16 @@ else console.log(JSON.stringify({ id: '${item}', title: 'Build the Lists page', 
 `;
 
 let root = '';
+let origin = '';
 const git = (...args: string[]) =>
 	execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => {
+	for (const folder of [root, origin]) rmSync(folder, { recursive: true, force: true });
+});
+
+/** The receipt branches origin holds, as `ls-remote` lists them: commit, tab, ref. */
+const published = () => git('ls-remote', origin, 'refs/heads/build/*');
+const localReceipt = () => `${git('rev-parse', branch)}\trefs/heads/${branch}`;
 
 /** A repository whose commits hold the approved design, the published plan and its review. */
 async function planRepo(answer = 'Approve') {
@@ -52,6 +59,9 @@ async function planRepo(answer = 'Approve') {
 	git('add', 'designs', 'output');
 	git('commit', '-qm', 'chore: plan');
 	reviewPlan(plan.folder, answer);
+	origin = await createTempDirectory('build-live-origin-');
+	git('init', '-q', '--bare', origin);
+	git('remote', 'add', 'origin', origin);
 }
 
 /** The plan's review, pinned to the commit that holds the plan, and Daniel's answer to it. */
@@ -128,6 +138,8 @@ describe('harness build page --parts', () => {
 			taskBuild: { selected: ['Pill', 'Header'] }
 		});
 		expect(git('rev-parse', 'main')).toBe(git('rev-parse', `${branch}~1`));
+		// A run that ends in an error still leaves its receipt on origin.
+		expect(published()).toBe(localReceipt());
 	}, 120_000);
 });
 
@@ -145,6 +157,8 @@ describe('harness build continue on a build of selected parts', () => {
 			taskBuild: { selected: ['Pill'], concurrency: 3 }
 		});
 		expect(stored()).toEqual(resumed);
+		// The finished run pushed the receipt branch itself.
+		expect(published()).toBe(localReceipt());
 		// The MOCK build ends with its sheet too: the PNG beside the tester's folder, or the reason
 		// a computer without the browser gave. Either is in the receipt; neither changed the verdict.
 		const sheet = /\.cache\/harness\/part-tester\/HubListsPage\/run-test\/sheet\.png$/;
@@ -158,5 +172,48 @@ describe('harness build continue on a build of selected parts', () => {
 		// A finished selection stays finished: continue returns the receipt and builds nothing.
 		expect(JSON.parse((await live('continue', item)).stdout)).toEqual(resumed);
 		expect(stored()).toEqual(resumed);
+	}, 120_000);
+});
+
+describe('publishing the receipt branch', () => {
+	test('status only reads; cancel writes the receipt and pushes it', async () => {
+		await planRepo();
+		storeBlockedSelection();
+		expect((await live('status', item)).exitCode).toBe(0);
+		expect(published()).toBe('');
+		expect((await live('cancel', item)).exitCode).toBe(0);
+		expect(published()).toBe(localReceipt());
+		expect(stored()).toMatchObject({ status: 'cancelled' });
+	}, 120_000);
+
+	test('an adoption run publishes the receipt it leaves, a refused one too', async () => {
+		await planRepo();
+		storeBlockedSelection();
+		const refused = await live('adopt', item, { part: 'Nope' });
+		expect(refused.exitCode).toBe(1);
+		expect(published()).toBe(localReceipt());
+	}, 120_000);
+
+	test('a push origin refuses is reported, never forced, and does not fail the run', async () => {
+		await planRepo();
+		storeBlockedSelection();
+		const tree = git('rev-parse', 'main^{tree}');
+		const other = git('commit-tree', tree, '-m', 'chore: another computer');
+		git('push', '-q', 'origin', `${other}:refs/heads/${branch}`);
+		const cancelled = await live('cancel', item);
+		expect(cancelled.exitCode).toBe(0);
+		expect(cancelled.stderr).toContain(`Receipt branch ${branch} was not pushed to origin`);
+		expect(published()).toBe(`${other}\trefs/heads/${branch}`);
+		expect(stored()).toMatchObject({ status: 'cancelled' });
+	}, 120_000);
+
+	test('a MOCK run pushes nothing to a network remote', async () => {
+		await planRepo();
+		storeBlockedSelection();
+		git('remote', 'set-url', 'origin', 'https://example.invalid/harness.git');
+		const cancelled = await live('cancel', item);
+		expect(cancelled.exitCode).toBe(0);
+		expect(cancelled.stderr).toContain(`MOCK: receipt branch ${branch} is not pushed`);
+		expect(published()).toBe('');
 	}, 120_000);
 });
