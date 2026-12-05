@@ -24,6 +24,7 @@
 			"src/services/projects-sessions/tracker-node-service/configuredOutgoingProvider.ts",
 			"src/services/projects-sessions/tracker-node-service/confirmTrackerLaunch.ts",
 			"src/services/projects-sessions/tracker-node-service/holdLegacySupervisorSocket.ts",
+			"src/services/projects-sessions/tracker-node-service/periodicTrackerDuplicateReview.ts",
 			"src/services/projects-sessions/tracker-node-service/readTrackerBackupList.ts",
 			"src/services/projects-sessions/tracker-node-service/readTrackerNodeInspection.ts",
 			"src/services/projects-sessions/tracker-node-service/trackerAdapterRoutes.ts",
@@ -52,6 +53,10 @@
 			"trackerLaunchAwareItemResponse",
 			"stopTrackerRun",
 			"holdLegacySupervisorSocket",
+			"periodicTrackerDuplicateReview",
+			"hasDuplicateOverride",
+			"linkedItems",
+			"proposeTrackerMerge",
 			"readTrackerBackupList",
 			"readTrackerBackupFiles",
 			"readTrackerNodeInspection",
@@ -137,6 +142,56 @@
 			{
 				"name": "holdLegacySupervisorSocket.path",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "periodicTrackerDuplicateReview.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "periodicTrackerDuplicateReview.now",
+				"type": "() => number",
+				"required": true
+			},
+			{
+				"name": "hasDuplicateOverride.notes",
+				"type": "string | null",
+				"required": true
+			},
+			{
+				"name": "linkedItems.item",
+				"type": "{ id: string; parent?: string | null }",
+				"required": true
+			},
+			{
+				"name": "linkedItems.candidate",
+				"type": "{ id: string; parent?: string | null }",
+				"required": true
+			},
+			{
+				"name": "proposeTrackerMerge.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "proposeTrackerMerge.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "proposeTrackerMerge.originalId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "proposeTrackerMerge.key",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "proposeTrackerMerge.at",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -417,6 +472,22 @@
 				"type": "Promise<()"
 			},
 			{
+				"name": "periodicTrackerDuplicateReview",
+				"type": "unknown"
+			},
+			{
+				"name": "hasDuplicateOverride",
+				"type": "boolean"
+			},
+			{
+				"name": "linkedItems",
+				"type": "boolean"
+			},
+			{
+				"name": "proposeTrackerMerge",
+				"type": "void"
+			},
+			{
 				"name": "readTrackerBackupList",
 				"type": "unknown"
 			},
@@ -646,6 +717,108 @@
 					{
 						"name": "holdLegacySupervisorSocket",
 						"type": "Promise<()"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "periodicTrackerDuplicateReview",
+				"inputs": [
+					{
+						"name": "periodicTrackerDuplicateReview.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "periodicTrackerDuplicateReview.now",
+						"type": "() => number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "periodicTrackerDuplicateReview",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "hasDuplicateOverride",
+				"inputs": [
+					{
+						"name": "hasDuplicateOverride.notes",
+						"type": "string | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasDuplicateOverride",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "linkedItems",
+				"inputs": [
+					{
+						"name": "linkedItems.item",
+						"type": "{ id: string; parent?: string | null }",
+						"required": true
+					},
+					{
+						"name": "linkedItems.candidate",
+						"type": "{ id: string; parent?: string | null }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "linkedItems",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "proposeTrackerMerge",
+				"inputs": [
+					{
+						"name": "proposeTrackerMerge.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "proposeTrackerMerge.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "proposeTrackerMerge.originalId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "proposeTrackerMerge.key",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "proposeTrackerMerge.at",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "proposeTrackerMerge",
+						"type": "void"
 					}
 				],
 				"errors": [],
