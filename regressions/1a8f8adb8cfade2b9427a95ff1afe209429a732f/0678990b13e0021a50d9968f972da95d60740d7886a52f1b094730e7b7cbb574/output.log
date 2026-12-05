@@ -1,0 +1,46 @@
+
+ RUN  v3.2.4 /private/tmp/harness-snapshot-0tacGV/source
+
+ ❯ test/tracker-node.e2e.test.ts (9 tests | 1 failed | 8 skipped) 10879ms
+   ↓ foreground hub and spoke converge over signed loopback and route compatibility commands and notifications
+   ↓ watchdog CLI acknowledges a receipt and routes a peer alert to its running item only
+   ↓ startup refuses an unfenced role or competing API, sync or journal owner and releases its lease on stop
+   ↓ a spoke inspects the hub queue and lands a rebased PR for fixture/project with an exact pinned receipt
+   × a spoke inspects the hub queue and lands a rebased PR for dafuga/fluora with an exact pinned receipt 10875ms
+     → expected 'setup:dependencies failed. Log: /priv…' to contain 'fluora:smoke failed'
+   ↓ a spoke inspects the hub queue and lands a rebased PR for dafuga/buildflexity with an exact pinned receipt
+   ↓ the hub CLI manages box jobs and a spoke is refused
+   ↓ the candidate claims the standalone supervisor socket and refuses a listening predecessor
+   ↓ relaunches a killed managed tmux session and flags after three failed recoveries
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/tracker-node.e2e.test.ts > a spoke inspects the hub queue and lands a rebased PR for dafuga/fluora with an exact pinned receipt
+AssertionError: expected 'setup:dependencies failed. Log: /priv…' to contain 'fluora:smoke failed'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- fluora:smoke failed[39m
+[31m+ setup:dependencies failed. Log: /private/tmp/hnt-landing-zj5gOB/home/.local/state/harness/shared-checks/logs/2a5d0648-7f80-40b0-a7b2-79f0a05534fd.log[39m
+[31m+[39m
+
+ ❯ assertFailedSmoke test/support/trackerLandingCliFixture.ts:154:24
+    152| 
+    153| function assertFailedSmoke(root: string, repo: string, land: () => { s…
+    154|  expect(land().stderr).toContain(repo.split('/')[1] + ':smoke failed');
+       |                        ^
+    155|  expect(existsSync(join(root, 'merged'))).toBe(false);
+    156|  writeFileSync(join(root, 'pass-smoke'), '');
+ ❯ test/support/trackerLandingCliFixture.ts:141:30
+ ❯ withTempDir test/support/temporary.ts:18:10
+ ❯ proveTrackerLandingCli test/support/trackerLandingCliFixture.ts:98:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  22:02:53
+   Duration  17.98s (transform 1.78s, setup 200ms, collect 2.62s, tests 10.88s, environment 0ms, prepare 43ms)
+
