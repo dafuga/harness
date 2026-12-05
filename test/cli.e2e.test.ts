@@ -1,4 +1,5 @@
 import { assertModuleProject } from './support/moduleScenario';
+import { assertRegisteredAtomRerun } from './support/project-template/atoms';
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -37,6 +38,7 @@ test('CLI scaffolds and checks an app project with routes', async () => {
 	await runHarness(['new', 'app', 'demo-app'], root);
 	const project = join(root, 'demo-app');
 	await sqliteRuntimePackage(project);
+	await assertRegisteredAtomRerun(project);
 
 	await runHarness(['generate', 'model', 'Post', 'title:string'], project);
 	await runHarness(['generate', 'view', 'Dashboard'], project);

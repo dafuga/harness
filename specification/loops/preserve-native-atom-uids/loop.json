@@ -1,0 +1,67 @@
+{
+	"name": "preserve-native-atom-uids",
+	"goal": "Regenerating native HTML and SVG atoms preserves existing UIDs and installs missing atoms.",
+	"createdAt": "2026-11-29T02:50:51.195Z",
+	"updatedAt": "2026-11-29T03:03:09.743Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:51:34.352Z",
+			"evidence": "The canonical plan omits UID metadata, so an existing registered atom is treated as different and force removes its identity. Preserve the existing UID through both rerun modes."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:51:35.702Z",
+			"evidence": "The registered app-install example asserts only the initial result. Add an existing UID, remove another atom, and assert default and force reruns retain identity and preserve overwrite protection."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:53:54.957Z",
+			"evidence": "Checkpoint b5aebaa271 failed the unchanged workflow example. The forced HtmlButton replacement dropped the existing @harness-uid u_abcdefghij line."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:53:57.857Z",
+			"evidence": "Carry forward existing native Svelte atom UID lines before normal file comparison. A UID-only difference is skipped and force restores the template with its UID."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T02:57:13.095Z",
+			"evidence": "The unchanged committed workflow example passed at ce5a65019a in the same clean-snapshot runtime that reproduced b5aebaa271."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-11-29T03:03:09.743Z",
+			"evidence": "siblings-ddeba705-92fa-4f54-b261-20cbf90977ae.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
