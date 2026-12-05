@@ -4028,7 +4028,12 @@
         "module": "hub.component.shared-primitives-labeled-form-row",
         "registered": "edb8797acc66db2feb88e9826506fe314c722950",
         "scaffold": "atomic",
-        "checkpoint": "de192a556ef60580cb99dd713eb8a28d6c185651"
+        "checkpoint": "de192a556ef60580cb99dd713eb8a28d6c185651",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/6y3r76g48s/shared-4",
+          "doctor": "sbk6zejn71",
+          "rows": 3
+        }
       },
       {
         "name": "Date and time list",
