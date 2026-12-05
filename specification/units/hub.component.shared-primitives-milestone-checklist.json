@@ -16,13 +16,8 @@
 		]
 	},
 	"owns": {
-		"source": [
-			"packages/hub/src/components/shared-primitives/MilestoneChecklist.svelte"
-		],
-		"symbols": [
-			"MilestoneChecklist",
-			"example"
-		]
+		"source": ["packages/hub/src/components/shared-primitives/MilestoneChecklist.svelte"],
+		"symbols": ["MilestoneChecklist", "example"]
 	},
 	"contract": {
 		"origin": "declared",

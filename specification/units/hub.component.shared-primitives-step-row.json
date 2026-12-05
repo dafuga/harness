@@ -23,13 +23,7 @@
 			"packages/hub/src/components/shared-primitives/StepRow.svelte",
 			"packages/hub/src/components/shared-primitives/StepRow.types.ts"
 		],
-		"symbols": [
-			"StepRow",
-			"example",
-			"StepRowEntry",
-			"StepRowItem",
-			"StepRowProps"
-		]
+		"symbols": ["StepRow", "example", "StepRowEntry", "StepRowItem", "StepRowProps"]
 	},
 	"contract": {
 		"origin": "declared",
