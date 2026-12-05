@@ -10,6 +10,7 @@ import {
 	schedulingHold
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
+import type { TrackerDuePreviewPolicy } from '../TrackerNativeRuntimeService.types';
 
 /** Inspect local due work without requesting a launch or reserving capacity. */
 export function readTrackerDuePreview(runtime: TrackerNativeRuntimeService) {
@@ -27,7 +28,7 @@ export function readTrackerDuePreview(runtime: TrackerNativeRuntimeService) {
 		.map((row) => {
 			const entry = { id: row.id, title: row.title, due: row.due };
 			const plan = duePreview.preview?.(row.id);
-			if (!plan || !('pick' in plan))
+			if (!plan || !('pick' in plan) || !plan.pick)
 				return { ...entry, reason: plan?.reason ?? holdWithoutRunner(row, paused, now) };
 			return {
 				...entry,
@@ -68,10 +69,13 @@ export function trackerDueItemPreview(
 		!isDueNow(item.due, duePreview.timeZone, runtime.now())
 	)
 		return null;
-	const plan = duePreview.preview?.(item.id);
-	if (plan && 'pick' in plan) {
-		const { model, effort } = plan.pick.rung;
-		return `would launch on ${plan.target} (${[model, effort].filter(Boolean).join(':')})`;
-	}
-	return plan?.reason ?? item.schedule_status;
+	return previewLine(duePreview.preview?.(item.id)) ?? item.schedule_status;
+}
+
+function previewLine(
+	plan: ReturnType<NonNullable<TrackerDuePreviewPolicy['preview']>> | undefined
+) {
+	if (!plan || !('pick' in plan) || !plan.pick) return plan?.reason;
+	const { model, effort } = plan.pick.rung;
+	return `would launch on ${plan.target} (${[model, effort].filter(Boolean).join(':')})`;
 }
