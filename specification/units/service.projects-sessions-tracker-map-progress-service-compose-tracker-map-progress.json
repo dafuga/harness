@@ -1,0 +1,98 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-map-progress-service-compose-tracker-map-progress",
+	"uid": "u_zssp4ga572",
+	"kind": "service",
+	"title": "composeTrackerMapProgress",
+	"responsibility": "Builds the map progress poller from the GitHub adapter's provider, owning node and manual switch, or none without a map reader.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/tracker-map-progress-service/composeTrackerMapProgress.ts"
+		],
+		"symbols": ["composeTrackerMapProgress"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "composeTrackerMapProgress.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "composeTrackerMapProgress.adapter",
+				"type": "TrackerAdapterPollService | undefined",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "composeTrackerMapProgress",
+				"type": "TrackerMapProgressService | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [
+			{
+				"name": "composeTrackerMapProgress",
+				"inputs": [
+					{
+						"name": "composeTrackerMapProgress.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "composeTrackerMapProgress.adapter",
+						"type": "TrackerAdapterPollService | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "composeTrackerMapProgress",
+						"type": "TrackerMapProgressService | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-tracker-adapter-poll",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-map-progress",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-persistence",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-map-progress-service/composeTrackerMapProgress.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-map-progress-service/composeTrackerMapProgress.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

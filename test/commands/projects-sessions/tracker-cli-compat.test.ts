@@ -172,3 +172,25 @@ test('show keeps a long note history bounded and pages through every note', asyn
 	const json = JSON.parse((await run('show', 'taskfi', '--json')).out);
 	expect(json.notes_log).toHaveLength(62);
 });
+
+test('update --map links a GitHub issue map, shows it and clears it with none', () =>
+	measureWorkload('command.projects-sessions-tracker', 'update-map-cli', async () => {
+		const { run } = await compatibilityFixture();
+		const map = 'https://github.com/example/widgets/issues/900';
+		const linked = await run('update', 'taskfi', '--map', `${map}/`, '--json');
+		expect(linked).toMatchObject({ code: 0, err: '' });
+		expect(JSON.parse(linked.out)).toMatchObject({ map, mapProgress: null });
+		const shown = await run('show', 'taskfi');
+		expect(shown.out).toContain(`  map: ${map}\n  map tickets: not read yet`);
+		for (const bad of ['https://github.com/example/widgets/pull/12', 'example/widgets#900']) {
+			const refused = await run('update', 'taskfi', '--map', bad);
+			expect(refused).toMatchObject({
+				code: 1,
+				err: expect.stringContaining('map must be a GitHub issue URL')
+			});
+		}
+		expect(JSON.parse((await run('show', 'taskfi', '--json')).out).map).toBe(map);
+		const cleared = await run('update', 'taskfi', '--map', 'none', '--json');
+		expect(JSON.parse(cleared.out)).toMatchObject({ map: null, mapProgress: null });
+		expect((await run('show', 'taskfi')).out).not.toContain('map:');
+	}));

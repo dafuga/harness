@@ -146,6 +146,8 @@ export function trackerReadFixture() {
 	return { database, repository: new TrackerItemReadRepository(database) };
 }
 
+const unlinkedMap = { map: null, mapProgress: null } as const;
+
 export function publicItem(
 	id: string,
 	title: string,
@@ -184,6 +186,7 @@ export function publicItem(
 		owner: null,
 		agent: 'fixture-agent',
 		parent: null,
+		...unlinkedMap,
 		notes: null,
 		notes_log: [],
 		needs_daniel: false,

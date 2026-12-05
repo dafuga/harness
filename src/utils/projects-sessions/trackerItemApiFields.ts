@@ -23,5 +23,6 @@ export const trackerItemApiFields = [
 	'model',
 	'sensitive',
 	'every',
-	'every_tz'
+	'every_tz',
+	'map'
 ];

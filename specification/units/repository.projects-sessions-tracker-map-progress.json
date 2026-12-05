@@ -1,0 +1,302 @@
+{
+	"schemaVersion": 1,
+	"id": "repository.projects-sessions-tracker-map-progress",
+	"uid": "u_7jqalmvjl5",
+	"kind": "repository",
+	"title": "TrackerMapProgressRepository",
+	"responsibility": "Lists open map-linked items due for a poll, finds open items naming a map's tickets, and stores counts or read failures.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/repositories/projects-sessions/TrackerMapProgressRepository.ts",
+			"src/repositories/projects-sessions/TrackerMapProgressRepository.types.ts"
+		],
+		"symbols": [
+			"TrackerMapProgressRepository",
+			"TrackerMapProgressRepository.constructor",
+			"TrackerMapProgressRepository.due",
+			"TrackerMapProgressRepository.claimRows",
+			"TrackerMapProgressRepository.saveCounts",
+			"TrackerMapProgressRepository.saveFailure",
+			"TrackerMapCounts",
+			"TrackerMapProgressRow",
+			"TrackerMapProgress",
+			"TrackerMapFields",
+			"TrackerMapDueItem",
+			"TrackerMapClaimRow"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerMapProgressRepository.constructor.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "TrackerMapProgressRepository.due.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "TrackerMapProgressRepository.due.intervalMs",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "TrackerMapProgressRepository.claimRows.link",
+				"type": "TrackerMapLink",
+				"required": true
+			},
+			{
+				"name": "TrackerMapProgressRepository.saveCounts.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerMapProgressRepository.saveCounts.url",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerMapProgressRepository.saveCounts.counts",
+				"type": "TrackerMapCounts",
+				"required": true
+			},
+			{
+				"name": "TrackerMapProgressRepository.saveCounts.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "TrackerMapProgressRepository.saveFailure.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerMapProgressRepository.saveFailure.url",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerMapProgressRepository.saveFailure.error",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerMapProgressRepository.saveFailure.now",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerMapProgressRepository.due",
+				"type": "TrackerMapDueItem[]"
+			},
+			{
+				"name": "TrackerMapProgressRepository.claimRows",
+				"type": "TrackerMapClaimRow[]"
+			},
+			{
+				"name": "TrackerMapProgressRepository.saveCounts",
+				"type": "void"
+			},
+			{
+				"name": "TrackerMapProgressRepository.saveFailure",
+				"type": "void"
+			}
+		],
+		"errors": [
+			{
+				"name": "SQLite error",
+				"type": "thrown",
+				"description": "The local tracker database rejected the statement, for example when it is closed or the table is missing."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "TrackerMapProgressRepository.due",
+				"inputs": [
+					{
+						"name": "TrackerMapProgressRepository.due.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "TrackerMapProgressRepository.due.intervalMs",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerMapProgressRepository.due",
+						"type": "TrackerMapDueItem[]"
+					}
+				],
+				"errors": [
+					{
+						"name": "SQLite error",
+						"type": "thrown",
+						"description": "The local tracker database rejected the statement, for example when it is closed or the table is missing."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerMapProgressRepository.claimRows",
+				"inputs": [
+					{
+						"name": "TrackerMapProgressRepository.claimRows.link",
+						"type": "TrackerMapLink",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerMapProgressRepository.claimRows",
+						"type": "TrackerMapClaimRow[]"
+					}
+				],
+				"errors": [
+					{
+						"name": "SQLite error",
+						"type": "thrown",
+						"description": "The local tracker database rejected the statement, for example when it is closed or the table is missing."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerMapProgressRepository.saveCounts",
+				"inputs": [
+					{
+						"name": "TrackerMapProgressRepository.saveCounts.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerMapProgressRepository.saveCounts.url",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerMapProgressRepository.saveCounts.counts",
+						"type": "TrackerMapCounts",
+						"required": true
+					},
+					{
+						"name": "TrackerMapProgressRepository.saveCounts.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerMapProgressRepository.saveCounts",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "SQLite error",
+						"type": "thrown",
+						"description": "The local tracker database rejected the statement, for example when it is closed or the table is missing."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerMapProgressRepository.saveFailure",
+				"inputs": [
+					{
+						"name": "TrackerMapProgressRepository.saveFailure.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerMapProgressRepository.saveFailure.url",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerMapProgressRepository.saveFailure.error",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerMapProgressRepository.saveFailure.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerMapProgressRepository.saveFailure",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "SQLite error",
+						"type": "thrown",
+						"description": "The local tracker database rejected the statement, for example when it is closed or the table is missing."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerMapProgressRepository.constructor",
+				"inputs": [
+					{
+						"name": "TrackerMapProgressRepository.constructor.database",
+						"type": "SqliteDatabase",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerMapProgressRepository.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-map-link",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/repositories/projects-sessions/TrackerMapProgressRepository.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/repositories/projects-sessions/TrackerMapProgressRepository.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

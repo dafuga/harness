@@ -49,7 +49,7 @@ export class TrackerAdapterPollService {
 
 	constructor(
 		private readonly store: TrackerPersistenceService,
-		private readonly dependencies: TrackerAdapterPollDependencies
+		readonly dependencies: TrackerAdapterPollDependencies
 	) {
 		this.repository = new TrackerAdapterRepository(store.database);
 		this.sources = new TrackerAdapterSourceRepository(store.database);
