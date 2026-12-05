@@ -10,6 +10,10 @@ import {
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerError';
 import {
+	vaultPurchaseRoutes,
+	vaultPurchaseProof
+} from '../../validators/accounts-access/VaultPaymentValidator';
+import {
 	VaultWireValidator,
 	vaultChallenge,
 	vaultLeaseCall,
@@ -43,7 +47,7 @@ export class VaultBrokerServerAdapter {
 	private phone: Server | null = null;
 
 	constructor(private readonly config: VaultBrokerServerConfig) {
-		const { broker, keeper, devices, privateBrowser } = config;
+		const { broker, keeper, devices, privateBrowser, payments } = config;
 		const browserRoutes = privateBrowser ? privateRoutes(privateBrowser) : {};
 		this.phoneRoutes = { ...nativeQueueRoutes(devices, config.phoneSignIn), ...browserRoutes };
 		this.routes = {
@@ -69,6 +73,14 @@ export class VaultBrokerServerAdapter {
 			[phoneQueuePath]: route(vaultProof, (body) => broker.queue(body)),
 			...browserRoutes
 		};
+		if (payments) {
+			this.routes[vaultPurchaseRoutes.queue] = route(vaultPurchaseProof, (body) =>
+				payments.queue(body)
+			);
+			this.routes[vaultPurchaseRoutes.decision] = route(vaultPurchaseProof, (body) => ({
+				status: payments.decide(body)
+			}));
+		}
 	}
 
 	async listen(): Promise<string> {
