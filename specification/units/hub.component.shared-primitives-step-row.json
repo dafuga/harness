@@ -1,0 +1,100 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-step-row",
+	"uid": "u_ekvkrurw3w",
+	"kind": "component",
+	"title": "StepRow",
+	"responsibility": "Shows the titles of completed steps in a Hub plan detail list.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul",
+			"reports.component.shared-primitives-atoms-svg-circle",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/StepRow.svelte"],
+		"symbols": ["StepRow", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "StepRow.rows",
+				"type": "string[]",
+				"required": true,
+				"description": "Completed step titles in display order."
+			}
+		],
+		"outputs": [
+			{
+				"name": "StepRow",
+				"type": "markup",
+				"description": "An unordered list with a title and a decorative success icon for each entry."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "A single completed step with the approved placeholder title."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-circle",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/StepRow.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/StepRow.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

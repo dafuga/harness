@@ -1,0 +1,88 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-add-design-button",
+	"uid": "u_aicdufr5vt",
+	"kind": "component",
+	"title": "AddDesignButton",
+	"responsibility": "Renders the labeled New design button for the Hub Designs interface.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/AddDesignButton.svelte"],
+		"symbols": ["AddDesignButton", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "AddDesignButton.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible button label and accessible name."
+			}
+		],
+		"outputs": [
+			{
+				"name": "AddDesignButton",
+				"type": "markup",
+				"description": "A native button with the supplied label and a decorative plus icon."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example label for the approved New design button crop."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/AddDesignButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

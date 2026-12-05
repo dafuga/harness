@@ -1,0 +1,65 @@
+{
+	"name": "hub-view-spec-dialog-flow",
+	"goal": "Admit the reviewed Hub View Spec dialog Flow section by passing the shared Styles and unit contract checks with its existing visual behavior.",
+	"createdAt": "2026-12-04T17:22:09.263Z",
+	"updatedAt": "2026-12-04T17:26:00.639Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-04T17:22:57.456Z",
+			"evidence": "At 005137bc64 the canonical Styles tests report the Flow title line-height and the 600px media threshold. The focused contract check finds a missing stable UID. The approved Flow crop already passed on desktop."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-04T17:22:58.633Z",
+			"evidence": "Existing unchanged Styles declaration and responsive-threshold assertions and the unit contract checker already reproduce the reported admission defects. The earlier component build tester covered rendered text and a desktop crop."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-04T17:25:58.367Z",
+			"evidence": "Immutable failing test checkpoint 48a03c1317. The existing responsive Styles gate reported the Flow 600px threshold on the unrepaired component."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-04T17:26:00.639Z",
+			"evidence": "Document the existing 600px width in the Styles catalog, calculate the title line height from existing type tokens, and declare the Flow contract with a stable uid."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

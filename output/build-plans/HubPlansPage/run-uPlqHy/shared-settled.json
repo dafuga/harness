@@ -1,0 +1,104 @@
+{
+  "components": [
+    {
+      "name": "New plan button",
+      "description": "Top-bar button labeled 'New plan' with a 16px icon, sized 120x32 in the page's top bar.",
+      "usedBy": [
+        "HubPlansPage"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Close icon button",
+      "description": "Icon-only button with accessible label 'Close', sized 32x32, showing a 16px icon in the top bar.",
+      "usedBy": [
+        "HubPlansPage"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status filter chip",
+      "description": "Button showing a status name ('All', 'Draft', 'In review', 'Approved', 'In progress', 'Done') followed by a count in a separate span. Six appear in the filter row.",
+      "usedBy": [
+        "Status filter bar"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Card frame",
+      "description": "Bordered article container holding a plan's content. Used as the outer box for each plan card.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Plan card",
+      "description": "Card frame showing a plan's title, a status badge, an update line, a progress bar with an 'x/y' count, a milestone checklist, and two action buttons. Five instances appear in the list.",
+      "usedBy": [
+        "Plan list"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Status badge",
+      "description": "Small text label showing a plan's status ('In review', 'Approved', 'Draft', 'In progress', 'Done'), placed beside the plan title.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Progress bar",
+      "description": "Track (a thin 8px bar with a progressbar role) with an inner fill span. The 'x/y' count beside it is separate text and not part of this component.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Milestone checklist",
+      "description": "Group of milestone entries listed under the progress bar in each plan card.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Milestone item",
+      "description": "Repeated row inside the milestone checklist: milestone text with a status phrase (e.g. 'Done' or 'Not done') and a trailing 16px icon.",
+      "usedBy": [
+        "Milestone checklist"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Open plan button",
+      "description": "Button labeled 'Open plan' with a 16px icon, sized 128x32, in each plan card.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    },
+    {
+      "name": "Discuss button",
+      "description": "Button labeled 'Discuss' with a 16px icon, sized 128x32, in each plan card.",
+      "usedBy": [
+        "Plan card"
+      ],
+      "decision": "new",
+      "library": ""
+    }
+  ],
+  "notes": []
+}

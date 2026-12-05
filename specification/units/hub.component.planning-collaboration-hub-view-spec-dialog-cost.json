@@ -1,0 +1,88 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.planning-collaboration-hub-view-spec-dialog-cost",
+	"uid": "u_epqedr77rl",
+	"kind": "component",
+	"title": "HubViewSpecDialogCost",
+	"responsibility": "Displays the heading and explanatory cost note for a Hub specification.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-h4",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/planning-collaboration/HubViewSpecDialogCost.svelte"],
+		"symbols": ["HubViewSpecDialogCost", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubViewSpecDialogCost.heading",
+				"type": "string",
+				"required": true,
+				"description": "Visible heading for the cost section."
+			},
+			{
+				"name": "HubViewSpecDialogCost.note",
+				"type": "string",
+				"required": true,
+				"description": "Cost explanation supplied by the caller."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubViewSpecDialogCost",
+				"type": "markup",
+				"description": "A section containing the supplied heading and cost note."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example heading and free-tier note for the approved Spec dialog design."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h4",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/planning-collaboration/HubViewSpecDialogCost.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/planning-collaboration/HubViewSpecDialogCost.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

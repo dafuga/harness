@@ -1,0 +1,76 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-exclusion-list",
+	"uid": "u_jfneyy2vgg",
+	"kind": "component",
+	"title": "ExclusionList",
+	"responsibility": "Displays the ordered exclusions supplied to a Hub specification section.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.shared-primitives-exclusion-list-row",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/ExclusionList.svelte"],
+		"symbols": ["ExclusionList", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ExclusionList.rows",
+				"type": "{ text: string }[]",
+				"required": true,
+				"description": "Exclusion records in display order. Each record supplies the text for one list item."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ExclusionList",
+				"type": "markup",
+				"description": "A bulleted list of ExclusionListRow components."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Two example exclusions for email and SMS and quiet hours."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.shared-primitives-exclusion-list-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/ExclusionList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/ExclusionList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,89 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-open-plan-button",
+	"uid": "u_vo4oo6zytj",
+	"kind": "component",
+	"title": "OpenPlanButton",
+	"responsibility": "Opens the selected plan.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/OpenPlanButton.svelte"],
+		"symbols": ["OpenPlanButton", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "OpenPlanButton.label",
+				"type": "string",
+				"required": true,
+				"description": "Visible button label and accessible name."
+			},
+			{
+				"name": "OpenPlanButton.onclick",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Called when the user activates the button, if supplied."
+			}
+		],
+		"outputs": [
+			{
+				"name": "OpenPlanButton",
+				"type": "markup",
+				"description": "A native button with the supplied label and a decorative icon."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "The Open plan label used for the approved design crop and build tester."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/OpenPlanButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/OpenPlanButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
