@@ -37,11 +37,86 @@ receipt. [Google OAuth setup](https://developers.google.com/identity/oauth2/web/
 
 ## Cloudflare
 
-Use a project- and account-scoped token issuer and send the create-token response's
-`result.value` to the destination. Pin whether the token is user-owned or account-owned
-and validate its allowed resources, permissions and expiry. Use the script-only browser
-to bootstrap an approved token when no safe issuer exists. Return the token ID only.
-[Cloudflare token creation API](https://developers.cloudflare.com/fundamentals/api/how-to/create-via-api/)
+For a personal dashboard identity check, use the broker's `cloudflare`
+command with the `google-personal` Vault entry. The script preflights Google's
+callback to Cloudflare and verifies the exact personal account and profile
+before signing out in the disposable browser. A missing Google option or
+unmatched account stops the run and alerts Chief of Staff. The dashboard check
+and the account-owned API issuer are separate approvals.
+
+Bind `cloudflare_issuer.py` in the owner-only broker policy as one fixed command
+per lane. Use absolute paths to the reviewed Harness and credential-broker
+releases. The command arguments are `<r2|access> <private-directory>
+<bootstrap-token-id> <node-path> <broker-cloudflare-issuer-vault-write-path>
+<add|update>`. Obtain the exact bootstrap token ID and mode-0700 destination from
+the approved binding. The bootstrap credential enters only through the broker's
+phone-approved stdin as `{"authorization":"…"}`. It must be an account-owned
+credential for the pinned personal account with authority to mint and revoke
+the requested issuer. Verify that binding before enabling the action.
+
+The runner requests a 10-minute API issuer and verifies the returned account or
+bucket policies. It pipes the value to the pinned broker writer for
+`cloudflare-personal-r2-issuer` or `cloudflare-personal-access-issuer`, and waits
+for the paired iPhone's stored receipt before issuing. Configure `add` for a new
+entry or `update` only for a confirmed existing entry. The runner uses the issuer
+once and revokes it through the bootstrap credential, including when storage is
+denied or issuance fails. The next approved run can update the Vault entry that
+contains the revoked token. The API runner never opens the dashboard.
+
+- `r2` issues an account-owned, 90-day Object Read & Write token for
+  `buildflexity-dev-assets` in the personal account. It derives and records the
+  S3 pair in `buildflexity-dev-r2.json`. The BuildFlexity owner installs the pair
+  in Pages Preview and the dedicated Google development secrets, then verifies
+  object access and denial outside the bucket.
+- `access` issues a 90-day Access service token and creates a self-hosted application
+  for `tracker-hub-mac.novaylo.com/sync/owner/outgoing-drafts` with that single
+  Service Auth rule. It reads the app and policy back before recording the pair
+  in `harness-outgoing-drafts-access.json`. The gateway owner retains the
+  exact-path origin guard and verifies unauthenticated and neighboring paths.
+
+Each lane checks account resources and the empty destination before target
+issuance and writes a mode-0600 record once. It clears the target pending marker
+after a successful store or confirmed provider rollback with no local record.
+If the provider result or rollback is uncertain, use the reviewed private
+`cloudflare_runner.py <r2|access> reconcile <private-directory>` command with a
+fresh scoped read grant. The command makes only GET requests and prints only
+validated IDs for the named resources. Check the private destination separately.
+For an issuer pending marker, inspect the exact issuer name and expiry in the
+personal account and confirm revocation or expiry before clearing the marker.
+Resolve both provider and store state before retrying an interrupted operation.
+[Create account API tokens](https://developers.cloudflare.com/fundamentals/api/how-to/create-via-api/)
+[R2 authentication](https://developers.cloudflare.com/r2/api/tokens/)
+· [Cloudflare Service Auth policy](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/common-policies/)
+
+## Nudge account inventory and destination bindings
+
+`nudge_ads_inventory.py google|meta [directory]` reads a scoped authorization packet
+by private stdin. Create the Google Vault entry with an `accessToken` from a
+dedicated user who has effective **Read-only** access to customer `971-030-8456`
+and the approved `developerToken`. Check inherited manager access so the user
+has no conflicting write role. The Google Ads OAuth scope is shared by read
+and write operations, so the Google Ads user role supplies the read restriction.
+Meta requires `accessToken` with `ads_read` for CAD account
+`1188876470230217`. The only results are the pinned account identifiers and typed
+account metadata. Use the directory argument in broker actions to write the
+metadata receipt when child stdout is disabled.
+
+`nudge_destination_binding.py signing|slack <policy> <directory>` writes one mode-0600
+record in the approved store. The policy is a mode-0600 file carrying the approved
+environment and exact identity. Signing requires product `nudge`, the sender's key ID
+and a private `secret` packet for the sender's `MARKETRELAY_INGEST_SECRET` and
+MarketRelay's product/key-scoped `MARKETRELAY_INGEST_SECRETS_JSON`. Slack requires
+the exact workspace, bot and private channel IDs and a `botToken` packet. The runner
+checks identity and channel membership with `auth.test` and `conversations.info`.
+The receipt binds the value to `SLACK_BOT_TOKEN` and `SLACK_REPORT_CHANNEL_ID`.
+
+The fixed commands can read the packet from a reviewed CLI's private pipe or as the
+JSON password of a Vault entry in a scoped broker action. Confirm each exact entry
+and destination before staging that action. Test with network-free fixtures via
+`python3 -m unittest discover -s deploy/vault -p '*_test.py'`.
+[Google Ads API access model](https://developers.google.com/google-ads/api/docs/oauth/access-model)
+· [Meta Ad Account](https://developers.facebook.com/docs/graph-api/reference/ad-account/)
+· [Slack conversations.info](https://docs.slack.dev/reference/methods/conversations.info/)
 
 ## OpenAI
 
