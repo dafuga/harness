@@ -73,5 +73,5 @@ export function colourBrief(colours: ColourToken[] = []): string[] {
 	if (!colours.length) return [];
 	const said =
 		'Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:';
-	return [`${said}\n${colours.slice(0, 16).map(colourLine).join('\n')}`];
+	return [`${said}\n${colours.map(colourLine).join('\n')}`];
 }

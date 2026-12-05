@@ -23,5 +23,15 @@
 				"install": "~/.local/share/fonts/inter-4.1, then fc-cache"
 			}
 		]
+	},
+	"app": {
+		"package": "packages/hub",
+		"modules": ["packages/hub/src", "packages/shared/src"],
+		"pageHeaders": [
+			{
+				"artboard": "designs/vault-requests-page/Desktop.html",
+				"element": "header.bar"
+			}
+		]
 	}
 }

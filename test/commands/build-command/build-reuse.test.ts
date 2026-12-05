@@ -22,17 +22,30 @@ import { runTaskBuild } from '../../../src/commands/development-tooling/build-co
 import { taskInputSchema } from '../../../src/repositories/agents-providers/module-task-repository/taskSchemas';
 import { withTempRepo } from '../../support/temporary';
 import { buildPlanFixture, fakePorts, receiptFixture } from './buildTaskFixture';
+import { fixtureFile } from './partTesterFixture';
 import { realPageTask } from './realPageTask';
 
 const target = 'packages/hub/src/routes/lists/+page.svelte';
-const hubConfig = readFileSync(resolve('packages/hub/svelte.config.js'), 'utf8');
-const read = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
+/** The Hub's package config, as the part tester fixture keeps it: the same import aliases. */
+const hubConfig = readFileSync(fixtureFile('hub/svelte.config.js.txt'), 'utf8');
+const read = (path: string) =>
+	!path.startsWith('packages/hub/') && existsSync(path) ? readFileSync(path, 'utf8') : undefined;
 let units: ReuseUnit[];
 
-/** The registry's real components, as the build inventory lists them for a new page. */
+/** Made-up components of the target package: no test here reads the real one. */
+const ownFolder = 'packages/hub/src/components/shared-primitives';
+const own = Array.from({ length: reuseBriefLimit + 3 }, (_, index) => ({
+	title: `FixtureChip${index}`,
+	source: `${ownFolder}/FixtureChip${index}.svelte`,
+	responsibility: 'Shows one made-up chip.'
+}));
+
+/** The registry's real shared components beside the made-up ones, as a new page lists them. */
 beforeAll(async () => {
 	const { components } = await buildInventory('page', 'NoSuchPageForReuse');
-	units = reuseUnits(target, components, { aliases: configAliases(hubConfig), read });
+	const shared = components.filter(({ source }) => !source.startsWith('packages/hub/'));
+	const options = { aliases: configAliases(hubConfig), read };
+	units = reuseUnits(target, [...shared, ...own], options);
 }, 120_000);
 
 describe('the reusable components a build lists', () => {

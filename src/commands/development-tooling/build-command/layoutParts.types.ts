@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import type { PageHeaderRule } from './buildAppSettings.types';
 import type { Page } from '@playwright/test';
 import type { CropRect, Elements } from './designCropCandidates.types';
 import type { DesignPicture } from './designPlanPictures';
@@ -77,4 +78,12 @@ export interface RawLandmark {
 	inMain: boolean;
 	inAside: boolean;
 	hasNav: boolean;
+}
+
+/** The artboard the layout detector reads, and the page headers `harness.build.json` names. */
+export interface LayoutBoard {
+	artboard: string;
+	artboardIndex: number;
+	phoneOnly?: boolean;
+	pageHeaders?: PageHeaderRule[];
 }

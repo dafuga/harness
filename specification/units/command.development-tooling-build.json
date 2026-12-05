@@ -15,6 +15,8 @@
 			"src/commands/development-tooling/build-command/buildAdopt.types.ts",
 			"src/commands/development-tooling/build-command/buildAdoptCommand.ts",
 			"src/commands/development-tooling/build-command/buildAdoptEffects.ts",
+			"src/commands/development-tooling/build-command/buildAppSettings.ts",
+			"src/commands/development-tooling/build-command/buildAppSettings.types.ts",
 			"src/commands/development-tooling/build-command/buildBoxBrief.ts",
 			"src/commands/development-tooling/build-command/buildChange.types.ts",
 			"src/commands/development-tooling/build-command/buildChangeBrief.ts",
@@ -25,6 +27,7 @@
 			"src/commands/development-tooling/build-command/buildCheckEnvironment.ts",
 			"src/commands/development-tooling/build-command/buildChildRequeue.ts",
 			"src/commands/development-tooling/build-command/buildColourFacts.ts",
+			"src/commands/development-tooling/build-command/buildColourFacts.types.ts",
 			"src/commands/development-tooling/build-command/buildColourTokens.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.ts",
 			"src/commands/development-tooling/build-command/buildDataModules.types.ts",
@@ -156,6 +159,7 @@
 			"src/commands/development-tooling/build-command/designPhone.types.ts",
 			"src/commands/development-tooling/build-command/designPhoneShares.ts",
 			"src/commands/development-tooling/build-command/designPlanArtboard.ts",
+			"src/commands/development-tooling/build-command/designPlanCapture.ts",
 			"src/commands/development-tooling/build-command/designPlanModes.ts",
 			"src/commands/development-tooling/build-command/designPlanPictures.ts",
 			"src/commands/development-tooling/build-command/designPlanPictures.types.ts",
@@ -338,6 +342,10 @@
 			"adoptLive",
 			"registerAdopt",
 			"adoptEffects",
+			"appSettings",
+			"readAppSettings",
+			"PageHeaderRule",
+			"BuildAppSettings",
 			"boxLines",
 			"boxRule",
 			"PartAction",
@@ -370,7 +378,12 @@
 			"checkEnvironment",
 			"blamedChildren",
 			"requeueBlamedChildren",
+			"drawn",
+			"valued",
+			"iconColours",
 			"applyColourFacts",
+			"Colours",
+			"Drawn",
 			"hex",
 			"partColours",
 			"withColourTokens",
@@ -826,6 +839,7 @@
 			"saveRenderedArtboard",
 			"planWorkflow",
 			"publishRun",
+			"capture",
 			"planTarget",
 			"designTarget",
 			"reviewScale",
@@ -931,6 +945,7 @@
 			"CapturedBoard",
 			"LayoutCropContext",
 			"RawLandmark",
+			"LayoutBoard",
 			"layoutRoleFromName",
 			"redrawnLayoutNameFault",
 			"layoutPlanFault",
@@ -1383,6 +1398,7 @@
 			"pngPixels",
 			"openPartRenderer",
 			"shapeFill",
+			"shapeColours",
 			"propLeaves",
 			"swapProps",
 			"lineOwnTexts",
@@ -1557,6 +1573,16 @@
 				"required": false,
 				"default": "process.env",
 				"description": "The environment the check is given PATH, HOME, TMPDIR and the eye review's mock switch from."
+			},
+			{
+				"name": "appSettings.text",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "readAppSettings.root",
+				"type": "string",
+				"required": true
 			},
 			{
 				"name": "boxLines.rows",
@@ -1787,6 +1813,37 @@
 			{
 				"name": "requeueBlamedChildren.requeued",
 				"type": "Set<string>",
+				"required": true
+			},
+			{
+				"name": "drawn.style",
+				"type": "StyleFacts",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "valued.map",
+				"type": "Colours",
+				"required": true
+			},
+			{
+				"name": "valued.colour",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "iconColours.part",
+				"type": "PartRows",
+				"required": true
+			},
+			{
+				"name": "iconColours.theme",
+				"type": "Colours",
+				"required": true
+			},
+			{
+				"name": "iconColours.design",
+				"type": "Colours",
 				"required": true
 			},
 			{
@@ -4966,6 +5023,26 @@
 				"required": true
 			},
 			{
+				"name": "capture.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "capture.design",
+				"type": "Design",
+				"required": true
+			},
+			{
+				"name": "capture.kind",
+				"type": "'artboards' | 'library'",
+				"required": true
+			},
+			{
+				"name": "capture.at",
+				"type": "{ run: string; pageHeaders: PageHeaderRule[] }",
+				"required": true
+			},
+			{
 				"name": "planTarget.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -5647,7 +5724,7 @@
 			},
 			{
 				"name": "detectLayoutLandmarks.board",
-				"type": "{ artboard: string; artboardIndex: number; phoneOnly?: boolean }",
+				"type": "LayoutBoard",
 				"required": true
 			},
 			{
@@ -9048,6 +9125,11 @@
 				"required": true
 			},
 			{
+				"name": "shapeColours.shape",
+				"type": "SVGElement",
+				"required": true
+			},
+			{
 				"name": "propLeaves.value",
 				"type": "unknown",
 				"required": true,
@@ -9854,6 +9936,42 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "appSettings",
+				"inputs": [
+					{
+						"name": "appSettings.text",
+						"type": "string | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "appSettings",
+						"type": "BuildAppSettings"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readAppSettings",
+				"inputs": [
+					{
+						"name": "readAppSettings.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readAppSettings",
+						"type": "BuildAppSettings"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "boxLines",
 				"inputs": [
 					{
@@ -10365,6 +10483,76 @@
 					{
 						"name": "requeueBlamedChildren",
 						"type": "Promise<BuildPart[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "drawn",
+				"inputs": [
+					{
+						"name": "drawn.style",
+						"type": "StyleFacts",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawn",
+						"type": "Drawn[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "valued",
+				"inputs": [
+					{
+						"name": "valued.map",
+						"type": "Colours",
+						"required": true
+					},
+					{
+						"name": "valued.colour",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "valued",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "iconColours",
+				"inputs": [
+					{
+						"name": "iconColours.part",
+						"type": "PartRows",
+						"required": true
+					},
+					{
+						"name": "iconColours.theme",
+						"type": "Colours",
+						"required": true
+					},
+					{
+						"name": "iconColours.design",
+						"type": "Colours",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "iconColours",
+						"type": "Drawn[]"
 					}
 				],
 				"errors": [],
@@ -17250,6 +17438,39 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "capture",
+				"inputs": [
+					{
+						"name": "capture.page",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "capture.design",
+						"type": "Design",
+						"required": true
+					},
+					{
+						"name": "capture.kind",
+						"type": "'artboards' | 'library'",
+						"required": true
+					},
+					{
+						"name": "capture.at",
+						"type": "{ run: string; pageHeaders: PageHeaderRule[] }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "capture",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "planTarget",
 				"inputs": [
 					{
@@ -18729,7 +18950,7 @@
 					},
 					{
 						"name": "detectLayoutLandmarks.board",
-						"type": "{ artboard: string; artboardIndex: number; phoneOnly?: boolean }",
+						"type": "LayoutBoard",
 						"required": true
 					}
 				],
@@ -26353,6 +26574,24 @@
 					{
 						"name": "shapeFill",
 						"type": "{ colour: number[]; share: number } | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "shapeColours",
+				"inputs": [
+					{
+						"name": "shapeColours.shape",
+						"type": "SVGElement",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shapeColours",
+						"type": "string[]"
 					}
 				],
 				"errors": [],

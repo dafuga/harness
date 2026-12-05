@@ -7,6 +7,7 @@ import { buildPartRows } from '../../../src/commands/development-tooling/build-c
 import type { PublishedPlan } from '../../../src/commands/development-tooling/build-command/buildTask.types';
 
 const fixtures = resolve('test/commands/build-command/part-tester-fixtures');
+const hubPackage = 'packages/hub';
 const read = (name: string) => JSON.parse(readFileSync(join(fixtures, name), 'utf8'));
 
 /** The plan folder of the build that passed 36 of 36 parts and showed no item names. */
@@ -56,19 +57,19 @@ function unpack(folder: string) {
 
 /**
  * A small copy of this repository as a part task sees it: the Hub package holds only the fixture
- * parts and their own tests, beside the real shared styles, the real `src` and the installed
- * packages. The plan folder holds the real crop roots and design tree.
+ * parts, their own tests, a root layout and a copy of its style sheets, beside the real `src`
+ * and the installed packages. `harness.build.json` names that package as the app a build writes
+ * into. The plan folder holds the real crop roots and design tree.
  */
 export async function partTesterWorkspace() {
 	const repo = process.cwd();
 	const root = await createTempDirectory('part-tester-');
-	const hub = join(root, 'packages/hub');
+	const hub = join(root, hubPackage);
 	cpSync(join(fixtures, 'hub'), hub, { recursive: true });
 	unpack(hub);
-	mkdirSync(join(hub, 'src/lib'), { recursive: true });
 	for (const path of ['src', 'node_modules', 'packages/desktop', 'packages/reports'])
 		symlinkSync(join(repo, path), join(root, path), 'dir');
-	symlinkSync(join(repo, 'packages/hub/src/lib/styles'), join(hub, 'src/lib/styles'), 'dir');
+	writeFileSync(join(root, 'harness.build.json'), JSON.stringify({ app: { package: hubPackage } }));
 	const { check, elements } = realPlanFiles();
 	const row = check.visual.find((part) => part.name === 'Item row')!;
 	const visual = [...check.visual, { ...row, name: 'Shown item row' }];
