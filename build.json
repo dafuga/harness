@@ -3980,6 +3980,15 @@
             "result": "fail",
             "cause": "code",
             "minutes": 2.3667768264
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "result": "fail",
+            "detail": "judge 863bcac87ba177b6ed0878ca3ff3eb31f1c495c90bf17101814beb24358818ce: shared-4.png expected the part 422x62 px, the size the design crop draws it (each side within 2px or 4%); seen 422x9 px (+5 more); eye review REAL: The built part is just a thin flat horizontal line, while the design shows an \"Area\" label with two bordered buttons, \"Work\" and \"Personal\"; the label and both buttons are missing.",
+            "costUsd": 0,
+            "cause": "contract",
+            "minutes": 7.846666655192773e-8
           }
         ],
         "module": "hub.component.shared-primitives-labeled-form-row",
