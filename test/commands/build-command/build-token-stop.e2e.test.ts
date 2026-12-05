@@ -1,3 +1,5 @@
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { taskBuildPorts } from '../../../src/commands/development-tooling/build-command/buildTaskPorts';
 import {
@@ -63,6 +65,11 @@ test('a build whose design draws a colour no theme token is near pays no worker,
 			const row = { stage: 'contracts', actor: 'harness build prepare', result: 'fail' };
 			expect(stages).toMatchObject([{ ...row, cause: 'contract' }]);
 			expect(stages[0].detail).toMatch(refusal);
+			// A fixture's refusal is no build's failure: its evidence never reaches the real folder.
+			const evidence = blocked.taskBuild!.parts.flatMap((part) => part.handoff?.evidence ?? []);
+			const real = join(homedir(), '.local/state/harness/build-failures');
+			expect(evidence).toHaveLength(1);
+			expect(evidence.filter((path) => path.startsWith(real))).toEqual([]);
 		}
 	} finally {
 		workspace.remove();
