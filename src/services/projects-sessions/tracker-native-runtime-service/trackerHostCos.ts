@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
+import { slotAlertKinds } from './trackerSlotInvariants';
 import { launchWithoutRunKind } from './trackerWatchLaunchRequests';
 import { trackerCosInboxKinds } from './trackerCosInbox';
 import { isChiefReviewAlert, isCosQuestion, isOutageAlert } from './trackerCosAlertKinds';
@@ -77,10 +78,11 @@ export function recordCosReceipts(
 }
 
 export function conditionReceiptKey(alert: TrackerWatchdogAlert): string {
-	const { item_id, kind, identity, reason } = alert;
+	const { item_id, kind, host, identity, reason } = alert;
 	const manual = trackerCosInboxKinds.has(kind);
+	const scope = !manual && slotAlertKinds.has(kind) ? `${host}\0` : '';
 	const condition = manual ? reason.trim().replace(/\s+/g, ' ') : identity;
-	const digest = createHash('sha256').update(`${kind}\0${condition}`).digest('hex');
+	const digest = createHash('sha256').update(`${kind}\0${scope}${condition}`).digest('hex');
 	return `watchdog_cos_condition:${item_id}:${digest}`;
 }
 
@@ -120,17 +122,18 @@ function sentIds(store: TrackerPersistenceService) {
 }
 
 const runInterventionKinds = new Set(['run-stall', 'answer-delivery', 'pane-delivery']);
-const isDeliveryOrOutage = (kind: string, reason: string) =>
-	chiefReviewEmergency(kind, reason) || isOutageAlert(kind) || runInterventionKinds.has(kind);
+const isDeliveryEmergency = (kind: string, reason: string) =>
+	chiefReviewEmergency(kind, reason) || runInterventionKinds.has(kind);
 
 function alertRank(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
 	if (kind === urgentQueueAlertKind) return 0;
 	// A held ask reaches Daniel only through Chief of Staff, so only outages queue ahead of it.
 	if (kind === 'chief-review') return 2;
-	if (isDeliveryOrOutage(kind, reason)) return 1;
+	if (isDeliveryEmergency(kind, reason)) return 1;
 	if (isCosQuestion(alert) && trackerCosInboxKinds.has(kind)) return 3;
 	if (trackerCosInboxKinds.has(kind)) return 4;
+	if (isOutageAlert(kind)) return 1;
 	// Held Tracker plumbing is for Chief of Staff alone: after messages, ahead of health checks.
 	if (isChiefReviewAlert(kind)) return 5;
 	return kind === launchWithoutRunKind ? 6 : 7;
