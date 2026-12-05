@@ -1,3 +1,4 @@
+// @harness-uid u_kw7hf3onif
 /** A header drawn on one artboard that the layout detector takes as that page's page header. */
 export interface PageHeaderRule {
 	/** The artboard, from the repository root, as a plan names it. */
