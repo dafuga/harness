@@ -1,3 +1,4 @@
+import { assertHubWorkDialogPreview } from './hubWorkDialogPreviewAssertions';
 import type { CatalogCheckContext } from './catalogChecks.types';
 import { assertPluginKitPreview } from './pluginKitPreviewAssertions';
 import { expect, test } from '../../../../../../test/support/browserTest';
@@ -22,6 +23,7 @@ export async function assertCatalogBeforeCapture({
 		await expect(component.getByRole('link')).toHaveText(
 			'Review every recorded result for this selected revision'
 		);
+	await assertHubWorkDialogPreview(component, unit.id);
 	await assertAudioIconState(component, unit.id);
 	await assertAccountAndLayoutPreviews(component, unit.id);
 	await assertRequiredShellState(component, unit.id, variant);

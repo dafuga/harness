@@ -1,3 +1,4 @@
+import { hubWorkDialogPreviewCases } from './hubWorkDialogPreviewCases';
 import { catalogHome, catalogPush, isHubHomePreview } from './hubHomeCatalogData';
 import { designPreviewPage, hubDesignCases } from './designCanvasPreviews';
 import { children, done, stamp } from './shared';
@@ -86,6 +87,7 @@ function hubCases(): PreviewCases {
 	return {
 		'hub.component.account-menu': { projectId: project.id },
 		...hubDesignCases(project.id),
+		...hubWorkDialogPreviewCases,
 		'hub.component.accounts-access-linked-computers': {},
 		'hub.component.email-proof-panel': { proof },
 		'hub.component.hosted-workspace': {},
