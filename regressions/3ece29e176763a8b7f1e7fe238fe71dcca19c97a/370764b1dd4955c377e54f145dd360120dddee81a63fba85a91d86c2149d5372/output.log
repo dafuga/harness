@@ -1,0 +1,87 @@
+
+ RUN  v3.2.4 /tmp/harness-snapshot-fnWKjQ/source
+
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part against its design crop, at the size the design was measured at > a badge built as the crop draws it passes, pictured alone at the crop size
+PART TESTER PASS: Proof badge (1 rows)
+
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part against its design crop, at the size the design was measured at > a dark fill where the design is light cannot pass
+PART TESTER FAIL: Proof badge (6 failed checks on 1 rows)
+- proof-badge.png [picture 800x600] expected: background rgb(246,231,180) (light yellow) behind the content, as the design crop draws it; seen: background rgb(117,82,0) (dark brown)
+- proof-badge.png [picture 800x600] expected: rgb(246,231,180) (light yellow) over 63% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(117,82,0) (dark brown)
+- proof-badge.png [picture 800x600] expected: rgb(226,197,109) (yellow) over 7% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(117,82,0) (dark brown)
+- proof-badge.png [picture 800x600] expected: no large area of rgb(117,82,0) (dark brown): the design crop has it over 2% of the part; seen: over 71% of the built part
+- proof-badge.png [picture 800x600] expected: a border rgb(226,194,98) (yellow) on all four sides, as the design crop draws it; seen: no border line
+- proof-badge.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 31% without one, mostly within 28x22 px at 0,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part whose frame or size is not its design crop's > a part without the border or the round corners of its crop cannot pass
+PART TESTER FAIL: Proof badge (4 failed checks on 1 rows)
+- proof-badge.png [picture 800x600] expected: rgb(226,197,109) (yellow) over 7% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(246,231,180) (light yellow)
+- proof-badge.png [picture 800x600] expected: rgb(236,213,141) (yellow) over 6% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(246,231,180) (light yellow)
+- proof-badge.png [picture 800x600] expected: a border rgb(226,194,98) (yellow) on all four sides, as the design crop draws it; seen: no border line
+- proof-badge.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 9% without one, mostly within 28x22 px at 0,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part whose frame or size is not its design crop's > a part without the border or the round corners of its crop cannot pass
+PART TESTER FAIL: Proof badge (4 failed checks on 1 rows)
+- proof-badge.png [picture 800x600] expected: rgb(226,197,109) (yellow) over 7% of the part, as in the design crop; seen: that colour over 16% of the built part
+- proof-badge.png [picture 800x600] expected: rgb(236,213,141) (yellow) over 6% of the part, as in the design crop; seen: that colour over 0% of the built part; the built part is mostly rgb(246,231,180) (light yellow)
+- proof-badge.png [picture 800x600] expected: pill corners (radius about 11px), as the design crop draws it; seen: square corners (radius about 0px)
+- proof-badge.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 31% without one, mostly within 28x22 px at 0,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part whose frame or size is not its design crop's > a part of another size than its crop cannot pass
+PART TESTER FAIL: Proof badge (4 failed checks on 1 rows)
+- proof-badge.png [picture 800x600] expected: the part 28x22 px, the size the design crop draws it (each side within 2px or 4%); seen: 36x30 px
+- proof-badge.png [picture 800x600] expected: pill corners (radius about 11px), as the design crop draws it; seen: rounded corners (radius about 12px)
+- proof-badge.png [picture 800x600] expected: the content (text and icons) 6x9 px at 11,6 from its top left corner, as in the design crop; seen: 6x9 px at 15,10 from its top left corner
+- proof-badge.png [picture 800x600] expected: what the built part draws (text, icons, lines) matches the design crop: at most 6% of those pixels without a like pixel within 2px; seen: 66% without one, mostly within 28x22 px at 0,0 of the part: another shape, size, weight, colour or place
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part whose frame or size is not its design crop's > a crop the fixed rows name must be there; by hand a missing one is no failure
+PART TESTER FAIL: Proof badge (1 failed check on 1 rows)
+- gone.png [picture 800x600] expected: a design picture of this part, its crop in the plan folder, to prove the built part against; without one that is a plan/contract defect the worker cannot fix: re-plan the page; seen: no design picture to prove this part against: gone.png: ENOENT: no such file or directory, open '/tmp/par...
+The rows and the tester were fixed before this task started and cannot be changed: change the part.
+
+stdout | test/commands/build-command/part-tester-picture.e2e.test.ts > a built part whose frame or size is not its design crop's > a crop the fixed rows name must be there; by hand a missing one is no failure
+PART TESTER PASS: Proof badge (1 rows)
+note: picture not judged: no design crop no-crop.png beside the rows.
+
+ ❯ test/commands/build-command/part-tester-picture.e2e.test.ts (5 tests | 1 failed) 14479ms
+   × a built part against its design crop, at the size the design was measured at > a badge built as the crop draws it passes, pictured alone at the crop size 3259ms
+     → expected { problem: 'empty', …(1) } to be undefined
+   ✓ a built part against its design crop, at the size the design was measured at > a dark fill where the design is light cannot pass  1758ms
+   ✓ a built part whose frame or size is not its design crop's > a part without the border or the round corners of its crop cannot pass  3378ms
+   ✓ a built part whose frame or size is not its design crop's > a part of another size than its crop cannot pass  2235ms
+   ✓ a built part whose frame or size is not its design crop's > a crop the fixed rows name must be there; by hand a missing one is no failure  3184ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/commands/build-command/part-tester-picture.e2e.test.ts > a built part against its design crop, at the size the design was measured at > a badge built as the crop draws it passes, pictured alone at the crop size
+AssertionError: expected { problem: 'empty', …(1) } to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+{
+  "problem": "empty",
+  "reason": "Progress meter holds nothing of the design whole: its picture is blank.",
+}
+
+ ❯ test/commands/build-command/part-tester-picture.e2e.test.ts:69:19
+     67|    return partPictureFinding(elements, part, proofView);
+     68|   });
+     69|   expect(finding).toBeUndefined();
+       |                   ^
+     70|  }, 180_000);
+     71| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  08:14:21
+   Duration  32.18s (transform 1.84s, setup 734ms, collect 3.16s, tests 14.48s, environment 0ms, prepare 135ms)
+
