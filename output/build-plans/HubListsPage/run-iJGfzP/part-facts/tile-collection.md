@@ -65,15 +65,15 @@ Look, read from the approved design by script and judged by the shared tester:
 - text "All done" (e220): background var(--hx-color-success-soft)
 - e225, about 277x6px: painted green (hue 163)
 - e97, about 9x8px: painted blue (hue 211)
-- one box (e79) around the 7 rows from link "Open Groceries" (e80) to text "2 new from Family" (e98)
-- one box (e99) around the 7 rows from link "Open Atlas release checklist" (e100) to text "Atlas ticked 2 today" (e117)
-- one box (e118) around the 7 rows from link "Open Delta invoice checklist" (e119) to text "Changed today 09:12" (e136)
-- one box (e137) around the 7 rows from link "Open Packing for the January visit" (e138) to text "Changed Sun 29 Nov" (e155)
-- one box (e156) around the 5 rows from link "Open Home repairs" (e157) to text "Chores added 1" (e170)
-- one box (e171) around the 5 rows from link "Open Birch beta feedback" (e172) to text "Birch added 3 this week" (e185)
-- one box (e186) around the 5 rows from link "Open Gift ideas" (e187) to text "Changed Tue 24 Nov" (e200)
-- one box (e201) around the 5 rows from link "Open Books to read" (e202) to text "Changed Wed 18 Nov" (e215)
-- one box (e216) around the 6 rows from link "Open Cedar cleanup" (e217) to text "Finished Mon 30 Nov" (e231)
+- one box (e79) around the 7 rows from link "Open Groceries" (e80) to text "2 new from Family" (e98): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e99) around the 7 rows from link "Open Atlas release checklist" (e100) to text "Atlas ticked 2 today" (e117): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e118) around the 7 rows from link "Open Delta invoice checklist" (e119) to text "Changed today 09:12" (e136): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e137) around the 7 rows from link "Open Packing for the January visit" (e138) to text "Changed Sun 29 Nov" (e155): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e156) around the 5 rows from link "Open Home repairs" (e157) to text "Chores added 1" (e170): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e171) around the 5 rows from link "Open Birch beta feedback" (e172) to text "Birch added 3 this week" (e185): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e186) around the 5 rows from link "Open Gift ideas" (e187) to text "Changed Tue 24 Nov" (e200): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e201) around the 5 rows from link "Open Books to read" (e202) to text "Changed Wed 18 Nov" (e215): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e216) around the 6 rows from link "Open Cedar cleanup" (e217) to text "Finished Mon 30 Nov" (e231): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
 - icon beside "Groceries Sat 5 Dec" (e84) and 8 more like it: <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>; 18x18px; colour var(--hx-color-text-muted) = #56606a
 - icon beside "Personal Personal" (e92) and 4 more like it: <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0"/></svg>; 12x12px; colour var(--hx-color-info-ink) = #1b5a99
 - icon beside "On Home On Home" (e95) and 3 more like it: <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>; 12x12px; colour var(--hx-color-text-muted) = #56606a
@@ -82,21 +82,21 @@ Look, read from the approved design by script and judged by the shared tester:
 - 12px text: "5 of 12 done", "2 new from Family", "7 of 9 done", "Atlas ticked 2 today", "3 of 4 done", "Changed today 09:12" and 12 more
 - 11px text: "Sat 5 Dec", "Personal", "On Home", "Today 18:00", "Work", "Due now" and 12 more
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. A box or band listed with its style is judged on its background, each side of its border and its corners: draw that box around those rows alone. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- text "All done" (e220): 59x19px, background rgb(218,247,237), radius pill, padding 2px 8px 2px 8px, text rgb(12,102,69) 11px bold
-- text "Due now" (e122): 62x19px, background rgb(252,242,212), radius pill, padding 2px 8px 2px 8px, text rgb(110,97,47) 11px bold
-- text "Fri 8 Jan" (e141): 61x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px bold
-- text "Sat 5 Dec" (e83): 66x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px bold
-- text "Personal" (e91): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
-- text "Personal" (e149): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
-- text "Personal" (e167): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
-- text "Personal" (e197): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
-- text "Personal" (e212): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
-- text "Today 18:00" (e103): 79x19px, background rgb(232,243,255), radius pill, padding 2px 8px 2px 8px, text rgb(27,90,153) 11px bold
+- text "All done" (e220): 59x19px, background rgb(218,247,237), radius pill, padding 2px 8px 2px 8px, text rgb(12,102,69) 11px, font-weight 650, letter-spacing normal, line-height 15.4px (1.4)
+- text "Due now" (e122): 62x19px, background rgb(252,242,212), radius pill, padding 2px 8px 2px 8px, text rgb(110,97,47) 11px, font-weight 650, letter-spacing normal, line-height 15.4px (1.4)
+- text "Fri 8 Jan" (e141): 61x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px, font-weight 650, letter-spacing normal, line-height 15.4px (1.4)
+- text "Sat 5 Dec" (e83): 66x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px, font-weight 650, letter-spacing normal, line-height 15.4px (1.4)
+- text "Personal" (e91): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px, font-weight 650, letter-spacing normal, line-height 16px (1.45)
+- text "Personal" (e149): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px, font-weight 650, letter-spacing normal, line-height 16px (1.45)
+- text "Personal" (e167): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px, font-weight 650, letter-spacing normal, line-height 16px (1.45)
+- text "Personal" (e197): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px, font-weight 650, letter-spacing normal, line-height 16px (1.45)
+- text "Personal" (e212): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px, font-weight 650, letter-spacing normal, line-height 16px (1.45)
+- text "Today 18:00" (e103): 79x19px, background rgb(232,243,255), radius pill, padding 2px 8px 2px 8px, text rgb(27,90,153) 11px, font-weight 650, letter-spacing normal, line-height 15.4px (1.4)
 - and 35 more elements, judged the same way
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse, a painted box within 2px or 4 percent of its size. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. Use the --hx-* design token specified for each colour; never write a literal colour.
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - text: var(--hx-color-text) = #0d1a26
@@ -114,3 +114,4 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - icon: var(--hx-color-text-muted) = #56606a
 - icon: var(--hx-color-info-ink) = #1b5a99 (board #4875a4)
 - icon: var(--hx-color-text-supporting) = #3b4650
+- background: var(--hx-color-surface) = #f2f5fa

@@ -20,13 +20,13 @@ Look, read from the approved design by script and judged by the shared tester:
 The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- text "Sat 5 Dec" (e83): 66x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px bold
-- text "Personal" (e91): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
-- text "5 of 12 done" (e89): text rgb(59,70,80) 12px bold
-- text "On Home" (e94): text rgb(86,96,106) 11px bold
-- text "2 new from Family" (e98): text rgb(86,96,106) 12px regular
-- text "Groceries" (e82): text rgb(13,26,38) 15px bold
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+- text "Sat 5 Dec" (e83): 66x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px, font-weight 650, letter-spacing normal, line-height 15.4px (1.4)
+- text "Personal" (e91): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px, font-weight 650, letter-spacing normal, line-height 16px (1.45)
+- text "5 of 12 done" (e89): text rgb(59,70,80) 12px, font-weight 650, letter-spacing normal, line-height 16px (1.33)
+- text "On Home" (e94): text rgb(86,96,106) 11px, font-weight 650, letter-spacing normal, line-height 15.4px (1.4)
+- text "2 new from Family" (e98): text rgb(86,96,106) 12px, font-weight 400, letter-spacing normal, line-height 16.8px (1.4)
+- text "Groceries" (e82): text rgb(13,26,38) 15px, font-weight 650, letter-spacing normal, line-height 22px (1.47)
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse, a painted box within 2px or 4 percent of its size. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. Use the --hx-* design token specified for each colour; never write a literal colour.
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - text: var(--hx-color-text) = #0d1a26

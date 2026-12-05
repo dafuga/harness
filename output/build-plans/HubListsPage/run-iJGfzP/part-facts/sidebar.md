@@ -36,17 +36,17 @@ The tester fails a mismatch both ways: nothing else is struck or dashed, and a c
 
 Style, read from the approved design by script and judged by the shared tester:
 - this part (e2): 220x900px, background rgb(242,245,250), border-right 1px solid rgb(210,214,220), square corners, padding 16px 12px 16px 12px
-- text "4" (e15): 20x20px, background rgb(173,67,75), radius pill, padding 0px 6px 0px 6px, text rgb(242,239,227) 11px bold
-- text "3" (e20): 20x20px, background rgb(243,195,59), radius pill, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px bold
-- text "Lists" (e24): 195x44px, background rgb(236,237,238), radius 10px, padding 0px 12px 0px 12px, text rgb(13,26,38) 14px bold
-- text "Plans" (e40): text rgb(59,70,80) 14px bold
-- text "Home" (e10): text rgb(59,70,80) 14px bold
-- text "Tasks" (e14): text rgb(59,70,80) 14px bold
-- text "Agents" (e28): text rgb(59,70,80) 14px bold
-- text "Projects" (e32): text rgb(59,70,80) 14px bold
-- text "Settings" (e46): text rgb(59,70,80) 14px bold
+- text "4" (e15): 20x20px, background rgb(173,67,75), radius pill, padding 0px 6px 0px 6px, text rgb(242,239,227) 11px, font-weight 700, letter-spacing normal, line-height 15.4px (1.4)
+- text "3" (e20): 20x20px, background rgb(243,195,59), radius pill, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px, font-weight 700, letter-spacing normal, line-height 15.4px (1.4)
+- text "Lists" (e24): 195x44px, background rgb(236,237,238), radius 10px, padding 0px 12px 0px 12px, text rgb(13,26,38) 14px, font-weight 600, letter-spacing normal, line-height 19.6px (1.4)
+- text "Plans" (e40): text rgb(59,70,80) 14px, font-weight 600, letter-spacing normal, line-height 19.6px (1.4)
+- text "Home" (e10): text rgb(59,70,80) 14px, font-weight 600, letter-spacing normal, line-height 19.6px (1.4)
+- text "Tasks" (e14): text rgb(59,70,80) 14px, font-weight 600, letter-spacing normal, line-height 19.6px (1.4)
+- text "Agents" (e28): text rgb(59,70,80) 14px, font-weight 600, letter-spacing normal, line-height 19.6px (1.4)
+- text "Projects" (e32): text rgb(59,70,80) 14px, font-weight 600, letter-spacing normal, line-height 19.6px (1.4)
+- text "Settings" (e46): text rgb(59,70,80) 14px, font-weight 600, letter-spacing normal, line-height 19.6px (1.4)
 - and 3 more elements, judged the same way
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse, a painted box within 2px or 4 percent of its size. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. Use the --hx-* design token specified for each colour; never write a literal colour.
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - background: var(--hx-color-surface) = #f2f5fa

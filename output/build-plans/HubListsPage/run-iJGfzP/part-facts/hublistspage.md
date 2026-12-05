@@ -93,16 +93,18 @@ Look, read from the approved design by script and judged by the shared tester:
 - text "All done" (e220): background var(--hx-color-success-soft)
 - text "4" (e15): background var(--hx-color-error)
 - text "3" (e20): background var(--hx-color-primary-fill)
-- one box (e50) around the 3 rows from text "Work" (e51) to link "Both" (e57)
-- one box (e79) around the 7 rows from link "Open Groceries" (e80) to text "2 new from Family" (e98)
-- one box (e99) around the 7 rows from link "Open Atlas release checklist" (e100) to text "Atlas ticked 2 today" (e117)
-- one box (e118) around the 7 rows from link "Open Delta invoice checklist" (e119) to text "Changed today 09:12" (e136)
-- one box (e137) around the 7 rows from link "Open Packing for the January visit" (e138) to text "Changed Sun 29 Nov" (e155)
-- one box (e156) around the 5 rows from link "Open Home repairs" (e157) to text "Chores added 1" (e170)
-- one box (e171) around the 5 rows from link "Open Birch beta feedback" (e172) to text "Birch added 3 this week" (e185)
-- one box (e186) around the 5 rows from link "Open Gift ideas" (e187) to text "Changed Tue 24 Nov" (e200)
-- one box (e201) around the 5 rows from link "Open Books to read" (e202) to text "Changed Wed 18 Nov" (e215)
-- one box (e216) around the 6 rows from link "Open Cedar cleanup" (e217) to text "Finished Mon 30 Nov" (e231)
+- one box (e50) around the 3 rows from text "Work" (e51) to link "Both" (e57): 253x44px, background rgb(242,245,250), border 1px solid rgb(178,184,191), radius 12px, padding 3px 3px 3px 3px
+- one box (e79) around the 7 rows from link "Open Groceries" (e80) to text "2 new from Family" (e98): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e99) around the 7 rows from link "Open Atlas release checklist" (e100) to text "Atlas ticked 2 today" (e117): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e118) around the 7 rows from link "Open Delta invoice checklist" (e119) to text "Changed today 09:12" (e136): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e137) around the 7 rows from link "Open Packing for the January visit" (e138) to text "Changed Sun 29 Nov" (e155): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e156) around the 5 rows from link "Open Home repairs" (e157) to text "Chores added 1" (e170): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e171) around the 5 rows from link "Open Birch beta feedback" (e172) to text "Birch added 3 this week" (e185): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e186) around the 5 rows from link "Open Gift ideas" (e187) to text "Changed Tue 24 Nov" (e200): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e201) around the 5 rows from link "Open Books to read" (e202) to text "Changed Wed 18 Nov" (e215): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- one box (e216) around the 6 rows from link "Open Cedar cleanup" (e217) to text "Finished Mon 30 Nov" (e231): 377x114px, background rgb(242,245,250), border 1px solid rgb(210,214,220), radius 12px, padding 16px 16px 16px 16px
+- a band (e2) behind the 12 rows from text "Harness Hub" (e5) to text "Settings" (e46): 220x900px, background rgb(242,245,250), border-right 1px solid rgb(210,214,220), square corners, padding 16px 12px 16px 12px
+- a band (e48) behind the 7 rows from text "Lists" (e49) to text "3 reminders due" (e70): 1220x64px, border-bottom 1px solid rgb(210,214,220), square corners, padding 0px 32px 0px 32px
 - icon beside "Laptop overloaded" (e60): <svg viewBox="0 0 24 24"><path d="M4 5h16v11H4zM9 20h6M12 16v4"/></svg>; 16x16px; colour var(--hx-color-text) = #0d1a26
 - icon beside "3 reminders due" (e68): <svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg>; 16x16px; colour var(--hx-color-text) = #0d1a26
 - icon beside "Work Work" (e52): <svg viewBox="0 0 24 24"><path d="M4 8h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>; 14x14px; colour var(--hx-color-text-supporting) = #3b4650
@@ -128,21 +130,21 @@ Look, read from the approved design by script and judged by the shared tester:
 - 12px text: "Laptop overloaded", "4 need you", "3 reminders due", "5 of 12 done", "2 new from Family", "7 of 9 done" and 15 more
 - 11px text: "Sat 5 Dec", "Personal", "On Home", "Today 18:00", "Work", "Due now" and 14 more
 - sizes are judged within 2px or 15 percent, small boxes within 3px or 20 percent (the app's base styles pad every input and button and give inputs a minimum width: reset them on a small box); a text the design draws on one line is not wrapped (white-space: nowrap where it must)
-The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
+The tester fails a mismatch both ways: nothing else is struck or dashed, and a control the crop shows unfilled gets no strong colour. Rows of one box sit inside one border, shadow or background that holds no other row. Take each colour from the theme token the Colours list of this part names for it: a colour word is no token. A box or band listed with its style is judged on its background, each side of its border and its corners: draw that box around those rows alone. Draw each icon listed with the shape of its markup, in any line width: another icon, or none, fails. An icon listed with a size is drawn at that size (within 3px or 20 percent). An icon listed with a colour is drawn in that colour, and another colour fails: set its token on the icon itself, for currentColor in the markup takes the colour of the text around it. An icon listed on a tile sits alone in a box painted as told, with nothing else in that box. A background given as var(--token) is painted with that token and no other.
 
 Style, read from the approved design by script and judged by the shared tester:
-- text "4" (e15): 20x20px, background rgb(173,67,75), radius pill, padding 0px 6px 0px 6px, text rgb(242,239,227) 11px bold
-- text "3" (e20): 20x20px, background rgb(243,195,59), radius pill, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px bold
-- text "All done" (e220): 59x19px, background rgb(218,247,237), radius pill, padding 2px 8px 2px 8px, text rgb(12,102,69) 11px bold
-- text "Due now" (e122): 62x19px, background rgb(252,242,212), radius pill, padding 2px 8px 2px 8px, text rgb(110,97,47) 11px bold
-- text "Fri 8 Jan" (e141): 61x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px bold
-- text "Sat 5 Dec" (e83): 66x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px bold
-- text "Personal" (e91): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
-- text "Personal" (e149): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
-- text "Personal" (e167): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
-- text "Personal" (e197): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px bold
+- text "4" (e15): 20x20px, background rgb(173,67,75), radius pill, padding 0px 6px 0px 6px, text rgb(242,239,227) 11px, font-weight 700, letter-spacing normal, line-height 15.4px (1.4)
+- text "3" (e20): 20x20px, background rgb(243,195,59), radius pill, padding 0px 6px 0px 6px, text rgb(13,26,38) 11px, font-weight 700, letter-spacing normal, line-height 15.4px (1.4)
+- text "All done" (e220): 59x19px, background rgb(218,247,237), radius pill, padding 2px 8px 2px 8px, text rgb(12,102,69) 11px, font-weight 650, letter-spacing normal, line-height 15.4px (1.4)
+- text "Due now" (e122): 62x19px, background rgb(252,242,212), radius pill, padding 2px 8px 2px 8px, text rgb(110,97,47) 11px, font-weight 650, letter-spacing normal, line-height 15.4px (1.4)
+- text "Fri 8 Jan" (e141): 61x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px, font-weight 650, letter-spacing normal, line-height 15.4px (1.4)
+- text "Sat 5 Dec" (e83): 66x19px, background rgb(228,232,237), radius pill, padding 2px 8px 2px 8px, text rgb(59,70,80) 11px, font-weight 650, letter-spacing normal, line-height 15.4px (1.4)
+- text "Personal" (e91): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px, font-weight 650, letter-spacing normal, line-height 16px (1.45)
+- text "Personal" (e149): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px, font-weight 650, letter-spacing normal, line-height 16px (1.45)
+- text "Personal" (e167): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px, font-weight 650, letter-spacing normal, line-height 16px (1.45)
+- text "Personal" (e197): 74x18px, background rgb(232,243,255), radius 6px, padding 1px 7px 1px 5px, text rgb(27,90,153) 11px, font-weight 650, letter-spacing normal, line-height 16px (1.45)
 - and 56 more elements, judged the same way
-The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold (600 or more) against regular, a painted box within 2px or 4 percent of its size. Use the --hx-* design token specified for each colour; never write a literal colour.
+The tester reads the same values from the built part and fails a difference: colours within 6 of 255 a channel, a border where the design has one and none where it has none (width within 1px), corners square, pill or within 2px, padding within 2px, text size within 1px, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse, a painted box within 2px or 4 percent of its size. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. Use the --hx-* design token specified for each colour; never write a literal colour.
 
 Colours of this part, each as its exact or nearby same-role theme token. Write the token; never a literal colour, and never another token of a like hue:
 - text: var(--hx-color-text) = #0d1a26
@@ -163,20 +165,21 @@ Colours of this part, each as its exact or nearby same-role theme token. Write t
 - background: var(--hx-color-success-soft) = #daf7ed
 
 Phone, read from the approved phone artboard by script and judged by the shared tester at 390x844: there the page is that artboard, not the desktop layout stacked. It shows each of these, placed as the artboard places them (above, below and side by side):
-- text "Lists" (p1) at 16,17, 42x20px
-- text "1" (p2) at 281,12, 6x11px
-- text "4" (p3) at 325,12, 6x11px
-- text "3" (p4) at 369,12, 6x11px
-- text "Work" (p5) at 72,90, 32x15px
-- text "Personal" (p6) at 178,90, 54x15px
-- text "Both" (p7) at 298,90, 29x15px
-- text "9 lists · 4 on Home · 55 items left" (p8) at 16,154, 190x15px
-- text "New list" (p9) at 306,153, 53x16px
-- text "Home" (p10) at 32,799, 27x11px
-- text "Tasks" (p11) at 106,799, 28x11px
-- text "Reminders" (p13) at 169,799, 52x11px
-- text "Agents" (p15) at 253,799, 34x11px
-- text "More" (p16) at 333,799, 24x11px
+- text "Lists" (p1) at 16,17, 42x20px: 18px, font-weight 700, letter-spacing normal, line-height 25.2px (1.4)
+- text "1" (p2) at 281,12, 6x11px: 10px, font-weight 700, letter-spacing normal, line-height 14px (1.4)
+- text "4" (p3) at 325,12, 6x11px: 10px, font-weight 700, letter-spacing normal, line-height 14px (1.4)
+- text "3" (p4) at 369,12, 6x11px: 10px, font-weight 700, letter-spacing normal, line-height 14px (1.4)
+- text "Work" (p5) at 72,90, 32x15px: 13px, font-weight 600, letter-spacing normal, line-height 18.2px (1.4)
+- text "Personal" (p6) at 178,90, 54x15px: 13px, font-weight 600, letter-spacing normal, line-height 18.2px (1.4)
+- text "Both" (p7) at 298,90, 29x15px: 13px, font-weight 600, letter-spacing normal, line-height 18.2px (1.4)
+- text "9 lists · 4 on Home · 55 items left" (p8) at 16,154, 190x15px: 13px, font-weight 400, letter-spacing normal, line-height 18.2px (1.4)
+- text "New list" (p9) at 306,153, 53x16px: 14px, font-weight 600, letter-spacing normal, line-height 19.6px (1.4)
+- text "Home" (p10) at 32,799, 27x11px: 10px, font-weight 600, letter-spacing normal, line-height 14px (1.4)
+- text "Tasks" (p11) at 106,799, 28x11px: 10px, font-weight 600, letter-spacing normal, line-height 14px (1.4)
+- text "4" (p12) at 129,772, 6x11px: 10px, font-weight 700, letter-spacing normal, line-height 14px (1.4)
+- text "Reminders" (p13) at 169,799, 52x11px: 10px, font-weight 600, letter-spacing normal, line-height 14px (1.4)
+- text "Agents" (p15) at 253,799, 34x11px: 10px, font-weight 600, letter-spacing normal, line-height 14px (1.4)
+- text "More" (p16) at 333,799, 24x11px: 10px, font-weight 600, letter-spacing normal, line-height 14px (1.4)
 - button "Laptop overloaded1" (p17) at 250,6, 44x44px
 - button "4" (p3) at 294,6, 44x44px
 - button "3 reminders due3" (p19) at 338,6, 44x44px
@@ -194,6 +197,7 @@ Phone, read from the approved phone artboard by script and judged by the shared 
 - button "Reminders3" (p31) at 158,770, 74x48px
 - button "Agents" (p15) at 232,770, 75x48px
 - button "More" (p16) at 307,770, 75x48px
+Each text listed with a size is set at the phone size exactly as written here, not as on the desktop: the shared tester reads the same values from the built part there. Write every font-weight, letter-spacing and line-height exactly as given, and box-decoration-break where a row says how its box wraps. The tester fails a text size more than 2px off, bold for regular or a font weight two steps off (one step, such as 700 for 600, and the line height are named in a failed row but never fail alone), letter spacing more than 0.03em of the text size and a third of a pixel off, a wrapped inline box cut at the line break where the design draws each line fragment whole, or the reverse.
 It does not show these desktop rows, which the phone artboard leaves out (hide them at widths up to 600px):
 - text "4 need you" (e66)
 - text "Sat 5 Dec" (e83)
