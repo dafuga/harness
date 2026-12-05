@@ -11,6 +11,25 @@ const head = (link: JudgeLink) => [
 	'repo="$folder/repo.git"'
 ];
 
+const failed = '{ tail -n 30 "$run/install.log" >&2; exit 70; }';
+
+/**
+ * What a fresh checkout lacks and a tree that has run its tests holds: the locked packages, and
+ * the config SvelteKit generates for each package whose tsconfig extends it. Git carries
+ * neither, and a part of such a package cannot be loaded without it.
+ */
+const prepared = [
+	'if [ -f bun.lock ]; then',
+	`  bun install --frozen-lockfile >"$run/install.log" 2>&1 || ${failed}`,
+	'fi',
+	'for config in packages/*/tsconfig.json; do',
+	'  kit=${config%/tsconfig.json}',
+	`  if [ -f "$config" ] && grep -q '"\\./\\.svelte-kit/tsconfig\\.json"' "$config" && [ ! -f "$kit/.svelte-kit/tsconfig.json" ]; then`,
+	`    (cd "$kit" && bun run svelte-kit sync) >>"$run/install.log" 2>&1 || ${failed}`,
+	'  fi',
+	'done'
+];
+
 /**
  * Pure: make the host ready for a push: its bare repository, which borrows the objects of the
  * checkout there, and no run or ref left by a hand-over that was cut off more than a day ago.
@@ -35,8 +54,8 @@ export function prepareScript(link: JudgeLink) {
 }
 
 /**
- * Pure: one handed-over run: unpack what was sent, check the pushed tree out, install its locked
- * packages, run the command there and send "$run/result" back. The tree, its refs and the run
+ * Pure: one handed-over run: unpack what was sent, check the pushed tree out, prepare it, run
+ * the command there and send "$run/result" back. The tree, its refs and the run
  * folder go whatever happens. Only the result leaves on stdout.
  */
 export function runScript(link: JudgeLink, id: string, from: string, command: string) {
@@ -58,9 +77,7 @@ export function runScript(link: JudgeLink, id: string, from: string, command: st
 		'tar -C "$run/in" -xf -',
 		'git -C "$repo" worktree add -q --detach "$run/tree" "refs/harness/judge/$id/work" >&2',
 		'cd "$run/tree"',
-		'if [ -f bun.lock ]; then',
-		'  bun install --frozen-lockfile >"$run/install.log" 2>&1 || { tail -n 30 "$run/install.log" >&2; exit 70; }',
-		'fi',
+		...prepared,
 		'pwd -P >"$run/result/tree-path"',
 		'printf "%s\\n" "$run/result" >"$run/result/result-path"',
 		command,
