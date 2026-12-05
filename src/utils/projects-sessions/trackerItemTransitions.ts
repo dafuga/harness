@@ -14,6 +14,8 @@ import {
 	trackerIsoTime
 } from './normalizeTrackerDue';
 import { trackerReminderLaunchFields } from './trackerItemLaunchFields';
+import { parseTrackerMachineWait, trackerMachineWaitReason } from './trackerMachineWait';
+import { isTrackerAwaitingAnswer } from './isTrackerAwaitingAnswer';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
 import { trackerAskTransitions } from './trackerAskTransitions';
@@ -61,13 +63,42 @@ export const trackerItemTransitions: Record<
 	unignore: unignoreItem
 };
 /** A block records a dependency. Only `flag` asks Daniel, so blocking never does. */
-function blockItem(_: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
+function blockItem(item: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
+	if (body.machine_wait !== undefined) return blockOnMachine(item, body);
 	const reason = String(trackerItemValueOr(body.reason, '')).trim();
 	if (!reason) throw trackerItemError('block reason required');
 	return {
 		fields: { status: 'blocked', blocked_reason: reason },
 		appendNote: `blocked: ${reason}`
 	};
+}
+
+function blockOnMachine(item: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
+	if (body.reason) throw trackerItemError('use a machine wait or a manual block reason');
+	if (item.status !== 'open' && item.status !== 'in_progress')
+		throw trackerItemError('only open or in-progress tasks can register a machine wait', 409);
+	if (!taskAllowsMachineWait(item))
+		throw trackerItemError(
+			'a machine wait requires a task with no separate decision or next step',
+			409
+		);
+	const wait = parseTrackerMachineWait(body.machine_wait);
+	if (wait.owner !== item.owner)
+		throw trackerItemError('the machine wait owner must match the task owner', 409);
+	const reason = trackerMachineWaitReason(wait);
+	return {
+		fields: { status: 'blocked', blocked_reason: reason, machine_wait: JSON.stringify(wait) },
+		appendNote: `blocked: ${reason}`
+	};
+}
+
+function taskAllowsMachineWait(item: TrackerItemSnapshot) {
+	return (
+		(item.kind ?? 'task') === 'task' &&
+		!item.every &&
+		!item.next_step &&
+		!isTrackerAwaitingAnswer({ ...item, review_status: item.chief_review })
+	);
 }
 
 function unblockItem(item: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {

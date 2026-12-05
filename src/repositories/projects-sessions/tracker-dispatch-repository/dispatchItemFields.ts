@@ -103,7 +103,7 @@ function answeredBlock(
 	const answer = clocks.answer ?? '';
 	const status = clocks.status ?? '';
 	if (!hasRecentAnswer(row, answer, clocks.question ?? '')) return false;
-	if (row.status === 'blocked') return answer > status;
+	if (row.status === 'blocked') return canResumeAnsweredBlock(clocks, answer, status);
 	if (
 		row.status !== 'in_progress' ||
 		(row.blocked_reason && answer <= (clocks.blocked_reason ?? ''))
@@ -114,6 +114,12 @@ function answeredBlock(
 		...runs.filter((run) => run.outcome === 'blocked').map((run) => run.ended_at ?? 0)
 	);
 	return Math.max(trackerClockMilliseconds(answer), trackerClockMilliseconds(status)) >= ended;
+}
+
+// A human answer can clear its own decision while the capacity wait still holds.
+function canResumeAnsweredBlock(clocks: Record<string, string>, answer: string, status: string) {
+	const wait = clocks.machine_wait;
+	return answer > status && (wait !== status || wait !== clocks.blocked_reason);
 }
 
 function hasRecentAnswer(row: TrackerDispatchRow, answer: string, question: string): boolean {

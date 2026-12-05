@@ -33,7 +33,13 @@ export function composeTrackerFleet(
 ) {
 	const { machines, scheduler, now } = runtime;
 	const received = options.syncResponder?.machines;
-	const fleet = received && recordingFleetStore(received, machines);
+	let changed = new AbortController();
+	const fleet =
+		received &&
+		recordingFleetStore(received, machines, () => {
+			changed.abort();
+			changed = new AbortController();
+		});
 	const telemetry = composeTrackerTelemetry(machines.store, runs, options, {
 		machines,
 		fleet,
@@ -44,6 +50,7 @@ export function composeTrackerFleet(
 	const view: TrackerFleetView = { machines, now, samples: () => telemetry.samples?.() ?? [] };
 	return {
 		samples: telemetry.samples,
+		changed: fleet && (() => changed.signal),
 		tick: supervisedTelemetry(telemetry.tick, view, options),
 		syncOptions: fleet
 			? { ...options, syncResponder: { ...options.syncResponder!, machines: fleet } }
