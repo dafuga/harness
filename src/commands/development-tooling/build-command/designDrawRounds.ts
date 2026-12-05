@@ -5,7 +5,7 @@ import { loadChromium } from '../../../services/planning-collaboration/design-ca
 import { drawSources } from './designDrawSources';
 import { boardName, drawLayout, saveArtboards } from './designFromReferences';
 import { referenceLayouts } from './designReferenceArtboards';
-import { DesignBudgetExceededError } from './designReferenceDrawing';
+import { DesignBudgetExceededError, startsWithHaiku } from './designReferenceDrawing';
 import { selfCheck } from './designSelfCheck';
 import type { Drawn, DrawTools } from './designFromReferences.types';
 import type { DrawRounds, RoundsAsk, RoundsState } from './designDrawRounds.types';
@@ -32,9 +32,7 @@ function layoutBrief({ sources, drawn }: RoundsState, layout: keyof Drawn) {
 }
 
 const escalatedModel = (fix: string | undefined, model: string | undefined) =>
-	fix && (!model || model === 'haiku' || model === 'claude-haiku-5-5')
-		? 'antigravity-claude-sonnet-5-5'
-		: undefined;
+	fix && startsWithHaiku(model) ? 'antigravity-claude-sonnet-5-5' : undefined;
 
 /** Draw every layout, or only those the last check found a problem in. */
 async function draw(ask: RoundsAsk, tools: DrawTools, state: RoundsState) {

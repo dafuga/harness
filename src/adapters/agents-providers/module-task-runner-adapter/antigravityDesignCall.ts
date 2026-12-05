@@ -7,18 +7,18 @@ import type { DesignCall } from './structuredDesignCall.types';
 
 const agyEvent = z.object({
 	event: z.string(),
-	conversation_id: z.string().optional(),
-	init: z.object({ model: z.string().optional() }).optional(),
+	conversation_id: z.string().nullish(),
+	init: z.object({ model: z.string().nullish() }).nullish(),
 	result: z
 		.object({
-			conversation_id: z.string().optional(),
-			status: z.string().optional(),
-			response: z.string().optional(),
-			error: z.string().optional(),
+			conversation_id: z.string().nullish(),
+			status: z.string().nullish(),
+			response: z.string().nullish(),
+			error: z.string().nullish(),
 			structured_output: z.unknown().optional(),
-			usage: z.record(z.string(), z.unknown()).optional()
+			usage: z.record(z.string(), z.unknown()).nullish()
 		})
-		.optional()
+		.nullish()
 });
 
 export function antigravityModel(request: DesignCall) {
@@ -28,21 +28,24 @@ export function antigravityModel(request: DesignCall) {
 export async function prepareAntigravityPrompt(cwd: string, prompt: string, images?: Buffer[]) {
 	if (!images?.length) return { prompt, cleanup: async () => {} };
 	const dir = await mkdtemp(join(cwd, '.design-images-'));
-	const paths: string[] = [];
-	for (const [index, bytes] of images.entries()) {
-		const ext = bytes[0] === 0xff ? 'jpg' : 'png';
-		const file = join(dir, `image-${index + 1}.${ext}`);
-		await writeFile(file, bytes);
-		paths.push(`${index + 1}. ${file}`);
+	const cleanup = () => rm(dir, { recursive: true, force: true });
+	try {
+		const paths: string[] = [];
+		for (const [index, bytes] of images.entries()) {
+			const ext = bytes[0] === 0xff ? 'jpg' : 'png';
+			const file = join(dir, `image-${index + 1}.${ext}`);
+			await writeFile(file, bytes);
+			paths.push(`${index + 1}. ${file}`);
+		}
+		const prefix =
+			'Inspect each attached image file in exact order with view_file before answering:\n' +
+			paths.join('\n') +
+			'\n\n';
+		return { prompt: prefix + prompt, cleanup };
+	} catch (error) {
+		await cleanup();
+		throw error;
 	}
-	const prefix =
-		'Inspect each attached image file in exact order with view_file before answering:\n' +
-		paths.join('\n') +
-		'\n\n';
-	return {
-		prompt: prefix + prompt,
-		cleanup: () => rm(dir, { recursive: true, force: true })
-	};
 }
 
 export function antigravityCommand(request: DesignCall, model: string) {
@@ -92,10 +95,10 @@ function confirmedAgyModel(
 	model: string,
 	matchesModel: (reported: string | undefined, expected: string) => boolean
 ) {
-	const reported = init?.init?.model;
-	if (reported && !matchesModel(reported, model))
+	const reported = init?.init?.model ?? undefined;
+	if (!reported || !matchesModel(reported, model))
 		throw new Error('Antigravity ran a different model.');
-	return reported ?? model;
+	return reported;
 }
 
 export function readAntigravityResult(
@@ -113,7 +116,7 @@ export function readAntigravityResult(
 		model: confirmedAgyModel(init, model, matchesModel),
 		costUsd: 0,
 		data: result.structured_output,
-		sessionId: result.conversation_id ?? init?.conversation_id,
-		usage: result.usage
+		sessionId: result.conversation_id ?? init?.conversation_id ?? undefined,
+		usage: result.usage ?? undefined
 	};
 }

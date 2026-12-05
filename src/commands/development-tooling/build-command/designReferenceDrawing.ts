@@ -50,6 +50,11 @@ const modelAliases: Record<string, ReferenceRung> = {
 	'claude-sonnet-5-5': 'sonnet'
 };
 
+/** Whether `model` asks to start on Haiku (including omitted `--model`). */
+export function startsWithHaiku(model: string | undefined): boolean {
+	return model === undefined || modelAliases[model.trim().toLowerCase()] === 'haiku';
+}
+
 /** The rungs a stage may use, from its first model upwards; the top model gets a second try. */
 export function rungsFrom(model: string | undefined, stage: ReferenceStage): ReferenceRung[] {
 	const raw =

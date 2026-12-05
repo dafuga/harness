@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { uiDesignGuide } from '../../../guides/development-tooling/uiDesign';
 import type { CanvasBoard } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { listDesigns } from '../../planning-collaboration/design-command/listDesigns';
-import { climb } from './designReferenceDrawing';
+import { climb, startsWithHaiku } from './designReferenceDrawing';
 import { shrunkPictures, withArtboardPage } from './designReferenceRender';
 import type { CheckRound, DesignProblem, Rendered, SelfCheckAsk } from './designSelfCheck.types';
 
@@ -90,7 +90,7 @@ async function visionProblems(ask: SelfCheckAsk, made: Rendered[]): Promise<Desi
 	const images = await shrunkPictures(browser, pictures, { run: session.run, prefix });
 	const prompt = reviewPrompt(target, made);
 	const escalated =
-		round > 0 && (session.model === 'haiku' || session.model === 'claude-haiku-5-5')
+		round > 0 && session.model !== undefined && startsWithHaiku(session.model)
 			? 'antigravity-claude-sonnet-5-5'
 			: undefined;
 	const step = {
