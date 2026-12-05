@@ -3844,7 +3844,12 @@
         "module": "hub.component.shared-primitives-brand-mark",
         "registered": "84924eead229d3504fe5454ab8e3f9e8a00eaa0b",
         "scaffold": "atomic",
-        "checkpoint": "fa861fa6a0c94e3d50b8cda67a3fba4b2c3a43c2"
+        "checkpoint": "fa861fa6a0c94e3d50b8cda67a3fba4b2c3a43c2",
+        "handoff": {
+          "evidence": "/Users/danielfugere/.local/state/harness/build-failures/7s87393pep/shared-0",
+          "doctor": "sbk6zejn71",
+          "rows": 3
+        }
       },
       {
         "name": "Social sign-in button",
