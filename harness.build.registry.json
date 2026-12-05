@@ -16,6 +16,20 @@
 			"at": "2026-12-04T19:14:58.576Z"
 		},
 		{
+			"component": "AnswerTextarea",
+			"target": "packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
+			"files": [
+				"packages/hub/src/components/shared-primitives/AnswerTextarea.svelte",
+				"packages/hub/test/components/shared-primitives/answer-textarea.test.ts"
+			],
+			"owner": "HubOtherAnswerDialog",
+			"status": "EXISTING",
+			"branch": "build/integration-4dec",
+			"commit": "7331fb5bbe51b5796f59bb0c90ef0ac02776c922",
+			"receipt": "2c224a04088222a10be8a8fbae3a3b3292cd1823e662bda13ae297d714b5a581",
+			"at": "2026-12-05T09:27:14.329Z"
+		},
+		{
 			"component": "BrokerStatusBadge",
 			"target": "packages/hub/src/components/shared-primitives/BrokerStatusBadge.svelte",
 			"files": [
