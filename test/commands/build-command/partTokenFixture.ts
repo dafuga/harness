@@ -48,3 +48,32 @@ export const themeWithTokens = `${text} --hx-color-ask-line: #f6e7b4; --hx-color
 /** The app's light theme of build #1: the same names on other values, and no ink at all. */
 export const themeWithout = `${text} --hx-color-primary: #755200; --hx-color-primary-soft: #eeeae0;
 --hx-color-primary-line: #c1b18c; --hx-color-primary-ink: #755200;`;
+
+/**
+ * Build 7s87393pep's brand mark: one svg of text-coloured pillars around a yellow centre square,
+ * on the artboard's own primary value. A dot in a colour no token holds is the asset's own, and
+ * the black an open line fills nothing with is no colour at all.
+ */
+const square = (x: number, y: number, kind: string) =>
+	`<rect class="${kind}" x="${x}" y="${y}" width="18" height="18" rx="3"/>`;
+const pillars = [0, 46].flatMap((x) => [0, 23, 46].map((y) => square(x, y, 'pillar'))).join('');
+const brandBoard = `<!doctype html><html><head>${size}
+<style data-design-tokens>:root { --hx-color-text: #0d1a26; --hx-color-primary: #f3c33b; }</style>
+<style>body { margin: 0; } .brand { display: block; width: 72px; height: 72px; }
+.pillar { fill: var(--hx-color-text); } .bar { fill: var(--hx-color-primary); }</style></head>
+<body><section><svg class="brand" role="img" aria-label="Harness" viewBox="0 0 64 64">${pillars}
+${square(23, 23, 'bar')}<rect x="29" y="2" width="6" height="6" fill="#c800ff"/>
+<path d="M23 60h18" stroke="var(--hx-color-text)"/></svg></section></body></html>`;
+
+export const brandSheet = {
+	...{ desktop: brandBoard, phone: brandBoard },
+	visual: [
+		{ name: 'HubListDetailPage', elementIds: [] },
+		{ name: 'Brand card', elementIds: ['e1'] },
+		{ name: 'Brand mark', elementIds: ['e2'] }
+	],
+	...{ main: ['Brand card'], shared: [['Brand mark', 'Brand card']] as string[][] }
+};
+
+/** The app's light theme of that build: the board's primary value lives under the fill name. */
+export const brandTheme = `${text} --hx-color-primary: #755200; --hx-color-primary-fill: #f3c33b;`;

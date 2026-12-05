@@ -1,0 +1,59 @@
+{
+	"name": "build-brief-names-every-icon-colour",
+	"goal": "A part's contract brief names every colour role its crop draws, the further colours of a multi-colour mark included (harness#905)",
+	"createdAt": "2026-12-05T13:45:26.990Z",
+	"updatedAt": "2026-12-05T13:45:33.127Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T13:45:32.640Z",
+			"evidence": "Build 7s87393pep BrandMark (HubSignInPage run-2ez9ot): the artboard draws one svg with text-coloured pillars and a yellow --hx-color-primary (#f3c33b) centre square; the contract rows on build/integration-4dec name only icon --hx-color-text, so the coder drew the square in --hx-color-primary (#755200) and the tester failed it. Expected: the brief names every colour role in the crop, the square as --hx-color-primary-fill. Also colourBrief cut the list at 16 colours."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T13:45:33.127Z",
+			"evidence": "test/commands/build-command/icon-paint.e2e.test.ts and svgFill/iconPaint fixtures only draw icons of one colour, and no case runs the contract stage on a mark of several colours, so iconColour returning the majority colour alone went unnoticed; build-look-brief.test.ts never listed more than 16 colours. Added: a brand mark fixture (partTokenFixture.ts) judged through fixBuildJudge to its part-facts brief, and a 20-colour listing case."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
