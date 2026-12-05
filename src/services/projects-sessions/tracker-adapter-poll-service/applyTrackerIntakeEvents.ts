@@ -1,9 +1,13 @@
 // @harness-uid u_wlip653voz
+import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
+import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
+import { recordWatchdogAlert } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import { matchesGithubIssue } from './githubIntakeRecord';
 import type { TrackerAdapterRepository } from '../../../repositories/projects-sessions/TrackerAdapterRepository';
 import type {
 	TrackerAdapterCandidate,
 	TrackerAdapterLink,
+	TrackerAdapterItem,
 	TrackerAdapterSource
 } from '../../../repositories/projects-sessions/TrackerAdapterRepository.types';
 import type {
@@ -72,8 +76,52 @@ export function applyTrackerIntakeEvent(
 	store.appendLocal({ itemId: link.item_id, fields, actor: link.source_id }, () => {
 		repository.saveEvent(link, event.id);
 		if (event.state) repository.saveState(link, event.state);
+		if (event.nudge) notifyUnattendedComment(store, item, link, event);
 	});
 	return true;
+}
+
+function notifyUnattendedComment(
+	store: TrackerPersistenceService,
+	item: TrackerAdapterItem,
+	link: TrackerAdapterLink,
+	event: TrackerAdapterEvent
+): void {
+	if (item.status === 'ignored') return;
+	const runs = new TrackerRunReadRepository(store.database, store.node);
+	const active = runs
+		.list({ itemId: link.item_id })
+		.some((run) => run.state === 'running' && run.ended_at === null && run.node && run.tmux);
+	const closedOrBlocked = item.status === 'blocked' || item.status === 'done';
+	if (active && !closedOrBlocked && !event.failedRetest) return;
+	const state = closedOrBlocked ? item.status : ownerRunState(active);
+	const stale = item.status === 'blocked' && blockPredatesComment(store, item.id, event.time);
+	const action = event.failedRetest ? 'Failed retest' : 'New human reply';
+	const comment = event.note.split('\n', 1)[0];
+	recordWatchdogAlert(
+		store,
+		{
+			itemId: link.item_id,
+			kind: 'alert',
+			key: `${link.item_id}:github-comment`,
+			reason: `${action} on an item ${state}.${stale ? ' Stale block reason.' : ''} ${comment}`,
+			identity: `${link.source_id}:${event.id}`,
+			localOnly: true
+		},
+		store.now()
+	);
+}
+
+function ownerRunState(active: boolean): string {
+	return active ? 'with a live run' : 'without a live run';
+}
+
+function blockPredatesComment(store: TrackerPersistenceService, id: string, time: number): boolean {
+	const item = new TrackerItemReadRepository(store.database, store.now).getStored(id);
+	const block = [...item.notes_log]
+		.reverse()
+		.find((note) => note.text === `blocked: ${item.blocked_reason}`);
+	return !!block && Date.parse(block.at) < time;
 }
 
 export function recordIssueAcceptance(

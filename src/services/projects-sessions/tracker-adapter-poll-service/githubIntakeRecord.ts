@@ -1,4 +1,5 @@
 // @harness-uid u_wlip653voz
+import { detectFailedRetest } from '../../agents-providers/qa-sync-service/detectRetest';
 import {
 	planGithubIssueIntake,
 	scopeGithubIssueIntake
@@ -81,13 +82,16 @@ export function githubCommentEvent(
 	const time = Date.parse(comment.created_at);
 	if (!/^\d+$/.test(key) || !Number.isFinite(time)) return null;
 	const url = `https://github.com/${source.target}/issues/${key}#issuecomment-${comment.id}`;
+	const failedRetest = detectFailedRetest(comment.body ?? '');
+	const note = `GitHub comment by @${safeLine(login, redactText)}: ${url}`;
 	return {
 		key,
 		id: `comment:${comment.id}`,
 		actor: login,
 		time,
 		nudge: true,
-		note: `GitHub comment by @${safeLine(login, redactText)}: ${url}`
+		...(failedRetest && { failedRetest }),
+		note: failedRetest ? `${note}\nFailed retest reported on GitHub.` : note
 	};
 }
 

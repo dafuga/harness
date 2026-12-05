@@ -143,6 +143,7 @@ export interface TrackerAdapterEvent {
 	note: string;
 	state?: TrackerAdapterRemoteState;
 	nudge?: boolean;
+	failedRetest?: boolean;
 }
 
 export interface TrackerAdapterPriorityEvent {

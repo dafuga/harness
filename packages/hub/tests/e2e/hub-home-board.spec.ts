@@ -27,6 +27,10 @@ for (const scheme of ['light', 'dark'] as const) {
 		const lightness = await backgroundLightness(page);
 		if (scheme === 'light') expect(lightness).toBeGreaterThan(0.85);
 		else expect(lightness).toBeLessThan(0.2);
+		if (scheme === 'dark') await captureNeedsYou(page, 'failed-retest-desktop');
+		await expect(titles(page, 'Done')).toContainText([
+			'Failed retest · Publish the sample seed list'
+		]);
 		await noSidewaysScroll(page, 1440);
 	});
 
@@ -47,6 +51,10 @@ for (const scheme of ['light', 'dark'] as const) {
 			await expect(titles(page, name)).toHaveCount(total);
 			await noSidewaysScroll(page, 390);
 		}
+		if (scheme === 'dark') await captureNeedsYou(page, 'failed-retest-phone');
+		await expect(titles(page, 'Done')).toContainText([
+			'Failed retest · Publish the sample seed list'
+		]);
 		const lightness = await backgroundLightness(page);
 		if (scheme === 'light') expect(lightness).toBeGreaterThan(0.85);
 		else expect(lightness).toBeLessThan(0.2);
