@@ -14,7 +14,17 @@ export type TrackerReservedStart = Extract<TrackerDispatchResult, { status: 'sta
 
 export interface TrackerDispatchRunner {
 	/** Refresh authoritative session evidence before reconciling or claiming work. */
-	capacity?(): { freeSlots: number; projects: Record<string, { freePct: number; freeGB: number }> };
+	capacity?(): {
+		freeSlots: number;
+		projects: Record<string, { freePct: number; freeGB: number }>;
+		cloud?: {
+			enabled: boolean;
+			freeSlots: number;
+			haikuFreeSlots: number;
+			maxConcurrent?: number;
+			haikuMaxConcurrent?: number;
+		};
+	};
 	stop?(run: TrackerRunReceipt, signal: AbortSignal): Promise<boolean>;
 	refresh?(signal: AbortSignal, runs: readonly TrackerRunReceipt[]): Promise<void>;
 	legacySession?(run: TrackerRunReceipt): TrackerSessionEvidence | undefined;

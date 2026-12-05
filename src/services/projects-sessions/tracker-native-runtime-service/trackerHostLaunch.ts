@@ -1,8 +1,15 @@
 // @harness-uid u_bl6xl2h4a3
-import { statfsSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { freeHostSessionSlots, trackerHostAdmission } from './trackerHostAdmission';
+import {
+	adapterProjectCapacity,
+	chooseCloudHost,
+	cloudHostConfigured,
+	isCloudTarget,
+	trackerCloudCapacity
+} from './trackerCloudAdmission';
 import { TrackerHostResourceAdapter } from '../../../adapters/projects-sessions/TrackerHostResourceAdapter';
-import { trackerHostLaunchPort, trackerRouteBackend } from './trackerHostLaunchPort';
+import { trackerHostLaunchPort } from './trackerHostLaunchPort';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
 import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
@@ -44,19 +51,22 @@ export function trackerHostLaunch(
 	} = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
 	const { adapter } = effects;
-	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots);
+	const driver = trackerHostLaunchPort(
+		config,
+		effects.workerClient,
+		effects.transcriptRoots,
+		effects.now
+	);
 	const node = canonicalNode(store.node, {});
 	const repositories = new Map(
 		Object.entries(config.repositories).map(([project, route]) => [project.toLowerCase(), route])
 	);
-	const opsWorkdir = 'managed' in config ? config.managed.opsWorkdir : undefined;
 	const hostResources =
 		effects.hostResources ?? ('managed' in config ? new TrackerHostResourceAdapter() : undefined);
 	const routeFor = (item: TrackerHostRouteItem) =>
-		approvedRoute(item, repositories, node, opsWorkdir);
-	const tmux = trackerLaunchTmux(config, node, effects.tmuxExecutable);
+		approvedRoute(item, repositories, node, 'managed' in config ? config.managed.opsWorkdir : undefined);
 	const host = trackerHostRunner(store, driver, routeFor, {
-		tmux,
+		tmux: trackerLaunchTmux(config, node, effects.tmuxExecutable),
 		legacyRunDirectory: config.legacyRunDirectory,
 		verifyCommand: (run) =>
 			[...repositories.values()].find(({ repo }) => repo === run.source_repo)?.verify,
@@ -64,20 +74,40 @@ export function trackerHostLaunch(
 		automaticEnabled: effects.automaticEnabled
 	});
 	return {
-		runner: trackerCapacityRunner(host, store, config, { repositories, hostResources }),
+		runner: trackerCapacityRunner(host, store, config, { repositories, hostResources, now: effects.now }),
 		sessions: host.sessions,
-		policy: {
-			timezone: 'Europe/Lisbon',
-			recoverDroppedSessions: effects.recoverDroppedSessions,
-			automaticEnabled: effects.automaticEnabled,
-			chooseHost: chooseTrackerHost(routeFor, node),
-			localRepoAvailable: (item) => Boolean(routeFor(item)),
-			opsWorkdirAvailable: (item) => 'workdir' in (routeFor(item) ?? {}),
-			admit: trackerHostAdmission(store, { ...effects, config, routeFor, hostResources }),
-			providerHold: configuredTrackerProviderHold(store, config.codexPausedUntil, effects.now),
-			...trackerHostModelPolicy(store, config, effects)
-		},
+		policy: hostDispatchPolicy(store, config, effects, { routeFor, node, hostResources }),
 		...hostDueSchedule(config, adapter)
+	};
+}
+
+function hostDispatchPolicy(
+	store: TrackerPersistenceService,
+	config: TrackerHostLaunchConfig,
+	effects: {
+		recoverDroppedSessions?: boolean;
+		automaticEnabled?(): boolean;
+		adapter?: TrackerHostAdapterConfig;
+		now?: () => number;
+		ladderConfig?: TrackerLadderConfig;
+	},
+	{
+		routeFor,
+		node,
+		hostResources
+	}: { routeFor: TrackerHostRoute; node: string; hostResources?: TrackerHostResources }
+) {
+	return {
+		timezone: 'Europe/Lisbon',
+		recoverDroppedSessions: effects.recoverDroppedSessions,
+		automaticEnabled: effects.automaticEnabled,
+		chooseHost: chooseTrackerHost(routeFor, node, config),
+		cloudEnabled: cloudHostConfigured(config),
+		localRepoAvailable: (item: TrackerHostRouteItem) => Boolean(routeFor(item)),
+		opsWorkdirAvailable: (item: TrackerHostRouteItem) => 'workdir' in (routeFor(item) ?? {}),
+		admit: trackerHostAdmission(store, { ...effects, config, routeFor, hostResources }),
+		providerHold: configuredTrackerProviderHold(store, config.codexPausedUntil, effects.now),
+		...trackerHostModelPolicy(store, config, effects)
 	};
 }
 
@@ -100,10 +130,12 @@ function trackerCapacityRunner(
 	config: TrackerHostLaunchConfig,
 	{
 		repositories,
-		hostResources
+		hostResources,
+		now
 	}: {
 		repositories: ReadonlyMap<string, TrackerHostRepository>;
 		hostResources?: TrackerHostResources;
+		now?: () => number;
 	}
 ) {
 	return {
@@ -114,48 +146,21 @@ function trackerCapacityRunner(
 		},
 		capacity: () => ({
 			freeSlots: freeHostSessionSlots(store, config, hostResources),
-			projects: adapterProjectCapacity(config, repositories)
+			projects: adapterProjectCapacity(config, repositories),
+			cloud: trackerCloudCapacity(store, config, now?.())
 		})
 	};
 }
 
-function adapterProjectCapacity(
-	config: TrackerHostLaunchConfig,
-	repositories: ReadonlyMap<string, TrackerHostRepository>
-) {
-	const projects: Record<string, { freePct: number; freeGB: number }> = {};
-	if (!('managed' in config)) return projects;
-	for (const [project, route] of repositories) {
-		if (!canAdvertiseAdapterRoute(config.managed, route)) continue;
-		try {
-			const disks = [statfsSync(route.repo), statfsSync(config.managed.stateDirectory)];
-			projects[project] = {
-				freeGB: Math.floor(Math.min(...disks.map(({ bavail, bsize }) => (bavail * bsize) / 1e9))),
-				freePct: Math.floor(Math.min(...disks.map(({ bavail, blocks }) => (100 * bavail) / blocks)))
-			};
-		} catch {
-			// A host without its checkout or worktree filesystem cannot take the task.
-		}
-	}
-	return projects;
-}
-
-function canAdvertiseAdapterRoute(
-	config: Extract<TrackerHostLaunchConfig, { managed: unknown }>['managed'],
-	route: TrackerHostRepository
-) {
-	return trackerRouteBackend(route) === 'native'
-		? process.platform === (route.platform === 'macos' ? 'darwin' : 'linux') &&
-				Boolean(config.native)
-		: process.platform === 'linux' && Boolean(config.docker);
-}
-
 function chooseTrackerHost(
 	routeFor: TrackerHostRoute,
-	node: string
+	node: string,
+	config: TrackerHostLaunchConfig
 ): TrackerDispatchPolicy['chooseHost'] {
-	return (item, { requestedNode }) => {
+	return (item, { source, requestedNode }) => {
 		const route = routeFor(item);
+		if (requestedNode && isCloudTarget(requestedNode))
+			return chooseCloudHost(config, route, item, source);
 		if (!route || (requestedNode && canonicalNode(requestedNode, {}) !== node)) {
 			return {
 				node: null,

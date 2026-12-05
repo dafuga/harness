@@ -23,12 +23,18 @@ import type {
 export function trackerHostLaunchPort(
 	config: TrackerHostLaunchConfig,
 	client?: TrackerWorkerClient,
-	transcriptRoots?: readonly string[]
+	transcriptRoots?: readonly string[],
+	now?: () => number
 ): TrackerHostLaunchPort {
 	if ('managed' in config) {
 		if (!client)
 			throw new TypeError('Tracker managed launcher needs the verified local client address');
-		return trackerManagedHostLauncher(config.managed, { client, transcriptRoots });
+		return trackerManagedHostLauncher(config.managed, {
+			client,
+			transcriptRoots,
+			now,
+			cloud: config.cloud
+		});
 	}
 	const driver = new TrackerHostProcessAdapter(config.driver);
 	return {
@@ -93,6 +99,7 @@ export async function startTrackerHost(
 		cpuBudget?: number;
 		sessionName?: string;
 		resume?: TrackerHostStartRequest['resume'];
+		target?: string;
 	},
 	signal: AbortSignal
 ): Promise<TrackerDispatchEvent | undefined> {
@@ -103,7 +110,8 @@ export async function startTrackerHost(
 		brief,
 		cpuBudget,
 		sessionName,
-		resume
+		resume,
+		target
 	} = input;
 	const result = await driver.start(
 		{
@@ -118,6 +126,7 @@ export async function startTrackerHost(
 			queuedAt: run.queued_at,
 			...(cpuBudget && { cpuBudget }),
 			...(resume && { resume }),
+			...(target && { target }),
 			sessionName
 		},
 		signal

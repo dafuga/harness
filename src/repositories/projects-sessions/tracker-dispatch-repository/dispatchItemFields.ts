@@ -51,6 +51,7 @@ export function dispatchItem(
 		brief: row.brief,
 		...(clocks.model && { modelNamedAt: trackerClockMilliseconds(clocks.model) }),
 		sensitive: flag(row.sensitive),
+		...cloudEligibleField(row),
 		createdBy: row.created_by ?? undefined,
 		adapterDueOwner: row.adapter_due_owner,
 		recurring: Boolean(row.every),
@@ -78,6 +79,12 @@ export function trackerCompletionVersion(database: SqliteDatabase, id: string): 
 		)
 		.get(id) as { clocks: string } | undefined;
 	return row && (JSON.parse(row.clocks) as Record<string, string>).status;
+}
+
+function cloudEligibleField(row: TrackerDispatchRow) {
+	return row.cloud_eligible !== null && row.cloud_eligible !== undefined
+		? { cloud_eligible: flag(row.cloud_eligible) }
+		: undefined;
 }
 
 function flag(value: string | null): boolean {

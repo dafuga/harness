@@ -38,7 +38,10 @@ const columns = [
 	'resumed_at',
 	'task_type',
 	'activity_at',
-	'observed_at'
+	'observed_at',
+	'launch_target',
+	'cloud_session_id',
+	'cloud_url'
 ] as const;
 const projection = columns.join(', ');
 

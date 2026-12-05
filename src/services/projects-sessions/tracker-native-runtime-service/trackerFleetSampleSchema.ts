@@ -17,7 +17,16 @@ export const trackerRunnerSample = z.object({
 			projects: z.record(
 				z.string(),
 				z.object({ freeGB: z.number().nonnegative(), freePct: z.number().min(0).max(100) })
-			)
+			),
+			cloud: z
+				.object({
+					enabled: z.boolean(),
+					freeSlots: z.int().min(0).max(500),
+					haikuFreeSlots: z.int().min(0).max(500),
+					maxConcurrent: z.int().min(0).max(500).optional(),
+					haikuMaxConcurrent: z.int().min(0).max(500).optional()
+				})
+				.optional()
 		})
 		.nullish(),
 	waiting: z.record(z.string(), z.string()).optional(),

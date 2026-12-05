@@ -58,7 +58,10 @@ export function ensureTrackerRunSchema(database: SqliteDatabase): void {
 		for (const [name, type] of [
 			['task_type', 'TEXT'],
 			['activity_at', 'INTEGER'],
-			['observed_at', 'INTEGER']
+			['observed_at', 'INTEGER'],
+			['launch_target', 'TEXT'],
+			['cloud_session_id', 'TEXT'],
+			['cloud_url', 'TEXT']
 		]) {
 			if (!present.has(name)) database.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
 		}

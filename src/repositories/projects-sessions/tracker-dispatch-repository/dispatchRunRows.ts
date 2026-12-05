@@ -44,7 +44,15 @@ const columns = [
 	'cost_usd',
 	'credits_balance'
 ] as const;
-const extra = ['tmux', 'source_repo', 'session_name', 'task_type'] as const; // Not signed.
+const extra = [
+	'tmux',
+	'source_repo',
+	'session_name',
+	'task_type',
+	'launch_target',
+	'cloud_session_id',
+	'cloud_url'
+] as const; // Not signed.
 const reservationPrefix = 'harness_dispatch_run:';
 export const legacyUnstarted = `r.state = 'queued' AND r.started_at IS NULL AND r.ended_at IS NULL
 	AND r.tmux IS NULL AND r.session_name IS NULL AND r.session_id IS NULL

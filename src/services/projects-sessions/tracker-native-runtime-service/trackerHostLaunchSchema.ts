@@ -9,6 +9,14 @@ export const claudeStartupFailure = z.enum([
 	'claude-not-ready'
 ]);
 
+export const hostSessionUsage = z.strictObject({
+	input_tokens: z.int().nonnegative().optional(),
+	output_tokens: z.int().nonnegative().optional(),
+	cache_read_tokens: z.int().nonnegative().optional(),
+	cache_write_tokens: z.int().nonnegative().optional(),
+	cost_usd: z.number().nonnegative().optional()
+});
+
 export const hostSession = z.strictObject({
 	itemId: z.string().min(1).max(80),
 	key: z.string().min(1).max(512),
@@ -24,7 +32,14 @@ export const hostSession = z.strictObject({
 	legacyRunId: z.int().positive().optional(),
 	startupFailure: claudeStartupFailure.optional(),
 	/** The error line a launch left behind when it died within a minute. */
-	diagnostic: z.string().max(600).optional()
+	diagnostic: z.string().max(600).optional(),
+	cloudSessionId: z.string().min(1).max(200).optional(),
+	cloudUrl: z.string().min(1).max(300).optional(),
+	cloudOutcome: z.enum(['done', 'blocked', 'failed']).optional(),
+	cloudSummary: z.string().max(4000).optional(),
+	cloudReason: z.string().max(600).optional(),
+	cloudAlert: z.string().max(1000).optional(),
+	usage: hostSessionUsage.optional()
 });
 
 export const hostInventory = z

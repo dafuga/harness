@@ -5,6 +5,7 @@ import { TrackerJobProcessAdapter } from '../../../adapters/projects-sessions/Tr
 import { TrackerMachineSamplerAdapter } from '../../../adapters/projects-sessions/TrackerMachineSamplerAdapter';
 import {
 	canonicalNode,
+	trackerCloudNode,
 	trackerFleetNodes
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import {
@@ -192,9 +193,10 @@ function existingNativeLaunch(
 	const optionsMatch = (['project', 'repo', 'model'] as const).every(
 		(key) => (fields[key] ?? current[key]) === current[key]
 	);
-	const sensitiveMatches =
-		Boolean(fields.sensitive ?? current.sensitive) === Boolean(current.sensitive);
-	if (target !== previousTarget || !optionsMatch || !sensitiveMatches) {
+	const flagMatches =
+		Boolean(fields.sensitive ?? current.sensitive) === Boolean(current.sensitive) &&
+		Boolean(fields.cloud_eligible ?? current.cloud_eligible) === Boolean(current.cloud_eligible);
+	if (target !== previousTarget || !optionsMatch || !flagMatches) {
 		throw trackerItemError(
 			'launch already queued; cancel it before changing its target or options',
 			409
@@ -213,6 +215,7 @@ function launchTarget(input: string, node: string) {
 	const wanted = input.trim().toLowerCase();
 	if (wanted === 'auto' || !wanted) return node;
 	const target = canonicalNode(wanted, {});
-	if (target === node || trackerFleetNodes.includes(target)) return target;
-	throw trackerItemError('computer must be mac, mb2, box, auto, or this Tracker node');
+	if (target === node || target === trackerCloudNode || trackerFleetNodes.includes(target))
+		return target;
+	throw trackerItemError('computer must be mac, mb2, box, cloud, auto, or this Tracker node');
 }

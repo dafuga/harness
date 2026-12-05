@@ -37,7 +37,8 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 					'tz',
 					'reminder',
 					'remind-at',
-					'at'
+					'at',
+					'cloud-eligible'
 				].includes(key)
 		)
 	);
@@ -51,11 +52,19 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 		workstream_evidence: input['workstream-evidence'],
 		remind_at: input['remind-at'] ?? input.at,
 		every_tz: tz,
+		cloud_eligible: input['cloud-eligible'],
 		repo: typeof repo === 'string' && repo ? resolve(repo) : repo
 	};
 }
 
-const launchOptions = { project: text, repo: text, computer: text, model: text, sensitive: flag };
+const launchOptions = {
+	project: text,
+	repo: text,
+	computer: text,
+	model: text,
+	sensitive: flag,
+	'cloud-eligible': flag
+};
 const itemOptions = {
 	...launchOptions,
 	kind: text,

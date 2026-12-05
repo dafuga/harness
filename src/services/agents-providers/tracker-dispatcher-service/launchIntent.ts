@@ -98,7 +98,9 @@ function repeatedRequest(
 	const sameOptions =
 		(['project', 'repo', 'model'] as const).every(
 			(key) => (updated[key] ?? null) === (item[key] ?? null)
-		) && Boolean(updated.sensitive) === Boolean(item.sensitive);
+		) &&
+		Boolean(updated.sensitive) === Boolean(item.sensitive) &&
+		Boolean(updated.cloud_eligible) === Boolean(item.cloud_eligible);
 	if (sameTarget && sameOptions) return { result: { status: 'existing', intent } };
 	return skip(
 		'conflict',
