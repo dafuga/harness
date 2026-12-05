@@ -75,7 +75,7 @@
 			{
 				"name": "QaLedgerRepository.hasThreadOrReservation",
 				"type": "Promise<boolean>",
-				"description": "Returns true when the event already has a reservation or the issue already has a posted QA thread."
+				"description": "Returns true when the event or the issue already has a ledger entry: a reservation or a posted QA thread."
 			},
 			{
 				"name": "QaLedgerRepository.reserve",
@@ -116,7 +116,7 @@
 					{
 						"name": "QaLedgerRepository.hasThreadOrReservation",
 						"type": "Promise<boolean>",
-						"description": "Returns true when the event already has a reservation or the issue already has a posted QA thread."
+						"description": "Returns true when the event or the issue already has a ledger entry: a reservation or a posted QA thread."
 					}
 				],
 				"errors": [],

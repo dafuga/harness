@@ -6,6 +6,7 @@ import type {
 	PlatformReceipt
 } from '../../../core/agents-providers/platformAdapter.types';
 import type { SlackAdapterConfig } from '../SlackAdapter.types';
+import type { SlackAssistantMethod } from './SlackWebApi.types';
 import { SlackRequestError } from './SlackRequestError';
 import { authReply, socketAddress } from './slackWire';
 import { slackRequest } from './slackRequest';
@@ -25,6 +26,13 @@ export class SlackWebApi {
 		return this.use('bot', async (token) => {
 			await this.verify(token);
 			return postSlackMessage(fetch, token, message);
+		});
+	}
+
+	assistantCommand(method: SlackAssistantMethod, body: object): Promise<unknown> {
+		return this.use('bot', async (token) => {
+			await this.verify(token);
+			return slackRequest(fetch, method, token, { body });
 		});
 	}
 
