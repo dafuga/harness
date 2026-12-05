@@ -39,7 +39,7 @@ export async function reconcileManagedRuns(
 			continue;
 		}
 		const attempt = { id: run.item_id, token: run.auto_token, waits, signal };
-		await failures.isolate(attempt, () => reconcileRun(context, run, signal));
+		await failures.isolate(attempt, (lifetime) => reconcileRun(context, run, lifetime));
 	}
 	return queued;
 }
@@ -97,19 +97,40 @@ async function expiredStartEvent(
 
 export async function reconcileLegacyRuns(
 	repository: TrackerDispatchRepository,
-	runner: TrackerDispatchRunner,
+	target:
+		| TrackerDispatchRunner
+		| (Pick<TrackerDispatchReconciliation, 'waits' | 'failures'> &
+				Pick<TrackerDispatchSchedulerOptions, 'runner'>),
 	signal: AbortSignal
 ): Promise<void> {
+	const runner = 'runner' in target ? target.runner : target;
 	if (!runner.legacySession && !runner.confirmLegacyNeverStarted) return;
 	for (const run of repository.legacyRuns()) {
 		signal.throwIfAborted();
-		if (run.state === 'queued') {
-			const absent = await runner.confirmLegacyNeverStarted?.(run, signal).catch(() => false);
-			signal.throwIfAborted();
-			if (absent) repository.retireLegacy(run);
-			continue;
+		if ('failures' in target) {
+			const attempt = { id: run.item_id, token: run.auto_token, waits: target.waits, signal };
+			await target.failures.isolate(attempt, (lifetime) =>
+				reconcileLegacyRun({ repository, runner }, run, lifetime)
+			);
+		} else {
+			await reconcileLegacyRun({ repository, runner }, run, signal, true);
 		}
-		const session = runner.legacySession?.(run);
-		if (session) repository.adoptLegacy(run, session);
 	}
+}
+
+async function reconcileLegacyRun(
+	{ repository, runner }: { repository: TrackerDispatchRepository; runner: TrackerDispatchRunner },
+	run: TrackerRunReceipt,
+	signal: AbortSignal,
+	swallowConfirmError = false
+) {
+	if (run.state === 'queued') {
+		const confirm = runner.confirmLegacyNeverStarted?.(run, signal);
+		const absent = swallowConfirmError ? await confirm?.catch(() => false) : await confirm;
+		signal.throwIfAborted();
+		if (absent) repository.retireLegacy(run);
+		return;
+	}
+	const session = runner.legacySession?.(run);
+	if (session) repository.adoptLegacy(run, session);
 }
