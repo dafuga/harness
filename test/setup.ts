@@ -11,6 +11,9 @@ process.env.PROJECT_REPORTS_HOME = join(home, 'reports');
 process.env.PROJECT_REPORTS_ASSET_STORAGE = 'local';
 // This computer's Tracker preference must not steer the models a test expects.
 process.env.HARNESS_TRACKER_CONFIG = join(home, 'no-tracker.json');
+// A fixture build's failed part is no real build's failure: its evidence stays in this run, or a
+// doctor reads it from ~/.local/state as one (n42n9b: the token-stop test's ScheduleChip).
+process.env.HARNESS_BUILD_EVIDENCE_DIR = join(home, 'build-failures');
 afterAll(() => {
 	traceResources();
 	rmSync(home, { recursive: true, force: true });
