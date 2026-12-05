@@ -6,10 +6,16 @@ import { approvedBuildDesign } from './approvedBuildDesign';
 import { readPageDesign, savePageDesign } from './pageDesignManifest';
 import { markPlanRun } from './componentRegistryLive';
 import { publishedBuildPlan } from './publishedBuildPlan';
+import { postPlanReview } from './planReviewPost';
+import { planMarksDigest, planPublication, readPlanReview } from './planReviewRecord';
 import { planReplies } from './planReplay';
+import type { PlanMarks } from './componentRegistry.types';
+import type { PostedPlan } from './planReviewPost.types';
 import type { BuildKind, BuildOptions } from './buildStages.types';
 
 function checkPlanInput(options: BuildOptions) {
+	if (options.sharedOnly && options.mock)
+		throw new ExpectedCliError('--shared-only does not use --mock.');
 	if (options.replies && !options.mock) throw new ExpectedCliError('--replies requires --mock.');
 	if ([options.goal, options.from, options.designTier, options.video].some(Boolean))
 		throw new ExpectedCliError('Planning accepts only the target name as input.');
@@ -25,21 +31,52 @@ export async function planTarget(kind: BuildKind, name: string, options: BuildOp
 	const root = process.cwd();
 	const replies = options.mock ? await planReplies(root, name, options.replies) : undefined;
 	const plan = await generateDesignPlan(name, root, { budget, kind, verbose: detailed, replies });
-	const shared = await sharedMarks(root, { ...plan, folder: plan.imageFolder }, options.target);
-	return planOutput(plan, shared, { detailed, mocked: replies !== undefined });
+	const run = { ...plan, folder: plan.imageFolder };
+	const shared = await sharedMarks(root, run, options.target);
+	// A MOCK plan is never put to Daniel: only a real plan is posted for review.
+	const review = replies ? undefined : await planReview(root, run, shared?.marks, options.target);
+	return planOutput(plan, shared, { detailed, mocked: replies !== undefined, review });
 }
 
-/** The plan as printed, with its shared marks when the list was reached; a MOCK plan says so first. */
+/** The plan as printed, with its shared marks and review; a MOCK plan says so first. */
 function planOutput(
 	plan: Awaited<ReturnType<typeof generateDesignPlan>>,
 	shared: Awaited<ReturnType<typeof sharedMarks>>,
-	{ detailed, mocked }: { detailed: boolean; mocked: boolean }
+	{ detailed, mocked, review }: { detailed: boolean; mocked: boolean; review?: string }
 ) {
 	const mock = mocked ? { mock: 'MOCK: replayed recorded replies; no model called, USD 0.' } : {};
 	const marks = shared ? { sharedComponents: shared.marks ?? shared.text } : {};
-	if (detailed) return { ...plan, ...mock, ...marks };
-	const text = formatDesignOnlyPlan(plan) + (shared ? '\n\n' + shared.text : '');
+	if (detailed) return { ...plan, ...mock, ...marks, ...(review && { review }) };
+	const text = [formatDesignOnlyPlan(plan), shared?.text, review].filter(Boolean).join('\n\n');
 	return mocked ? mock.mock + '\n\n' + text : text;
+}
+
+/** The plan is paid for and saved: a review that cannot be posted leaves it unposted, with why. */
+const planReview = (
+	root: string,
+	plan: PostedPlan,
+	marks: PlanMarks | undefined,
+	target?: string
+) =>
+	postPlanReview(root, plan, { marks, target }).then(
+		(posted) => posted.text,
+		(error: unknown) =>
+			`Plan review not posted: ${(error instanceof Error ? error.message : String(error)).split('\n')[0]}`
+	);
+
+/** A plan whose review is missing, or older than its publication or marks, is posted again. */
+async function reviewAgain(
+	root: string,
+	plan: PostedPlan,
+	marks: PlanMarks,
+	target?: string
+) {
+	const review = await readPlanReview(root, plan.folder);
+	const commit = await planPublication(root, plan.folder);
+	const digest = await planMarksDigest(root, plan.folder);
+	if (review && review.commit === commit && review.marks === digest)
+		return `Plan review already posted on ${review.item}: ${review.question}`;
+	return planReview(root, plan, marks, target);
 }
 
 /** The plan is paid for and saved: a list that cannot be reached leaves it unmarked, with why. */
@@ -57,7 +94,8 @@ async function markPublishedPlan(name: string, options: BuildOptions) {
 		throw new ExpectedCliError(`${name} has no published plan. Run harness plan page first.`);
 	const shared = await markPlanRun(root, plan, options.target);
 	if (!shared) throw new ExpectedCliError('harness.build.json names no registry branch.');
-	return options.json ? shared.marks : shared.text;
+	const review = await reviewAgain(root, plan, shared.marks, options.target);
+	return options.json ? shared.marks : shared.text + '\n\n' + review;
 }
 async function reviewedDesign(kind: BuildKind, name: string) {
 	const root = process.cwd(),
