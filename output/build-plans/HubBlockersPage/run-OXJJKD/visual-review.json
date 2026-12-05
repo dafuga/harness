@@ -1,0 +1,181 @@
+[
+  {
+    "name": "HubBlockersPage",
+    "image": "artboard-0.png",
+    "elementIds": [],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full page: sidebar icon, header, filter row, all six blocker groups, and the bottom edge of the last cards, with no part cut off.",
+    "model": "claude-haiku-5-5",
+    "sha256": "6a3bdf9c0ac1469e3de24bffa15c35f4714df84af38acf02d533f10336c07e99",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Page header",
+    "image": "main-0.png",
+    "elementIds": [
+      "e6"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the Blockers label, the 8 blockers heading, and the summary line, with nothing beside them.",
+    "model": "claude-haiku-5-5",
+    "sha256": "538600fc0ba4f13ec1d2f2669a8b392234a7eddd8bfe4f7937356f3384d46903",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Blocker type filter",
+    "image": "main-1.png",
+    "elementIds": [
+      "e10"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the filter icon and all seven buttons (All through Technical) with nothing beyond them.",
+    "model": "claude-haiku-5-5",
+    "sha256": "9532c74b9fe1a0423ac4ae3965894484fea4982041291728bd73d303bc19637a",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Blocker type groups",
+    "image": "main-2.png",
+    "elementIds": [
+      "e20"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows all six type groups (Your decision, Payment / cost, Credential / access, Waiting on another item, External person, Technical) with their rows and no header or filter included.",
+    "model": "claude-haiku-5-5",
+    "sha256": "7ddcd5f9b8fd827075e29800808d38d5d3279aedfb5cc726b47c9818af45ae74",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Card frame",
+    "image": "shared-0.png",
+    "elementIds": [
+      "e21"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the complete Your decision · 2 card, with its heading, both rows, and the bottom border.",
+    "model": "claude-haiku-5-5",
+    "sha256": "20d17ebcb35cda555c9d79aeda1eed5e6c0f9e6b21f95737c433c2e0720c922f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Blocker group card",
+    "image": "shared-1.png",
+    "elementIds": [
+      "e21"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the full card frame with its heading 'Your decision · 2' and both blocker rows with their meta lines, with no missing or extra parts.",
+    "model": "claude-haiku-5-5",
+    "sha256": "20d17ebcb35cda555c9d79aeda1eed5e6c0f9e6b21f95737c433c2e0720c922f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Section heading",
+    "image": "shared-2.png",
+    "elementIds": [
+      "e22"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows only the 'Your decision · 2' heading inside the card background, with no blocker rows or other neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "407930007a51cd7af8b156019dc0cec13cb146a33dee8af1cb08d5ddcf275d9f",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Blocker list",
+    "image": "shared-3.png",
+    "elementIds": [
+      "e23",
+      "e27"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows both blocker rows beneath the group heading, each with its title and meta line, and does not include the heading.",
+    "model": "claude-haiku-5-5",
+    "sha256": "346bbac861644affeb29f05a29553fc0cc9933375b92501c72258dc709a6f201",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Blocker row",
+    "image": "shared-4.png",
+    "elementIds": [
+      "e23"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one complete blocker entry, with the title 'Approve the notification service spec' and meta line 'Notes Coder · Needs you · 46m'.",
+    "model": "claude-haiku-5-5",
+    "sha256": "c3747def7a664c533266206e3443c242c9f535d7c6f1835145f34763cc6ce1a1",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Duplicate count tag",
+    "image": "shared-5.png",
+    "elementIds": [
+      "e42"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The enlarged crop shows the complete '2 duplicates merged' pill with its border and text, and no surrounding title or other content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "25b1a0df15b0bb0dc40bc07b4cb58f4020cdbfee9fdee3e9474c7a81ee62529c",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Recheck status badge",
+    "image": "shared-6.png",
+    "elementIds": [
+      "e53"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows the whole pill-shaped badge with its 'Rechecking' label, with only a small margin of free space around it and no neighbouring content.",
+    "model": "claude-haiku-5-5",
+    "sha256": "d0c6100e76689ca227df822a190001138615efa35206228257da222149b3e567",
+    "priorFailures": [],
+    "retries": []
+  },
+  {
+    "name": "Filter option button",
+    "image": "shared-7.png",
+    "elementIds": [
+      "e13"
+    ],
+    "separate": false,
+    "verdict": "OK",
+    "problem": "none",
+    "reason": "The crop shows one intact labeled button reading 'All', which is a representative instance of the filter option buttons, with no other parts beside it.",
+    "model": "claude-haiku-5-5",
+    "sha256": "3f0764c25500f10eb07ac45aaf81e336db41efc6114f5237f930ed798d6258be",
+    "priorFailures": [],
+    "retries": []
+  }
+]
