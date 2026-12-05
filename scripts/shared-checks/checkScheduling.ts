@@ -58,3 +58,13 @@ export function checkTypeConfig(root: string, cwd: string, files: string[]): str
 	);
 	return config;
 }
+
+/**
+ * The command that type-checks the files a scoped type config names. A Svelte workspace uses
+ * svelte-check, which reads `.svelte` module exports that plain tsc reports as TS2614.
+ */
+export function typeCheckArguments(cwd: string, config: string): string[] {
+	return existsSync(join(cwd, 'svelte.config.js'))
+		? ['bun', 'x', '--no-install', 'svelte-check', '--tsconfig', config, '--output', 'human']
+		: ['bun', 'x', '--no-install', 'tsc', '--noEmit', '-p', config];
+}
