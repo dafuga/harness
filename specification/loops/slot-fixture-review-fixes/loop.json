@@ -1,0 +1,69 @@
+{
+	"name": "slot-fixture-review-fixes",
+	"goal": "Fix slot mark leakage, undefined example slot prop clobbering, inline-flex frame sizing, and slot neighbor gap calculation",
+	"createdAt": "2026-12-05T19:21:26.050Z",
+	"updatedAt": "2026-12-05T19:33:43.186Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T19:21:40.513Z",
+			"evidence": "Review of PR #987 found 3 breaking bugs + 1 frame sizing edge + 1 audit violation: (1) buildPartLooks.ts passes within instead of own to partMarks, leaking slot-part glyph marks onto containers cropped at slot pieces; (2) partSlotFill.ts slotFillHtml lets props with explicit undefined values overwrite fills; (3) buildSlotBrief.ts neighbours picks last by y instead of max bottom when rows sit side-by-side above a slot; (4) slotPlaceholder sets width:100% for frames, collapsing inline-flex/fit-content frames; (5) build-part-rows.test.ts grew to 247 lines (>220 audit limit)."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T19:21:41.596Z",
+			"evidence": "Existing tests missed: (1) build-part-looks.test.ts has no container-slot-pieces case with a glyph mark inside a slot part; (2) no unit test checks slotFillHtml when props includes explicit undefined slot keys; (3) build-part-rows.test.ts slotBrief test had only strictly ordered vertical rows; (4) ProofRow only tested block-level display:flex with vertical padding, not inline-flex with horizontal padding."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-05T19:27:52.642Z",
+			"evidence": "loop record red at 589a8948367: build-part-slots + part-tester-picture.e2e failed (slot mark leak, neighbor gap 20px vs 12px, undefined slot prop, inline frame 12x22 px)"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-05T19:27:58.075Z",
+			"evidence": "6b1bcade1e3: buildPartLooks passes own to partMarks; buildSlotBrief picks max bottom above slot; partSlotFill filters undefined props and fits frame width/height"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T19:28:02.289Z",
+			"evidence": "loop record green passed at 6b1bcade1e3 on the unchanged tests"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-05T19:33:29.322Z",
+			"evidence": "siblings-fe1f8302-1529-42c0-8ebf-361c94a7c012.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-05T19:33:43.186Z",
+			"evidence": "tsc --noEmit clean; eslint & prettier clean on all touched files; 10/10 build-command test suites (86 tests) pass; command.development-tooling-build unit contract clean"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
