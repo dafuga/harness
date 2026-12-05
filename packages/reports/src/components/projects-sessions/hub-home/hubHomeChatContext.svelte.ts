@@ -1,7 +1,10 @@
 // @harness-uid u_7j4igv6rwg
 import { SvelteMap } from 'svelte/reactivity';
 import { readOutgoingDraft, readOutgoingQueue } from './hubHomeOutgoingDraft';
-import type { HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type {
+	HomeChatStatus,
+	HomeOpenAsk
+} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { getContext, setContext, tick } from 'svelte';
 import type {
 	HomeCosChatTarget,
@@ -147,3 +150,11 @@ function replaceDraft(drafts: readonly HomeOutgoingDraft[], changed: HomeOutgoin
 			: draft
 	);
 }
+
+export const askChatFeedback: Record<HomeChatStatus | 'sending', string> = {
+	sending: 'Sending answer…',
+	queued: 'Answer queued',
+	sent: 'Answer sent',
+	refused: 'Answer not sent. Check the latest question and try again.',
+	unconfirmed: 'Tracker did not confirm the answer. Check Tracker before retrying.'
+};

@@ -34,7 +34,6 @@ const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options'
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
 // Up to 65 plans with four 24 KiB stage artifacts, plus the existing Home snapshot.
 const maxHomeBytes = 8 * 1024 * 1024;
-const unreadable = { granted: false, snapshot: null };
 async function verifiedOwner(request: Request, deps: HomeDeps) {
 	if (!deps.ownerId || !deps.sessions) return null;
 	const session = await deps.sessions.resolve(request);
@@ -45,7 +44,8 @@ export async function serveHubHome(request: Request, deps: HomeDeps): Promise<Re
 	const read = url.pathname === root && request.method === 'GET';
 	try {
 		const owner = await verifiedOwner(request, deps);
-		if (!owner) return read ? json(unreadable) : json({ error: 'not-found' }, 404);
+		if (!owner)
+			return read ? json({ granted: false, snapshot: null }) : json({ error: 'not-found' }, 404);
 		return await dispatchHome(request, url, deps, owner);
 	} catch (cause) {
 		if (cause instanceof ZodError || cause instanceof SyntaxError)
@@ -55,7 +55,6 @@ export async function serveHubHome(request: Request, deps: HomeDeps): Promise<Re
 		return response;
 	}
 }
-
 async function dispatchHome(
 	request: Request,
 	url: URL,

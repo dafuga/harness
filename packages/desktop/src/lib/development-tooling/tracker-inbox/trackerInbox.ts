@@ -2,7 +2,6 @@
 import type { TrackerStage } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
 import { isBlockedOnDaniel } from '../../../../../../src/utils/projects-sessions/isBlockedOnDaniel';
 import type { TrackerBlockedState } from '../../../../../../src/utils/projects-sessions/isBlockedOnDaniel.types';
-
 import type {
 	ConfirmedWrite,
 	InboxBucket,
@@ -179,8 +178,7 @@ export function confirmedWrite(
 
 /** The options as the buttons show them: recommended first, each with its original 1-based number. */
 export function orderedOptions(flag: InboxFlag | null): { number: number; option: InboxOption }[] {
-	const options = flag?.state === 'open' ? (flag.options ?? []) : [];
-	return options
+	return (flag?.state === 'open' ? (flag.options ?? []) : [])
 		.map((option, index) => ({ number: index + 1, option }))
 		.sort(
 			(a, b) =>

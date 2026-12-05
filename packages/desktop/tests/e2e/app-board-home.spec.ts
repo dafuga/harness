@@ -8,8 +8,8 @@ import {
 	checkPhoneAgentsTabChat,
 	checkPhoneTaskDetail,
 	emulatePhoneSafeArea,
-	expectScheduledChat,
 	expectClearOfPhoneStatusBar,
+	installMacHomeOverride,
 	noSidewaysScroll,
 	openBoardProjects,
 	sent,
@@ -17,6 +17,7 @@ import {
 	tasks,
 	type AppSurface
 } from './app-board-fixture';
+import { expectScheduledChat } from './app-board-scheduled';
 
 test.setTimeout(60000);
 test.use({ timezoneId: 'Europe/Lisbon' });
@@ -203,17 +204,7 @@ for (const surface of ['mac', 'phone'] as const)
 test('the Mac Home mounts a bounded window of a 1,202-card column', async ({ page }) => {
 	await projectFixture(page);
 	await page.clock.setFixedTime(sampleClock);
-	await page.addInitScript((home) => {
-		const { harness } = window as unknown as { harness: object };
-		Object.assign(harness, {
-			homeSnapshot: async () => home,
-			hostedStatus: async () => ({
-				configured: true,
-				state: 'signed-in',
-				actor: { id: 'google:mock', name: 'Owner', email: 'owner@example.invalid' }
-			})
-		});
-	}, sampleHome(1195));
+	await installMacHomeOverride(page, sampleHome(1195));
 	await page.goto('/');
 	await tasks(page, 'mac').click();
 	await measureLargeHomeBoard(page, 'mac-renderer');

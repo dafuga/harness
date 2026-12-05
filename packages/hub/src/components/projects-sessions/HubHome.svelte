@@ -5,19 +5,11 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
-	import { workOverview } from '$reports/components/projects-sessions/hub-home/hubHomeStatusText';
-	import { homeBoard } from '$reports/components/projects-sessions/hub-home/hubHomeMerge';
-	import { SvelteMap } from 'svelte/reactivity';
-	import type { ProjectSummary } from 'collaboration';
-	import type { ProjectSnapshot } from '../../../../desktop/src/models/development-tooling/Desktop.types';
-	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import { onMount, tick } from 'svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
-	import { homeSnapshot } from './hubHomeClient';
+	import { buildHubHomeView } from './hubHomeClient';
 	import { hubHomeSource } from './hubHomeSource.svelte';
 	import { provideHubSpecDocuments } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
 	import { homeCosChat } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
-	import * as presentation from '$reports/components/projects-sessions/hub-home/hubHomePresentation';
 	import type * as Home from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';
@@ -28,10 +20,14 @@
 	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
-	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
 
+	import { SvelteMap } from 'svelte/reactivity';
+	import type { ProjectSummary } from 'collaboration';
+	import type { ProjectSnapshot } from '../../../../desktop/src/models/development-tooling/Desktop.types';
+	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import { onMount, tick } from 'svelte';
 	let { children }: { children?: Snippet } = $props();
 	const { api, session, projects } = browserContext();
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
@@ -54,46 +50,19 @@
 	const now = $derived(source.now);
 	const controlled = $derived(source.controlled);
 	const snapshot = $derived(source.snapshot);
-	const settled = $derived(Boolean(snapshot) || (home !== null && live !== null));
-	const routinesConnected = $derived(
-		Array.isArray(snapshot?.providers.routines) &&
-			!presentation.staleReading(snapshot.providers.routinesReadAt, now)
-	);
-	const board = $derived(snapshot ? homeBoard(snapshot, routinesConnected, now) : null);
-	const pastDue = $derived(board?.pastDue ?? []);
-	const unavailable = { status: 'unavailable' } as const;
-	const overview = $derived(
-		workOverview(snapshot?.overview ?? (settled ? unavailable : null), pastDue)
-	);
-	const linkedComputers = $derived(live?.linked ?? 0);
 	const projectsFailed = $derived(projectError && !list?.length);
-	const view: Home.HomeView = $derived({
-		overview,
-		agents: snapshot?.agents ?? (settled ? [] : null),
-		openAsks: snapshot?.openAsks ?? [],
-		reminders: snapshot?.reminders ?? null,
-		controlled,
-		plans: snapshot?.plans ?? (settled ? [] : null),
-		schedule: board?.upcoming ?? (settled ? [] : null),
-		pastDue,
-		quota: snapshot?.providers.quota ?? (settled ? [] : null),
-		projects: list,
-		projectsFailed,
-		projectDirectory: snapshot?.projectDirectory ?? homeSnapshot(home)?.projectDirectory,
-		trackerProjects: projectsFailed && overview?.status === 'ready' ? overview : null,
-		projectSnapshots,
-		work: presentation.soonestWork(overview),
-		owner: home?.granted ?? false,
-		needsMac: settled && !snapshot && !linkedComputers,
-		linkedComputers,
-		connectMacHref: homeDownloadConfig.mac.path,
-		computers: live,
-		trackerConnected: overview?.status === 'ready',
-		quotaConnected: Array.isArray(snapshot?.providers.quota),
-		providerPreference: snapshot?.providerPreference,
-		quotaUsage: snapshot?.quotaUsage,
-		now
-	});
+	const view: Home.HomeView = $derived(
+		buildHubHomeView({
+			home,
+			live,
+			snapshot,
+			controlled,
+			list,
+			projectsFailed,
+			projectSnapshots,
+			now
+		})
+	);
 	provideHubSpecDocuments(source.readDocument);
 	function listProjects() {
 		const actor = session.actor?.id;

@@ -173,11 +173,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "hub.config.public-site-home-download",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "hub.function.browser-context",
 			"via": "import",
 			"origin": "derived"
@@ -194,16 +189,6 @@
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-client",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.function.projects-sessions-hub-home-merge",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.function.projects-sessions-hub-home-presentation",
 			"via": "import",
 			"origin": "derived"
 		},

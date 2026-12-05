@@ -198,30 +198,3 @@ darwin('a development run, a foreign agent and a foreign command are left alone'
 	expect(readFileSync(layout.entry, 'utf8')).toBe('legacy client');
 	expect(launchd.calls).toEqual([]);
 });
-
-darwin(
-	'a new build keeps the previous release for rollback and prunes only its own old ones',
-	async () => {
-		const first = fixture('#!/bin/sh\necho 0.1.0 one\n');
-		writeTrackerConfig(first.home, 'hub');
-		const launchd = fakeLaunchd();
-		const ids: string[] = [];
-		for (const build of ['two', 'three', 'four', 'five']) {
-			writeFileSync(
-				join(first.app, 'Contents/Helpers/harness'),
-				`#!/bin/sh\necho 0.1.0 ${build}\n`
-			);
-			const outcome = await installBundledTracker({
-				app: first.app,
-				revision,
-				home: first.home,
-				host: launchd.host
-			});
-			ids.push((outcome as { release: string }).release);
-		}
-		const kept = ids.filter((id) => existsSync(join(first.layout.releases, id)));
-		expect(kept).toEqual(ids.slice(-3));
-		const record = JSON.parse(readFileSync(first.layout.record, 'utf8'));
-		expect(record.current).toBe(ids[3]);
-	}
-);

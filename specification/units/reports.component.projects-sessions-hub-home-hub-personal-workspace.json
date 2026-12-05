@@ -87,6 +87,20 @@
 				"description": "Initial Hub page displayed before user navigation. Defaults to 'home'."
 			},
 			{
+				"name": "HubPersonalWorkspace.header",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional top header snippet rendered above the workspace chrome. Defaults to undefined."
+			},
+			{
+				"name": "HubPersonalWorkspace.status",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional status banner snippet rendered beside workspace controls. Defaults to undefined."
+			},
+			{
 				"name": "HubPersonalWorkspace.accountPanel",
 				"type": "Snippet",
 				"required": false,

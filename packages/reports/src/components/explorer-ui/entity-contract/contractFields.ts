@@ -10,31 +10,25 @@ import {
 import type { ExplorerCategory } from '../../../models/explorer-ui/Explorer.types';
 import { type ContractRow } from '../../../utils/explorer-ui/entityContract';
 import { humanize } from '../../../helpers/strings/humanize';
-
 const targets: Record<string, string> = {
 	module: 'Module',
 	wasm: 'Wasm',
 	process: 'Native process',
 	http: 'HTTP'
 };
-
 /** The rows shown as groups of fields; every other row says something of the whole contract. */
 const grouped = new Set(['Inputs', 'Props', 'Output', 'Fails with', 'Provides']);
-
 /** A type as it is declared, without the module path an inferred type is imported from. */
 export function typeLabel(type: string): string {
 	const bare = type.replace(/import\(\s*(['"`])[^'"`]*\1\s*\)\.?/g, '').replace(/\s+/g, ' ');
 	return bare.trim() || 'module';
 }
-
 /** One example with the exact text it is shown as; markup stays as it was written. */
 function shown(value: unknown, markup: boolean): ContractExample {
-	if (markup && typeof value === 'string' && value !== '') {
+	if (markup && typeof value === 'string' && value !== '')
 		return { form: 'markup', value, text: value };
-	}
-	if (value === null || typeof value !== 'object' || Object.keys(value).length === 0) {
+	if (value === null || typeof value !== 'object' || Object.keys(value).length === 0)
 		return { form: 'literal', value, text: JSON.stringify(value) ?? String(value) };
-	}
 	return { form: 'structure', value, text: JSON.stringify(value, null, 2) };
 }
 
@@ -44,9 +38,8 @@ function examplesOf(
 	type: string
 ): Pick<ContractField, 'source' | 'examples'> {
 	const markup = type === 'markup';
-	if (item.examples && item.examples.length > 0) {
+	if (item.examples?.length)
 		return { source: 'declared', examples: item.examples.map((value) => shown(value, markup)) };
-	}
 	const placeholder = guess(type, 0);
 	if (!placeholder) return { source: 'missing', examples: [] };
 	return { source: 'illustrative', examples: [shown(placeholder.value, markup)] };
@@ -161,8 +154,9 @@ export function callableContracts(unit: HarnessUnit): CallableContract[] {
 	return helpers.map((helper) => {
 		const parameters = helper.inputs.map((input) => {
 			const declared = unit.contract.inputs.find((field) => field.name === input.name) ?? input;
-			const prefix = `${helper.name}.`;
-			const name = input.name.startsWith(prefix) ? input.name.slice(prefix.length) : input.name;
+			const name = input.name.startsWith(`${helper.name}.`)
+				? input.name.slice(helper.name.length + 1)
+				: input.name;
 			return { ...fieldOf(declared, unit), name };
 		});
 		const declared =
@@ -182,17 +176,20 @@ export function callableContracts(unit: HarnessUnit): CallableContract[] {
 				fields: parameters,
 				keepEmpty: true
 			},
-			{ id: 'outputs', title: 'Returns', none: '', fields: [returned] }
+			{ id: 'outputs', title: 'Returns', none: '', fields: [returned] },
+			{
+				id: 'errors',
+				title: 'Throws',
+				none: 'No errors declared.',
+				fields: errors.map((field) => fieldOf(field, unit)),
+				hideNames: true
+			}
 		];
-		groups.push({
-			id: 'errors',
-			title: 'Throws',
-			none: 'No errors declared.',
-			fields: errors.map((field) => fieldOf(field, unit)),
-			hideNames: true
-		});
-		const args = parameters.map((field) => `${field.name}: ${field.type}`).join(', ');
-		return { name: helper.name, signature: `${helper.name}(${args}): ${type}`, groups };
+		return {
+			name: helper.name,
+			signature: `${helper.name}(${parameters.map((f) => `${f.name}: ${f.type}`).join(', ')}): ${type}`,
+			groups
+		};
 	});
 }
 
@@ -203,9 +200,10 @@ export function returnField(
 	callable: string,
 	unit: HarnessUnit
 ): ContractField {
-	const prefix = `${callable}.`;
 	const name =
-		declared && declared.name !== callable ? declared.name.replace(prefix, '') : 'returnValue';
+		declared && declared.name !== callable
+			? declared.name.replace(`${callable}.`, '')
+			: 'returnValue';
 	if (type === 'void')
 		return {
 			name,

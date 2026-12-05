@@ -3,6 +3,7 @@ import HubHomeLive from '../../../reports/src/components/projects-sessions/hub-h
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { HomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLive.types';
 import type { OwnerHomeSnapshot } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
+import { assertLinkedOverview } from '../support/hubHomeLiveOverviewAssertions';
 import {
 	buildHomeSnapshot,
 	noProviders
@@ -18,7 +19,6 @@ import {
 import {
 	recordedTracker,
 	recordedTrackerFetch,
-	expectedComputerOrder,
 	seedComputerWork,
 	seedLaunchPause,
 	type RecordedTracker
@@ -67,53 +67,13 @@ const linked = (answer: unknown) =>
 			}) as never
 	).read();
 
-function expectComputerDetails(
-	machine: HomeLiveOverview['machines'][number] | undefined,
-	remoteTitle: string
-) {
-	expect(machine).toMatchObject({
-		agentCount: 2,
-		modelProcessCount: 2,
-		testRunnerCount: 3,
-		reasons: ['5-min load 18 > 15 (1.5x 10 cores)', 'memory pressure is critical'],
-		concurrency: {
-			sessions: { current: 24, target: 24 },
-			checks: { current: 3, target: 0 },
-			reason: 'memory pressure is critical'
-		},
-		resources: {
-			ramAvailableMB: 12288,
-			ramTotalMB: 65536,
-			memoryPressure: 'critical',
-			cores: 10,
-			loadOne: 3.5,
-			diskFreeGB: 45.5
-		},
-		sessions: ['Use [redacted]', remoteTitle].map((title) => ({
-			title,
-			origin: 'studio-mac'
-		}))
-	});
-}
-
-function expectPausedLaunch(overview: HomeLiveOverview) {
-	const paused = overview.projects
-		.flatMap(({ rows }) => rows)
-		.find(({ itemId }) => itemId === 'paused-fixture');
-	expect(paused).toMatchObject({
-		status: 'open',
-		state: 'blocked',
-		now: 'Automatic launch paused by operator'
-	});
-}
-
 describe('how the browser receives it', () => {
 	test('the overview arrives from the linked computer, with credentials redacted', async () => {
 		const remoteTitles = seedComputerWork(tracker);
 		seedLaunchPause(tracker);
 		const secret = 'ghp_' + 'a'.repeat(36);
-		itemOf(liveRuns()[0].item_id).title = `Use ${secret}`;
 		const described = itemOf(liveRuns()[0].item_id);
+		described.title = `Use ${secret}`;
 		const update = {
 			id: '001795953600000-000001-fixture',
 			text: `Deployment checked. ${secret}`,
@@ -126,25 +86,16 @@ describe('how the browser receives it', () => {
 		const answer = await recordedMacAnswer(tracker);
 		answer.liveOverview.projects[0].rows[0].title = `Again ${secret}`;
 		const { snapshot } = await linked(answer);
-
-		expect(snapshot?.liveOverview?.projects).toHaveLength(answer.liveOverview.projects.length);
-		expect(
-			snapshot?.liveOverview?.machines.find(({ name }) => name === 'harbor-mbp-2')?.utilization
-		).toEqual(utilization);
-		expect(snapshot?.liveOverview?.forYou).toMatchObject([
-			{ itemId: described.id, messages: [{ ...update, text: 'Deployment checked. [redacted]' }] }
-		]);
-		expect(JSON.stringify(snapshot)).not.toContain(secret);
-		expect(snapshot!.liveOverview!.machines.map(({ name }) => name)).toEqual(expectedComputerOrder);
-		const overview = snapshot!.overview;
-		expect(overview.status === 'ready' && overview.machines.map(({ name }) => name)).toEqual(
-			expectedComputerOrder
-		);
-		const machine = snapshot!.liveOverview!.machines.find(({ name }) => name === 'harbor-mbp-2');
-		expectComputerDetails(machine, remoteTitles[1]);
+		assertLinkedOverview({
+			snapshot,
+			answer,
+			describedId: described.id,
+			update,
+			utilization,
+			remoteTitle: remoteTitles[1],
+			secret
+		});
 		expectInitialProjectList(snapshot!.liveOverview!);
-		expect(snapshot?.liveOverview?.runningAgentCount).toBe(14);
-		expectPausedLaunch(snapshot!.liveOverview!);
 	});
 
 	test('an overview this Hub cannot read leaves the rest of Home in place', async () => {

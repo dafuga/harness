@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { measurePreviewBounds } from '../tests/e2e/support/component-previews/measurePreviewBounds';
 import type { Locator } from '@playwright/test';
-
-type RectInit = { left: number; top: number; right: number; bottom: number };
+import type { FakeElement, RectInit } from './measure-preview-bounds.test.types';
 
 class FakeDOMRect {
 	left: number;
@@ -23,17 +22,6 @@ class FakeDOMRect {
 		this.right = x + width;
 		this.bottom = y + height;
 	}
-}
-
-interface FakeElement {
-	parentElement: FakeElement | null;
-	children: FakeElement[];
-	rect: RectInit;
-	style: Record<string, string>;
-	getBoundingClientRect(): FakeDOMRect;
-	matches(): boolean;
-	querySelectorAll(): FakeElement[];
-	querySelector(): FakeElement | null;
 }
 
 function makeElement(
@@ -101,7 +89,8 @@ describe('measurePreviewBounds', () => {
 			edge: 0,
 			cropLightbox: false,
 			captureElement: false,
-			includeUsageTooltip: false
+			includeUsageTooltip: false,
+			chatPicker: false
 		});
 
 		expect(bounds).toEqual({ x: 10, y: 10, width: 190, height: 90 });

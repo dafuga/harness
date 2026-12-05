@@ -9,7 +9,13 @@
 		"maxComplexity": 10,
 		"maxClassesPerFile": 1
 	},
-	"ignore": [],
+	"ignore": [
+		{
+			"path": "db/migrations/0010-hub-collaboration-records.sql",
+			"rule": "sql-seed-in-migration",
+			"reason": "Initializes the singleton state-machine row id = 1 required by D1CollaborationRecordsAdapter.compareAndSwap; not sample seed data."
+		}
+	],
 	"cleanCode": {
 		"mode": "off",
 		"model": "jev-1.13.0",

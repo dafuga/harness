@@ -77,11 +77,12 @@ export async function startBundledTracker(
 	try {
 		const manifest = JSON.parse(await readFile(join(appPath, 'package.json'), 'utf8'));
 		if (!isTrackerRevision(manifest.revision)) return { status: 'not-bundled' };
-		revision = manifest.revision;
+		const nextRevision: string = manifest.revision;
+		revision = nextRevision;
 		const ancestors: unknown = manifest.trackerAncestors;
 		const outcome = await installBundledTracker({
 			app: resolve(appPath, '../../..'),
-			revision,
+			revision: nextRevision,
 			ancestors: Array.isArray(ancestors) ? ancestors.filter(isTrackerRevision) : [],
 			home,
 			host

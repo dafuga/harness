@@ -58,7 +58,10 @@ for (const example of cases) {
 					JSON.stringify({
 						compilerOptions: {
 							baseUrl: root,
-							paths: { '$desktop/*': [resolve(root, 'packages/desktop/src/*')] }
+							paths: {
+								'$desktop/*': [resolve(root, 'packages/desktop/src/*')],
+								'$reports/*': [resolve(root, 'packages/reports/src/*')]
+							}
 						}
 					})
 				);

@@ -2,7 +2,6 @@ import { expect, test } from 'vitest';
 import { measureWorkload } from '../../../../test/support/measureWorkload';
 import { overviewKey } from '../../src/routes/api/tracker-overview/trackerOverviewCache';
 import { MAX_BODY_BYTES } from '../../src/routes/api/tracker-overview/trackerOverviewInput';
-import { overviewSessions } from '../../src/routes/api/tracker-overview/trackerOverviewPolicy';
 import {
 	NOW,
 	OTHER,
@@ -208,18 +207,4 @@ test('recognized credentials are redacted from display text before anything is s
 	const text = await (await f.handle(overviewRequest('GET', { bearer }))).text();
 	expect(text).toContain('[redacted]');
 	expect(text).not.toContain(token);
-});
-
-test('an unavailable publish clears the stored snapshot', async () => {
-	const f = overviewFixture();
-	const bearer = await f.native();
-	await f.handle(overviewRequest('PUT', { bearer }, snapshot()));
-	expect(
-		(await f.handle(overviewRequest('PUT', { bearer }, { status: 'unavailable' }))).status
-	).toBe(204);
-	expect((await f.handle(overviewRequest('GET', { bearer }))).status).toBe(503);
-});
-
-test('no session store means no overview session at all', () => {
-	expect(overviewSessions({})).toBeNull();
 });

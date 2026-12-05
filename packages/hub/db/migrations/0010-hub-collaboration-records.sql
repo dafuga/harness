@@ -1,3 +1,4 @@
+-- Rollback for a separately approved migration: DROP TABLE hub_collaboration_records
 -- Retain these private records during application rollback.
 CREATE TABLE hub_collaboration_records (
   id INTEGER PRIMARY KEY CHECK (id = 1),

@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { markersInView } from '../tests/e2e/support/pageBenchmarkMarkers';
-
-type RectInit = { left: number; top: number; right: number; bottom: number };
+import type { FakeElement, RectInit } from './page-benchmark-markers.test.types';
 
 class FakeDOMRect {
 	left: number;
@@ -22,16 +21,6 @@ class FakeDOMRect {
 		this.right = x + width;
 		this.bottom = y + height;
 	}
-}
-
-interface FakeElement {
-	parentElement: FakeElement | null;
-	children: FakeElement[];
-	rect: RectInit;
-	style: Record<string, string>;
-	attrs: Record<string, string>;
-	getBoundingClientRect(): FakeDOMRect;
-	getAttribute(name: string): string | null;
 }
 
 function makeElement(

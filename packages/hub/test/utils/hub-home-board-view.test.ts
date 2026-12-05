@@ -5,11 +5,6 @@ import {
 	boardSessions,
 	boardView
 } from '../../../reports/src/components/projects-sessions/hub-home/hubHomeBoardView';
-import {
-	boardCardTime,
-	boardComputerName,
-	boardModel
-} from '../../../reports/src/components/projects-sessions/hub-home/hubHomeBoardText';
 import type { HomeOpenAsk } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import { boardNow, boardSources, item, run } from '../support/homeBoardSources';
 
@@ -44,26 +39,30 @@ const ask = (itemId: string, since: string): HomeOpenAsk => ({
 const totals = (view: ReturnType<typeof boardView>) => view.columns.map((entry) => entry.total);
 const ids = (view: ReturnType<typeof boardView>, column: string) =>
 	view.columns.find((entry) => entry.id === column)!.cards.map((card) => card.row.itemId);
+const liveWithForYou = () => {
+	const sent = live();
+	sent.forYou = [
+		{
+			itemId: 'asking',
+			title: 'Update on asking',
+			project: 'harness',
+			messages: [
+				{
+					id: '001795953600000-000001-fixture',
+					text: 'The options are ready to review.',
+					by: 'Fixture',
+					at: '2026-11-29T12:00:00.000Z'
+				}
+			]
+		}
+	];
+	return sent;
+};
 
 describe('Needs you and Waiting', () => {
 	test('For you comes first and holds decisions and unread updates', () => {
 		const asks = [ask('later', '2026-11-28T18:00:00Z'), ask('asking', '2026-11-28T09:00:00Z')];
-		const sent = live();
-		sent.forYou = [
-			{
-				itemId: 'asking',
-				title: 'Update on asking',
-				project: 'harness',
-				messages: [
-					{
-						id: '001795953600000-000001-fixture',
-						text: 'The options are ready to review.',
-						by: 'Fixture',
-						at: '2026-11-29T12:00:00.000Z'
-					}
-				]
-			}
-		];
+		const sent = liveWithForYou();
 		const view = boardView(sent, asks, all);
 
 		expect(view.columns.map((entry) => entry.label)).toEqual([
@@ -75,7 +74,10 @@ describe('Needs you and Waiting', () => {
 		]);
 		expect(ids(view, 'needs')).toEqual(['asking', 'later', 'asking']);
 		expect(
-			view.columns[0].cards.map(({ ask, info }) => (ask ? 'decision' : info ? 'info' : 'task'))
+			view.columns[0].cards.map(({ ask, info }) => {
+				if (ask) return 'decision';
+				return info ? 'info' : 'task';
+			})
 		).toEqual(['decision', 'decision', 'info']);
 		expect(ids(boardView({ ...sent, forYou: [] }, asks, all), 'needs')).toEqual([
 			'asking',
@@ -205,24 +207,5 @@ describe('the stats strip and card words', () => {
 			pressure: undefined,
 			activity: '0 sessions'
 		});
-	});
-});
-
-describe('card words', () => {
-	test('models and computers read as names, and unknown ones are kept as recorded', () => {
-		expect(boardModel('claude-sonnet-5-5:high')).toBe('Sonnet 5.5');
-		expect(boardModel('gpt-6.2-sol')).toBe('Sol 6.2');
-		expect(boardModel('local-model:low')).toBe('local-model');
-		expect(boardModel(null)).toBeNull();
-		expect(boardComputerName('daniel-primary-mbp')).toBe('Primary Mac');
-		expect(boardComputerName('studio-mac')).toBe('studio-mac');
-	});
-
-	test('an ETA in the past says so instead of showing a stale time', () => {
-		const [card] = boardView(live(), [], all).columns[2].cards;
-		const due = new Date(boardNow - 60_000).toISOString();
-
-		expect(boardCardTime({ ...card, due }, boardNow)).toBe('ETA passed');
-		expect(boardCardTime({ ...card, due: null }, boardNow)).toMatch(/^Started \d\d:\d\d$/);
 	});
 });

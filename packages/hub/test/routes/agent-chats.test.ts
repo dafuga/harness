@@ -79,16 +79,11 @@ async function request(
 async function createThread() {
 	const summary = await sealedAgentChatThread(
 		keys,
-		{
-			conversation: 'test-case-123',
-			title,
-			targetDevice: receiver.deviceId
-		},
+		{ conversation: 'test-case-123', title, targetDevice: receiver.deviceId },
 		1
 	);
 	const thread = '/' + summary.chatId;
-	const body = { envelope: summary.envelope };
-	const write = { method: 'PUT', tail: thread, body };
+	const write = { method: 'PUT', tail: thread, body: { envelope: summary.envelope } };
 	expect((await request(write)).status).toBe(201);
 	expect((await request(write)).status).toBe(200);
 	return thread;
@@ -124,11 +119,8 @@ async function checkPaging(thread: string, sealed: SealedAgentChatMessage, seque
 		}
 	]);
 	expect((await openSealedAgentChatThread(keys, listing.chats[0]!)).title).toBe(title);
-	expect(
-		await (await request({ method: 'POST', tail: thread + '/read', body: sequence })).json()
-	).toEqual({
-		readSequence: sequence
-	});
+	const markRead = { method: 'POST', tail: thread + '/read', body: sequence };
+	expect(await (await request(markRead)).json()).toEqual({ readSequence: sequence });
 	expect(await (await request({ tail: thread + '?before=' + sequence })).json()).toEqual({
 		messages: [],
 		more: false

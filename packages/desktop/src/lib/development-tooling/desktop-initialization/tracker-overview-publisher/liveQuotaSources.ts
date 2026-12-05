@@ -14,43 +14,45 @@ export function liveQuotaSources(): QuotaSource[] {
 	return [createClaudeQuotaSource(), createCodexQuotaSource(), createGeminiQuotaSource()].map(
 		(source) => async (now) => {
 			const subscription = await source(now);
-			if (subscription?.limits.length) {
-				const { provider, limits } = subscription;
-				const relevant =
-					provider === 'gemini' ? limits.filter(({ id }) => !id.endsWith('-claude-gpt')) : limits;
-				await publishQuotaPressure(
-					provider,
-					now,
-					Math.min(...relevant.map(({ left }) => left))
-				).catch(() => {});
-				if (provider === 'gemini') {
-					const weekly = limits.find(({ id }) => id === 'weekly-claude-gpt');
-					const session = limits.find(({ id }) => id === 'session-claude-gpt');
-					if (weekly && session)
-						await publishQuotaPressure(
-							'antigravity-claude-gpt',
-							now,
-							Math.min(weekly.left, session.left)
-						).catch(() => {});
-				}
-				if (provider === 'codex') {
-					const worst = [...limits].sort((a, b) => a.left - b.left)[0];
-					await publishCodexRateLimits(now, {
-						usedPercent: Math.min(100, Math.max(0, 100 - worst.left)),
-						creditsBalance: subscription.credits,
-						resetsAt: worst.resetsAt
-					}).catch(() => {});
-				} else if (provider === 'gemini') {
-					await publishGeminiRateLimits(now, {
-						plan: subscription.plan,
-						readAt: subscription.readAt,
-						limits
-					}).catch(() => {});
-				}
-			}
+			if (subscription?.limits.length) await publishQuotaSubscription(now, subscription);
 			return subscription;
 		}
 	);
+}
+
+async function publishQuotaSubscription(
+	now: number,
+	subscription: NonNullable<Awaited<ReturnType<QuotaSource>>>
+) {
+	const { provider, limits } = subscription;
+	const relevant =
+		provider === 'gemini' ? limits.filter(({ id }) => !id.endsWith('-claude-gpt')) : limits;
+	await publishQuotaPressure(provider, now, Math.min(...relevant.map(({ left }) => left))).catch(
+		() => {}
+	);
+	if (provider === 'codex') {
+		const worst = [...limits].sort((a, b) => a.left - b.left)[0];
+		await publishCodexRateLimits(now, {
+			usedPercent: Math.min(100, Math.max(0, 100 - worst.left)),
+			creditsBalance: subscription.credits,
+			resetsAt: worst.resetsAt
+		}).catch(() => {});
+		return;
+	}
+	if (provider !== 'gemini') return;
+	const weekly = limits.find(({ id }) => id === 'weekly-claude-gpt');
+	const session = limits.find(({ id }) => id === 'session-claude-gpt');
+	if (weekly && session)
+		await publishQuotaPressure(
+			'antigravity-claude-gpt',
+			now,
+			Math.min(weekly.left, session.left)
+		).catch(() => {});
+	await publishGeminiRateLimits(now, {
+		plan: subscription.plan,
+		readAt: subscription.readAt,
+		limits
+	}).catch(() => {});
 }
 
 /** Tracker placement needs a reading under ten minutes old, even when nobody has Home open. */

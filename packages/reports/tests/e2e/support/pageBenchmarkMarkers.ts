@@ -1,29 +1,17 @@
 /** Runs in the page: the name of each component marker drawn in the window, or anywhere. */
 export function markersInView(whole: boolean): string[] {
-	const clips = (value: string) =>
-		value === 'hidden' || value === 'clip' || value === 'scroll' || value === 'auto';
+	const clipModes = new Set(['hidden', 'clip', 'scroll', 'auto']);
 	const clippedBox = (element: Element): DOMRect => {
 		const raw = element.getBoundingClientRect();
-		let left = raw.left;
-		let top = raw.top;
-		let right = raw.right;
-		let bottom = raw.bottom;
+		let { left, top, right, bottom } = raw;
 		for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
 			const style = getComputedStyle(ancestor);
 			if (style.display === 'contents') continue;
-			const clipX = clips(style.overflowX);
-			const clipY = clips(style.overflowY);
-			if (!clipX && !clipY) continue;
 			const bounds = ancestor.getBoundingClientRect();
-			if (clipX) {
-				left = Math.max(left, bounds.left);
-				right = Math.min(right, bounds.right);
-			}
-			if (clipY) {
-				top = Math.max(top, bounds.top);
-				bottom = Math.min(bottom, bounds.bottom);
-			}
-			if (right <= left || bottom <= top) return new DOMRect();
+			if (clipModes.has(style.overflowX))
+				[left, right] = [Math.max(left, bounds.left), Math.min(right, bounds.right)];
+			if (clipModes.has(style.overflowY))
+				[top, bottom] = [Math.max(top, bounds.top), Math.min(bottom, bounds.bottom)];
 		}
 		return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
 	};

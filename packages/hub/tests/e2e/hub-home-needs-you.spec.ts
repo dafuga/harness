@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { openTasks } from './hub-workspace-fixture';
 import { verifyCommandCopy } from '../../../../test/support/verifyCommandCopy';
+import { expectChoiceDuringLiveChange } from './hub-home-live-checks';
 import { needsYouHome } from './hub-home-fixture';
-import { liveNeedsYouHome, recordAnswerMotion } from './hub-home-answer-motion';
 import * as speech from '../../../../test/support/dictationMock';
 import { captureNeedsYou } from './hub-home-capture';
 import { agentOpenAsks } from '../../../reports/src/lib/projects-sessions/hub-home/homeOpenAsks';
@@ -208,24 +208,5 @@ test('a choice tapped in a card panel answers that ask without opening the chat'
 });
 
 for (const size of ['desktop', 'tablet', 'phone'] as const)
-	test(`a choice tapped during a live change answers that ask (${size})`, async ({ page }) => {
-		const fixture = await liveNeedsYouHome(page, size);
-		const panel = await openAsk(page, 'harbor');
-		await recordAnswerMotion(page, panel, size, fixture.refresh);
-		await expect.poll(() => fixture.sent.length).toBe(1);
-		expect(fixture.sent[0]).toMatchObject({
-			itemId: 'item-harbor',
-			kind: 'answer',
-			question: 'Ship harbor?',
-			text: 'Hold harbor',
-			option: 2
-		});
-		await expect(widget(page)).toHaveCount(0);
-		await page.keyboard.press('Escape');
-		await expect(cardPanel(page)).toHaveCount(0);
-		await expectAnswerDialogs(page, await openAsk(page, 'Chief of Staff'), {
-			confirm: `hub-motion-confirm-${size}`,
-			other: `hub-motion-other-${size}`
-		});
-		expect(fixture.sent).toHaveLength(1);
-	});
+	test(`a choice tapped during a live change answers that ask (${size})`, ({ page }) =>
+		expectChoiceDuringLiveChange(page, size));

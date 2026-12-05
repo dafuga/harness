@@ -24,22 +24,16 @@ import { trackerRunDetail } from './projectOverviewRunDetail';
 import { getTrackerJson } from './trackerJsonRead';
 import { readTrackerPreference } from './readTrackerPreference';
 
-// Home reads the full item list and active runs. Leave time for the linked device to send it.
-const homeTrackerReadMs = 8000;
-
 /** Read and validate items, runs and machines. The native tracker exposes machines in /status. */
 export async function readTrackerSources(
 	fetcher: typeof fetch,
 	includeHomeFields = false
 ): Promise<Tracker.TrackerSources> {
-	const timeoutMs = includeHomeFields ? homeTrackerReadMs : undefined;
+	const timeoutMs = includeHomeFields ? 8000 : undefined;
+	const runsUrl = includeHomeFields ? TRACKER_GET_URLS.homeRuns : TRACKER_GET_URLS.runs;
 	const [items, runs, machines, providerPreference] = await Promise.all([
 		getTrackerJson(fetcher, TRACKER_GET_URLS.items, timeoutMs),
-		getTrackerJson(
-			fetcher,
-			includeHomeFields ? TRACKER_GET_URLS.homeRuns : TRACKER_GET_URLS.runs,
-			timeoutMs
-		),
+		getTrackerJson(fetcher, runsUrl, timeoutMs),
 		getTrackerJson(fetcher, TRACKER_GET_URLS.machines, timeoutMs),
 		includeHomeFields ? readTrackerPreference(fetcher) : undefined
 	]);
@@ -139,8 +133,7 @@ function parseRun(value: unknown, includeHomeFields: boolean): Tracker.TrackerRu
 }
 
 const remoteRefs = z.array(z.object({ node: z.string().min(1).max(128), id: z.int().positive() }));
-const nonnegative = z.number().nonnegative();
-const diskRow = z.object({ mount: z.string(), free_gb: nonnegative });
+const diskRow = z.object({ mount: z.string(), free_gb: z.number().nonnegative() });
 
 function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.TrackerMachineRecord {
 	const row = asRecord(value, 'machine');
@@ -170,7 +163,7 @@ function machineResources(row: Record<string, unknown>) {
 	const disks = z.array(diskRow).safeParse(row.disks).data;
 	const root = disks?.find(({ mount }) => mount === '/') ?? disks?.[0];
 	const cores = z.int().positive().safeParse(row.cores).data;
-	const load = z.array(nonnegative).safeParse(row.load).data;
+	const load = z.array(z.number().nonnegative()).safeParse(row.load).data;
 	return {
 		ramAvailableMB: memory?.available_mb,
 		ramTotalMB: memory?.total_mb,
@@ -193,9 +186,8 @@ function asList(value: unknown, name: string): unknown[] {
 	return value;
 }
 function asRecord(value: unknown, name: string): Record<string, unknown> {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+	if (typeof value !== 'object' || value === null || Array.isArray(value))
 		throw new Error(`malformed tracker ${name}`);
-	}
 	return value as Record<string, unknown>;
 }
 function requiredText(value: unknown, name: string): string {

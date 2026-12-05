@@ -10,6 +10,34 @@ import { sealedObjectId } from '../../../remote/src/utils/networking-security/se
 import { toBase64Url } from '../../../remote/src/utils/networking-security/remoteBytes';
 import type { seedSealedHome } from './sealed-home-fixture';
 
+async function mockSyncRoutes(
+	page: Page,
+	deviceId: string,
+	id: string,
+	envelope: string,
+	isReady: () => boolean,
+	cursors: number[]
+) {
+	await page.route('**/api/sync/v1/**', async (route) => {
+		const url = new URL(route.request().url());
+		if (route.request().headers()['x-harness-device'] !== deviceId)
+			throw new Error('Wrong sealed device id');
+		if (url.pathname.endsWith('/chain'))
+			return route.fulfill({ json: { entries: [], more: false } });
+		if (url.pathname.endsWith('/' + id))
+			return route.fulfill({ body: isReady() ? envelope : corruptEnvelope(envelope) });
+		const after = Number(url.searchParams.get('after'));
+		cursors.push(after);
+		return route.fulfill({
+			json: {
+				objects: after < 3 ? [{ id, revision: 1, change: 3 }] : [],
+				next: Math.max(after, 3),
+				more: false
+			}
+		});
+	});
+}
+
 export async function sealedHomeDelta(
 	page: Page,
 	fixture: Awaited<ReturnType<typeof seedSealedHome>>
@@ -38,24 +66,7 @@ export async function sealedHomeDelta(
 	);
 	const cursors: number[] = [];
 	let ready = false;
-	await page.route('**/api/sync/v1/**', async (route) => {
-		const url = new URL(route.request().url());
-		if (route.request().headers()['x-harness-device'] !== device.deviceId)
-			throw new Error('Wrong sealed device id');
-		if (url.pathname.endsWith('/chain'))
-			return route.fulfill({ json: { entries: [], more: false } });
-		if (url.pathname.endsWith('/' + id))
-			return route.fulfill({ body: ready ? envelope : corruptEnvelope(envelope) });
-		const after = Number(url.searchParams.get('after'));
-		cursors.push(after);
-		return route.fulfill({
-			json: {
-				objects: after < 3 ? [{ id, revision: 1, change: 3 }] : [],
-				next: Math.max(after, 3),
-				more: false
-			}
-		});
-	});
+	await mockSyncRoutes(page, device.deviceId, id, envelope, () => ready, cursors);
 	const rejected = await wireFrame(keys, streamId, 1, 'Rejected frame canary');
 	rejected[rejected.length - 1] ^= 1;
 	const frame = await wireFrame(keys, streamId, 2, ' · Durable delta canary');

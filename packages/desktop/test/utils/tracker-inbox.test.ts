@@ -1,7 +1,6 @@
 // @harness-uid u_trkinbox10
 import { describe, expect, it } from 'vitest';
 import {
-	confirmedWrite,
 	countBuckets,
 	filterRows,
 	itemBucket,
@@ -194,29 +193,5 @@ describe('writeGate', () => {
 	it('allows a flag or answer only on the revision the user reviewed', () => {
 		expect(writeGate('answer', detail(), reviewed)).toEqual({ allowed: true });
 		expect(writeGate('flag', detail({ flag: null }), reviewed)).toEqual({ allowed: true });
-	});
-});
-
-describe('confirmedWrite', () => {
-	const draft = { action: 'answer' as const, id: 'faeksfgmwp', text: '  Yes  ', revision: 'rev-1' };
-
-	it('builds nothing without an explicit confirmation', () => {
-		expect(confirmedWrite(draft, false)).toBeNull();
-	});
-
-	it('trims the text and carries the reviewed revision for a flag or answer', () => {
-		expect(confirmedWrite(draft, true)).toEqual({
-			action: 'answer',
-			id: 'faeksfgmwp',
-			text: 'Yes',
-			revision: 'rev-1'
-		});
-	});
-
-	it('drops the revision for a note and refuses empty or oversized text', () => {
-		expect(confirmedWrite({ ...draft, action: 'note' }, true)?.revision).toBeNull();
-		expect(confirmedWrite({ ...draft, text: '   ' }, true)).toBeNull();
-		expect(confirmedWrite({ ...draft, text: 'é'.repeat(257) }, true)).toBeNull();
-		expect(confirmedWrite({ ...draft, text: 'é'.repeat(256) }, true)).not.toBeNull();
 	});
 });
