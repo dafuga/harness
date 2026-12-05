@@ -64,31 +64,35 @@ export async function trackerManagedProviderCommand(
 	briefPath: string,
 	host: typeof process.platform
 ): Promise<TrackerManagedCommand | undefined> {
-	const { native, docker } = profiles;
-	const { platform, backend, itemId, selection, sessionName } = input;
-	if (backend === 'docker') {
-		const command = dockerTrackerCommand(docker, input, briefPath);
-		return command ? { ...command, username: await trackerAccountName() } : undefined;
-	}
+	const command =
+		input.backend === 'docker'
+			? dockerTrackerCommand(profiles.docker, input, briefPath)
+			: await nativeTrackerCommand(profiles.native, input, briefPath, host);
+	if (!command) return undefined;
+	return { ...command, username: command.username ?? (await trackerAccountName()) };
+}
+
+async function nativeTrackerCommand(
+	native: TrackerManagedProfiles['native'],
+	input: TrackerHostStartRequest,
+	briefPath: string,
+	host: typeof process.platform
+): Promise<TrackerManagedCommand | undefined> {
+	const { platform, itemId, selection, sessionName } = input;
 	if (host !== (platform === 'macos' ? 'darwin' : 'linux') || !native) return undefined;
 	const prompt = `Read your brief at ${briefPath} and do that work. Your tracker item is ${itemId}.`;
-	const command =
-		selection.provider === 'gemini'
-			? trackerGeminiCommand(native, input, prompt)
-			: await nativeTrackerProviderCommand(
-					native,
-					selection,
-					{
-						prompt,
-						itemId,
-						claudeSession: trackerClaudeSessionId(trackerManagedToken(input.node, input.key)),
-						sessionName
-					},
-					host
-				);
-	return command
-		? { ...command, username: command.username ?? (await trackerAccountName()) }
-		: undefined;
+	if (selection.provider === 'gemini') return trackerGeminiCommand(native, input, prompt);
+	return nativeTrackerProviderCommand(
+		native,
+		selection,
+		{
+			prompt,
+			itemId,
+			claudeSession: trackerClaudeSessionId(trackerManagedToken(input.node, input.key)),
+			sessionName
+		},
+		host
+	);
 }
 
 function dockerTrackerCommand(
@@ -127,10 +131,7 @@ async function nativeTrackerProviderCommand(
 	const { prompt, itemId } = launch;
 	const egress = profile.egress?.items.includes(itemId) ? profile.egress.policy : undefined;
 	if (provider === 'claude') {
-		const account =
-			host === 'linux'
-				? await trackerLinuxAccount()
-				: { home: homedir(), username: await trackerAccountName() };
+		const account = host === 'linux' ? await trackerLinuxAccount() : { home: homedir() };
 		return {
 			...account,
 			argv: [

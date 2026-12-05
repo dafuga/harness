@@ -39,7 +39,9 @@ export function proveTrackerTmuxRecovery() {
 		() =>
 			withTempRepo(async ({ root, git }) => {
 				git('commit', '--allow-empty', '-m', 'Tracker fixture source');
-				await proveRecovery(realpathSync(root));
+				// Provider quota is read from the home folder; this computer's cache must not steer it.
+				vi.stubEnv('HOME', join(realpathSync(root), 'account-home'));
+				await proveRecovery(realpathSync(root)).finally(() => vi.unstubAllEnvs());
 			}, 'hnt-recovery-')
 	);
 }
