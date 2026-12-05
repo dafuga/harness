@@ -4208,7 +4208,16 @@
           "owner": "HubConfirmAnswerDialog",
           "state": "build"
         },
-        "stages": [],
+        "stages": [
+          {
+            "stage": "contracts",
+            "actor": "harness task add",
+            "detail": "task build-g39g3g2xsg-confirm-answer-button for hub.component.shared-primitives-confirm-answer-button at 736448d743bf990e6f1e48541ccf81b4af798e22",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 0.03967850554999895
+          }
+        ],
         "module": "hub.component.shared-primitives-confirm-answer-button",
         "registered": "736448d743bf990e6f1e48541ccf81b4af798e22",
         "scaffold": "atomic"
