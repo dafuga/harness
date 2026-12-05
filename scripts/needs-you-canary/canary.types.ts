@@ -15,6 +15,8 @@ export interface CanaryItem {
 	answer_origin?: string | null;
 	answered_at?: string | null;
 	answer_option?: number | string | null;
+	/** Set while the ask is a draft that Daniel cannot see yet. */
+	review_status?: string | null;
 }
 
 /** The script's own tab on production Hub. */
