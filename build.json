@@ -4011,6 +4011,14 @@
             "turns": 1,
             "result": "pass",
             "minutes": 1.2727986409666676
+          },
+          {
+            "stage": "tester",
+            "actor": "harness part tester",
+            "detail": "judge 2c224a04088222a10be8a8fbae3a3b3292cd1823e662bda13ae297d714b5a581: 1 rows seen; PASS, tolerated by eye review: 2 tier-1 rows (The placeholder text \"Write your answer...\" is a slightly darker grey in the built part, but the text, box, orange border, rounded corners, resize handle and size all match, so a person would not notice it at normal size.)",
+            "costUsd": 0,
+            "result": "pass",
+            "minutes": 3.8199999835342166e-8
           }
         ],
         "module": "hub.component.shared-primitives-answer-textarea",
