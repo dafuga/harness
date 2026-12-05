@@ -4,8 +4,8 @@
 	"uid": "u_syrwikd4j7",
 	"kind": "component",
 	"title": "PageHeaderAnswerStyles",
-	"responsibility": "Owns the PageHeaderAnswerStyles Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Holds the global CSS for the confirm-answer-dialog and other-answer-dialog variants of PageHeader, kept in its own component so the PageHeader stylesheet stays small; renders no markup of its own.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -16,12 +16,13 @@
 		"symbols": ["PageHeaderAnswerStyles"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [
 			{
 				"name": "PageHeaderAnswerStyles",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders no visible markup; mounting it injects the global stylesheet scoped to the page-header component."
 			}
 		],
 		"errors": [],

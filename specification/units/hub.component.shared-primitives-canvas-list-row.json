@@ -4,8 +4,8 @@
 	"uid": "u_ec5rmvruvl",
 	"kind": "component",
 	"title": "CanvasListRow",
-	"responsibility": "Owns the CanvasListRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders one design canvas as a full-width clickable row showing an icon tile, the title, a singular or plural artboard count and a status badge.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -26,23 +26,26 @@
 		"symbols": ["CanvasListRow", "example", "CanvasListItem", "CanvasListRowProps"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"primitives": ["hub.component.shared-primitives-status-badge"],
 		"inputs": [
 			{
 				"name": "CanvasListRow.props",
 				"type": "CanvasListRowProps",
-				"required": true
+				"required": true,
+				"description": "Props object with item (id, title, artboardCount and status badge props) and an optional onSelect callback called with the item id when the row is pressed. Defaults to no selection handler."
 			}
 		],
 		"outputs": [
 			{
 				"name": "CanvasListRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of the row button with icon, title, artboard count, StatusBadge and a chevron."
 			},
 			{
 				"name": "example",
-				"type": "CanvasListRowProps"
+				"type": "CanvasListRowProps",
+				"description": "Example props fixture with a Tracker inbox page canvas waiting for review."
 			}
 		],
 		"errors": [],

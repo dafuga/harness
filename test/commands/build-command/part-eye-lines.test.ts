@@ -6,7 +6,11 @@ import {
 	buildEyeModel,
 	eyeModelChoice
 } from '../../../src/commands/development-tooling/build-command/part-tester/partEyeModel';
-import { eyePrompt } from '../../../src/commands/development-tooling/build-command/part-tester/partEyePrompt';
+import {
+	eyePrompt,
+	readEyeAnswer
+} from '../../../src/commands/development-tooling/build-command/part-tester/partEyePrompt';
+import { EyeAnswerError } from '../../../src/commands/development-tooling/build-command/part-tester/EyeAnswerError';
 import { settleEyeReview } from '../../../src/commands/development-tooling/build-command/part-tester/partEyeTier';
 import {
 	partReportLines,
@@ -188,5 +192,16 @@ describe('the reviewer model of a build', () => {
 			'claude-opus-5-5:xhigh'
 		);
 		expect(() => coderOptions({ eyeModel: 'gpt-6.2-sol' })).toThrow(/--eye-model: .*Claude model/);
+	});
+});
+
+describe('reading the reviewer reply', () => {
+	test('an unusable reply throws the named answer error with its reason', () => {
+		const tooStrictWithRows = { verdict: 'too-strict', reason: 'looks the same', realRows: [1] };
+		expect(() => readEyeAnswer({ verdict: 'maybe' })).toThrow(EyeAnswerError);
+		expect(() => readEyeAnswer(tooStrictWithRows, 2)).toThrow(/too strict and names real rows/);
+		expect(() =>
+			readEyeAnswer({ verdict: 'real', reason: 'the badge is wider', realRows: [3] }, 2)
+		).toThrow(/names row 3 of 2 failed rows/);
 	});
 });

@@ -1,3 +1,4 @@
+// @harness-uid u_b3jli6cztw
 /** The outer box of one frame variant; the frame reads it through its size custom properties. */
 export type FrameBox = {
 	width: string;

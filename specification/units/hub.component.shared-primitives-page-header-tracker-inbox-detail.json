@@ -4,8 +4,8 @@
 	"uid": "u_bbuvarkhaq",
 	"kind": "component",
 	"title": "PageHeader",
-	"responsibility": "Owns the PageHeader Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the title heading and a dotted project, issue id and status meta line for the tracker inbox detail dialog PageHeader variant, and styles that variant.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -22,36 +22,41 @@
 		"symbols": ["PageHeader.TrackerInboxDetail"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PageHeader.TrackerInboxDetail.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Text shown as the header's main heading."
 			},
 			{
 				"name": "PageHeader.TrackerInboxDetail.status",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Status text shown as a chip at the end of the meta line, separated by a dot when a project or issue id is also shown. Defaults to undefined, meaning no status chip."
 			},
 			{
 				"name": "PageHeader.TrackerInboxDetail.project",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Project name shown first in the meta line. Defaults to undefined, meaning no project."
 			},
 			{
 				"name": "PageHeader.TrackerInboxDetail.issueId",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Issue identifier shown after the project in the meta line. Defaults to undefined, meaning no issue id."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PageHeader.TrackerInboxDetail",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup for the h1 title plus, when any of project, issue id or status is set, a meta row with dot separators."
 			}
 		],
 		"errors": [],

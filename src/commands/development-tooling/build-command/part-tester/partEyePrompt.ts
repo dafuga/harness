@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
 import type { EyeAnswer, EyePair } from './partEyeReview.types';
+import { EyeAnswerError } from './EyeAnswerError';
 import type { RowFailure } from './partTester.types';
 
 /** The answer a reviewer is asked for; `realRows` numbers the failed rows from 1. */
@@ -76,13 +77,14 @@ const longest = 400;
  */
 export function readEyeAnswer(data: unknown, shown?: number): EyeAnswer {
 	const said = eyeAnswerSchema.safeParse(data);
-	if (!said.success) throw new Error('the answer is not a verdict, a reason and row numbers');
+	if (!said.success)
+		throw new EyeAnswerError('the answer is not a verdict, a reason and row numbers');
 	const { verdict, realRows } = said.data;
 	if (verdict === 'too-strict' && realRows.length)
-		throw new Error('the answer calls the part too strict and names real rows at once');
+		throw new EyeAnswerError('the answer calls the part too strict and names real rows at once');
 	const named = [...new Set(realRows)].sort((one, other) => one - other);
 	const beyond = named.find((row) => row > (shown ?? Infinity));
-	if (beyond) throw new Error(`the answer names row ${beyond} of ${shown} failed rows`);
+	if (beyond) throw new EyeAnswerError(`the answer names row ${beyond} of ${shown} failed rows`);
 	const every = Array.from({ length: shown ?? 0 }, (_, index) => index + 1);
 	const held = named.length && shown !== undefined ? named : every;
 	const reason = said.data.reason.replace(/\s+/g, ' ').slice(0, longest);

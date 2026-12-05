@@ -1,3 +1,4 @@
+// @harness-uid u_laftdpmrbz
 import type { PageHeaderProps } from './PageHeader.types';
 import { HubAgentsPage } from './PageHeader.examples/HubAgentsPage';
 import { toolbarExamples } from './PageHeader.examples/toolbarExamples';

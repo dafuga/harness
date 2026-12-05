@@ -1,0 +1,94 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-milestone-item",
+	"uid": "u_kpfzjrou7c",
+	"kind": "component",
+	"title": "MilestoneItem",
+	"responsibility": "Renders one completed milestone as a check-circle icon followed by a single-line muted text label.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-circle",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/shared-primitives/MilestoneItem.svelte"],
+		"symbols": ["MilestoneItem", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "MilestoneItem.text",
+				"type": "string",
+				"required": true,
+				"description": "The milestone label shown next to the check icon."
+			}
+		],
+		"outputs": [
+			{
+				"name": "MilestoneItem",
+				"type": "markup",
+				"description": "The inline icon-and-label row, truncating nothing and never wrapping."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Fixture props with a sample completed milestone text."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-circle",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/shared-primitives/MilestoneItem.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/shared-primitives/MilestoneItem.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

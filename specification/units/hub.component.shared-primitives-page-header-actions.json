@@ -4,8 +4,8 @@
 	"uid": "u_3pzocxbeet",
 	"kind": "component",
 	"title": "PageHeaderActions",
-	"responsibility": "Owns the PageHeaderActions Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the per-variant close and primary buttons for the built-in PageHeader action area.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -20,40 +20,46 @@
 		"symbols": ["PageHeaderActions", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PageHeaderActions.variant",
 				"type": "PageHeaderVariant",
-				"required": true
+				"required": true,
+				"description": "The header variant that picks which button set and icon is drawn; variants without built-in buttons render nothing."
 			},
 			{
 				"name": "PageHeaderActions.primaryLabel",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Text of the primary button for the plans variants. Defaults to undefined, so the primary button is omitted."
 			},
 			{
 				"name": "PageHeaderActions.closeLabel",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Accessible label for close buttons of the plans, agents, new-project, view-spec and work dialog variants. Defaults to undefined."
 			},
 			{
 				"name": "PageHeaderActions.label",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Accessible label for close buttons of the vault, plan-detail and docked variants. Defaults to undefined."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PageHeaderActions",
-				"type": "markup"
+				"type": "markup",
+				"description": "The buttons for the chosen variant, such as a New plan button and an icon close button."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Fixture props for the plans-page variant with New plan and Close labels."
 			}
 		],
 		"errors": [],

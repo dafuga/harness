@@ -1,13 +1,14 @@
 {
 	"schemaVersion": 1,
 	"id": "hub.component.shared-primitives-loop-step-row",
+	"uid": "u_2zmx6nstkz",
 	"kind": "component",
 	"title": "LoopStepRow",
-	"responsibility": "Owns the LoopStepRow Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders one loop step as its label with a status chip.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"hub.component.shared-primitives-status-chip",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -19,27 +20,31 @@
 		"symbols": ["LoopStepRow", "example"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "LoopStepRow.label",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Step description text."
 			},
 			{
 				"name": "LoopStepRow.status",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Status text shown in the chip."
 			}
 		],
 		"outputs": [
 			{
 				"name": "LoopStepRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup of a row with the label and a StatusChip."
 			},
 			{
 				"name": "example",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Example props fixture for the spec step."
 			}
 		],
 		"errors": [],
