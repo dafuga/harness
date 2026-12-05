@@ -6,6 +6,7 @@ import type { EyeReview } from './partEyeReview.types';
 import type { LayoutMark } from './partLayout.types';
 import type { BoardShot, DesignProof, PictureMeasure, ProofShot } from './partPicture.types';
 import type { ShellSeen } from './partShell.types';
+import type { FailureScreen, SizedReport, ThemeAsked } from './partThemes.types';
 import type { Edges, PageSight, WantedRow } from './partVisibility.types';
 
 /** What the tester must know about the project a part is built in. */
@@ -24,7 +25,7 @@ export interface Viewport {
 }
 
 /** One row the built part did not meet: what the contract expects and what the browser saw. */
-export interface RowFailure {
+export interface RowFailure extends FailureScreen {
 	/** The design element id of the row, the example prop of a swapped value, or a planned part's file. */
 	row: string;
 	check:
@@ -37,6 +38,7 @@ export interface RowFailure {
 		| 'surface'
 		| 'picture'
 		| 'phone'
+		| 'tablet'
 		| 'slot'
 		| 'render'
 		| 'compose'
@@ -53,7 +55,7 @@ export interface PlacedRow {
 }
 
 /** The shared tester's verdict on one part. */
-export interface PartReport extends JudgedOn {
+export interface PartReport extends JudgedOn, SizedReport {
 	part: string;
 	kind: BuildPartKind;
 	target: string;
@@ -75,7 +77,7 @@ export interface PartReport extends JudgedOn {
 	screenshots: string[];
 }
 
-export interface PartJudgeInput {
+export interface PartJudgeInput extends ThemeAsked {
 	/** The page whose crop is being judged. */
 	pageName?: string;
 	/** The repository the part was built in. */
@@ -177,14 +179,6 @@ export type LookAt = (
 	name: string,
 	values: string[]
 ) => Promise<PageSight>;
-
-/** What the phone judgement is given: the example, how to look, and the desktop look and size. */
-export interface PhoneLooks {
-	example: PartProps;
-	at: (rows?: PartRows) => LookAt;
-	desk: PageSight;
-	wide: Viewport;
-}
 
 /** One text or number inside example props, with the path that reaches it. */
 export interface PropLeaf {

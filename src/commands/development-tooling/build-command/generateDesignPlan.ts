@@ -10,11 +10,11 @@ import {
 	publishRun,
 	saveRenderedArtboard
 } from './designPlanArtboard';
-import type { DesignPicture } from './designPlanPictures';
 import { runDesignStages } from './designPlanStages';
 import type { BuildKind } from './buildStages.types';
 import { checkDesignPlan } from './checkDesignPlan';
-import type { Visual } from './checkDesignPlan.types';
+import { planSizePictures } from './designSizePictures';
+import type { SizedReview } from './designSizePictures.types';
 import { formatDesignOnlyPlan } from './designOnlyPlan';
 import { newPlanRun } from './planReplay';
 import type { ProposalInput } from './designPlanProposal.types';
@@ -76,7 +76,8 @@ async function planOnPage(
 	});
 	const merged = {
 		pictures: [review.pictures[0], ...prep.layoutCrops.pictures, ...review.pictures.slice(1)],
-		visual: [review.visual[0], ...prep.layoutCrops.visual, ...review.visual.slice(1)]
+		visual: [review.visual[0], ...prep.layoutCrops.visual, ...review.visual.slice(1)],
+		sizes: await planSizePictures({ page, run, name, design, boards, review, stages })
 	};
 	await writeFile(join(run, 'visual-review.json'), JSON.stringify(merged.visual, null, 2) + '\n');
 	return savePlan({ ...ctx, ...prep, change, layouts, sharedLibrary }, design, stages, merged);
@@ -117,7 +118,7 @@ async function savePlan(
 	},
 	design: Design,
 	stages: Awaited<ReturnType<typeof runDesignStages>>,
-	review: { pictures: DesignPicture[]; visual: Visual[] }
+	review: SizedReview
 ) {
 	const { root, run, input, change, layouts, existingLayouts, repoModules } = ctx;
 	const { name, replies, feedback } = input;
@@ -126,7 +127,7 @@ async function savePlan(
 	stages.crops = review.pictures;
 	const base = designResult(name, design, stages, relative(root, run));
 	const data = settlePlannedModules(stages.data.data, repoModules, otherPlans.modules);
-	const result = { ...base, layout: formatLayouts(layouts), data, change };
+	const result = { ...base, layout: formatLayouts(layouts), data, change, sizes: review.sizes };
 	const tableText = formatDesignOnlyPlan(result);
 	await writeFile(join(run, 'plan.txt'), tableText + '\n');
 	await writeFile(join(run, 'plan.md'), formatDesignOnlyPlan(result, true) + '\n');

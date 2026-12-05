@@ -6,6 +6,7 @@ import { contractGate } from './buildGateScope';
 import { withUnshownUses } from './buildPartUses';
 import { withCrops } from './buildPartCrops';
 import { withInnerContent } from './buildPartInner';
+import { onBoard } from './buildLayoutSlot';
 import { readLayoutBoards } from './buildLayoutBoards';
 import { withDesignLooks } from './buildPartLooks';
 import { buildPartRows } from './buildPartRows';
@@ -42,7 +43,11 @@ async function readThemeRows(input: ThemeInput, theme: ThemeName) {
 	const read = { main, shared, data, visual, elements, boards };
 	const base = withUnshownUses(buildPartRows(read), read);
 	// The plan holds rectangles only: how each element looks is read again from the artboard.
-	const design = await readDesignLooks(root, plan.name, elements, { folder: plan.folder, theme });
+	const design = await readDesignLooks(root, plan.name, elements, {
+		folder: plan.folder,
+		theme,
+		designRevision: plan.designRevision
+	});
 	// Each colour is named as the app theme's token of that value: a worker writes no literal.
 	const tokens = 'tokens' in design ? design.tokens : undefined;
 	const looks = withDesignLooks(base, read, design);
@@ -80,7 +85,10 @@ async function darkReason({ root, plan }: ThemeInput): Promise<string | undefine
  */
 async function withScreens(rows: BuildRows, input: ThemeInput, theme: ThemeName) {
 	const { root, plan, pages } = input;
-	const sections = plan.main.filter((part) => !pages.includes(part));
+	const sections = [
+		...plan.main.filter((part) => !pages.includes(part)),
+		...plan.shared.filter((part) => part.kind === 'layout' && !part.backdrop && !onBoard(part))
+	];
 	const owners = { pages: pages.map((part) => part.name), sections };
 	const read = (size: 'phone' | 'tablet') => readNarrowDesign(root, plan.name, size, theme);
 	const phoned = withNarrow(rows, owners, await read('phone'));
