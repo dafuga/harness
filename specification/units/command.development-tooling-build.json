@@ -978,6 +978,7 @@
 			"TextBox",
 			"ChipLabel",
 			"ChipNeighbours",
+			"DesignBudgetExceededError",
 			"referenceRungs",
 			"referenceStartRung",
 			"rungsFrom",
@@ -1015,6 +1016,7 @@
 			"artboardPicture",
 			"postDesignReview",
 			"openFailureItem",
+			"postBudgetStop",
 			"DesignTrackerCall",
 			"TrackerRow",
 			"ReviewAsk",
@@ -5992,6 +5994,16 @@
 			{
 				"name": "openFailureItem.note",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "postBudgetStop.call",
+				"type": "DesignTrackerCall",
+				"required": true
+			},
+			{
+				"name": "postBudgetStop.ask",
+				"type": "{ name: string; item?: string; budgetUsd: number; costUsd: number; note: string }",
 				"required": true
 			},
 			{
@@ -20047,6 +20059,29 @@
 				"outputs": [
 					{
 						"name": "openFailureItem",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "postBudgetStop",
+				"inputs": [
+					{
+						"name": "postBudgetStop.call",
+						"type": "DesignTrackerCall",
+						"required": true
+					},
+					{
+						"name": "postBudgetStop.ask",
+						"type": "{ name: string; item?: string; budgetUsd: number; costUsd: number; note: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "postBudgetStop",
 						"type": "unknown"
 					}
 				],

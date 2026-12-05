@@ -5,6 +5,7 @@ import { loadChromium } from '../../../services/planning-collaboration/design-ca
 import { drawSources } from './designDrawSources';
 import { boardName, drawLayout, saveArtboards } from './designFromReferences';
 import { referenceLayouts } from './designReferenceArtboards';
+import { DesignBudgetExceededError } from './designReferenceDrawing';
 import { selfCheck } from './designSelfCheck';
 import type { Drawn, DrawTools } from './designFromReferences.types';
 import type { DrawRounds, RoundsAsk, RoundsState } from './designDrawRounds.types';
@@ -69,10 +70,14 @@ export async function drawRounds(ask: RoundsAsk): Promise<DrawRounds> {
 	try {
 		const sources = await drawSources(ask.sources, browser, ask.session.run);
 		const state: RoundsState = { sources, drawn: {}, artboards: [], checks: [] };
-		const reason = await refusal(() =>
+		const stopped = await refusal(() =>
 			checkedRounds(ask, { session: ask.session, browser }, state)
 		);
-		return { ...state, reason: reason ?? unmet(state) };
+		return {
+			...state,
+			reason: stopped?.reason ?? unmet(state),
+			...(stopped?.budgetExceeded ? { budgetExceeded: true } : {})
+		};
 	} finally {
 		await browser.close();
 	}
@@ -84,7 +89,10 @@ async function refusal(run: () => Promise<void>) {
 		return undefined;
 	} catch (error) {
 		if (!(error instanceof ExpectedCliError)) throw error;
-		return error.message;
+		return {
+			reason: error.message,
+			budgetExceeded: error instanceof DesignBudgetExceededError
+		};
 	}
 }
 

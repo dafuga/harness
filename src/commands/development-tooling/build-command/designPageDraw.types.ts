@@ -65,7 +65,7 @@ export interface PageDesignReceipt {
 	fixRounds: number;
 	reason?: string;
 	review?: { item: string; question: string; design: string; artifact: unknown };
-	failure?: { item: string; title: string };
+	failure?: { item: string; title: string; question?: string };
 	/** In mock mode, every tracker command that would have run. */
 	tracker?: string[][];
 }

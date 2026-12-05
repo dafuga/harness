@@ -21,6 +21,9 @@ import type {
 	ReferenceStage
 } from './designReferenceDrawing.types';
 
+export class DesignBudgetExceededError extends ExpectedCliError {}
+const budgetEpsilon = 1e-9;
+
 export const referenceRungs: readonly ReferenceRung[] = ['haiku', 'sonnet'];
 /**
  * The first model per stage; --model overrides it. A failed call or check climbs a rung, so a
@@ -65,7 +68,7 @@ export async function climb<T>(
 	let feedback = '';
 	for (const [i, rung] of rungsFrom(session.model, step.stage).entries()) {
 		const asked = { ...step, prompt: step.prompt + feedback };
-		const { receipt, data } = await measuredDraw(session, asked, rung, i + 1);
+		const { receipt, data, budgetExhausted } = await measuredDraw(session, asked, rung, i + 1);
 		const made =
 			receipt.outcome === 'passed'
 				? await checked(step.schema, data, (answer) => check(answer, i + 1))
@@ -82,6 +85,8 @@ export async function climb<T>(
 			JSON.stringify({ inputs: inputsOf(asked), measurement: receipt, output: data }, null, 2) +
 				'\n'
 		);
+		if (budgetExhausted || spentUsd(session) > session.budget + budgetEpsilon)
+			throwOverBudget(session, budgetExhausted);
 		if (made && 'answer' in made) return made.answer;
 		if (receipt.outcome === 'not started')
 			throw new ExpectedCliError(
@@ -112,6 +117,27 @@ async function checked<T>(
 	}
 }
 
+const spentUsd = (session: DrawSession) => session.attempts.reduce((sum, a) => sum + a.costUsd, 0);
+
+function throwOverBudget(session: DrawSession, budgetExhausted: boolean): never {
+	const spent = spentUsd(session);
+	const verb = budgetExhausted && spent <= session.budget + budgetEpsilon ? 'reached' : 'crossed';
+	throw new DesignBudgetExceededError(
+		`Design budget exhausted: $${spent.toFixed(2)} ${verb} the $${session.budget} per-page cap.`
+	);
+}
+
+function recordDrawFailure(receipt: DrawAttempt, error: unknown) {
+	receipt.outcome = receipt.queuedMinutes === undefined ? 'not started' : 'call failed';
+	receipt.reason = error instanceof Error ? error.message : String(error);
+	const spend = (error as { costUsd?: unknown } | null)?.costUsd;
+	if (typeof spend === 'number' && Number.isFinite(spend)) receipt.costUsd = spend;
+	return (
+		(error as { budgetExhausted?: unknown } | null)?.budgetExhausted === true ||
+		receipt.reason.includes('error_max_budget_usd')
+	);
+}
+
 /**
  * One model call with its receipt. A call that stops early reports no cost, so none is counted.
  * The call limit starts when the model does: the wait for a resource reservation is not counted.
@@ -122,9 +148,11 @@ async function measuredDraw<T>(
 	rung: ReferenceRung,
 	n: number
 ) {
-	const budget = session.budget - session.attempts.reduce((sum, a) => sum + a.costUsd, 0);
-	if (budget <= 0)
-		throw new ExpectedCliError('Design budget exhausted before the ' + named(step.stage) + '.');
+	const budget = session.budget - spentUsd(session);
+	if (budget <= budgetEpsilon)
+		throw new DesignBudgetExceededError(
+			'Design budget exhausted before the ' + named(step.stage) + '.'
+		);
 	const selected = parseTrackerModelSpec(rung, ladderFrom());
 	const started = performance.now();
 	console.error(
@@ -140,6 +168,7 @@ async function measuredDraw<T>(
 		outcome: 'passed'
 	};
 	let data: unknown;
+	let budgetExhausted = false;
 	try {
 		const result: DesignAnswer = await (session.call ?? structuredDesignCall)(session.cwd, {
 			...selected,
@@ -153,9 +182,8 @@ async function measuredDraw<T>(
 		Object.assign(receipt, { costUsd: result.costUsd, usage: result.usage });
 		data = result.data;
 	} catch (error) {
-		receipt.outcome = receipt.queuedMinutes === undefined ? 'not started' : 'call failed';
-		receipt.reason = error instanceof Error ? error.message : String(error);
+		budgetExhausted = recordDrawFailure(receipt, error);
 	}
 	receipt.minutes = (performance.now() - started) / 60000;
-	return { receipt, data };
+	return { receipt, data, budgetExhausted };
 }

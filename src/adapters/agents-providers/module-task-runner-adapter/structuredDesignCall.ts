@@ -84,14 +84,23 @@ function designPrompt(request: DesignCall) {
 	return JSON.stringify({ type: 'user', message: { role: 'user', content } }) + '\n';
 }
 
+function claudeResultError(code: number, event?: z.infer<typeof claudeEvent>) {
+	const spend = event?.total_cost_usd;
+	return Object.assign(
+		new Error('Claude did not produce a structured result (' + failureReason(code, event) + ').'),
+		{
+			...(typeof spend === 'number' && Number.isFinite(spend) ? { costUsd: spend } : {}),
+			...(event?.subtype === 'error_max_budget_usd' ? { budgetExhausted: true } : {})
+		}
+	);
+}
+
 function readClaudeResult(stdout: string, model: string, code: number) {
 	const events = stdout.trim().split('\n').flatMap(parseEvent);
 	const init = events.find(({ type, subtype }) => type === 'system' && subtype === 'init');
 	const result = events.reverse().find(({ type }) => type === 'result');
 	if (code !== 0 || !result || result.is_error || result.structured_output === undefined)
-		throw new Error(
-			'Claude did not produce a structured result (' + failureReason(code, result) + ').'
-		);
+		throw claudeResultError(code, result);
 	const reported = confirmedModel(init?.model, result.modelUsage, model);
 	if (result.total_cost_usd === undefined) throw new Error('Claude did not report session cost.');
 	return {

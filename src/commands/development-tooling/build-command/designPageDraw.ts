@@ -10,7 +10,7 @@ import {
 } from '../../../../packages/reports/src/utils/planning-collaboration/canvasManifest';
 import { drawRounds } from './designDrawRounds';
 import { runFolders } from './designFromReferences';
-import { openFailureItem, postDesignReview } from './designReviewPost';
+import { openFailureItem, postBudgetStop, postDesignReview } from './designReviewPost';
 import { drawnCanvasName } from './drawnDesignApproval';
 import type { DrawSession } from './designReferenceDrawing.types';
 import type {
@@ -60,9 +60,21 @@ async function drawn(run: PageRun): Promise<DrawnPage> {
 const spent = ({ session }: PageRun, { costUsd, checks }: DrawnPage) =>
 	`${checks.length} self-checks | USD ${costUsd.toFixed(4)} of ${session.budget} | run ${session.run}`;
 
-/** A passing design is published and asked for review; any other opens one small item. */
+/** A passing design is published and asked for review; a budget stop asks CoS; any other opens one small item. */
 async function conclude(run: PageRun, made: DrawnPage) {
 	const { name, options, adapters, session, canvas } = run;
+	if (made.budgetExceeded) {
+		const note = `design page ${name} stopped at spend cap: ${made.reason?.slice(0, 1500)} | ${spent(run, made)}`;
+		return {
+			failure: await postBudgetStop(adapters.call, {
+				name,
+				item: options.from,
+				budgetUsd: session.budget,
+				costUsd: made.costUsd,
+				note
+			})
+		};
+	}
 	if (made.reason) {
 		const note = `design page ${name} did not pass: ${made.reason.slice(0, 1500)} | ${spent(run, made)}`;
 		return { failure: await openFailureItem(adapters.call, name, note) };

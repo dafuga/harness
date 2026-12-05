@@ -7,7 +7,7 @@ import type { DrawSession } from './designReferenceDrawing.types';
 import type { DesignPublisher } from './designCanvasPublish.types';
 import type { MockDesignItem, MockDesignTracker } from './designDrawMock.types';
 
-const scenarios = ['success', 'design-fix', 'design-fail'];
+const scenarios = ['success', 'design-fix', 'design-fail', 'design-over-budget'];
 const finding = { artboard: 'Phone', theme: 'dark', problem: 'MOCK: dark text is hard to read.' };
 
 function mockArtboard(prompt: string) {
@@ -29,11 +29,12 @@ export function mockDesignModel(scenario: string): NonNullable<DrawSession['call
 	if (!scenarios.includes(scenario)) throw new ExpectedCliError('Unknown mock scenario.');
 	let reviews = 0;
 	return async (_cwd, { prompt }) => {
+		const costUsd = scenario === 'design-over-budget' ? 0.75 : 0;
 		if (!prompt.startsWith('Check the rendered artboards'))
-			return { costUsd: 0, data: mockArtboard(prompt) };
+			return { costUsd, data: mockArtboard(prompt) };
 		reviews += 1;
 		const fails = scenario === 'design-fail' || (scenario === 'design-fix' && reviews === 1);
-		return { costUsd: 0, data: { findings: fails ? [finding] : [] } };
+		return { costUsd, data: { findings: fails ? [finding] : [] } };
 	};
 }
 

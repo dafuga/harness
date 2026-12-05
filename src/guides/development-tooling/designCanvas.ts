@@ -22,9 +22,9 @@ export const designCanvasGuide: Guide = {
 		'Renders are proof, not source: they stay out of Git.',
 		'A drawn page passes its self-check only with no harness design list problem, a dark render that differs from the light one, and no finding of a vision review of all six renders against harness info ui-design.',
 		'A passing drawing is committed on top of HEAD (which must be pushed) to its own branch design/<canvas>-<commit>, leaving the checkout as it is, attached to the item Review design: <Page> (or --from) and asked as Review the design (<version>)? with Approve and Request changes. A page whose canvas folder is already committed is drawn as <canvas>-redraw.',
-		'A drawing that still fails after 2 fix rounds, or stops on its budget or its model calls, opens one item Design self-check failed: <Page> (a repeat only notes it), asks no review and exits 1.',
+		'A drawing that still fails after 2 fix rounds or its model calls opens one item Design self-check failed: <Page> (a repeat only notes it); one that hits its spend cap opens or notes Design spend cap reached: <Page> and raises a Chief of Staff question instead of reviewing.',
 		'--budget-usd is the most one page may spend (default 2); every run keeps its pictures, model receipts and cost in output/design-pages/<Page>/run-*/run.json.',
-		'--mock draws with a stand-in drawer, vision review, tracker and publisher at USD 0, writes only under output/, and asks no one; HARNESS_BUILD_MOCK_SCENARIO=design-fix or design-fail rehearses the fix and failure paths.'
+		'--mock draws with a stand-in drawer, vision review, tracker and publisher at USD 0, writes only under output/, and asks no one; HARNESS_BUILD_MOCK_SCENARIO=design-fix, design-fail or design-over-budget rehearses the fix, failure and spend-cap paths.'
 	],
 	antiPatterns: [
 		'Do not describe a screen only in prose when a plan needs its design.',
