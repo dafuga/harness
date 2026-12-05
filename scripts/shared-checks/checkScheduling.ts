@@ -5,7 +5,7 @@ import { getPriority, homedir, hostname } from 'node:os';
 import { join, relative } from 'node:path';
 
 import { isHeavyTestCommand } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
-import type { CheckPlan } from './sharedCheck.types';
+import type { CheckObservation, CheckPlan } from './sharedCheck.types';
 
 export function checkNeedsHeavyLane(plan: CheckPlan): boolean {
 	return (
@@ -57,4 +57,23 @@ export function checkTypeConfig(root: string, cwd: string, files: string[]): str
 		{ flag: 'wx' }
 	);
 	return config;
+}
+
+export function allowsWorkerPlan(
+	plan: CheckPlan,
+	satisfied: ReadonlyMap<string, CheckObservation>,
+	primaryWorker = false
+): boolean {
+	if (primaryWorker) return !checkNeedsHeavyLane(plan);
+	return allowsE2e() || !hasPendingBrowserWork(plan, satisfied);
+}
+
+export function hasPendingBrowserWork(
+	plan: CheckPlan,
+	satisfied: ReadonlyMap<string, CheckObservation>
+): boolean {
+	return (
+		plan.checks.some((check) => check.browser && !satisfied.has(check.id)) ||
+		Boolean(plan.setup?.some((check) => check.browser))
+	);
 }

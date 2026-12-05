@@ -3,6 +3,13 @@ import type { SharedCheckCache } from './checkCache';
 import type { CheckQueue } from './checkQueue';
 
 export type CheckPriority = 'urgent' | 'normal' | 'low';
+export type CheckClientStop = () => void;
+export type ExactCheckClaim = () => void;
+
+export interface PeerDispatch {
+	signal: AbortSignal;
+	onClaim: ExactCheckClaim;
+}
 
 export interface CheckRequest {
 	id: string;
@@ -53,6 +60,8 @@ export interface CheckResult {
 	base?: string;
 	testedCommit?: string;
 	workerRssBytes?: number;
+	workerHost?: string;
+	planId?: string;
 	tree?: string;
 	batch: string[];
 	checks: CheckObservation[];

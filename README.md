@@ -955,7 +955,8 @@ stage that was offered later; run `harness hooks install` there again to adopt i
 
 **Shared checks.** From a committed Harness worktree, run `bun run check --item <tracker-id>`.
 Tracker runs supply their item via `TRACKER_ITEM_ID`. Use `--commit <sha>` to pin an explicit
-revision and `--priority urgent|normal|low` to order waiting requests. Use `--exact` when a landing gate requires proof of only that candidate on current `main`. One worker per host
+revision and `--priority urgent|normal|low` to order waiting requests. Use `--exact` when a
+landing gate requires proof of only that candidate on current `main`. The queue coordinator
 batches compatible waiting commits on a refreshed `main`, checks the combined tree in a
 disposable worktree, and splits a failed batch to identify the failing candidates. Each failing
 tree is executed at most once during the split. The normal
@@ -973,11 +974,33 @@ The submission prints a request ID. From a Harness worktree on the same host, us
 submission on the same Tracker item. The worker stops the running batch and rebuilds it from
 the remaining requests. Tracker records the cancelled request and any replacement ID.
 
-The queue elects one active worker even across worktrees. A foreground `bun run check --serve`
-worker can keep serving the host and retry Tracker delivery after submitters leave. Results report
+The queue elects one coordinator even across worktrees. A foreground `bun run check --serve`
+worker can keep serving the host and retry Tracker delivery after submitters leave. Adopted
+managed clients exit after Tracker confirms their run ended and no run for the item remains
+live. Their requests stay queued. A candidate that declares a pinned Rust toolchain resolves
+both Cargo and rustc before dependency installation and check setup. Results report
 the exact tested tree, check IDs, cache sources, logs and elapsed time. Matching successful GitHub
 checks can satisfy a request. The Macs share compatible successful check receipts through
 `refs/harness/check-cache/v1/`; the objects contain result keys and carry no source tree. A short renewable Git lease lets one Mac check an uncached tree while the other waits for its proof.
+
+To enable the primary Mac as a second exact worker, use the same Harness revision in
+dedicated checkouts on both Macs. In the MB2 queue directory
+(`~/.local/state/harness/shared-checks`), create an empty file named `exact-pull`. On the
+primary Mac, enter its worker checkout and run:
+
+```sh
+bun scripts/shared-checks/checkExactPull.ts pull /absolute/path/to/mb2-worker-checkout
+```
+
+The worker pulls one assignment at a time over `harbor-mbp-2` SSH. Only the elected MB2
+coordinator assigns work, in urgent-first FIFO order. Each worker verifies the published
+commit, base, tree, and full focused plan. A renewable tree lease prevents duplicate execution
+during a disconnect and fallback. Browser, native, release, and unresolved jobs stay on MB2.
+Remove the `exact-pull` file to disable new assignments. Existing transport
+executables named `exact-worker` remain supported.
+
+Landing continues to renew its Tracker slot during an exact check, including checks that
+run longer than one hour. The receipt and current base and head must still match before merge.
 
 **CI.** `.github/workflows/harness-verify.yml` runs the relevant check plan for pull requests
 and pushes to `main`. Dispatch it with `release` for the complete matrix
